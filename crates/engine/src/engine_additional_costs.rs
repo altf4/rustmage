@@ -1725,6 +1725,7 @@ impl Game {
             | EffectChoiceKind::PhaseOutControlledPermanents { .. }
             | EffectChoiceKind::ColorCounter { .. }
             | EffectChoiceKind::CounterDistribution { .. }
+            | EffectChoiceKind::CounterDistributionForPlayer { .. }
             | EffectChoiceKind::CountersOnTarget { .. }
             | EffectChoiceKind::RememberedEntrantCounter(_)
             | EffectChoiceKind::RemoveLoreForSourceCounters(_)

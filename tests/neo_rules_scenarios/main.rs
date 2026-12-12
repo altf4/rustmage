@@ -45,6 +45,7 @@ mod source_counters;
 mod source_player_damage;
 mod strict_sacrifice_value;
 mod tap_discount;
+mod tapped_form;
 mod target_costs;
 mod targeted_distribution;
 mod targeted_group_damage;
