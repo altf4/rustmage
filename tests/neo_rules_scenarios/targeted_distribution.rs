@@ -33,6 +33,7 @@ const DISTRIBUTE: CardRules = CardRules {
         ]),
         &[
             Instruction::ReturnToBattlefield,
+            Instruction::SelectGroup(1),
             Instruction::DistributeCountersAmongTargetPlayersPermanents {
                 total: 4,
                 kind: CounterKind::PlusOne,
