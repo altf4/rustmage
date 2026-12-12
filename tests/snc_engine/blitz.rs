@@ -80,6 +80,40 @@ const ONE_PLAY: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const THREE_COLORS: ColorCount = ColorCount::Exactly(3);
+const COLOR_FILTERED_PLAY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ExileTopLibraryRemember {
+                players: PlayerSet::Controller,
+                amount: AmountValue::Fixed(2),
+            },
+            Instruction::GrantExiledResultSpellColorCount(THREE_COLORS),
+            Instruction::AddMana(ManaProduction::Tagged {
+                production: &ManaProduction::Fixed(MANA.colored),
+                quality: &ManaQuality {
+                    restriction: ManaRestriction::SpellColorCount(THREE_COLORS),
+                    spell_bonus: ManaSpellBonus::None,
+                    retention: ManaRetention::Step,
+                },
+            }),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+const COLOR_FILTERED_BLITZ: CardRules = CardRules {
+    extras: &CardExtras {
+        blitz: Some(&BlitzSpec {
+            mana: ManaCost { generic: 1, ..MANA },
+            life: 2,
+            from_graveyard: false,
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..BLITZ
+};
+
 fn blitz(game: &mut Game, card: CardId) {
     let object = game.object_ref(card);
     act(game, Action::AnnounceBlitz { object });
@@ -303,6 +337,97 @@ fn both_ordinary_exile_grants_can_pay_blitz_using_the_chosen_exact_permission() 
         assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
         assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
     }
+}
+
+#[test]
+fn color_filtered_exile_permission_admits_blitz_and_its_restricted_mana() {
+    let three_colors = Card::from_name("Soul of Windgrace").unwrap();
+    let offer = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (three_colors, &COLOR_FILTERED_BLITZ),
+        (Card::GrizzlyBears, &COLOR_FILTERED_BLITZ),
+        (offer, &COLOR_FILTERED_PLAY),
+    ]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let eligible = spawn(&mut game, player, three_colors, Zone::Library);
+    let excluded = spawn(&mut game, player, Card::GrizzlyBears, Zone::Library);
+    let unrelated = spawn(&mut game, player, three_colors, Zone::Exile);
+    let source = spawn(&mut game, player, offer, Zone::Hand);
+    game.state.players[player.index()].mana = [0, 1, 0, 0, 0, 2];
+    cast(&mut game, source, None);
+    settle(&mut game);
+
+    let spell = Action::AnnounceBlitz {
+        object: game.object_ref(eligible),
+    };
+    assert_eq!(game.object_view(eligible).zone, Zone::Exile);
+    assert_eq!(game.object_view(excluded).zone, Zone::Exile);
+    reject(&mut game, spell.clone());
+    game.state.players[player.index()].mana[5] = 1;
+    let mut unrestricted = game.clone();
+    unrestricted.state.players[player.index()].mana[2] += 1;
+    for card in [excluded, unrelated] {
+        let object = game.object_ref(card);
+        reject(&mut unrestricted, Action::AnnounceBlitz { object });
+    }
+    unrestricted.move_object(eligible, Zone::Graveyard);
+    unrestricted.move_object(eligible, Zone::Exile);
+    let reincarnated = unrestricted.object_ref(eligible);
+    reject(
+        &mut unrestricted,
+        Action::AnnounceBlitz {
+            object: reincarnated,
+        },
+    );
+    let before = game.snapshot();
+    assert_eq!(
+        game.apply(player.other(), spell.clone()),
+        Err(Error::WrongActor)
+    );
+    assert_eq!(game.snapshot(), before);
+
+    let mut no_life = game.clone();
+    no_life.state.players[player.index()].life = 1;
+    reject(&mut no_life, spell.clone());
+
+    let mut expired = game.clone();
+    for _ in 0..2 {
+        expired.state.step = Step::End;
+        act(&mut expired, Action::Pass);
+        act(&mut expired, Action::Pass);
+    }
+    assert_eq!(expired.state.active, player);
+    expired.begin_step(Step::Main1);
+    expired.state.players[player.index()].mana = [0, 0, 1, 0, 0, 1];
+    assert_eq!(expired.object_view(eligible).zone, Zone::Exile);
+    reject(&mut expired, spell.clone());
+
+    let mut aborted = game.clone();
+    let linker = put(&mut aborted, player, "Banishing Light", Zone::Battlefield);
+    let returned = put(&mut aborted, player.other(), "Bear Cub", Zone::Exile);
+    aborted.state.exile_links.push(ExileLink {
+        source: aborted.object_ref(linker),
+        exiled: aborted.object_ref(returned),
+        return_zone: Zone::Battlefield,
+        ability_origin: None,
+    });
+    let checkpoint = aborted.snapshot();
+    act(&mut aborted, spell.clone());
+    act(&mut aborted, Action::BeginOrderedCosts);
+    choose_cost(&mut aborted, CastCostClause::Life(2));
+    aborted.finish_cast_rollback(false);
+    assert_eq!(aborted.snapshot(), checkpoint);
+    assert!(aborted.legal_actions().contains(&spell));
+
+    act(&mut game, spell);
+    finish_exile_blitz_costs(&mut game);
+    let cast = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!((cast.origin, cast.method), (Zone::Exile, CastMethod::Blitz));
+    assert_eq!(cast.payment, [0, 0, 1, 0, 0, 1]);
+    assert_eq!(game.state.players[player.index()].life, STARTING_LIFE - 2);
+    settle(&mut game);
+    assert!(game.keywords(eligible).contains(Keywords::HASTE));
 }
 
 #[test]

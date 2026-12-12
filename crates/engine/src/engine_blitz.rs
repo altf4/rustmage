@@ -37,7 +37,10 @@ impl Game {
                     && (spec.from_graveyard
                         || self.has_graveyard_cast(actor, card, GraveyardCastKind::Cast))
             }
-            Zone::Exile => self.can_cast_exiled_independently(actor, card),
+            Zone::Exile => {
+                self.can_cast_exiled_independently(actor, card)
+                    || self.has_color_filtered_exile_permission(actor, card, Some(object.card))
+            }
             Zone::Library => self.can_cast_library_top(actor, card),
             _ => false,
         };
