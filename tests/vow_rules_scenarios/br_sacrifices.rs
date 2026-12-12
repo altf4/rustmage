@@ -83,7 +83,7 @@ fn demon(game: &mut Game, id: CardId) {
 }
 fn pay_sacrifice(game: &mut Game, id: CardId) {
     let object = game.object_ref(id);
-    act(game, Action::ChooseEffectObject { object });
+    act(game, Action::Sacrifice { object });
     settle(game);
 }
 fn begin_trigger(game: &mut Game) {
@@ -107,7 +107,7 @@ fn mandatory_sacrifice_uses_live_excluded_subtype_and_can_copy_the_departed_sour
     assert!(empty.observe(p).objects.iter().all(|o| !o.is_token()));
     begin_trigger(&mut root);
     let excluded = root.object_ref(other);
-    reject(&mut root, Action::ChooseEffectObject { object: excluded });
+    reject(&mut root, Action::Sacrifice { object: excluded });
     reject(&mut root, Action::DeclineEffectPayment);
     pay_sacrifice(&mut root, source);
     assert_eq!(root.object_view(source).zone, Zone::Graveyard);
@@ -138,7 +138,7 @@ fn only_the_opponent_can_pay_and_declining_or_lacking_a_creature_runs_the_fallba
     act(&mut root, Action::Pass);
     assert_eq!(root.actor(), Some(p.other()));
     let invalid = root.object_ref(own);
-    reject(&mut root, Action::ChooseEffectObject { object: invalid });
+    reject(&mut root, Action::Sacrifice { object: invalid });
     let mut decline = root.clone();
     act(&mut decline, Action::DeclineEffectPayment);
     settle(&mut decline);
