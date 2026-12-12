@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "c3b15450ddfc11f6ea21622b66b8f8fe87b4fdb7e9764c1f77a5ec13b1fca9b2",
+  "catalogue_version": "a2984dac52af1a310560c3ebd778ccb2d22405ecdd15fe762c72b22f1f323a93",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7341,
+  "implemented_total": 7350,
   "token_definitions": 310,
   "emblem_definitions": 24,
   "adventure_definitions": 75,
@@ -58930,8 +58930,8 @@
     {
       "name": "Beloved Beggar // Generous Soul",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/beloved_beggar_generous_soul.rs",
       "set": "mid"
     },
@@ -59002,8 +59002,8 @@
     {
       "name": "Chaplain of Alms // Chapel Shieldgeist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/chaplain_of_alms_chapel_shieldgeist.rs",
       "set": "mid"
     },
@@ -59114,16 +59114,16 @@
     {
       "name": "Lunarch Veteran // Luminous Phantom",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/lunarch_veteran_luminous_phantom.rs",
       "set": "mid"
     },
     {
       "name": "Mourning Patrol // Morning Apparition",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/mourning_patrol_morning_apparition.rs",
       "set": "mid"
     },
@@ -59234,8 +59234,8 @@
     {
       "name": "Baithook Angler // Hook-Haunt Drifter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/baithook_angler_hook_haunt_drifter.rs",
       "set": "mid"
     },
@@ -59258,8 +59258,8 @@
     {
       "name": "Covetous Castaway // Ghostly Castigator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/covetous_castaway_ghostly_castigator.rs",
       "set": "mid"
     },
@@ -59338,8 +59338,8 @@
     {
       "name": "Galedrifter // Waildrifter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/galedrifter_waildrifter.rs",
       "set": "mid"
     },
@@ -59386,8 +59386,8 @@
     {
       "name": "Malevolent Hermit // Benevolent Geist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/malevolent_hermit_benevolent_geist.rs",
       "set": "mid"
     },
@@ -59442,8 +59442,8 @@
     {
       "name": "Overwhelmed Archivist // Archive Haunt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/overwhelmed_archivist_archive_haunt.rs",
       "set": "mid"
     },
