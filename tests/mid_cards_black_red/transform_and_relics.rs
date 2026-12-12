@@ -239,7 +239,9 @@ fn flame_channeler_and_geistflame_reservoir_turn_spell_events_into_spendable_cou
         ),
         (Zone::Exile, 2)
     );
-    cast(&mut impulse, other, Some(Target::Player(p.other())));
+    act(&mut impulse, Action::AnnounceExile { card: other });
+    choose_target(&mut impulse, Target::Player(p.other()));
+    pay(&mut impulse);
     resolve(&mut impulse);
     assert_eq!(life(&impulse, p.other()), 18);
     act(&mut g, activation(reservoir, 0));
