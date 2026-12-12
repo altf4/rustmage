@@ -114,6 +114,9 @@ fn a_face_down_cards_counter_is_public_and_its_owner_can_cast_it_when_a_dragon_d
     let dragon = put(&mut game, player, "Shivan Dragon", Zone::Battlefield);
     let foreign = put(&mut game, player.other(), "Hill Giant", Zone::Exile);
     game.add_counter(foreign, CounterKind::Hatching, 1);
+    let hidden = put(&mut game, player, "Hill Giant", Zone::Exile);
+    game.remember_face_down_exile(game.object_ref(hidden), 1 << player.other().index(), None);
+    game.add_counter(hidden, CounterKind::Hatching, 1);
     let no_marker = put(&mut game, player, "Hill Giant", Zone::Exile);
     let removal = put(&mut game, player, "Murder", Zone::Hand);
     for victim in [host, dragon] {
@@ -121,7 +124,7 @@ fn a_face_down_cards_counter_is_public_and_its_owner_can_cast_it_when_a_dragon_d
         cast(&mut branch, removal, Some(Target::Card(victim)));
         pass_pair(&mut branch);
         pass_pair(&mut branch);
-        for invalid in [foreign, no_marker] {
+        for invalid in [foreign, no_marker, hidden] {
             let action = child(&branch, invalid, CastFace::Normal);
             reject(&mut branch, action);
         }

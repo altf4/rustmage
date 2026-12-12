@@ -1943,6 +1943,9 @@ impl Game {
             let origin = self.state.objects[object.card as usize].zone;
             if self.object_ref(object.card) != object
                 || (origin != free.origin && Some(origin) != free.additional_origin)
+                // CR 406.3b applies when the resulting spell must have specified qualities.
+                || (origin == Zone::Exile && free.spell_kinds != 0
+                    && !self.can_view_hideaway(player, object))
             {
                 continue;
             }
