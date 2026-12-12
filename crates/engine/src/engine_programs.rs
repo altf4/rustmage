@@ -8179,6 +8179,21 @@ impl Game {
                 Instruction::ExchangeControlTargetGroup(group) => {
                     self.exchange_control_targets(&item, Some(group))
                 }
+                Instruction::GainControlOfTokensWithSubtype(subtype) => {
+                    let recipients: Vec<_> = self
+                        .state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter(|(id, object)| {
+                            object.zone == Zone::Battlefield
+                                && object.is_token()
+                                && self.has_subtype(*id as CardId, subtype)
+                        })
+                        .map(|(id, _)| (self.object_ref(id as CardId), item.controller))
+                        .collect();
+                    self.record_fixed_control_batch(recipients);
+                }
                 Instruction::TakeOpposingArtifactsUntilEndTurn => {
                     self.take_opposing_artifacts(&item)
                 }
@@ -12791,10 +12806,17 @@ impl Game {
                         self.state.resolving.as_mut().unwrap().pc += skip;
                     }
                 }
-                Instruction::UntapLands(maximum) => {
+                Instruction::UntapLands(maximum)
+                | Instruction::UntapControlledLandsUpTo(maximum) => {
                     if self.start_effect_choice(
                         &item,
-                        EffectChoiceKind::UntapLands { maximum },
+                        EffectChoiceKind::UntapLands {
+                            maximum,
+                            controlled_only: matches!(
+                                instruction,
+                                Instruction::UntapControlledLandsUpTo(_)
+                            ),
+                        },
                         PlayerSet::Controller,
                         evidence::cost(0).filter,
                         0,
@@ -13634,6 +13656,11 @@ impl Game {
                 }
                 Instruction::ExileIfDiesThisTurn => {
                     self.register_exile_if_dies(&item);
+                }
+                Instruction::ExileAllCreatureDeathsThisTurn => {
+                    for player in &mut self.state.players {
+                        player.exile_opposing_creature_deaths = true;
+                    }
                 }
                 Instruction::ExileOpposingCreaturesThatWouldDieThisTurn => {
                     self.state.players[item.controller.index()].exile_opposing_creature_deaths =

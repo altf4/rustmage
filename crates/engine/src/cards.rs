@@ -2139,6 +2139,7 @@ pub enum EffectChoiceKind {
     },
     UntapLands {
         maximum: u16,
+        controlled_only: bool,
     },
     /// Public exact targeted graveyard return; only the independent defender is chosen.
     TargetAttackingReturn {
@@ -4256,6 +4257,8 @@ pub enum Instruction {
     ExileIfDiesThisTurn,
     /// Until cleanup, opposing creatures that would die are exiled instead.
     ExileOpposingCreaturesThatWouldDieThisTurn,
+    /// Exile creatures that would die this turn, including creatures entering later.
+    ExileAllCreatureDeathsThisTurn,
     /// Damage by this spell records actual recipients for an until-cleanup death replacement.
     ExileDamagedIfDiesThisTurn,
     /// Queue a reflexive ability only when this exact Role actually enters attached.
@@ -5094,6 +5097,8 @@ pub enum Instruction {
     ExchangeControlTargets,
     ExchangeControlTargetGroup(u16),
     TakeOpposingArtifactsUntilEndTurn,
+    /// Gain lasting control of the exact current tokens with this subtype, as one batch.
+    GainControlOfTokensWithSubtype(&'static str),
     ReturnNewNonlandPermanents,
     GainControlUntilEndTurn,
     /// Lock control through your next turn when a controlled Villain has greater mana value.
@@ -6305,6 +6310,8 @@ pub enum Instruction {
     NoMaximumHandSizeWhileSourceControlled,
     ExileResolvingSpell,
     UntapLands(u16),
+    /// Choose up to this many controlled lands to untap without targeting them.
+    UntapControlledLandsUpTo(u16),
     /// Continue only when this sampled nonnegative amount has the requested parity.
     IfAmountParity {
         value: AmountValue,
@@ -7868,6 +7875,8 @@ pub enum StatValue {
     ControlledCreaturesWithCounter(CounterKind),
     ControlledLandsWithCounter(CounterKind),
     ControlledPermanentsWithCounter(CounterKind),
+    /// Every requested type is present among controlled permanents, possibly on one object.
+    ControlsEachPermanentType(u16),
     /// Total counters of this kind on the controller's lands.
     ControlledLandCounters(CounterKind),
     /// Total individual counters of all kinds on the controller’s creatures.

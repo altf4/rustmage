@@ -653,8 +653,13 @@ impl Game {
         {
             return false;
         }
-        if let EffectChoiceKind::UntapLands { maximum } = choice.kind.payment_kind() {
+        if let EffectChoiceKind::UntapLands {
+            maximum,
+            controlled_only,
+        } = choice.kind.payment_kind()
+        {
             return o.zone == Zone::Battlefield
+                && (!controlled_only || o.controller == player)
                 && self.untap_allowed(object.card, untap_rules::UntapCause::Effect)
                 && self.current_kinds(object.card) & 2 != 0
                 && self.object_ref(object.card) == object
@@ -2651,7 +2656,7 @@ impl Game {
             self.finish_graveyard_return_selection();
             return false;
         }
-        if let EffectChoiceKind::UntapLands { maximum } = choice.kind.payment_kind() {
+        if let EffectChoiceKind::UntapLands { maximum, .. } = choice.kind.payment_kind() {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             if choice.selected[player.index()].len() >= usize::from(maximum) {
                 self.finish_land_selection();

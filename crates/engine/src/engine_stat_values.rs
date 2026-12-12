@@ -245,6 +245,18 @@ impl Game {
                 })
                 .count()
                 as i128,
+            StatValue::ControlsEachPermanentType(required) => {
+                let mut found = 0;
+                for (id, object) in objects() {
+                    if object.zone == Zone::Battlefield && object.controller == owner {
+                        found |= kinds(id, object);
+                        if found & required == required {
+                            break;
+                        }
+                    }
+                }
+                i128::from(found & required == required)
+            }
             StatValue::ControlledCreaturesWithCounter(kind)
             | StatValue::ControlledLandsWithCounter(kind)
             | StatValue::ControlledPermanentsWithCounter(kind) => {
