@@ -174,6 +174,15 @@ impl Game {
                             && kinds(recipient.card, world.object(recipient.card)) & 1 != 0
                     }),
             ),
+            StatValue::AttachedPermanentHasColor(color) => i128::from(
+                world
+                    .object(source.card)
+                    .attached_to
+                    .is_some_and(|recipient| {
+                        world.attachment_link(source, recipient)
+                            && world.colors(recipient.card) & (1 << color.index()) != 0
+                    }),
+            ),
             StatValue::AttachedPermanentHasSubtype(name) => i128::from(
                 world
                     .object(source.card)

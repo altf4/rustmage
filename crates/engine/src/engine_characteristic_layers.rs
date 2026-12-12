@@ -513,7 +513,9 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
             let change = match spec.form {
                 PermanentForm::Creature => CardTypeChange::Set(1),
                 PermanentForm::Land => CardTypeChange::Set(2),
-                PermanentForm::FoodArtifact => CardTypeChange::Set(16),
+                PermanentForm::FoodArtifact | PermanentForm::TreasureArtifact => {
+                    CardTypeChange::Set(16)
+                }
                 PermanentForm::AddCreature => CardTypeChange::Add(1),
                 PermanentForm::CreatureWithoutPlaneswalker => {
                     CardTypeChange::CreatureWithoutPlaneswalker
@@ -990,7 +992,9 @@ fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 
                     | PermanentForm::AddCreatureSubtypesAndColors
             ) || (matches!(
                 spec.form,
-                PermanentForm::Preserve | PermanentForm::AddCardTypes(_)
+                PermanentForm::Preserve
+                    | PermanentForm::AddCardTypes(_)
+                    | PermanentForm::TreasureArtifact
             ) && spec.colors.is_empty())
             {
                 return None;
@@ -1161,6 +1165,7 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
                 PermanentForm::Creature => SubtypeChange::Named(s.creature_types, true),
                 PermanentForm::Land => SubtypeChange::LandOnly,
                 PermanentForm::FoodArtifact => SubtypeChange::FoodArtifact,
+                PermanentForm::TreasureArtifact => SubtypeChange::TreasureOnly,
                 PermanentForm::Preserve | PermanentForm::PreserveWithColors => {
                     SubtypeChange::Named(s.creature_types, false)
                 }

@@ -8135,6 +8135,8 @@ pub enum LiveStatRecipients {
     EquippedCreaturesYouControl,
     ModifiedCreaturesYouControl,
     CreaturesAttackingYou,
+    /// The exact enchanted creature if it currently has this color.
+    AttachedOfColor(ChoiceColor),
     ControlledCreaturesWithCounter(CounterKind),
     ControlledCreatureTokens,
     CreaturesWithoutSubtypeWithCounter {
@@ -8500,6 +8502,7 @@ pub enum StatValue {
     /// One while the exact attachment recipient has the creature type in layer four.
     AttachedPermanentIsCreature,
     AttachedPermanentHasSubtype(&'static str),
+    AttachedPermanentHasColor(ChoiceColor),
     OtherAttackingCreatureCount,
     /// Another permanent of this creature type entered under this controller.
     OtherSubtypeEnteredThisTurn(&'static str),

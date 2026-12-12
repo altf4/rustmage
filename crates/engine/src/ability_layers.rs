@@ -1271,6 +1271,8 @@ pub enum PermanentForm {
     Land,
     /// Replace card types with artifact and add Food, keeping artifact subtypes.
     FoodArtifact,
+    /// Become an artifact with only the Treasure subtype; retain existing colors.
+    TreasureArtifact,
     /// Add creature type without removing other card or creature types.
     AddCreature,
     /// Add creature and remove planeswalker without changing other types.

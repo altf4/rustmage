@@ -431,3 +431,194 @@ fn the_library_choice_belongs_to_the_owner_and_temporary_control_ends_after_the_
     settle(&mut root);
     assert_eq!(root.state.rng, rolls);
 }
+
+const NO_BONUS: EquipmentSpec = EquipmentSpec {
+    stats: Stats {
+        power: 0,
+        toughness: 0,
+    },
+    keywords: Keywords::NONE,
+};
+const ANY_NONLAND: TargetRule = TargetRule::Object {
+    zone: TargetZone::Battlefield,
+    kinds: 0,
+    relation: -1,
+    other: false,
+    nonland: true,
+    tapped: false,
+    min_mana: 0,
+    max_mana: u32::MAX,
+};
+const TREASURE_AURA: CardRules = CardRules {
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(ANY_NONLAND))),
+    aura: Some(AuraSpec {
+        kinds: 0,
+        relation: -1,
+        bonus: NO_BONUS,
+    }),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Type,
+        fragments: &[
+            StaticAbilityFragment::AttachedCharacteristics(&AttachedCharacteristics {
+                name: None,
+                form: PermanentForm::TreasureArtifact,
+                creature_types: &[],
+                colors: &[],
+                base: None,
+            }),
+            StaticAbilityFragment::RemoveAttachedAbilities,
+            StaticAbilityFragment::AttachmentSacrificeMana(ManaProduction::any_color(1)),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+#[test]
+fn treasure_aura_keeps_color_and_counters_and_funds_an_actual_spell_by_sacrificing_the_host() {
+    let aura = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &TREASURE_AURA)]);
+    let p = Player::P0;
+    let mut root = scenario(p);
+    let host = put(&mut root, p, "Shivan Dragon", Zone::Battlefield);
+    let equipment = put(&mut root, p, "Basilisk Collar", Zone::Battlefield);
+    let attachment = spawn(&mut root, p, aura, Zone::Hand);
+    let another = put(&mut root, p.other(), "Grizzly Bears", Zone::Battlefield);
+    assert!(root.attach_equipment(root.object_ref(equipment), root.object_ref(host)));
+    root.add_counter(host, CounterKind::PlusOne, 2);
+    let initial_colors = root.object_view(host).colors;
+    cast(&mut root, attachment, Some(Target::Card(host)));
+    settle(&mut root);
+    let transformed = root.object_view(host);
+    assert_eq!(transformed.kinds, 16);
+    assert_eq!(transformed.colors, initial_colors);
+    assert_eq!(transformed.name, "Shivan Dragon");
+    assert!(!transformed.has_subtype("Dragon"));
+    assert!(transformed.has_subtype("Treasure"));
+    assert_eq!(root.counter_count(host, CounterKind::PlusOne), 2);
+    assert!(root.object_view(equipment).attached_to.is_none());
+    assert!(!root.keywords(host).contains(Keywords::FLYING));
+    let mut removed = root.clone();
+    removed.move_object(attachment, Zone::Graveyard);
+    assert!(removed.is_creature(host));
+    assert!(removed.keywords(host).contains(Keywords::FLYING));
+    assert!(!removed.has_subtype(host, "Treasure"));
+    root.state.players[p.index()].mana = [0; 6];
+    let spell = put(&mut root, p, "Unsummon", Zone::Hand);
+    act(&mut root, Action::AnnounceCast { card: spell });
+    act(
+        &mut root,
+        Action::ChooseTarget {
+            target: Target::Card(another),
+        },
+    );
+    if root.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut root, Action::FinishTargets);
+    }
+    let grantor = root.object_ref(attachment);
+    let tap = Action::TapGrantedMana {
+        card: host,
+        grantor,
+        production: [0, 1, 0, 0, 0, 0],
+    };
+    let checkpoint = root.snapshot();
+    let mut index = root.clone();
+    let i = index
+        .legal_actions()
+        .iter()
+        .position(|a| a == &tap)
+        .unwrap();
+    act(&mut root, tap);
+    index.apply_index(p, index.revision(), i).unwrap();
+    assert_eq!(root.snapshot(), index.snapshot());
+    pay(&mut root);
+    settle(&mut root);
+    assert_eq!(root.object_view(host).zone, Zone::Graveyard);
+    assert_eq!(root.object_view(attachment).zone, Zone::Graveyard);
+    assert_eq!(root.object_view(another).zone, Zone::Hand);
+    index.restore(&checkpoint).unwrap();
+    assert!(index.on_battlefield(host));
+}
+const HAS_RED: StatValue = StatValue::AttachedPermanentHasColor(ChoiceColor::Red);
+const RED_AURA: CardRules = CardRules {
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    aura: Some(AuraSpec {
+        kinds: 1,
+        relation: -1,
+        bonus: NO_BONUS,
+    }),
+    keywords: Keywords::FLASH,
+    static_groups: &[
+        StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::RemoveLiveAbilities(
+                LiveStaticEffect {
+                    recipients: LiveStatRecipients::AttachedOfColor(ChoiceColor::Red),
+                    condition: None,
+                    power: None,
+                    toughness: None,
+                    bonus_power: 0,
+                    bonus_toughness: 0,
+                    keywords: Keywords::NONE,
+                    cannot_block_subtype: None,
+                },
+            )],
+        },
+        StaticAbilityGroup {
+            line: 2,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::AttachedUntap(
+                UntapRestriction::ControllerStep,
+            )],
+        },
+    ],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::InterveningIf {
+            guard: StepGuard::Expression {
+                value: HAS_RED,
+                minimum: Some(1),
+                maximum: None,
+            },
+            event: &TriggerCondition::SelfEnters,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::TapAttached],
+    }],
+    ..CardRules::EMPTY
+};
+#[test]
+fn attached_color_is_live_for_removing_abilities_and_is_rechecked_for_the_entry_tap() {
+    let aura = Card::from_name("Charmed Sleep").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &RED_AURA)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let dragon = put(&mut game, p.other(), "Shivan Dragon", Zone::Battlefield);
+    let blue = put(&mut game, p.other(), "Air Elemental", Zone::Battlefield);
+    let original = game.object_ref(dragon);
+    let enchant = spawn(&mut game, p, aura, Zone::Hand);
+    cast(&mut game, enchant, Some(Target::Card(dragon)));
+    pass_pair(&mut game);
+    assert!(!game.keywords(dragon).contains(Keywords::FLYING));
+    assert!(game.keywords(blue).contains(Keywords::FLYING));
+    assert_eq!(game.state.stack.last().unwrap().source.unwrap().id, enchant);
+    let mut changed = game.clone();
+    changed.apply_temporary_copy(
+        original,
+        CopyRecipe::new(Card::from_name("Air Elemental").unwrap()),
+        CopyDeadline::Permanent,
+    );
+    settle(&mut changed);
+    assert!(!changed.object_view(dragon).tapped);
+    assert!(changed.keywords(dragon).contains(Keywords::FLYING));
+    settle(&mut game);
+    assert!(game.object_view(dragon).tapped);
+    game.grant_keyword_effects_for_incarnation(&[dragon], game.object_ref(blue), Keywords::FLYING);
+    assert!(game.keywords(dragon).contains(Keywords::FLYING));
+    game.untap_objects(&[dragon], untap_rules::UntapCause::Effect);
+    assert!(!game.object_view(dragon).tapped);
+    let second = spawn(&mut changed, p, aura, Zone::Hand);
+    cast(&mut changed, second, Some(Target::Card(blue)));
+    pass_pair(&mut changed);
+    assert!(changed.state.stack.is_empty());
+    assert!(!changed.object_view(blue).tapped);
+}

@@ -2276,6 +2276,10 @@ pub(super) trait CharacteristicWorld {
                 self.counter_count(id, counter) > 0
                     && !self.subtypes(id).has(self.definition(id), subtype)
             }
+            LiveStatRecipients::AttachedOfColor(color) => {
+                self.attachment_link(source, self.reference(id))
+                    && self.colors(id) & (1 << color.index()) != 0
+            }
             LiveStatRecipients::Attached => provider.attached_to == Some(self.reference(id)),
             LiveStatRecipients::CreaturesAttackingYou => {
                 self.attacking_defender(id) == Some(CombatDefender::Player(provider.controller))
