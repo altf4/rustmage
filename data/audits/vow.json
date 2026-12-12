@@ -6305,5 +6305,35 @@
       "source": "Mage/src/main/java/mage/game/command/emblems/ChandraDressedToKillEmblem.java",
       "java_sha256": "3ec7d930e5c33f21c9bc95a3f789446cebf203a90f68c3c3d9943d03a7c01896"
     }
+  ],
+  "engine_audit_followups": [
+    {
+      "reference_printing": "65",
+      "obligation": "An unentitled controller can attempt a hidden play by public marker without seeing which card types or timings work. A viewer’s access endures control changes and source departure."
+    },
+    {
+      "reference_printing": "152",
+      "obligation": "Each damaging creature is a separate trigger. Use its controller at resolution or its last known controller upon departure, and honor the exact color-only spending permission including explicit colorless symbols."
+    },
+    {
+      "reference_printing": "169",
+      "obligation": "Apply the replacement to simultaneous damage with preventable and unpreventable components, and measure counters actually removed before queuing the reflexive ability."
+    },
+    {
+      "reference_printing": "183",
+      "obligation": "Capture source, exact exiled incarnation and ability cohort before the exit from exile. Evaluate casts only on successful completion, independently of the chosen play permission."
+    },
+    {
+      "reference_printing": "200",
+      "obligation": "Grant a hidden acquired mana ability to any land until cleanup without granting it to the printed source. Project and pay exactly three green mana for the land controller."
+    },
+    {
+      "reference_printing": "220",
+      "obligation": "Freeze the attacking object as the recipient at declaration. If it is a Vehicle that later stops being a creature, a successful optional Forest sacrifice still grants trample to that exact permanent."
+    },
+    {
+      "mechanic": "Daybound and nightbound",
+      "obligation": "At night a physically represented transforming double-faced daybound card enters on its back face. A resolving copy becomes a token, enters front face up and then transforms. Entry and transform triggers discriminate these cases."
+    }
   ]
 }
