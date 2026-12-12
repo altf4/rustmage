@@ -271,7 +271,9 @@ impl EntryProjection {
                 g.fragments.iter().any(|f| {
                     matches!(
                         f,
-                        F::RemoveAttachedAbilities | F::LoyaltyPlaneswalkerCreature
+                        F::RemoveAttachedAbilities
+                            | F::RemoveLiveAbilities(_)
+                            | F::LoyaltyPlaneswalkerCreature
                     )
                 })
             }) {

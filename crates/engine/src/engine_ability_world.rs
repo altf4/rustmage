@@ -1725,7 +1725,10 @@ pub(super) trait CharacteristicWorld {
             state
                 .ability_removal_sources
                 .iter()
-                .any(|&source| self.attachment_link(source, recipient))
+                .any(|&source| self.attachment_link(source, recipient) ||
+                    self.definition(source.card).static_ability_groups().iter().flat_map(|group|group.fragments).any(|fragment|
+                        matches!(fragment, StaticAbilityFragment::RemoveLiveAbilities(effect) if self.live_applies(source,effect,id))
+                    ))
         }) || ability_evaluation::evaluate_abilities(self).result.objects[id as usize].printed
     }
 
@@ -2241,6 +2244,13 @@ pub(super) trait CharacteristicWorld {
             return false;
         }
         let member = match effect.recipients {
+            LiveStatRecipients::ControlledCreatureTokens => {
+                target.controller == provider.controller && target.is_token()
+            }
+            LiveStatRecipients::CreaturesWithoutSubtypeWithCounter { subtype, counter } => {
+                self.counter_count(id, counter) > 0
+                    && !self.subtypes(id).has(self.definition(id), subtype)
+            }
             LiveStatRecipients::Attached => provider.attached_to == Some(self.reference(id)),
             LiveStatRecipients::CreaturesAttackingYou => {
                 self.attacking_defender(id) == Some(CombatDefender::Player(provider.controller))

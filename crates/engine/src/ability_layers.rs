@@ -730,6 +730,8 @@ pub enum StaticAbilityFragment {
     /// Predefined Cursed Role sets both axes in layer 7b.
     PredefinedRoleBase,
     RemoveAttachedAbilities,
+    /// Layer six of a continuous effect whose layer-seven recipients use the same live clause.
+    RemoveLiveAbilities(LiveStaticEffect),
     RemoveAttachedKeywords(Keywords),
     /// Remove the listed abilities in layer six while an earlier-layer condition holds.
     RemoveAttachedKeywordsIf {

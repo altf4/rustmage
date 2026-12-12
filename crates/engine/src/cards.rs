@@ -7828,6 +7828,8 @@ pub enum LiveStatRecipients {
     ModifiedCreaturesYouControl,
     CreaturesAttackingYou,
     ControlledCreaturesWithCounter(CounterKind),
+    ControlledCreatureTokens,
+    CreaturesWithoutSubtypeWithCounter { subtype: &'static str, counter: CounterKind },
     Attached,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

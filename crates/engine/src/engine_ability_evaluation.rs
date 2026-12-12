@@ -1165,7 +1165,11 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             let removes_loyalty_creature = origin.fragments.iter().any(|fragment| {
                 matches!(fragment, StaticAbilityFragment::LoyaltyPlaneswalkerCreature)
             });
-            let removes = removes_attachment || removes_loyalty_creature;
+            let live_removal = origin.fragments.iter().find_map(|fragment| match fragment {
+                StaticAbilityFragment::RemoveLiveAbilities(effect) => Some(effect),
+                _ => None,
+            });
+            let removes = removes_attachment || removes_loyalty_creature || live_removal.is_some();
             let removed_keywords =
                 origin
                     .fragments
@@ -1320,6 +1324,11 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                             characteristic_layers::loyalty_creature_applications(world, id)
                                 .any(|timestamp| timestamp == time)
                         })
+                        .collect()
+                } else if let Some(effect) = live_removal {
+                    (0..game.state.objects.len())
+                        .map(|id| id as CardId)
+                        .filter(|&id| world.live_applies(source, effect, id))
                         .collect()
                 } else if removes_attachment || removes_keywords {
                     object

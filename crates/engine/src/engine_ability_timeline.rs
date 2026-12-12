@@ -89,7 +89,7 @@ impl Card {
                             | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
                             | StaticAbilityFragment::LinkedExileKeywords(_)
                         | StaticAbilityFragment::AttachedLinkedExileKeywords(_)
-                            | StaticAbilityFragment::RemoveAttachedAbilities
+                            | StaticAbilityFragment::RemoveAttachedAbilities | StaticAbilityFragment::RemoveLiveAbilities(_)
                             | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                             | StaticAbilityFragment::RemoveAttachedKeywords(_)
                             | StaticAbilityFragment::RemoveAttachedKeywordsIf { .. }
@@ -234,6 +234,7 @@ impl Game {
                     matches!(
                         fragment,
                         StaticAbilityFragment::RemoveAttachedAbilities
+                            | StaticAbilityFragment::RemoveLiveAbilities(_)
                             | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                     )
                 })
