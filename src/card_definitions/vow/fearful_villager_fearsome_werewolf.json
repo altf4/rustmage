@@ -4,7 +4,7 @@
   "oracle_id": "5fd09dbc-8bcd-4fe0-91b5-b00e721fa7eb",
   "facts_sha256": "555cee3f4ca6de90a15b32524ce4595335a18c20e1210f672c3c67b4157cf1c3",
   "physical_metadata_sha256": "c0bfbcc29dc93bda57088b8276b198d9bb807282e151cec177eef6a504c3a328",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FearfulVillager.java",
   "java_sha256": "82764972dd502b75c236a6e31f3c83a9830dd39226da0ec5a087d4e305fd6200",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::bound_werewolves_transform_together_and_keep_face_specific_spells_and_stats",
   "scryfall_reference": {
     "scryfall_id": "5eb3a08e-1d31-4ab9-854f-a86b060696ec",
     "set": "vow",

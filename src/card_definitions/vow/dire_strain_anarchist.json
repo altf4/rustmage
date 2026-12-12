@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "4a48d978becfb87fb7c6f2ba500079fdc5a32edfd4cec99d9047b60fc8f4f7b1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VolatileArsonist.java",
   "java_sha256": "e601cda620099a843b81cde17d35881e5b8c1fa3c56b43634e8ebb848342172a",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::arsonist_and_anarchist_attack_with_three_independently_optional_recipients",
   "scryfall_reference": {
     "scryfall_id": "87a02ac1-c43a-43cc-9c2b-628cfdeb4cbf",
     "set": "vow",

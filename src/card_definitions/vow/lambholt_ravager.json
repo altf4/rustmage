@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "b048a3bbdb226ea7de36730632d3e35275640b3fb35e41e8bf3d22a4f156cd4d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LambholtRaconteur.java",
   "java_sha256": "fc5559ae26853ecf885829c9122f5c6cc49b96e65d2f5045667a4ad7d72b5665",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::bound_werewolves_transform_together_and_keep_face_specific_spells_and_stats",
   "scryfall_reference": {
     "scryfall_id": "0cbee24c-9147-46cb-a5f9-8d919c021aa4",
     "set": "vow",

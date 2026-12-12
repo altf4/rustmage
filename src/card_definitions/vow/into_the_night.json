@@ -4,7 +4,7 @@
   "oracle_id": "58c131f3-c623-4324-b061-9535018676b6",
   "facts_sha256": "b98cf6ed59c56a6ec21b327c02839d72004dde13aa9840d40de11f218cd97cf5",
   "physical_metadata_sha256": "f550431155c6455c8fcaa77ede941f039c05233f1cf5c24a598b79f31e6c7212",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IntoTheNight.java",
   "java_sha256": "858300637aed4c1e9c2aa97e7ccbb3ef0189111907c8098adae02f01237d2603",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::bound_werewolves_transform_together_and_keep_face_specific_spells_and_stats",
   "scryfall_reference": {
     "scryfall_id": "b5a96286-0dda-4761-a1c5-241288c36275",
     "set": "vow",

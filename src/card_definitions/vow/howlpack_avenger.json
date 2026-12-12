@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "fe62f1b5314ca570e231c3307b5214a11dc07d4f546c36dd6e4df1ca3fd53ce5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IllTemperedLoner.java",
   "java_sha256": "a20a98b5018533f2647646f951fdc6b96b810131ad701351a8b3fe278c719d17",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::watcher_and_loner_use_the_current_face_for_damage_costs_and_echoes",
   "scryfall_reference": {
     "scryfall_id": "f3d1e90b-0c99-46da-b4f6-4b7be27dbd5c",
     "set": "vow",
