@@ -64,3 +64,12 @@ pub(super) fn step(g: &mut Game, s: Step) {
     g.begin_step(s);
     g.prepare_triggers();
 }
+pub(super) fn attackers(g: &mut Game, cards: &[CardId]) {
+    g.state.step = Step::Attackers;
+    g.state.pending = Pending::Attackers;
+    for &card in cards {
+        g.state.objects[card as usize].summoning_sick = false;
+        act(g, Action::Attack { card });
+    }
+    act(g, Action::FinishAttackers);
+}

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "5420e0b2dfe18ef5941a72c4a70c0c5fd258c5a90f75177ce55dbbfc5bd3adb7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AvabruckCaretaker.java",
   "java_sha256": "85b12f5303fd65d71cb0e111b9dd59c20a08e726b39458395f61e845069a592d",

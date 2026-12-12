@@ -4,7 +4,7 @@
   "oracle_id": "90379825-1894-4b79-bf72-445175e97ffb",
   "facts_sha256": "d2fec7a5b16777394820c6a0ed3c89e4a95ff20bed8b9a764045d69ebb190174",
   "physical_metadata_sha256": "ae959b0869bb7fa6e786cadd7bf2b4ac3594bbaae2b068ca91169c1fd4e50a59",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UlvenwaldOddity.java",
   "java_sha256": "4e274b0baefd358356bcfc0dbdf7bae5ebd70de094c75d16ffe63bfb32f4d44c",

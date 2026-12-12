@@ -4,7 +4,7 @@
   "oracle_id": "34237f39-1db3-4b3d-b87b-5fd1fbd5462a",
   "facts_sha256": "5c6e29fa57e743793911d765841ef61ea27979c45f8f401320d0338cb461b8dd",
   "physical_metadata_sha256": "9469d7ed939c27fa51e90494dd2da75ff834a11982f0b2a5637e1fd30c38c921",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WolfStrike.java",
   "java_sha256": "f521f6b0b597366aa19df55ad761d40cfac88202048842959130d94ea84f8d96",

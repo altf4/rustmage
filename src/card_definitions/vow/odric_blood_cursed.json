@@ -4,7 +4,7 @@
   "oracle_id": "690f79f3-e6a5-4542-8401-61a9bf645d55",
   "facts_sha256": "7fea16e6c3dca5bf97d93a228e13c9e1eaac08b8551601072d55fc312df5399d",
   "physical_metadata_sha256": "f58240a4bfb7324276a2d30475111a7b40a76e31771bf7558fc59c0b8f5c27b7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OdricBloodCursed.java",
   "java_sha256": "ef3855f929293c87bcaabf6764b82a0072e334d6d6cf7cc075394d73f58b4ef8",

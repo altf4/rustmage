@@ -4,7 +4,7 @@
   "oracle_id": "730be0d6-2612-44d6-9d36-e1fc6510c6bd",
   "facts_sha256": "c3dbab4b580b71c1249258f407d6939a9fdf126a77dc89085401528c9c91dceb",
   "physical_metadata_sha256": "4f0c256a13e4cd888a970f4b6c33b76f01f969f5f2ba7d378d7472a27d26338a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AvabruckCaretaker.java",
   "java_sha256": "85b12f5303fd65d71cb0e111b9dd59c20a08e726b39458395f61e845069a592d",

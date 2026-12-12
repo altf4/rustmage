@@ -4,7 +4,7 @@
   "oracle_id": "472756f7-7fb8-4630-be14-d78bb9c99157",
   "facts_sha256": "c6ae46f9b2de1fdb7b417902fcbbf245be1f37882459a6cce2b2bba23488e4c0",
   "physical_metadata_sha256": "d170657b49d50a1e2731e584bb480e5bf0d6f97535aa135a44dd4e1eaa1f5a80",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SigardianPaladin.java",
   "java_sha256": "b8fced87730f5bf97acd1e318475ebc3fcf6b732dd15277433e4f9814b8c265c",

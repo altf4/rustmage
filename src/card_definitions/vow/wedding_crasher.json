@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "45a2d5cd4d9df009170f679d8f4e9e089f193e780845b072fbdb4b7e4060a50b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WolfkinOutcast.java",
   "java_sha256": "cdba789ffa6962797bd2ed43a43e2680def4aef9eeea30be7f21cc48602d3829",

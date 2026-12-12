@@ -4,7 +4,7 @@
   "oracle_id": "8922a91e-3d15-4351-8d77-e0d6bc4de82e",
   "facts_sha256": "e8f47753330f90853eab30ac11cb42c6da9ad1384a44f0dc6f9d9de5d00c1d1e",
   "physical_metadata_sha256": "f50024a35a510cb39822acf5f6862c6b0a4fa68bba8cad9be8e9975fc36ab90e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OliviaCrimsonBride.java",
   "java_sha256": "185195bf7ee806fd43e824afd98ab443592577236d257b3798b93b128b79ea10",

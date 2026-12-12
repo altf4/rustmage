@@ -4,7 +4,7 @@
   "oracle_id": "1829f1dc-1fa9-4361-b318-d4dee280e6fd",
   "facts_sha256": "6b24acdc8e18e5f99837b766f12e69bb8262ecd9742822aab242155581b34274",
   "physical_metadata_sha256": "531d1e399cc61d86244eee1f0d66fd0e44599ae48ba9a2b9cc58b269832291fe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AnjeMaidOfDishonor.java",
   "java_sha256": "29a42813a90d26367dd108b3d2b7d6602f941d01f61b9d0128b0c818c374de34",

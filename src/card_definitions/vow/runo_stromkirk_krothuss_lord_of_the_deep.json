@@ -4,7 +4,7 @@
   "oracle_id": "70d7d1a7-9d39-44ec-a4ea-a70ffa453d23",
   "facts_sha256": "c96eaacd778c7c274e2f62cfff15a73d57967052d9a7507325d44e618df89946",
   "physical_metadata_sha256": "be809604417aa424d823f47beffa7be7d551d9e07938547611ff7afa201d0855",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RunoStromkirk.java",
   "java_sha256": "63aafb5dcb37460aa58a2bff658292c188436c698204ae8f61637910e3a95c6a",

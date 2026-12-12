@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "9d3f73aa227f04d4c01f5b4ae87fa969c0d6a5c7ea95f26988397af2b1fac84b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DormantGrove.java",
   "java_sha256": "94331742c336f02a904649c9ecbe0e006d7eb72e647b6605a53d2cb37c31062a",

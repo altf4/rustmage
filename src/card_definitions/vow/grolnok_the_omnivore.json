@@ -4,7 +4,7 @@
   "oracle_id": "53029460-50a0-4934-8fa9-0271517cd5d0",
   "facts_sha256": "4858656432491368846c502e3c6bf10b41146f3fb4ad0e562dd7090f7623a2df",
   "physical_metadata_sha256": "36bf5e1821d122612a7c2da0081cff2d434d47abb14cdb7c5775c138917ea56a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GrolnokTheOmnivore.java",
   "java_sha256": "d1de01d2589fd89e9c1b548dda20a6fc9de9e05aadff6a5faec4b991e28d284d",

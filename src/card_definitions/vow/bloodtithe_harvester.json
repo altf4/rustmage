@@ -4,7 +4,7 @@
   "oracle_id": "419a8ab2-cff6-4811-a559-8791c9bb3d8e",
   "facts_sha256": "3a67c5f1cba3849f67271e40b70973c4f64f010faba363bfe48042bdd4ed79ca",
   "physical_metadata_sha256": "e8da88a0b455a1c065b64c1e80500282e5e87f1d486132f56ac422dcdb42d8d0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodtitheHarvester.java",
   "java_sha256": "0bd74e652f8f4e380c14fc8856b060748abdbf94826c10deedb4aa5219a55b5f",

@@ -4,7 +4,7 @@
   "oracle_id": "8845ba0d-c2f4-49e4-b06e-54a06a8297e0",
   "facts_sha256": "dbc20a07bd8d0b2b2e074f4fceb6ed5537ad68cc43b8df5274dba979acaa7007",
   "physical_metadata_sha256": "fb5e2574e1bc462f4b2d997d56263ad5a446dca678fb6e1e9860630efa6af17f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrineComber.java",
   "java_sha256": "ced7b271fe50a5ffda487ee0baee6cb3fe69720f7231b92e6de5448891b97c6c",

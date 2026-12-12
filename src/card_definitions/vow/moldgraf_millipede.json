@@ -4,7 +4,7 @@
   "oracle_id": "48edac92-0dd8-4274-bf1b-122243770540",
   "facts_sha256": "187f5c25c160f99fbc4bda7578fad867205bcadb98c6119af508ee78187dd963",
   "physical_metadata_sha256": "9deec7945f0b8de28858e9d829c967a12b042dac68fe9edb857d8edc82f79e7a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoldgrafMillipede.java",
   "java_sha256": "5a61156ede9dce72a5829f166bfe4c29fc4f18f59e23a22a12b2269d580a5879",

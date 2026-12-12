@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "254372aab555feba85e8dd8d33c21c03604d558b9f1aa66a6282f312ad355159",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChildOfThePack.java",
   "java_sha256": "47a6c101de84c71126d99738f2493d4099831aa0f7f8b15a0f3fa46b985bb87f",

@@ -4,7 +4,7 @@
   "oracle_id": "a9c5b155-7c09-4100-9679-8fca2b5e9222",
   "facts_sha256": "0dcf2ec86ce90f9266e7b0a83ef23617ada3202766026b70235f8edb70d4af66",
   "physical_metadata_sha256": "1123c6d4978c8627d15f01cd61c885ce2d9ac52e544ce58451ee4fad98c330eb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChildOfThePack.java",
   "java_sha256": "47a6c101de84c71126d99738f2493d4099831aa0f7f8b15a0f3fa46b985bb87f",

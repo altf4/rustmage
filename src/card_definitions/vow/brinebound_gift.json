@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "673bc179235056f7481435759840e1c81b4d2cbbe601fdb7c94d1432cda79c80",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrineComber.java",
   "java_sha256": "ced7b271fe50a5ffda487ee0baee6cb3fe69720f7231b92e6de5448891b97c6c",
