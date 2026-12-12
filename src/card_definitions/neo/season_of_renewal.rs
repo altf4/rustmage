@@ -52,7 +52,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     max_mana: u32::MAX,
                 }),
             ]),
-            program: &[Instruction::ReturnAllTargetsToHand],
+            program: &[
+                Instruction::ReturnToHand,
+                Instruction::SelectGroup(1),
+                Instruction::ReturnToHand,
+            ],
         },
     ]),
     mode_counts: Some(&[1, 1, 2]),

@@ -346,3 +346,45 @@ fn gloomshrieker_recovers_any_permanent_then_a_destroy_spell_exiles_its_exact_ob
     settle(&mut g);
     assert_eq!(g.object_view(source).zone, Zone::Exile);
 }
+
+#[test]
+fn seasons_modes_create_separate_graveyard_events_and_do_not_move_the_same_card_twice() {
+    let p = Player::P1;
+    for same in [false, true] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Ark of Hunger", Zone::Battlefield);
+        let creature = put(&mut g, p, "Fang of Shigeki", Zone::Graveyard);
+        let enchantment = if same {
+            creature
+        } else {
+            put(&mut g, p, "Roaring Earth", Zone::Graveyard)
+        };
+        let spell = put(&mut g, p, "Season of Renewal", Zone::Hand);
+        act(&mut g, Action::AnnounceCast { card: spell });
+        act(&mut g, Action::ChooseMode { mode: 2 });
+        act(&mut g, target(creature));
+        if g.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut g, Action::FinishTargets);
+        }
+        act(&mut g, target(enchantment));
+        finish(&mut g);
+        pass_pair(&mut g);
+        while g
+            .legal_actions()
+            .iter()
+            .any(|action| matches!(action, Action::PutTrigger { .. }))
+        {
+            choose(&mut g, |action| matches!(action, Action::PutTrigger { .. }));
+        }
+        let expected = if same { 1 } else { 2 };
+        assert_eq!(g.state.stack.len(), expected);
+        assert_eq!(g.object_view(creature).zone, Zone::Hand);
+        assert_eq!(g.object_view(enchantment).zone, Zone::Hand);
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].life, 20 + expected as i128);
+        assert_eq!(
+            g.state.players[p.other().index()].life,
+            20 - expected as i128
+        );
+    }
+}
