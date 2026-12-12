@@ -1112,11 +1112,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         {
                             keywords = keywords.union(grant)
                         }
-                        StaticAbilityFragment::ControlledTappedKeywords {
-                            other,
-                            keywords: grant,
-                        } if target.controller == object.controller
-                            && target.tapped
+                        StaticAbilityFragment::ControlledTappedKeywords { other, keywords: grant } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { other, keywords: grant } if target.controller == object.controller
+                            && target.tapped == matches!(fragment, StaticAbilityFragment::ControlledTappedKeywords { .. })
                             && self.is_creature(id)
                             && (!other || id != source) =>
                         {

@@ -4991,6 +4991,11 @@ pub enum Instruction {
         group: u16,
         minimum: i32,
     },
+    /// The exact subject cannot be blocked by creatures with the specified power or less this turn.
+    ProhibitBlockerPowerAtMost {
+        subject: Subject,
+        maximum: i32,
+    },
     /// Require each exact creature in the announced target group to be blocked this turn.
     RequireTargetsBlocked {
         group: u16,

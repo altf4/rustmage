@@ -671,8 +671,17 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             keywords
         }
-        StaticAbilityFragment::ControlledTappedKeywords { other, keywords } => {
-            if !own || !target.tapped || world.kinds(id) & 1 == 0 || (other && id == source.card) {
+        StaticAbilityFragment::ControlledTappedKeywords { other, keywords }
+        | StaticAbilityFragment::ControlledUntappedCreatureKeywords { other, keywords } => {
+            let tapped = matches!(
+                fragment,
+                StaticAbilityFragment::ControlledTappedKeywords { .. }
+            );
+            if !own
+                || target.tapped != tapped
+                || world.kinds(id) & 1 == 0
+                || (other && id == source.card)
+            {
                 return None;
             }
             keywords
@@ -1238,7 +1247,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..)
                         | StaticAbilityFragment::ControlledEquippedCreatureKeywords(_)
                         | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
-                        | StaticAbilityFragment::ControlledTappedKeywords { .. }
+                        | StaticAbilityFragment::ControlledTappedKeywords { .. } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
                         | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
                         | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                         | StaticAbilityFragment::ChosenPlaneswalkerHexproof

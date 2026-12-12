@@ -2860,7 +2860,7 @@ impl Game {
                             matches!(
                                 f,
                                 crate::cards::StaticAbilityFragment::OtherSubtypeEntryCounters(_)
-                                    | crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters { .. }
+                                    | crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters { .. } | crate::cards::StaticAbilityFragment::OtherSubtypeEntryCountersAfterOpponentLifeLoss { .. }
                                     | crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue { .. }
                                     | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
                                     | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat { .. }
@@ -2956,17 +2956,19 @@ impl Game {
                             }
                         }
                     }
-                    if let crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters {
-                        subtype,
-                        kind,
-                        amount,
-                    } = *fragment
+                    if let Some((subtype, kind, amount, other)) = fragment
+                        .controlled_subtype_entry_counters(|| {
+                            self.state.players[source.controller.other().index()]
+                                .life_lost_this_turn
+                                > 0
+                        })
                         && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
                     {
                         for movement in moves.iter_mut() {
                             if !movement.skipped
                                 && movement.destination == Zone::Battlefield
                                 && movement.controller == source.controller
+                                && (!other || movement.before.reference != self.object_ref(id))
                                 && self.entry_replacement_has_subtype(movement, subtype)
                             {
                                 movement.counters.add(kind, amount);

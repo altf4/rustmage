@@ -211,7 +211,12 @@ impl Game {
             let attacker = self.object_ref(attacker);
             rules.blocker_power_limits.iter().any(|limit| {
                 limit.attacker == attacker && self.stats(blocker).power >= i128::from(limit.minimum)
-            })
+            }) || rules
+                .blocker_power_ceilings
+                .iter()
+                .any(|&(object, maximum)| {
+                    object == attacker && self.stats(blocker).power <= i128::from(maximum)
+                })
         }) || self.live_attachments_with(self.object_ref(attacker), |fragment| {
             matches!(fragment, StaticAbilityFragment::AttachedCannotBeBlockedByPowerAtLeast(minimum) if self.stats(blocker).power >= *minimum)
         }).next().is_some() || self.active_rule_fragment(attacker, |fragment| {

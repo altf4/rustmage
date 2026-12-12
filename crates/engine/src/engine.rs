@@ -4803,6 +4803,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub blocker_power_limits: Vec<BlockerPowerLimitView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub blocker_power_ceilings: Vec<(ObjectRef, i32)>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub blocker_color_prohibitions: Vec<BlockerColorProhibitionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub sneak_entries: Vec<ObjectRef>,
@@ -13695,6 +13697,7 @@ impl Game {
             rules.must_be_blocked.clear();
             rules.creature_requirements.clear();
             rules.blocker_power_limits.clear();
+            rules.blocker_power_ceilings.clear();
             rules.blocker_color_prohibitions.clear();
             rules.must_attack_this_combat.clear();
             rules.clear_phase_schedule();
@@ -14929,6 +14932,17 @@ impl Game {
                     .filter(|limit| {
                         self.on_battlefield(limit.attacker.card)
                             && self.object_ref(limit.attacker.card) == limit.attacker
+                    })
+                    .collect()
+            }),
+            blocker_power_ceilings: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
+                rules
+                    .blocker_power_ceilings
+                    .iter()
+                    .copied()
+                    .filter(|(attacker, _)| {
+                        self.on_battlefield(attacker.card)
+                            && self.object_ref(attacker.card) == *attacker
                     })
                     .collect()
             }),

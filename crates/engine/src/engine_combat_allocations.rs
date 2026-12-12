@@ -46,6 +46,7 @@ pub(super) struct CombatRulesState {
     pub must_be_blocked: Vec<ObjectRef>,
     pub creature_requirements: Vec<CombatRequirementRow>,
     pub blocker_power_limits: Vec<BlockerPowerLimitView>,
+    pub blocker_power_ceilings: Vec<(ObjectRef, i32)>,
     pub blocker_color_prohibitions: Vec<BlockerColorProhibitionView>,
     pub sneak_entries: Option<SharedVec<ObjectRef>>,
     pub must_attack_this_combat: Vec<ObjectRef>,
@@ -114,6 +115,7 @@ impl CombatRulesState {
                 + self.must_attack_next_combat.len())
                 * std::mem::size_of::<ObjectRef>()
             + self.creature_requirements.len() * std::mem::size_of::<CombatRequirementRow>()
+            + self.blocker_power_ceilings.len() * std::mem::size_of::<(ObjectRef, i32)>()
             + self.blocker_power_limits.len() * std::mem::size_of::<BlockerPowerLimitView>()
             + self.blocker_color_prohibitions.len()
                 * std::mem::size_of::<BlockerColorProhibitionView>()
@@ -647,6 +649,30 @@ impl Game {
                 limit.minimum = limit.minimum.min(minimum);
             } else {
                 limits.push(BlockerPowerLimitView { attacker, minimum });
+            }
+        }
+    }
+
+    pub(super) fn prohibit_blocker_power_at_most(
+        &mut self,
+        item: &SpellView,
+        subject: Subject,
+        maximum: i32,
+    ) {
+        for id in self.keyword_subjects(item, subject) {
+            if !self.on_battlefield(id) {
+                continue;
+            }
+            let attacker = self.object_ref(id);
+            let rows = &mut self
+                .state
+                .combat_rules
+                .get_or_insert_with(Default::default)
+                .blocker_power_ceilings;
+            if let Some((_, bound)) = rows.iter_mut().find(|(object, _)| *object == attacker) {
+                *bound = (*bound).max(maximum);
+            } else {
+                rows.push((attacker, maximum));
             }
         }
     }

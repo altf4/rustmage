@@ -498,6 +498,12 @@ pub enum StaticAbilityFragment {
         kind: CounterKind,
         amount: u64,
     },
+    /// Additional counter on other controlled entrants of the subtype if an opponent lost life this turn.
+    OtherSubtypeEntryCountersAfterOpponentLifeLoss {
+        subtype: &'static str,
+        kind: CounterKind,
+        amount: u64,
+    },
     /// Controlled creatures enter with an additional +1/+1 counter per land
     /// that previously entered under this provider controller this turn.
     ControlledCreatureEntryCountersForLandsEntered,
@@ -564,6 +570,11 @@ pub enum StaticAbilityFragment {
     },
     /// Live grant to tapped controlled creatures, including virtual payment taps.
     ControlledTappedKeywords {
+        other: bool,
+        keywords: Keywords,
+    },
+    /// Live grant to untapped controlled creatures, including virtual payment taps.
+    ControlledUntappedCreatureKeywords {
         other: bool,
         keywords: Keywords,
     },
@@ -1143,6 +1154,25 @@ pub enum StaticAbilityFragment {
 }
 
 impl StaticAbilityFragment {
+    pub(crate) fn controlled_subtype_entry_counters(
+        self,
+        opponent_lost_life: impl FnOnce() -> bool,
+    ) -> Option<(&'static str, CounterKind, u64, bool)> {
+        match self {
+            Self::ControlledSubtypeEntryCounters {
+                subtype,
+                kind,
+                amount,
+            } => Some((subtype, kind, amount, false)),
+            Self::OtherSubtypeEntryCountersAfterOpponentLifeLoss {
+                subtype,
+                kind,
+                amount,
+            } if opponent_lost_life() => Some((subtype, kind, amount, true)),
+            _ => None,
+        }
+    }
+
     pub(crate) fn attachment_mana_matches_kinds(self, kinds: u16) -> bool {
         match self {
             Self::AttachmentCreatureMana(_) => kinds & 1 != 0,

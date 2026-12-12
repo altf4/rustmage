@@ -5700,6 +5700,7 @@ impl Game {
                     | Instruction::AttachTargetEquipmentToEntering
                     | Instruction::MayAttachSource { .. }
                     | Instruction::RequireTargetsBlocked { .. }
+                    | Instruction::ProhibitBlockerPowerAtMost { .. }
                     | Instruction::RestrictBlockerPower { .. }
                     | Instruction::AttachPriorSourceEquipment { .. }
                     | Instruction::AttachEquipmentByGroups { .. }
@@ -11916,6 +11917,9 @@ impl Game {
                 }
                 Instruction::ProhibitBlocksThisTurn(players) => {
                     self.prohibit_blocks_this_turn(&item, players);
+                }
+                Instruction::ProhibitBlockerPowerAtMost { subject, maximum } => {
+                    self.prohibit_blocker_power_at_most(&item, subject, maximum)
                 }
                 Instruction::RestrictBlockerPower { group, minimum } => {
                     self.restrict_blocker_power(&item, group, minimum);

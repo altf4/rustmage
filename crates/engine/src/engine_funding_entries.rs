@@ -1688,17 +1688,17 @@ impl FundingState<'_> {
                                 }
                             }
                         }
-                        if let crate::cards::StaticAbilityFragment::ControlledSubtypeEntryCounters {
-                            subtype,
-                            kind,
-                            amount,
-                        } = *fragment
+                        if let Some((subtype, kind, amount, other)) = fragment
+                            .controlled_subtype_entry_counters(|| {
+                                self.lost_life(provider.controller.other())
+                            })
                             && self.fragment_available(id, |f| std::ptr::eq(f, fragment))
                         {
                             for movement in &mut moves {
                                 if !movement.skipped
                                     && movement.destination == Zone::Battlefield
                                     && movement.controller == provider.controller
+                                    && (!other || movement.before.reference != self.reference(id))
                                     && self.entry_replacement_has_subtype(movement, subtype)
                                 {
                                     movement.counters.add(kind, amount);
