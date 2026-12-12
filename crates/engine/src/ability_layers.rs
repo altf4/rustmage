@@ -1014,6 +1014,12 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         modifier: StaticModifier,
     },
+    /// Each recipient scales independently with its current quantity of this counter.
+    CreatureCounterScaling {
+        kind: CounterKind,
+        filter: CreatureFilter,
+        stats: Stats,
+    },
     /// Live layer-7c bonus while the exact granting source meets its counter threshold.
     SourceCounterBonus {
         kind: CounterKind,

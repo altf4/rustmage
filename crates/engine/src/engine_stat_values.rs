@@ -165,6 +165,15 @@ impl Game {
                             && kinds(recipient.card, world.object(recipient.card)) & 1 != 0
                     }),
             ),
+            StatValue::AttachedPermanentHasSubtype(name) => i128::from(
+                world
+                    .object(source.card)
+                    .attached_to
+                    .is_some_and(|recipient| {
+                        world.attachment_link(source, recipient)
+                            && subtypes(recipient.card).has(world.object(recipient.card).card, name)
+                    }),
+            ),
             StatValue::UnspentMana => {
                 i128::try_from(world.unspent_mana(owner)).unwrap_or(i128::MAX)
             }

@@ -16301,7 +16301,14 @@ impl Game {
                     power,
                     toughness,
                 } => {
-                    self.grow_permanent_group(&item, filters, None, power, toughness);
+                    self.grow_permanent_group(
+                        &item,
+                        filters,
+                        None,
+                        Keywords::NONE,
+                        power,
+                        toughness,
+                    );
                 }
                 Instruction::GrowColoredPermanentGroup {
                     filters,
@@ -16309,7 +16316,22 @@ impl Game {
                     power,
                     toughness,
                 } => {
-                    self.grow_permanent_group(&item, filters, Some(colors), power, toughness);
+                    self.grow_permanent_group(
+                        &item,
+                        filters,
+                        Some(colors),
+                        Keywords::NONE,
+                        power,
+                        toughness,
+                    );
+                }
+                Instruction::GrowKeywordPermanentGroup {
+                    filters,
+                    keywords,
+                    power,
+                    toughness,
+                } => {
+                    self.grow_permanent_group(&item, filters, None, keywords, power, toughness);
                 }
                 Instruction::GrowPermanentGroupScaled {
                     filters,

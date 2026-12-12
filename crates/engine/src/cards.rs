@@ -6941,6 +6941,13 @@ pub enum Instruction {
         power: i32,
         toughness: i32,
     },
+    /// Freeze the union of group members with any of the specified live keywords.
+    GrowKeywordPermanentGroup {
+        filters: &'static [BattlefieldFilter],
+        keywords: Keywords,
+        power: i32,
+        toughness: i32,
+    },
     GrowPermanentGroupScaled {
         filters: &'static [BattlefieldFilter],
         exclude_source: bool,
@@ -8051,6 +8058,7 @@ pub enum StatValue {
     AttachedPermanentIsLegendary,
     /// One while the exact attachment recipient has the creature type in layer four.
     AttachedPermanentIsCreature,
+    AttachedPermanentHasSubtype(&'static str),
     OtherAttackingCreatureCount,
     /// Another permanent of this creature type entered under this controller.
     OtherSubtypeEnteredThisTurn(&'static str),

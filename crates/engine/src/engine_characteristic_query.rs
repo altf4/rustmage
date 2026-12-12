@@ -589,6 +589,30 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     {
                         stats += bonus;
                     }
+                    if let StaticAbilityFragment::CreatureCounterScaling {
+                        kind,
+                        filter,
+                        stats: bonus,
+                    } = *fragment
+                        && self.creature_matches(
+                            filter,
+                            object.controller,
+                            self.object_ref(source),
+                            id,
+                        )
+                        && self.continuous_fragment_available(source, |candidate| {
+                            std::ptr::eq(candidate, fragment)
+                        })
+                    {
+                        let count = i128::from(self.counter_count(id, kind));
+                        stats += Stats {
+                            power: bonus.power.checked_mul(count).capacity("power exhausted"),
+                            toughness: bonus
+                                .toughness
+                                .checked_mul(count)
+                                .capacity("toughness exhausted"),
+                        };
+                    }
                     if let StaticAbilityFragment::SourceCounterBonus {
                         kind,
                         minimum,
