@@ -1511,6 +1511,7 @@ impl<'g> FundingState<'g> {
                             | EffectChoiceKind::SacrificePermanents(_)
                             | EffectChoiceKind::ExileGraveyardRange { .. }
                             | EffectChoiceKind::ExileGraveyardCards(_)
+                            | EffectChoiceKind::ExileHandCardsOfColor { .. }
                             | EffectChoiceKind::DiscardCards(_)
                             | EffectChoiceKind::DiscardXCards(Some(_))
                     ) {
@@ -6132,10 +6133,14 @@ impl Game {
         world.set_cost_context(Some(&proposal));
         world.reachable(&goal, &mut HashSet::new())
     }
-    pub(super) fn sacrifice_discount_intervals(&self, a: &Announcement) -> Vec<XInterval> {
+    pub(super) fn cost_discount_intervals(&self, a: &Announcement) -> Vec<XInterval> {
         let mut intervals: Vec<XInterval> = Vec::new();
-        for count in 0..=self.sacrifice_discount_limit() {
-            if !self.sacrifice_discount_announcement_fundable(a, a.cost, count) {
+        for count in 0..=self.cost_discount_limit(
+            a.printed_additional_cost().expect("discount cost").kind,
+            a.item.controller,
+            a.item.source.expect("spell source").id,
+        ) {
+            if !self.cost_discount_announcement_fundable(a, a.cost, count) {
                 continue;
             }
             if let Some(last) = intervals.last_mut()
@@ -6152,7 +6157,7 @@ impl Game {
         intervals
     }
 
-    fn sacrifice_discount_announcement_fundable(
+    fn cost_discount_announcement_fundable(
         &self,
         a: &Announcement,
         cost: Option<ManaCost>,
@@ -6162,9 +6167,26 @@ impl Game {
         if cost.is_some() {
             proposal.cost = cost;
         }
-        proposal.declare_sacrifice_discount_count(count);
-        let total =
-            self.provisional_target_cost(&proposal, Self::announcement_base_cost(&proposal));
+        proposal.declare_cost_discount_count(count);
+        let base = Self::announcement_base_cost(&proposal);
+        let source = proposal.item.source.expect("spell source");
+        let total = if source.card.x_symbols() != 0 {
+            let Some(total) = self.scalar_x_total_with_symbols(
+                proposal.item.controller,
+                source.id,
+                base,
+                proposal.item.x.unwrap_or(0),
+                source.card,
+                proposal.payment_x_symbols(),
+                &proposal.item.targets,
+                Self::announcement_optional_reduction(&proposal),
+            ) else {
+                return false;
+            };
+            total
+        } else {
+            self.provisional_target_cost(&proposal, base)
+        };
         proposal.total_cost = Some(total);
         let convoke = convoke::item_cost_potential(self, &proposal.item);
         proposal.initialize_cast_costs(convoke);
@@ -6198,18 +6220,20 @@ impl Game {
             return fundable;
         }
         if a.item.kind == StackKind::Spell
-            && (a.sacrifice_discount_count().is_some()
-                || a.printed_additional_cost().is_some_and(|spec| {
-                    spec.kind == EffectChoiceKind::SacrificeForGenericReduction
-                }))
+            && (a.cost_discount_count().is_some()
+                || a.printed_additional_cost()
+                    .is_some_and(|spec| spec.kind.generic_reduction_per_card().is_some()))
         {
-            return a.sacrifice_discount_count().map_or_else(
+            return a.cost_discount_count().map_or_else(
                 || {
-                    (0..=self.sacrifice_discount_limit()).any(|count| {
-                        self.sacrifice_discount_announcement_fundable(a, Some(cost), count)
-                    })
+                    (0..=self.cost_discount_limit(
+                        a.printed_additional_cost().expect("discount cost").kind,
+                        a.item.controller,
+                        a.item.source.expect("spell source").id,
+                    ))
+                        .any(|count| self.cost_discount_announcement_fundable(a, Some(cost), count))
                 },
-                |count| self.sacrifice_discount_announcement_fundable(a, Some(cost), count),
+                |count| self.cost_discount_announcement_fundable(a, Some(cost), count),
             );
         }
         if a.item.kind == StackKind::Spell
@@ -6479,6 +6503,7 @@ impl Game {
                 spec.kind.payment_kind(),
                 EffectChoiceKind::TapPermanents(_)
                     | EffectChoiceKind::ExileGraveyardCards(_)
+                    | EffectChoiceKind::ExileHandCardsOfColor { .. }
                     | EffectChoiceKind::DiscardCards(_)
                     | EffectChoiceKind::DiscardXCards(Some(_))
                     | EffectChoiceKind::ExileGraveyardSymbols { .. }
@@ -7417,7 +7442,7 @@ impl Game {
             || announcement.ordered_craft()
             || announcement.nonmana_x()
             || announcement
-                .sacrifice_discount_count()
+                .cost_discount_count()
                 .is_some_and(|count| count != 0)
             || announcement
                 .additional_cost()

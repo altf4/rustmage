@@ -236,6 +236,11 @@ impl Game {
         if let EffectChoiceKind::ExileSourceAndNamed { name, .. } = spec.kind {
             return named_graveyard_exile_candidate(world, actor, source, object, name);
         }
+        if let EffectChoiceKind::ExileHandCardsOfColor { color, .. } = spec.kind
+            && (object == source || world.colors(object.card) & (1 << color.index()) == 0)
+        {
+            return false;
+        }
         let o = world.object(object.card);
         if spec.kind.is_attached_sacrifice() && o.attached_to != Some(source) {
             return false;
@@ -309,6 +314,7 @@ impl Game {
             | EffectChoiceKind::DiscardMatchingLegendary
             | EffectChoiceKind::DiscardLegendary
             | EffectChoiceKind::ExileFromHand
+            | EffectChoiceKind::ExileHandCardsOfColor { .. }
             | EffectChoiceKind::ExileGraveyard
             | EffectChoiceKind::ExileGraveyardCards(_)
             | EffectChoiceKind::ExileGraveyardRange { .. }
@@ -429,7 +435,8 @@ impl Game {
             | EffectChoiceKind::DiscardNamed(_)
             | EffectChoiceKind::DiscardMatchingLegendary
             | EffectChoiceKind::DiscardLegendary
-            | EffectChoiceKind::ExileFromHand => Zone::Hand,
+            | EffectChoiceKind::ExileFromHand
+            | EffectChoiceKind::ExileHandCardsOfColor { .. } => Zone::Hand,
             EffectChoiceKind::BlightCost(_)
             | EffectChoiceKind::ExileControlled
             | EffectChoiceKind::ExilePermanentsForTargetManaValue { .. }
@@ -621,26 +628,25 @@ impl Game {
             reserve: None,
         };
         if let Some(spec) = definition.additional_cost()
-            && spec.kind == EffectChoiceKind::SacrificeForGenericReduction
+            && let Some(unit) = spec.kind.generic_reduction_per_card()
         {
-            return (0..=self.sacrifice_discount_limit()).any(|count| {
+            return (0..=self.cost_discount_limit(spec.kind, actor, card)).any(|count| {
                 let mut goal = base.clone();
-                goal.generic = goal.generic.saturating_sub(count);
+                goal.generic = goal.generic.saturating_sub(count.saturating_mul(unit));
                 self.preview_optional_cast_costs(
                     goal,
                     purpose,
                     self.object_ref(card),
-                    (count != 0).then_some(AdditionalCost {
-                        kind: EffectChoiceKind::SacrificePermanents(count),
-                        ..spec
-                    }),
+                    spec.kind
+                        .declared_discount_cost(count)
+                        .map(|kind| AdditionalCost { kind, ..spec }),
                     None,
                     &[],
                     false,
                     &[],
                     &[CastCostClause::Mana],
                 )
-                .expect("a declared sacrifice discount always previews an ordered mana cost")
+                .expect("a declared discount always previews an ordered mana cost")
             });
         }
         if let Some(result) = self.preview_optional_cast_costs(
@@ -687,6 +693,7 @@ impl Game {
             EffectChoiceKind::BeholdMany(_)
                 | EffectChoiceKind::TapPermanents(_)
                 | EffectChoiceKind::ExileGraveyardCards(_)
+                | EffectChoiceKind::ExileHandCardsOfColor { .. }
                 | EffectChoiceKind::DiscardCards(_)
                 | EffectChoiceKind::DiscardXCards(Some(_))
                 | EffectChoiceKind::ExileGraveyardRange { .. }
@@ -714,7 +721,35 @@ impl Game {
                 )
         })
     }
-    pub(super) fn sacrifice_discount_limit(&self) -> u32 {
+    pub(super) fn cost_discount_limit(
+        &self,
+        kind: EffectChoiceKind,
+        actor: Player,
+        source: CardId,
+    ) -> u32 {
+        if let EffectChoiceKind::ExileHandForGenericReduction(_) = kind {
+            // Mana abilities can return linked cards while the cast is in progress.
+            // Leave color and exact availability to the projected payment search.
+            let hand = self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .filter(|(id, object)| {
+                    *id != source as usize
+                        && object.owner == actor
+                        && object.zone == Zone::Hand
+                        && object.is_card()
+                })
+                .count();
+            let returns = self
+                .state
+                .exile_links
+                .iter()
+                .filter(|link| link.return_zone == Zone::Hand)
+                .count();
+            return u32::try_from(hand.saturating_add(returns)).unwrap_or(u32::MAX);
+        }
         let battlefield = self
             .state
             .objects
@@ -752,9 +787,9 @@ impl Game {
             }
             kind @ (EffectChoiceKind::DiscardCards(_)
             | EffectChoiceKind::DiscardXCards(Some(_))) => kind.discard_group_size().unwrap(),
-            EffectChoiceKind::TapPermanents(n) | EffectChoiceKind::SacrificePermanents(n) => {
-                n as usize
-            }
+            EffectChoiceKind::TapPermanents(n)
+            | EffectChoiceKind::SacrificePermanents(n)
+            | EffectChoiceKind::ExileHandCardsOfColor { count: n, .. } => n as usize,
             _ => unreachable!("group cost"),
         };
         let Some(needed) = amount.checked_sub(chosen.len()) else {
@@ -916,6 +951,7 @@ impl Game {
             EffectChoiceKind::BeholdMany(_)
                 | EffectChoiceKind::TapPermanents(_)
                 | EffectChoiceKind::ExileGraveyardCards(_)
+                | EffectChoiceKind::ExileHandCardsOfColor { .. }
                 | EffectChoiceKind::DiscardCards(_)
                 | EffectChoiceKind::DiscardXCards(Some(_))
                 | EffectChoiceKind::ExileGraveyardRange { .. }
@@ -986,6 +1022,7 @@ impl Game {
                     EffectChoiceKind::BeholdMany(_)
                         | EffectChoiceKind::TapPermanents(_)
                         | EffectChoiceKind::ExileGraveyardCards(_)
+                        | EffectChoiceKind::ExileHandCardsOfColor { .. }
                         | EffectChoiceKind::DiscardCards(_)
                         | EffectChoiceKind::DiscardXCards(Some(_))
                         | EffectChoiceKind::ExileGraveyardRange { .. }
@@ -1052,6 +1089,7 @@ impl Game {
             EffectChoiceKind::BeholdMany(_)
                 | EffectChoiceKind::TapPermanents(_)
                 | EffectChoiceKind::ExileGraveyardCards(_)
+                | EffectChoiceKind::ExileHandCardsOfColor { .. }
                 | EffectChoiceKind::DiscardCards(_)
                 | EffectChoiceKind::DiscardXCards(Some(_))
                 | EffectChoiceKind::ExileGraveyardRange { .. }
@@ -1184,9 +1222,9 @@ impl Game {
             | EffectChoiceKind::SacrificeDifferentNames(n) => Some(usize::from(n)),
             kind @ (EffectChoiceKind::DiscardCards(_)
             | EffectChoiceKind::DiscardXCards(Some(_))) => kind.discard_group_size(),
-            EffectChoiceKind::SacrificePermanents(n) | EffectChoiceKind::TapPermanents(n) => {
-                Some(n as usize)
-            }
+            EffectChoiceKind::SacrificePermanents(n)
+            | EffectChoiceKind::TapPermanents(n)
+            | EffectChoiceKind::ExileHandCardsOfColor { count: n, .. } => Some(n as usize),
             _ => None,
         };
         if let Some(amount) = group_amount {
@@ -1423,7 +1461,7 @@ impl Game {
                 )
             }));
             let sacrifices: Vec<_> = group.iter().map(|r| (a.item.controller, r.card)).collect();
-            if a.sacrifice_discount_count().is_some() {
+            if a.cost_discount_count().is_some() {
                 let paid = self
                     .sacrifice_cost_batch_outcome(&sacrifices)
                     .expect("legal sacrifice discount group");
@@ -1436,6 +1474,24 @@ impl Game {
             } else {
                 self.sacrifice_batch(&sacrifices);
             }
+            a.additional_paid = true;
+            return;
+        }
+        if let EffectChoiceKind::ExileHandCardsOfColor { count, .. } = spec.kind {
+            let group = a
+                .additional_group
+                .as_deref()
+                .expect("selected hand exile cost");
+            let source = a.item.source.expect("spell source").object;
+            assert_eq!(group.len(), count as usize);
+            assert!(
+                group
+                    .iter()
+                    .enumerate()
+                    .all(|(i, &r)| !group[..i].contains(&r)
+                        && self.additional_candidate(spec, a.item.controller, source, r))
+            );
+            a.item.paid_additional_cost = Some(Box::new(self.pay_exile_cost_group(a, group, None)));
             a.additional_paid = true;
             return;
         }
@@ -1670,6 +1726,8 @@ impl Game {
             | EffectChoiceKind::SacrificeDifferentNames(_)
             | EffectChoiceKind::SacrificePermanents(_)
             | EffectChoiceKind::SacrificeForGenericReduction
+            | EffectChoiceKind::ExileHandForGenericReduction(_)
+            | EffectChoiceKind::ExileHandCardsOfColor { .. }
             | EffectChoiceKind::SacrificeCreaturesExceptSubtype(_)
             | EffectChoiceKind::SacrificeRange { .. }
             | EffectChoiceKind::RemoveCreatureCounters(_)

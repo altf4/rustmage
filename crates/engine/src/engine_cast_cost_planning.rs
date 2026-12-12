@@ -211,6 +211,7 @@ impl FundingState<'_> {
                                     | EffectChoiceKind::CollectEvidence(_)
                                     | EffectChoiceKind::ExileGraveyard
                                     | EffectChoiceKind::ExileGraveyardCards(_)
+                                    | EffectChoiceKind::ExileHandCardsOfColor { .. }
                                     | EffectChoiceKind::DiscardCards(_)
                                     | EffectChoiceKind::DiscardXCards(Some(_))
                                     | EffectChoiceKind::ExileGraveyardRange { .. }
@@ -413,6 +414,9 @@ impl FundingState<'_> {
             kind @ (EffectChoiceKind::DiscardCards(_)
             | EffectChoiceKind::DiscardXCards(Some(_))) => {
                 hand >= kind.discard_group_size().unwrap()
+            }
+            EffectChoiceKind::ExileHandCardsOfColor { count, .. } => {
+                hand.saturating_add(self.game.state.exile_links.len()) >= count as usize
             }
             EffectChoiceKind::DiscardOrLife(life) => hand > 0 || self.life >= i128::from(life),
             EffectChoiceKind::SacrificeDiscardOrLife(life) => {
@@ -813,6 +817,13 @@ impl FundingState<'_> {
             );
         }
         let o = self.object(r.card);
+        if let EffectChoiceKind::ExileHandCardsOfColor { color, .. } = spec.kind
+            && (r == source
+                || o.owner != self.actor
+                || self.colors(r.card) & (1 << color.index()) == 0)
+        {
+            return false;
+        }
         if spec.kind.payment_kind() == EffectChoiceKind::ExileFromHand && o.owner != self.actor {
             return false;
         }
@@ -2271,6 +2282,10 @@ impl FundingState<'_> {
             EffectChoiceKind::ExileCraftMaterials(materials) => {
                 destination = Zone::Exile;
                 amount = materials.minimum();
+            }
+            EffectChoiceKind::ExileHandCardsOfColor { count, .. } => {
+                destination = Zone::Exile;
+                amount = count as usize;
             }
             EffectChoiceKind::ExileGraveyardCards(n) => {
                 destination = Zone::Exile;

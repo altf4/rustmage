@@ -10450,13 +10450,13 @@ impl Game {
                     .state
                     .announcing
                     .as_ref()
-                    .is_some_and(Announcement::needs_sacrifice_discount_count) =>
+                    .is_some_and(Announcement::needs_cost_discount_count) =>
             {
                 self.state
                     .announcing
                     .as_mut()
                     .unwrap()
-                    .declare_sacrifice_discount_count(value);
+                    .declare_cost_discount_count(value);
                 self.continue_announcement_choices(false);
             }
             Action::ChooseX { value }

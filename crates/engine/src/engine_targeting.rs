@@ -459,13 +459,13 @@ impl Announcement {
                             cost.kind = EffectChoiceKind::BeholdMany(amount);
                             cost.filter.subtype = Some(kind.name());
                         }
-                        if cost.kind == EffectChoiceKind::SacrificeForGenericReduction
-                            && let Some(count) = self.sacrifice_discount_count()
+                        if cost.kind.generic_reduction_per_card().is_some()
+                            && let Some(count) = self.cost_discount_count()
                         {
-                            return (count != 0).then_some(AdditionalCost {
-                                kind: EffectChoiceKind::SacrificePermanents(count),
-                                ..cost
-                            });
+                            return cost
+                                .kind
+                                .declared_discount_cost(count)
+                                .map(|kind| AdditionalCost { kind, ..cost });
                         }
                         if cost.kind == EffectChoiceKind::BlightXCost {
                             cost.kind = EffectChoiceKind::BlightCost(self.item.x.unwrap_or(0));
@@ -1199,21 +1199,39 @@ impl Announcement {
                 .is_some()
             && self.item.cast.is_some_and(|c| c.evidence.is_none())
     }
-    pub(super) fn sacrifice_discount_count(&self) -> Option<u32> {
-        self.cast_costs.as_ref()?.sacrifice_discount_count
+    pub(super) fn cost_discount_count(&self) -> Option<u32> {
+        let costs = self.cast_costs.as_ref()?;
+        costs
+            .sacrifice_discount_count
+            .or(costs.exile_discount_count)
     }
-    pub(super) fn declare_sacrifice_discount_count(&mut self, count: u32) {
-        self.cast_costs
-            .get_or_insert_with(Default::default)
-            .sacrifice_discount_count = Some(count);
+    pub(super) fn declare_cost_discount_count(&mut self, count: u32) {
+        let kind = self
+            .item
+            .source
+            .expect("spell source")
+            .card
+            .additional_cost()
+            .expect("printed discount cost")
+            .kind;
+        let costs = self.cast_costs.get_or_insert_with(Default::default);
+        match kind {
+            EffectChoiceKind::SacrificeForGenericReduction => {
+                costs.sacrifice_discount_count = Some(count)
+            }
+            EffectChoiceKind::ExileHandForGenericReduction(_) => {
+                costs.exile_discount_count = Some(count)
+            }
+            _ => unreachable!("declared discount cost"),
+        }
     }
-    pub(super) fn needs_sacrifice_discount_count(&self) -> bool {
+    pub(super) fn needs_cost_discount_count(&self) -> bool {
         self.item.kind == StackKind::Spell
-            && self.sacrifice_discount_count().is_none()
+            && self.cost_discount_count().is_none()
             && (!self.has_x_cost() || self.item.x.is_some())
             && self
                 .printed_additional_cost()
-                .is_some_and(|spec| spec.kind == EffectChoiceKind::SacrificeForGenericReduction)
+                .is_some_and(|spec| spec.kind.generic_reduction_per_card().is_some())
     }
     pub(super) fn needs_bargain(&self) -> bool {
         self.pay_window
@@ -2494,7 +2512,7 @@ impl Game {
             } else {
                 Pending::ActivationCost { player }
             };
-        } else if a.needs_sacrifice_discount_count() || a.needs_casualty_x() {
+        } else if a.needs_cost_discount_count() || a.needs_casualty_x() {
             self.state.pending = Pending::X { player };
         } else if a.additional_cost().is_some_and(forage::is_forage_cost) && a.forage.is_none() {
             self.state.pending = Pending::ForageMethod { player };

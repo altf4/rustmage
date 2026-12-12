@@ -188,61 +188,7 @@ impl Game {
                     }
                     _ => None,
                 };
-                // Capture the owned prepayment announcement for entry-redirection
-                // rollback. The actual chosen group remains frozen across choices.
-                let mut checkpoint = self.atomic_zone_cost_checkpoint(None);
-                checkpoint.before.announcing = Some(a.clone());
-                let plans = self
-                    .plan_atomic_zone_cost(
-                        &selected
-                            .iter()
-                            .map(|&r| (r, Zone::Exile))
-                            .collect::<Vec<_>>(),
-                    )
-                    .expect("legal ranged exile cost");
-                if plans
-                    .iter()
-                    .any(|(_, plan)| !plan.prevented && plan.destination == Zone::Battlefield)
-                {
-                    let paid = PaidAdditionalCostView {
-                        count: plans
-                            .iter()
-                            .filter(|(_, plan)| !plan.prevented && plan.destination == Zone::Exile)
-                            .count() as u64,
-                        selected: selected.len() as u64,
-                        total_mana_value,
-                        sacrificed_vehicle: false,
-                        sacrificed_outlaw: false,
-                        sacrificed_suspected: false,
-                        sacrificed_klingon: false,
-                        sacrificed_legendary: false,
-                        sacrificed_characteristics: None,
-                        discarded_kinds: None,
-                    };
-                    self.stage_atomic_zone_cost(plans, checkpoint);
-                    paid
-                } else {
-                    let events = self
-                        .commit_atomic_zone_cost(plans)
-                        .expect("valid ranged exile batch");
-                    let paid = PaidAdditionalCostView {
-                        count: events
-                            .iter()
-                            .filter(|event| event.moved && event.destination == Zone::Exile)
-                            .count() as u64,
-                        selected: selected.len() as u64,
-                        total_mana_value,
-                        sacrificed_vehicle: false,
-                        sacrificed_outlaw: false,
-                        sacrificed_suspected: false,
-                        sacrificed_klingon: false,
-                        sacrificed_legendary: false,
-                        sacrificed_characteristics: None,
-                        discarded_kinds: None,
-                    };
-                    self.finish_zone_events(&events, &[]);
-                    paid
-                }
+                self.pay_exile_cost_group(a, selected, total_mana_value)
             }
             _ => unreachable!("ranged cost"),
         };
@@ -251,5 +197,68 @@ impl Game {
         }
         a.item.paid_additional_cost = Some(Box::new(paid));
         a.additional_paid = true;
+    }
+
+    pub(super) fn pay_exile_cost_group(
+        &mut self,
+        a: &Announcement,
+        selected: &[ObjectRef],
+        total_mana_value: Option<u64>,
+    ) -> PaidAdditionalCostView {
+        // Capture the owned prepayment announcement for entry-redirection
+        // rollback. The actual chosen group remains frozen across choices.
+        let mut checkpoint = self.atomic_zone_cost_checkpoint(None);
+        checkpoint.before.announcing = Some(a.clone());
+        let plans = self
+            .plan_atomic_zone_cost(
+                &selected
+                    .iter()
+                    .map(|&r| (r, Zone::Exile))
+                    .collect::<Vec<_>>(),
+            )
+            .expect("legal exile cost");
+        if plans
+            .iter()
+            .any(|(_, plan)| !plan.prevented && plan.destination == Zone::Battlefield)
+        {
+            let paid = PaidAdditionalCostView {
+                count: plans
+                    .iter()
+                    .filter(|(_, plan)| !plan.prevented && plan.destination == Zone::Exile)
+                    .count() as u64,
+                selected: selected.len() as u64,
+                total_mana_value,
+                sacrificed_vehicle: false,
+                sacrificed_outlaw: false,
+                sacrificed_suspected: false,
+                sacrificed_klingon: false,
+                sacrificed_legendary: false,
+                sacrificed_characteristics: None,
+                discarded_kinds: None,
+            };
+            self.stage_atomic_zone_cost(plans, checkpoint);
+            paid
+        } else {
+            let events = self
+                .commit_atomic_zone_cost(plans)
+                .expect("valid exile batch");
+            let paid = PaidAdditionalCostView {
+                count: events
+                    .iter()
+                    .filter(|event| event.moved && event.destination == Zone::Exile)
+                    .count() as u64,
+                selected: selected.len() as u64,
+                total_mana_value,
+                sacrificed_vehicle: false,
+                sacrificed_outlaw: false,
+                sacrificed_suspected: false,
+                sacrificed_klingon: false,
+                sacrificed_legendary: false,
+                sacrificed_characteristics: None,
+                discarded_kinds: None,
+            };
+            self.finish_zone_events(&events, &[]);
+            paid
+        }
     }
 }

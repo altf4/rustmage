@@ -499,8 +499,8 @@ impl Game {
         let a = self.state.announcing.as_ref()?;
         let intervals = if a.needs_casualty_x() {
             self.casualty_x_intervals()
-        } else if a.needs_sacrifice_discount_count() {
-            self.sacrifice_discount_intervals(a)
+        } else if a.needs_cost_discount_count() {
+            self.cost_discount_intervals(a)
         } else if a.blight_x_cost() {
             self.blight_x_intervals(a)
         } else if a.spell_sacrifice_mana_value_x() {
