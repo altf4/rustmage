@@ -77,7 +77,6 @@ impl Game {
                     None
                 }
             }),
-            _ => unreachable!("copy subject"),
         }
     }
     pub(super) fn controls_planeswalker(&self, player: Player) -> bool {

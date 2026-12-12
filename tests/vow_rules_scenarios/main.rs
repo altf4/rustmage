@@ -1,6 +1,7 @@
 mod artifact_conditions;
 mod br_attack_pairs;
 mod br_cleave;
+mod br_creature_stats;
 mod br_exploit;
 mod br_extra_turns;
 mod br_step_costs;
@@ -12,6 +13,7 @@ mod gg_combat_death;
 mod gg_counter_history;
 mod gg_day_night;
 mod gg_private_library;
+mod gg_target_cost;
 mod named_counters;
 #[path = "../support/mod.rs"]
 mod support;

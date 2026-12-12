@@ -3,7 +3,7 @@ mod catalogue;
 mod ffi;
 pub use cards::{
     BasicLandType, CREATURE_TYPES, Card, CardInfo, ChoiceColor, CounterKind, Counters,
-    CreatureType, EffectChoiceKind, EmblemInfo, EntryChoiceKind, EntryChoiceValue, GiftKind,
+    CreatureType, DayNight, EffectChoiceKind, EmblemInfo, EntryChoiceKind, EntryChoiceValue, GiftKind,
     Keywords, LiveStatCondition, LiveStatRecipients, LiveStatValue, LiveStaticEffect, Mana,
     ManaCost, ManaRetention, MilledDestination, MilledFilter, NoncreatureCardType,
     PlaneswalkerType, PlayerCounterKind, PlayerCounterSplit, RecoveryFilter, SearchDestination,
