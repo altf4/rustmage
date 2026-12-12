@@ -261,3 +261,74 @@ fn a_sacrificed_modal_double_faced_copy_returns_on_its_own_permanent_back() {
     assert_ne!(g.object_ref(physical), original);
     assert_eq!(g.object_view(donor).card, template);
 }
+
+#[test]
+fn a_copied_radiant_grace_returns_its_physical_back_only_if_it_can_enter_for_a_player() {
+    let p = Player::P0;
+    for (front, expected_back) in [
+        ("Dire Flail", Some("Dire Blunderbuss")),
+        ("Kindly Ancestor", None),
+    ] {
+        let mut g = scenario(p);
+        let donor_bearer = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let bearer = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        let donor = put(&mut g, p, "Radiant Grace", Zone::Hand);
+        cast(&mut g, donor, Some(Target::Card(donor_bearer)));
+        settle(&mut g);
+
+        let physical = put(&mut g, p, front, Zone::Battlefield);
+        let original = g.object_ref(physical);
+        g.apply_temporary_copy(
+            original,
+            g.copiable_recipe(g.object_ref(donor)),
+            CopyDeadline::EndOfTurn,
+        );
+        let recipient = g.object_ref(bearer);
+        assert!(g.battlefield_aura_can_enchant(physical, recipient));
+        g.commit_equipment_attachment(original, recipient, true);
+
+        let shock = put(&mut g, p, "Shock", Zone::Hand);
+        cast(&mut g, shock, Some(Target::Card(bearer)));
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::Pass);
+        assert_eq!(g.object_view(bearer).zone, Zone::Graveyard);
+        let departed = g.object_ref(physical);
+        assert_ne!(departed, original);
+        assert_eq!(g.object_view(physical).zone, Zone::Graveyard);
+        assert_eq!(
+            g.object_view(physical).card,
+            Card::from_name(front).unwrap()
+        );
+
+        act(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Player(p.other()),
+            },
+        );
+        settle(&mut g);
+        let result = g.object_view(physical);
+        if let Some(back) = expected_back {
+            assert_eq!(
+                (result.zone, result.card),
+                (Zone::Battlefield, Card::from_name(back).unwrap())
+            );
+            assert_ne!(g.object_ref(physical), departed);
+        } else {
+            // Ancestor's Embrace has enchant creature, so it cannot enter attached to a player.
+            assert_eq!(
+                (result.zone, result.card),
+                (Zone::Graveyard, Card::from_name(front).unwrap())
+            );
+            assert_eq!(g.object_ref(physical), departed);
+        }
+        assert_eq!(
+            (result.attached_to, result.attached_to_player),
+            (None, None)
+        );
+        assert_eq!(
+            g.object_view(donor).attached_to,
+            Some(g.object_ref(donor_bearer))
+        );
+    }
+}
