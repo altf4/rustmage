@@ -9417,6 +9417,12 @@ impl Game {
                 Instruction::ExileRandomGraveyardCardLinked(filter) => {
                     self.exile_random_graveyard_card_linked(&item, filter);
                 }
+                Instruction::ExileTargetForLinkedCopy => self.exile_target_for_linked_copy(&item),
+                Instruction::CopyRememberedCardMayCast { alternative } => {
+                    if self.copy_remembered_card_may_cast(&item, alternative) {
+                        return;
+                    }
+                }
                 Instruction::CopyLinkedExileCardsCastFree => {
                     if self.copy_linked_exile_cards_cast_free(&item) {
                         return;

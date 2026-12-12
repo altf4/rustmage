@@ -984,13 +984,12 @@ impl Game {
     }
 
     fn resolution_cast_alternative_method(&self) -> CastMethod {
-        if matches!(
-            self.resolution_cast_instruction(),
-            Some(Instruction::OfferMadnessCast(_))
-        ) {
-            CastMethod::Madness
-        } else {
-            CastMethod::Miracle
+        match self.resolution_cast_instruction() {
+            Some(Instruction::OfferMadnessCast(_)) => CastMethod::Madness,
+            Some(Instruction::CopyRememberedCardMayCast {
+                alternative: Some(_),
+            }) => CastMethod::ResolutionAlternative,
+            _ => CastMethod::Miracle,
         }
     }
 
@@ -2328,6 +2327,7 @@ impl Game {
             method,
             CastMethod::Free
                 | CastMethod::Miracle
+                | CastMethod::ResolutionAlternative
                 | CastMethod::Madness
                 | CastMethod::Flashback
                 | CastMethod::GrantedZeroFlashback

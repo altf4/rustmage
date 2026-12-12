@@ -6812,6 +6812,7 @@ impl Game {
                     CastMethod::Free
                         | CastMethod::Plot
                         | CastMethod::Miracle
+                        | CastMethod::ResolutionAlternative
                         | CastMethod::Madness
                         | CastMethod::Airbend
                         | CastMethod::GrantedZeroFlashback

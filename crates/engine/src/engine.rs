@@ -1840,6 +1840,7 @@ pub enum CastMethod {
     GrantedHarmonize,
     Mayhem,
     Miracle,
+    ResolutionAlternative,
     Plot,
     Foretell,
     Disturb,
@@ -1886,7 +1887,10 @@ impl CastMethod {
     }
 
     fn uses_resolution_alternative(self) -> bool {
-        matches!(self, Self::Miracle | Self::Madness)
+        matches!(
+            self,
+            Self::Miracle | Self::Madness | Self::ResolutionAlternative
+        )
     }
 
     fn pays_life_for_mana_value(self) -> bool {

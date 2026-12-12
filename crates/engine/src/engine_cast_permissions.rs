@@ -1147,6 +1147,7 @@ impl Game {
                     | CastMethod::Blitz
                     | CastMethod::BeamMeUp
                     | CastMethod::Miracle
+                    | CastMethod::ResolutionAlternative
                     | CastMethod::Madness
             );
         if fixed_x
@@ -1178,6 +1179,7 @@ impl Game {
                             | CastMethod::GrantedMayhem
                             | CastMethod::Mayhem
                             | CastMethod::Miracle
+                            | CastMethod::ResolutionAlternative
                             | CastMethod::Madness
                             | CastMethod::Sneak
                             | CastMethod::WebSlinging

@@ -286,7 +286,9 @@ impl Announcement {
                     .first()
                     .copied()
             }
-            CastMethod::Miracle | CastMethod::Madness => self.origin_alternative_cost,
+            CastMethod::Miracle | CastMethod::Madness | CastMethod::ResolutionAlternative => {
+                self.origin_alternative_cost
+            }
             CastMethod::Disturb => self.item.cast?.physical_card?.disturb_cost(),
             CastMethod::Foretell => self.item.source?.card.foretell_cost(),
             CastMethod::GrantedFixedFlashback(cost) => Some(cost),
@@ -437,6 +439,7 @@ impl Announcement {
                     | CastMethod::GrantedZeroFlashback
                     | CastMethod::GrantedFixedFlashback(_)
                     | CastMethod::Miracle
+                    | CastMethod::ResolutionAlternative
                     | CastMethod::Madness
                     | CastMethod::WebSlinging
                     | CastMethod::Cleave

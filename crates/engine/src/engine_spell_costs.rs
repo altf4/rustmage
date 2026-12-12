@@ -290,6 +290,7 @@ impl Game {
                 matches!(
                     c.method,
                     CastMethod::Miracle
+                        | CastMethod::ResolutionAlternative
                         | CastMethod::Madness
                         | CastMethod::WebSlinging
                         | CastMethod::BeamMeUp

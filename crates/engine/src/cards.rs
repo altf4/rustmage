@@ -4213,6 +4213,14 @@ pub enum Instruction {
     ExileRandomGraveyardCardLinked(SearchFilter),
     /// Copy each exact linked exile card and offer any number of the copies as free casts.
     CopyLinkedExileCardsCastFree,
+    /// Exile an exact graveyard target, link successful exiles to the source,
+    /// and retain the original's resulting public incarnation for a later copy.
+    ExileTargetForLinkedCopy,
+    /// Make a copy in the remembered card's zone. None pays its normal costs,
+    /// Some replaces the mana cost with the one specified by the effect.
+    CopyRememberedCardMayCast {
+        alternative: Option<ManaCost>,
+    },
     /// Choose and copy one remembered exile, then offer the copy as a free cast now.
     CopyRememberedExileCastFree {
         excluded_kinds: u16,
