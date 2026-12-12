@@ -375,3 +375,60 @@ fn voltage_surge_and_smelter_reward_only_paid_artifacts() {
     assert!(g.on_battlefield(smelter));
     assert_eq!(g.object_view(boots).zone, Zone::Graveyard);
 }
+
+#[test]
+fn hidetsugu_can_sacrifice_itself_to_scry_and_exiling_a_land_only_grants_the_play() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let oni = put(&mut g, p, "Hidetsugu, Devouring Chaos", Zone::Battlefield);
+    let second = put(&mut g, p, "Hill Giant", Zone::Library);
+    let top = put(&mut g, p, "Mountain", Zone::Library);
+    let mut land = g.clone();
+    act(&mut land, activate(oni, 1));
+    pay(&mut land);
+    settle(&mut land);
+    assert_eq!(land.state.players[p.other().index()].life, 20);
+    let allowance = land.observe(p).paid_exile_allowances.remove(0);
+    let object = land.object_ref(top);
+    act(
+        &mut land,
+        Action::PlayExileAllowanceLand {
+            object,
+            allowance: allowance.id,
+        },
+    );
+    assert!(land.on_battlefield(top));
+    assert!(land.observe(p).paid_exile_allowances.is_empty());
+    let mut empty = g.clone();
+    for id in empty.state.players[p.index()].library.clone() {
+        empty.move_object(id, Zone::Graveyard);
+    }
+    act(&mut empty, activate(oni, 1));
+    pay(&mut empty);
+    settle(&mut empty);
+    assert!(empty.observe(p).paid_exile_allowances.is_empty());
+    assert_eq!(empty.state.players[p.other().index()].life, 20);
+    act(&mut g, activate(oni, 0));
+    commit_cost(&mut g, oni);
+    assert_eq!(g.object_view(oni).zone, Zone::Graveyard);
+    pair(&mut g);
+    assert!(g.observe(p.other()).library_selection.is_none());
+    assert_eq!(g.observe(p).library_selection.unwrap().remaining.len(), 2);
+    act(
+        &mut g,
+        Action::ArrangeLibrary {
+            card: top,
+            destination: LibraryDestination::Bottom,
+        },
+    );
+    act(
+        &mut g,
+        Action::ArrangeLibrary {
+            card: second,
+            destination: LibraryDestination::Top,
+        },
+    );
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].library.last(), Some(&second));
+    assert_eq!(g.state.players[p.index()].library[0], top);
+}
