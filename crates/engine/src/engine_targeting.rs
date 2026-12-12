@@ -3349,6 +3349,10 @@ impl Game {
                     TargetPredicate::ToughnessAtMost(n) => {
                         characteristics().stats(id).toughness <= i128::from(n)
                     }
+                    TargetPredicate::ToughnessAtMostStat(value) => {
+                        characteristics().stats(id).toughness
+                            <= self.stat_value_in_world(world, value, source, controller)
+                    }
                     TargetPredicate::PowerOrToughnessAtLeast(n) => {
                         let stats = characteristics().stats(id);
                         stats.power >= i128::from(n) || stats.toughness >= i128::from(n)

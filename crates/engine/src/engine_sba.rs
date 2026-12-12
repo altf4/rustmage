@@ -261,11 +261,11 @@ impl Game {
                 && !self.state.static_sources.iter().any(|&source| {
                     self.state.objects[source as usize].controller == object.controller
                         && self.active_rule_fragment(source, |fragment| {
-                            matches!(
-                                fragment,
-                                crate::cards::StaticAbilityFragment::ControlledSubtypeIgnoresLegendRule(subtype)
-                                    if self.has_subtype(id, subtype)
-                            )
+                            match fragment {
+                                crate::cards::StaticAbilityFragment::ControlledPermanentsIgnoreLegendRule => true,
+                                crate::cards::StaticAbilityFragment::ControlledSubtypeIgnoresLegendRule(subtype) => self.has_subtype(id, subtype),
+                                _ => false,
+                            }
                         })
                 })
             {

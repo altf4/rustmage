@@ -442,6 +442,36 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             };
                         }
                     }
+                    if matches!(
+                        fragment,
+                        StaticAbilityFragment::NontokenCreatureBonusPerSameName
+                    ) && !self.object(id).is_token()
+                        && object.controller == self.object(id).controller
+                        && self.continuous_fragment_available(source, |candidate| {
+                            std::ptr::eq(candidate, fragment)
+                        })
+                    {
+                        let name = self.world.name(id);
+                        if !name.is_empty() {
+                            let count = (0..self.state.objects.len())
+                                .map(|i| i as CardId)
+                                .filter(|&other| {
+                                    other != id
+                                        && self.object(other).zone == Zone::Battlefield
+                                        && self.object(other).controller == object.controller
+                                        && self.current_kinds(other) & 1 != 0
+                                        && crate::card_names::same_name(
+                                            name,
+                                            self.world.name(other),
+                                        )
+                                })
+                                .count() as i128;
+                            stats += Stats {
+                                power: count,
+                                toughness: count,
+                            };
+                        }
+                    }
                     let legendary_bonus = match *fragment {
                         StaticAbilityFragment::ControlledLegendaryCreatureBonus(bonus) => {
                             Some((bonus, None))

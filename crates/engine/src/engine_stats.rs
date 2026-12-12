@@ -537,6 +537,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedBySubtype(_)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeCannotBeBlockedBySubtype { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledPermanentsIgnoreLegendRule
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeIgnoresLegendRule(_)
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedIfSourcePowerAtMost(_)
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedByCreaturesWithLessPower
@@ -613,6 +614,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreatureKindBonus { .. }
                             | crate::cards::StaticAbilityFragment::CreatureGroupScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. }
+                            | crate::cards::StaticAbilityFragment::NontokenCreatureBonusPerSameName
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureBonus(_)
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. }

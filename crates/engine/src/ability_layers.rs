@@ -949,6 +949,8 @@ pub enum StaticAbilityFragment {
     },
     /// A layer-7c bonus to the source controller's current legendary creatures.
     ControlledLegendaryCreatureBonus(Stats),
+    /// Each controlled nontoken creature gets +1/+1 per other controlled creature sharing a name.
+    NontokenCreatureBonusPerSameName,
     /// A layer-7c bonus to controlled legendary creatures, scaled by a live quantity.
     ControlledLegendaryCreatureScaling {
         value: StatValue,
@@ -1026,6 +1028,8 @@ pub enum StaticAbilityFragment {
         attacker: &'static str,
         blocker: &'static str,
     },
+    ControlledPermanentsIgnoreLegendRule,
+    /// The legend rule ignores controlled permanents with this subtype.
     ControlledSubtypeIgnoresLegendRule(&'static str),
     /// Rules restriction evaluated after all derived power modifications.
     CannotBeBlockedIfSourcePowerAtMost(i128),

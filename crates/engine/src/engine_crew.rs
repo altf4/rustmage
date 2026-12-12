@@ -3,6 +3,7 @@ use super::saddle::PowerSum;
 use super::*;
 
 /// Printed crew/saddle bonuses are qualified by the subject's current subtype.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum ContributorSubject {
     Vehicle,
