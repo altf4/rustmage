@@ -165,7 +165,8 @@ fn dorothea_sacrifices_itself_and_its_disturbed_aura_creates_a_separate_temporar
     resolve_one(&mut g);
     finish(&mut g);
     assert_eq!(g.object_view(spirit).zone, Zone::Graveyard);
-    g.state.step = Step::Main2;
+    g.begin_step(Step::Main2);
+    g.state.players[p.index()].mana = [1, 1, 0, 0, 0, 1];
     let bear = put(&mut g, p, "Bear Cub", Zone::Battlefield);
     let disturb = Action::AnnounceDisturb {
         object: g.object_ref(spirit),
