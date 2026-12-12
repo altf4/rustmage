@@ -491,7 +491,8 @@ fn crew_captain_and_fleetfoot_dancer_attack_on_entry_with_their_printed_keywords
         )
     );
     let mut next = game.clone();
-    next.state.turn += 1;
+    next.begin_step(Step::End);
+    passes(&mut next);
     assert!(!next.keywords(captain).contains(Keywords::INDESTRUCTIBLE));
     game.state.step = Step::Attackers;
     game.state.pending = Pending::Attackers;
