@@ -53,6 +53,55 @@ fn resolution<'a>(
     })
 }
 
+fn flashback_effect(
+    before: &Observation,
+    after: &Observation,
+    packet: &SpellView,
+    card: Card,
+) -> Option<Value> {
+    let player = packet.controller.index();
+    match card.name() {
+        "Electric Revelation" => {
+            let old = before.players[player].cards_drawn_this_turn;
+            let new = after.players[player].cards_drawn_this_turn;
+            (new.checked_sub(old) == Some(2)).then(|| json!({ "cards_drawn": [old, new] }))
+        }
+        "Homestead Courage" => packet.targets.iter().find_map(|target| {
+            let reference = target.object?;
+            let old = permanent(before, reference)?
+                .counters
+                .get(CounterKind::PlusOne);
+            let new = permanent(after, reference)?
+                .counters
+                .get(CounterKind::PlusOne);
+            (new.checked_sub(old) == Some(1))
+                .then(|| json!({ "target": reference, "counters": [old, new] }))
+        }),
+        "Rotten Reunion" | "Secrets of the Key" | "Seize the Storm" => {
+            let (subtype, keywords, count) = match card.name() {
+                "Rotten Reunion" => ("Zombie", Keywords::DECAYED, 1),
+                "Secrets of the Key" => ("Clue", Keywords::NONE, 2),
+                _ => ("Elemental", Keywords::TRAMPLE, 1),
+            };
+            let tokens: Vec<_> = after
+                .objects
+                .iter()
+                .filter(|object| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == packet.controller
+                        && object.is_token()
+                        && object.has_subtype(subtype)
+                        && object.keywords.contains(keywords)
+                        && permanent(before, object.reference).is_none()
+                })
+                .map(|object| object.reference)
+                .collect();
+            (tokens.len() == count).then(|| json!({ "subtype": subtype, "tokens": tokens }))
+        }
+        _ => None,
+    }
+}
+
 impl MidMechanics {
     fn note(&mut self, coverage: &mut Coverage, name: &'static str, details: Value) {
         self.events.insert(name);
@@ -378,8 +427,13 @@ impl Mechanics for MidMechanics {
         }
         if cast.method == CastMethod::Flashback
             && entered_or_moved(after, source, Zone::Exile).is_some()
+            && let Some(effect) = flashback_effect(before, after, packet, card)
         {
-            self.note(coverage, FLASHBACK, json!([packet.id, card.name(), source]));
+            self.note(
+                coverage,
+                FLASHBACK,
+                json!([packet.id, card.name(), source, effect]),
+            );
         }
         if cast.method == CastMethod::Disturb
             && let Some(new) = entered_or_moved(after, source, Zone::Battlefield)
