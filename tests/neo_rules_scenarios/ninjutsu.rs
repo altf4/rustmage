@@ -211,6 +211,7 @@ fn hand_knowledge_survives_private_choices_until_last_ninjutsu_leaves_the_stack(
     act(&mut game, Action::Pass);
     act(&mut game, Action::Pass);
     act(&mut game, Action::FinishBlockers);
+    game.state.players[player.index()].mana = [8; 6];
     for card in attackers {
         act(
             &mut game,
