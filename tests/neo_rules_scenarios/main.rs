@@ -4,6 +4,8 @@ mod support;
 mod attached_protection;
 mod crew;
 mod limited_plays;
+mod march;
+mod modified;
 mod modified_counts;
 mod names;
 mod next_spell_discount;
