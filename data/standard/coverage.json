@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "68bd10c462bd4e7ea3f6a85a130e9e0f6a3a6443d77bcd7369811d084e39353f",
+  "catalogue_version": "1348a54a4bd9a5b963cc1eb9ec4056c51fd1f8bdd45b7292101633e41f8cef05",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7577,
+  "implemented_total": 7592,
   "token_definitions": 310,
   "emblem_definitions": 24,
   "adventure_definitions": 75,
@@ -60506,8 +60506,8 @@
     {
       "name": "Wrenn and Seven",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/wrenn_and_seven.rs",
       "set": "mid"
     },
@@ -60578,16 +60578,16 @@
     {
       "name": "Dennick, Pious Apprentice // Dennick, Pious Apparition",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/dennick_pious_apprentice_dennick_pious_apparition.rs",
       "set": "mid"
     },
     {
       "name": "Devoted Grafkeeper // Departed Soulkeeper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/devoted_grafkeeper_departed_soulkeeper.rs",
       "set": "mid"
     },
@@ -60618,8 +60618,8 @@
     {
       "name": "Fleshtaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/fleshtaker.rs",
       "set": "mid"
     },
@@ -60682,40 +60682,40 @@
     {
       "name": "Katilda, Dawnhart Prime",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/katilda_dawnhart_prime.rs",
       "set": "mid"
     },
     {
       "name": "Kessig Naturalist // Lord of the Ulvenwald",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/kessig_naturalist_lord_of_the_ulvenwald.rs",
       "set": "mid"
     },
     {
       "name": "Liesa, Forgotten Archangel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/liesa_forgotten_archangel.rs",
       "set": "mid"
     },
     {
       "name": "Ludevic, Necrogenius // Olag, Ludevic's Hubris",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/ludevic_necrogenius_olag_ludevic_s_hubris.rs",
       "set": "mid"
     },
     {
       "name": "Old Stickfingers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/old_stickfingers.rs",
       "set": "mid"
     },
@@ -60746,8 +60746,8 @@
     {
       "name": "Rootcoil Creeper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/rootcoil_creeper.rs",
       "set": "mid"
     },
@@ -60762,8 +60762,8 @@
     {
       "name": "Sigarda, Champion of Light",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/sigarda_champion_of_light.rs",
       "set": "mid"
     },
@@ -60778,8 +60778,8 @@
     {
       "name": "Slogurk, the Overslime",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/slogurk_the_overslime.rs",
       "set": "mid"
     },
@@ -60802,16 +60802,16 @@
     {
       "name": "Teferi, Who Slows the Sunset",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/teferi_who_slows_the_sunset.rs",
       "set": "mid"
     },
     {
       "name": "Tovolar, Dire Overlord // Tovolar, the Midnight Scourge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/tovolar_dire_overlord_tovolar_the_midnight_scourge.rs",
       "set": "mid"
     },
@@ -60834,8 +60834,8 @@
     {
       "name": "Vampire Socialite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/vampire_socialite.rs",
       "set": "mid"
     },
