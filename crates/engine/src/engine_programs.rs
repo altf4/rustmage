@@ -1014,8 +1014,7 @@ impl Game {
                                 && self.state.permanent_damage_history.as_ref().is_some_and(
                                     |rows| {
                                         rows.iter().any(|row| {
-                                            row.was_creature
-                                                && row.view.source == source.reference
+                                            row.view.source == source.reference
                                                 && row.view.recipient == event.before.reference
                                         })
                                     },

@@ -72,6 +72,49 @@ const DRAGON: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+const ZOMBIE: Card = Card::from_catalogue_id(5258);
+const WIGHT: CardRules = CardRules {
+    effect: Effect::Creature(3, 2),
+    activated: &[ActivatedAbility {
+        targets: one(TargetRule::Any),
+        program: &[Instruction::Damage(1)],
+        ..ACTIVATE
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::DamagedCreatureDies,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::CreateTokens {
+                token: ZOMBIE,
+                amount: 1,
+                tapped: true,
+            },
+            Instruction::ExileEventGraveyardCard,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const MANTICORE: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 1,
+                relation: 1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            },
+            predicate: &TargetPredicate::Damaged,
+        }),
+        program: &[Instruction::Destroy],
+    }],
+    ..CardRules::EMPTY
+};
 fn passes(g: &mut Game) {
     act(g, Action::Pass);
     act(g, Action::Pass);
@@ -216,5 +259,76 @@ fn hand_subtype_selection_stays_private_and_the_creature_attacks_the_chosen_defe
                 .any(|a| a.card == right && a.defender == Some(defender))
         );
         assert!(!g.state.attacked_this_turn.contains(&g.object_ref(right)));
+    }
+}
+
+#[test]
+fn a_previously_damaged_planeswalker_that_dies_as_a_creature_uses_its_graveyard_incarnation() {
+    use rustmage_core::engine::temporary_copy::CopyDeadline;
+    let bear = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &WIGHT), (bear, &MANTICORE)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let walker = put(
+            &mut game,
+            player.other(),
+            "Ajani, Caller of the Pride",
+            Zone::Battlefield,
+        );
+        game.set_counters(walker, Counters::of(CounterKind::Loyalty, 6));
+        let other = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+        let hunter = put(&mut game, player, "Bear Cub", Zone::Hand);
+        activate(&mut game, source, 0, Some(Target::Card(walker)));
+        passes(&mut game);
+        assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 5);
+        assert!(!game.is_creature(walker));
+        let exact = game.object_ref(walker);
+        let mut noncreature = game.clone();
+        noncreature.move_object(walker, Zone::Graveyard);
+        noncreature.prepare_triggers();
+        assert!(noncreature.state.stack.is_empty());
+        game.apply_temporary_copy(
+            exact,
+            CopyRecipe::new(Card::HillGiant),
+            CopyDeadline::Permanent,
+        );
+        assert!(game.is_creature(walker));
+        cast(&mut game, hunter, None);
+        passes(&mut game);
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(other),
+            },
+        );
+        compare_choice(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(walker),
+            },
+        );
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        passes(&mut game);
+        assert_eq!(game.object_view(walker).zone, Zone::Graveyard);
+        assert_eq!(game.state.stack.len(), 1);
+        let mut stale = game.clone();
+        stale.move_object(walker, Zone::Hand);
+        stale.move_object(walker, Zone::Graveyard);
+        for (g, zone) in [(&mut game, Zone::Exile), (&mut stale, Zone::Graveyard)] {
+            g.move_object(source, Zone::Graveyard);
+            passes(g);
+            assert_eq!(g.object_view(walker).zone, zone);
+            let zombies: Vec<_> = g
+                .observe(player.other())
+                .objects
+                .into_iter()
+                .filter(|object| object.zone == Zone::Battlefield && object.card == ZOMBIE)
+                .collect();
+            assert_eq!(zombies.len(), 1);
+            assert!(zombies[0].tapped);
+        }
     }
 }
