@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "6e46d962030ab36ee3e1234c8179ace85ef8b2f8ec5a82c11e8c125bd7f46301",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/VampireLifelinkToken.java",
   "java_sha256": "ee3e3d08f60de0745f95b0fb7045974e68b449e65fd28f80d92100a4be1b638f",

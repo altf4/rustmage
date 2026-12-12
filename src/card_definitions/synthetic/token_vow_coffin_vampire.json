@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "c8adf8fbd0569d2c174c75dec8f8b26606d32f919c7306ca7f594a8510c0cd9d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/EdgarMarkovsCoffinVampireToken.java",
   "java_sha256": "d71a0a0fe84005c52dc07d96bcf5a528d1a6dad27908c603ce014c826753787c",

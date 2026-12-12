@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "9f3fdf3c3c531c5d4b56c97feed2942b9a228c74add4365abde5f1b05e6099dd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/DorotheasRetributionSpiritToken.java",
   "java_sha256": "76dff13eb45c569876793811a9ad1f2f7487104e81153d47351c3dbeb44f0979",

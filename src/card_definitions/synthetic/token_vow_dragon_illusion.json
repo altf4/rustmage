@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "8e04fb9d5f416d597c6403a1fe42c572c42046ac52bd6db98857277c57af39fb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/DragonIllusionToken.java",
   "java_sha256": "d64722b0a350065c72f494a910d5936e831cb1b15996638c9298129e484e1925",

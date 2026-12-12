@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "602b2950ae46deda241394195ced99c108f32497b9283cd242425f87e84b4c95",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/Boar3Token.java",
   "java_sha256": "99074836effd28a7daecd50ef134b909beb828fa6c02d2830b6eef52e9f1ede1",

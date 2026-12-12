@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "7e1320ecaf39ad681bdf30516544ff1e1c33abc3b419aee06dd17b91088d0f75",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/ChandraDressedToKillEmblem.java",
   "java_sha256": "3ec7d930e5c33f21c9bc95a3f789446cebf203a90f68c3c3d9943d03a7c01896",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "6930352895048ce103e7cdf3298275e855c2317c5c320237ebfe9654ea312ef2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/RedWolfToken.java",
   "java_sha256": "d0f05a000185bc0272d08809deb73db96db0225b3de78f9283b292d2bfa86e0a",

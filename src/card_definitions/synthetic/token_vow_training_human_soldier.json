@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "d13ba2e12baaad0fe3e377613ed87d67a305dd3270a133a0c4aabc878dd0bf90",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/HumanSoldierTrainingToken.java",
   "java_sha256": "bc91e8c9a789f219b2fff6a53c4cd59b30f3f389391305c0e2497af20ccf2727",

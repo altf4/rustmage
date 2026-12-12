@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "7e8ce9b5054e682d19b1f67681e52636b543165f6d2d665a39eae26cadc03efb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/SpiritClericToken.java",
   "java_sha256": "e19f107cf8403ccbcc1a7fb49981517515e492a225ed7a13e92c1f79589af274",
