@@ -90,9 +90,15 @@ fn path_fetches_tapped_and_insight_keeps_a_private_play_permission_on_the_oppone
     assert!(g.on_battlefield(plains));
     assert!(g.object_view(plains).tapped);
     assert_ne!(g.state.pending, Pending::Priority);
-    while g.state.pending != Pending::Priority {
-        choose(&mut g, |_| true);
-    }
+    choose(&mut g, |action| {
+        matches!(
+            action,
+            Action::ArrangeLibrary {
+                destination: LibraryDestination::Top,
+                ..
+            }
+        )
+    });
     finish(&mut g);
     let land = put(&mut g, p.other(), "Mountain", Zone::Library);
     let rival = put(&mut g, p.other(), "Shock", Zone::Library);

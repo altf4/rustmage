@@ -64,9 +64,10 @@ fn angelfire_counters_last_and_sacred_fire_gains_life_while_dealing_damage() {
         .union(Keywords::HASTE);
     assert!(g.keywords(bear).contains(keywords));
     assert_eq!(g.counter_count(bear, CounterKind::PlusOne), 2);
-    g.finish_cleanup();
-    assert!(!g.keywords(bear).intersects(keywords));
-    assert_eq!(stats(&g, bear), (4, 4));
+    let mut cleaned = g.clone();
+    cleaned.finish_cleanup();
+    assert!(!cleaned.keywords(bear).intersects(keywords));
+    assert_eq!(stats(&cleaned, bear), (4, 4));
     g.state.players[p.index()].mana = [8; 6];
     let burn = put(&mut g, p, "Sacred Fire", Zone::Graveyard);
     act(&mut g, Action::AnnounceFlashback { card: burn });

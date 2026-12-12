@@ -139,6 +139,7 @@ fn green_creatures_apply_their_own_entry_target_and_activated_abilities() {
     assert_eq!(g.counter_count(enemy, CounterKind::PlusOne), 1);
     assert_eq!(g.counter_count(guide, CounterKind::PlusOne), 0);
     for (name, cost, expected) in [("Pestilent Wolf", 3, (2, 2)), ("Snarling Wolf", 2, (3, 3))] {
+        let mut g = scenario(p);
         let wolf = put(&mut g, p, name, Zone::Battlefield);
         let generic = cost - 1;
         g.state.players[p.index()].mana = [0, 0, 0, 0, 1, generic];

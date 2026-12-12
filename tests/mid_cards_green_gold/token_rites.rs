@@ -125,8 +125,11 @@ fn overlapping_harmony_triggers_draw_for_each_controlled_entry() {
     enter(&mut g, "Join the Dance");
     assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, size + 4);
     g.finish_cleanup();
-    enter(&mut g, "Bear Cub");
-    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, size + 4);
+    step(&mut g, Step::Main1);
+    act(&mut g, Action::Pass);
+    let drawn = g.state.players[p.index()].cards_drawn_this_turn;
+    enter(&mut g, "Spectral Sailor");
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, drawn);
 }
 
 // MID 195,237
