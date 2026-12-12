@@ -11338,6 +11338,8 @@ impl Keywords {
             | Self::PROTECTION_MULTICOLORED.0
             | (31u64 << 32),
     );
+    /// A resolved blocking restriction, independent of the attacker's abilities.
+    pub const ONLY_FLYING_OR_REACH_BLOCKERS: Self = Self(1u64 << 57);
     const HEXPROOF_COLOR_SHIFT: u32 = 40;
     /// Hexproof and all supported qualifications, preserving each ability's restriction.
     pub const HEXPROOF_ABILITIES: Self = Self(
@@ -11412,7 +11414,8 @@ impl Keywords {
                     | 8388608
                     | 16777216
                     | 33554432
-                    | Self::ONLY_HASTE_BLOCKERS.0),
+                    | Self::ONLY_HASTE_BLOCKERS.0
+                    | Self::ONLY_FLYING_OR_REACH_BLOCKERS.0),
         )
     }
     pub(crate) const fn without(self, other: Self) -> Self {

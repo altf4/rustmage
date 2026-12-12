@@ -504,7 +504,8 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
                 PermanentForm::AddCardTypes(types) => CardTypeChange::Add(types),
                 PermanentForm::Preserve
                 | PermanentForm::PreserveWithColors
-                | PermanentForm::AddCreatureSubtypes => return None,
+                | PermanentForm::AddCreatureSubtypes
+                | PermanentForm::AddCreatureSubtypesAndColors => return None,
             };
             Some((time, change))
         })
@@ -939,14 +940,22 @@ pub(super) fn colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> 
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 {
-    let setter = aura_effects(world, id)
-        .into_iter()
+    let attachments = aura_effects(world, id);
+    let color_mask = |spec: &AttachedCharacteristics| {
+        spec.colors
+            .iter()
+            .fold(0u8, |mask, c| mask | (1 << c.index()))
+    };
+    let setter = attachments
+        .iter()
+        .copied()
         .filter_map(|(timestamp, spec)| {
             if matches!(
                 spec.form,
                 PermanentForm::AddCreature
                     | PermanentForm::CreatureWithoutPlaneswalker
                     | PermanentForm::AddCreatureSubtypes
+                    | PermanentForm::AddCreatureSubtypesAndColors
             ) || (matches!(
                 spec.form,
                 PermanentForm::Preserve | PermanentForm::AddCardTypes(_)
@@ -954,12 +963,7 @@ fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 
             {
                 return None;
             }
-            Some((
-                timestamp,
-                spec.colors
-                    .iter()
-                    .fold(0, |mask, c| mask | (1 << c.index())),
-            ))
+            Some((timestamp, color_mask(spec)))
         })
         .chain(chosen_aura_colors(world, id))
         .chain(
@@ -985,11 +989,15 @@ fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 
         },
         |(_, colors)| colors,
     );
-    animations(world, id)
-        .filter(|row| {
-            row.additional_colors != 0 && setter.is_none_or(|(time, _)| row.timestamp > time)
+    attachments
+        .into_iter()
+        .filter(|(_, spec)| matches!(spec.form, PermanentForm::AddCreatureSubtypesAndColors))
+        .map(|(timestamp, spec)| (timestamp, color_mask(spec)))
+        .chain(animations(world, id).map(|row| (row.timestamp, row.additional_colors)))
+        .filter(|&(timestamp, additions)| {
+            additions != 0 && setter.is_none_or(|(time, _)| timestamp > time)
         })
-        .fold(colors, |colors, row| colors | row.additional_colors)
+        .fold(colors, |colors, (_, additions)| colors | additions)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[inline]
@@ -1126,7 +1134,8 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
                     }
                     SubtypeChange::Add(s.creature_types)
                 }
-                PermanentForm::AddCreatureSubtypes => {
+                PermanentForm::AddCreatureSubtypes
+                | PermanentForm::AddCreatureSubtypesAndColors => {
                     // A live attachment grant depends on the effect making its
                     // recipient a creature, even when that effect is newer.
                     let time = time.max(creature_addition_timestamp(world, id).unwrap_or(0));

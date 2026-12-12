@@ -1112,6 +1112,8 @@ pub enum PermanentForm {
     CreatureWithoutPlaneswalker,
     /// Add creature subtypes without changing card types or colors.
     AddCreatureSubtypes,
+    /// Add the listed creature subtypes and colors, preserving existing colors.
+    AddCreatureSubtypesAndColors,
     /// Add the given card types and the named creature subtypes.
     AddCardTypes(u16),
 }
