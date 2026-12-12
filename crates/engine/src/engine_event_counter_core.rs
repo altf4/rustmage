@@ -372,6 +372,7 @@ impl Game {
                             TriggerCondition::ControlledCombatDamageCohort(_)
                                 | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
                                 | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
+                                | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
                         )
                     })
             })
@@ -404,6 +405,7 @@ impl Game {
                     TriggerCondition::ControlledCombatDamageCohort(_)
                         | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
                         | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
+                        | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
                 ) {
                     continue;
                 }
@@ -414,7 +416,10 @@ impl Game {
                         TriggerCondition::ControlledCombatDamageCohort(subtype) => {
                             event.source.facts.has_subtype(subtype)
                         }
-                        TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(subtypes) => {
+                        TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(subtypes)
+                        | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(
+                            subtypes,
+                        ) => {
                             player_hit
                                 && subtypes
                                     .iter()
@@ -423,14 +428,20 @@ impl Game {
                         _ => player_hit,
                     };
                     if event.source.controller == source.controller && qualifies {
-                        let (amount, contributors) = cohorts.entry(recipient).or_default();
+                        let dealer = matches!(
+                            condition,
+                            TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
+                        )
+                        .then_some(event.source.reference);
+                        let (amount, contributors) =
+                            cohorts.entry((recipient, dealer)).or_default();
                         *amount = amount
                             .checked_add(event.amount as u128)
                             .capacity("combat damage amount exhausted");
                         contributors.push(event.source.reference);
                     }
                 }
-                for (recipient, (amount, contributors)) in cohorts {
+                for ((recipient, dealer), (amount, contributors)) in cohorts {
                     if !self.queue_trigger(&source, index) {
                         continue;
                     }
@@ -440,7 +451,7 @@ impl Game {
                         CombatDamageRecipient::Player(player) => {
                             packet.event_player = Some(player);
                             packet.damage_event = Some(DamageTriggerView {
-                                dealer: None,
+                                dealer,
                                 player,
                                 amount,
                                 combat: true,

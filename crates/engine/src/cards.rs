@@ -1977,6 +1977,7 @@ pub enum EffectChoiceKind {
     },
     /// Exile any number of matching controlled permanents in one batch and retain its exact results.
     ExileControlledPermanentsRemember,
+    TransformAnyControlledWithSubtypes(&'static [&'static str]),
     CloakFromHand,
     TurnControlledCreatureFaceUp,
     TransformPermanent(TransformationFilter),
@@ -2480,6 +2481,7 @@ impl EffectChoiceKind {
                 | Self::SaddleRider(SaddleRiderEffect::ReturnAnyToHand)
                 | Self::ReturnDiscardedByManaValue { .. }
                 | Self::BlinkControlledCreatures
+                | Self::TransformAnyControlledWithSubtypes(_)
                 | Self::ExileControlledPermanentsRemember
                 | Self::ExileFaceUpDisguiseCreatures
                 | Self::DestroyNonbasicLandsForEachPlayer
@@ -4993,6 +4995,8 @@ pub enum Instruction {
     /// Transform the legal permanent target, if possible.
     TransformTarget,
     /// Choose one matching permanent that can transform, if any.
+    /// Choose any number of controlled permanents having every listed subtype, then transform them simultaneously if possible.
+    TransformChosenControlledSubtypes(&'static [&'static str]),
     ChoosePermanentToTransform(TransformationFilter),
     /// Choose by characteristics, even when the selected permanent cannot transform.
     ChoosePermanentToAttemptTransform(TransformationFilter),
@@ -7840,6 +7844,7 @@ impl Instruction {
             Self::TransformSource
                 | Self::RevealTopTransformSourceIf(_)
                 | Self::TransformTarget
+                | Self::TransformChosenControlledSubtypes(_)
                 | Self::ChoosePermanentToTransform(_)
                 | Self::ChoosePermanentToAttemptTransform(_)
                 | Self::TransformPermanents(_)
@@ -10505,6 +10510,8 @@ pub enum TriggerCondition {
     ControlledCreatureCombatDamagePlayerCohort,
     /// One event per damaged player for creatures of any listed subtype.
     ControlledSubtypeCombatDamagePlayerCohort(&'static [&'static str]),
+    /// One event per qualifying controlled damage source and player, including simultaneous combat hits.
+    ControlledSubtypeCombatDamagePlayerPerSource(&'static [&'static str]),
     AttachedDealtCombatDamage,
     AttachedDealtCombatDamageToPlayer,
     /// One occurrence per player or Battle damaged by this attachment's creature.

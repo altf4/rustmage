@@ -1760,6 +1760,7 @@ impl Game {
             | EffectChoiceKind::KeepNonlandThenReturnOthers
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
+            | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
             | EffectChoiceKind::ExileControlledPermanentsRemember
             | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer
             | EffectChoiceKind::PhaseOutControlledPermanents { .. }

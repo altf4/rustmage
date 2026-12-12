@@ -1468,6 +1468,7 @@ impl Game {
                     | TriggerCondition::ControlledCombatDamageCohort(_)
                     | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
                     | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
+                    | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
                     | TriggerCondition::AttachedDealtCombatDamage
                     | TriggerCondition::AttachedDealtCombatDamageToPlayer
                     | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
@@ -11901,6 +11902,18 @@ impl Game {
                 }
                 Instruction::TransformSource => self.transform_source(&item),
                 Instruction::TransformTarget => self.transform_target(&item),
+                Instruction::TransformChosenControlledSubtypes(subtypes) => {
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::TransformAnyControlledWithSubtypes(subtypes),
+                        PlayerSet::Controller,
+                        evidence::cost(0).filter,
+                        0,
+                        None,
+                    ) {
+                        return;
+                    }
+                }
                 Instruction::ChoosePermanentToTransform(filter)
                 | Instruction::ChoosePermanentToAttemptTransform(filter) => {
                     let kind = match instruction {

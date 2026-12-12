@@ -6886,6 +6886,7 @@ impl Game {
                             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
                             | EffectChoiceKind::ReturnDiscardedByManaValue { .. }
                             | EffectChoiceKind::BlinkControlledCreatures
+                            | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
                             | EffectChoiceKind::ExileControlledPermanentsRemember
                             | EffectChoiceKind::CloakFromHand
                             | EffectChoiceKind::TurnControlledCreatureFaceUp
@@ -11152,6 +11153,9 @@ impl Game {
                     }
                     EffectChoiceKind::BottomHandRememberCount => self.finish_hand_library_choice(),
                     EffectChoiceKind::BlinkControlledCreatures => self.finish_repeat_blink_choice(),
+                    EffectChoiceKind::TransformAnyControlledWithSubtypes(_) => {
+                        self.finish_transform_chosen_permanents(actor)
+                    }
                     EffectChoiceKind::ExileControlledPermanentsRemember => {
                         self.finish_exile_controlled_permanents();
                     }

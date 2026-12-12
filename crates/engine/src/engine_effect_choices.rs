@@ -258,6 +258,15 @@ impl Game {
                             }))
                 });
         }
+        if let EffectChoiceKind::TransformAnyControlledWithSubtypes(subtypes) = choice.kind {
+            return self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && self.state.objects[object.card as usize].controller == player
+                && subtypes
+                    .iter()
+                    .all(|subtype| self.has_subtype(object.card, subtype))
+                && !choice.selected[player.index()].contains(&object);
+        }
         if let EffectChoiceKind::TransformPermanent(filter)
         | EffectChoiceKind::OrderTransformations(filter) = choice.kind
         {
@@ -1399,6 +1408,26 @@ impl Game {
         }
     }
 
+    pub(super) fn finish_transform_chosen_permanents(&mut self, player: Player) {
+        let mut choice = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .choice
+            .take()
+            .unwrap();
+        let chosen = std::mem::take(&mut choice.selected[player.index()]);
+        let item = &self.state.resolving.as_ref().unwrap().item;
+        let chosen = chosen
+            .into_iter()
+            .filter(|&object| {
+                self.effect_choice_candidate(&choice, player, object)
+                    && self.can_transform_in_resolution(item, object)
+            })
+            .collect::<Vec<_>>();
+        self.transform_permanents(&chosen);
+    }
     pub(super) fn finish_exile_controlled_permanents(&mut self) {
         let resolution = self.state.resolving.as_mut().unwrap();
         let player = resolution.item.controller;
