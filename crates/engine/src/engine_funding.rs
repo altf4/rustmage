@@ -6277,6 +6277,11 @@ impl Game {
         let mut proposal = a.clone();
         proposal.harmonizer = Some(object);
         proposal.total_cost = Some(total);
+        // Declining to tap a creature still leaves the spell's chosen additional
+        // cost to pay. Install it in the projected payment alongside the mana.
+        if proposal.additional_cost().is_some() {
+            proposal.cast_costs.get_or_insert_with(Default::default);
+        }
         if delve::potential(self) {
             proposal.add_cast_cost_clause(CastCostClause::Mana);
         }
