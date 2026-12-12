@@ -1454,18 +1454,16 @@ impl Game {
             };
             plan = TargetPlan::Single(spec);
         }
-        if let Some((TargetPlan::Single(mut spec), program)) = item.program()
-            && program.contains(&Instruction::TargetsExactlyX)
+        if let TargetPlan::Single(mut spec) = plan
+            && let Some((_, program)) = item.program()
         {
-            assert_eq!(spec.min, 0, "exact X has an explicit dynamic minimum");
-            spec.max = usize::try_from(item.x.unwrap_or(0)).expect("X fits target capacity");
-            return TargetPlan::Single(spec);
-        }
-        if let Some((TargetPlan::Single(mut spec), program)) = item.program()
-            && let Some(Instruction::UpToTargets(value)) = program.first()
-        {
-            assert_eq!(spec.min, 0, "optional bound requires zero minimum");
-            spec.max = usize::try_from(self.item_amount(*value, item)).unwrap_or(usize::MAX);
+            if program.contains(&Instruction::TargetsExactlyX) {
+                assert_eq!(spec.min, 0, "exact X has an explicit dynamic minimum");
+                spec.max = usize::try_from(item.x.unwrap_or(0)).expect("X fits target capacity");
+            } else if let Some(Instruction::UpToTargets(value)) = program.first() {
+                assert_eq!(spec.min, 0, "optional bound requires zero minimum");
+                spec.max = usize::try_from(self.item_amount(*value, item)).unwrap_or(usize::MAX);
+            }
             plan = TargetPlan::Single(spec);
         }
         if item.has_scaled_division() {
@@ -1590,7 +1588,7 @@ impl Game {
             return true;
         };
         let extra = extra.filter(|_| a.group == group);
-        let mut count = a
+        let count = a
             .item
             .targets
             .iter()
@@ -1604,17 +1602,49 @@ impl Game {
             .target_spec(&a.item)
             .group(group)
             .expect("exact X group exists");
-        self.visit_item_targets(&a.item, spec.rule, |target| {
+        self.has_remaining_x_targets(&a.item, spec.rule, group, extra, required - count)
+    }
+
+    fn has_remaining_x_targets(
+        &self,
+        item: &SpellView,
+        rule: TargetRule,
+        group: u16,
+        extra: Option<Target>,
+        mut needed: usize,
+    ) -> bool {
+        let distinct_values = matches!(
+            rule,
+            TargetRule::Grouped {
+                constraint: TargetGroupConstraint::DistinctManaValues,
+                ..
+            }
+        );
+        let mut values = std::collections::BTreeSet::new();
+        if distinct_values {
+            for target in item
+                .targets
+                .iter()
+                .filter(|b| b.group == group)
+                .map(|b| b.target)
+                .chain(extra)
+            {
+                if let Target::Card(id) = target {
+                    values.insert(self.object_mana_value(id));
+                }
+            }
+        }
+        self.visit_item_targets(item, rule, |target| {
             if extra != Some(target)
-                && !a
-                    .item
+                && !item
                     .targets
                     .iter()
                     .any(|b| b.group == group && b.target == target)
+                && (!distinct_values || matches!(target, Target::Card(id) if values.insert(self.object_mana_value(id))))
             {
-                count += 1;
+                needed -= 1;
             }
-            count == required
+            needed == 0
         })
     }
 
@@ -1747,14 +1777,12 @@ impl Game {
             // abilities with targets need a source-optional target query.
             return plan == TargetPlan::NONE;
         }
-        if let Some((group, mut remaining)) = self.exact_x_target_group(item)
-            && remaining > 0
-        {
+        if let Some((group, required)) = self.exact_x_target_group(item) {
             let spec = plan.group(group).expect("exact X group exists");
-            if !self.visit_item_targets(item, spec.rule, |_| {
-                remaining -= 1;
-                remaining == 0
-            }) {
+            let chosen = item.targets.iter().filter(|b| b.group == group).count();
+            if required > chosen
+                && !self.has_remaining_x_targets(item, spec.rule, group, None, required - chosen)
+            {
                 return false;
             }
         }
@@ -1800,9 +1828,22 @@ impl Game {
             let mut seen_kinds = 0u16;
             let mut seen_creature_types = [subtypes::CreatureTypeSet::default(); 2];
             let mut seen_names = Vec::new();
+            let mut seen_values = std::collections::BTreeSet::new();
             self.visit_targets_in_world(world, spec.rule, actor, source, qualification, |target| {
                 if exclude_source && target == Target::Card(source.card) {
                     return false;
+                }
+                if matches!(
+                    spec.rule,
+                    TargetRule::Grouped {
+                        constraint: TargetGroupConstraint::DistinctManaValues,
+                        ..
+                    }
+                ) {
+                    if let Target::Card(id) = target {
+                        seen_values.insert(world.mana_value(id));
+                    }
+                    return seen_values.len() >= usize::from(spec.min);
                 }
                 if matches!(
                     spec.rule,
@@ -2029,6 +2070,11 @@ impl Game {
                 && chosen.iter().find(|b| b.group == first_group).is_some_and(|b| {
                     self.same_target_object(*b) && object.attached_to == b.object
                 }),
+            TargetGroupConstraint::DistinctManaValues => {
+                let value = self.object_mana_value(id);
+                chosen.iter().filter(|bound| bound.group == group && bound.target != target && self.same_target_object(**bound))
+                    .all(|bound| matches!(bound.target, Target::Card(other) if self.object_mana_value(other) != value))
+            }
             TargetGroupConstraint::DistinctNames => {
                 let name = CharacteristicWorld::name(self, id);
                 !name.is_empty() && chosen.iter()
@@ -2256,7 +2302,9 @@ impl Game {
             rule:
                 rule @ TargetRule::Grouped {
                     constraint:
-                        TargetGroupConstraint::DistinctNames | TargetGroupConstraint::SameController,
+                        TargetGroupConstraint::DistinctNames
+                        | TargetGroupConstraint::DistinctManaValues
+                        | TargetGroupConstraint::SameController,
                     ..
                 },
             ..
@@ -3233,6 +3281,7 @@ impl Game {
                 }
                 let zone = match constraint {
                     TargetGroupConstraint::SameGraveyard
+                    | TargetGroupConstraint::DistinctManaValues
                     | TargetGroupConstraint::DistinctNames
                     | TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(_)
                     | TargetGroupConstraint::DistinctCardTypeSlots

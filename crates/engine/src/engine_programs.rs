@@ -15587,17 +15587,24 @@ impl Game {
                         self.exchange_life_totals(item.controller, target, draw_controller_loss);
                     }
                 }
-                Instruction::SetControllerLifeToHalfStarting => {
-                    let half = STARTING_LIFE / 2 + STARTING_LIFE % 2;
+                Instruction::SetControllerLifeToHalfStarting
+                | Instruction::SetControllerLifeToStarting => {
+                    let target = if instruction == Instruction::SetControllerLifeToStarting {
+                        STARTING_LIFE
+                    } else {
+                        STARTING_LIFE / 2 + STARTING_LIFE % 2
+                    };
                     let life = self.state.players[item.controller.index()].life;
-                    match life.cmp(&half) {
+                    match life.cmp(&target) {
                         std::cmp::Ordering::Less => {
-                            let amount = half
+                            let amount = target
                                 .checked_sub(life)
                                 .capacity("life gain amount exhausted");
                             self.gain_life(item.controller, amount);
                         }
-                        std::cmp::Ordering::Greater => self.lose_life(item.controller, life - half),
+                        std::cmp::Ordering::Greater => {
+                            self.lose_life(item.controller, life - target)
+                        }
                         std::cmp::Ordering::Equal => {}
                     }
                 }
@@ -18171,11 +18178,7 @@ impl Game {
                     let events = self.move_objects_raw(&ids, Zone::Hand);
                     let count = events
                         .iter()
-                        .filter(|event| {
-                            event.moved
-                                && event.before.zone == Zone::Battlefield
-                                && event.destination == Zone::Hand
-                        })
+                        .filter(|event| event.moved && event.destination == Zone::Hand)
                         .count();
                     self.state.resolving.as_mut().unwrap().moved_count =
                         Some(count.try_into().capacity("returned object count exhausted"));

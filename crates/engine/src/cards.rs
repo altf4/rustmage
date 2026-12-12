@@ -406,6 +406,8 @@ pub enum TargetGroupConstraint {
     SameGraveyard,
     /// Creature cards in graveyards with pairwise distinct rules names.
     DistinctNames,
+    /// Each of the targeted cards must have a different mana value.
+    DistinctManaValues,
     /// Each distinct target must fit a distinct card-type slot.
     DistinctCardTypeSlots,
     /// Each distinct target must fit a distinct color slot.
@@ -4968,6 +4970,7 @@ pub enum Instruction {
     /// Lose half of each selected player's nonnegative life total, rounded up.
     LoseHalfLifeRoundedUp(PlayerSet),
     SetControllerLifeToHalfStarting,
+    SetControllerLifeToStarting,
     /// Exchange with the targeted player, optionally drawing the controller's actual loss.
     ExchangeLifeTotalsWithTarget {
         draw_controller_loss: bool,

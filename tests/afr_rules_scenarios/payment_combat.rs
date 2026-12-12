@@ -171,7 +171,6 @@ fn copied_permanent_keeps_chosen_x_and_only_the_original_receives_treasure_count
             payment: [0, 1, 0, 0, 2, 0],
         },
     );
-    let original_id = game.state.stack.last().unwrap().id;
     assert_eq!(
         game.state
             .stack
@@ -182,7 +181,7 @@ fn copied_permanent_keeps_chosen_x_and_only_the_original_receives_treasure_count
             .treasure_mana_units,
         2
     );
-    cast(&mut game, copier, Some(Target::Stack(original_id)));
+    cast(&mut game, copier, Some(Target::Spell(original)));
     pass_pair(&mut game);
     let copy = game.state.stack.last().unwrap();
     assert!(copy.is_copy);

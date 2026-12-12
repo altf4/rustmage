@@ -318,6 +318,7 @@ fn optional_repeats_hold_priority_and_old_triggers_read_their_own_roll_after_res
         assert_eq!(
             game.legal_actions(),
             [
+                Action::Concede,
                 Action::ChooseOptional { accept: true },
                 Action::ChooseOptional { accept: false },
             ]
