@@ -122,11 +122,13 @@ fn every_composite_reads_the_same_projected_attackers_deaths_and_player_history(
     let mut g = scenario(p);
     let source = put(&mut g, p, "Bear Cub", Zone::Battlefield);
     let bear = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
-    let land = put(&mut g, p, "Forest", Zone::Battlefield);
+    let kindred = put(&mut g, p, "Firdoch Core", Zone::Battlefield);
+    assert!(g.has_subtype(kindred, "Bear"));
+    assert_eq!(g.object_view(kindred).kinds & 1, 0);
     let grave = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
     let source = g.object_ref(source);
     let saved = g.snapshot();
-    let attackers = [source.card, bear, land, grave];
+    let attackers = [source.card, bear, kindred, grave];
     let world = Projection {
         game: &g,
         attackers: &attackers,

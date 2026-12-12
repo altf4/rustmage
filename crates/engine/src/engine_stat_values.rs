@@ -634,7 +634,8 @@ impl Game {
                 .filter(|(id, o)| {
                     o.controller == owner
                         && o.zone == Zone::Battlefield
-                        && (subtypes(*id).has(o.card, subtype))
+                        && kinds(*id, o) & 1 != 0
+                        && subtypes(*id).has(o.card, subtype)
                         && world.attacking(*id)
                 })
                 .count() as i128,
