@@ -1,0 +1,54 @@
+{
+  "name": "Endless Detour",
+  "catalogue_id": 7412,
+  "oracle_id": "d65728cf-e9ce-46d8-a890-e1295b18cfbe",
+  "facts_sha256": "5956f3087741f934d5701f98c553104424a974711a9c4dc61d28ccc2e6f67aa8",
+  "physical_metadata_sha256": "efb3d49df3c32aecffa42bd1630fa39bf1492726dae089d58f8ec6474868fcda",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EndlessDetour.java",
+  "java_sha256": "3d2e3f4eb39b78734bd0dba69adb1214e6868c84b790d7489932cff18698244f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutOnTopOrBottomLibraryTargetEffect.java",
+      "sha256": "95bb260b732c9424cbbd22d60f7904ae468ce3b0277707decdeef4466034be30"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInGraveyardBattlefieldOrStack.java",
+      "sha256": "7febe25523cd36116f5a25df0470f31ad504249ef7b40c56d1fa21ea762b0e28"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/streets-new-capenna-release-notes-2022-04-20",
+  "rules_tests": "tests/snc_cards_green_gold_advanced.rs",
+  "scryfall_reference": {
+    "scryfall_id": "13798c8c-1aa5-4f95-979b-b971e73d715f",
+    "set": "snc",
+    "collector_number": "183",
+    "uri": "https://scryfall.com/card/snc/183/endless-detour?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/13798c8c-1aa5-4f95-979b-b971e73d715f",
+    "type_line": "Instant",
+    "response_sha256": "c5a412c6cfb289b9b3457095846c19ceb582f742c1eae57eab6b2253495891d7"
+  }
+}
