@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "d119fa0e1a44062676c7f7f3c802682218fbf84a6baace4bd6287240c9864e4a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KatildaDawnhartMartyr.java",
   "java_sha256": "0fa8ce9b5fa1fadb4a5e7219965c22537bbd4f30e6132b7735b7dd96f73b62aa",
@@ -151,7 +151,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::double_faces::katilda_counts_spirit_enchantments_once_and_protects_its_bearer",
   "scryfall_reference": {
     "scryfall_id": "0ef240aa-2a88-4ec4-888a-918466372adb",
     "set": "vow",

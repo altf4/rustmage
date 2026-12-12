@@ -4,7 +4,7 @@
   "oracle_id": "5768fe50-a134-492c-a725-5ed02610c39f",
   "facts_sha256": "ce49db2393c5106d7b89d4f1d4ad14f8fd1ea97680878b0bdd15940cb1718a4a",
   "physical_metadata_sha256": "79ea5b545ed5bbb515c5339ab030df74bab2aebae9c8e0beaa40228593352dac",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MirrorhallMimic.java",
   "java_sha256": "fa8b7fa81a66e5848e59b472e1675243d05970f6114aec0a6e62b9244e974a63",
@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::double_faces::mirrorhall_copies_a_creature_and_ghastly_mimicry_creates_spirit_copies",
   "scryfall_reference": {
     "scryfall_id": "823ad188-bd56-476d-9853-bed90bfad582",
     "set": "vow",

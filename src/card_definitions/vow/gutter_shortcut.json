@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "3a93321db07207029ce5b75d94ea111901d6f5d48be45c5f1a3bee5625a6fa41",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GutterSkulker.java",
   "java_sha256": "4540af8ba3400bb2e7b3458e7f2b9ea7936edf63ef4f94fcefbfa6ef5c24998f",
@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::double_faces::gutter_skulker_and_gutter_shortcut_prevent_blocks_for_only_one_attacker",
   "scryfall_reference": {
     "scryfall_id": "ceb84515-7b8f-444d-b6a9-61231621f9b7",
     "set": "vow",

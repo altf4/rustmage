@@ -68,3 +68,6 @@ mod white_permanents;
 
 #[path = "vow_cards_white_blue/spells.rs"]
 mod spells;
+
+#[path = "vow_cards_white_blue/double_faces.rs"]
+mod double_faces;

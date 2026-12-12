@@ -4,7 +4,7 @@
   "oracle_id": "830e3e37-a80c-4b0e-b9af-393ad4ca01d7",
   "facts_sha256": "b8b0c37e5290088fd9b147389edc6ade7fdc223881a4e005ede8e255d34caf53",
   "physical_metadata_sha256": "80b550122f62ac396dd1473b43a1d7cf5b9cbe15cd92c4d953bbd0eaa5c7317f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FaithboundJudge.java",
   "java_sha256": "329113959695020ecbf2b3bb9ec5d058494ba26d7d4fe9dbd8f3e008fd70ee25",
@@ -141,7 +141,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::double_faces::judgment_counters_free_the_judge_and_its_curse_makes_either_player_lose",
   "scryfall_reference": {
     "scryfall_id": "db791fb6-b0ff-4ded-bd3d-9447cf398312",
     "set": "vow",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "099d59f70d13fbaeeab4382421991b5ba96de9b8c6e165d9338cf46d54e574ce",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BiolumeEgg.java",
   "java_sha256": "968c89f6d700336711bdeb9152873914908d7b2aeff13480698f235ed6bd5946",
@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::double_faces::the_egg_scries_and_returns_as_an_unblockable_serpent_after_sacrifice",
   "scryfall_reference": {
     "scryfall_id": "57039230-bf5a-4489-9dc1-37e27b17bd84",
     "set": "vow",
