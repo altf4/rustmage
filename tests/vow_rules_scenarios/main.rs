@@ -20,6 +20,7 @@ mod gg_graveyard_permission;
 mod gg_private_library;
 mod gg_target_cost;
 mod named_counters;
+mod paid_cast_damage;
 #[path = "../support/mod.rs"]
 mod support;
 mod training;
