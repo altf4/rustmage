@@ -6193,6 +6193,10 @@ pub enum Instruction {
     GrantFaceDownSearchResultPlay,
     /// Put the exact search result into its owner's hand if still exiled.
     PutExiledSearchResultInHand,
+    /// Compare the selected library card with the permanent sacrificed to cast this spell.
+    IfSearchedCardCheaperThanSacrificed {
+        skip: usize,
+    },
     IfSearchPutInHand {
         skip: usize,
     },

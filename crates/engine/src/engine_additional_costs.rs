@@ -1935,7 +1935,8 @@ impl Game {
                 if mana_output.is_some()
                     || a.item.program().is_some_and(|(_, program)| {
                         program.iter().any(|instruction| match instruction {
-                            Instruction::SearchSacrificedManaValue { .. } => true,
+                            Instruction::SearchSacrificedManaValue { .. }
+                            | Instruction::IfSearchedCardCheaperThanSacrificed { .. } => true,
                             Instruction::DamageScaled(amount)
                             | Instruction::GainLifeScaled(_, amount)
                             | Instruction::ExileTopPlayScaled { amount, .. } => {

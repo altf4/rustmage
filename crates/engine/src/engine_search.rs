@@ -6,6 +6,8 @@ use crate::SearchDestination;
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SearchResult {
     pub origin: Option<ObjectRef>,
+    /// Mana value before the first selected library card moves.
+    pub found_mana_value: Option<u64>,
     pub entered: Option<ObjectRef>,
     pub exiled: Option<ObjectRef>,
     pub put_in_hand: bool,
@@ -379,7 +381,17 @@ impl Game {
             .search
             .take()
             .unwrap();
-        let origin = choice.selected.first().map(|&id| self.object_ref(id));
+        let found = self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .search_result
+            .as_ref()
+            .and_then(|_| {
+                let &id = choice.selected.first()?;
+                Some((self.object_ref(id), self.object_mana_value(id)))
+            });
         if choice.defer_shuffle {
             self.state
                 .resolving
@@ -395,7 +407,7 @@ impl Game {
             .search_result
             .as_mut()
         {
-            frame.origin = origin;
+            (frame.origin, frame.found_mana_value) = found.unzip();
             frame.exiled = None;
             frame.closed = false;
         }

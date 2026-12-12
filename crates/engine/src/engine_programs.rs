@@ -12496,6 +12496,19 @@ impl Game {
                         self.move_object(object.card, Zone::Hand);
                     }
                 }
+                Instruction::IfSearchedCardCheaperThanSacrificed { skip } => {
+                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let found = resolution
+                        .search_result
+                        .as_ref()
+                        .and_then(|frame| frame.found_mana_value);
+                    if !found
+                        .zip(item.sacrificed_mana_value.as_deref())
+                        .is_some_and(|(found, sacrificed)| found < *sacrificed)
+                    {
+                        resolution.pc += skip;
+                    }
+                }
                 Instruction::IfSearchPutInHand { skip } => {
                     let resolution = self.state.resolving.as_mut().unwrap();
                     if !resolution
