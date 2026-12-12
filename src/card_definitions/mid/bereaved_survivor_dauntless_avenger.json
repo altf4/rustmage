@@ -4,7 +4,7 @@
   "oracle_id": "bfa60dd1-fcc8-4126-ab7a-4695c74f5bce",
   "facts_sha256": "09e9ae2ece1b9150841b941b38e1d2ec7436515a6e21d6487ff886d093bf092d",
   "physical_metadata_sha256": "68cfcc06e489e4f33c05faac73e51e095fe94590f9f8200ffb68bec330785d27",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BereavedSurvivor.java",
   "java_sha256": "c05ec9adb1527891aeab29487f7a3dd0f03303268dca3ce4612fd1e218395139",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::craft::bereaved_survivor_returns_a_small_creature_attacking",
   "scryfall_reference": {
     "scryfall_id": "4adee830-62fd-4ab4-b1c6-a8bbe15331d1",
     "set": "mid",

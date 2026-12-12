@@ -4,7 +4,7 @@
   "oracle_id": "2802fc92-49a0-43c8-bc10-24882eeee3f1",
   "facts_sha256": "b9a9c25095e97790082243fd4393befb10d085c11d5021b3ca4b062c142c7207",
   "physical_metadata_sha256": "9e0d27d4c9cae67f1411fb55d75ae6c9bbd5400c45bf0835325ba250c8443c92",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SludgeMonster.java",
   "java_sha256": "c2823f5a4e8d1adb82b83c998c3029620ec6229a550f49e312a5372a0b73868b",
@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::craft::sludge_monster_slimes_other_creatures_but_spares_horrors",
   "scryfall_reference": {
     "scryfall_id": "57fa9aa8-86d2-4f1e-ac65-ace7e73a853c",
     "set": "mid",

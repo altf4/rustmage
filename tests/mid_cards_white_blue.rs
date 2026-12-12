@@ -86,3 +86,6 @@ mod daylight;
 
 #[path = "mid_cards_white_blue/library.rs"]
 mod library;
+
+#[path = "mid_cards_white_blue/craft.rs"]
+mod craft;

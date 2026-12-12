@@ -4,7 +4,7 @@
   "oracle_id": "b43e25d8-1c8b-4316-84f3-c4ec6f77092e",
   "facts_sha256": "cd3c9d2093e4989f3d5ee7869007d07e9cb2afc19873aa1db444f9de8294e168",
   "physical_metadata_sha256": "bb305b6a81bbca30f8da03f9216d6e86a1804e33a9edadc0b4cf1e6fd14971d0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThrabenExorcism.java",
   "java_sha256": "b293a017a16008391a0a54d12d61ed63aca8131e9b53e63c5840abeed77a90f1",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::craft::thraben_exorcism_includes_a_kindred_spirit_and_any_enchantment",
   "scryfall_reference": {
     "scryfall_id": "a0700298-30d2-45a6-bd64-4fd7fa4d7d30",
     "set": "mid",

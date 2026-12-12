@@ -4,7 +4,7 @@
   "oracle_id": "8de2ce5a-9345-4d2b-a248-868268f36836",
   "facts_sha256": "b4a097dc80b82ab27c514bacac52c3fefecf444b4e2e80a7c57a909fd5a3920f",
   "physical_metadata_sha256": "857db505d74c19f829020790dbeb4721fd8818db9c509fba8129ddd1eaa9761d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkaabWrangler.java",
   "java_sha256": "8f85677211816a12039f4df392a1150cd54a38980fb31296b884c0536f4cf348",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::craft::larder_zombie_and_skaab_wrangler_tap_three_distinct_creatures",
   "scryfall_reference": {
     "scryfall_id": "9771d9e8-97d5-44af-8612-dc5c44d65ceb",
     "set": "mid",

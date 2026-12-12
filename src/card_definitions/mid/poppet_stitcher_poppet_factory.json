@@ -4,7 +4,7 @@
   "oracle_id": "bc2d0702-b140-4b78-8a8f-3a6d19073b59",
   "facts_sha256": "9be8058ab36a56c0f12d0de59315f4f6e5e15e973c5f519220ea6d3b481858fe",
   "physical_metadata_sha256": "be8574bd06fd9f43bb79bd3a8249abd8cfaeed86bda59152feabe1f75e9071a6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PoppetStitcher.java",
   "java_sha256": "fe354e723877f8581d8097f1a1897ca82695605f764b67071324db27120e95dd",
@@ -156,7 +156,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::craft::poppet_stitcher_and_factory_change_the_live_abilities_and_sizes_of_tokens",
   "scryfall_reference": {
     "scryfall_id": "999038b3-7d64-4554-b341-0675d4af8d8b",
     "set": "mid",

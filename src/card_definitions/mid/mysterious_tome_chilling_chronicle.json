@@ -4,7 +4,7 @@
   "oracle_id": "b32253d6-5f00-40a8-a7e5-dc4655cd288c",
   "facts_sha256": "0b15e807576e1e67b7f5fe07ac8a0d321a3c233b2a011baa83c3b588ec62f589",
   "physical_metadata_sha256": "657802cedc2ebd945ca0027734db9d394e1284d7a53530f8b2a0e53f71ed5327",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MysteriousTome.java",
   "java_sha256": "0023eacca20efdd025db5da839d76bc78b193717232cf0f2d3cf8f6c1cfad896",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::craft::mysterious_tome_alternates_draw_and_tap_with_a_live_target",
   "scryfall_reference": {
     "scryfall_id": "caa57b63-bb11-45e8-8795-de92ca61f4f1",
     "set": "mid",

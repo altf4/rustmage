@@ -4,7 +4,7 @@
   "oracle_id": "65779f3b-7fc5-4847-99d7-78f697d34c3d",
   "facts_sha256": "5db6dd5db4550c62121874968fb4d902c4eb8c72138f126bd60899b10eedffcd",
   "physical_metadata_sha256": "f6fb42b84ffd42e6190ad38aaa2dfbcc9ea91e8c4c5fd6ac5f2752ccba865d2a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SunsetRevelry.java",
   "java_sha256": "4175d4bdd978537c3d742e86847797fa4269be3d5dade5f16e7851310bd6dfe8",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "rules_tests": "tests/mid_cards_white_blue.rs::craft::sunset_revelry_compares_each_resource_independently",
   "scryfall_reference": {
     "scryfall_id": "61b39ef1-29d4-4c8d-aece-a3f1ce008e2d",
     "set": "mid",
