@@ -141,6 +141,7 @@ fn optional_sacrifice_follows_the_exact_dealer_after_reequipping_and_preserves_c
         };
         reject(&mut g, wrong);
         act(&mut g, Action::Sacrifice { object: original });
+        act(&mut g, Action::Discard { card: hand });
         settle(&mut g);
         assert_eq!(g.object_view(dealer).zone, Zone::Graveyard);
         assert_eq!(g.object_view(hand).zone, Zone::Graveyard);
