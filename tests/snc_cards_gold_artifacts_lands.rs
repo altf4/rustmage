@@ -1405,15 +1405,20 @@ fn observe_inherited_mana(game: &mut Game, p: Player, fence: CardId, donor: Card
     assert!(mana_outputs(game, donor).is_empty());
     game.state.objects[fence as usize].summoning_sick = false;
     let before = game.state.players[p.index()].mana[4];
+    let source = game.object_ref(fence);
     choose(game, |action| {
         matches!(
             action,
-            Action::ActivateInheritedMana {
+            Action::AnnounceInheritedMana {
+                source: borrower,
                 production: [0, 0, 0, 0, 1, 0],
                 ..
-            }
+            } if *borrower == source
         )
     });
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
     assert_eq!(game.state.players[p.index()].mana[4], before + 1);
     assert!(game.object_view(fence).tapped);
 }
