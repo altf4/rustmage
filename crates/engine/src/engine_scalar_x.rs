@@ -999,6 +999,12 @@ impl Game {
                         self.stat_value(value, source.object, event.player).max(0) as u128
                     })
             }
+            AmountValue::EventPlayerStat(value) => item
+                .source
+                .zip(item.event_player)
+                .map_or(0, |(source, player)| {
+                    self.stat_value(value, source.object, player).max(0) as u128
+                }),
             AmountValue::DamageEventAmount => {
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(

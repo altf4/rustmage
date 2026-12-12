@@ -7796,6 +7796,8 @@ pub enum AmountValue {
     DamageReceivedAmount,
     /// Evaluate a live statistic for the player in this exact damage event.
     DamagedPlayerStat(StatValue),
+    /// Evaluate a live statistic for the player captured by the triggering event.
+    EventPlayerStat(StatValue),
     /// Total actual damage to the exact source incarnation during the current turn.
     SourceDamageReceivedThisTurn,
     /// Total mana value of the cards still exiled by this Craft.

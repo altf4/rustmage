@@ -118,3 +118,82 @@ fn defender_returns_a_nonland_and_the_original_attacker_gets_its_mana_value() {
         assert_eq!(stats(&game, source), (2, 2));
     }
 }
+
+const COUNTS_DEFENDER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfAttacksDefendingPlayer,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GrowScaled {
+            subject: Subject::Source,
+            amount: AmountValue::EventPlayerStat(StatValue::Count(CountFilter {
+                zone: CountZone::Graveyard,
+                relation: 0,
+                kind: 1,
+                exclude: 0,
+                subtype: None,
+                basic: false,
+                other: false,
+                cards_only: true,
+            })),
+            power: 1,
+            toughness: 0,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn defender_controlled_copy_counts_the_original_defenders_graveyard_at_each_resolution() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &COUNTS_DEFENDER)]);
+    let attacker = Player::P1;
+    let defender = attacker.other();
+    let mut game = scenario(attacker);
+    let source = put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
+    put(&mut game, attacker, "Hill Giant", Zone::Graveyard);
+    put(&mut game, defender, "Forest", Zone::Graveyard);
+    put(&mut game, defender, "Goblin Piker", Zone::Graveyard);
+    let creature = put(&mut game, defender, "Hill Giant", Zone::Graveyard);
+    let favor = put(&mut game, defender, "Return the Favor", Zone::Hand);
+    game.begin_step(Step::BeginCombat);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Attack { card: source });
+    act(&mut game, Action::FinishAttackers);
+    let trigger = game.state.stack.last().unwrap().id;
+    act(&mut game, Action::Pass);
+    game.state.players[defender.index()].mana = [0, 0, 0, 2, 0, 1];
+    act(&mut game, Action::AnnounceCast { card: favor });
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Stack(trigger),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let copy = game.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    assert_eq!(copy.controller, defender);
+    assert_eq!(copy.event_player, Some(defender));
+    let both = game.snapshot();
+    for remove_between in [false, true] {
+        game.restore(&both).unwrap();
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(stats(&game, source), (4, 2));
+        if remove_between {
+            game.move_object(creature, Zone::Exile);
+        }
+        settle(&mut game);
+        assert_eq!(
+            stats(&game, source),
+            (if remove_between { 5 } else { 6 }, 2)
+        );
+    }
+}
