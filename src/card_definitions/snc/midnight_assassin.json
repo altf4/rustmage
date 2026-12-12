@@ -4,7 +4,7 @@
   "oracle_id": "f394d2bf-89aa-44c1-b473-8c7a8874a9a3",
   "facts_sha256": "e724d1717599d9922cc1fb59a8c1decbd1c2b92c7ab6497de3a1c999295ac4c4",
   "physical_metadata_sha256": "d0e03e40c97da2c54642527e9d17f6f24689f06b8b7db7f7796e34425afebcc8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MidnightAssassin.java",
   "java_sha256": "00eeb31dc3cf8f507c223370710db80feaee48eb9e69773ce3fd06d8e0980834",

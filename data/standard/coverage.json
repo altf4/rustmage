@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "catalogue_version": "0b090a54234a108e7b77b25f56a6c401dd1278fad4812a096defbf9a0a6671fa",
+  "catalogue_version": "fe367f56bee72469fa523c63d48bf2522f3fb3a8406135dab82e90101361847e",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 6574,
-  "token_definitions": 265,
+  "implemented_total": 6824,
+  "token_definitions": 274,
   "emblem_definitions": 19,
   "adventure_definitions": 75,
   "omen_definitions": 13,
@@ -52774,6 +52774,2006 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/dmu/briar_hydra.rs",
       "set": "dmu"
+    },
+    {
+      "name": "Angelic Observer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/angelic_observer.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Backup Agent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/backup_agent.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Ballroom Brawlers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/ballroom_brawlers.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Boon of Safety",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/boon_of_safety.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Brokers Initiate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/brokers_initiate.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Buy Your Silence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/buy_your_silence.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Celebrity Fencer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/celebrity_fencer.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Citizen's Crowbar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/citizen_s_crowbar.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Dapper Shieldmate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/dapper_shieldmate.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Depopulate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/depopulate.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Elspeth Resplendent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/elspeth_resplendent.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Extraction Specialist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/extraction_specialist.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Gathering Throng",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/gathering_throng.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Halo Fountain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/halo_fountain.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Hold for Ransom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/hold_for_ransom.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Illuminator Virtuoso",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/illuminator_virtuoso.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Kill Shot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/kill_shot.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Knockout Blow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/knockout_blow.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Mage's Attendant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/mage_s_attendant.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Mysterious Limousine",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/mysterious_limousine.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Patch Up",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/patch_up.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Rabble Rousing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/rabble_rousing.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Raffine's Guidance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/raffine_s_guidance.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Raffine's Informant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/raffine_s_informant.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Refuse to Yield",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/refuse_to_yield.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Revelation of Power",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/revelation_of_power.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Rumor Gatherer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/rumor_gatherer.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Sanctuary Warden",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/sanctuary_warden.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Sky Crier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/sky_crier.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Speakeasy Server",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/speakeasy_server.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Swooping Protector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/swooping_protector.rs",
+      "set": "snc"
+    },
+    {
+      "name": "All-Seeing Arbiter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/all_seeing_arbiter.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Backstreet Bruiser",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/backstreet_bruiser.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Brokers Veteran",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/brokers_veteran.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Case the Joint",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/case_the_joint.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Cut Your Losses",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/cut_your_losses.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Echo Inspector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/echo_inspector.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Errant, Street Artist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/errant_street_artist.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Even the Score",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/even_the_score.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Expendable Lackey",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/expendable_lackey.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Faerie Vandal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/faerie_vandal.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Hypnotic Grifter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/hypnotic_grifter.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Ledger Shredder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/ledger_shredder.rs",
+      "set": "snc"
+    },
+    {
+      "name": "A Little Chat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/a_little_chat.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Majestic Metamorphosis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/majestic_metamorphosis.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Make Disappear",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/make_disappear.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Obscura Initiate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/obscura_initiate.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Out of the Way",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/out_of_the_way.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Psionic Snoop",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/psionic_snoop.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Psychic Pickpocket",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/psychic_pickpocket.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Public Enemy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/public_enemy.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Reservoir Kraken",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/reservoir_kraken.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Rooftop Nuisance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/rooftop_nuisance.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Run Out of Town",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/run_out_of_town.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Security Bypass",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/security_bypass.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Sewer Crocodile",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/sewer_crocodile.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Sleep with the Fishes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/sleep_with_the_fishes.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Slip Out the Back",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/slip_out_the_back.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Undercover Operative",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/undercover_operative.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Wingshield Agent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/wingshield_agent.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Wiretapping",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/wiretapping.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Angel of Suffering",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/angel_of_suffering.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Body Launderer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/body_launderer.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Cemetery Tampering",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/cemetery_tampering.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Crooked Custodian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/crooked_custodian.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Cut of the Profits",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/cut_of_the_profits.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Cutthroat Contender",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/cutthroat_contender.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Deal Gone Bad",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/deal_gone_bad.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Demon's Due",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/demon_s_due.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Dig Up the Body",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/dig_up_the_body.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Dusk Mangler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/dusk_mangler.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Extract the Truth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/extract_the_truth.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Girder Goons",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/girder_goons.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Graveyard Shift",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/graveyard_shift.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Grisly Sigil",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/grisly_sigil.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Illicit Shipment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/illicit_shipment.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Incriminate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/incriminate.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Join the Maestros",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/join_the_maestros.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Maestros Initiate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/maestros_initiate.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Midnight Assassin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/midnight_assassin.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Night Clubber",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/night_clubber.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Raffine's Silencer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/raffine_s_silencer.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Revel Ruiner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/revel_ruiner.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Rogues' Gallery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/rogues_gallery.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Sanguine Spy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/sanguine_spy.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Shadow of Mortality",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/shadow_of_mortality.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Shakedown Heavy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/shakedown_heavy.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Tavern Swindler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/tavern_swindler.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Tenacious Underdog",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/tenacious_underdog.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Vampire Scrivener",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/vampire_scrivener.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Whack",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/whack.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Antagonize",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/antagonize.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Arcane Bombardment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/arcane_bombardment.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Big Score",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/big_score.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Call In a Professional",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/call_in_a_professional.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Daring Escape",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/daring_escape.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Devilish Valet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/devilish_valet.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Exhibition Magician",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/exhibition_magician.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Glittering Stockpile",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/glittering_stockpile.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Goldhound",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/goldhound.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Hoard Hauler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/hoard_hauler.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Jackhammer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/jackhammer.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Jaxis, the Troublemaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/jaxis_the_troublemaker.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Light 'Em Up",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/light_em_up.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Mayhem Patrol",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/mayhem_patrol.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Plasma Jockey",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/plasma_jockey.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Professional Face-Breaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/professional_face_breaker.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Pugnacious Pugilist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/pugnacious_pugilist.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Pyre-Sledge Arsonist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/pyre_sledge_arsonist.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Ready to Rumble",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/ready_to_rumble.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Riveteers Initiate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/riveteers_initiate.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Riveteers Requisitioner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/riveteers_requisitioner.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Rob the Archives",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/rob_the_archives.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Sizzling Soloist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/sizzling_soloist.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Sticky Fingers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/sticky_fingers.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Strangle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/strangle.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Structural Assault",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/structural_assault.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Torch Breath",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/torch_breath.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Unlucky Witness",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/unlucky_witness.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Urabrask, Heretic Praetor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/urabrask_heretic_praetor.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Widespread Thieving",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/widespread_thieving.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Witty Roastmaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/witty_roastmaster.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Wrecking Crew",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/wrecking_crew.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Attended Socialite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/attended_socialite.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Bootleggers' Stash",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/bootleggers_stash.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Bouncer's Beatdown",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/bouncer_s_beatdown.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Cabaretti Initiate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/cabaretti_initiate.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Caldaia Strongarm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/caldaia_strongarm.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Capenna Express",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/capenna_express.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Civic Gardener",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/civic_gardener.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Cleanup Crew",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/cleanup_crew.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Courier's Briefcase",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/courier_s_briefcase.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Elegant Entourage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/elegant_entourage.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Evolving Door",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/evolving_door.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Fight Rigging",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/fight_rigging.rs",
+      "set": "snc"
+    },
+    {
+      "name": "For the Family",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/for_the_family.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Freelance Muscle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/freelance_muscle.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Gala Greeters",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/gala_greeters.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Glittermonger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/glittermonger.rs",
+      "set": "snc"
+    },
+    {
+      "name": "High-Rise Sawjack",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/high_rise_sawjack.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Jewel Thief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/jewel_thief.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Luxurious Libation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/luxurious_libation.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Most Wanted",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/most_wanted.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Prizefight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/prizefight.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Rhox Pummeler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/rhox_pummeler.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Riveteers Decoy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/riveteers_decoy.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Social Climber",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/social_climber.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Take to the Streets",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/take_to_the_streets.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Titan of Industry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/titan_of_industry.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Topiary Stomper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/topiary_stomper.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Vivien on the Hunt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/vivien_on_the_hunt.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Voice of the Vermin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/voice_of_the_vermin.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Warm Welcome",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/warm_welcome.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Workshop Warchief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/workshop_warchief.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Aven Heartstabber",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/aven_heartstabber.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Black Market Tycoon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/black_market_tycoon.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Body Dropper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/body_dropper.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Brazen Upstart",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/brazen_upstart.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Brokers Ascendancy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/brokers_ascendancy.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Brokers Charm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/brokers_charm.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Cabaretti Ascendancy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/cabaretti_ascendancy.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Cabaretti Charm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/cabaretti_charm.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Celestial Regulator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/celestial_regulator.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Ceremonial Groundbreaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/ceremonial_groundbreaker.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Civil Servant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/civil_servant.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Cormela, Glamour Thief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/cormela_glamour_thief.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Corpse Appraiser",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/corpse_appraiser.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Corpse Explosion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/corpse_explosion.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Crew Captain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/crew_captain.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Darling of the Masses",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/darling_of_the_masses.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Disciplined Duelist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/disciplined_duelist.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Endless Detour",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/endless_detour.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Evelyn, the Covetous",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/evelyn_the_covetous.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Exotic Pets",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/exotic_pets.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Falco Spara, Pactweaver",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/falco_spara_pactweaver.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Fatal Grudge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/fatal_grudge.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Fleetfoot Dancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/fleetfoot_dancer.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Forge Boss",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/forge_boss.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Glamorous Outlaw",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/glamorous_outlaw.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Hostile Takeover",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/hostile_takeover.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Incandescent Aria",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/incandescent_aria.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Jetmir, Nexus of Revels",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/jetmir_nexus_of_revels.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Jetmir's Fixer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/jetmir_s_fixer.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Jinnie Fay, Jetmir's Second",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/jinnie_fay_jetmir_s_second.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Lagrella, the Magpie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/lagrella_the_magpie.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Lord Xander, the Collector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/lord_xander_the_collector.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Maestros Ascendancy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/maestros_ascendancy.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Maestros Charm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/maestros_charm.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Maestros Diabolist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/maestros_diabolist.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Masked Bandits",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/masked_bandits.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Meeting of the Five",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/meeting_of_the_five.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Metropolis Angel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/metropolis_angel.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Mr. Orfeo, the Boulder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/mr_orfeo_the_boulder.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Nimble Larcenist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/nimble_larcenist.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Ob Nixilis, the Adversary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/ob_nixilis_the_adversary.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Obscura Ascendancy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/obscura_ascendancy.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Obscura Charm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/obscura_charm.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Obscura Interceptor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/obscura_interceptor.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Ognis, the Dragon's Lash",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/ognis_the_dragon_s_lash.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Park Heights Pegasus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/park_heights_pegasus.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Queza, Augur of Agonies",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/queza_augur_of_agonies.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Raffine, Scheming Seer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/raffine_scheming_seer.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Rakish Revelers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/rakish_revelers.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Rigo, Streetwise Mentor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/rigo_streetwise_mentor.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Riveteers Ascendancy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/riveteers_ascendancy.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Riveteers Charm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/riveteers_charm.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Rocco, Cabaretti Caterer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/rocco_cabaretti_caterer.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Scheming Fence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/scheming_fence.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Security Rhox",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/security_rhox.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Shattered Seraph",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/shattered_seraph.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Snooping Newsie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/snooping_newsie.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Soul of Emancipation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/soul_of_emancipation.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Spara's Adjudicators",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/spara_s_adjudicators.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Stimulus Package",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/stimulus_package.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Syndicate Infiltrator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/syndicate_infiltrator.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Tainted Indulgence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/tainted_indulgence.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Toluz, Clever Conductor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/toluz_clever_conductor.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Unleash the Inferno",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/unleash_the_inferno.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Void Rend",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/void_rend.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Ziatora, the Incinerator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/ziatora_the_incinerator.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Ziatora's Envoy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/ziatora_s_envoy.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Arc Spitter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/arc_spitter.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Brass Knuckles",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/brass_knuckles.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Cement Shoes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/cement_shoes.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Chrome Cat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/chrome_cat.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Getaway Car",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/getaway_car.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Gilded Pinions",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/gilded_pinions.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Halo Scarab",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/halo_scarab.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Luxior, Giada's Gift",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/luxior_giada_s_gift.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Ominous Parcel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/ominous_parcel.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Paragon of Modernity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/paragon_of_modernity.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Quick-Draw Dagger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/quick_draw_dagger.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Scuttling Butler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/scuttling_butler.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Suspicious Bookcase",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/suspicious_bookcase.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Unlicensed Hearse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/unlicensed_hearse.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Botanical Plaza",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/botanical_plaza.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Brokers Hideout",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/brokers_hideout.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Cabaretti Courtyard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/cabaretti_courtyard.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Jetmir's Garden",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/jetmir_s_garden.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Maestros Theater",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/maestros_theater.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Obscura Storefront",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/obscura_storefront.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Racers' Ring",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/racers_ring.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Raffine's Tower",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/raffine_s_tower.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Riveteers Overlook",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/riveteers_overlook.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Skybridge Towers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/skybridge_towers.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Spara's Headquarters",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/spara_s_headquarters.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Tramway Station",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/tramway_station.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Waterfront District",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/waterfront_district.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Xander's Lounge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/xander_s_lounge.rs",
+      "set": "snc"
+    },
+    {
+      "name": "Ziatora's Proving Ground",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/snc/ziatora_s_proving_ground.rs",
+      "set": "snc"
     }
   ]
 }

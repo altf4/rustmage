@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "422a533e5a6c34e99399c7f46a552c01c36298b25f57c9d11f3baa3ff0f50232",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/MagesAttendantToken.java",
   "java_sha256": "238a11af4dd6b265cb00403de2795e5e50011ca2c9c640537a3bf50098a48157",

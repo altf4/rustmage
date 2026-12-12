@@ -4,7 +4,7 @@
   "oracle_id": "adfb28ca-2ba6-4104-b731-f8fd9367f7ec",
   "facts_sha256": "91cfed010538a319822643adccfa9acdfb64bfd45ffcf3c4bbc4d0ec0cb44a4b",
   "physical_metadata_sha256": "a3ba3126915f0b10d5fa7ec254e5c80de3e07bd3b665d0f77596acb0df3c09e8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RevelRuiner.java",
   "java_sha256": "dcc23fc596042be89bb50d33427c8f1f91be32ad560909ef287959fcc5469409",

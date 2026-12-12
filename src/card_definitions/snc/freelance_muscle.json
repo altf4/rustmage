@@ -4,7 +4,7 @@
   "oracle_id": "8a749efc-e333-448e-8652-2dc4e6633e6b",
   "facts_sha256": "f29ff0934c00d674c4f92c7bd19ee03195fd4a023e321df3a84569b3aacbdeea",
   "physical_metadata_sha256": "b701539ad5754bf34ad0337d47a73551b57bcd7bc64809a55a11e9ce2a60a34c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FreelanceMuscle.java",
   "java_sha256": "88a821c027eee40a03ede8a3931582c42dd060a7cb6ed6bebbb0e21bc975cb77",

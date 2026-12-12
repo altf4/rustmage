@@ -4,7 +4,7 @@
   "oracle_id": "568432d1-c7fb-4da6-922a-22d4fa26284e",
   "facts_sha256": "616632743f9e0c15641b10ff131704a0fab64b40b2284b5ec5850efc29d26f2a",
   "physical_metadata_sha256": "d58edf053a76c84f5125b6e96c057c97414756f7aa6aadcfb685fc4c8655ca05",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CapennaExpress.java",
   "java_sha256": "e51f3e60e9fc0db78050aeec91aa6ed6840db850f5830624fc6ca6c0f7cca662",

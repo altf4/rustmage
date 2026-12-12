@@ -4,7 +4,7 @@
   "oracle_id": "da8a93c6-66e2-492d-8894-397ba9ec5a87",
   "facts_sha256": "65669474e4d999eee9e58091ea13944665a7597efceee2a9a936a78d0e19a0bc",
   "physical_metadata_sha256": "68f83f2e10114e2c1ec5ecb0b71c53f6a2e47274ffb2030721e91b7f2c099c8f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GraveyardShift.java",
   "java_sha256": "dc20c5121615a72695125bf06620cd494b49f73e5fdc358bc71aba92d06f5200",

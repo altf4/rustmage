@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "7fbb6c2226a8e814de5d97353ecdabfa13622362767c4716767f6035151fb069",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/RogueToken.java",
   "java_sha256": "3c6b7e7e779a9acbed831e14f8f24afbbe87b534eea03861ee62e45dd0c859e6",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "78e71733afe372f70bb28ff8fb35519043432d8d14bd69cf37797a20f1bb1b2a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/DogVigilanceToken.java",
   "java_sha256": "112e0c54b46f9d3e3ee4f090ac30bc377e2a3102cd833eefd0f31174841ac089",

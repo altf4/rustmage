@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "3bed22ddea11d8c49399043a0b11403e45d6c77ab1cc3791a800ebb8547c76c5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/RhinoWarriorToken.java",
   "java_sha256": "cf9ac96de39c70f93e0a2fd9ac1875729558748fa5a92d25775173c8269b6ab7",

@@ -4,7 +4,7 @@
   "oracle_id": "c234d2ab-21d5-41a9-9ab8-47a8bd53a686",
   "facts_sha256": "a185c07da5d89e0d829fac871c4afbc9a93cc97bde49e7981f9b566ea0920e7e",
   "physical_metadata_sha256": "61ca17297a198948a20326f0c47144be90acfa3c84ac35bea62169d7a750f5dd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/ForgeBoss.java",
   "java_sha256": "8f971f18c58269d10d8c19ee434af7a6bd5d773842d348d900d65f34030cb9a3",

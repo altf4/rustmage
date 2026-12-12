@@ -4,7 +4,7 @@
   "oracle_id": "f8975d81-d373-49b1-be00-9513b92877d9",
   "facts_sha256": "805fda9e13462b7da4c648c085183e5f16f8d981647b949e2368495f8faf05d8",
   "physical_metadata_sha256": "cb892bc753491eadd66b2be17f8085948c20fdcea12e223e60e62446fa4dd732",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SizzlingSoloist.java",
   "java_sha256": "5417baa76f17fd938a8a4561006d5f2ca9221601f8f9145ebd61fc83c1623111",

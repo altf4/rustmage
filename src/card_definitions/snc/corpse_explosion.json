@@ -4,7 +4,7 @@
   "oracle_id": "ab715312-0103-4681-b559-520026abd350",
   "facts_sha256": "72709332e0976124c821d0843aef67cbfddea1e80b70784f0280f419b3923243",
   "physical_metadata_sha256": "3a2e4dba9aa162ad10a8d1a196fd26c4de40bedc88be40d352600879fcd20149",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CorpseExplosion.java",
   "java_sha256": "6dbee79f32ced1d096f0d4e7ef6c21605660a7dd8e089ec8ad1678b327a52de5",

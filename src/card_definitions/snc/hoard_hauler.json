@@ -4,7 +4,7 @@
   "oracle_id": "2578e8e4-a93c-4904-9037-92a1529c2c67",
   "facts_sha256": "18154f0980d948125086f372f1f68db255af1c662907bef402c2045bc1b7a184",
   "physical_metadata_sha256": "ca922576a1868bbb8eccc34e5a9fb7ba816c34751f36c0b31e653d7164c93b85",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HoardHauler.java",
   "java_sha256": "ea359f8e07801898dfb00e18629a786fdd1ebcc97bbd5a0bd4370e3c5c387974",

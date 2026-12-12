@@ -4,7 +4,7 @@
   "oracle_id": "849a7ae8-2b4e-4fa5-9607-2bfc961fee40",
   "facts_sha256": "a8ae51b583c73ea7da20ab2d5a880dac6aae806891cefa7809175caba13c6d65",
   "physical_metadata_sha256": "de7baee78b6746c9c0d9841c89598ccec5b0ba8e246a9adf2b9ee00fdded8b67",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JoinTheMaestros.java",
   "java_sha256": "5700c865bd77bbd8e570e2fb41aefd7008b2514c4b802ca06da2d2aecee2e585",

@@ -4,7 +4,7 @@
   "oracle_id": "b5eb72bb-897f-4911-a797-3153c31df3e0",
   "facts_sha256": "dc2884e4c5d508e097868ac65fd4200e4fb487f6a2fa83dfa9f64f71acd763ec",
   "physical_metadata_sha256": "979f9a4a6a31bb0c3aef59e91106bab440595d4525519e4fc97a5be839a0a297",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/Goldhound.java",
   "java_sha256": "97c938fe0b178eb4536e1fb90a0b4123a66bf629fe88448a8f340cc2a96b4b84",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "f83fa82ee7f9267a1a44a218a9a9754d9dc697d1dd019402f8a65c20a89bf96b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/OgreWarriorToken.java",
   "java_sha256": "80db0726f3dbba2dd41f197df9c80eb7140fdfaee1d7c7068493c86be6f101c5",

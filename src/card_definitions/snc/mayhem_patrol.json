@@ -4,7 +4,7 @@
   "oracle_id": "f77a9160-1d37-476d-8908-29ddcc982328",
   "facts_sha256": "ded91b23bfae20b5473a7bacee2c1e3577d11cabb6ea7edf4ad4ab660dcd970c",
   "physical_metadata_sha256": "5223d30664d03a56d00a0f87d053a7eb1729dffde5576ea41b4ba221defbeec5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MayhemPatrol.java",
   "java_sha256": "489d7df66f7f6fbe2c51dc8299624915d51390b22acaeb42f389d8b12a907217",

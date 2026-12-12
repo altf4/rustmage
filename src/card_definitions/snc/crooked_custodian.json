@@ -4,7 +4,7 @@
   "oracle_id": "9c39bc53-52d3-4610-920e-5607a625b01f",
   "facts_sha256": "8aa41154a5b313784fdbc3b2a1840995a231585e13aadad0c3975bad0a2eac31",
   "physical_metadata_sha256": "ca69e889626da8615b7ff122b52f60e7cebeceb69317735eaab49041a9b968f0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CrookedCustodian.java",
   "java_sha256": "c0549bcee9fb1ade345750f35827cde0971e9090dc211afaaf7858a9fe38507f",

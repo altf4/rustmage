@@ -4,7 +4,7 @@
   "oracle_id": "c650f497-92d6-48cf-8b59-5d61eb184dc0",
   "facts_sha256": "53e483bdc263513acead2bc0cc5a1f6a8c87dcc02130ee2b450ceb30c54c7b74",
   "physical_metadata_sha256": "b642ed8764f7906c0ba5031669c6bce885c071b9e09dc5959c75cf6b3b1d9de9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DisciplinedDuelist.java",
   "java_sha256": "e15ada30ed33585a785a555205fc31e60223cecae4b8a0fb0699b9fe2fe80012",

@@ -4,7 +4,7 @@
   "oracle_id": "18207fe8-41e4-418d-b5f9-e1239c527e67",
   "facts_sha256": "ee77e832bd3d75fc468ad2bda5bf8a85f6cb447afb7d36db51e89316d0f5414c",
   "physical_metadata_sha256": "fc36cbd5cf471f769ac218f49e57c384e02eb159177a6b1273441bc5daeb93d9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExtractTheTruth.java",
   "java_sha256": "4057375bb764281c9321591320c3e5a954dea965810ac2bb63bb662b3226a3b0",

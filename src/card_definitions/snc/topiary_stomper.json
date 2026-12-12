@@ -4,7 +4,7 @@
   "oracle_id": "e3fc10d2-2733-4265-8275-112c285fd11a",
   "facts_sha256": "c115f52d13be809ec529b01684a8ceab6bbb26d4087a2145dd7547a9f5a94360",
   "physical_metadata_sha256": "cfc36fd751ecd7c3fc8ca81719b06423a9d998a02d31cf0bafe61e73ca9ba5eb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TopiaryStomper.java",
   "java_sha256": "ef8253845cb795f59c035a1954fe2090f0257b947178a9fa6d638f44c146cdec",

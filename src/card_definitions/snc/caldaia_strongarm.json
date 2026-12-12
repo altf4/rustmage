@@ -4,7 +4,7 @@
   "oracle_id": "e0e6938b-7abf-4f69-a3d6-82a58912bff4",
   "facts_sha256": "e77f7a68f020ca2dd31bc5e7a78a487e6a690ef25606d847c3119fa8f9b7e540",
   "physical_metadata_sha256": "588a653b5f5c19a6dcd5e41262e70d4586a32684067d695f0cb358f90c4ab440",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CaldaiaStrongarm.java",
   "java_sha256": "217a93df0ae70e2906bf5e1d10b8dee41da4d4114b20633a03469862c55f93ac",

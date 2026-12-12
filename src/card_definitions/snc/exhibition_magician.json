@@ -4,7 +4,7 @@
   "oracle_id": "758e68fd-76ba-467e-a756-c5daa7db16d5",
   "facts_sha256": "a4586c0753544a9016314a4af74d38a7100cedbe0e3818abfe3d3cf9f17aa0ff",
   "physical_metadata_sha256": "fffbe6c53fe5d9149d10fb298c20307a88fe39b03f2bc5c606f4e1a8fa4030f7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExhibitionMagician.java",
   "java_sha256": "e799328a03930ea2dab55113aede0a3962f1656b0bb11a94ce37c4e9c4197be6",

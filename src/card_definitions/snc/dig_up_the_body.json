@@ -4,7 +4,7 @@
   "oracle_id": "144e3d90-8ed8-4c21-941d-fc59cec042a2",
   "facts_sha256": "841c09bebbd349c9e4630d6162251abb7705b3413d06fc61cb901f14b5810b7e",
   "physical_metadata_sha256": "54a00a8acaef5ac2bb92edd9d95fddacb9ce8161f724d701345a59071ee6b7c1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DigUpTheBody.java",
   "java_sha256": "aa813fb4f6be00d0c2fe753e9c0d8adbf24c1eb31c11bac1184fcaf3b55e396b",

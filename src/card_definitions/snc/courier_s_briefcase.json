@@ -4,7 +4,7 @@
   "oracle_id": "00cd3bf9-0dd6-4ec0-a841-1839a71604ab",
   "facts_sha256": "6f419b481f8988c769d765d9a0ab92aef1d8ebaadc903e845d3c076ce6c5ae2a",
   "physical_metadata_sha256": "9267b31f760c8f09e218bf9b7ea7a2f77d265e9f0726dbba22ed648279c06eb2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CouriersBriefcase.java",
   "java_sha256": "7c9a5f3cfb1d50bdba8b622829f10567617eb340185f0063b1735ed2e64d27b8",

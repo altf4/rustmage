@@ -4,7 +4,7 @@
   "oracle_id": "df45a344-5937-4a3f-a80f-581ea456ea05",
   "facts_sha256": "21cc972d88c753b25fa961b9d556e160c9799fad0062a73efdd17898df31eb0c",
   "physical_metadata_sha256": "7fe433388cefc8c027cb561f23f65bac4dcce99701848aebffefe5222df60459",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RobTheArchives.java",
   "java_sha256": "b8201da3cf36f8f30605fc407ded594f01963af66a359edb672144482492ca07",

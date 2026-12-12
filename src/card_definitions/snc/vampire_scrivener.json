@@ -4,7 +4,7 @@
   "oracle_id": "a945710e-fab6-4b54-ba40-586f2e54baf4",
   "facts_sha256": "23e899b0fa16a41163f6ac2d151db7d0fd3e3e59250b96a4c0160919014a89a7",
   "physical_metadata_sha256": "db0487a4e11fe1c4ac2c53d3d88fccb9395ad8c19c59b6d64376ae7ff6982735",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VampireScrivener.java",
   "java_sha256": "6b8db375b78e4c4c693a7fec48cde930855142f1a0306428b3414ba594fea61e",

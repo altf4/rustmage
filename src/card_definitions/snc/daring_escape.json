@@ -4,7 +4,7 @@
   "oracle_id": "c777002d-dcd4-4d75-8175-5440a8bb118e",
   "facts_sha256": "300a565598ce883d31930f95b6af6a17ea8bbcbd15be216592e05d1286b4b9f9",
   "physical_metadata_sha256": "30caef14ed1eb2c86705237048508f98081ca49984b09ef024af6287b1a500e0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DaringEscape.java",
   "java_sha256": "57896b05b5dc87952904c0c634db6dff4c90507fce20bde8a020c73fcac41b61",

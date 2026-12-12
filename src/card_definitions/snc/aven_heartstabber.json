@@ -4,7 +4,7 @@
   "oracle_id": "fee73267-b0ef-4f43-a0bd-7728691d6f17",
   "facts_sha256": "58980789e2f9a4d42721fadd8fe8dd27957441354e6c73f73a12d51af0e16495",
   "physical_metadata_sha256": "93afa61e6154e746b0fa4822c7f46235beae0578f8f280ffd4a3223ba97e8835",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AvenHeartstabber.java",
   "java_sha256": "be36d9dbca06ab9e669c5e200bfe0228b23a901636dc3fcd086b6fee70a8a601",

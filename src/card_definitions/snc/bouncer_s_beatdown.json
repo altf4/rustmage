@@ -4,7 +4,7 @@
   "oracle_id": "36ac8fc6-98ad-499b-9adf-046433e2c122",
   "facts_sha256": "8a7635c277199ca13a1781ba4352340fcfd13fbcc5ba735a95a54392be0d1d0b",
   "physical_metadata_sha256": "77c20d367cdd46dadaf9af824ebef6fb473eca66f8b6c164d690688cc90eb7a1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BouncersBeatdown.java",
   "java_sha256": "55f45173202b336ed202a06e7e58584cbbeaa58c3ac51c5a978d60e99d10c7d5",

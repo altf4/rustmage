@@ -4,7 +4,7 @@
   "oracle_id": "81674138-08d0-4126-9e6d-27f6e7dd2403",
   "facts_sha256": "e425137ef2b0b98f675485562ac4265d01ac0249137fc6c98e1fef3b2a8c0aa8",
   "physical_metadata_sha256": "caeffa707374e79de41100125d98101f93514553976b9d43bc5039c194d82016",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TavernSwindler.java",
   "java_sha256": "32d337400933496dcad9ed259d63cf7fe0415422a1f252b8be23bc444104f311",

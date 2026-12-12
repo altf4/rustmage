@@ -4,7 +4,7 @@
   "oracle_id": "d1deba03-b26a-4a0d-b242-24bb3a3f9ea6",
   "facts_sha256": "1de7e33e5a00ab4e80edc0d479ddde9346ece25b6797f64c25c425a6f527d9e5",
   "physical_metadata_sha256": "df1deb490faee0ac66a81bc5057e9d7bd73f717ede95880be2377df75893681d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BootleggersStash.java",
   "java_sha256": "937595b71eb29db278e1fdb6d493e2fb5435284f371cda2cb6164c0cb7b4154e",

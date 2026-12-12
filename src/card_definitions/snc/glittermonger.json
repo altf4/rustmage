@@ -4,7 +4,7 @@
   "oracle_id": "184c763c-b52a-471c-bd87-d01729ebe5e4",
   "facts_sha256": "3db87051b3d098f3a0b96444515d6b7e4543b159491448560475295f186f03cc",
   "physical_metadata_sha256": "e1133b7cb53f82a7c53e7c8dc66cec20e4e4e473b066214613e597d0a406837b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/Glittermonger.java",
   "java_sha256": "94ebd4e6368f5a68a6a2f88ea42e9c92cb428219ef0ec3f580b9a83f0e64c3ce",

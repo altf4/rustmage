@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "e2d446082ee2e88fcd7f1bfae5cba23441836b4bd4ed38b31826220caa028b78",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/CitizenGreenWhiteToken.java",
   "java_sha256": "6957f169e3ab8446d7b69f86ec19f352fadb456de1e0f6c0aed691b533e6476f",

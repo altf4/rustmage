@@ -4,7 +4,7 @@
   "oracle_id": "232e16f4-32ae-4f42-a377-6bdebc9a06c7",
   "facts_sha256": "0148562f26a214805fa48df9e6a0aa5bfa9a1ea72adfcf7b393d179da3822ea9",
   "physical_metadata_sha256": "365d0f6b1ad0f188fd7dcd459badaec898b6d3e6b126217fceb9d57e41daaf21",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CivilServant.java",
   "java_sha256": "af1bc3579a9a17fcdcce12c8571f17fdf29bb79bc1d3f56b96b308757b90a513",

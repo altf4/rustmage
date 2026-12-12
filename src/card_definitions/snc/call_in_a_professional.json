@@ -4,7 +4,7 @@
   "oracle_id": "ca54e14c-67ee-4de2-bc0f-19a5f9461d37",
   "facts_sha256": "b50a8a7e9a05d23fb19ba9ae4c436450f57da007582ee16a5d2281e44e8e80c0",
   "physical_metadata_sha256": "b769914a473ed5b3edd0801bd0bcfcd3b79b63fb224f0dafb56f1113544eed91",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CallInAProfessional.java",
   "java_sha256": "b3d71bbc17e1e4f5c254d71c5d22af919883425531ae2c874ba190999dc2bc1f",

@@ -4,7 +4,7 @@
   "oracle_id": "bd3cdd9b-aa67-4bf5-80c8-53574d2c221e",
   "facts_sha256": "12ae511b2d123a55fcefb4e8c1dabb4e5ced1187a1a44b1ad44dd3f6b45db47b",
   "physical_metadata_sha256": "8bb79ab759e4c8337d3d26efba17dba5be88056dcb21207a7582cd89024259e7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CorpseAppraiser.java",
   "java_sha256": "6a28e1e6786e3b65e7427ba9e908022ff0f89c5507116f2cf8e16165cf19587d",

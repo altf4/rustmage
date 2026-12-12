@@ -4,7 +4,7 @@
   "oracle_id": "4d2abfe1-f5f8-4ed5-915d-bfe98c6321ee",
   "facts_sha256": "aeec44fd133be9ec386640a411e5abc0a5d6f8aabd3fddddd2253c4aeafc6acc",
   "physical_metadata_sha256": "b629e83a7dff596b3a68fe233e9d683db0ce3171e2e75fa3cfedcd9d2f62e60c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NightClubber.java",
   "java_sha256": "c40be14fbc6fa11fe103e30d112ade9c855007da57d9b328cba975c4309b77ce",

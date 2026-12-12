@@ -4,7 +4,7 @@
   "oracle_id": "c35c39be-6db4-4a80-ace1-07932d1bb460",
   "facts_sha256": "b365d8e3a1275ba8fa20f708692e5d93b3b371dd3ab21f718e8b86ea142f22f1",
   "physical_metadata_sha256": "4360a9843be42350a9a17d6ade6f65eba5518beb36fb9459b8359473ed49b630",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CabarettiAscendancy.java",
   "java_sha256": "bbcdd9456e5167b3eb442c7c2ee321b0164027696dc56aab81dfa8ca471de0b4",

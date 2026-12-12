@@ -4,7 +4,7 @@
   "oracle_id": "3cd9bac9-0abc-43d8-9f84-94f965f7a2e0",
   "facts_sha256": "872a77b7084f5219f39fdb5daa205741d3657f68678d5c004652b39aa4947e73",
   "physical_metadata_sha256": "ba98d8f92785227092046b7b54bbc7164504aa6aef71cab90f19e6893b6ceddc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CormelaGlamourThief.java",
   "java_sha256": "890b0c092ebcec48d867db8f175eca6c1ef049f8b0340198a522a4f876902824",

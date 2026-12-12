@@ -4,7 +4,7 @@
   "oracle_id": "497cb281-e057-42fc-937d-512855b74159",
   "facts_sha256": "6a7df1bc7f7e896ef3c47d8691471580ecb48f6e161637d409790f929b296e5e",
   "physical_metadata_sha256": "8ed33e42cccdc5445616c3a30ba61240dec7b2417f9cfdee705bbf59657185e2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExoticPets.java",
   "java_sha256": "1b2b5d726599ccc1fca036a47f0462fb18d682f77c5f21db603dd80edb2ae645",

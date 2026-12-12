@@ -4,7 +4,7 @@
   "oracle_id": "aa4f9618-8106-451e-889a-79a5e8159256",
   "facts_sha256": "d9c0c6939f450c0b315497bee92b53db681715d1d75f9a3a59c24ae274176515",
   "physical_metadata_sha256": "9c481c44aaa9368188804cfb6c0aff418c39b60983dc29afb9192b72c615eb26",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LuxuriousLibation.java",
   "java_sha256": "9b8fe0d4f1709912a699b25f68095e6ad57b785aa2f8c23dbfd1cbf06621cf0e",

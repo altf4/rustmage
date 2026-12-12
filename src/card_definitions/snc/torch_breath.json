@@ -4,7 +4,7 @@
   "oracle_id": "b6d61d96-a56a-4f4c-a196-05e03fe16ed2",
   "facts_sha256": "e65da7ebed9049fc552fe9d7a58eb799f07c22453faf4f3aaa6b0a423d821183",
   "physical_metadata_sha256": "0ff4418be03ce98bc1610094375b72bf2e1292e11bb152c4c34d60c370ad42d8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TorchBreath.java",
   "java_sha256": "84bb7d43ffba7dc8dffb3172f7adc77f6dc42eca7badf1559074124f330a0267",

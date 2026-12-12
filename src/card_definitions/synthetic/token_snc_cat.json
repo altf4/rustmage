@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "58d00b4f4f113136f6ea83f55fd84a51ebae418fef36e262d4387be457fbe649",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/CatHasteToken.java",
   "java_sha256": "d0eaf3e976e3f08696082c50f57d405ae97b5df56d5f27045d496255b5d0f417",

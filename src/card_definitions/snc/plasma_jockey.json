@@ -4,7 +4,7 @@
   "oracle_id": "dedf0d3a-090a-4cc3-b5ee-65b6cb990b72",
   "facts_sha256": "2d184565df412ef02c32ae3a02b2eca765df8485fd6cd869bcd16c6939cb8e94",
   "physical_metadata_sha256": "a514f7b768bdb40a01a7c22bdd9bacf4180e48aad27eb47323964c75f6eb6e18",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PlasmaJockey.java",
   "java_sha256": "0f565445218c911a4b63879f8deb8f1f8357ce40d768a0af67ff734f9040b6f3",

@@ -4,7 +4,7 @@
   "oracle_id": "34edbf1b-0826-49f1-a04d-15cc8c543b22",
   "facts_sha256": "ad5cafde2b508c7c80e753219f4bd0dac7f4798e520017792f34802496dfb553",
   "physical_metadata_sha256": "16723a8ceb4ba1f7eb86a26428f188b20be9c2992bfe2cd8617abcf7eaac2418",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WittyRoastmaster.java",
   "java_sha256": "440cfa6cf813591b47522ffd5133a1cd1123b6a7ba3fc8c9dd3bca10acb1194e",

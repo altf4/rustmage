@@ -4,7 +4,7 @@
   "oracle_id": "fa8ddc13-5108-4fe9-b3aa-dc28df476f7b",
   "facts_sha256": "2224e867d7dd5f78dd95d5bc5755945a006e25db8d14aed94ebe54ba52873d24",
   "physical_metadata_sha256": "1d89e6d4344c6baa761e2a31dbc0e615866346936e55ebdfae3809b55f53b223",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StickyFingers.java",
   "java_sha256": "09c2f1134609fb673f40539d358bae7b2bd1b018a25ee59dc3dccb300f201889",

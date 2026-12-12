@@ -4,7 +4,7 @@
   "oracle_id": "809edfed-89a9-4327-b7db-1bcec63f3e66",
   "facts_sha256": "eabcf4f48622afff3f8352c0dec3526a6946d1f0a2f259b9e623d6ad3b0de210",
   "physical_metadata_sha256": "58691a9ada2204d553cdfa1285ee66242ce8d5ac341a5e118fdc3e3f76e6dc4f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrokersAscendancy.java",
   "java_sha256": "0a9c1ba78abc13dc946389fd1295d34a25638462ae96efc7e690e61f2983110f",

@@ -4,7 +4,7 @@
   "oracle_id": "f73d89ec-05c9-4998-a24b-bc675b04ec16",
   "facts_sha256": "706a08dcf9556644a3fd27761c37b641200d4927f75349ce541440a34b03eb63",
   "physical_metadata_sha256": "1f3fb43fdf95a10d94f839c7f72d4c5816171f6167a6328541c7f13df998143a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/Jackhammer.java",
   "java_sha256": "54ed430c5f6d8eccded77286be27764056b40a05f9d034a42d5880500556b86d",

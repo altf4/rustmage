@@ -4,7 +4,7 @@
   "oracle_id": "b9d9d118-a073-4e73-90fe-026462d1d895",
   "facts_sha256": "a1ab5017c13a3eb6ccf90003e244f428e601a29f8610299d87612336444eb8f8",
   "physical_metadata_sha256": "1156d43469a1d82067eb7480b3aad62832a21c9872952fd95a7805a82e097a34",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GrislySigil.java",
   "java_sha256": "23eb022755c43f3c532762aafcb955b171e768c594763a4b2292e5c7436bf003",

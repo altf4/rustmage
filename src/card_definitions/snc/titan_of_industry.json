@@ -4,7 +4,7 @@
   "oracle_id": "5d8acafe-c13e-43ca-a89e-0cfd12d95662",
   "facts_sha256": "970ec4137382a9aca94e650bd43da61de6710cfa6516e702036d9619007bad2c",
   "physical_metadata_sha256": "4eeb707d47331ba1880f8ff9a767978ccb4f71ea5fb36b98e9cc845f57523f76",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TitanOfIndustry.java",
   "java_sha256": "546b85813a2df09c1e55a16cd8eee97c524af27aa69f8e890f15db57cba81f23",

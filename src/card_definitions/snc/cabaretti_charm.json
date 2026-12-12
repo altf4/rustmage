@@ -4,7 +4,7 @@
   "oracle_id": "36d8b701-f5dc-42c0-9869-268f8149cbd1",
   "facts_sha256": "ce8656497a8674d3f47da46b80aec9dc59e7778952f5693efdc84812c57d6e8d",
   "physical_metadata_sha256": "dad3d65a7765bb6f9c8e2b0607a7d617b6a6294a2dc21153845e7d8e197c9482",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CabarettiCharm.java",
   "java_sha256": "9c33695d7da02fdbd88287a8a352c5bbf14badc1cb31d48b503bbe20f9535a4e",

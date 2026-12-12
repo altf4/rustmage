@@ -4,7 +4,7 @@
   "oracle_id": "c0c4ecf6-84e6-443e-8a81-e395b31c631d",
   "facts_sha256": "3ff5a8ed7be14c82966f817ae47e94f79174e1e96c7b9dff51bef09e32be49a3",
   "physical_metadata_sha256": "2734e0b4cbd1b33c9e38f3eb92f2bee7c74e6b3a2a86218b24613b80d0552353",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/Prizefight.java",
   "java_sha256": "bed5e787fd73dd9579f07de6472ac98cb9f9f3b6e0ada4b1df9df93f18b63b27",

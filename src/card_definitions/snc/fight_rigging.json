@@ -4,7 +4,7 @@
   "oracle_id": "117d89b2-b4c0-4421-a631-37810c0e0969",
   "facts_sha256": "542659a37db2d898c91d2a92468ee8650118eb6140526a99b9293533c5e7a364",
   "physical_metadata_sha256": "c381932ea8e952ef6cfac8a63b01ab54d9895f4bf8cc00ffcde4692606aefa2f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FightRigging.java",
   "java_sha256": "6e9fb52c9bebf370a07334100357e165db308b2a49ed9852537d6248c3876b7d",

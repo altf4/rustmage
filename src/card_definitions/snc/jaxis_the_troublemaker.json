@@ -4,7 +4,7 @@
   "oracle_id": "764121bf-535d-40d0-ab9d-65486da31734",
   "facts_sha256": "f4917f6a606fc4a064d2e5c37416236e1ea3793f6b872cbc7eb3345042bcb3bf",
   "physical_metadata_sha256": "3195e4f89aebea7106b93040f691bf5a06d5045e7c8712ea6908ad3140adca01",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JaxisTheTroublemaker.java",
   "java_sha256": "fe376e1e6c6052d5d2518a176a7859ec67ee3302a5997585b15937c1c02d8f17",

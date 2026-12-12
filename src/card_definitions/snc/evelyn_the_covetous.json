@@ -4,7 +4,7 @@
   "oracle_id": "4ab6f615-1f04-4ed2-88b2-49faa8356dd0",
   "facts_sha256": "9f29da39870454f1a73eeb03336eb0aedd7cda7f02a687a51eebdcf68cb674c3",
   "physical_metadata_sha256": "161c1d5edfd9a49a9de8cd4a1b99021e3e6135eb34fb289ab7d08ce29b0ade46",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EvelynTheCovetous.java",
   "java_sha256": "e140aaa8de86d31c175d0afc4d51c05309123b955e178c2f5b8a54e4a3092a16",

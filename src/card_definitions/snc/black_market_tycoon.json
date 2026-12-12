@@ -4,7 +4,7 @@
   "oracle_id": "464968a8-865e-4ac8-927e-7c931e3dabb3",
   "facts_sha256": "30299936c3db344ffaecfa69849dbd947d7fd36c98c2a47c2840cf643cb42925",
   "physical_metadata_sha256": "760912ce0a4c6947fbc90fdfd31328be096a75a7c986790fd8e987c11939e933",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlackMarketTycoon.java",
   "java_sha256": "75184d319027cb17fd6a27289b7883cd4537d052a1dcbc46636191f3d2ae09cf",

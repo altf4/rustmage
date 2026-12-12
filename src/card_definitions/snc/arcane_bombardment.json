@@ -4,7 +4,7 @@
   "oracle_id": "1e36a42f-58e2-49bc-8c14-7f75e1d8ef98",
   "facts_sha256": "ba9ba63ff8214c4923ecb8aa587b2b9a67b3794aea19236c1b0d41f4685aac25",
   "physical_metadata_sha256": "48cf08ee7c4d108e189384dc8998dcf2a9cb26c9123957137d7c3e1b998ce310",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArcaneBombardment.java",
   "java_sha256": "560e9e21a1bf3d175b99acc182e652bd79feb0bf77bb519df21a52be333c989d",

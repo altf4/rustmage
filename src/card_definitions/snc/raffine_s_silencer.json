@@ -4,7 +4,7 @@
   "oracle_id": "2901948c-2a5a-4135-9135-27406e9d8652",
   "facts_sha256": "f9342b276e9b02f624753ae8b53dc14156358c68318737682b266748ae76087b",
   "physical_metadata_sha256": "6a0557adf67f42346c06e6d1066fb13cdb0e58b380c74b855b9fbc5281e9363a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RaffinesSilencer.java",
   "java_sha256": "f46dde3d184a2305e127224139b63a21166343f282a58981e8fc42b59e196b6b",

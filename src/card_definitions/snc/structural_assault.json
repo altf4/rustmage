@@ -4,7 +4,7 @@
   "oracle_id": "23cf22fe-483f-4841-882e-e1513bb1d495",
   "facts_sha256": "214c5867048b63ab6dc23292aa78cd1c2336b8a051adec1197421924b73782f1",
   "physical_metadata_sha256": "05c97de26d14cf5cdc19fa2e5feb5c636ba60338d87c6af3867d8cd9f6339673",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StructuralAssault.java",
   "java_sha256": "41ef3e4cccb849dae0df6eb62d137a4b4f47ff21462b442eaf024b0a67514ec6",

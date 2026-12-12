@@ -4,7 +4,7 @@
   "oracle_id": "96818698-c104-48f4-b73f-c8722d1d1be4",
   "facts_sha256": "2792660f5f6b4fffa11ec510f5fbb0c10b126ff1f91668de64d7e583389638ad",
   "physical_metadata_sha256": "08340d0b179e396080dc9c4b668bbb976faf584f3f837824e3512d2ce9514040",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DarlingOfTheMasses.java",
   "java_sha256": "ef6570ca4c1d4c7ddc0090859ad2112b1135f30138f4d0edac9d8f13574899b4",

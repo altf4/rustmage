@@ -4,7 +4,7 @@
   "oracle_id": "5bb05573-7e8f-471f-908d-04bccead79e3",
   "facts_sha256": "1ebb9e58a2e2be4076caea91b235bdf3974ea7b75d829dfb3a2645f05f70da5d",
   "physical_metadata_sha256": "f6bc029f00070fe283b563dcaac3f7eb3ab467144a82e9fba5c15f255de26e8b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CeremonialGroundbreaker.java",
   "java_sha256": "72a4d83523af517bd4bdb5aadd4c16c29b034599a13a1831933eb0ceb1a12986",

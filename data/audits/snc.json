@@ -1,0 +1,2741 @@
+{
+  "schema": 1,
+  "set": "SNC",
+  "base_revision": "f732fc0bd20ef58897a6a81b7f3076e49d835c67",
+  "xmage_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "scope": "Baseline rules audit for all physical Streets of New Capenna identities. References to gaps describe the baseline before shared engine work. The linked rules suites exercise the authored cards.",
+  "rules_authority": "https://magic.wizards.com/en/news/feature/streets-new-capenna-release-notes-2022-04-20",
+  "counts": {
+    "total": 266,
+    "audited": 266,
+    "existing": 16,
+    "gated": 250
+  },
+  "token_factories": [
+    {
+      "name": "@token/snc-fish",
+      "catalogue_id": 7232,
+      "source": "Mage/src/main/java/mage/game/permanent/token/FishToken.java",
+      "source_sha256": "92d32986c0554dfea0ef9148fdffdc2b7c6e388009c770ca9ca58b82e83a3c83",
+      "rules_tests": "tests/snc_cards_factories.rs"
+    },
+    {
+      "name": "@token/snc-wizard",
+      "catalogue_id": 7233,
+      "source": "Mage/src/main/java/mage/game/permanent/token/MagesAttendantToken.java",
+      "source_sha256": "238a11af4dd6b265cb00403de2795e5e50011ca2c9c640537a3bf50098a48157",
+      "rules_tests": "tests/snc_cards_factories.rs"
+    },
+    {
+      "name": "@token/snc-ogre-warrior",
+      "catalogue_id": 7234,
+      "source": "Mage/src/main/java/mage/game/permanent/token/OgreWarriorToken.java",
+      "source_sha256": "80db0726f3dbba2dd41f197df9c80eb7140fdfaee1d7c7068493c86be6f101c5",
+      "rules_tests": "tests/snc_cards_factories.rs"
+    },
+    {
+      "name": "@token/snc-rogue",
+      "catalogue_id": 7235,
+      "source": "Mage/src/main/java/mage/game/permanent/token/RogueToken.java",
+      "source_sha256": "3c6b7e7e779a9acbed831e14f8f24afbbe87b534eea03861ee62e45dd0c859e6",
+      "rules_tests": "tests/snc_cards_factories.rs"
+    },
+    {
+      "name": "@token/snc-devil",
+      "catalogue_id": 7236,
+      "source": "Mage/src/main/java/mage/game/permanent/token/DevilToken.java",
+      "source_sha256": "48c14158b06b57eb8ccadd170c4e119ae7136fd6718ddbe8f23f4e3d7acaa66f",
+      "rules_tests": "tests/snc_cards_factories.rs"
+    },
+    {
+      "name": "@token/snc-cat",
+      "catalogue_id": 7237,
+      "source": "Mage/src/main/java/mage/game/permanent/token/CatHasteToken.java",
+      "source_sha256": "d0eaf3e976e3f08696082c50f57d405ae97b5df56d5f27045d496255b5d0f417",
+      "rules_tests": "tests/snc_cards_factories.rs"
+    },
+    {
+      "name": "@token/snc-dog",
+      "catalogue_id": 7238,
+      "source": "Mage/src/main/java/mage/game/permanent/token/DogVigilanceToken.java",
+      "source_sha256": "112e0c54b46f9d3e3ee4f090ac30bc377e2a3102cd833eefd0f31174841ac089",
+      "rules_tests": "tests/snc_cards_factories.rs"
+    },
+    {
+      "name": "@token/snc-rhino-warrior",
+      "catalogue_id": 7239,
+      "source": "Mage/src/main/java/mage/game/permanent/token/RhinoWarriorToken.java",
+      "source_sha256": "cf9ac96de39c70f93e0a2fd9ac1875729558748fa5a92d25775173c8269b6ab7",
+      "rules_tests": "tests/snc_cards_factories.rs"
+    },
+    {
+      "name": "@token/snc-citizen",
+      "catalogue_id": 7240,
+      "source": "Mage/src/main/java/mage/game/permanent/token/CitizenGreenWhiteToken.java",
+      "source_sha256": "6957f169e3ab8446d7b69f86ec19f352fadb456de1e0f6c0aed691b533e6476f",
+      "rules_tests": "tests/snc_cards_factories.rs"
+    }
+  ],
+  "cards": [
+    {
+      "name": "Angelic Observer",
+      "oracle_id": "17df0fda-d726-4c9d-bf44-6f2e3a347117",
+      "reference_printing": "1",
+      "source": "Mage.Sets/src/mage/cards/a/AngelicObserver.java",
+      "source_sha256": "5d79e8379901a9d05e21003f3be2492fc43cc444fdfc106acfa891c9cc3638f3",
+      "existing": null,
+      "baseline_obligations": "SpellReductionAmount::Stat over controlled Citizens, flying. Discount counts tokens and changed subtypes and never pays white.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Backup Agent",
+      "oracle_id": "df9a3fe0-aca8-4adb-9ef6-45616025925b",
+      "reference_printing": "2",
+      "source": "Mage.Sets/src/mage/cards/b/BackupAgent.java",
+      "source_sha256": "04ffd54ea35daac15e14262574afd638e2cba3d54684d390b85f68cbb78adea2",
+      "existing": null,
+      "baseline_obligations": "Self ETB, targeted +1/+1. Any creature including itself, stale object receives nothing.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Ballroom Brawlers",
+      "oracle_id": "c87dff29-fa4c-44f4-9de6-d85a347c1720",
+      "reference_printing": "3",
+      "source": "Mage.Sets/src/mage/cards/b/BallroomBrawlers.java",
+      "source_sha256": "36e55e7fde0aec33c0af3651389c248ea6432a684bc22592cdfb14846f245534",
+      "existing": null,
+      "baseline_obligations": "**Gap**. Self attack optional other controlled target; one choice grants same first strike/lifelink to both exact recipients for turn. Test no target, only target illegal, source gone and target remains.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Boon of Safety",
+      "oracle_id": "34f0beae-a8e2-4474-9f7f-4735d3f26863",
+      "reference_printing": "4",
+      "source": "Mage.Sets/src/mage/cards/b/BoonOfSafety.java",
+      "source_sha256": "07d8cfc20fc0edf9ae8014bcd89fb8af7ca76c39225eb4479263f8904629879e",
+      "existing": null,
+      "baseline_obligations": "Targeted shield then scry 1; shield placed before scry choice, illegal target suppresses both.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Brokers Initiate",
+      "oracle_id": "9bdf033e-87d4-4bc4-ba08-4b497cc1b559",
+      "reference_printing": "5",
+      "source": "Mage.Sets/src/mage/cards/b/BrokersInitiate.java",
+      "source_sha256": "584be33adbfe181445d2d1e5c5cc255ea428728fb2d01ae17774cea4d5e9a400",
+      "existing": null,
+      "baseline_obligations": "Two hybrid activation alternatives; layer 7b 5/5 and cleanup. Counter still boosts 5/5.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Buy Your Silence",
+      "oracle_id": "2fd01a30-0c0e-4ac5-b96d-b2a6dad31f0c",
+      "reference_printing": "6",
+      "source": "Mage.Sets/src/mage/cards/b/BuyYourSilence.java",
+      "source_sha256": "1e3254cf4edc32b568f2347c016cc18878bcfb23d41553fd08af0e9d98475326",
+      "existing": null,
+      "baseline_obligations": "Exile nonland and CreateTokensFor(TargetController) via frozen pre-exile controller. Legal target with replaced exile still yields Treasure.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Celebrity Fencer",
+      "oracle_id": "39f7e59e-28dd-477e-be38-3fa515838ca4",
+      "reference_printing": "7",
+      "source": "Mage.Sets/src/mage/cards/c/CelebrityFencer.java",
+      "source_sha256": "032939289d2fb58f1c04da4c0d26138e26769cdf93eccb433726f2c1d7074410",
+      "existing": null,
+      "baseline_obligations": "Alliance CreatureEnters Other/You, one +1/+1 each. Simultaneous own tokens each trigger, own entry and opponent excluded.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Citizen's Crowbar",
+      "oracle_id": "64c7e03d-ba38-4979-8889-9bf0e7b8c66e",
+      "reference_printing": "8",
+      "source": "Mage.Sets/src/mage/cards/c/CitizensCrowbar.java",
+      "source_sha256": "18a288876f3c4a9769750ff0e87f289dd907a6061a0555cdc75d7b30affd223d",
+      "existing": null,
+      "baseline_obligations": "Use existing JobSelect for token creation followed by required attachment to an exact resulting token. Compose AttachmentActivation, an exact equipment-sacrifice cost, static stats, and sorcery equip 2. Verify bearer summoning sickness, stolen bearer can't sacrifice another's Equipment, ability resolves after grantor sacrificed.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Dapper Shieldmate",
+      "oracle_id": "3cdd795b-13b8-4812-89ee-d248368f915b",
+      "reference_printing": "9",
+      "source": "Mage.Sets/src/mage/cards/d/DapperShieldmate.java",
+      "source_sha256": "92ce5592c2b0e6d5085503fcb6a77481aafd9f0057dcbc0bceb4d7110175c0c6",
+      "existing": null,
+      "baseline_obligations": "Fixed shield entry and own-turn 2/0 boost. Verify counter visible at entry and stats flip on controller changes.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Depopulate",
+      "oracle_id": "4a83c2fa-f2d2-4b86-8407-4269f127936d",
+      "reference_printing": "10",
+      "source": "Mage.Sets/src/mage/cards/d/Depopulate.java",
+      "source_sha256": "fa7929f0c88e3cf8985620fe9c878a00e5c649d29f1a75a0ff636deed1e57407",
+      "existing": null,
+      "baseline_obligations": "**Gap**. APNAP draw for each controller of ≥1 multicolored creature, then simultaneous creature destroy. Two qualifying creatures yield one draw; colorless/monocolored ignored; shields consumed after draws.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Elspeth Resplendent",
+      "oracle_id": "24591330-d038-478f-b89d-b7b66c0b5cc3",
+      "reference_printing": "11",
+      "source": "Mage.Sets/src/mage/cards/e/ElspethResplendent.java",
+      "source_sha256": "69eca75ad08701ffe226a121726f25898bad9b43bf3cb26660ab0b70836e2dea",
+      "existing": null,
+      "baseline_obligations": "**Gaps**. +1 optional creature, one of four keyword counters simultaneously with +1/+1; -3 private top seven, optional permanent MV ≤3 with shield on entry, random bottom remainder; -7 simultaneous five flying white 3/3 Angels. Test mixed event, private picker, actual entry counters, deterministic RNG/branches and token batch.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Extraction Specialist",
+      "oracle_id": "4164034a-5e59-4e40-a150-2c1000b0bd0d",
+      "reference_printing": "12",
+      "source": "Mage.Sets/src/mage/cards/e/ExtractionSpecialist.java",
+      "source_sha256": "518193e2d26e520ad57161a4a0cbd2d083185d5e3334de4f9dd5b47e5814f7c6",
+      "existing": null,
+      "baseline_obligations": "**Gap**. Lifelink; own graveyard creature MV ≤2 actual entrant cannot attack/block while original source continuously controlled. Verify source leaves before resolution, temporary source theft, recipient/source blink and recipient controller change.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Gathering Throng",
+      "oracle_id": "bbd340ce-cf06-43df-a060-be80bc46e985",
+      "reference_printing": "13",
+      "source": "Mage.Sets/src/mage/cards/g/GatheringThrong.java",
+      "source_sha256": "6ff2bf02af1ce39487a08bf983bf98caf94779e210ba17dfe0ac592cee846eeb",
+      "existing": null,
+      "baseline_obligations": "Optional exact-name search, any number, public reveal and private unselected, hand and shuffle. Decline skips shuffle, accepted zero still shuffles.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Giada, Font of Hope",
+      "oracle_id": "48e6d3d8-2f27-4017-acdd-40bce8cdbc02",
+      "reference_printing": "14",
+      "source": "Mage.Sets/src/mage/cards/g/GiadaFontOfHope.java",
+      "source_sha256": "1fe3b9d2c001de9587b27299909ce0c32a37bdbae56f07a971904dc0167dc019",
+      "existing": 1736,
+      "baseline_obligations": "Existing FDN: flying/vigilance, Angel mana restriction, OtherSubtypeEntryCounters. Simultaneous entrant Angels count only pre-entry Angels.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Halo Fountain",
+      "oracle_id": "36a9de4c-8073-475d-8679-e50844eef09e",
+      "reference_printing": "15",
+      "source": "Mage.Sets/src/mage/cards/h/HaloFountain.java",
+      "source_sha256": "b4268f3ed12d7e4e21712e14844d63d954da1aaac7753e00f4245eefd33aae3e",
+      "existing": null,
+      "baseline_obligations": "**Gap**. Costs W/WW/WWWWW plus T and exact untap 1/2/15 controlled tapped creatures. Citizen/draw/win. Mana-dork can tap for mana then untap to pay; exact distinct non-targeting choices, rollback, terminal win.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Hold for Ransom",
+      "oracle_id": "0c9336c0-c0ec-4fb4-af7c-a7766265e927",
+      "reference_printing": "16",
+      "source": "Mage.Sets/src/mage/cards/h/HoldForRansom.java",
+      "source_sha256": "86c041621d5f51e1968d6350a8e5d728d526df3b31a97b16a07c15d3aeb91b44",
+      "existing": null,
+      "baseline_obligations": "**Gap**. Attached attack/block prohibition, creature-controller sorcery {7} activation makes Aura's current controller sacrifice exact grantor and draw. Test divergent controllers, change after activation, grantor gone.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Illuminator Virtuoso",
+      "oracle_id": "ed2af15e-955b-43a1-80af-2484be373db3",
+      "reference_printing": "17",
+      "source": "Mage.Sets/src/mage/cards/i/IlluminatorVirtuoso.java",
+      "source_sha256": "c04564300c2d5e323c6c451590ee026b2eb0247f24a0cc389e5ed2eca4dc3ad9",
+      "existing": null,
+      "baseline_obligations": "Double strike, SelfTargeted relation You spells only, source connive. Test opponent and own ability excluded, copy and retarget, first/double strike.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Inspiring Overseer",
+      "oracle_id": "d646e42b-5635-4798-b633-29c093b66a55",
+      "reference_printing": "18",
+      "source": "Mage.Sets/src/mage/cards/i/InspiringOverseer.java",
+      "source_sha256": "2b2511966fd56552ed96d5d08c89fae950e8c1b90e6137f16fa932e90e640052",
+      "existing": 2188,
+      "baseline_obligations": "Existing FDN flying and ETB gain 1 then draw.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Kill Shot",
+      "oracle_id": "e1ce32c7-a882-4d3a-9fd6-e5e2943382fb",
+      "reference_printing": "19",
+      "source": "Mage.Sets/src/mage/cards/k/KillShot.java",
+      "source_sha256": "6324d0d37f6c8dbe72c0c241dd95d4755e2950e3530a0625420e53f1b7f7394f",
+      "existing": null,
+      "baseline_obligations": "Attacking creature filter and destroy, shield replacement and invalid attack status at resolution.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Knockout Blow",
+      "oracle_id": "7068637c-b025-41a5-be31-df1850f33b68",
+      "reference_printing": "20",
+      "source": "Mage.Sets/src/mage/cards/k/KnockoutBlow.java",
+      "source_sha256": "6da3c0392da5edea6fb3dc5d30b86e733b233c84529696d4777321d8ff5ae4a2",
+      "existing": null,
+      "baseline_obligations": "TargetSpellReduction red, attack/block filter; four damage then life 2, prevention allows life; stale target suppresses both. Verify differing price.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Mage's Attendant",
+      "oracle_id": "94b1e7ed-87f3-44e6-bf34-186dd9a1a0d1",
+      "reference_printing": "21",
+      "source": "Mage.Sets/src/mage/cards/m/MagesAttendant.java",
+      "source_sha256": "29b0171edd29956439c575bf8cf5bf028ecacdc60a66bf7b1113befa7bacf8a6",
+      "existing": null,
+      "baseline_obligations": "ETB token recipe 1/1 blue Wizard, untapped irrelevant, {1} plus self-sacrifice to counter noncreature unless controller pays {1}.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Mysterious Limousine",
+      "oracle_id": "864a9276-2fec-49b3-bc53-008608de5ab6",
+      "reference_printing": "22",
+      "source": "Mage.Sets/src/mage/cards/m/MysteriousLimousine.java",
+      "source_sha256": "d2c010e7c86a01c6efd05206a7767f5818e878b76a93e84a0f5e8d52b8329c45",
+      "existing": null,
+      "baseline_obligations": "**Gap**. ETB/attack up to one other target, only actual exile opens rolling source-duration link and releases prior linked cards to owners. Crew 2. Verify token exile qualifies, stale/replaced exon doesn't, source leaves and incarnation independence.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Patch Up",
+      "oracle_id": "34a7026f-c6ca-4d89-8364-fd60fb613634",
+      "reference_printing": "23",
+      "source": "Mage.Sets/src/mage/cards/p/PatchUp.java",
+      "source_sha256": "daf108c775976d9f7a5feeba79079a835e1990f160bc7b5552ad48b9fcb634a9",
+      "existing": null,
+      "baseline_obligations": "TargetRule::Grouped with TotalManaValueAtMost(3). Permit 1+2+0, reject 2+2, return simultaneous surviving targets from own graveyard, no target legal.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Rabble Rousing",
+      "oracle_id": "2e420001-2b3d-4eb7-b01c-3a49d5e241c2",
+      "reference_printing": "24",
+      "source": "Mage.Sets/src/mage/cards/r/RabbleRousing.java",
+      "source_sha256": "3303678f8b7582af4e5134e147020f54acbc1f8aebe89eb0f245f1ae0eef7e82",
+      "existing": null,
+      "baseline_obligations": "Hideaway 5, CreaturesAttackDeclared with minimum one and frozen DeclaredAttackerCount, create Citizens then check live ≥10 for immediate linked free play. Verify killed attacker still counts, exact link, late controller visibility, legal land play timing.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Raffine's Guidance",
+      "oracle_id": "ad3bf726-e0c2-4038-a66e-9a9dff439563",
+      "reference_printing": "25",
+      "source": "Mage.Sets/src/mage/cards/r/RaffinesGuidance.java",
+      "source_sha256": "e7942204c7c7b8d5dd495370fa94dd170d77369584e22aa4f9efc214c987af3d",
+      "existing": null,
+      "baseline_obligations": "Aura +1/+1 and SelfGraveyardCastIf with self_graveyard_alternative_mana. Graveyard route priced 2W, normal timing, countered or destroyed returns to gy and may recast.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Raffine's Informant",
+      "oracle_id": "838c4831-7d5c-4025-92b3-46eee59d6b34",
+      "reference_printing": "26",
+      "source": "Mage.Sets/src/mage/cards/r/RaffinesInformant.java",
+      "source_sha256": "ebbf78cccdeb39b8fc4733432f53f1e600985f85e2a3f486f49c88aab598f4c6",
+      "existing": null,
+      "baseline_obligations": "ETB connive 1; land vs nonland, source leaves and its controller still loots.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Refuse to Yield",
+      "oracle_id": "d05aeada-2a9f-464d-8a66-b6e90f43bae3",
+      "reference_printing": "27",
+      "source": "Mage.Sets/src/mage/cards/r/RefuseToYield.java",
+      "source_sha256": "bddeca26853e2dc0fbac481bae5789c627bc7d75cedf9870cac5426ed64cab77",
+      "existing": null,
+      "baseline_obligations": "Target +2/+7 then untap; stun prevention and damage survival.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Revelation of Power",
+      "oracle_id": "287f60a6-e83b-487b-add9-2048a06dcca1",
+      "reference_printing": "28",
+      "source": "Mage.Sets/src/mage/cards/r/RevelationOfPower.java",
+      "source_sha256": "0dc9df16f9cca9cd916639af6dff95637be7015c695951c7fddec18c956f71f9",
+      "existing": null,
+      "baseline_obligations": "Target +2/+2, IfSubjectHasCounter then flying/lifelink; any actual positive counter kind, cleanup, counter lost before resolution.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Rumor Gatherer",
+      "oracle_id": "3ceca713-38de-4428-a4f1-2146f6e98393",
+      "reference_printing": "29",
+      "source": "Mage.Sets/src/mage/cards/r/RumorGatherer.java",
+      "source_sha256": "47b44ae3af0cc6e1bc2fe219e86bbe407ffcad5c171760dbbacb94a07c113e80",
+      "existing": null,
+      "baseline_obligations": "Alliance and IfThisAbilityResolutionNumber. First/third scry, second draws, multiple permanent copies independent and reset each turn.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Sanctuary Warden",
+      "oracle_id": "713bcfb6-e5ea-411e-b4b3-52e5eed5cdf1",
+      "reference_printing": "30",
+      "source": "Mage.Sets/src/mage/cards/s/SanctuaryWarden.java",
+      "source_sha256": "14b66c7f340c516dd566a24eed4660c69147d10420b87db51a57d5fdde0c90e0",
+      "existing": null,
+      "baseline_obligations": "Flying, fixed two entry shields, ETB/attack MayRemoveCounterFromControlledPermanent for creature or planeswalker, skip both rewards when unpaid; then draw and Citizen. Test optional nontargeting removal from controlled creature or walker, shield/loyalty, SBA after resolution.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Sky Crier",
+      "oracle_id": "d88c2375-65ec-4909-aef3-ee1a658a07cc",
+      "reference_printing": "31",
+      "source": "Mage.Sets/src/mage/cards/s/SkyCrier.java",
+      "source_sha256": "a64ce29338bfa5407fd76403e80f50a6aa28bf1ba32ad0c0d49cf074c1d44aba",
+      "existing": null,
+      "baseline_obligations": "Flying/lifelink; {3}{W}, require target opponent, then Draw(PlayerSet::Each, 1) in this two-player engine. A stale opponent target suppresses both draws.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Speakeasy Server",
+      "oracle_id": "4e08e07f-ca30-4e34-b207-d8fe62c03777",
+      "reference_printing": "32",
+      "source": "Mage.Sets/src/mage/cards/s/SpeakeasyServer.java",
+      "source_sha256": "b272bf4d7485fe15a7ba15929580e9e0889f05cd06f078d5440ff61d2556b6fe",
+      "existing": null,
+      "baseline_obligations": "Flying, ETB live other controlled creature count gains life.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Swooping Protector",
+      "oracle_id": "094689cc-617a-426e-beb9-3f8de692cd5b",
+      "reference_printing": "33",
+      "source": "Mage.Sets/src/mage/cards/s/SwoopingProtector.java",
+      "source_sha256": "46340b82d3c5834d0badc47df95e2e9d3413a63bb36273071902b77d52a24b52",
+      "existing": null,
+      "baseline_obligations": "Flash/flying, fixed shield entry, actual timing interactions.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "All-Seeing Arbiter",
+      "oracle_id": "f15460d9-0133-436c-b0fe-1661989124f0",
+      "reference_printing": "34",
+      "source": "Mage.Sets/src/mage/cards/a/AllSeeingArbiter.java",
+      "source_sha256": "6492661feedf6201e453971f6126d5a90ff4970df987d991a34756b5d393513f",
+      "existing": null,
+      "baseline_obligations": "**Gap**. Flying, ETB/attack draw two and discard one; every own discard targets opposing creature; sample distinct own graveyard MV once for negative power through next turn. Test repeated MV, no live updating and extra-turn expiry.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Backstreet Bruiser",
+      "oracle_id": "354d9db1-18a6-4701-be3c-c4ded900e2ff",
+      "reference_printing": "35",
+      "source": "Mage.Sets/src/mage/cards/b/BackstreetBruiser.java",
+      "source_sha256": "0fe4971a6c6b0db308a02a4edbb814ab46a868119650be5fe89fe9b59fffade7",
+      "existing": null,
+      "baseline_obligations": "**Gap**. Keep defender, bypass when number of counters on controlled creatures ≥2. Two identical on one creature and mixed kinds both qualify, noncreatures excluded.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Brokers Veteran",
+      "oracle_id": "feee1926-0b63-404f-9b01-df965de26b5f",
+      "reference_printing": "36",
+      "source": "Mage.Sets/src/mage/cards/b/BrokersVeteran.java",
+      "source_sha256": "d5a1dcea55fcc7742f34924ac259ea4237b0a66ac339bac2d5a6c9707277ff26",
+      "existing": null,
+      "baseline_obligations": "Dies, targeted shield on own creature, rule LKI and invalid target distinction.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Case the Joint",
+      "oracle_id": "575d067a-83a0-49e7-8a74-e3e46a946c8c",
+      "reference_printing": "37",
+      "source": "Mage.Sets/src/mage/cards/c/CaseTheJoint.java",
+      "source_sha256": "73902d23a3ef8fec9975206ee4422d275f868351afc5c99000ac46ad6b4620bc",
+      "existing": null,
+      "baseline_obligations": "**Gap**. Draw two, privately see exact current top of each library. Neither order changes; knowledge private and invalidated when shuffled or top moves, branch/restore.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Cut Your Losses",
+      "oracle_id": "54530a84-8278-4c93-a2cb-f5c86619a053",
+      "reference_printing": "38",
+      "source": "Mage.Sets/src/mage/cards/c/CutYourLosses.java",
+      "source_sha256": "637b7c2e5e9131c997ffa6afa771c9e11ceddd6fea43a3432220bb5da21d510a",
+      "existing": null,
+      "baseline_obligations": "Casualty 2, targeted half library rounded down. Independent samples for original and copy, retarget and insufficient sacrifice power.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Disdainful Stroke",
+      "oracle_id": "11e02134-7b1a-46a4-a89e-7539dd1efada",
+      "reference_printing": "39",
+      "source": "Mage.Sets/src/mage/cards/d/DisdainfulStroke.java",
+      "source_sha256": "106ef01e116e54d77956482f3cbbaca8463d2f3b9f6053cf460517fd24463e90",
+      "existing": 1092,
+      "baseline_obligations": "Existing WOE counter spell MV ≥4, stack X considered.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Echo Inspector",
+      "oracle_id": "d7ae0009-3747-4f3a-a613-3e640b0219a0",
+      "reference_printing": "40",
+      "source": "Mage.Sets/src/mage/cards/e/EchoInspector.java",
+      "source_sha256": "be56e3ce6152d665ce89a495bfcb168c6dc82e809128a84703b0ee13ee0c665c",
+      "existing": null,
+      "baseline_obligations": "Flying and ETB connive, land and source departure boundaries.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Errant, Street Artist",
+      "oracle_id": "23e6df25-90db-42a4-8658-e592e67be15e",
+      "reference_printing": "41",
+      "source": "Mage.Sets/src/mage/cards/e/ErrantStreetArtist.java",
+      "source_sha256": "e3f53042845822fe85b8de6e42fe31e83295fe3ae8d937e3e5d9abc645f33e6f",
+      "existing": null,
+      "baseline_obligations": "**Gap**. Flash/defender/haste, {1}{U}/T target controlled *uncast* spell, copy and retarget. Casualty copy allowed; originally cast spell or actually cast prepared card copy excluded, opponent copies excluded.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Even the Score",
+      "oracle_id": "25f5cca6-a414-46d9-82e3-ce2fa21b14ca",
+      "reference_printing": "42",
+      "source": "Mage.Sets/src/mage/cards/e/EvenTheScore.java",
+      "source_sha256": "85f0c0297e2e7c8c82b359b85cb820c8bff62850ef2c1e75d5f7842c0ffe6428",
+      "existing": null,
+      "baseline_obligations": "SpellReduction with live opponent draw-count threshold ≥4, blue discount x3, X draw. Own draws do not qualify.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Expendable Lackey",
+      "oracle_id": "6f6cbcd4-7a4b-4a38-bf29-995e82e658ce",
+      "reference_printing": "43",
+      "source": "Mage.Sets/src/mage/cards/e/ExpendableLackey.java",
+      "source_sha256": "7849ef53cae09c1bbbcfe26e5c3da87868019eda848fa9ac7799598d9aa9e61e",
+      "existing": null,
+      "baseline_obligations": "{1}{U} plus exile self from graveyard at sorcery speed, Fish token recipe 1/1 blue unblockable.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Faerie Vandal",
+      "oracle_id": "b872f147-00eb-4cf8-af8c-4144356b2089",
+      "reference_printing": "44",
+      "source": "Mage.Sets/src/mage/cards/f/FaerieVandal.java",
+      "source_sha256": "9d288392ecc7f812109ceda71adf765d4caaa5b73e60964fa7645932d839c096",
+      "existing": null,
+      "baseline_obligations": "Flash/flying and CardDrawn own ordinal two, track before observer's entry and both players' turns.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Hypnotic Grifter",
+      "oracle_id": "5df80355-b12a-4989-94e5-1e0fa27350e8",
+      "reference_printing": "45",
+      "source": "Mage.Sets/src/mage/cards/h/HypnoticGrifter.java",
+      "source_sha256": "506a1805f66f7ccb603495099c40eacff5b1729961c15b767c9f96d6f03cea0f",
+      "existing": null,
+      "baseline_obligations": "Generic 3 no tap, exact source connives. Repeat and LKI.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Ledger Shredder",
+      "oracle_id": "e9117015-1050-44dd-a46b-e7ffe2085fae",
+      "reference_printing": "46",
+      "source": "Mage.Sets/src/mage/cards/l/LedgerShredder.java",
+      "source_sha256": "09043f3ab34f4a4d278808f5b97b0acbda0a4d586423e2b89b504d6f89bceda6",
+      "existing": null,
+      "baseline_obligations": "Flying, SpellCast Any/Any ordinal 2, independently count each caster, uncast copies don't count.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "A Little Chat",
+      "oracle_id": "1167fe30-32b8-4381-8067-a05cd345977b",
+      "reference_printing": "47",
+      "source": "Mage.Sets/src/mage/cards/a/ALittleChat.java",
+      "source_sha256": "7c3f8a4e5b7f37784cb8f998da8eca16a855bc9543ebd0d72ec8ca0d62dd8e0c",
+      "existing": null,
+      "baseline_obligations": "Casualty 1 and mandatory private top-two pick one to hand, rest bottom; short library and no draw event.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Majestic Metamorphosis",
+      "oracle_id": "5779d9b2-4de1-4aa4-a56d-0da05146743a",
+      "reference_printing": "48",
+      "source": "Mage.Sets/src/mage/cards/m/MajesticMetamorphosis.java",
+      "source_sha256": "1d3f391d2d61cb2f43739d246207cd6bdcc23cf8c333025e26c03ca8a0896e20",
+      "existing": null,
+      "baseline_obligations": "AnimateTargets with artifact true, Named Angel, 4/4 base, flying and EndOfTurn; then draw. CR 205.1b preserves all card types and noncreature subtypes while replacing creature subtypes. Equipment retains its subtype and detaches while a creature. Test artifact land, Equipment, old abilities, counters and reversion.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Make Disappear",
+      "oracle_id": "5f12f665-f083-48ae-b61a-541051c996ec",
+      "reference_printing": "49",
+      "source": "Mage.Sets/src/mage/cards/m/MakeDisappear.java",
+      "source_sha256": "f011a75d644040f91bdc80a78ec48ab01e41d8458a10600a4001380c8de05496",
+      "existing": null,
+      "baseline_obligations": "Casualty 1 and counter unless controller pays 2. Independent copy/original payment windows and stale targets.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Obscura Initiate",
+      "oracle_id": "bdc3a563-86e0-4457-b00b-85c03e62a930",
+      "reference_printing": "50",
+      "source": "Mage.Sets/src/mage/cards/o/ObscuraInitiate.java",
+      "source_sha256": "afd4cee0a045bb08accbaf7723d89a6902ce8d784f08d4cb318e54515b63a65b",
+      "existing": null,
+      "baseline_obligations": "Flying and hybrid {1}{W/B} grants source lifelink through cleanup.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "An Offer You Can't Refuse",
+      "oracle_id": "234a734b-ba28-4f1b-9d01-3c3e7d516590",
+      "reference_printing": "51",
+      "source": "Mage.Sets/src/mage/cards/a/AnOfferYouCantRefuse.java",
+      "source_sha256": "5aa78f31f267964b201f25d228235a484d3d387a9e82e6f599a264754735cb46",
+      "existing": 150,
+      "baseline_obligations": "Existing FDN: noncreature target, two Treasures for spell controller even when target can't be countered, none if illegal.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Out of the Way",
+      "oracle_id": "9300874a-32a9-4869-b3e1-1b996403df4e",
+      "reference_printing": "52",
+      "source": "Mage.Sets/src/mage/cards/o/OutOfTheWay.java",
+      "source_sha256": "01f84a9d7e774224a449d2b65294ca8ad269a0acbe68e544f643ec4f589cf140",
+      "existing": null,
+      "baseline_obligations": "Target opponent nonland; green target discount 2, bounce then draw. Control change affects target legality, not paid mana.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Psionic Snoop",
+      "oracle_id": "a4e8d2ad-cce2-45de-b9a2-7ba3b1546efb",
+      "reference_printing": "53",
+      "source": "Mage.Sets/src/mage/cards/p/PsionicSnoop.java",
+      "source_sha256": "5f57c5505329af6e15860177ed6f9db99077f1d855265e3877593c9defce31aa",
+      "existing": null,
+      "baseline_obligations": "Flash and ETB source connive, actual timing and private discard.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Psychic Pickpocket",
+      "oracle_id": "60ead8a5-11fb-4eeb-99bf-0caaf1de1731",
+      "reference_printing": "54",
+      "source": "Mage.Sets/src/mage/cards/p/PsychicPickpocket.java",
+      "source_sha256": "ff1409c1598a4db40a20bf117763eb0678eb42c88ac273c1dfb6364b56810d5b",
+      "existing": null,
+      "baseline_obligations": "Connive then Reflexive exact indexed trigger, only then optional nonland target. It triggers with no counter and even on departed source.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Public Enemy",
+      "oracle_id": "c5f360dc-fe4e-4796-b5c1-468cbd0f6d24",
+      "reference_printing": "55",
+      "source": "Mage.Sets/src/mage/cards/p/PublicEnemy.java",
+      "source_sha256": "045ba39344fc40cc0d5e98a32abb9ece7638ee05928f20a6d1ac243829241375",
+      "existing": null,
+      "baseline_obligations": "**Gap**. Enchant creature, dynamic forced attack toward attached creature's controller if able, dies-attached draw. Test player vs walker, taxes, changing controllers, mandatory effect competition, simultaneous attachment/death LKI.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Reservoir Kraken",
+      "oracle_id": "42e4d4d8-e4e0-4cf8-a6d0-887a17513280",
+      "reference_printing": "56",
+      "source": "Mage.Sets/src/mage/cards/r/ReservoirKraken.java",
+      "source_sha256": "233f782043a491334ec4aeef445d0e8fb6616d9461f9233cd97d44d6ab1ee761",
+      "existing": null,
+      "baseline_obligations": "Trample, ward 2, each beginning combat InterveningIf SourceUntapped with exact source LKI. MayPayCostsFor Opponent, tap one untapped creature and only when paid tap Kraken and create Fish. Summoning-sick and hexproof creatures qualify; response-tapping or a departed tapped source suppresses the choice.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Rooftop Nuisance",
+      "oracle_id": "8843faa9-0cd5-4ef3-8e7b-b8833db9dc84",
+      "reference_printing": "57",
+      "source": "Mage.Sets/src/mage/cards/r/RooftopNuisance.java",
+      "source_sha256": "ee5403f8877f31390bfbc07451bf45c1d2ec31211791a1066b95a36d0d0caeef",
+      "existing": null,
+      "baseline_obligations": "Casualty 1, Tap, PreventNextControllerUntap(Subject::Targets), draw. The restriction follows the live controller, precedes stun, and expires during that next actual untap step, even for a presently untapped creature.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Run Out of Town",
+      "oracle_id": "96189b18-8cab-4709-b3b6-c4f2003829eb",
+      "reference_printing": "58",
+      "source": "Mage.Sets/src/mage/cards/r/RunOutOfTown.java",
+      "source_sha256": "b85166340c98b6957c9e3abdda71280d580807e61b54c333f0c1ca3d5d9b6208",
+      "existing": null,
+      "baseline_obligations": "OwnerLibrary exact-owner top/bottom choice. Test owner/controller divergence and library knowledge, invalid target.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Security Bypass",
+      "oracle_id": "cb660c6d-dc8b-4779-8613-6acf19418baa",
+      "reference_printing": "59",
+      "source": "Mage.Sets/src/mage/cards/s/SecurityBypass.java",
+      "source_sha256": "9972f270a59b72d946e4dfc3e01b61aa9328dea925fcc76d49b6f8584214c67e",
+      "existing": null,
+      "baseline_obligations": "**Gap**. Dynamic attached-alone unblockability, granted combat-damage-to-player trigger for recipient source connive. Test multiple attackers, changed current cohort, opposing Aura vs recipient controllers, walkers excluded.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Sewer Crocodile",
+      "oracle_id": "b01e9ff2-865a-401e-a839-568cd4a0451d",
+      "reference_printing": "60",
+      "source": "Mage.Sets/src/mage/cards/s/SewerCrocodile.java",
+      "source_sha256": "a43a4a4eae7cebba624251f984d00a67eace063986bfde0e9ec4757ce5040a33",
+      "existing": null,
+      "baseline_obligations": "Generic 3 plus U activation gains unblockability, activation reduction stat for ≥5 distinct graveyard mana values. Land value zero, repeats count once.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Sleep with the Fishes",
+      "oracle_id": "48533a2d-1bdb-40a6-939e-9c8337e0dc5a",
+      "reference_printing": "61",
+      "source": "Mage.Sets/src/mage/cards/s/SleepWithTheFishes.java",
+      "source_sha256": "63d55bf60205639946129eb9b0f2eedfed77073989b5b2f32913570deb985625",
+      "existing": null,
+      "baseline_obligations": "Aura creature, ETB tap exact attachment and independently create Fish, AttachedUntap controller-step. Aura removed after trigger still creates Fish; other untapping possible.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Slip Out the Back",
+      "oracle_id": "82506e51-3fe1-446f-83c9-69e67583cefc",
+      "reference_printing": "62",
+      "source": "Mage.Sets/src/mage/cards/s/SlipOutTheBack.java",
+      "source_sha256": "041d1a728361bc7ecb822f9b2d4c72d13a0e92a98759ba91fb4a8ef3c63f57bc",
+      "existing": null,
+      "baseline_obligations": "Add +1/+1 then phase out; preserve exact incarnation/attachments/counters, reentry no ETB.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Undercover Operative",
+      "oracle_id": "0bd57503-b544-45f8-bcd2-f5b2170010f6",
+      "reference_printing": "63",
+      "source": "Mage.Sets/src/mage/cards/u/UndercoverOperative.java",
+      "source_sha256": "1ab9a276fe8df2e29bf5d0d3734b131caa00fa1feb239d9f90946b8b801e5afc",
+      "existing": null,
+      "baseline_obligations": "**Gap**. Optional untargeted creature blueprint; choose own-controlled gets noncopiable shield during entry. Opposing creature none, decline 0/0, copy a previous Operative's copied abilities without inheriting that old bonus.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Wingshield Agent",
+      "oracle_id": "513034fc-873a-4877-afb2-39ece1ea6a7c",
+      "reference_printing": "64",
+      "source": "Mage.Sets/src/mage/cards/w/WingshieldAgent.java",
+      "source_sha256": "a28696fa820142b9a2e70daea5b8b77daa21ff03dc1f9c97a09d39781b9f1371",
+      "existing": null,
+      "baseline_obligations": "Enters with shield, attack optional other creature of either player gains flying to cleanup.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Wiretapping",
+      "oracle_id": "befc5986-f06c-40a4-98ee-ffcace4ceaa8",
+      "reference_printing": "65",
+      "source": "Mage.Sets/src/mage/cards/w/Wiretapping.java",
+      "source_sha256": "4cd611f207b40bcf08d7e04e151569fc38f3387bcf09540da79b5f01b6b661a4",
+      "existing": null,
+      "baseline_obligations": "**Gap**. Hideaway 5; first successful draw of each own draw step triggers an extra draw and then hand ≥9 linked free play. Upkeep draws don't consume ordinal, replacement draws and skipping own draw step handled.",
+      "rules_tests": "tests/snc_cards_white_blue.rs"
+    },
+    {
+      "name": "Witness Protection",
+      "oracle_id": "a5f5e71e-83a7-468d-829a-6392b764c76e",
+      "reference_printing": "66",
+      "source": "Mage.Sets/src/mage/cards/w/WitnessProtection.java",
+      "source_sha256": "e9dcfaa2fb47550f2adb77fc7d370677fab8e7234a7b593550b0539c93047e54",
+      "existing": 5102,
+      "baseline_obligations": "Reprint FDN typed `AttachedCharacteristics` and `RemoveAttachedAbilities`. Prove current name, form, types including losing Vehicle/Equipment, both colors, base 1/1 with counters still modifying it, suppressed abilities, restoration on detach. Legendary supertype persists.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Angel of Suffering",
+      "oracle_id": "92380c57-0a92-48eb-b562-2be149b5792a",
+      "reference_printing": "67",
+      "source": "Mage.Sets/src/mage/cards/a/AngelOfSuffering.java",
+      "source_sha256": "ed4bd51a6f54bccc2aad694f526d642c1e4858980f1c1ed2e33d45d76920a0f8",
+      "existing": null,
+      "baseline_obligations": "Flying; **Gap A**, prevention with twice-amount controller mill. Test combat, noncombat, short library, unpreventable damage, and replacement order.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Body Launderer",
+      "oracle_id": "eaca2576-020b-4af4-b348-6d1b56116c41",
+      "reference_printing": "68",
+      "source": "Mage.Sets/src/mage/cards/b/BodyLaunderer.java",
+      "source_sha256": "93da418d474c962e67022148f0fdec751ed8638435386bb4f6d0bde71edc2a5d",
+      "existing": null,
+      "baseline_obligations": "Deathtouch; `CreatureDies` other/you/nontoken + `Connive` source; self death reanimation **Gap B**. Other creature token or opponent death does not connive; simultaneous death still connives using LKI. Prove exact, other, non-Rogue grave creature power comparison including a card with mana value unequal to its power.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Cemetery Tampering",
+      "oracle_id": "9babcd0a-531f-417d-905e-b916a87112bb",
+      "reference_printing": "69",
+      "source": "Mage.Sets/src/mage/cards/c/CemeteryTampering.java",
+      "source_sha256": "3cf35bcdc3b083c55852836b845b0acf8ef2c9957386cf6bd661994d57ea7ba0",
+      "existing": null,
+      "baseline_obligations": "Hideaway library selection + random bottom + `PlayHideaway`; own upkeep `MayMill(3)`, read `GraveyardCards` then optional linked free play. Prove 19→22 with mill and already 20 when declining mill, below threshold denies, after blink exact link cannot be used, former controllers can look but cannot act as current controller.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Corrupt Court Official",
+      "oracle_id": "ec84201d-757f-4a7a-b3a2-85ccd5ee81ae",
+      "reference_printing": "70",
+      "source": "Mage.Sets/src/mage/cards/c/CorruptCourtOfficial.java",
+      "source_sha256": "fe5115b5aaaac697c43abdb6357127e69c85540a170748645cd7189eb23e70ef",
+      "existing": 855,
+      "baseline_obligations": "Reprint TLA. Target opponent discards one of their own hand choice upon entry, including empty hand and illegal target.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Crooked Custodian",
+      "oracle_id": "9c39bc53-52d3-4610-920e-5607a625b01f",
+      "reference_printing": "71",
+      "source": "Mage.Sets/src/mage/cards/c/CrookedCustodian.java",
+      "source_sha256": "c0549bcee9fb1ade345750f35827cde0971e9090dc211afaaf7858a9fe38507f",
+      "existing": null,
+      "baseline_obligations": "`EntryTapped::Always`; verify entry in both spell/reanimation and earlier untap effects where applicable.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Cut of the Profits",
+      "oracle_id": "8ce63f60-0211-46c7-8fb6-c5484ebfa029",
+      "reference_printing": "72",
+      "source": "Mage.Sets/src/mage/cards/c/CutOfTheProfits.java",
+      "source_sha256": "37e59e0569bf9349d5b6095bbc410619b2de177d0aba9c96a8e10e1fdb8a09d9",
+      "existing": null,
+      "baseline_obligations": "`CardExtras.casualty` 3; cast X preserved in copy, two draw/life events on successful pay, one on decline. Pay no extra mana for copy, offsets/short library process all instructions.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Cutthroat Contender",
+      "oracle_id": "43192553-0db9-48ec-ae88-a2605a6608d8",
+      "reference_printing": "73",
+      "source": "Mage.Sets/src/mage/cards/c/CutthroatContender.java",
+      "source_sha256": "ddb1815e42f94b18be7a94e92f66a32005e475d21cc6c20d34b981ee6bb9ce4e",
+      "existing": null,
+      "baseline_obligations": "Activated life cost 1, `once_per_turn`, source +1/+0 until cleanup; verify life/availability across opponent turn, and that a later exact incarnation is independent.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Deal Gone Bad",
+      "oracle_id": "e9ede348-f1dc-45ba-9e31-3129ccc182d1",
+      "reference_printing": "74",
+      "source": "Mage.Sets/src/mage/cards/d/DealGoneBad.java",
+      "source_sha256": "c196e728e9405c6234877145a72458e46f8374a16301ff9ef6b731ebeafd824e",
+      "existing": null,
+      "baseline_obligations": "Two target groups, grow -3/-3 on creature only, mill 3 by player group; test each individually illegal with other still legal.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Demon's Due",
+      "oracle_id": "bf65a5f5-5536-4616-a09e-2416439c7bc6",
+      "reference_printing": "75",
+      "source": "Mage.Sets/src/mage/cards/d/DemonsDue.java",
+      "source_sha256": "ef77717cd72788d4f9a6bd0b7caa3a4ec01668fc6eb2cdd1f9570aa3bb6b12d7",
+      "existing": null,
+      "baseline_obligations": "Scry 2 then draw 2 then lose 2. Verify private scry ordering/filter and draw sequence, life loss when draws are changed by replacements.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Dig Up the Body",
+      "oracle_id": "144e3d90-8ed8-4c21-941d-fc59cec042a2",
+      "reference_printing": "76",
+      "source": "Mage.Sets/src/mage/cards/d/DigUpTheBody.java",
+      "source_sha256": "aa813fb4f6be00d0c2fe753e9c0d8adbf24c1eb31c11bac1184fcaf3b55e396b",
+      "existing": null,
+      "baseline_obligations": "Casualty 1; mill 2 then optional non-targeted `EffectChoiceKind::ReturnUpToGraveyardToHand` creature. Copy and original can choose independently from current graveyard including newly milled cards.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Dusk Mangler",
+      "oracle_id": "74de3356-9779-40f9-9881-fe795a1d5bbd",
+      "reference_printing": "77",
+      "source": "Mage.Sets/src/mage/cards/d/DuskMangler.java",
+      "source_sha256": "603964a4eb7d25715ac85471eff8a7f4692cc9aa49380a954e5cdf7a917e8775",
+      "existing": null,
+      "baseline_obligations": "**Gap C**, three-way mandatory additional cost; ETB independent sequential opponent sacrifice, discard, lose 4. Prove all three routes, no choice for an unaffordable route, sacrifice/discard do not target, and empty board/hand still lose 4.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Extract the Truth",
+      "oracle_id": "18207fe8-41e4-418d-b5f9-e1239c527e67",
+      "reference_printing": "78",
+      "source": "Mage.Sets/src/mage/cards/e/ExtractTheTruth.java",
+      "source_sha256": "4057375bb764281c9321591320c3e5a954dea965810ac2bb63bb662b3226a3b0",
+      "existing": null,
+      "baseline_obligations": "Two sorcery modes, opponent target; `RevealTargetHandMayDiscard` allowed creature/enchantment/planeswalker; second target sacrifices enchantment. Prove whole hand disclosure and optional decline, no recursion or target on discarded/sacrificed objects.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Fake Your Own Death",
+      "oracle_id": "ad01df89-29fe-44c7-a133-91425f8ff09c",
+      "reference_printing": "79",
+      "source": "Mage.Sets/src/mage/cards/f/FakeYourOwnDeath.java",
+      "source_sha256": "38a11e28cebb60c8c2bbe4e1cb24deca9d0ae6ceea8b0b41268c4f0471991918",
+      "existing": 1431,
+      "baseline_obligations": "Reprint FDN. +2/+0, grant until cleanup; `ReturnGrantedSource` returns exact nontoken tapped to owner; Treasure goes to last controller of creature regardless of return success. Verify opponent-held own creature and token/other replacement.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Girder Goons",
+      "oracle_id": "655961a3-94b5-4600-b9f1-f93163d03a49",
+      "reference_printing": "80",
+      "source": "Mage.Sets/src/mage/cards/g/GirderGoons.java",
+      "source_sha256": "5f8c58a7bafd48f61aea3962a3fe50d8e3bb2475c5d5dbc2660bdba088959584",
+      "existing": null,
+      "baseline_obligations": "Dies makes tapped 2/2 black Rogue token; **Gap D** Blitz 3B. Native death and blitz draw are independent simultaneously ordered triggers.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Graveyard Shift",
+      "oracle_id": "da8a93c6-66e2-492d-8894-397ba9ec5a87",
+      "reference_printing": "81",
+      "source": "Mage.Sets/src/mage/cards/g/GraveyardShift.java",
+      "source_sha256": "dc20c5121615a72695125bf06620cd494b49f73e5fdc358bc71aba92d06f5200",
+      "existing": null,
+      "baseline_obligations": "Reanimate target creature from own graveyard. `StatValue::DistinctManaValues` exists; conditional true flash in `SelfCastTiming` **Gap E**. Test fourth vs fifth distinct value, duplicate values and land value 0, no retroactive cancellation once cast.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Grisly Sigil",
+      "oracle_id": "b9d9d118-a073-4e73-90fe-026462d1d895",
+      "reference_printing": "82",
+      "source": "Mage.Sets/src/mage/cards/g/GrislySigil.java",
+      "source_sha256": "23eb022755c43f3c532762aafcb955b171e768c594763a4b2292e5c7436bf003",
+      "existing": null,
+      "baseline_obligations": "Casualty 1 and target creature or planeswalker; **Gap F** actual noncombat damage history by exact recipient. 1 if combat-only/prevented; 3 if previous noncombat, including copy's hit. Life gain equals instructed amount even when hit prevented.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Illicit Shipment",
+      "oracle_id": "81d62f0a-b2ba-4e87-9003-e5472bd1101f",
+      "reference_printing": "83",
+      "source": "Mage.Sets/src/mage/cards/i/IllicitShipment.java",
+      "source_sha256": "d3c486940eb494c926300b8315c4bd624cac6a5087df8ee31cd199b8730ca185",
+      "existing": null,
+      "baseline_obligations": "Casualty 3; mandatory private unrestricted library search to hand and shuffle. Verify arbitrary choice, hidden identity, first and second search/shuffle independently.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Incriminate",
+      "oracle_id": "d8b59cc3-766f-4350-971f-edf721fcc5be",
+      "reference_printing": "84",
+      "source": "Mage.Sets/src/mage/cards/i/Incriminate.java",
+      "source_sha256": "6d5321b62e80763169463dea1aa95a2a7b296f0e06873eeb0435b57a55ffee10",
+      "existing": null,
+      "baseline_obligations": "**Gap G**, two different creature targets with same controller and mandatory nontargeted sacrifice of one surviving member by that controller. Changing control to split the live pair makes both illegal. Test one target leaves or gains shroud, both leave, and neither can be chosen to sacrifice if forbidden.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Join the Maestros",
+      "oracle_id": "849a7ae8-2b4e-4fa5-9607-2bfc961fee40",
+      "reference_printing": "85",
+      "source": "Mage.Sets/src/mage/cards/j/JoinTheMaestros.java",
+      "source_sha256": "5700c865bd77bbd8e570e2fb41aefd7008b2514c4b802ca06da2d2aecee2e585",
+      "existing": null,
+      "baseline_obligations": "Casualty 2 and 4/3 black Ogre Warrior token. Verify two independent creation events with copy and live effective power exact eligible threshold.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Maestros Initiate",
+      "oracle_id": "85905607-dceb-4c37-81a3-ab441ce9490c",
+      "reference_printing": "86",
+      "source": "Mage.Sets/src/mage/cards/m/MaestrosInitiate.java",
+      "source_sha256": "fd8b37fec7ed27936953a3717235385fc139e11ca87bbd6de47daabc9c5eafc5",
+      "existing": null,
+      "baseline_obligations": "Graveyard exile self activated cost, 4 + U/R symbol, draw twice then discard once. Test both hybrid options, exile already paid when countered, discard despite draw replacement as rules require.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Midnight Assassin",
+      "oracle_id": "f394d2bf-89aa-44c1-b473-8c7a8874a9a3",
+      "reference_printing": "87",
+      "source": "Mage.Sets/src/mage/cards/m/MidnightAssassin.java",
+      "source_sha256": "00eeb31dc3cf8f507c223370710db80feaee48eb9e69773ce3fd06d8e0980834",
+      "existing": null,
+      "baseline_obligations": "Flying and deathtouch. Verify reach/flying legal blocks and lethal deathtouch for 1 damage.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Murder",
+      "oracle_id": "938b4e2c-88d9-4637-bc00-e228920c9a78",
+      "reference_printing": "88",
+      "source": "Mage.Sets/src/mage/cards/m/Murder.java",
+      "source_sha256": "8065902fac08cbb0ddd46ad350defcb4d289e38355d506a0efe6a19a77cf793d",
+      "existing": 2879,
+      "baseline_obligations": "Reprint DSK. Target any creature; destroy with responsive checks including indestructible and shield.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Night Clubber",
+      "oracle_id": "4d2abfe1-f5f8-4ed5-915d-bfe98c6321ee",
+      "reference_printing": "89",
+      "source": "Mage.Sets/src/mage/cards/n/NightClubber.java",
+      "source_sha256": "c40be14fbc6fa11fe103e30d112ade9c855007da57d9b328cba975c4309b77ce",
+      "existing": null,
+      "baseline_obligations": "ETB snapshot opponent creatures -1/-1 until cleanup; **Gap D** Blitz 2B. Creature entering later does not get debuff, control changed after effect does not remove it.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Raffine's Silencer",
+      "oracle_id": "2901948c-2a5a-4135-9135-27406e9d8652",
+      "reference_printing": "90",
+      "source": "Mage.Sets/src/mage/cards/r/RaffinesSilencer.java",
+      "source_sha256": "f46dde3d184a2305e127224139b63a21166343f282a58981e8fc42b59e196b6b",
+      "existing": null,
+      "baseline_obligations": "ETB source connive; death LKI `GrowScaled(-1,-1)` from `AmountValue::SourcePower`; probe exact frozen death-source power, lost target, signed/clamped X. Verify +1/+1 from discard and death modified power, not printed 1.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Revel Ruiner",
+      "oracle_id": "adfb28ca-2ba6-4104-b731-f8fd9367f7ec",
+      "reference_printing": "91",
+      "source": "Mage.Sets/src/mage/cards/r/RevelRuiner.java",
+      "source_sha256": "dcc23fc596042be89bb50d33427c8f1f91be32ad560909ef287959fcc5469409",
+      "existing": null,
+      "baseline_obligations": "Menace, ETB exact-source connive. Test land/nonland discard and ability still draws/discards when source is destroyed in response, but no counter on new incarnation.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Rogues' Gallery",
+      "oracle_id": "7ea1b0e8-a577-47e2-b4cb-a6ca973742d0",
+      "reference_printing": "92",
+      "source": "Mage.Sets/src/mage/cards/r/RoguesGallery.java",
+      "source_sha256": "e962382f12d93d0397a5f91024709b418965da9ac69e5b3effbf6c5f2fe90312",
+      "existing": null,
+      "baseline_obligations": "**Gap H**, up to five distinct color-assigned own graveyard creature targets; return surviving targets to hand. Test zero targets, global color-slot assignment (hybrid/multicolored bridge and mono competition), excess/colorless rejection.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Sanguine Spy",
+      "oracle_id": "03af4b10-900e-4013-bd5d-dd8d132d50fb",
+      "reference_printing": "93",
+      "source": "Mage.Sets/src/mage/cards/s/SanguineSpy.java",
+      "source_sha256": "6b918c5404fb5cd00491fa10a79b71f92ddb0ca2f122f78ab8a23d8591e54bee",
+      "existing": null,
+      "baseline_obligations": "Menace, lifelink; {1}+sacrifice other creature → Surveil 1; end step intervening distinct grave mana values ≥5 → optional pay 2 life and draw. Confirm threshold rechecked, once trigger is on stack target-free, insufficient life declines, surveil visibility.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Shadow of Mortality",
+      "oracle_id": "45378874-aa51-4bb6-a161-be336c164778",
+      "reference_printing": "94",
+      "source": "Mage.Sets/src/mage/cards/s/ShadowOfMortality.java",
+      "source_sha256": "975fa226c51523cf4ee441499e7b6e2c9f7d4b1041c0d4e7debf01e21475e8ed",
+      "existing": null,
+      "baseline_obligations": "**Gap I**, source-only generic reduction by max(starting life−current life,0). Test below/equal/above, combat, life gains, alternative permission, mana colors retained, and cost locked before paying it.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Shakedown Heavy",
+      "oracle_id": "77b24f10-93af-44b9-af78-3a2f5ab32251",
+      "reference_printing": "95",
+      "source": "Mage.Sets/src/mage/cards/s/ShakedownHeavy.java",
+      "source_sha256": "e62b65c47eae308c26a2e055191ff9ca4f8c74ac7313be53800930007677bd43",
+      "existing": null,
+      "baseline_obligations": "Menace; `SelfAttacksDefendingPlayer` frozen `EventPlayer` chooses to have trigger controller draw; untap exact source; **Gap J** remove it from combat. Prove both choices, draw still occurs if source leaves in response, no accidental untap of returned card, and a planeswalker/battle attack uses its defender.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Tavern Swindler",
+      "oracle_id": "81674138-08d0-4126-9e6d-27f6e7dd2403",
+      "reference_printing": "96",
+      "source": "Mage.Sets/src/mage/cards/t/TavernSwindler.java",
+      "source_sha256": "32d337400933496dcad9ed259d63cf7fe0415422a1f252b8be23bc444104f311",
+      "existing": null,
+      "baseline_obligations": "Tap and pay 3 life; deterministic `IfCoinFlipWon` and gain 6 on win. Test each seeded branch, exact payment and no early gain, owned replay and Edgar coin guarantee existing fixture.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Tenacious Underdog",
+      "oracle_id": "598e3ed2-659f-4400-b41d-3aee8068fba6",
+      "reference_printing": "97",
+      "source": "Mage.Sets/src/mage/cards/t/TenaciousUnderdog.java",
+      "source_sha256": "93d2e8632ce6465aa97f991830a8128413826328a6fe817f3eb1c80d236d5a5f",
+      "existing": null,
+      "baseline_obligations": "**Gap D**, hand alternative 2BB+pay 2 life; same alternative from its own graveyard without normal route; can die and be blitzed again. Verify life and permission rollback, underlying cost not exiling it on leave, count normal alternative restrictions.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Vampire Scrivener",
+      "oracle_id": "a945710e-fab6-4b54-ba40-586f2e54baf4",
+      "reference_printing": "98",
+      "source": "Mage.Sets/src/mage/cards/v/VampireScrivener.java",
+      "source_sha256": "6b8db375b78e4c4c693a7fec48cde930855142f1a0306428b3414ba594fea61e",
+      "existing": null,
+      "baseline_obligations": "Flying; `LifeGainedOrLostOwnTurn` can reproduce both event clauses' effect, separate printed triggers preferred if copy/suppression/template identity can distinguish them. Verify gain and loss each count once event, two separately in a turn, neither during opponent turn.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Whack",
+      "oracle_id": "19becb14-3774-4732-b792-d2d0e5a94b35",
+      "reference_printing": "99",
+      "source": "Mage.Sets/src/mage/cards/w/Whack.java",
+      "source_sha256": "f76def3e8eb9239b299a357d763671ada022faeec3df3a39d4c5f32d73e8b7ba",
+      "existing": null,
+      "baseline_obligations": "`TargetSpellReduction` (MAT Animist's Might shows `TargetRule::Filtered` use) with White + effective creature characteristics at cost lock, unchanged -4/-4 target. Test white vs colored nonwhite, multicolor white, and responding after payment.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Antagonize",
+      "oracle_id": "f4e860f1-e637-4640-b257-57c2e42793ce",
+      "reference_printing": "100",
+      "source": "Mage.Sets/src/mage/cards/a/Antagonize.java",
+      "source_sha256": "f55958f74f9652bfdcab6ad9b9b2e589d25b15a16b7b46b540ac9a0167d241d6",
+      "existing": null,
+      "baseline_obligations": "Target creature +4/+3 until cleanup, including opposing creature.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Arcane Bombardment",
+      "oracle_id": "1e36a42f-58e2-49bc-8c14-7f75e1d8ef98",
+      "reference_printing": "101",
+      "source": "Mage.Sets/src/mage/cards/a/ArcaneBombardment.java",
+      "source_sha256": "560e9e21a1bf3d175b99acc182e652bd79feb0bf77bb519df21a52be333c989d",
+      "existing": null,
+      "baseline_obligations": "Existing `CastFilter::InstantSorceryOrdinal(1)`; **Gap K** uniformly choose graveyard instant/sorcery, exact source's durable linked accumulation, arbitrary ordered optional free card-copy casts. Trigger still copies existing links when current graveyard has no eligible card, contrary to XMage's early exit.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Big Score",
+      "oracle_id": "a5cbd257-c836-493e-bb1a-76242619dea2",
+      "reference_printing": "102",
+      "source": "Mage.Sets/src/mage/cards/b/BigScore.java",
+      "source_sha256": "ea8c618878da3451613ac741b4360e0da973c5fd725d90c5df3c4eb1b6922487",
+      "existing": null,
+      "baseline_obligations": "Additional discard (XMage comment claims draw, code and Oracle say discard); draw two then two Treasures. Verify absence of any other hand card prevents attempt; discard remains paid if spell countered.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Call In a Professional",
+      "oracle_id": "ca54e14c-67ee-4de2-bc0f-19a5f9461d37",
+      "reference_printing": "103",
+      "source": "Mage.Sets/src/mage/cards/c/CallInAProfessional.java",
+      "source_sha256": "b3d71bbc17e1e4f5c254d71c5d22af919883425531ae2c874ba190999dc2bc1f",
+      "existing": null,
+      "baseline_obligations": "**Gap L** all players cannot gain life this turn, `DamageCannotBePreventedThisTurn`, then 3 any target. Verify shield removed with damage dealt, Angel still mills, lifelink on later damage suppressed, cleanup resets. Illegal sole target suppresses all effects.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Daring Escape",
+      "oracle_id": "c777002d-dcd4-4d75-8175-5440a8bb118e",
+      "reference_printing": "104",
+      "source": "Mage.Sets/src/mage/cards/d/DaringEscape.java",
+      "source_sha256": "57896b05b5dc87952904c0c634db6dff4c90507fce20bde8a020c73fcac41b61",
+      "existing": null,
+      "baseline_obligations": "+1/+0 and first strike then private scry 1; illegal target skips scry. Verify combat-step behavior.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Devilish Valet",
+      "oracle_id": "e1e0dc37-20c9-4236-ae01-e0891ce83afb",
+      "reference_printing": "105",
+      "source": "Mage.Sets/src/mage/cards/d/DevilishValet.java",
+      "source_sha256": "1e1103a87f2cb1e9618e576cdae0f609d993dd8d0243a0782825a6d88cd1438d",
+      "existing": null,
+      "baseline_obligations": "Trample/haste; each other controlled creature enters → `DoubleSourcePower` resolution-time power. Verify simultaneous tokens generate separate ordered doublings, modified initial power and cleanup, no self/opponent trigger.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Exhibition Magician",
+      "oracle_id": "758e68fd-76ba-467e-a756-c5daa7db16d5",
+      "reference_printing": "106",
+      "source": "Mage.Sets/src/mage/cards/e/ExhibitionMagician.java",
+      "source_sha256": "e799328a03930ea2dab55113aede0a3962f1656b0bb11a94ce37c4e9c4197be6",
+      "existing": null,
+      "baseline_obligations": "ETB modal Citizen vs Treasure, choose when put on stack. Verify token characteristics and playable Treasure mana.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Glittering Stockpile",
+      "oracle_id": "feaf9dcb-d845-4cf9-b35d-cd58175162e7",
+      "reference_printing": "107",
+      "source": "Mage.Sets/src/mage/cards/g/GlitteringStockpile.java",
+      "source_sha256": "0f9fb9f63a2f4ef4023180a8edebdc5df818e3e391a0b5973175f74928ce94e4",
+      "existing": null,
+      "baseline_obligations": "Artifact — Treasure card, stash counter; red mana then put Stash uses `ManaFollowup::Place`. **Probe M**, tap+sacrifice choice mana must use count as it left. `ManaProduction::ChoiceStat` exists, confirm characteristic world after tap and before sacrifice or add paid-source LKI context.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Goldhound",
+      "oracle_id": "b5eb72bb-897f-4911-a797-3153c31df3e0",
+      "reference_printing": "108",
+      "source": "Mage.Sets/src/mage/cards/g/Goldhound.java",
+      "source_sha256": "97c938fe0b178eb4536e1fb90a0b4123a66bf629fe88448a8f340cc2a96b4b84",
+      "existing": null,
+      "baseline_obligations": "Artifact creature (Treasure Dog), first strike and menace; tap + sacrifice for one chosen color. Verify artifact+creature type semantics, summoning sickness restricts mana and haste permits; consume permanent exactly once.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Hoard Hauler",
+      "oracle_id": "2578e8e4-a93c-4904-9037-92a1529c2c67",
+      "reference_printing": "109",
+      "source": "Mage.Sets/src/mage/cards/h/HoardHauler.java",
+      "source_sha256": "ea359f8e07801898dfb00e18629a786fdd1ebcc97bbd5a0bd4370e3c5c387974",
+      "existing": null,
+      "baseline_obligations": "Vehicle 5/5, trample, crew 3; **Probe N**, scale Treasures by artifacts the damaged player controls at resolution. Damage to planeswalker/battle does not trigger; verify amounts after a response changes artifact count, and both event-player seats.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Involuntary Employment",
+      "oracle_id": "7e86fb1e-9987-43ba-b59e-0cb03bbdedb6",
+      "reference_printing": "110",
+      "source": "Mage.Sets/src/mage/cards/i/InvoluntaryEmployment.java",
+      "source_sha256": "c6b83ce5cacfbd1a5a5c1cdc70f8eceb6505df42ddc1ce8fda54f748644dcd7e",
+      "existing": 2217,
+      "baseline_obligations": "Reprint FDN. Temporary control target then untap and temporary haste, Treasure for caster. Check original controller restored at cleanup and trigger invalid sole target means no Treasure.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Jackhammer",
+      "oracle_id": "f73d89ec-05c9-4998-a24b-bc675b04ec16",
+      "reference_printing": "111",
+      "source": "Mage.Sets/src/mage/cards/j/Jackhammer.java",
+      "source_sha256": "54ed430c5f6d8eccded77286be27764056b40a05f9d034a42d5880500556b86d",
+      "existing": null,
+      "baseline_obligations": "+2/+0 attached equipment and equip 2. Verify standard equip sorcery/payment/controlled target; bonus gone when detached.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Jaxis, the Troublemaker",
+      "oracle_id": "764121bf-535d-40d0-ab9d-65486da31734",
+      "reference_printing": "112",
+      "source": "Mage.Sets/src/mage/cards/j/JaxisTheTroublemaker.java",
+      "source_sha256": "fe376e1e6c6052d5d2518a176a7859ec67ee3302a5997585b15937c1c02d8f17",
+      "existing": null,
+      "baseline_obligations": "Sorcery-speed {R}, tap and discard; another creature you control target; noncopiable haste and dies-draw on actual copied token cohorts with sacrificial delayed trigger **Gap O**; **Gap D** printed Blitz 1R. Prove summoning sick/hand/other control target, copy of animated noncreature remains noncreature, token replacement doubling, two independently counterable trigger event classes.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Light 'Em Up",
+      "oracle_id": "c6932bcf-d66b-42c1-8ca4-6a4573e0f6bf",
+      "reference_printing": "113",
+      "source": "Mage.Sets/src/mage/cards/l/LightEmUp.java",
+      "source_sha256": "33c2ce689cb018810ec0a82710af13e9944ddeabf5d39097672a95c972e7c6fb",
+      "existing": null,
+      "baseline_obligations": "Casualty 2; 2 damage to creature or planeswalker, copied target may change. Prove no player/battle, shield on each, independent target invalidation.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Mayhem Patrol",
+      "oracle_id": "f77a9160-1d37-476d-8908-29ddcc982328",
+      "reference_printing": "114",
+      "source": "Mage.Sets/src/mage/cards/m/MayhemPatrol.java",
+      "source_sha256": "489d7df66f7f6fbe2c51dc8299624915d51390b22acaeb42f389d8b12a907217",
+      "existing": null,
+      "baseline_obligations": "Menace; self attacks triggers +1/+0 to any creature target; **Gap D** Blitz 1R. Target attacking self and separate opponent ally, no choice if no legal target possible.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Plasma Jockey",
+      "oracle_id": "dedf0d3a-090a-4cc3-b5ee-65b6cb990b72",
+      "reference_printing": "115",
+      "source": "Mage.Sets/src/mage/cards/p/PlasmaJockey.java",
+      "source_sha256": "0f565445218c911a4b63879f8deb8f1f8357ce40d768a0af67ff734f9040b6f3",
+      "existing": null,
+      "baseline_obligations": "Attack trigger opponent creature cannot block this turn; `PreventTargetsBlockingThisTurn`; **Gap D** Blitz 2R; verify recorded legal blockers and expiry.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Professional Face-Breaker",
+      "oracle_id": "04152e7a-969c-4858-841b-0a569a9fc1bf",
+      "reference_printing": "116",
+      "source": "Mage.Sets/src/mage/cards/p/ProfessionalFaceBreaker.java",
+      "source_sha256": "872b0500fcfedf2e4ff154a3c5965018d458bd6401952731d9b07ec3c42649e6",
+      "existing": null,
+      "baseline_obligations": "Menace; `ControlledCreatureCombatDamagePlayerCohort` once per simultaneous combat damage event to player. Sacrifice Treasure non-targeted costs (not any artifact), exile top paid play through cleanup. First strike and normal yield separate tokens when both damage.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Pugnacious Pugilist",
+      "oracle_id": "7c22e6ba-5570-460b-962e-b7c0fbb3f394",
+      "reference_printing": "117",
+      "source": "Mage.Sets/src/mage/cards/p/PugnaciousPugilist.java",
+      "source_sha256": "9a55db46e57f76c0e4aba3b271af8e20ff1bfc3704dda05bc6e2a9b8e1bd7cfa",
+      "existing": null,
+      "baseline_obligations": "Attack → red 1/1 Devil token tapped and attacking, dies deals 1 to any target. Existing `CreateTokensAttacking` capability; verify selection of player/planeswalker/battle under proper packet, token wasn't declared attacker, dies trigger works. **Gap D** Blitz 3R.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Pyre-Sledge Arsonist",
+      "oracle_id": "7f42a05c-9e6d-4cbc-92f1-4433cd22f149",
+      "reference_printing": "118",
+      "source": "Mage.Sets/src/mage/cards/p/PyreSledgeArsonist.java",
+      "source_sha256": "a3c9877bcbdc58e45a026ac3f70722eaac8062aac246ebb17473648a6a8a972d",
+      "existing": null,
+      "baseline_obligations": "{1}, tap → damage any target = `PermanentsSacrificedThisTurn`. Verify prior sacrifice by controller independent of source time on battlefield, additional sacrifices responding, not destruction/the opponent.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Ready to Rumble",
+      "oracle_id": "04dd9395-847b-46f7-a669-9b0df89d01ff",
+      "reference_printing": "119",
+      "source": "Mage.Sets/src/mage/cards/r/ReadyToRumble.java",
+      "source_sha256": "283812a6b40abe2a43c3ce6f6716ca8df8d629f5d44ba49730a105ce377f10b1",
+      "existing": null,
+      "baseline_obligations": "Two modes: creature/PW takes 5 or destroy artifact; choose distinct target rules, no player and no battle; indestructible/shield interactions as appropriate.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Riveteers Initiate",
+      "oracle_id": "c756d786-9aff-4d2e-9c06-6ae01d5fca2e",
+      "reference_printing": "120",
+      "source": "Mage.Sets/src/mage/cards/r/RiveteersInitiate.java",
+      "source_sha256": "bc4235dad97ca65009e3ee748fedeb1f468d93b883fbb1b4706cb7bacc199666",
+      "existing": null,
+      "baseline_obligations": "Hybrid 1+(B/G) activation gives source deathtouch until cleanup. Both payment branches; no target.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Riveteers Requisitioner",
+      "oracle_id": "469f25de-c180-47e9-9b1b-e23269139bbd",
+      "reference_printing": "121",
+      "source": "Mage.Sets/src/mage/cards/r/RiveteersRequisitioner.java",
+      "source_sha256": "c4695a79fbfd4f5314f80748fc7b3d54d9c1a5096867355bb1c584c1069f5551",
+      "existing": null,
+      "baseline_obligations": "Dies create Treasure; **Gap D** Blitz 2R; verify ordering of normal death and distinct blitz draw.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Rob the Archives",
+      "oracle_id": "df45a344-5937-4a3f-a80f-581ea456ea05",
+      "reference_printing": "122",
+      "source": "Mage.Sets/src/mage/cards/r/RobTheArchives.java",
+      "source_sha256": "b8201da3cf36f8f30605fc407ded594f01963af66a359edb672144482492ca07",
+      "existing": null,
+      "baseline_obligations": "Casualty 1; exile top 2 face-up and paid play this turn; copies grant separate objects. Verify lands use normal limit and no persistence beyond cleanup.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Sizzling Soloist",
+      "oracle_id": "f8975d81-d373-49b1-be00-9513b92877d9",
+      "reference_printing": "123",
+      "source": "Mage.Sets/src/mage/cards/s/SizzlingSoloist.java",
+      "source_sha256": "5417baa76f17fd938a8a4561006d5f2ca9221601f8f9145ebd61fc83c1623111",
+      "existing": null,
+      "baseline_obligations": "Alliance `OtherCreatureEntersYou`, target opposing creature cannot block this turn; **Gap P** second successful resolution of this exact ability this turn → force that creature's next controller combat if able.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Sticky Fingers",
+      "oracle_id": "fa8ddc13-5108-4fe9-b3aa-dc28df476f7b",
+      "reference_printing": "124",
+      "source": "Mage.Sets/src/mage/cards/s/StickyFingers.java",
+      "source_sha256": "09c2f1134609fb673f40539d358bae7b2bd1b018a25ee59dc3dccb300f201889",
+      "existing": null,
+      "baseline_obligations": "Aura creature; menace plus granted attached combat damage trigger creates Treasure for creature controller; distinct Aura trigger draws for Aura controller when enchanted creature dies. Verify with opposite controllers and simultaneous loss of both Aura and creature.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Strangle",
+      "oracle_id": "1f570526-7fb0-4fe5-8014-b5793eb65f87",
+      "reference_printing": "125",
+      "source": "Mage.Sets/src/mage/cards/s/Strangle.java",
+      "source_sha256": "d60b8c91fb7c07ff659daffbeb0208e49955bb71ea12b359c94f36a4e8be29cc",
+      "existing": null,
+      "baseline_obligations": "Creature or PW only, 3 damage; shield etc.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Structural Assault",
+      "oracle_id": "23cf22fe-483f-4841-882e-e1513bb1d495",
+      "reference_printing": "126",
+      "source": "Mage.Sets/src/mage/cards/s/StructuralAssault.java",
+      "source_sha256": "41ef3e4cccb849dae0df6eb62d137a4b4f47ff21462b442eaf024b0a67514ec6",
+      "existing": null,
+      "baseline_obligations": "`DestroyKinds` artifacts then scaled damage to each creature using existing `ArtifactsPutIntoGraveyardsFromBattlefieldThisTurn`; verify destroyed artifact tokens and earlier sacrifice count, shield or indestructible and exile replacements do not increase count, damage recipients after destruction.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Torch Breath",
+      "oracle_id": "b6d61d96-a56a-4f4c-a196-05e03fe16ed2",
+      "reference_printing": "127",
+      "source": "Mage.Sets/src/mage/cards/t/TorchBreath.java",
+      "source_sha256": "84bb7d43ffba7dc8dffb3172f7adc77f6dc42eca7badf1559074124f330a0267",
+      "existing": null,
+      "baseline_obligations": "`TargetSpellReduction` blue filter, `uncounterable`, X damage creature/PW; validate discounted colored target uses correct X legality bounds and locked payment remains on target changes.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Unlucky Witness",
+      "oracle_id": "8ff7c8af-de9a-45f8-a9ba-98209a746891",
+      "reference_printing": "128",
+      "source": "Mage.Sets/src/mage/cards/u/UnluckyWitness.java",
+      "source_sha256": "8e59c36b4d29cd74cbb85acb5dc147d48889e7d33502965507648b649d17cb29",
+      "existing": null,
+      "baseline_obligations": "**Gap Q**, exile two face-up and one ordinary play from exact batch through beginning of your next end step. Verify choosing land consumes allowance, countered committed cast consumes, cancelled proposal preserves, opponent turn death, separate deaths independent.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Urabrask, Heretic Praetor",
+      "oracle_id": "3fe61a65-b1c0-4d15-b379-e4ce22c96941",
+      "reference_printing": "129",
+      "source": "Mage.Sets/src/mage/cards/u/UrabraskHereticPraetor.java",
+      "source_sha256": "0dab2ed3448bd840143e8c349c45e393149ff7ab1cce6e55985bc94c9d7a38ff",
+      "existing": null,
+      "baseline_obligations": "Haste and own upkeep ordinary play of exiled top; **Gap R**, opponent upkeep installs next-draw-this-turn replacement, grants opponent ordinary play permission. Verify competing draw effects, only first draw, upkeep instant draw consumes it, empty library replacement suppresses attempted draw, grants survive source departure, replacement expires at cleanup.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Widespread Thieving",
+      "oracle_id": "2c2e4b19-ac88-426a-9f1b-ac305cd512e8",
+      "reference_printing": "130",
+      "source": "Mage.Sets/src/mage/cards/w/WidespreadThieving.java",
+      "source_sha256": "0204871cb25db2e34a38178f80884eb7343a7ecce51ba964ab7bfb54ab645bbc",
+      "existing": null,
+      "baseline_obligations": "Hideaway 5; on a multicolor cast grant Treasure, live optional WUBRG resolution payment, linked free spell or legal land. `CastFilter::Multicolored` and `MayPayMana` exist; prove Treasure just created can fund the payment, no trigger on casualty copy, hidden link is mandatory-if-available at entry, can decline both cost and linked play.",
+      "rules_tests": "tests/snc_cards_black_red.rs"
+    },
+    {
+      "name": "Witty Roastmaster",
+      "oracle_id": "34edbf1b-0826-49f1-a04d-15cc8c543b22",
+      "reference_printing": "131",
+      "source": "Mage.Sets/src/mage/cards/w/WittyRoastmaster.java",
+      "source_sha256": "440cfa6cf813591b47522ffd5133a1cd1123b6a7ba3fc8c9dd3bca10acb1194e",
+      "existing": null,
+      "baseline_obligations": "Alliance, source damage to each opponent. A separate token entering pings, itself and opposing entrants do not.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Wrecking Crew",
+      "oracle_id": "533c4956-87f8-4bae-8924-166fc2e9ec1f",
+      "reference_printing": "132",
+      "source": "Mage.Sets/src/mage/cards/w/WreckingCrew.java",
+      "source_sha256": "d5e7f9c76e752ef886d92eda5841c197365f432eabbfc64f1c9d0b0b0c0e6aad",
+      "existing": null,
+      "baseline_obligations": "Reach and trample. Can block flying and assign lethal plus excess.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Attended Socialite",
+      "oracle_id": "5f7c6fa9-4208-4dc8-a75b-9586200d8e19",
+      "reference_printing": "133",
+      "source": "Mage.Sets/src/mage/cards/a/AttendedSocialite.java",
+      "source_sha256": "468ca67383f87dafb99fe111d581cc77f296837354e097a02311e81720f54c90",
+      "existing": null,
+      "baseline_obligations": "Alliance source +1/+1 until end of turn for each other entrant, expires at cleanup.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Bootleggers' Stash",
+      "oracle_id": "d1deba03-b26a-4a0d-b242-24bb3a3f9ea6",
+      "reference_printing": "134",
+      "source": "Mage.Sets/src/mage/cards/b/BootleggersStash.java",
+      "source_sha256": "937595b71eb29db278e1fdb6d493e2fb5435284f371cda2cb6164c0cb7b4154e",
+      "existing": null,
+      "baseline_obligations": "Gap: permanent-cohort grants currently have artifact/creature/planeswalker scopes, add lands to layer-6 grant + activation lookup. The granted tap activation uses the land as source and makes Treasure on stack resolution, with animated summoning sickness and source/controller changes tested.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Bouncer's Beatdown",
+      "oracle_id": "36ac8fc6-98ad-499b-9adf-046433e2c122",
+      "reference_printing": "135",
+      "source": "Mage.Sets/src/mage/cards/b/BouncersBeatdown.java",
+      "source_sha256": "55f45173202b336ed202a06e7e58584cbbeaa58c3ac51c5a978d60e99d10c7d5",
+      "existing": null,
+      "baseline_obligations": "TargetSpellReduction+Colors for black; GreatestCreaturePower and targeted death replacement. Check damage uses current power, discounts only the selected black target and leaves G payable, and target death replacement applies even when zero or prevented damage.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Broken Wings",
+      "oracle_id": "5e316864-d55c-496f-8f46-773567896864",
+      "reference_printing": "136",
+      "source": "Mage.Sets/src/mage/cards/b/BrokenWings.java",
+      "source_sha256": "9c0d0d06af528f17e17895087cbc86ff185cec264b68be190753ae0a492f62f8",
+      "existing": 566,
+      "baseline_obligations": "Existing DFT reprint. Destroy artifact, enchantment or creature with flying, reject ordinary grounded creature.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Cabaretti Initiate",
+      "oracle_id": "5e0d877c-6ce3-462b-9746-7fc921c93be9",
+      "reference_printing": "137",
+      "source": "Mage.Sets/src/mage/cards/c/CabarettiInitiate.java",
+      "source_sha256": "1922173dda3d9b0b92b0e774f80d0aa8db70aa3c9ccc3a302f3dfae6d6c1226e",
+      "existing": null,
+      "baseline_obligations": "Hybrid activation 2 plus R or W; temporary double strike.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Caldaia Strongarm",
+      "oracle_id": "e0e6938b-7abf-4f69-a3d6-82a58912bff4",
+      "reference_printing": "138",
+      "source": "Mage.Sets/src/mage/cards/c/CaldaiaStrongarm.java",
+      "source_sha256": "217a93df0ae70e2906bf5e1d10b8dee41da4d4114b20633a03469862c55f93ac",
+      "existing": null,
+      "baseline_obligations": "Blitz and ETB two counters on any target creature including self. Both cast routes have ETB; only blitz gains haste/dies draw/next end-step sacrifice.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Capenna Express",
+      "oracle_id": "568432d1-c7fb-4da6-922a-22d4fa26284e",
+      "reference_printing": "139",
+      "source": "Mage.Sets/src/mage/cards/c/CapennaExpress.java",
+      "source_sha256": "e51f3e60e9fc0db78050aeec91aa6ed6840db850f5830624fc6ca6c0f7cca662",
+      "existing": null,
+      "baseline_obligations": "Crew 3 plus untargeted sacrifice Treasure (not token-only) to animate 6/6 through EOT.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Civic Gardener",
+      "oracle_id": "9eb7f301-b9b6-48c3-9dad-e7df9cc15355",
+      "reference_printing": "140",
+      "source": "Mage.Sets/src/mage/cards/c/CivicGardener.java",
+      "source_sha256": "246a76d272790cdd8acfd2ac799fef7f2fa3a50ab63e193c5b152482bb209380",
+      "existing": null,
+      "baseline_obligations": "Attack trigger untaps target creature or land, can choose self, opponent legal.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Cleanup Crew",
+      "oracle_id": "12e0321b-1cd7-4519-8929-3261cf11a1a9",
+      "reference_printing": "141",
+      "source": "Mage.Sets/src/mage/cards/c/CleanupCrew.java",
+      "source_sha256": "8a78a565dbc166bd4fbf172c416272eb83cb36009b475956d2b09e7e8fbf2b60",
+      "existing": null,
+      "baseline_obligations": "ETB choose exactly one of artifact destruction, enchantment destruction, grave exile or gain 4; skip unavailable targeted modes.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Courier's Briefcase",
+      "oracle_id": "00cd3bf9-0dd6-4ec0-a841-1839a71604ab",
+      "reference_printing": "142",
+      "source": "Mage.Sets/src/mage/cards/c/CouriersBriefcase.java",
+      "source_sha256": "7c9a5f3cfb1d50bdba8b622829f10567617eb340185f0063b1735ed2e64d27b8",
+      "existing": null,
+      "baseline_obligations": "Citizen entry, immediately spend tap/sacrifice as any-color mana, or pay WUBRG/tap/sacrifice to draw 3; mutually exclusive via paid source.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Elegant Entourage",
+      "oracle_id": "e049eb22-a01a-463e-8de9-705d6eaf84e2",
+      "reference_printing": "143",
+      "source": "Mage.Sets/src/mage/cards/e/ElegantEntourage.java",
+      "source_sha256": "efaa116b1b3618afd01bf07b7d7256cd711be50643c6ea0afaf716d885e4b12a",
+      "existing": null,
+      "baseline_obligations": "Alliance +1/+1 and trample to target creature other than the Entourage, entrant is eligible.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Evolving Door",
+      "oracle_id": "30e4849e-c58c-4b65-9fb3-7aa40c944904",
+      "reference_printing": "144",
+      "source": "Mage.Sets/src/mage/cards/e/EvolvingDoor.java",
+      "source_sha256": "d3ab0fb2cccad12f5c70d231b8f8e8af54a4a4e3765a0edf7dbc1dada0ac76fe",
+      "existing": null,
+      "baseline_obligations": "Gap: frozen color count of sacrificed creature powers exact dynamic library search, with optional immediate normally paid cast of chosen exiled card and normal costs. Use paid sacrifice LKI, result-scoped search exile and immediate cast continuation; multicolor and colorless sacrifices and failed cast remain exiled.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Fight Rigging",
+      "oracle_id": "117d89b2-b4c0-4421-a631-37810c0e0969",
+      "reference_printing": "145",
+      "source": "Mage.Sets/src/mage/cards/f/FightRigging.java",
+      "source_sha256": "6e9fb52c9bebf370a07334100357e165db308b2a49ed9852537d6248c3876b7d",
+      "existing": null,
+      "baseline_obligations": "Existing hideaway; begin own combat trigger targets controlled creature, counter can bring it to 7, check after counter, linked play free includes a land subject to land-action limits. Fizzled target prevents linked play.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "For the Family",
+      "oracle_id": "f6abd7e5-8c52-4b36-98c5-a4df8b5b6863",
+      "reference_printing": "146",
+      "source": "Mage.Sets/src/mage/cards/f/ForTheFamily.java",
+      "source_sha256": "0a0b93b41cc4671adfc938b8300ed47dc7c05f14de3f8ad6f379f34f8bda3955",
+      "existing": null,
+      "baseline_obligations": "Branch on creature count at resolution, exact 2/2 or 4/4 pump, ends at cleanup.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Freelance Muscle",
+      "oracle_id": "8a749efc-e333-448e-8652-2dc4e6633e6b",
+      "reference_printing": "147",
+      "source": "Mage.Sets/src/mage/cards/f/FreelanceMuscle.java",
+      "source_sha256": "88a821c027eee40a03ede8a3931582c42dd060a7cb6ed6bebbb0e21bc975cb77",
+      "existing": null,
+      "baseline_obligations": "Check distinct self attack/block trigger and dynamic greatest other creature power or toughness. With no other creature boost is zero; use greatest of both characteristics.",
+      "rules_tests": "tests/snc_cards_green_early.rs"
+    },
+    {
+      "name": "Gala Greeters",
+      "oracle_id": "cce081eb-8820-415a-a7b2-3c5b9d4a2601",
+      "reference_printing": "148",
+      "source": "Mage.Sets/src/mage/cards/g/GalaGreeters.java",
+      "source_sha256": "3c9b9da936417826cf65595c31e0bca86491dd383cce98c15aa70f55da25ff78",
+      "existing": null,
+      "baseline_obligations": "ModalOncePerTurn, per object; test distinct modes on one simultaneous batch, tapped Treasure, resets on a new turn, fourth trigger has no available mode.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Glittermonger",
+      "oracle_id": "184c763c-b52a-471c-bd87-d01729ebe5e4",
+      "reference_printing": "149",
+      "source": "Mage.Sets/src/mage/cards/g/Glittermonger.java",
+      "source_sha256": "94ebd4e6368f5a68a6a2f88ea42e9c92cb428219ef0ec3f580b9a83f0e64c3ce",
+      "existing": null,
+      "baseline_obligations": "Tap for Treasure on stack, summoning sickness and existing token rules.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "High-Rise Sawjack",
+      "oracle_id": "0049438b-e37e-4c57-820e-f2ddf3322170",
+      "reference_printing": "150",
+      "source": "Mage.Sets/src/mage/cards/h/HighRiseSawjack.java",
+      "source_sha256": "ed26f9903598cecf6ae427d2290983e1391bd7b51470b812ad85cffb6f3afaeb",
+      "existing": null,
+      "baseline_obligations": "Reach; SelfBlocksCreatureWithKeyword(Flying); +2/+0 after qualifying block, no when attacking or blocking ground.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Jewel Thief",
+      "oracle_id": "470f0bbf-a0c9-4216-96f0-d400dac17aef",
+      "reference_printing": "151",
+      "source": "Mage.Sets/src/mage/cards/j/JewelThief.java",
+      "source_sha256": "e42cb05e2ce0fba55e75abdf3be01a44caa8f21f6aa0629ed66406386d650666",
+      "existing": null,
+      "baseline_obligations": "Vigilance/trample and one ETB Treasure.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Luxurious Libation",
+      "oracle_id": "aa4f9618-8106-451e-889a-79a5e8159256",
+      "reference_printing": "152",
+      "source": "Mage.Sets/src/mage/cards/l/LuxuriousLibation.java",
+      "source_sha256": "9b8fe0d4f1709912a699b25f68095e6ad57b785aa2f8c23dbfd1cbf06621cf0e",
+      "existing": null,
+      "baseline_obligations": "X bump plus Citizen. X=0 still creates token; invalid sole target stops both.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Most Wanted",
+      "oracle_id": "140d38cc-0ae6-4e9b-a60f-a51d2947e07b",
+      "reference_printing": "153",
+      "source": "Mage.Sets/src/mage/cards/m/MostWanted.java",
+      "source_sha256": "543f5e1b3e75b3ad4b85659e81390539956c70a7f74acffe8c4c64bc0b516284",
+      "existing": null,
+      "baseline_obligations": "Flash, enchant creature, continuous +2/+1 and last attachment dies trigger makes two Treasures even on simultaneous death.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Prizefight",
+      "oracle_id": "c0c4ecf6-84e6-443e-8a81-e395b31c631d",
+      "reference_printing": "154",
+      "source": "Mage.Sets/src/mage/cards/p/Prizefight.java",
+      "source_sha256": "bed5e787fd73dd9579f07de6472ac98cb9f9f3b6e0ada4b1df9df93f18b63b27",
+      "existing": null,
+      "baseline_obligations": "Fight targets with respective controllers, Treasure even if one target legal and no fight; no effects if both illegal.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Rhox Pummeler",
+      "oracle_id": "898c8415-8769-48c4-ad16-a4ba8c3d5d7d",
+      "reference_printing": "155",
+      "source": "Mage.Sets/src/mage/cards/r/RhoxPummeler.java",
+      "source_sha256": "cddd4bbcd1b566e4bfcb117a75a5961c3655556ae4896ceaa4f905cabe592ee1",
+      "existing": null,
+      "baseline_obligations": "Shield entry and live trample with shield count at least one. Consume shield and reevaluate trample.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Riveteers Decoy",
+      "oracle_id": "1c4918e6-3810-458e-a11b-949bbc43e7cc",
+      "reference_printing": "156",
+      "source": "Mage.Sets/src/mage/cards/r/RiveteersDecoy.java",
+      "source_sha256": "aaeb349fc31dd1ce47aa817629ad8091f779edf1c79adf7b126a2076a4910e1a",
+      "existing": null,
+      "baseline_obligations": "Static MustBeBlocked and blitz; verify forced block iff one can jointly satisfy restrictions.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Social Climber",
+      "oracle_id": "70af9a03-20d6-44e3-a181-b60e80bff643",
+      "reference_printing": "157",
+      "source": "Mage.Sets/src/mage/cards/s/SocialClimber.java",
+      "source_sha256": "3f81f9db980714c7faf5489404e78b499eec1b225dabb773c7a8abae88f271c4",
+      "existing": null,
+      "baseline_obligations": "Alliance gain one for each other controlled entrant, including multiple tokens.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Take to the Streets",
+      "oracle_id": "b3606b80-8d1b-4417-8902-a7ccf6b97cbb",
+      "reference_printing": "158",
+      "source": "Mage.Sets/src/mage/cards/t/TakeToTheStreets.java",
+      "source_sha256": "88e7e7c49ffac51fbd24689953fffbe808182bbc6656be24ec5b9203a7c7fcf8",
+      "existing": null,
+      "baseline_obligations": "Independent snapshots of existing creatures and Citizen cohort, stack cumulative +3/+3 for Citizens with vigilance, entrants after resolution unaffected. Check type/noncreature applicability of Citizens.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Titan of Industry",
+      "oracle_id": "5d8acafe-c13e-43ca-a89e-0cfd12d95662",
+      "reference_printing": "159",
+      "source": "Mage.Sets/src/mage/cards/t/TitanOfIndustry.java",
+      "source_sha256": "546b85813a2df09c1e55a16cd8eee97c524af27aa69f8e890f15db57cba81f23",
+      "existing": null,
+      "baseline_obligations": "ETB choose two distinct modes; targeted destroy/life, Rhino and non-targeting shield placement. Check legal combination and partial target invalidation, choose shield recipient only when mode resolves.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Topiary Stomper",
+      "oracle_id": "e3fc10d2-2733-4265-8275-112c285fd11a",
+      "reference_printing": "160",
+      "source": "Mage.Sets/src/mage/cards/t/TopiaryStomper.java",
+      "source_sha256": "ef8253845cb795f59c035a1954fe2090f0257b947178a9fa6d638f44c146cdec",
+      "existing": null,
+      "baseline_obligations": "Vigilance/basic search tapped. Gap if live conditional combat restriction lacks controlled-land count below seven path; verify both attacker and blocker legality change as seventh land enters or departs.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Venom Connoisseur",
+      "oracle_id": "03ebc100-68ac-4d53-adc2-d537212f7d31",
+      "reference_printing": "161",
+      "source": "Mage.Sets/src/mage/cards/v/VenomConnoisseur.java",
+      "source_sha256": "5c982ec91c2eb4b99ffe40ccc801548339b6e0d3bf791831a8123824761d3d4c",
+      "existing": 4868,
+      "baseline_obligations": "Existing FDN definition uses IfThisAbilityResolutionNumber; only second resolution grants all current creatures deathtouch. Confirm extra trigger copies, new turn resets.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Vivien on the Hunt",
+      "oracle_id": "f6f927f3-dc3f-446c-aa7b-81048eb73243",
+      "reference_printing": "162",
+      "source": "Mage.Sets/src/mage/cards/v/VivienOnTheHunt.java",
+      "source_sha256": "394d4b4e3adfb8a9c3ba64492c04cefbb6973fbed9b5a64c696030c7eb65f42e",
+      "existing": null,
+      "baseline_obligations": "+2 optional resolution sacrifice then search exactly MV+1; gap: existing SearchSacrificedManaValue reads cast payment, needs resolution-sacrifice LKI through MaySacrificeForManaValue. +1 mill five and optional any number of exactly those creatures, −1 Rhino. Test no sacrifice/no shuffle and token/animated sacrifice.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Voice of the Vermin",
+      "oracle_id": "73829ae3-c8de-4e6d-9607-4b2e980ff144",
+      "reference_printing": "163",
+      "source": "Mage.Sets/src/mage/cards/v/VoiceOfTheVermin.java",
+      "source_sha256": "975678f23e8217f399679784d829cc16d3ccddb9313738df942766cd85c30c34",
+      "existing": null,
+      "baseline_obligations": "Shield entry, attack sets chosen controlled creature base 4/4 until cleanup, counters and additive modifiers remain applied above base.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Warm Welcome",
+      "oracle_id": "53807ded-5bbb-44a1-9c22-ffdd4b8523e0",
+      "reference_printing": "164",
+      "source": "Mage.Sets/src/mage/cards/w/WarmWelcome.java",
+      "source_sha256": "7eb1f85284cb89807d80d64e153500138bcb68f672b99878a3b472db3f3a1588",
+      "existing": null,
+      "baseline_obligations": "Look five, optional reveal creature to hand, random bottom rest, then Citizen even if decline, hidden order and deterministic restored branch.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Workshop Warchief",
+      "oracle_id": "0695af85-7405-4512-bb97-42517a532ada",
+      "reference_printing": "165",
+      "source": "Mage.Sets/src/mage/cards/w/WorkshopWarchief.java",
+      "source_sha256": "b34cdb5e5251421d117bf9ac96bff04b901af4a90e1e8680e172b7b0cec15d76",
+      "existing": null,
+      "baseline_obligations": "Trample, ETB life 3, death creates Rhino, blitz draws separately. Test order of concurrent death triggers.",
+      "rules_tests": "tests/snc_cards_green_gold.rs"
+    },
+    {
+      "name": "Aven Heartstabber",
+      "oracle_id": "fee73267-b0ef-4f43-a0bd-7728691d6f17",
+      "reference_printing": "166",
+      "source": "Mage.Sets/src/mage/cards/a/AvenHeartstabber.java",
+      "source_sha256": "be36d9dbca06ab9e669c5e200bfe0228b23a901636dc3fcd086b6fee70a8a601",
+      "existing": null,
+      "baseline_obligations": "Flying; distinct graveyard mana values count as live stat gate for +2/+2 and deathtouch. Same MV counts once, includes land's 0; death mill 2 then draw.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Black Market Tycoon",
+      "oracle_id": "464968a8-865e-4ac8-927e-7c931e3dabb3",
+      "reference_printing": "167",
+      "source": "Mage.Sets/src/mage/cards/b/BlackMarketTycoon.java",
+      "source_sha256": "75184d319027cb17fd6a27289b7883cd4537d052a1dcbc46636191f3d2ae09cf",
+      "existing": null,
+      "baseline_obligations": "Own upkeep self damage 2 times Treasures, with Treasure subtype nontoken counted; tap for Treasure.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Body Dropper",
+      "oracle_id": "c0c465ea-4242-4737-9c3e-69222bdb8f1b",
+      "reference_printing": "168",
+      "source": "Mage.Sets/src/mage/cards/b/BodyDropper.java",
+      "source_sha256": "79c57c92d169c79f0e98b324d84369d9d3a8ce20139a1da443c8bfc22708c300",
+      "existing": null,
+      "baseline_obligations": "Another-creature sacrifice triggers each matching event; activated BR/sacrifice another creature gives menace, can trigger itself for paying cost.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Brazen Upstart",
+      "oracle_id": "e0a9c4be-74fe-4984-9028-60380db1575b",
+      "reference_printing": "169",
+      "source": "Mage.Sets/src/mage/cards/b/BrazenUpstart.java",
+      "source_sha256": "6d78e998e79eb79660028f0078ea1c52b97b8d63a737eee06830747d3db5f42b",
+      "existing": null,
+      "baseline_obligations": "Vigilance, dies look five optional creature reveal to hand then random bottom.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Brokers Ascendancy",
+      "oracle_id": "809edfed-89a9-4327-b7db-1bcec63f3e66",
+      "reference_printing": "170",
+      "source": "Mage.Sets/src/mage/cards/b/BrokersAscendancy.java",
+      "source_sha256": "0a9c1ba78abc13dc946389fd1295d34a25638462ae96efc7e690e61f2983110f",
+      "existing": null,
+      "baseline_obligations": "Own end step +1/+1 each controlled creature and loyalty each planeswalker; both if both types, no opponent permanents.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Brokers Charm",
+      "oracle_id": "a90de2b8-4d71-4d0e-82b3-3b7ab194165b",
+      "reference_printing": "171",
+      "source": "Mage.Sets/src/mage/cards/b/BrokersCharm.java",
+      "source_sha256": "323ad919837ee234fdabf51ed49b75b8ab33771629cbb5c7020d29c64042a185",
+      "existing": null,
+      "baseline_obligations": "One of +1/+0 then one-way damage using current power with separate targets, enchantment destruction, draw two. Injured target does not fight back.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Cabaretti Ascendancy",
+      "oracle_id": "c35c39be-6db4-4a80-ace1-07932d1bb460",
+      "reference_printing": "172",
+      "source": "Mage.Sets/src/mage/cards/c/CabarettiAscendancy.java",
+      "source_sha256": "bbcdd9456e5167b3eb442c7c2ee321b0164027696dc56aab81dfa8ca471de0b4",
+      "existing": null,
+      "baseline_obligations": "Gap: Ajani's reveal/automatic qualifying move helper is not the private optional reveal here. Compose private top look, qualifying optional reveal/hand choice, then independently optional bottom if not taken. Declining must keep identity private.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Cabaretti Charm",
+      "oracle_id": "36d8b701-f5dc-42c0-9869-268f8149cbd1",
+      "reference_printing": "173",
+      "source": "Mage.Sets/src/mage/cards/c/CabarettiCharm.java",
+      "source_sha256": "9c33695d7da02fdbd88287a8a352c5bbf14badc1cb31d48b503bbe20f9535a4e",
+      "existing": null,
+      "baseline_obligations": "One of creature count damage to creature/walker, temporary controlled +1/+1/trample, or two Citizens.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Celestial Regulator",
+      "oracle_id": "3ee68758-9431-4446-8539-f42f545f3bd0",
+      "reference_printing": "174",
+      "source": "Mage.Sets/src/mage/cards/c/CelestialRegulator.java",
+      "source_sha256": "4572b23eebe7d79c9b0dd2d00765a3d6d21a692974268962da80c04387d6aa29",
+      "existing": null,
+      "baseline_obligations": "Flying, tap opposing creature then add next-untap denial if controlled creature has any counter at resolution. Already-tapped target still gets denial, no stun counter. Check layered live controller of the untap.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Ceremonial Groundbreaker",
+      "oracle_id": "5bb05573-7e8f-471f-908d-04bccead79e3",
+      "reference_printing": "175",
+      "source": "Mage.Sets/src/mage/cards/c/CeremonialGroundbreaker.java",
+      "source_sha256": "72a4d83523af517bd4bdb5aadd4c16c29b034599a13a1831933eb0ceb1a12986",
+      "existing": null,
+      "baseline_obligations": "Continuous +2/+1 and trample; two sorcery equip activations incl subtype-restricted cost 1, cost 3 unrestricted.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Civil Servant",
+      "oracle_id": "232e16f4-32ae-4f42-a377-6bdebc9a06c7",
+      "reference_printing": "176",
+      "source": "Mage.Sets/src/mage/cards/c/CivilServant.java",
+      "source_sha256": "af1bc3579a9a17fcdcce12c8571f17fdf29bb79bc1d3f56b96b308757b90a513",
+      "existing": null,
+      "baseline_obligations": "Attack resolution optional tap other untapped controlled Citizen (not target), then +1/+0 and lifelink. Summoning sickness irrelevant to paying that cost.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Cormela, Glamour Thief",
+      "oracle_id": "3cd9bac9-0abc-43d8-9f84-94f965f7a2e0",
+      "reference_printing": "177",
+      "source": "Mage.Sets/src/mage/cards/c/CormelaGlamourThief.java",
+      "source_sha256": "890b0c092ebcec48d867db8f175eca6c1ef049f8b0340198a522a4f876902824",
+      "existing": null,
+      "baseline_obligations": "Haste; tap/1 produces UBR restricted to casting instants/sorceries. Death optional return own instant/sorcery. Verify numbered activation, funding and restricted spend rollback.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Corpse Appraiser",
+      "oracle_id": "bd3cdd9b-aa67-4bf5-80c8-53574d2c221e",
+      "reference_printing": "178",
+      "source": "Mage.Sets/src/mage/cards/c/CorpseAppraiser.java",
+      "source_sha256": "6a28e1e6786e3b65e7427ba9e908022ff0f89c5507116f2cf8e16165cf19587d",
+      "existing": null,
+      "baseline_obligations": "Optional creature grave exile; if exact card reaches exile look at three, choose one into hand, rest graveyard from library (not mill). Need movement result predicate if typed grave-exile path cannot carry result; existing Talas Lookout handles selection.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Corpse Explosion",
+      "oracle_id": "ab715312-0103-4681-b559-520026abd350",
+      "reference_printing": "179",
+      "source": "Mage.Sets/src/mage/cards/c/CorpseExplosion.java",
+      "source_sha256": "6dbee79f32ced1d096f0d4e7ef6c21605660a7dd8e089ec8ad1678b327a52de5",
+      "existing": null,
+      "baseline_obligations": "Exile creature card from own graveyard as additional cost, capture actual characteristic power via ChosenCostCreaturePower/cost receipt if compatible. One damage batch to all creatures/walkers, never players. Negative power deals none.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Crew Captain",
+      "oracle_id": "0cca60c3-f0be-494d-8c2c-9b135ef83165",
+      "reference_printing": "180",
+      "source": "Mage.Sets/src/mage/cards/c/CrewCaptain.java",
+      "source_sha256": "888d9f1708edb3649549e34e745b9df080a41b833e8977b21ba21139162b437a",
+      "existing": null,
+      "baseline_obligations": "Haste and live source-incarnation entered-this-turn indestructible independent of current controller.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Darling of the Masses",
+      "oracle_id": "96818698-c104-48f4-b73f-c8722d1d1be4",
+      "reference_printing": "181",
+      "source": "Mage.Sets/src/mage/cards/d/DarlingOfTheMasses.java",
+      "source_sha256": "ef6570ca4c1d4c7ddc0090859ad2112b1135f30138f4d0edac9d8f13574899b4",
+      "existing": null,
+      "baseline_obligations": "Live other Citizen +1/+0, attacks make Citizen without it attacking.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Disciplined Duelist",
+      "oracle_id": "c650f497-92d6-48cf-8b59-5d61eb184dc0",
+      "reference_printing": "182",
+      "source": "Mage.Sets/src/mage/cards/d/DisciplinedDuelist.java",
+      "source_sha256": "e15ada30ed33585a785a555205fc31e60223cecae4b8a0fb0699b9fe2fe80012",
+      "existing": null,
+      "baseline_obligations": "Double strike and entry shield, test shield combat prevention across damage steps.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Endless Detour",
+      "oracle_id": "d65728cf-e9ce-46d8-a890-e1295b18cfbe",
+      "reference_printing": "183",
+      "source": "Mage.Sets/src/mage/cards/e/EndlessDetour.java",
+      "source_sha256": "3d2e3f4eb39b78734bd0dba69adb1214e6868c84b790d7489932cff18698244f",
+      "existing": null,
+      "baseline_obligations": "TargetRule::Union across spell/nonland permanent/grave card; verify TargetLibrary pending uses exact owner and spell copies cease. Uncounterable spell can be moved; land grave card legal.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Evelyn, the Covetous",
+      "oracle_id": "4ab6f615-1f04-4ed2-88b2-49faa8356dd0",
+      "reference_printing": "184",
+      "source": "Mage.Sets/src/mage/cards/e/EvelynTheCovetous.java",
+      "source_sha256": "e140aaa8de86d31c175d0afc4d51c05309123b955e178c2f5b8a54e4a3092a16",
+      "existing": null,
+      "baseline_obligations": "Gap: player-scoped durable/exact collection-exile acquisition and per-source-once-per-turn ordinary play incl lands/flexible colored mana, not a normal single-source exile link. Cards from older Evelyn count for same player; control change, exile reentry, counter removal and alternative paths need tests.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Exotic Pets",
+      "oracle_id": "497cb281-e057-42fc-937d-512855b74159",
+      "reference_printing": "185",
+      "source": "Mage.Sets/src/mage/cards/e/ExoticPets.java",
+      "source_sha256": "1b2b5d726599ccc1fca036a47f0462fb18d682f77c5f21db603dd80edb2ae645",
+      "existing": null,
+      "baseline_obligations": "Gap: collect distinct counter kinds after Fish token creation and place each on a chosen exact result (untargeted, can pick same Fish), honor replacement/token changes. No outside creature eligible.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Falco Spara, Pactweaver",
+      "oracle_id": "b9c1ca24-5696-4777-8465-13a8f78e4fb5",
+      "reference_printing": "186",
+      "source": "Mage.Sets/src/mage/cards/f/FalcoSparaPactweaver.java",
+      "source_sha256": "da4c9c901ba108ddb7cc184a98e6a63b9930f12c0ed5b0e4ff53844eb0963134",
+      "existing": null,
+      "baseline_obligations": "Gap: extend owned top-library visibility/cast route to additive removal of any selected counter from controlled creature, preserving printed normal/alternate/additional costs, ordinary timing, rollback and no land play.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Fatal Grudge",
+      "oracle_id": "37114872-9804-4ee8-a443-21ea6eaddb0c",
+      "reference_printing": "187",
+      "source": "Mage.Sets/src/mage/cards/f/FatalGrudge.java",
+      "source_sha256": "0289a05be46140f6e64141b13581fb71affb15557b4c6f0e662c3647fdfd826d",
+      "existing": null,
+      "baseline_obligations": "Gap: connect paid nonland sacrifice card-type LKI to mandatory opposing matching-type sacrifice (existing resolution-only optional variant insufficient) plus draw. Use current card types of offered opposing permanents and correct paid LKI including artifact creature.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Fleetfoot Dancer",
+      "oracle_id": "8f606acf-db16-42cd-8907-dad88c4a1d54",
+      "reference_printing": "188",
+      "source": "Mage.Sets/src/mage/cards/f/FleetfootDancer.java",
+      "source_sha256": "3b05179b77e822a62ae44441eac3ea0042ecb49bd6bf0ed29ef06739d7e87753",
+      "existing": null,
+      "baseline_obligations": "Trample, lifelink, haste.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Forge Boss",
+      "oracle_id": "c234d2ab-21d5-41a9-9ab8-47a8bd53a686",
+      "reference_printing": "189",
+      "source": "Mage.Sets/src/mage/cards/f/ForgeBoss.java",
+      "source_sha256": "8f971f18c58269d10d8c19ee434af7a6bd5d773842d348d900d65f34030cb9a3",
+      "existing": null,
+      "baseline_obligations": "OncePerTurn sacrifice trigger over other controlled creatures, 2 to opponents. Test simultaneous sacrifices, another sacrifice same turn and opponent turn reset.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Glamorous Outlaw",
+      "oracle_id": "cd4f7912-81c0-44dd-87c2-a98e955fe5a8",
+      "reference_printing": "190",
+      "source": "Mage.Sets/src/mage/cards/g/GlamorousOutlaw.java",
+      "source_sha256": "3b1f918a68f0718b025a0d9a55366bc24236788042d712efe18904022589daeb",
+      "existing": null,
+      "baseline_obligations": "ETB 2 to opponents then scry 2; gap shared five family fixers: generalize land mana until this exact exiled card is cast to choice of three colors, preserving activation, permissions, control and funding.",
+      "rules_tests": "tests/snc_cards_green_gold_advanced.rs"
+    },
+    {
+      "name": "Hostile Takeover",
+      "oracle_id": "5c7f91af-8bac-4da1-b9e5-f15989c9d53c",
+      "reference_printing": "191",
+      "source": "Mage.Sets/src/mage/cards/h/HostileTakeover.java",
+      "source_sha256": "cbfd4c8e6f7a590bc18eb152393ef855d07075703ab257d9b70d2dce68171fd4",
+      "existing": null,
+      "baseline_obligations": "Distinct optional groups, SetBaseStats per group then DamageBattlefield Duplicate fails, no targets damages all, one stale still works, all stale fizzles, counters stay above base.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Incandescent Aria",
+      "oracle_id": "d031b482-b33d-4eb4-a5bc-ea96e66a1d99",
+      "reference_printing": "192",
+      "source": "Mage.Sets/src/mage/cards/i/IncandescentAria.java",
+      "source_sha256": "a4aeebff3bc1c5fbd89f6f4b4761473841fc6220846ea1b1236808f8e447604d",
+      "existing": null,
+      "baseline_obligations": "SNC-4 nontoken batch Tokens unaffected, all other creatures take 3 unless protected.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Jetmir, Nexus of Revels",
+      "oracle_id": "da72a4bc-ce6f-4b72-bc66-2ee33cfa87df",
+      "reference_printing": "193",
+      "source": "Mage.Sets/src/mage/cards/j/JetmirNexusOfRevels.java",
+      "source_sha256": "2604ad76916e646caca01cf51311a0798512083335a2de1b8672f6958c24b673",
+      "existing": null,
+      "baseline_obligations": "ConditionalCreatureModifier and KeywordGrant at each controller threshold 2/3/5/6/8/9 cutoff, source included; all bonuses accumulate; losing ninth after first-strike damage removes double strike.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Jetmir's Fixer",
+      "oracle_id": "f87df7d4-99e2-4340-9d0a-b96c397555db",
+      "reference_printing": "194",
+      "source": "Mage.Sets/src/mage/cards/j/JetmirsFixer.java",
+      "source_sha256": "54466f842b4af40cf80e492df33c1b4a3c64b9af55b952683e5dac7d3085bda7",
+      "existing": null,
+      "baseline_obligations": "SNC-3 receipt Ordinary vs Treasure lot yields temporary pump vs permanent counter.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Jinnie Fay, Jetmir's Second",
+      "oracle_id": "61fbaaf2-4286-4e9a-b9cb-aa31262b596a",
+      "reference_printing": "195",
+      "source": "Mage.Sets/src/mage/cards/j/JinnieFayJetmirsSecond.java",
+      "source_sha256": "78fc7e7883b680ae124661598a581e0691f4a29ea0dc15fe0be951b5f498668c",
+      "existing": null,
+      "baseline_obligations": "SNC-2 token replacement Decline/Cat/Dog; preserve mixed-group tapped/attacking tags; typed characteristics, no inherited copiable recipes.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Lagrella, the Magpie",
+      "oracle_id": "6a98b586-5187-48a1-bde3-f6141f3e9cb1",
+      "reference_printing": "196",
+      "source": "Mage.Sets/src/mage/cards/l/LagrellaTheMagpie.java",
+      "source_sha256": "356547fedb9168d85708d932c5a34276cd197ba8258f512291801dd409263161",
+      "existing": null,
+      "baseline_obligations": "SNC-5 One other per controller, source gone pre-ETB does nothing; immediate owner return with response window before counters for original controller’s creature.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Lord Xander, the Collector",
+      "oracle_id": "d17bfa94-5046-46ae-80af-be5d1d35af13",
+      "reference_printing": "197",
+      "source": "Mage.Sets/src/mage/cards/l/LordXanderTheCollector.java",
+      "source_sha256": "d80f47aa49b84d6d2bdae45b5bc1fe41ca244c7511cf072c338a768f32dc433d",
+      "existing": null,
+      "baseline_obligations": "SNC-4 floor half targeted choice; SelfAttacksDefendingPlayer / HalfLibraryRoundedDown Odd counts, zero count, attack planeswalker’s defender, nonland-only choice on death.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Maestros Ascendancy",
+      "oracle_id": "d1438681-241b-4d53-9470-4d04a7797ea8",
+      "reference_printing": "198",
+      "source": "Mage.Sets/src/mage/cards/m/MaestrosAscendancy.java",
+      "source_sha256": "254d05d20ff0007db09a64bc359d050ba126e1e931cc0ee90f5c730b82fb5be9",
+      "existing": null,
+      "baseline_obligations": "SNC-6 Paid own-turn instant/sorcery from graveyard, multiple providers, exact sacrifice, countered cast, Adventure/blink.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Maestros Charm",
+      "oracle_id": "3b207754-9172-426a-8efc-a9c3912d94bb",
+      "reference_printing": "199",
+      "source": "Mage.Sets/src/mage/cards/m/MaestrosCharm.java",
+      "source_sha256": "1b56abfb97d784ba9d2e8cc98a31938d06b4ede653543bec69bc27ed3da6590e",
+      "existing": null,
+      "baseline_obligations": "Modes: private mandatory pick from top five with remainder graveyard, life, damage All modes, short library and private pick, no selection decline; non-targeted drain and damage creature/walker only.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Maestros Diabolist",
+      "oracle_id": "68d61090-a97f-47e9-bc64-7e5c7f8acbf7",
+      "reference_printing": "200",
+      "source": "Mage.Sets/src/mage/cards/m/MaestrosDiabolist.java",
+      "source_sha256": "fb4a85a9828a04e1230897a4ae0f896ecb9fc27b259a8d84622628a803e451e6",
+      "existing": null,
+      "baseline_obligations": "SNC-4 live Devil-token absence; CreateTokensAttacking Haste/deathtouch, nontoken Devil doesn't count, absence rechecked in response; scoped defender; Devil token death damage.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Masked Bandits",
+      "oracle_id": "84ac3096-098a-477a-8907-fc30ac15f00f",
+      "reference_printing": "201",
+      "source": "Mage.Sets/src/mage/cards/m/MaskedBandits.java",
+      "source_sha256": "74deefd403215c3315c2fc1c9aa68e0ae9554d6c8709858721ead47cea020c35",
+      "existing": null,
+      "baseline_obligations": "SNC-1 BRG; vigilance/menace Pay two/exile, land color, casting expiry, exercise both keywords.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Meeting of the Five",
+      "oracle_id": "60fc4c2d-1bf9-4c9a-a240-ab9b1c9c6817",
+      "reference_printing": "202",
+      "source": "Mage.Sets/src/mage/cards/m/MeetingOfTheFive.java",
+      "source_sha256": "3b2a4cbcd87a2bfa6c5ad59de003377fff847f27d65b21d2a81edac98bb0ace3",
+      "existing": null,
+      "baseline_obligations": "SNC-7 Exile ten or fewer, effective spell colors/timing/cost, exact restricted ten mana, expiry.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Metropolis Angel",
+      "oracle_id": "c29b592c-7115-4464-beba-e79f62691593",
+      "reference_printing": "203",
+      "source": "Mage.Sets/src/mage/cards/m/MetropolisAngel.java",
+      "source_sha256": "6b2dc80d471305411713759590fb60e8fcdeefdb6a9980f7d0a3f9ae5e4048d8",
+      "existing": null,
+      "baseline_obligations": "SNC-4 any counter attacker cohort Any counter qualifies, one or more yields one draw; late gain/loss doesn't change historical cohort, flying.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Mr. Orfeo, the Boulder",
+      "oracle_id": "58447f16-1df9-4e9a-bb22-b9aad042055a",
+      "reference_printing": "204",
+      "source": "Mage.Sets/src/mage/cards/m/MrOrfeoTheBoulder.java",
+      "source_sha256": "b3d1cf6fe43db23133a1aa65e4fa03dfc009169b3ce2a5114de2b2f756f7b400",
+      "existing": null,
+      "baseline_obligations": "AttackDeclared and DoubleTargetPower Trigger once without source attacking; arbitrary creature target, signed current power and expiry.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Nimble Larcenist",
+      "oracle_id": "abd839ab-8b08-4bc0-900a-3a161c62b06c",
+      "reference_printing": "205",
+      "source": "Mage.Sets/src/mage/cards/n/NimbleLarcenist.java",
+      "source_sha256": "29ffd424da96dc16b92c2de5b1fcd1cd8b304a93f6da8a58118a12295ab9d0aa",
+      "existing": null,
+      "baseline_obligations": "RevealTargetHandChoose with artifact/instant/sorcery union; flying Full hand revealed, mandatory eligible card exiled; no eligible card, no selection.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Ob Nixilis, the Adversary",
+      "oracle_id": "a6abb6af-7ea2-43f3-8718-2a077ad0c947",
+      "reference_printing": "206",
+      "source": "Mage.Sets/src/mage/cards/o/ObNixilisTheAdversary.java",
+      "source_sha256": "342628c0a7a1d53cc025f54a1d68a968b01d378389e20d9556c9c9e4bb80fd5d",
+      "existing": null,
+      "baseline_obligations": "SNC-8 plus three loyalty effects Copy and exact payment, +1 discard or life plus independent Demon/Devil life, −2 Devil/death damage, −7 targeted draw/loss.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Obscura Ascendancy",
+      "oracle_id": "34ec084d-2c16-452f-8dcc-06641c80f7d1",
+      "reference_printing": "207",
+      "source": "Mage.Sets/src/mage/cards/o/ObscuraAscendancy.java",
+      "source_sha256": "0fa959796520d6497b278d75fdee52f4421f082fb6b32da16efa40883b13ce4d",
+      "existing": null,
+      "baseline_obligations": "SNC-4 cast qualifier and SourceCounterBonus Current soul counter compare with X-included MV and recheck; two same-MV casts stacked create one token; five-counters live friendly Spirit buff; exact token.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Obscura Charm",
+      "oracle_id": "884eaa3f-b6af-4f0e-b0e7-cd40666986ce",
+      "reference_printing": "208",
+      "source": "Mage.Sets/src/mage/cards/o/ObscuraCharm.java",
+      "source_sha256": "f4bfb6d50483335c06ce4c3fb6817e0fdb6e2c50a09821968192aa28ad20a087",
+      "existing": null,
+      "baseline_obligations": "Typed modal target filters Multicolored permanent ≤3 returns tapped, correct counter spell types, creature/walker ≤3 destroy.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Obscura Interceptor",
+      "oracle_id": "b0870f91-c544-446a-8f7b-a8d03fdb0a2a",
+      "reference_printing": "209",
+      "source": "Mage.Sets/src/mage/cards/o/ObscuraInterceptor.java",
+      "source_sha256": "68291a03ecbe226466d437876d27f34cb3f58a4395a61c91d2a8d5ab2c4301ff",
+      "existing": null,
+      "baseline_obligations": "Connive, Reflexive, ReturnSpellToHand Flash/lifelink; choose spell after connive even if source gone/actions impossible; optional selection, counterproof spell bounce and spell-copy disappearance.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Ognis, the Dragon's Lash",
+      "oracle_id": "a6e50e06-6d1d-457d-8fbb-ec9a866960c3",
+      "reference_printing": "210",
+      "source": "Mage.Sets/src/mage/cards/o/OgnisTheDragonsLash.java",
+      "source_sha256": "846254401de9225453f07a086e166ee271c3397009edc73195e9be344ae38686",
+      "existing": null,
+      "baseline_obligations": "ControlledCreatureAttacksWithKeyword/HASTE and tapped Treasure Per live haste attacker including source, no entered-attacking or non-haste trigger, hybrid.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Park Heights Pegasus",
+      "oracle_id": "fd92b588-f273-4206-9887-34e6877fc14f",
+      "reference_printing": "211",
+      "source": "Mage.Sets/src/mage/cards/p/ParkHeightsPegasus.java",
+      "source_sha256": "589f9d71b270279b14594c9fb9787a33a7f2224ce6b02c581fc2d56a5c8ad6fe",
+      "existing": null,
+      "baseline_obligations": "Combat-damage-player and resolution-time CreatureEntriesThisTurn ≥2 Flying/trample, valid player only, loss of entered creature doesn't erase count, can reach two post-trigger.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Queza, Augur of Agonies",
+      "oracle_id": "c983338d-ae6b-4a15-9931-daa20fca8269",
+      "reference_printing": "212",
+      "source": "Mage.Sets/src/mage/cards/q/QuezaAugurOfAgonies.java",
+      "source_sha256": "eed30dae7776ff1b26bc50014c413cf768067ab0db802dce3613bf75d6b1db47",
+      "existing": null,
+      "baseline_obligations": "CardDrawn (You), target opponent drain Two draws two targets, replacement suppresses absent draw, stale target prevents gain.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Raffine, Scheming Seer",
+      "oracle_id": "9307f7e9-bcd9-41f9-88f8-0fb9700a6b12",
+      "reference_printing": "213",
+      "source": "Mage.Sets/src/mage/cards/r/RaffineSchemingSeer.java",
+      "source_sha256": "2b6cb5b39736c4a21518a1ba5a51b3a057c9193430ca69ecbd555cbdbbfb343d",
+      "existing": null,
+      "baseline_obligations": "SNC-9, AttackDeclared attacking target, Ward 1 and flying Correct declare cohort and live count change, hand privacy, target control/legal, Ward.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Rakish Revelers",
+      "oracle_id": "7db1402e-a434-45d2-9d21-9e0faeeaff10",
+      "reference_printing": "214",
+      "source": "Mage.Sets/src/mage/cards/r/RakishRevelers.java",
+      "source_sha256": "20335884795956395455a7154fd4389ecb3e8dbceaa086f5bf988a0e4e627f5e",
+      "existing": null,
+      "baseline_obligations": "SNC-1 RGW and ETB Citizen Exact fixing choices and 1/1 green/white Citizen.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Rigo, Streetwise Mentor",
+      "oracle_id": "1f42a809-bbfc-4225-9c31-f7d0fa8fa17a",
+      "reference_printing": "215",
+      "source": "Mage.Sets/src/mage/cards/r/RigoStreetwiseMentor.java",
+      "source_sha256": "b44e5a5b1a1d7306afe06578555fed267c10eac477223b8835deefad52a85e3c",
+      "existing": null,
+      "baseline_obligations": "SNC-4 defender groups; shield and hybrid Two distinct player/walker groups yield two; same group one; excludes Battle/power2.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Riveteers Ascendancy",
+      "oracle_id": "71f3168d-9eeb-4570-8437-a3ffc39667e9",
+      "reference_printing": "216",
+      "source": "Mage.Sets/src/mage/cards/r/RiveteersAscendancy.java",
+      "source_sha256": "26caf597f11b2a852a0fc3783da7cc738e38a4c4e9fce5a71dc87539145572d8",
+      "existing": null,
+      "baseline_obligations": "SNC-10 Target lesser MV using sacrifice snapshot; separate per copy and turn; decline then tapped return; multiple stacked packets.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Riveteers Charm",
+      "oracle_id": "54e1b7f3-096a-4eb0-bcce-cce036d6cbe5",
+      "reference_printing": "217",
+      "source": "Mage.Sets/src/mage/cards/r/RiveteersCharm.java",
+      "source_sha256": "12d939d32c6df2e23b975300ac9dec55849a90fa9f5c336e3444c885f7ac22a5",
+      "existing": null,
+      "baseline_obligations": "Greatest-MV controlled sacrifice, exile playable until next end step, exile target graveyard Opponent picks tie, other kinds excluded; normal timing and next own end deadline; exact graveyard.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Rocco, Cabaretti Caterer",
+      "oracle_id": "41c765a4-a9c9-4169-a9f1-74ededeb793c",
+      "reference_printing": "218",
+      "source": "Mage.Sets/src/mage/cards/r/RoccoCabarettiCaterer.java",
+      "source_sha256": "156ae813078fe6c667791fcf04688a10caefe778e59bd8437ad1dd5add93fafe",
+      "existing": null,
+      "baseline_obligations": "SelfEntersIfCastByController and optional SearchCreatureManaValue / ChosenX Exact X and cast timing/scope, no blink/token trigger, X=0 lower bound.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Scheming Fence",
+      "oracle_id": "cef87a98-61a0-4a88-950f-867144f685e3",
+      "reference_printing": "219",
+      "source": "Mage.Sets/src/mage/cards/s/SchemingFence.java",
+      "source_sha256": "3840fc9be9b9876b5f4ac110eca8fb20ff8c53d999e0e2511824255da385cbed",
+      "existing": null,
+      "baseline_obligations": "SNC-11 Nonland choice ignores hexproof, original suppressed, mana/loyalty cases, copied abilities flexible, detach/blink/controller effects.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Security Rhox",
+      "oracle_id": "dffc6785-31b0-487c-b9a0-980bca39753d",
+      "reference_printing": "220",
+      "source": "Mage.Sets/src/mage/cards/s/SecurityRhox.java",
+      "source_sha256": "7368c079ac31f752d5b48d92d2e45ff0c4bf462e36a8e345df4361bd439a2aad",
+      "existing": null,
+      "baseline_obligations": "SNC-12 Treasure-only alternate vs ordinary; raw/index rejects non-Treasure payment with rollback.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Shattered Seraph",
+      "oracle_id": "92eae6af-b915-4eb8-93c4-527f732bb712",
+      "reference_printing": "221",
+      "source": "Mage.Sets/src/mage/cards/s/ShatteredSeraph.java",
+      "source_sha256": "85aa5f54e089892adc2a87ac085978497d270e7284d33f05fc680357b6f3e986",
+      "existing": null,
+      "baseline_obligations": "SNC-1 WUB, ETB life3 and flying Exact grant, life and flying.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Snooping Newsie",
+      "oracle_id": "347a5faa-5656-4a36-af44-ab5a3ed267f4",
+      "reference_printing": "222",
+      "source": "Mage.Sets/src/mage/cards/s/SnoopingNewsie.java",
+      "source_sha256": "1f2ff320d068ab97664fab5b8df69ef9ef9a13788359b89e0408071c788d3952",
+      "existing": null,
+      "baseline_obligations": "Mill 2 and DistinctManaValues with conditional power/toughness and keywords Four-five-four transitions; duplicates and zoning; lifelink and state-based death.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Soul of Emancipation",
+      "oracle_id": "e9666fd2-3ebf-4f57-a51d-a80e625f39fa",
+      "reference_printing": "223",
+      "source": "Mage.Sets/src/mage/cards/s/SoulOfEmancipation.java",
+      "source_sha256": "50cac8893b5487a3cdda527a3858888284e354d2854bfd9d84c220a880dd7461",
+      "existing": null,
+      "baseline_obligations": "SNC-13 Zero-to-three, shielded/indestructible still gets Angel, partial stale excluded, allocate to correct controllers.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Spara's Adjudicators",
+      "oracle_id": "02718076-4c71-4bf5-988f-e6f94fbf0aef",
+      "reference_printing": "224",
+      "source": "Mage.Sets/src/mage/cards/s/SparasAdjudicators.java",
+      "source_sha256": "6d4ecd48078e5d2b165c97b4132110c61e53ff8ae7375efb346aeed097d12c6a",
+      "existing": null,
+      "baseline_obligations": "SNC-1 GWU, PreventTargetAttackAndBlockUntilNextTurn Exact opposing target and expiry; grant funds own cast.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Stimulus Package",
+      "oracle_id": "ce76d17e-d536-46f0-98e2-3e1b1b4f61a4",
+      "reference_printing": "225",
+      "source": "Mage.Sets/src/mage/cards/s/StimulusPackage.java",
+      "source_sha256": "f0b5879f24645a8d3556a1958fb21661aa952a449fedd383d893bf7cf463a8c5",
+      "existing": null,
+      "baseline_obligations": "ETB Treasure 2; additional sacrifice Treasure for Citizen Native/printed Treasure subtype cases, same payment object not usable twice, exact Citizen characteristics.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Syndicate Infiltrator",
+      "oracle_id": "0d6be8a4-b05b-40fb-a653-5aabf71809e0",
+      "reference_printing": "226",
+      "source": "Mage.Sets/src/mage/cards/s/SyndicateInfiltrator.java",
+      "source_sha256": "fb261ff341b3af441019bb443d7083aed156746e7a7e2d38a6d1db6238265087",
+      "existing": null,
+      "baseline_obligations": "DistinctManaValues +2/+2 and flying Live transitions, true distinct values, always flying.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Tainted Indulgence",
+      "oracle_id": "6944092f-22c6-4b65-840d-8c1b70883127",
+      "reference_printing": "227",
+      "source": "Mage.Sets/src/mage/cards/t/TaintedIndulgence.java",
+      "source_sha256": "703747f725927686898e916932539429ff7b8dabd1525fb638ac6ee235519fb1",
+      "existing": null,
+      "baseline_obligations": "Draw 2 and IfAmountAtLeast skip discard Four values require private discard; five skips; sample after draws.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Toluz, Clever Conductor",
+      "oracle_id": "005c181a-05db-4c15-9893-65103cca338e",
+      "reference_printing": "228",
+      "source": "Mage.Sets/src/mage/cards/t/ToluzCleverConductor.java",
+      "source_sha256": "de731e95e4853a3a571e283a82d7a3b18fe3253e7e3c69501900f2f0a2f6e0ab",
+      "existing": null,
+      "baseline_obligations": "Connive, grouped own discard ExileEventGraveyardCardLinked, SelfDies ReturnLinkedExileToHand Exact actual graveyard discard and once per batch, excludes diverted/incarnations; bounce no return, death returns to owners; pending exile vs dying first.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Unleash the Inferno",
+      "oracle_id": "d305d2dd-578c-4964-a7c2-26490bb2ef2e",
+      "reference_printing": "229",
+      "source": "Mage.Sets/src/mage/cards/u/UnleashTheInferno.java",
+      "source_sha256": "11d2213add4e2be728b24a54f4b801d9ac1c01db7d2299b68a50f8e278b7c087",
+      "existing": null,
+      "baseline_obligations": "DamageForExcess and ReflexiveForExcessDamage Creature marked damage and planeswalker loyalty; shield/prevention; exact frozen artifact/enchantment opponent MV limit.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Void Rend",
+      "oracle_id": "713f16db-95ec-479e-a48c-7a69f7668d7f",
+      "reference_printing": "230",
+      "source": "Mage.Sets/src/mage/cards/v/VoidRend.java",
+      "source_sha256": "9f78bb17a4bf8df2efd983622e52ba5e0b55b6118315dc25cec5eada21fa0e19",
+      "existing": null,
+      "baseline_obligations": "Existing uncounterable and nonland destroy Counter effect fails, illegal target still prevents effect, land target rejected.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Ziatora, the Incinerator",
+      "oracle_id": "d46c3fb6-f1c7-4a96-ae42-5bce17fc7c1d",
+      "reference_printing": "231",
+      "source": "Mage.Sets/src/mage/cards/z/ZiatoraTheIncinerator.java",
+      "source_sha256": "b49565b7bee2adf404cef881406eba750d5b82b81b0c8efdee6a495f1fc2e4d3",
+      "existing": null,
+      "baseline_obligations": "Own end step, optional another creature sacrifice and ReflexiveSacrificedPower Decline and exact cost; power LKI; target selected after, illegal target prevents Treasure reward.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Ziatora's Envoy",
+      "oracle_id": "93fe1d5b-3ab3-431a-9d78-175550ba9d43",
+      "reference_printing": "232",
+      "source": "Mage.Sets/src/mage/cards/z/ZiatorasEnvoy.java",
+      "source_sha256": "1933ccf4820e527e4e8fdc55a8eae15a092622402b0ddaa429cbd0d5df178fe7",
+      "existing": null,
+      "baseline_obligations": "SNC-14, SNC-16, trample Land/free cast/fallback branches, actual combat damage cap, ordinary and Blitz routes.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Arc Spitter",
+      "oracle_id": "9376ccf6-1b18-44e9-8f9d-c5ad38927e2f",
+      "reference_printing": "233",
+      "source": "Mage.Sets/src/mage/cards/a/ArcSpitter.java",
+      "source_sha256": "00ff057b375b549ac5db7602a120561d89ccb61253ba480b14173fb80c36bc78",
+      "existing": null,
+      "baseline_obligations": "AttachmentActivation plus SNC-15 exact blocker predicate Different attackers blockers, paid by recipient controller, source deals 1; equip 1.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Brass Knuckles",
+      "oracle_id": "5a8630a8-804e-4789-b9a3-96d9ede5e188",
+      "reference_printing": "234",
+      "source": "Mage.Sets/src/mage/cards/b/BrassKnuckles.java",
+      "source_sha256": "f897a72455c53978f5a0c5281fba965420e0af8c6dd1d34981559533bf469fc0",
+      "existing": null,
+      "baseline_obligations": "SelfCast CopyCastSpell and SNC-15 attachment threshold Stack copy into token, two attached grants, restoration on attach/detach, unrelated creature no effect.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Cement Shoes",
+      "oracle_id": "52d04c36-9d38-42b2-9e47-905ab06cb708",
+      "reference_printing": "235",
+      "source": "Mage.Sets/src/mage/cards/c/CementShoes.java",
+      "source_sha256": "431ef39ae0ee522d336fb58cb8e8d672a2dc8e8299fa41cb7f9ddee823ea1912",
+      "existing": null,
+      "baseline_obligations": "SNC-15 attached trigger, AttachedUntap and +3/+3 Recipient controller's own end step trigger; untap blocked in step, other untap allowed, detached pending trigger still taps.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Chrome Cat",
+      "oracle_id": "0e2f8758-7457-4b54-ae61-a9c68cea4a23",
+      "reference_printing": "236",
+      "source": "Mage.Sets/src/mage/cards/c/ChromeCat.java",
+      "source_sha256": "e3df37f1f51d88d7a35d589ab725343c0f58aa6b411e002e7e105e1d6cc9846a",
+      "existing": null,
+      "baseline_obligations": "Scry 1 ETB Private keep/bottom exact top; artifact creature.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Getaway Car",
+      "oracle_id": "954b30b2-b88c-4558-b06c-4518b49d7b20",
+      "reference_printing": "237",
+      "source": "Mage.Sets/src/mage/cards/g/GetawayCar.java",
+      "source_sha256": "5a345640ee11d4a35e04dcdac5f598b2f0f3f921741b439ca51cd7aa3bb2e171",
+      "existing": null,
+      "baseline_obligations": "Crew 1, SelfAttacksOrBlocks, CrewedSourceThisTurn Attack and block; proper crew participation, wrong vehicle/turn/blink excluded, optional bounce, haste.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Gilded Pinions",
+      "oracle_id": "8a7c3718-74a1-4f26-8e06-0e17db4b0077",
+      "reference_printing": "238",
+      "source": "Mage.Sets/src/mage/cards/g/GildedPinions.java",
+      "source_sha256": "911ac76ab5e0de1fe5a56dafcdb742be511b277dbdb85dd76b925a53a73f2fbb",
+      "existing": null,
+      "baseline_obligations": "Equipment grant flying and ETB Treasure Treasure and actual grant; equip 2, detach removes flying.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Halo Scarab",
+      "oracle_id": "1201c146-54af-4668-a544-cde3ece23f2e",
+      "reference_printing": "239",
+      "source": "Mage.Sets/src/mage/cards/h/HaloScarab.java",
+      "source_sha256": "af0c9e01275b8ff87756c8f69fcfce769ccbd5dabcdd61e48c546013239cc2b3",
+      "existing": null,
+      "baseline_obligations": "Graveyard exile_self activation Pay 2 and exile from graveyard, Treasure only on resolution.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Luxior, Giada's Gift",
+      "oracle_id": "2f9263d7-916f-4535-95d2-888ab73cf339",
+      "reference_printing": "240",
+      "source": "Mage.Sets/src/mage/cards/l/LuxiorGiadasGift.java",
+      "source_sha256": "26bd92f869292f593e83d7b94f163f6e65a365fa5c2dedbc4e98b92bd335f67c",
+      "existing": null,
+      "baseline_obligations": "SNC-15 Both equip modes, attachment and type/layer behavior, ability to pay loyalty after type loss, all-counter stats, detach.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Ominous Parcel",
+      "oracle_id": "be3c138b-045b-4b08-a12f-a5679d972051",
+      "reference_printing": "241",
+      "source": "Mage.Sets/src/mage/cards/o/OminousParcel.java",
+      "source_sha256": "bdfcbf262c5db5f9296a61507b010f9aabaa93254dbfb8ececfaf29b22ed2fdb",
+      "existing": null,
+      "baseline_obligations": "Two activations, basic-to-hand reveal/search, damage via LKI Both paid tap-sacrifice paths, named/zone search and fail-to-find; damage survives departed source.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Paragon of Modernity",
+      "oracle_id": "c1c62704-1f20-48cf-8588-47e7fca85f7b",
+      "reference_printing": "242",
+      "source": "Mage.Sets/src/mage/cards/p/ParagonOfModernity.java",
+      "source_sha256": "34ee7f288040f26959a608f5b8a91ff64acc87db9b6edcb86bc2fa3d1f0f2726",
+      "existing": null,
+      "baseline_obligations": "SNC-3 receipt Exactly 3 colors yield counter; colorless not color, temporary boost other branches and flying.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Quick-Draw Dagger",
+      "oracle_id": "47b4dd69-0b2a-4dc3-99e8-f572fe049327",
+      "reference_printing": "243",
+      "source": "Mage.Sets/src/mage/cards/q/QuickDrawDagger.java",
+      "source_sha256": "ce19b9f55ade8f72c50de36c5c737d5a2c949fa74851351aabde0ffbd439592b",
+      "existing": null,
+      "baseline_obligations": "Flash, ETB attach and first strike, equip/stat bonus First strike goes to legal original choice even if Equipment departs; later equip doesn't grant it.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Scuttling Butler",
+      "oracle_id": "2b51d6e5-a4cd-4f2f-9762-6ad2cfd8b084",
+      "reference_printing": "244",
+      "source": "Mage.Sets/src/mage/cards/s/ScuttlingButler.java",
+      "source_sha256": "a12be3624988adba5619ff90a5ad92372aeb774609f3823b0e1c49a5e2e220de",
+      "existing": null,
+      "baseline_obligations": "own BeginCombat and InterveningIf multicolored permanent count Threshold rechecked, two colors on permanent matter, not mana abilities.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Suspicious Bookcase",
+      "oracle_id": "ca611c90-7753-43dd-af91-81694d004eeb",
+      "reference_printing": "245",
+      "source": "Mage.Sets/src/mage/cards/s/SuspiciousBookcase.java",
+      "source_sha256": "7c9344a28280fc775ece5cc99a37970651087e4bc42dd743075941d84ba7294e",
+      "existing": null,
+      "baseline_obligations": "Defender and paid TargetCan'tBeBlocked Defender, correct temporary evasion, tap/mana, known reprint identity.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Unlicensed Hearse",
+      "oracle_id": "c640654c-487e-4a2c-aced-126ed835b78f",
+      "reference_printing": "246",
+      "source": "Mage.Sets/src/mage/cards/u/UnlicensedHearse.java",
+      "source_sha256": "e61385560d7b277cbb8c6ddc39e01d9d6eff8805f071276440ffdaa04834a468",
+      "existing": null,
+      "baseline_obligations": "SameGraveyard, ExileGraveTargetsLinked, LinkedExileCardCount and Crew 2 Exile 0–2 within one graveyard, partial stale, clean blink and diverted moves, crew 0/0 dies.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Botanical Plaza",
+      "oracle_id": "19e6ebaf-7148-428f-8c79-1e9e57a4e659",
+      "reference_printing": "247",
+      "source": "Mage.Sets/src/mage/cards/b/BotanicalPlaza.java",
+      "source_sha256": "96e7a3ec949def3811f0e1fab660b58151dc0b2eb1fb4fc770161045dab04367",
+      "existing": null,
+      "baseline_obligations": "Tapped dual GW and 2GW tap-sacrifice draw Both outputs and later paid draw, no action while tapped.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Brokers Hideout",
+      "oracle_id": "bd002797-a545-4bee-88bf-b878436e7cca",
+      "reference_printing": "248",
+      "source": "Mage.Sets/src/mage/cards/b/BrokersHideout.java",
+      "source_sha256": "a61ead43b3197c448ef501e59a554592d577d764ba9abeb3e5285e0d589fd5f6",
+      "existing": null,
+      "baseline_obligations": "SNC-17, basic Forest/Plains/Island Typed nonbasic excluded, search reflexive and fail to find still gains life.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Cabaretti Courtyard",
+      "oracle_id": "65424bea-fd53-4f85-9757-0b91a6d40ba4",
+      "reference_printing": "249",
+      "source": "Mage.Sets/src/mage/cards/c/CabarettiCourtyard.java",
+      "source_sha256": "d47f6f882945b05c787608a764a3dd44c119bc1f3cb0c7258bd8a151bfc0f2ca",
+      "existing": null,
+      "baseline_obligations": "SNC-17, basic Mountain/Forest/Plains Distinct subtype choices, tapped return and life, fail-to-find.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Jetmir's Garden",
+      "oracle_id": "f5896356-5744-4f7e-a4e5-1cc36dde5958",
+      "reference_printing": "250",
+      "source": "Mage.Sets/src/mage/cards/j/JetmirsGarden.java",
+      "source_sha256": "e5bc4b0236e460f4bfac2a56629329838bb00bd8e46434b34fe9fb35d322aee0",
+      "existing": null,
+      "baseline_obligations": "Tapped Mountain/Forest/Plains and cycling 3 Inherent R/G/W, nonbasic typed, hand cycle exact discard/draw.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Maestros Theater",
+      "oracle_id": "9464ddf2-4bcb-44f6-b945-89a132544de6",
+      "reference_printing": "251",
+      "source": "Mage.Sets/src/mage/cards/m/MaestrosTheater.java",
+      "source_sha256": "ff5eaf34c136923bc09498c9aa52bc89451a343dde52902d99df12ceae4bf6c1",
+      "existing": null,
+      "baseline_obligations": "SNC-17, basic Island/Swamp/Mountain Distinct subtype choices, tapped return and life, fail-to-find.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Obscura Storefront",
+      "oracle_id": "dc31a6f8-6228-4a25-b937-5d8d78514333",
+      "reference_printing": "252",
+      "source": "Mage.Sets/src/mage/cards/o/ObscuraStorefront.java",
+      "source_sha256": "06eade40aa2f41b0813cc3f87b5be719b9ab45dd30f284b1d34e1256be8cdd27",
+      "existing": null,
+      "baseline_obligations": "SNC-17, basic Plains/Island/Swamp Distinct subtype choices, tapped return and life, fail-to-find.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Racers' Ring",
+      "oracle_id": "7e2eb4d5-22a3-43c1-8cf3-e85723da1b61",
+      "reference_printing": "253",
+      "source": "Mage.Sets/src/mage/cards/r/RacersRing.java",
+      "source_sha256": "aebd3b58f377be2e5a793712b8d95ada7ee880b00f53d71219adf780e66526b7",
+      "existing": null,
+      "baseline_obligations": "Tapped dual RG and 2RG tap-sacrifice draw Both outputs and later paid draw, no action while tapped.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Raffine's Tower",
+      "oracle_id": "6e9ef5ef-6aed-4d3e-a59b-9e3dc8740b1b",
+      "reference_printing": "254",
+      "source": "Mage.Sets/src/mage/cards/r/RaffinesTower.java",
+      "source_sha256": "2833ab04b49d3312831630236359766a9ae84a008ceddaa5e6e13bc04bac4c83",
+      "existing": null,
+      "baseline_obligations": "Tapped Plains/Island/Swamp and cycling 3 Inherent W/U/B, nonbasic typed, hand cycle.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Riveteers Overlook",
+      "oracle_id": "5548ff43-e5f6-4a63-8562-a2b1de06d6f5",
+      "reference_printing": "255",
+      "source": "Mage.Sets/src/mage/cards/r/RiveteersOverlook.java",
+      "source_sha256": "234b48f994438561c5986e2754c7330a284b689e2bf11b1f09eed134bb8bbd24",
+      "existing": null,
+      "baseline_obligations": "SNC-17, basic Swamp/Mountain/Forest Distinct subtype choices, tapped return and life, fail-to-find.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Skybridge Towers",
+      "oracle_id": "46466819-3c8b-4f7e-82c2-93cb0118a6e6",
+      "reference_printing": "256",
+      "source": "Mage.Sets/src/mage/cards/s/SkybridgeTowers.java",
+      "source_sha256": "f2578079be9b2d6f20e7ac4478204b9042b3e6d4d14999abb6ca39354f1cc1e5",
+      "existing": null,
+      "baseline_obligations": "Tapped dual WU and 2WU tap-sacrifice draw Both outputs and later paid draw, no action while tapped.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Spara's Headquarters",
+      "oracle_id": "3123ec89-8e95-4761-ba17-747ec667509f",
+      "reference_printing": "257",
+      "source": "Mage.Sets/src/mage/cards/s/SparasHeadquarters.java",
+      "source_sha256": "64ea696d89c715419d94778395f3f670a602f9c9f020305d27543a1ebf74a227",
+      "existing": null,
+      "baseline_obligations": "Tapped Forest/Plains/Island and cycling 3 Inherent G/W/U, nonbasic typed, hand cycle.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Tramway Station",
+      "oracle_id": "e90e519d-023e-4d19-85ad-9972a76df3ba",
+      "reference_printing": "258",
+      "source": "Mage.Sets/src/mage/cards/t/TramwayStation.java",
+      "source_sha256": "41228cfda99f6177ac9ea886638da2cbf5fe8d33309bb722e8262356a39e9c3a",
+      "existing": null,
+      "baseline_obligations": "Tapped dual BR and 2BR tap-sacrifice draw Both outputs and later paid draw, no action while tapped.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Waterfront District",
+      "oracle_id": "18b0b583-d17b-4c67-bc67-c4d9aad155c7",
+      "reference_printing": "259",
+      "source": "Mage.Sets/src/mage/cards/w/WaterfrontDistrict.java",
+      "source_sha256": "a538fa4fc923f71b002c182e9d8eedc99b6732adaf6d74acaf19f6d02b81842c",
+      "existing": null,
+      "baseline_obligations": "Tapped dual UB and 2UB tap-sacrifice draw Both outputs and later paid draw, no action while tapped.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Xander's Lounge",
+      "oracle_id": "8291543f-d086-48aa-b2b7-5481ca8c9198",
+      "reference_printing": "260",
+      "source": "Mage.Sets/src/mage/cards/x/XandersLounge.java",
+      "source_sha256": "a08cd80268ff5a715f4a6a19f4040e34a477b6458af27e8e6fffc74228c38d99",
+      "existing": null,
+      "baseline_obligations": "Tapped Island/Swamp/Mountain and cycling 3 Inherent U/B/R, nonbasic typed, hand cycle.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Ziatora's Proving Ground",
+      "oracle_id": "f7e7b78c-c769-4720-8585-1874773eb342",
+      "reference_printing": "261",
+      "source": "Mage.Sets/src/mage/cards/z/ZiatorasProvingGround.java",
+      "source_sha256": "c74bb007fe930e0cbbe9dd072805aeabdf1128f85c8c8ccdcd6a9afcbb8cce96",
+      "existing": null,
+      "baseline_obligations": "Tapped Swamp/Mountain/Forest and cycling 3 Inherent B/R/G, nonbasic typed, hand cycle.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Plains",
+      "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+      "reference_printing": "262",
+      "source": "Mage/src/main/java/mage/cards/basiclands/Plains.java",
+      "source_sha256": "da74b1b93697ec78ec2fc7665715f40c60e393e43845b88c8f5c491bc38c8eaf",
+      "existing": 0,
+      "baseline_obligations": "Existing basic identity Normal W.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Island",
+      "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+      "reference_printing": "264",
+      "source": "Mage/src/main/java/mage/cards/basiclands/Island.java",
+      "source_sha256": "5a9765a9f49e22aa89884834780c0cd7c8e2cc8696daab1d841fd13f40c58c96",
+      "existing": 1,
+      "baseline_obligations": "Existing basic identity Normal U.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Swamp",
+      "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+      "reference_printing": "266",
+      "source": "Mage/src/main/java/mage/cards/basiclands/Swamp.java",
+      "source_sha256": "b292314acab07bf9e658419b7c2cebf25c9cf7fe0267792c1cdfb73d9ebd3855",
+      "existing": 2,
+      "baseline_obligations": "Existing basic identity Normal B.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Mountain",
+      "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+      "reference_printing": "268",
+      "source": "Mage/src/main/java/mage/cards/basiclands/Mountain.java",
+      "source_sha256": "be959d0f5a3db621a31d32104ae445a033cd10907a237a4f8630b3457df13a73",
+      "existing": 3,
+      "baseline_obligations": "Existing basic identity Normal R.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    },
+    {
+      "name": "Forest",
+      "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+      "reference_printing": "270",
+      "source": "Mage/src/main/java/mage/cards/basiclands/Forest.java",
+      "source_sha256": "77b52732425a0d2b9a8f53d2fff7014dab7897b56b23b69792872d8c95955716",
+      "existing": 4,
+      "baseline_obligations": "Existing basic identity Normal G.",
+      "rules_tests": "tests/snc_cards_gold_artifacts_lands.rs"
+    }
+  ]
+}

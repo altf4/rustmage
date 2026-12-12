@@ -4,7 +4,7 @@
   "oracle_id": "92380c57-0a92-48eb-b562-2be149b5792a",
   "facts_sha256": "f7acca744b28ebba4ea1eaeca6ccfad464b0ffc190bdabbdf3bed20ab67d0cd2",
   "physical_metadata_sha256": "ee5a54135962a4191d450249899f95984ad23eec2a403f077cf1694d05db4272",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AngelOfSuffering.java",
   "java_sha256": "ed4bd51a6f54bccc2aad694f526d642c1e4858980f1c1ed2e33d45d76920a0f8",

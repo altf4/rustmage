@@ -4,7 +4,7 @@
   "oracle_id": "0cca60c3-f0be-494d-8c2c-9b135ef83165",
   "facts_sha256": "1df8c5e5814f96c5f00812876c6928e51cd2dbf538a8da8748db7e91702bc264",
   "physical_metadata_sha256": "41f4eb7f9425ead3af204cab6a279ac55d1dfa9230e4f8d07d5747aca93384ef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CrewCaptain.java",
   "java_sha256": "888d9f1708edb3649549e34e745b9df080a41b833e8977b21ba21139162b437a",

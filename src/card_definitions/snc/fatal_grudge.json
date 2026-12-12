@@ -4,7 +4,7 @@
   "oracle_id": "37114872-9804-4ee8-a443-21ea6eaddb0c",
   "facts_sha256": "2454f2ae46c4cc7c64832487d82133b60593d97164eb63c4b9f22b5db7d668a3",
   "physical_metadata_sha256": "55716bcbe5674cb0e38a49713b1b4b78b48d49378a47d8f8122c3d381ca53796",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FatalGrudge.java",
   "java_sha256": "0289a05be46140f6e64141b13581fb71affb15557b4c6f0e662c3647fdfd826d",

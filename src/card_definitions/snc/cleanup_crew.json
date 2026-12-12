@@ -4,7 +4,7 @@
   "oracle_id": "12e0321b-1cd7-4519-8929-3261cf11a1a9",
   "facts_sha256": "97a2a16dcd07bce9aeb24bea11b8c922d115dce4bc52ac30c6019852ea5978c7",
   "physical_metadata_sha256": "b6b48dd329f10ad41ebbc2fd42eeb87bf8af0cc8804b5c410bcbd7937fccc4fc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CleanupCrew.java",
   "java_sha256": "8a78a565dbc166bd4fbf172c416272eb83cb36009b475956d2b09e7e8fbf2b60",

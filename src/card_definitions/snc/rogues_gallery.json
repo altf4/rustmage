@@ -4,7 +4,7 @@
   "oracle_id": "7ea1b0e8-a577-47e2-b4cb-a6ca973742d0",
   "facts_sha256": "687421811090b337539012d46d9226aa2d4166aece0bf9720ffd197606e76639",
   "physical_metadata_sha256": "33d012ffc62aa1bf899001a019b5260c1312223708e35502f282b13496d1257d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RoguesGallery.java",
   "java_sha256": "e962382f12d93d0397a5f91024709b418965da9ac69e5b3effbf6c5f2fe90312",

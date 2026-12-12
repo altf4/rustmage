@@ -4,7 +4,7 @@
   "oracle_id": "bf65a5f5-5536-4616-a09e-2416439c7bc6",
   "facts_sha256": "a5da4b33d46923021fe96bc2735ea0cbac6edc8a3431643519df19a38c354f1e",
   "physical_metadata_sha256": "525521380ca2804a12dcea32d5352c7c9dbee27898f84d9b02d41f3d9426e8ba",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DemonsDue.java",
   "java_sha256": "ef77717cd72788d4f9a6bd0b7caa3a4ec01668fc6eb2cdd1f9570aa3bb6b12d7",

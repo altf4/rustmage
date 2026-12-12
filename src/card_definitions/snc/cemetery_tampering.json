@@ -4,7 +4,7 @@
   "oracle_id": "9babcd0a-531f-417d-905e-b916a87112bb",
   "facts_sha256": "07d4557cb1dd695f023ad20f20e15e13b0adf0b1646b53f4fe57a19abafa2223",
   "physical_metadata_sha256": "bc94c99bdf92b6e88ec076e05221b1847f680f806f728f23f6bfef66c03c2700",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CemeteryTampering.java",
   "java_sha256": "3cf35bcdc3b083c55852836b845b0acf8ef2c9957386cf6bd661994d57ea7ba0",

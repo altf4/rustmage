@@ -4,7 +4,7 @@
   "oracle_id": "cd4f7912-81c0-44dd-87c2-a98e955fe5a8",
   "facts_sha256": "c51e0049f9cff3e534ea8cb67420c31b4c49835e0f29b2c7ca784537fddbf346",
   "physical_metadata_sha256": "fc5c60d58c0d268299427b44d01f19575f651d367ff3f5cd73110f3486b5694c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GlamorousOutlaw.java",
   "java_sha256": "3b1f918a68f0718b025a0d9a55366bc24236788042d712efe18904022589daeb",

@@ -4,7 +4,7 @@
   "oracle_id": "c6932bcf-d66b-42c1-8ca4-6a4573e0f6bf",
   "facts_sha256": "73afc545cec325f0cf0cac88be71953cd41e6df01a7b1474d51fb8f38f0481ad",
   "physical_metadata_sha256": "a3a7bc4c01093ecd4cbe32363a13e20c920c2c9f038148480097b9efa302ec20",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LightEmUp.java",
   "java_sha256": "33c2ce689cb018810ec0a82710af13e9944ddeabf5d39097672a95c972e7c6fb",

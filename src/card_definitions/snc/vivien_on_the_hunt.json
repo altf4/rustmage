@@ -4,7 +4,7 @@
   "oracle_id": "f6f927f3-dc3f-446c-aa7b-81048eb73243",
   "facts_sha256": "c15c58b7e2d3e7e09c75c5e2a7a6e694901c271de3e14342e7e181657036a966",
   "physical_metadata_sha256": "a6fa6ded75e2013aa13899042856df24c2019111ed4210b4bcf0f1d3a2856ca5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VivienOnTheHunt.java",
   "java_sha256": "394d4b4e3adfb8a9c3ba64492c04cefbb6973fbed9b5a64c696030c7eb65f42e",

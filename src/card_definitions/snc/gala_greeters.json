@@ -4,7 +4,7 @@
   "oracle_id": "cce081eb-8820-415a-a7b2-3c5b9d4a2601",
   "facts_sha256": "b1dde031ac3e82101edcea050d210312d54e66e9ac9cb6c08550dc206977ffe7",
   "physical_metadata_sha256": "b3e130c1cdd03c82617cfa9ace44791110d849abf56d4ef5798af4d09c1cf0eb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GalaGreeters.java",
   "java_sha256": "3c9b9da936417826cf65595c31e0bca86491dd383cce98c15aa70f55da25ff78",

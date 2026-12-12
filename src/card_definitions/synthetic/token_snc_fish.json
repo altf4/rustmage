@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "01c9ab3aa1c389226225de4f1dfc5b105463a2778b9480001bacecf602a1018c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/FishToken.java",
   "java_sha256": "92d32986c0554dfea0ef9148fdffdc2b7c6e388009c770ca9ca58b82e83a3c83",

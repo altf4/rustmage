@@ -4,7 +4,7 @@
   "oracle_id": "598e3ed2-659f-4400-b41d-3aee8068fba6",
   "facts_sha256": "65403c495ed73d40bb4d5bc8536a1e4e29b37155097a880cf7677353ae3b1947",
   "physical_metadata_sha256": "e9934d253c8c59759fd50543dd0ba2ffff050a1b95d95701b435de407a87cc48",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TenaciousUnderdog.java",
   "java_sha256": "93d2e8632ce6465aa97f991830a8128413826328a6fe817f3eb1c80d236d5a5f",

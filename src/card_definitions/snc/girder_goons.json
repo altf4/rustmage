@@ -4,7 +4,7 @@
   "oracle_id": "655961a3-94b5-4600-b9f1-f93163d03a49",
   "facts_sha256": "91841f22da12cf700a538bee2ba42d2a7c448bf015ffe9f79e6f809c6c49ea5b",
   "physical_metadata_sha256": "8d04c63184cf79e48cd9ebc8355ec5df01e6b1a4590e67ac91f0ff9822652b8a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GirderGoons.java",
   "java_sha256": "5f8c58a7bafd48f61aea3962a3fe50d8e3bb2475c5d5dbc2660bdba088959584",

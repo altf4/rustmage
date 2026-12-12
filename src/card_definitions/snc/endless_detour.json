@@ -4,7 +4,7 @@
   "oracle_id": "d65728cf-e9ce-46d8-a890-e1295b18cfbe",
   "facts_sha256": "5956f3087741f934d5701f98c553104424a974711a9c4dc61d28ccc2e6f67aa8",
   "physical_metadata_sha256": "efb3d49df3c32aecffa42bd1630fa39bf1492726dae089d58f8ec6474868fcda",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EndlessDetour.java",
   "java_sha256": "3d2e3f4eb39b78734bd0dba69adb1214e6868c84b790d7489932cff18698244f",

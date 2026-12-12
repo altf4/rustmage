@@ -4,7 +4,7 @@
   "oracle_id": "e1e0dc37-20c9-4236-ae01-e0891ce83afb",
   "facts_sha256": "07ff4a43cc17eced2d6e6af7181d31e790baf0afd43691f0dc3fb05df3c768f6",
   "physical_metadata_sha256": "7e1067a4137e6a95686c7f9ddc7bc03ee63ec3cb14302c981dd219a0efe74c73",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DevilishValet.java",
   "java_sha256": "1e1103a87f2cb1e9618e576cdae0f609d993dd8d0243a0782825a6d88cd1438d",

@@ -4,7 +4,7 @@
   "oracle_id": "898c8415-8769-48c4-ad16-a4ba8c3d5d7d",
   "facts_sha256": "7084e7fb0c5692d6d3a9f5ae64357e4649d96d2db657a6eebb1c7498f6032de0",
   "physical_metadata_sha256": "be54c37fa4e0e4e634e355bf136cb31e36339f3360c5b2bf8c0091bc64199ba0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RhoxPummeler.java",
   "java_sha256": "cddd4bbcd1b566e4bfcb117a75a5961c3655556ae4896ceaa4f905cabe592ee1",

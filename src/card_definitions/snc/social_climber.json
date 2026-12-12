@@ -4,7 +4,7 @@
   "oracle_id": "70af9a03-20d6-44e3-a181-b60e80bff643",
   "facts_sha256": "8c8e19a4c0b38724794b0d942c49f54b250e73b7eeb04fddeb4afcd9f69df0fd",
   "physical_metadata_sha256": "aad1944869ead01417af91068ed834d8136ac445fd5a8363667f09131d5e6bcb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SocialClimber.java",
   "java_sha256": "3f81f9db980714c7faf5489404e78b499eec1b225dabb773c7a8abae88f271c4",

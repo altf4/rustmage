@@ -4,7 +4,7 @@
   "oracle_id": "a90de2b8-4d71-4d0e-82b3-3b7ab194165b",
   "facts_sha256": "a669ea726d822a65e424d3e5a767e29a8cf187b8664a7fd352fadf84f4e5b9c1",
   "physical_metadata_sha256": "736f168345712b22ab268240792fa77447226d42cb3f2918d3406ac01df2fd3e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrokersCharm.java",
   "java_sha256": "323ad919837ee234fdabf51ed49b75b8ab33771629cbb5c7020d29c64042a185",

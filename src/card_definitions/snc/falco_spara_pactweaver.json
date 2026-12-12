@@ -4,7 +4,7 @@
   "oracle_id": "b9c1ca24-5696-4777-8465-13a8f78e4fb5",
   "facts_sha256": "22187ba7f90e9ffd4366fda272331707fcd428a24403c2ec30493606c86a6b07",
   "physical_metadata_sha256": "65e3247cc0ecc6d8679dd9b81c33e8c04b8b2662dc98e76480a062858deaebe5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FalcoSparaPactweaver.java",
   "java_sha256": "da4c9c901ba108ddb7cc184a98e6a63b9930f12c0ed5b0e4ff53844eb0963134",

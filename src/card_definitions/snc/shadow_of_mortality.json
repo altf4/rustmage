@@ -4,7 +4,7 @@
   "oracle_id": "45378874-aa51-4bb6-a161-be336c164778",
   "facts_sha256": "edd35ebb111e6121e9e8b8053df0671d1a8100a00fa1fb898c49e9b04280d749",
   "physical_metadata_sha256": "96714d22b59a93ba6aea01b07ec17e085124e9ceff3e5dc98b0ce9d475bbd29f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShadowOfMortality.java",
   "java_sha256": "975fa226c51523cf4ee441499e7b6e2c9f7d4b1041c0d4e7debf01e21475e8ed",

@@ -4,7 +4,7 @@
   "oracle_id": "30e4849e-c58c-4b65-9fb3-7aa40c944904",
   "facts_sha256": "94dacbb39bd7c1947bb1d28fe4c325cc079fc3bdfd0db2e32b3a8a868bee0600",
   "physical_metadata_sha256": "0d37a4cb7f93a1b82782a9bdb08d5ca21b13f4022aeb047f913ac4ba9dd5e84b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EvolvingDoor.java",
   "java_sha256": "d3ab0fb2cccad12f5c70d231b8f8e8af54a4a4e3765a0edf7dbc1dada0ac76fe",

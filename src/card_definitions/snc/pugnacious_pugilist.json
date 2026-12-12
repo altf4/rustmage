@@ -4,7 +4,7 @@
   "oracle_id": "7c22e6ba-5570-460b-962e-b7c0fbb3f394",
   "facts_sha256": "215f8e94e523297482f521698827fd2064a36dc3e818511fe99ac285069ebd33",
   "physical_metadata_sha256": "c837f17d6c65a5dd9e3ee96f4fe5e1bd708a0c58989e6006883ea6089e802711",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PugnaciousPugilist.java",
   "java_sha256": "9a55db46e57f76c0e4aba3b271af8e20ff1bfc3704dda05bc6e2a9b8e1bd7cfa",

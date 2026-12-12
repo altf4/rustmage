@@ -4,7 +4,7 @@
   "oracle_id": "eaca2576-020b-4af4-b348-6d1b56116c41",
   "facts_sha256": "0cb3d50712fe3232484f47ca9b8ee438522654067b736bf2956e07faefa01038",
   "physical_metadata_sha256": "100981de44b9fb49ba7194cea07e79fd171fce0dba1b602384b3bc8e08210baf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BodyLaunderer.java",
   "java_sha256": "93da418d474c962e67022148f0fdec751ed8638435386bb4f6d0bde71edc2a5d",

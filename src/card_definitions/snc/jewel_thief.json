@@ -4,7 +4,7 @@
   "oracle_id": "470f0bbf-a0c9-4216-96f0-d400dac17aef",
   "facts_sha256": "f7888349923a55fc2c82564571a8dc860636a4a0ebe59b2fd7ded246a42bdf82",
   "physical_metadata_sha256": "d91c5c55c7efc0e4d34379b458dea71276fd115262227c8ed7538099343a9346",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JewelThief.java",
   "java_sha256": "e42cb05e2ce0fba55e75abdf3be01a44caa8f21f6aa0629ed66406386d650666",

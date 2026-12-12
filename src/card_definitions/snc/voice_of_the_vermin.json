@@ -4,7 +4,7 @@
   "oracle_id": "73829ae3-c8de-4e6d-9607-4b2e980ff144",
   "facts_sha256": "ab9b95d043d1f76384dc9d3137b642a21b253c743342779de684c93e4eb3b95d",
   "physical_metadata_sha256": "685a3b891b052b02f756e3f6181a419aa6ac33b81dac146f24e428c45c970b9a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VoiceOfTheVermin.java",
   "java_sha256": "975678f23e8217f399679784d829cc16d3ccddb9313738df942766cd85c30c34",

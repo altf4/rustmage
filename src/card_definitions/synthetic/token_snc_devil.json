@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "13ee7869423294b04e81ed2cf027b27d99105980472d4dacc88a733015f37f8a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/DevilToken.java",
   "java_sha256": "48c14158b06b57eb8ccadd170c4e119ae7136fd6718ddbe8f23f4e3d7acaa66f",

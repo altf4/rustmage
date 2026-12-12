@@ -4,7 +4,7 @@
   "oracle_id": "8ff7c8af-de9a-45f8-a9ba-98209a746891",
   "facts_sha256": "110c6e4dbd91902f0f78c31be7e67f605e629cd77b3b6784fda358cad5f3124e",
   "physical_metadata_sha256": "e8b26242152db0780f1b8574d15eab667d81fe9133079e3b5e3cc7462cd74f47",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnluckyWitness.java",
   "java_sha256": "8e59c36b4d29cd74cbb85acb5dc147d48889e7d33502965507648b649d17cb29",

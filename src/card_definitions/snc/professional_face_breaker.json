@@ -4,7 +4,7 @@
   "oracle_id": "04152e7a-969c-4858-841b-0a569a9fc1bf",
   "facts_sha256": "361d682efc75fdab9fa78fa496df09d3a7a4bbe255dc694a58c46ed053deea6a",
   "physical_metadata_sha256": "405ed00f34667d3e8f2b06c9182ef5b3f86d14bece9098c8026ae7ca8d10bae7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/ProfessionalFaceBreaker.java",
   "java_sha256": "872b0500fcfedf2e4ff154a3c5965018d458bd6401952731d9b07ec3c42649e6",

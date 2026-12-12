@@ -4,7 +4,7 @@
   "oracle_id": "43192553-0db9-48ec-ae88-a2605a6608d8",
   "facts_sha256": "b35f6530a502406516f43b8721d0265a714e0fb589ff73db523597b0d8afd458",
   "physical_metadata_sha256": "8cae37aa3e9c28e25aecd06dceba95bfa1dc0cdbbdf3fd1cc9929fc47a01b161",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CutthroatContender.java",
   "java_sha256": "ddb1815e42f94b18be7a94e92f66a32005e475d21cc6c20d34b981ee6bb9ce4e",

@@ -4,7 +4,7 @@
   "oracle_id": "3fe61a65-b1c0-4d15-b379-e4ce22c96941",
   "facts_sha256": "4269f1019fd32c6171966d463da600c7e20b76aeb3b875df8db5f4dae95b85e3",
   "physical_metadata_sha256": "c322830e11021831a76282509e43b6079599c768556a6c868a88262b0ae9df39",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UrabraskHereticPraetor.java",
   "java_sha256": "0dab2ed3448bd840143e8c349c45e393149ff7ab1cce6e55985bc94c9d7a38ff",

@@ -4,7 +4,7 @@
   "oracle_id": "c0c465ea-4242-4737-9c3e-69222bdb8f1b",
   "facts_sha256": "bf888f25bc31badbafbc9515cd1034b4f2543e82b823034903ec919a2c261177",
   "physical_metadata_sha256": "0c9f2e61e1c389304a1135d5f5091f228583402c00dc5917c604e3621cc4c5bb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BodyDropper.java",
   "java_sha256": "79c57c92d169c79f0e98b324d84369d9d3a8ce20139a1da443c8bfc22708c300",

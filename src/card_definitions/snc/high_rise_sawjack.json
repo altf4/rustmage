@@ -4,7 +4,7 @@
   "oracle_id": "0049438b-e37e-4c57-820e-f2ddf3322170",
   "facts_sha256": "38198649d91bf8e35824f69630bff2ae07c6b6201e0489c4949c92450a344b13",
   "physical_metadata_sha256": "3accf0cb8349799ae11a1a7035ac236a5f28a29bb837baa296cd2d58aabf7063",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HighRiseSawjack.java",
   "java_sha256": "ed26f9903598cecf6ae427d2290983e1391bd7b51470b812ad85cffb6f3afaeb",

@@ -4,7 +4,7 @@
   "oracle_id": "7f42a05c-9e6d-4cbc-92f1-4433cd22f149",
   "facts_sha256": "85e39ec1e639746a2be796843b0355e18667346238f8368da71376c14770dccc",
   "physical_metadata_sha256": "7bb5c111d67921a310defa7ca5536ce21205564ae81a6d0b43d7225a620822a2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PyreSledgeArsonist.java",
   "java_sha256": "a3c9877bcbdc58e45a026ac3f70722eaac8062aac246ebb17473648a6a8a972d",

@@ -4,7 +4,7 @@
   "oracle_id": "2c2e4b19-ac88-426a-9f1b-ac305cd512e8",
   "facts_sha256": "d0d755bbe729bf2c3d6d2c5095c3410ce5f707fa18887eddee08752613decd64",
   "physical_metadata_sha256": "fb92daa164b7f4be61d2af68bd4a23aa187e0c00bb32f808bd75da33a1051b0e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WidespreadThieving.java",
   "java_sha256": "0204871cb25db2e34a38178f80884eb7343a7ecce51ba964ab7bfb54ab645bbc",

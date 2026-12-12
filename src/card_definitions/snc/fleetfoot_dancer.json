@@ -4,7 +4,7 @@
   "oracle_id": "8f606acf-db16-42cd-8907-dad88c4a1d54",
   "facts_sha256": "39d2580e0d215f5e5a2094da9e7b54c0917f0b3645df1b35123d13336b2bf7ad",
   "physical_metadata_sha256": "cfb6f908055efe0323a03d85f5c70d79f7812808c5729ea22c57d46425ee274a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FleetfootDancer.java",
   "java_sha256": "3b05179b77e822a62ae44441eac3ea0042ecb49bd6bf0ed29ef06739d7e87753",

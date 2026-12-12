@@ -4,7 +4,7 @@
   "oracle_id": "9eb7f301-b9b6-48c3-9dad-e7df9cc15355",
   "facts_sha256": "a93fc612928e6e1ca3111bc61624b813f261988be5ce857b857036a282245a0c",
   "physical_metadata_sha256": "585020bfa77e67cd0280ef468c97601f20e7f4e383d874b215b95dbc49dbe433",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CivicGardener.java",
   "java_sha256": "246a76d272790cdd8acfd2ac799fef7f2fa3a50ab63e193c5b152482bb209380",

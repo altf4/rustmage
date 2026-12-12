@@ -4,7 +4,7 @@
   "oracle_id": "b3606b80-8d1b-4417-8902-a7ccf6b97cbb",
   "facts_sha256": "c059e8f8d048d49e032db671b4930e97d73a198cfafc7a3b138904d53dcaac02",
   "physical_metadata_sha256": "e2c428e4fdf431de894de7acefce1ebd34058881f7fc5aaae499f1b7049ebb9d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TakeToTheStreets.java",
   "java_sha256": "88e7e7c49ffac51fbd24689953fffbe808182bbc6656be24ec5b9203a7c7fcf8",
