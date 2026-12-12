@@ -139,3 +139,6 @@ mod graveyard_and_hand;
 
 #[path = "mid_cards_black_red/fire_and_combat.rs"]
 mod fire_and_combat;
+
+#[path = "mid_cards_black_red/transform_and_relics.rs"]
+mod transform_and_relics;

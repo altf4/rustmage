@@ -4,7 +4,7 @@
   "oracle_id": "b33390dd-f2f8-4059-83a9-45c0edccd5e4",
   "facts_sha256": "0509e2c6dee73f6d4cf3c3a9b13d0608b14c6df25581297ef35f1cd375fc6055",
   "physical_metadata_sha256": "1d7775856c3387a58df3f2cdadd98c871e39ed96e9ab3dd1779af41cda016588",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeirloomMirror.java",
   "java_sha256": "cfa1b4871b17d3de125a14fb2d2df132ad213b44611d8f395b5644afbfb30368",
@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/transform_and_relics.rs::ecstatic_awakener_and_heirloom_mirror_pay_before_transforming",
   "scryfall_reference": {
     "scryfall_id": "e6dd05f0-a3c0-4bd6-a1d1-a74540623093",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "cdb8f91960441801f0cb0691aead7fd8c8c5fa017e73f47e027fe803d73026f3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlameChanneler.java",
   "java_sha256": "71ef0b5330829a89cb8b3d690ce02509d600c84d0df87d14820a034a82b2d8cb",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/transform_and_relics.rs::flame_channeler_and_geistflame_reservoir_turn_spell_events_into_spendable_counters",
   "scryfall_reference": {
     "scryfall_id": "be91fcba-4599-4ecb-824d-55112096c34a",
     "set": "mid",

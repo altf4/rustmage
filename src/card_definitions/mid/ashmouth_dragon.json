@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "62b052e7a15a6b3dd2ab32532883b3d7052e4ccc43484acea902dbb19eea7dc3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SmolderingEgg.java",
   "java_sha256": "b769037c590f710a2a6bf4c0edee8ae0625d95fd2b9b47870cc82499a6d19dab",
@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/transform_and_relics.rs::smoldering_egg_counts_only_mana_spent_and_ashmouth_burns_on_later_spell_casts",
   "scryfall_reference": {
     "scryfall_id": "41b6381f-4ff8-49e9-bf00-cfe32851318b",
     "set": "mid",

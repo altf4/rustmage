@@ -4,7 +4,7 @@
   "oracle_id": "b46da6bd-578c-4040-97c3-0005b78e31be",
   "facts_sha256": "82dcf153386767f62c8d1df2f29365a5b99ef90d00b59341d1b33625ee4aca42",
   "physical_metadata_sha256": "846fcb7dc3b90b7eca918bfb6c4deec9ca0d6fe3f31a83f64ef2124d09949282",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MaskOfGriselbrand.java",
   "java_sha256": "5a9b72393a8505bfb0c02922a85a28591942ae214d1671ee6752a39b3f51afe9",
@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/transform_and_relics.rs::mask_of_griselbrand_pays_the_bearers_last_known_power_and_draws_that_many",
   "scryfall_reference": {
     "scryfall_id": "829786e2-260b-4bc6-935b-1868b37e2d33",
     "set": "mid",

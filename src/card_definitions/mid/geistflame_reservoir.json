@@ -4,7 +4,7 @@
   "oracle_id": "143714b8-30ae-42c2-84d9-e58aed7dff5b",
   "facts_sha256": "f5552a5fdc44c6dd24518c2db89ab397ccd94175854840197feb9948863d76b6",
   "physical_metadata_sha256": "c0683321698b6f7f74b7cfd1ddbfb5c41fcb376915d734fffe3f486b15a24d06",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GeistflameReservoir.java",
   "java_sha256": "ef547e771edddc1a2ee8631def58f33be8518b6a9d5e95bc45ffaa39d957764f",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/transform_and_relics.rs::flame_channeler_and_geistflame_reservoir_turn_spell_events_into_spendable_counters",
   "scryfall_reference": {
     "scryfall_id": "4b247ce7-9c58-404f-bed1-84abb37575ab",
     "set": "mid",

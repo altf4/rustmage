@@ -4,7 +4,7 @@
   "oracle_id": "661618a2-54c7-4136-beff-fff5ff7d84cb",
   "facts_sha256": "94cc79906be1c7c48055188b7cc525afc9a3decd533e1549f455dad2035e3bbe",
   "physical_metadata_sha256": "b0b6adf4890c215fb7b1ba75633a354b04a21bb8b45cc5e1c3d9ef53e50012da",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/Necrosynthesis.java",
   "java_sha256": "324053bb27371fec774db1a9330406a665902db1876d8bdb04bc271438bd4070",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/transform_and_relics.rs::necrosynthesis_grants_the_bearer_counters_and_uses_its_last_power_for_a_private_choice",
   "scryfall_reference": {
     "scryfall_id": "b75b89f1-e032-4d8c-b2b6-1b76e8644801",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "9c10565ecaca1903947c4aec9c00477cc354b59f08d05dc0d7613f49631ed4e2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JerrenCorruptedBishop.java",
   "java_sha256": "def483f895b6dd4fd45c16360c2e654c6201237f542bae48a7ed129b3cff0f5e",
@@ -181,7 +181,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/transform_and_relics.rs::jerren_creates_humans_grants_lifelink_and_transforms_only_at_thirteen",
   "scryfall_reference": {
     "scryfall_id": "0f6e668d-2502-4e82-b4c2-ef34c9afa27e",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": "127de52b-df75-4342-95a0-20d84c5bf916",
   "facts_sha256": "c7cbec484f635ea9addb1bac54e83b2b3fb0d11d0907399527addd24777d953e",
   "physical_metadata_sha256": "be535ee35c1d68c2011340f8e4db71eceb89988e94f0e7e502597f750fb1c5c8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheMeathookMassacre.java",
   "java_sha256": "29e7f1e14c052825d06e77efaf838f3b5a2a64dc57ad56a4bbb3cde1f591b2c4",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/transform_and_relics.rs::the_meathook_massacre_uses_its_cast_x_and_each_death_controller",
   "scryfall_reference": {
     "scryfall_id": "08950015-eee5-4327-888c-82dfd13bb9ad",
     "set": "mid",
