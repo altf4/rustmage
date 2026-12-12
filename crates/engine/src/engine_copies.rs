@@ -270,6 +270,7 @@ impl CopyRecipe {
             self.sampled_size = None;
         }
         if exceptions.embalm {
+            self.color_override = None;
             self.exceptions.add_colors = 0;
         }
         self.exceptions = self.exceptions.union(exceptions);
@@ -284,11 +285,9 @@ impl CopyRecipe {
         self.copiable_colors_with_printed(self.definition.colors())
     }
     pub(super) fn copiable_colors_with_printed(self, printed: u8) -> u8 {
-        let base = if self.exceptions.embalm {
-            1
-        } else {
-            self.color_override.unwrap_or(printed)
-        };
+        let base = self
+            .color_override
+            .unwrap_or(if self.exceptions.embalm { 1 } else { printed });
         base | self.exceptions.add_colors
     }
     pub(super) fn copiable_base(self) -> Option<Stats> {
