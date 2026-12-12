@@ -63,7 +63,7 @@ fn private_land_choices_include_the_fresh_draw_and_keep_landfall_waiting_until_t
     assert!(g.object_view(second).tapped);
     assert_eq!(g.state.players[p.index()].life, life);
     assert_eq!(g.object_view(leave).zone, Zone::Hand);
-    act(&mut g, Action::DeclineEffectPayment);
+    act(&mut g, Action::DeclineHandEntry);
     while matches!(g.state.pending, Pending::OrderTriggers { .. }) {
         choose(&mut g, |a| matches!(a, Action::PutTrigger { .. }));
     }
@@ -74,7 +74,7 @@ fn private_land_choices_include_the_fresh_draw_and_keep_landfall_waiting_until_t
             .contains(&Action::PlayLand { card: leave })
     );
     indexed.restore(&saved).unwrap();
-    act(&mut indexed, Action::DeclineEffectPayment);
+    act(&mut indexed, Action::DeclineHandEntry);
     settle(&mut indexed);
     assert_eq!(indexed.object_view(second).zone, Zone::Hand);
     assert_eq!(indexed.state.players[p.index()].life, life + 1);
@@ -85,7 +85,7 @@ fn private_land_choices_include_the_fresh_draw_and_keep_landfall_waiting_until_t
     cast(&mut none, spell, None);
     passes(&mut none);
     assert!(matches!(none.state.pending,Pending::EffectChoice{player} if player==p));
-    assert!(none.legal_actions().contains(&Action::DeclineEffectPayment));
+    assert!(none.legal_actions().contains(&Action::DeclineHandEntry));
 }
 const REVEAL: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
