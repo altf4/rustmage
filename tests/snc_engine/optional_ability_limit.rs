@@ -104,7 +104,7 @@ fn two_pending_uses_can_decline_but_only_one_can_return_a_creature() {
         .unwrap();
     let mut indexed = game.clone();
     indexed.apply_index(player, game.revision(), index).unwrap();
-    act(&mut game, accept);
+    act(&mut game, accept.clone());
     assert_eq!(game.snapshot(), indexed.snapshot());
     settle(&mut game);
     assert_eq!(game.object_view(first).zone, Zone::Graveyard);

@@ -57,7 +57,7 @@ fn one_counter_event_keeps_both_kinds_on_an_animated_planeswalker() {
             keywords: Keywords::NONE,
             duration: AnimationDuration::EndOfTurn,
         },
-        characteristic_layers::AnimationTypeMode::PreserveCardTypes,
+        characteristic_layers::AnimationTypeMode::AddCreature,
     );
     assert_eq!(game.object_view(walker).kinds & 65, 65);
     for _ in 0..2 {

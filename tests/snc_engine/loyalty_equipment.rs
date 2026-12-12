@@ -4,7 +4,7 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const fn equip_targets(kinds: u16) -> TargetPlan {
+const fn equip_targets(kinds: u8) -> TargetPlan {
     TargetPlan::Single(TargetSpec::one(TargetRule::Object {
         zone: TargetZone::Battlefield,
         kinds,

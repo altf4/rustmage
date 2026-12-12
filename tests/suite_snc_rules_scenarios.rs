@@ -72,6 +72,8 @@ mod maestros;
 mod meeting;
 #[path = "snc_engine/next_combat.rs"]
 mod next_combat;
+#[path = "snc_engine/next_controller_untap.rs"]
+mod next_controller_untap;
 #[path = "snc_nontoken_damage_engine.rs"]
 mod nontoken_damage;
 #[path = "snc_obscura_engine.rs"]
