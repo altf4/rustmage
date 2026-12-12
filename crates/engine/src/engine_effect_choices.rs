@@ -2136,6 +2136,7 @@ impl Game {
                 | EffectChoiceKind::TapAnyUntappedPermanents
                 | EffectChoiceKind::BottomHandRememberCount
                 | EffectChoiceKind::SacrificeAsCost
+                | EffectChoiceKind::SacrificeCreatureCost { .. }
         ) {
             self.state.resolving.as_mut().unwrap().moved_count = Some(0);
         }
@@ -2308,7 +2309,12 @@ impl Game {
                 };
                 continue;
             }
-            if kind == EffectChoiceKind::SacrificeAsCost && available < amount as usize {
+            if matches!(
+                kind,
+                EffectChoiceKind::SacrificeAsCost | EffectChoiceKind::SacrificeCreatureCost { .. }
+            ) && optional_skip.is_none()
+                && available < amount as usize
+            {
                 return false;
             }
             if available == 0 && (any_number || kind == EffectChoiceKind::PowerDifferenceBoost) {
@@ -3697,7 +3703,9 @@ impl Game {
                 .collect();
             if matches!(
                 choice.kind,
-                EffectChoiceKind::SacrificeAsCost | EffectChoiceKind::SacrificeCombatDamageDealer
+                EffectChoiceKind::SacrificeAsCost
+                    | EffectChoiceKind::SacrificeCreatureCost { .. }
+                    | EffectChoiceKind::SacrificeCombatDamageDealer
             ) {
                 let exact = choice
                     .selected

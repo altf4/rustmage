@@ -2271,6 +2271,11 @@ pub enum EffectChoiceKind {
     /// Require a fixed, nonempty sacrifice payment during resolution.
     /// MovedCount records the number paid, including replacement-modified payments.
     SacrificeAsCost,
+    /// Pay during resolution, optionally declining when the instruction allows it.
+    /// The number of sacrifices actually paid is available as MovedCount.
+    SacrificeCreatureCost {
+        except_subtype: Option<&'static str>,
+    },
     /// Optionally pay by sacrificing the exact creature that dealt the trigger's combat damage.
     SacrificeCombatDamageDealer,
     /// An unbounded resolution selection followed by one sacrifice batch.
@@ -2541,6 +2546,7 @@ impl EffectChoiceKind {
             Self::ExileCardFromAnyGraveyardRemember
             | Self::ExileNoncreatureNonlandFromGraveyard { .. } => Self::ExileCardFromAnyGraveyard,
             Self::SacrificeAsCost
+            | Self::SacrificeCreatureCost { .. }
             | Self::SacrificeCombatDamageDealer
             | Self::SacrificeMatchingCardTypes(_)
             | Self::SacrificeAmongTargetGroup(_)
@@ -2603,6 +2609,9 @@ impl EffectChoiceKind {
         suspected: impl Fn() -> bool,
     ) -> bool {
         match self {
+            Self::SacrificeCreatureCost { except_subtype } => {
+                kinds & 1 != 0 && except_subtype.is_none_or(|name| !subtypes.has(card, name))
+            }
             Self::SacrificeCreaturesExceptSubtype(subtype) => {
                 kinds & 1 != 0 && !subtypes.has(card, subtype)
             }
