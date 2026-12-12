@@ -766,6 +766,18 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
     keywords: impl FnOnce(CardId) -> Keywords,
 ) -> bool {
     goal.reserve.is_none_or(|(reference, spec)| {
+        if let EffectChoiceKind::ExileSourceAndOtherPermanents {
+            all_kinds,
+            or_subtype,
+            ..
+        } = spec.kind
+        {
+            return goal.source.as_ref().is_some_and(|(source, ..)| {
+                additional_costs::controlled_exile_group_candidate(
+                    world, goal.actor, *source, reference, all_kinds, or_subtype,
+                )
+            });
+        }
         if spec.kind.chooses_cost_creature() {
             return object.is_some()
                 && additional_costs::chosen_cost_creature_matches(
