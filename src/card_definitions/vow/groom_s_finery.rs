@@ -5,16 +5,12 @@ const BASE: EquipmentSpec = EquipmentSpec {
     },
     keywords: Keywords::NONE,
 };
-const GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(BASE.stats)],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 0,
+    first_layer: AbilityLayer::Ability,
+    fragments: &[
+        StaticAbilityFragment::AttachmentStats(BASE.stats),
+        StaticAbilityFragment::AttachmentConditionalBonus {
             condition: StatValue::NamedEquipmentOnControlledCreature("Bride's Gown"),
             bonus: EquipmentSpec {
                 stats: Stats {
@@ -23,9 +19,9 @@ const GROUPS: &[StaticAbilityGroup] = &[
                 },
                 keywords: Keywords::DEATHTOUCH,
             },
-        }],
-    },
-];
+        },
+    ],
+}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,

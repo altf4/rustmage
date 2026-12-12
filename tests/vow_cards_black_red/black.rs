@@ -266,6 +266,16 @@ fn fangs_and_grooms_finerey_follow_the_current_creature_type_and_gowns_attachmen
     g.state.objects[gown as usize].attached_to = Some(g.object_ref(wearer));
     assert_eq!(stats(&g, bear), (7, 7));
     assert!(g.keywords(bear).contains(Keywords::DEATHTOUCH));
+    let mut blanked = g.clone();
+    cast_named(
+        &mut blanked,
+        p,
+        "Tamiyo's Compleation",
+        Some(Target::Card(finery)),
+    );
+    settle(&mut blanked);
+    assert_eq!(stats(&blanked, bear), (7, 7));
+    assert!(blanked.keywords(bear).contains(Keywords::DEATHTOUCH));
     g.move_object(gown, Zone::Graveyard);
     assert_eq!(stats(&g, bear), (7, 5));
 }
@@ -294,4 +304,67 @@ fn toxrill_counters_enemy_creatures_creates_slugs_from_their_deaths_and_can_sacr
     settle(&mut g);
     assert_eq!(g.object_view(slug).zone, Zone::Graveyard);
     assert_eq!(g.hand_count(p), before + 1);
+}
+
+#[test]
+fn headless_rider_sees_nontoken_zombie_permanents_while_bloodcaster_requires_another_creature() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    put(&mut g, p, "Headless Rider", Zone::Battlefield);
+    put(&mut g, p, "Voldaren Bloodcaster", Zone::Battlefield);
+    let own = put(&mut g, p, "Firdoch Core", Zone::Battlefield);
+    let foe = put(&mut g, p.other(), "Firdoch Core", Zone::Battlefield);
+    assert!(g.has_subtype(own, "Zombie"));
+    assert_eq!(g.object_view(own).kinds & 1, 0);
+    g.move_object(foe, Zone::Graveyard);
+    g.prepare_triggers();
+    settle(&mut g);
+    assert!(tokens(&g, p, ZOMBIE).is_empty());
+    g.move_object(own, Zone::Graveyard);
+    g.prepare_triggers();
+    settle(&mut g);
+    assert_eq!(tokens(&g, p, ZOMBIE).len(), 1);
+    assert!(tokens(&g, p, BLOOD).is_empty());
+}
+#[test]
+fn unanimated_kindred_counts_as_a_wolf_werewolf_vampire_and_human() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let wolf = put(&mut g, p, "Hungry Ridgewolf", Zone::Battlefield);
+    let core = put(&mut g, p, "Firdoch Core", Zone::Battlefield);
+    assert_eq!(stats(&g, wolf), (3, 2));
+    assert!(g.keywords(wolf).contains(Keywords::TRAMPLE));
+    let rune = put(&mut g, p, "Runebound Wolf", Zone::Battlefield);
+    act(&mut g, activation(rune, 0));
+    choose_target(&mut g, Target::Player(p.other()));
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(life_total(&g, p.other()), 17);
+    let bear = put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
+    cast_named(&mut g, p, "Dominating Vampire", None);
+    pass_pair(&mut g);
+    choose_target(&mut g, Target::Card(bear));
+    let mut below = g.clone();
+    below.move_object(core, Zone::Graveyard);
+    settle(&mut below);
+    assert_eq!(below.object_view(bear).controller, p.other());
+    settle(&mut g);
+    assert_eq!(g.object_view(bear).controller, p);
+    let mark = put(&mut g, p, "Markov Retribution", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: mark });
+    act(&mut g, Action::ChooseMode { mode: 1 });
+    choose_target(&mut g, Target::Card(core));
+    choose_target(&mut g, Target::Card(bear));
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.object_view(bear).damage, 0);
+    let mut g = scenario(p);
+    let traveler = put(&mut g, p, "Innocent Traveler", Zone::Battlefield);
+    let core = put(&mut g, p.other(), "Firdoch Core", Zone::Battlefield);
+    step(&mut g, Step::Upkeep);
+    settle(&mut g);
+    assert_eq!(g.object_view(traveler).name, "Malicious Invader");
+    assert_eq!(stats(&g, traveler), (5, 3));
+    g.move_object(core, Zone::Hand);
+    assert_eq!(stats(&g, traveler), (3, 3));
 }
