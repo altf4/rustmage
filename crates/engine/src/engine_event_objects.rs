@@ -393,6 +393,17 @@ impl SpellView {
             copy.spell.capture_chosen_cost_creature_departure(before);
         }
     }
+    pub(super) fn uses_chosen_cost_power(&self) -> bool {
+        self.program().is_some_and(|(_, program)| {
+            program.iter().any(|instruction| match instruction {
+                Instruction::DamageScaled(amount)
+                | Instruction::DamageBattlefieldScaled { amount, .. } => {
+                    amount.any_leaf(|leaf| leaf == AmountValue::ChosenCostCreaturePower)
+                }
+                _ => false,
+            })
+        })
+    }
     pub(super) fn bind_cast_spell_subtypes(
         &mut self,
         program: &[Instruction],
@@ -927,6 +938,25 @@ impl Game {
             }
         } else {
             saved
+        }
+    }
+    pub(super) fn chosen_cost_power_event(&self, object: ObjectRef) -> EventObjectView {
+        let view = self.object_view(object.card);
+        let power = if view.is_creature() { view.power } else { 0 };
+        let facts = if view.zone == Zone::Hand {
+            EventObjectFacts::RevealedCostCreature {
+                card: view.card,
+                power,
+            }
+        } else {
+            EventObjectFacts::ChosenCostCreaturePower(power)
+        };
+        EventObjectView {
+            object,
+            facts,
+            semantic_objects: None,
+            conniver_creature: None,
+            subtype_lki: None,
         }
     }
     pub(super) fn chosen_cost_creature_power(&self, item: &SpellView) -> i128 {

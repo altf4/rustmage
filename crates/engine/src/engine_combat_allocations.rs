@@ -48,6 +48,7 @@ pub(super) struct CombatRulesState {
     pub blocker_power_limits: Vec<BlockerPowerLimitView>,
     pub blocker_power_ceilings: Vec<(ObjectRef, i32)>,
     pub blocker_color_prohibitions: Vec<BlockerColorProhibitionView>,
+    pub blocker_subtype_prohibitions: Vec<BlockerSubtypeProhibitionView>,
     pub sneak_entries: Option<SharedVec<ObjectRef>>,
     pub must_attack_this_combat: Vec<ObjectRef>,
     pub must_attack_next_combat: Vec<ObjectRef>,
@@ -73,6 +74,11 @@ pub struct BlockerPowerLimitView {
 pub struct BlockerColorProhibitionView {
     pub attacker: ObjectRef,
     pub colors: u8,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct BlockerSubtypeProhibitionView {
+    pub attacker: ObjectRef,
+    pub subtype: &'static str,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -129,6 +135,8 @@ impl CombatRulesState {
             + self.blocker_power_limits.len() * std::mem::size_of::<BlockerPowerLimitView>()
             + self.blocker_color_prohibitions.len()
                 * std::mem::size_of::<BlockerColorProhibitionView>()
+            + self.blocker_subtype_prohibitions.len()
+                * std::mem::size_of::<BlockerSubtypeProhibitionView>()
             + self.damaged_players.len() * std::mem::size_of::<CombatDamagePlayerView>()
             + self.sneak_entries.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<ObjectRef>>()
@@ -699,6 +707,30 @@ impl Game {
                 row.colors |= colors;
             } else {
                 restrictions.push(BlockerColorProhibitionView { attacker, colors });
+            }
+        }
+    }
+
+    pub(super) fn restrict_blocker_subtype(
+        &mut self,
+        item: &SpellView,
+        subject: Subject,
+        subtype: &'static str,
+    ) {
+        for id in self.keyword_subjects(item, subject) {
+            if self.on_battlefield(id) {
+                let row = BlockerSubtypeProhibitionView {
+                    attacker: self.object_ref(id),
+                    subtype,
+                };
+                let rows = &mut self
+                    .state
+                    .combat_rules
+                    .get_or_insert_with(Default::default)
+                    .blocker_subtype_prohibitions;
+                if !rows.contains(&row) {
+                    rows.push(row);
+                }
             }
         }
     }

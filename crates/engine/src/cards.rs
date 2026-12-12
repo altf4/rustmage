@@ -3459,6 +3459,11 @@ pub enum Instruction {
     GrantChosenColorHexproof(Subject),
     /// This turn the exact subjects cannot be blocked by creatures of the chosen color.
     CannotBeBlockedByChosenColor(Subject),
+    /// This turn creatures with this subtype cannot block the exact subjects.
+    CannotBeBlockedBySubtype {
+        subject: Subject,
+        subtype: &'static str,
+    },
     /// Continue only while the surviving target creature has a positive toxic value.
     IfTargetHasToxic {
         skip: usize,

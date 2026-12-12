@@ -129,6 +129,7 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::GrantKeywords { subject, .. }
         | Instruction::GrantChosenColorHexproof(subject)
         | Instruction::CannotBeBlockedByChosenColor(subject)
+        | Instruction::CannotBeBlockedBySubtype { subject, .. }
         | Instruction::DoubleCounterKind { subject, .. }
         | Instruction::PutCounters { subject, .. }
         | Instruction::PutCountersMixed { subject, .. }

@@ -195,7 +195,18 @@ impl Game {
         if self.state.objects[object.card as usize].zone == Zone::Hand {
             self.remember_public_hand(object);
         }
+        let power_event = self
+            .state
+            .announcing
+            .as_ref()
+            .unwrap()
+            .item
+            .uses_chosen_cost_power()
+            .then(|| self.chosen_cost_power_event(object));
         let a = self.state.announcing.as_mut().unwrap();
+        if let Some(event) = power_event {
+            a.item.set_event_object(event);
+        }
         let costs = a.cast_costs.as_mut().unwrap();
         let index = usize::from(costs.active.take().unwrap());
         costs.clauses[index].paid = true;

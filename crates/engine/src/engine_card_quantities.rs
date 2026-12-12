@@ -327,6 +327,15 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn blocker_subtype_excluded(&self, attacker: CardId, blocker: CardId) -> bool {
+        let exact = self.object_ref(attacker);
+        if self.state.combat_rules.as_ref().is_some_and(|rules| {
+            rules
+                .blocker_subtype_prohibitions
+                .iter()
+                .any(|row| row.attacker == exact && self.has_subtype(blocker, row.subtype))
+        }) {
+            return true;
+        }
         self.state.objects[attacker as usize].card.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|fragment| {
                 let crate::cards::StaticAbilityFragment::CannotBeBlockedBySubtype(subtype) = *fragment else { return false; };

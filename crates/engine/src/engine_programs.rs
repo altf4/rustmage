@@ -17021,6 +17021,9 @@ impl Game {
                     let ids = self.keyword_subjects(&item, subject);
                     self.restrict_blocker_colors(&ids, color);
                 }
+                Instruction::CannotBeBlockedBySubtype { subject, subtype } => {
+                    self.restrict_blocker_subtype(&item, subject, subtype);
+                }
                 Instruction::GrantToxic {
                     subject,
                     amount,

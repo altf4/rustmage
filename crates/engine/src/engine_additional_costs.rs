@@ -1752,22 +1752,8 @@ impl Game {
         match spec.kind.payment_kind() {
             EffectChoiceKind::ChooseControlledOrWarpedCreature
             | EffectChoiceKind::ChooseControlledOrRevealCreature => {
-                let view = self.object_view(object.card);
-                let facts = if view.zone == Zone::Hand {
-                    EventObjectFacts::RevealedCostCreature {
-                        card: view.card,
-                        power: view.power,
-                    }
-                } else {
-                    EventObjectFacts::ChosenCostCreaturePower(view.power)
-                };
-                a.item.set_event_object(EventObjectView {
-                    object,
-                    facts,
-                    semantic_objects: None,
-                    conniver_creature: None,
-                    subtype_lki: None,
-                });
+                a.item
+                    .set_event_object(self.chosen_cost_power_event(object));
             }
             EffectChoiceKind::BlightCost(amount) => {
                 self.blight_counters(
@@ -1957,15 +1943,7 @@ impl Game {
             EffectChoiceKind::ExileGraveyard
             | EffectChoiceKind::ExileControlled
             | EffectChoiceKind::ExileFromHand => {
-                if spec.kind == EffectChoiceKind::ExileGraveyard
-                    && a.item.program().is_some_and(|(_, program)| {
-                        program.iter().any(|instruction| match instruction {
-                            Instruction::DamageBattlefieldScaled { amount, .. } => {
-                                amount.any_leaf(|leaf| leaf == AmountValue::ChosenCostCreaturePower)
-                            }
-                            _ => false,
-                        })
-                    })
+                if spec.kind == EffectChoiceKind::ExileGraveyard && a.item.uses_chosen_cost_power()
                 {
                     a.item.set_event_object(EventObjectView {
                         object,
