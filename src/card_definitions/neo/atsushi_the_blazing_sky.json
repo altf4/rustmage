@@ -4,7 +4,7 @@
   "oracle_id": "535f405d-94df-4f45-aedc-b331103720b7",
   "facts_sha256": "533c081f7547c5e0da43c0a1be71bee06deeefa245753b58166a23bb51e2d64f",
   "physical_metadata_sha256": "7cfda702084faf3194e52613964cad0c20ae22a6370bb8e4fb1c3335c02e05b6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AtsushiTheBlazingSky.java",
   "java_sha256": "12be2361eab29de9a9a4bbdda0f0fc2a78f7e9daaffe083582c3412765c7c0df",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/legends_and_artifacts.rs::legendary_triggers_use_exact_exiles_deaths_and_token_names",
   "scryfall_reference": {
     "scryfall_id": "73b64c17-8a52-4d9d-a28b-7e0e945be059",
     "set": "neo",

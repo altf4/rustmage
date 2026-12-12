@@ -4,7 +4,7 @@
   "oracle_id": "23b7fd18-3129-448f-881f-947ba988f98d",
   "facts_sha256": "e154ac1db7cb4819b122ea661275f21d7b44874a9470252096f13e4e62ce1f53",
   "physical_metadata_sha256": "4b119d88dda72f12450b6b844e52780d22a053b8a970de08e6bb777e581d4629",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KaitosPursuit.java",
   "java_sha256": "fa2a3b1450605d908ad8fe5f284613b2dabeedeeeb0414482b8ba3ef12ad98a1",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/legends_and_artifacts.rs::opponents_choose_sacrifices_discards_and_replacements",
   "scryfall_reference": {
     "scryfall_id": "dd73fa5a-be0f-49a4-a921-afefbc8fa9c5",
     "set": "neo",

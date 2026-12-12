@@ -138,6 +138,8 @@ fn reconfigure_equipment_pays_the_printed_cost_and_moves_its_grants() {
     }
 }
 
+#[path = "neo_cards_black_red/legends_and_artifacts.rs"]
+mod legends_and_artifacts;
 #[path = "neo_cards_black_red/modified.rs"]
 mod modified;
 #[path = "neo_cards_black_red/ninjas.rs"]

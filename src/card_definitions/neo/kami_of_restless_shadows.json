@@ -4,7 +4,7 @@
   "oracle_id": "7e770c08-910e-4394-88c5-79c874750b6a",
   "facts_sha256": "016b950e50e6c24502edb2876b8c3db81d4229013a6912906dbb36df3951933c",
   "physical_metadata_sha256": "a69ac8a1c88a7502eef2f7e214d1be527f19346de1d433034c79d5316a4c175a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KamiOfRestlessShadows.java",
   "java_sha256": "25724ac6a1aa4ac48d342990500310c6f48c481078550192c652815ec20e46d7",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/legends_and_artifacts.rs::modal_spells_and_creatures_obey_the_selected_modes_and_relation",
   "scryfall_reference": {
     "scryfall_id": "62d3be4a-ab4f-46ef-837c-0f7559a701fe",
     "set": "neo",

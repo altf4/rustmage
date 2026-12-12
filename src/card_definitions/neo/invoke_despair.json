@@ -4,7 +4,7 @@
   "oracle_id": "f9ee4c80-20fb-4322-be02-1c78d37d7a99",
   "facts_sha256": "6a9b470031b22e1e88b63657c37c99216e3134463baa921493a376ceee239c15",
   "physical_metadata_sha256": "ebd85d35c1622342bab596f5c2f8a6edd536291c05bad8940fb66dc36cdb14e0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InvokeDespair.java",
   "java_sha256": "a5abb72ab248392efa08b235116157a664b573bdbef93ce39826ff0cc2632df3",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/legends_and_artifacts.rs::opponents_choose_sacrifices_discards_and_replacements",
   "scryfall_reference": {
     "scryfall_id": "35af9d5c-4449-4549-b549-c3ba4a67dee0",
     "set": "neo",

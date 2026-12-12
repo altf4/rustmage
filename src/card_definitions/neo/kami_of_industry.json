@@ -4,7 +4,7 @@
   "oracle_id": "b308fa9a-3f69-4e59-9d4b-8007d9a2b1f1",
   "facts_sha256": "73ca9a41a88b8d8d17e1b131db1976f197eb1a32907ae36fede9e94bdf5fe653",
   "physical_metadata_sha256": "da9492ac03117bd566217de6ea5f5db3b6848f044344d6c2fd5524641fdc8701",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KamiOfIndustry.java",
   "java_sha256": "7fb6cea615c4cc66817f71d058ec1d5e61b43a4be7670896a9a2cc191233a385",
@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/legends_and_artifacts.rs::artifact_entries_sacrifices_and_delayed_returns",
   "scryfall_reference": {
     "scryfall_id": "d3d00e61-3007-43da-960b-823e9ead2acf",
     "set": "neo",

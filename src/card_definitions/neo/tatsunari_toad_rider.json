@@ -4,7 +4,7 @@
   "oracle_id": "e87be082-eafd-480e-b150-d27fd937e1b1",
   "facts_sha256": "99b162674e70b56d33d162edb71ec1493676973a6dafd4d8f4af9bfad462b719",
   "physical_metadata_sha256": "7618449ff0dbd29c302a9c840e55d56d29dc256f1bc10f2cac3fa68661318de7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TatsunariToadRider.java",
   "java_sha256": "3ab34cd7aeae5a850067caf9d54e5e3b2089c51fbdad1977d980954cc1b0cd72",
@@ -156,7 +156,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/legends_and_artifacts.rs::legendary_triggers_use_exact_exiles_deaths_and_token_names",
   "scryfall_reference": {
     "scryfall_id": "abf42833-43d0-4b05-b499-d13b2c577ee8",
     "set": "neo",

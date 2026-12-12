@@ -4,7 +4,7 @@
   "oracle_id": "78a48f4e-ba4c-4d8d-938a-9ddb342a885b",
   "facts_sha256": "455b303b0286626406d6e4d2c087a32e87b1bb853d1a9495aee0930801b7f7a7",
   "physical_metadata_sha256": "5cf6a6c5058764c02d3973bdd2d69f2e80113c68a75bdc9025a8c49088945df6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JunjiTheMidnightSky.java",
   "java_sha256": "338a0e96f05ee7f5dc3c59a8a2f29a4898284c56953a760d2f11a60216767a3a",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/legends_and_artifacts.rs::legendary_triggers_use_exact_exiles_deaths_and_token_names",
   "scryfall_reference": {
     "scryfall_id": "9033cf27-d9e6-49b8-8ee1-c1f38c9680b9",
     "set": "neo",

@@ -4,7 +4,7 @@
   "oracle_id": "9c002b4d-bb6c-45a5-88e1-1df2958dff9f",
   "facts_sha256": "eab62185cc22327c1753f4dfe7d26197fdf3fe0cd6bcf875dd932f8d98b357c1",
   "physical_metadata_sha256": "de00c9392cf7625b6bd8a917700a69a57c76561855269fbd1784f60d38ad9f5a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReturnToAction.java",
   "java_sha256": "6f6dea72bde228522ff00e5eeb854414f4d03d57fd9d29824a2b0dcb6ccaf2ab",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/legends_and_artifacts.rs::artifact_entries_sacrifices_and_delayed_returns",
   "scryfall_reference": {
     "scryfall_id": "342ec072-e581-490c-b5ae-a625bd35a153",
     "set": "neo",

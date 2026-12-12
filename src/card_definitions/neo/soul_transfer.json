@@ -4,7 +4,7 @@
   "oracle_id": "1e46c709-5278-44f3-9f0e-f71bd9558339",
   "facts_sha256": "fe286f788186e84d0f7ce4281227978752c904dad43ae6778af8079ec9605d39",
   "physical_metadata_sha256": "5b3f4a43426d35847393b14c8d32d523b69f48c8995aee55eba3a0e70f259d8c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SoulTransfer.java",
   "java_sha256": "03a185b16c600b4e9d8aa3fc9d1d1feac69290c073a74cdaaf3d1593d8b355a7",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/legends_and_artifacts.rs::modal_spells_and_creatures_obey_the_selected_modes_and_relation",
   "scryfall_reference": {
     "scryfall_id": "1e5aba90-c8c7-4f06-b7b3-1b4758d2791a",
     "set": "neo",

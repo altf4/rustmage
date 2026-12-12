@@ -4,7 +4,7 @@
   "oracle_id": "1779af8e-38fc-4043-b5fa-ee16a7ea840c",
   "facts_sha256": "8edf22425549fc37a5dbc183d547bf41d06bb8021a89332fde971546498e87d8",
   "physical_metadata_sha256": "3c7e946a74e10e37760611d9857ddd0eec82ad9ff2913872a8fa8ccd05f7e5ff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VoltageSurge.java",
   "java_sha256": "e6d93d509873649a1ad3022cd872f1b15d82af76bc846933b74ac3696a81b25f",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/legends_and_artifacts.rs::voltage_surge_and_smelter_reward_only_paid_artifacts",
   "scryfall_reference": {
     "scryfall_id": "5a9b7141-45b9-4629-a4e4-b50f93929717",
     "set": "neo",

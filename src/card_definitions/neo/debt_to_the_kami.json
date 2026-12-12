@@ -4,7 +4,7 @@
   "oracle_id": "c6c1e576-7197-4067-8cd1-aa535188e1b8",
   "facts_sha256": "e6afa179f7f657812360bd2665a31b8aeaf373f3f5a3fe12239189a7858bd6a8",
   "physical_metadata_sha256": "df36349578529351931fa880d518babf324d49c2647e23b41776233154caf496",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DebtToTheKami.java",
   "java_sha256": "e364b764ad89fd51d3ca452998add3ee71ca057d38f669978fdfed38288c3d4c",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/legends_and_artifacts.rs::modal_spells_and_creatures_obey_the_selected_modes_and_relation",
   "scryfall_reference": {
     "scryfall_id": "c1a7e728-ba01-4e3d-b269-9e2dd85a1d1b",
     "set": "neo",

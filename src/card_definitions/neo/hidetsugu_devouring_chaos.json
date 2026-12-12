@@ -4,7 +4,7 @@
   "oracle_id": "d56f24a1-04dc-4769-9941-05bd99508e40",
   "facts_sha256": "e0a6bb1397fd6d0d0bc314de3edfc0e5f69ce86ea376e5b2fc1f38d276d34d96",
   "physical_metadata_sha256": "7a8d1d3322b1130192b606675a729d44e9ec504ee5fad72675fc7050972ccdf0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HidetsuguDevouringChaos.java",
   "java_sha256": "1c7dcd4736e265e820d934835f4da60f688b681dba6376ab085ebbbc232894e6",
@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/legends_and_artifacts.rs::legendary_triggers_use_exact_exiles_deaths_and_token_names",
   "scryfall_reference": {
     "scryfall_id": "6f4142d3-f7ca-4613-a6e5-528cf1f22383",
     "set": "neo",

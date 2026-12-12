@@ -4,7 +4,7 @@
   "oracle_id": "060d109f-2969-4f9e-a723-535d662a571a",
   "facts_sha256": "fc6fd1370a900cdc9f69f827075cf8f6cc8715b477e873660743afc0e2c86478",
   "physical_metadata_sha256": "682827abdd9f424ffcfedcea5421d0d37ebf4a1569aa20fd7f2a3730ca121a71",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MukotaiSoulripper.java",
   "java_sha256": "1976ed3300b2c3fa577da6abfe255b16309ce27474964bb183c5880d61469440",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/legends_and_artifacts.rs::artifact_entries_sacrifices_and_delayed_returns",
   "scryfall_reference": {
     "scryfall_id": "166775be-c3b7-4a17-9376-aa4229b147f9",
     "set": "neo",
