@@ -22,7 +22,7 @@ const AURA: CardRules = CardRules {
                 power: 0,
                 toughness: 0,
             },
-            keywords: Keywords::NONE,
+            keywords: Keywords::HASTE,
         },
     }),
     static_groups: &[
