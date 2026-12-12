@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const GUARDED_KEYWORDS: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::one(TargetRule::Creature),
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::HasCounters,
