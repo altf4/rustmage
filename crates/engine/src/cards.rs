@@ -5258,8 +5258,8 @@ pub enum Instruction {
         kinds: u16,
         maximum: AmountValue,
     },
-    /// Phase out the surviving targets simultaneously, including attachments indirectly.
-    PhaseOutTargets,
+    /// Phase out the exact surviving subjects simultaneously. Attachments phase out indirectly.
+    PhaseOut(Subject),
     /// Phase out one target. It cannot phase in while the resolving controller
     /// continues to control the exact source.
     PhaseOutTargetWhileSourceControlled,

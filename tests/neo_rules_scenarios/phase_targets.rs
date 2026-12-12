@@ -9,7 +9,7 @@ const PHASE: CardRules = CardRules {
             min: 0,
             max: 3,
         }),
-        &[Instruction::PhaseOutTargets],
+        &[Instruction::PhaseOut(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };
@@ -71,4 +71,51 @@ fn phasing_multiple_targets_rechecks_objects_and_preserves_indirect_attachments(
     );
     indexed.restore(&checkpoint).unwrap();
     assert!(indexed.on_battlefield(own) && indexed.on_battlefield(foreign));
+}
+
+const PHASE_SOURCE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::End,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PhaseOut(Subject::Source)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn source_phasing_keeps_the_trigger_incarnation_and_phases_in_for_its_latest_controller() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &PHASE_SOURCE)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let source = spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
+    let eq = put(&mut g, p, "Short Bow", Zone::Battlefield);
+    let exact = g.object_ref(source);
+    assert!(g.attach_equipment(g.object_ref(eq), exact));
+    g.begin_step(Step::End);
+    g.prepare_triggers();
+    assert_eq!(g.state.stack.len(), 1);
+    let mut blink = g.clone();
+    blink.move_object(source, Zone::Exile);
+    blink.move_object(source, Zone::Battlefield);
+    settle(&mut blink);
+    assert_ne!(blink.object_ref(source), exact);
+    assert!(blink.on_battlefield(source));
+    assert!(blink.on_battlefield(eq));
+    g.record_control(exact, p.other(), None);
+    settle(&mut g);
+    assert!(!g.on_battlefield(source));
+    assert!(g.state.objects[eq as usize].phased_out_indirectly);
+    g.phase_in_for_untap(p);
+    assert!(!g.on_battlefield(eq));
+    assert!(!g.on_battlefield(source));
+    g.phase_in_for_untap(p.other());
+    assert!(g.on_battlefield(source));
+    assert!(g.on_battlefield(eq));
+    assert_eq!(g.object_ref(source), exact);
+    assert_eq!(g.object_view(eq).attached_to, Some(exact));
 }
