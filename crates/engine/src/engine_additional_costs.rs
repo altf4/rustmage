@@ -550,7 +550,9 @@ impl Game {
         }
         if matches!(
             spec.kind,
-            EffectChoiceKind::ReturnTappedCreature | EffectChoiceKind::UntapCreatures(_)
+            EffectChoiceKind::SacrificeAndDiscardCard
+                | EffectChoiceKind::ReturnTappedCreature
+                | EffectChoiceKind::UntapCreatures(_)
         ) && (!o.tapped || kinds & 1 == 0)
         {
             return false;
@@ -952,7 +954,9 @@ impl Game {
         }
         if matches!(
             spec.kind,
-            EffectChoiceKind::ReturnTappedCreature | EffectChoiceKind::UntapCreatures(_)
+            EffectChoiceKind::SacrificeAndDiscardCard
+                | EffectChoiceKind::ReturnTappedCreature
+                | EffectChoiceKind::UntapCreatures(_)
         ) || spec.kind.additional_life_payment().is_some()
         {
             return self.preview_ordered_activation_cost(goal, spec, false);
@@ -1864,6 +1868,7 @@ impl Game {
             | EffectChoiceKind::BlinkControlledCreatures
             | EffectChoiceKind::CloakFromHand
             | EffectChoiceKind::TurnControlledCreatureFaceUp
+            | EffectChoiceKind::SacrificeAndDiscardCard
             | EffectChoiceKind::TransformPermanent(_)
             | EffectChoiceKind::AttemptTransformPermanent(_)
             | EffectChoiceKind::ReturnCombatDamageContributor

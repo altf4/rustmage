@@ -2654,6 +2654,10 @@ impl Game {
             source_counter_reservation: Counters::default(),
             clauses: std::iter::once(CastCostClause::Mana)
                 .chain(craft.then_some(CastCostClause::CraftSource))
+                .chain(
+                    (spec.kind == EffectChoiceKind::SacrificeAndDiscardCard)
+                        .then_some(CastCostClause::OriginDiscard(None)),
+                )
                 .chain(std::iter::once(CastCostClause::Additional))
                 .map(|clause| CastCostRow {
                     clause,

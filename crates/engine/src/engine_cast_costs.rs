@@ -346,6 +346,13 @@ impl Announcement {
         for clause in casualty {
             self.add_cast_cost_clause(clause);
         }
+        if matches!(self.item.kind, StackKind::ActivatedAbility { .. })
+            && self
+                .printed_additional_cost()
+                .is_some_and(|spec| spec.kind == EffectChoiceKind::SacrificeAndDiscardCard)
+        {
+            self.add_origin_discard_cost();
+        }
         if self.ordered_craft() {
             self.add_cast_cost_clause(CastCostClause::Mana);
             self.add_cast_cost_clause(CastCostClause::CraftSource);

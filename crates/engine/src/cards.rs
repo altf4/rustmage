@@ -2364,6 +2364,9 @@ pub enum EffectChoiceKind {
     },
     /// Choose which surviving exact target of this group to sacrifice.
     SacrificeAmongTargetGroup(u16),
+    /// Two independently ordered activation costs: sacrifice a permanent matching
+    /// the specified filter and discard an unrestricted card from hand.
+    SacrificeAndDiscardCard,
     Discard,
     /// Discard exactly this many distinct cards as one additional cost.
     DiscardCards(std::num::NonZeroU16),
@@ -2578,6 +2581,7 @@ impl EffectChoiceKind {
     pub(crate) fn payment_kind(self) -> Self {
         match self {
             Self::BlightXCost => Self::BlightCost(0),
+            Self::SacrificeAndDiscardCard => Self::Sacrifice,
             Self::ExileFromHandWithPlaySurcharge(_) => Self::ExileFromHand,
             Self::ExileFromHandLinked | Self::ExileFromHandLinkedFaceDownLook => {
                 Self::ExileFromHand
