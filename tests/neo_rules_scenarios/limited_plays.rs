@@ -90,7 +90,17 @@ fn two_ordinary_plays_share_the_limit_and_an_uncommitted_cast_reserves_neither()
     reject(&mut cast_both, land_play.clone());
     assert!(cast_both.observe(player).paid_exile_allowances.is_empty());
 
+    // A possible opponent-controlled return enables the casting rollback checkpoint.
+    let linker = put(&mut game, player, "Banishing Light", Zone::Battlefield);
+    let linked = put(&mut game, player.other(), "Grizzly Bears", Zone::Exile);
+    game.state.exile_links.push(ExileLink {
+        source: game.object_ref(linker),
+        exiled: game.object_ref(linked),
+        return_zone: Zone::Battlefield,
+        ability_origin: None,
+    });
     act(&mut game, first_play.clone());
+    assert!(game.state.cast_rollback.is_some());
     game.finish_cast_rollback(false);
     assert_eq!(game.observe(player).paid_exile_allowances[0].remaining, 2);
     let revision = game.revision();
