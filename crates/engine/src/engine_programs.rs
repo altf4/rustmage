@@ -2,8 +2,8 @@
 use super::*;
 use crate::cards::CapturedSpellModification;
 use crate::cards::{
-    CastFilter, CastTarget, CreatureCastQualifier, SearchFilter, StaticAbilityFragment,
-    TriggerLimit, TurnCallbackEvent,
+    CastFilter, CastTarget, CreatureCastQualifier, ExileCastColor, SearchFilter,
+    StaticAbilityFragment, TriggerLimit, TurnCallbackEvent,
 };
 
 /// Effective characteristics of the committed spell face at the cast event.
@@ -8952,7 +8952,13 @@ impl Game {
                     self.grant_exiled_result_play(item.controller, false, Some(subtype));
                 }
                 Instruction::GrantExiledResultSpellColorCount(count) => {
-                    self.grant_remembered_exile_spell_color_count(item.controller, count);
+                    self.grant_remembered_exile_cast_color(
+                        item.controller,
+                        ExileCastColor::SpellColorCount(count),
+                    );
+                }
+                Instruction::GrantExiledResultCastColor(condition) => {
+                    self.grant_remembered_exile_cast_color(item.controller, condition);
                 }
                 Instruction::GrantExiledResultFlexiblePlay
                 | Instruction::GrantExiledResultFlexibleCast => {

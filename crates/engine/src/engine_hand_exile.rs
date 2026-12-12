@@ -1,5 +1,6 @@
 //! Exact hand/discard incarnations and independent ordinary paid exile permissions.
 use super::*;
+use crate::cards::ExileCastColor;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
@@ -60,19 +61,33 @@ impl Game {
         }
     }
 
-    pub(super) fn grant_remembered_exile_spell_color_count(
+    pub(super) fn grant_remembered_exile_cast_color(
         &mut self,
         player: Player,
-        count: crate::cards::ColorCount,
+        condition: ExileCastColor,
     ) {
         let objects = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
         let expiry = ExilePlayExpiry::Turn(self.state.turn);
         for object in objects {
+            if let ExileCastColor::ExiledCard(color) = condition
+                && (self.object_ref(object.card) != object
+                    || ability_world::CharacteristicWorld::colors(self, object.card)
+                        & (1 << color.index())
+                        == 0)
+            {
+                continue;
+            }
             if let Some(permission) =
                 self.grant_exile_play_permission_with_expiry(player, object, None, expiry)
             {
                 permission.cast_only = true;
-                permission.spell_color_count = Some(count);
+                match condition {
+                    ExileCastColor::ExiledCard(_) => {}
+                    ExileCastColor::Spell(color) => permission.spell_color = Some(color),
+                    ExileCastColor::SpellColorCount(count) => {
+                        permission.spell_color_count = Some(count)
+                    }
+                }
             }
         }
     }

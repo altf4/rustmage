@@ -581,6 +581,15 @@ pub enum ColorCount {
     OtherThan(u8),
 }
 
+/// Choose whether the color condition applies once to the exiled card or to each proposed spell.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ExileCastColor {
+    ExiledCard(ChoiceColor),
+    Spell(ChoiceColor),
+    SpellColorCount(ColorCount),
+}
+
 /// A condition on the actual mana spent to activate a resolving ability.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -3586,6 +3595,7 @@ pub enum Instruction {
     GrantExiledResultPlayWithFreeSubtype(&'static str),
     /// Only cast matching spell faces of the exact remembered exiles this turn.
     GrantExiledResultSpellColorCount(ColorCount),
+    GrantExiledResultCastColor(ExileCastColor),
     /// Allow ordinary plays of the preceding exact exile results through cleanup.
     GrantExiledResultFlexiblePlay,
     /// Allow casting the preceding exact exile results until the end of your next turn.

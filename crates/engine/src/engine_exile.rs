@@ -40,6 +40,8 @@ pub struct ExilePlayPermission {
     /// Restrict only this permission by the colors of the selected spell face.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub spell_color_count: Option<crate::cards::ColorCount>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spell_color: Option<crate::cards::ChoiceColor>,
     /// A distinct play permission: charge this generic fee for spells, or
     /// put a land played via this permission onto the battlefield tapped.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -170,6 +172,7 @@ impl Game {
                 && !p.airbend
                 && !p.waterbend
                 && p.spell_color_count.is_none()
+                && p.spell_color.is_none()
                 && p.player == player
                 && p.object == object
                 && p.expiry.active(self.state.turn)
@@ -211,8 +214,15 @@ impl Game {
                 permission.player == player
                     && permission.object == object
                     && permission.expiry.active(self.state.turn)
-                    && permission.spell_color_count.is_some_and(|count| {
-                        definition.is_none_or(|definition| count.matches(definition.colors()))
+                    && (permission.spell_color_count.is_some() || permission.spell_color.is_some())
+                    && definition.is_none_or(|definition| {
+                        let colors = definition.colors();
+                        permission
+                            .spell_color_count
+                            .is_none_or(|count| count.matches(colors))
+                            && permission
+                                .spell_color
+                                .is_none_or(|color| colors & (1 << color.index()) != 0)
                     })
                     && self.exile_permission_guard(permission)
             })
@@ -743,6 +753,7 @@ impl Game {
                 waterbend: false,
                 requires_subtype: None,
                 spell_color_count: None,
+                spell_color: None,
                 play_surcharge: None,
             },
         );
@@ -1634,6 +1645,7 @@ impl Game {
                 waterbend: false,
                 requires_subtype: None,
                 spell_color_count: None,
+                spell_color: None,
                 play_surcharge: None,
             },
         );
@@ -1819,6 +1831,7 @@ impl Game {
                     waterbend: false,
                     requires_subtype: Some(subtype),
                     spell_color_count: None,
+                    spell_color: None,
                     play_surcharge: None,
                 },
             );
@@ -2052,6 +2065,7 @@ impl Game {
                 waterbend: false,
                 requires_subtype: None,
                 spell_color_count: None,
+                spell_color: None,
                 play_surcharge: None,
             },
         );
