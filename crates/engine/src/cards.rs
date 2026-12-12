@@ -9407,6 +9407,8 @@ pub enum CastFilter {
     SourceChosenManaValueParity,
     /// A committed cast's mana value, or its creature spell's power or toughness.
     SourceChosenNumberMatchesSpell,
+    /// A spell of this subtype sharing a rules name with a card held until this source leaves.
+    SubtypeNamedByTemporaryExile(&'static str),
     PermanentAdventure,
     Permanent,
     Any,
@@ -9535,6 +9537,7 @@ impl CastFilter {
             | Self::CreatureManaValueEqualsSourcePower
             | Self::SourceChosenManaValueParity
             | Self::SourceChosenNumberMatchesSpell
+            | Self::SubtypeNamedByTemporaryExile(_)
             | Self::TargetCount { .. }
             | Self::Targeted { .. }
             | Self::OnlyTargeted { .. }

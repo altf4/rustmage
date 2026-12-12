@@ -2422,6 +2422,21 @@ impl Game {
         spell_traits: SpellCastTraits,
     ) -> bool {
         match filter {
+            CastFilter::SubtypeNamedByTemporaryExile(subtype) => {
+                if !spell_traits.subtypes.has(card, subtype) { return false; }
+                let name = spell_traits.source.and_then(|id| self.copy_recipe(self.object_ref(id)))
+                    .and_then(|recipe| recipe.overrides?.name).unwrap_or_else(|| card.name());
+                let origin = source.temporary_copy.as_ref().map(|copy| copy.active_origin);
+                self.state.exile_links.iter().any(|link| {
+                    let object = &self.state.objects[link.exiled.card as usize];
+                    link.source == source.reference && link.ability_origin == origin
+                        && self.object_ref(link.exiled.card) == link.exiled
+                        && object.zone == Zone::Exile && object.is_card() && !self.exiled_face_down(link.exiled)
+                        && outside_names::names(object.card).map_or_else(
+                            || crate::card_names::same_name(name, object.card.name()),
+                            |names| names.iter().any(|other| crate::card_names::same_name(name, other)))
+                })
+            }
             CastFilter::Convoke => spell_traits.convoke,
             CastFilter::ColorCount(count) => count.matches(spell_traits.source.map_or_else(
                 || card.colors(),
