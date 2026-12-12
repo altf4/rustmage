@@ -86,6 +86,18 @@ pub(super) trait CharacteristicWorld {
             .as_ref()
             .map_or(&[], |rows| rows.as_slice())
     }
+    fn artifact_activated_this_turn(&self, player: Player) -> bool {
+        self.game().state.players[player.index()]
+            .turn_facts
+            .artifact_activated_this_turn
+    }
+    fn artifact_activation_source(&self, object: ObjectRef, last_known: bool) -> bool {
+        if self.reference(object.card) == object {
+            self.object(object.card).zone == Zone::Battlefield && self.kinds(object.card) & 16 != 0
+        } else {
+            last_known
+        }
+    }
     fn exhaust_activated_this_turn(&self, player: Player) -> bool {
         self.game().state.players[player.index()]
             .turn_facts
@@ -161,7 +173,11 @@ pub(super) trait CharacteristicWorld {
             || definition.activation_put_counter(index).is_some()
             || self.named_activation_generic_increase(source) != 0
     }
-    fn controlled_activation_discounts(&self, source: CardId) -> power_up::ActivationDiscounts {
+    fn controlled_activation_discounts(
+        &self,
+        actor: Player,
+        source: CardId,
+    ) -> power_up::ActivationDiscounts {
         let subject = self.object(source);
         let mut discounts = power_up::ActivationDiscounts::default();
         if subject.zone != Zone::Battlefield {
@@ -170,7 +186,9 @@ pub(super) trait CharacteristicWorld {
         let mut query = None;
         for &id in self.static_sources() {
             let provider = self.object(id);
-            if provider.zone != Zone::Battlefield || provider.controller != subject.controller {
+            if provider.zone != Zone::Battlefield
+                || (provider.controller != actor && provider.controller != subject.controller)
+            {
                 continue;
             }
             for fragment in self
@@ -187,6 +205,16 @@ pub(super) trait CharacteristicWorld {
                 else {
                     continue;
                 };
+                if let ActivationReductionAmount::FirstArtifactActivation(_) = amount {
+                    if provider.controller != actor
+                        || self.artifact_activated_this_turn(actor)
+                        || self.kinds(source) & 16 == 0
+                    {
+                        continue;
+                    }
+                } else if provider.controller != subject.controller {
+                    continue;
+                }
                 if kinds != 0 && self.kinds(source) & kinds == 0 {
                     continue;
                 }
@@ -199,7 +227,10 @@ pub(super) trait CharacteristicWorld {
                     continue;
                 }
                 let amount = match amount {
-                    ActivationReductionAmount::Fixed(amount) => u64::from(amount),
+                    ActivationReductionAmount::Fixed(amount)
+                    | ActivationReductionAmount::FirstArtifactActivation(amount) => {
+                        u64::from(amount)
+                    }
                     ActivationReductionAmount::ProviderPower => {
                         u64::try_from(query.stats(id).power.max(0)).unwrap_or(u64::MAX)
                     }
@@ -368,7 +399,7 @@ pub(super) trait CharacteristicWorld {
                             .unwrap_or(u32::MAX)
                     }),
             );
-        self.controlled_activation_discounts(source)
+        self.controlled_activation_discounts(actor, source)
             .with_ordinary(u64::from(ordinary))
     }
     fn other_equip_activation_reduction(&self, actor: Player, source: CardId) -> u32 {
@@ -2688,6 +2719,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     }
     fn unspent_mana(&self, player: Player) -> u128 {
         self.parent.unspent_mana(player)
+    }
+    fn artifact_activated_this_turn(&self, player: Player) -> bool {
+        self.parent.artifact_activated_this_turn(player)
     }
     fn exhaust_activated_this_turn(&self, player: Player) -> bool {
         self.parent.exhaust_activated_this_turn(player)

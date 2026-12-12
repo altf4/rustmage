@@ -128,6 +128,7 @@ pub(super) struct FundingState<'g> {
     damage_history: Option<Rc<funding_damage::DamageHistory>>,
     enduring_story: [bool; 2],
     exhaust_activated: [bool; 2],
+    artifact_activated: [bool; 2],
     permanent_left_battlefield: [bool; 2],
     void_active_this_turn: bool,
     active: Player,
@@ -241,6 +242,9 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
         self.graveyard_borrowing
             .as_ref()
             .map_or(&[], |rows| rows.as_slice())
+    }
+    fn artifact_activated_this_turn(&self, player: Player) -> bool {
+        self.artifact_activated[player.index()]
     }
     fn exhaust_activated_this_turn(&self, player: Player) -> bool {
         self.exhaust_activated[player.index()]
@@ -590,6 +594,7 @@ struct FundingKey {
     damage_history: Option<Rc<funding_damage::DamageHistory>>,
     enduring_story: [bool; 2],
     exhaust_activated: [bool; 2],
+    artifact_activated: [bool; 2],
     permanent_left_battlefield: [bool; 2],
     void_active_this_turn: bool,
     payment_departures: Vec<PaymentDeparture>,
@@ -1478,6 +1483,11 @@ impl<'g> FundingState<'g> {
             .collect();
         let mut result = Self {
             enduring_story: game.state.players.each_ref().map(|p| p.enduring_story),
+            artifact_activated: game
+                .state
+                .players
+                .each_ref()
+                .map(|p| p.turn_facts.artifact_activated_this_turn),
             exhaust_activated: game
                 .state
                 .players
@@ -2586,7 +2596,7 @@ impl<'g> FundingState<'g> {
                         if increase == 0 {
                             power_up::ActivationDiscounts::default()
                         } else {
-                            self.controlled_activation_discounts(entry.id)
+                            self.controlled_activation_discounts(self.actor, entry.id)
                         },
                         increase,
                         None,
@@ -2688,7 +2698,7 @@ impl<'g> FundingState<'g> {
                         if increase == 0 {
                             power_up::ActivationDiscounts::default()
                         } else {
-                            self.controlled_activation_discounts(entry.id)
+                            self.controlled_activation_discounts(self.actor, entry.id)
                         },
                         increase,
                         None,
@@ -3215,6 +3225,8 @@ impl<'g> FundingState<'g> {
                     .iter()
                     .any(|g| g.source == source && g.sacrifice)
             });
+        let artifact_activation = self.object(id).zone == Zone::Battlefield
+            && CharacteristicWorld::kinds(self, id) & 16 != 0;
         let activated_exhaust = step.ability.is_some_and(|index| {
             step.frozen
                 .as_deref()
@@ -3234,6 +3246,7 @@ impl<'g> FundingState<'g> {
                 )
                 .exhaust
         });
+        self.artifact_activated[self.actor.index()] |= artifact_activation;
         if activated_exhaust {
             self.exhaust_activated[self.actor.index()] = true;
         }
@@ -3902,6 +3915,7 @@ impl<'g> FundingState<'g> {
             mana_window_open: self.mana_window_open(goal),
             enduring_story: self.enduring_story,
             exhaust_activated: self.exhaust_activated,
+            artifact_activated: self.artifact_activated,
             permanent_left_battlefield: self.permanent_left_battlefield,
             void_active_this_turn: self.void_active_this_turn,
             payment_departures: self.payment_departures.clone(),
@@ -8516,6 +8530,12 @@ impl FundingState<'_> {
     fn project_paid_mana_use(&mut self, item: &SpellView) {
         if item.is_copy {
             return;
+        }
+        if let Some(source) = item.source {
+            self.artifact_activated[item.controller.index()] |= self.artifact_activation_source(
+                source.object,
+                source.facts.battlefield && source.facts.kinds & 16 != 0,
+            );
         }
         let Some(key) = item.mana_activation_key() else {
             return;

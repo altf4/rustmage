@@ -37,6 +37,8 @@ pub struct StaticAbilityGroup {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActivationReductionAmount {
     Fixed(u32),
+    /// This player's first activation of an artifact permanent in the current turn.
+    FirstArtifactActivation(u32),
     /// Sample this discount provider's live power before the cost is locked.
     ProviderPower,
 }

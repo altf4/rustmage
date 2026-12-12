@@ -9367,11 +9367,13 @@ impl Game {
                 self.tap_objects_as(actor, &[card]);
                 let creature = self.is_creature(card);
                 let activated_object = self.object_ref(card);
+                let was_artifact = self.current_kinds(card) & 16 != 0;
                 if grant.sacrifice {
                     self.sacrifice_batch(&[(actor, card)]);
                 }
                 let bonus = bonus.with_event_effects(self, actor, Some(activated_object));
                 self.add_mana_tap_event(actor, activated_object, bonus, production, quality);
+                self.record_artifact_activation(actor, activated_object, was_artifact);
                 self.creature_ability_activated(actor, creature, activated_object, None);
                 self.state.passes = 0;
             }
@@ -9386,6 +9388,7 @@ impl Game {
                 self.tap_objects_as(actor, &[card]);
                 let bonus = bonus.with_event_effects(self, actor, Some(source));
                 self.add_mana_tap_event(actor, source, bonus, production, quality);
+                self.record_artifact_activation(actor, source, false);
                 if self.state.activation_observers.is_some() {
                     self.creature_ability_activated(
                         actor,

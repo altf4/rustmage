@@ -178,6 +178,11 @@ impl Game {
         };
         if matches!(item.kind, StackKind::ActivatedAbility { .. }) && !item.is_copy {
             self.record_permanent_activation(identity.object);
+            self.record_artifact_activation(
+                item.controller,
+                identity.object,
+                identity.facts.battlefield && identity.facts.kinds & 16 != 0,
+            );
         }
         if let StackKind::ActivatedAbility { ability } = item.kind
             && !item.is_copy

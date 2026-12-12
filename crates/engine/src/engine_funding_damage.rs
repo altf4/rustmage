@@ -147,6 +147,7 @@ impl FundingState<'_> {
             state.food_sacrificed_this_turn = self.food_sacrificed[player.index()];
             state.enduring_story = self.enduring_story[player.index()];
             state.turn_facts.exhaust_activated_this_turn = self.exhaust_activated[player.index()];
+            state.turn_facts.artifact_activated_this_turn = self.artifact_activated[player.index()];
             state.turn_facts.permanent_left_battlefield =
                 self.permanent_left_battlefield[player.index()];
             state.life_lost_this_turn = self.life_lost[player.index()];

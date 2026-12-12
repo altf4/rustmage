@@ -300,6 +300,8 @@ pub struct TurnFactsView {
     /// Actual committed activation history, retained even before a provider enters.
     #[serde(skip_serializing_if = "is_false")]
     pub exhaust_activated_this_turn: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub artifact_activated_this_turn: bool,
     /// A nonempty coin-flip batch has taken place for this player this turn.
     #[serde(skip_serializing_if = "is_false")]
     pub coin_flipped_this_turn: bool,
@@ -653,6 +655,7 @@ impl Game {
         // keep the facts visible after their source leaves or changes controller.
         let observer = self.state.players.iter().any(|p| {
             p.turn_facts.exhaust_activated_this_turn
+                || p.turn_facts.artifact_activated_this_turn
                 || p.turn_facts.coin_flipped_this_turn
                 || p.turn_facts.bent_elements != 0
         }) || self.state.objects.iter().enumerate().any(|(id, o)| {
