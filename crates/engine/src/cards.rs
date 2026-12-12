@@ -5050,6 +5050,12 @@ pub enum Instruction {
     /// Only this independent occurrence of "target" requires exactly the announced X.
     TargetGroupExactlyX(u16),
     DestroyCombatDamagedPlayersPermanents,
+    /// Copy a permanent with replaced colors, base power/toughness and creature subtypes. Other card subtypes are retained.
+    CreateCreatureFormCopyToken {
+        subtype: &'static str,
+        colors: u8,
+        base: (i16, i16),
+    },
     CreateCopyTokenWithExceptions {
         subject: Subject,
         amount: u16,

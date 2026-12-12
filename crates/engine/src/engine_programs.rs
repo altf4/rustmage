@@ -11422,6 +11422,19 @@ impl Game {
                         }
                     });
                 }
+                Instruction::CreateCreatureFormCopyToken {
+                    subtype,
+                    colors,
+                    base,
+                } => {
+                    if let Some(recipe) = self.recipe_for_subject(&item, Subject::Targets) {
+                        self.stage_copy_creation(
+                            item.controller,
+                            recipe.with_creature_form(subtype, colors, base),
+                            1,
+                        );
+                    }
+                }
                 Instruction::CreateCopyToken { subject, amount }
                 | Instruction::CreateTappedCopyToken { subject, amount }
                 | Instruction::CreateCopyTokenWithExceptions {
