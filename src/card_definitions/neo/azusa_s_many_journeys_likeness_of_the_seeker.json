@@ -4,7 +4,7 @@
   "oracle_id": "02c60b8b-f665-4279-a00f-ae03991df4a6",
   "facts_sha256": "249147f290877b4b3041ab9fed89a1b734ef65c1059de1d7024e9a9d9193a3b0",
   "physical_metadata_sha256": "9b1d05415b8d3268d1587f5e97d87d389f0fa1181d6023669161e38161ea3456",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AzusasManyJourneys.java",
   "java_sha256": "1346e60b2b58eb872aadae754f6f48b054b5dcb28d4269fb5ae18d33613b5611",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/sagas.rs::chapters_resolve_in_printed_order_and_return_the_new_back_face",
   "scryfall_reference": {
     "scryfall_id": "e8a51d2a-1582-4bad-995c-e7fe9f810149",
     "set": "neo",

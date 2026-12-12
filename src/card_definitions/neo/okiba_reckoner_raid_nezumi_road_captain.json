@@ -4,7 +4,7 @@
   "oracle_id": "54257132-c67a-4c19-bada-08e7025c2929",
   "facts_sha256": "d08a246f076b642426c2d509c68e768070632b1b9d082d712aba60b3d9dc998c",
   "physical_metadata_sha256": "7b86d62cf32804889272ce2ba6e4cdb80ebe1c94695a579810521259cff45a97",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OkibaReckonerRaid.java",
   "java_sha256": "a18e0eeb9985fee19ccb8fda5eb391045848f1a3c1084edd86572f8db337db8a",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/sagas.rs::chapters_resolve_in_printed_order_and_return_the_new_back_face",
   "scryfall_reference": {
     "scryfall_id": "4f0582b4-d951-4450-b158-4a34109e48cd",
     "set": "neo",

@@ -4,7 +4,7 @@
   "oracle_id": "81622cf6-3021-4ad4-933d-a7e3d8ac817f",
   "facts_sha256": "133fb8419bcfb60370601d585a1b1f0257a617cba43f75da28e8d2478d42f344",
   "physical_metadata_sha256": "9d8066d0b0d45512ce3d3d4a10410591525af0a8ffec7ad6128b1adf26d47d5f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TributeToHorobi.java",
   "java_sha256": "b2842b08fd12d8f947e939aebc6b15348f737af5448904d43ba9a5bfe158df54",
@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/sagas.rs::chapters_resolve_in_printed_order_and_return_the_new_back_face",
   "scryfall_reference": {
     "scryfall_id": "54613f38-ca91-4764-b1fe-60cd83707fb4",
     "set": "neo",

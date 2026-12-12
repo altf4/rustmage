@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "84d5a892342e8bb80f4945f620b85a65038212de8a53b6602b4f14dcdf8e38c7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheShatteredStatesEra.java",
   "java_sha256": "aa3cae8703f4057f1af80e15427a2d22ce11328a12d3bcb96a68ab82c1676a47",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/sagas.rs::chapters_resolve_in_printed_order_and_return_the_new_back_face",
   "scryfall_reference": {
     "scryfall_id": "517392f6-d3fd-4c59-8317-2a3595ab7562",
     "set": "neo",

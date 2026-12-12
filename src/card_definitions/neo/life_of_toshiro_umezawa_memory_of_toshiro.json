@@ -4,7 +4,7 @@
   "oracle_id": "0a708566-2994-47b3-8d89-0547cc115e7c",
   "facts_sha256": "57153166478478779348b3c2bd44ff60d548406b969e865261279c1eb815e4ac",
   "physical_metadata_sha256": "230d0bb8ef14573df62d91b01a8aa478f4eb2f4878acc50c82829d693986371c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LifeOfToshiroUmezawa.java",
   "java_sha256": "e932e073737adf71a2387d34ee98d9b29654202ddb315675aa043d6320d4e267",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/sagas.rs::chapters_resolve_in_printed_order_and_return_the_new_back_face",
   "scryfall_reference": {
     "scryfall_id": "f7f4adf7-b871-417b-8904-7f024ca21486",
     "set": "neo",

@@ -1,1 +1,41 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 1 },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::DamagePlayersAndPermanents {
+                players: PlayerSet::Opponent,
+                permanent_controllers: PlayerSet::Opponent,
+                kinds: 64,
+                amount: AmountValue::Fixed(1),
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 2 },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::DelayNextCreatureSpell { ability: 3 }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 3 },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ExileBattlefieldSourceReturn {
+                transformed: true,
+                under_owner: false,
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::DelayedSpellCastCreature,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::AddCastEntryCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+            }],
+        },
+    ],
+    extras: &CardExtras {
+        transforming_double_face: true,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};

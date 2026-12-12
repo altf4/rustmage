@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "11a8ea850eb2d91eab02e0cbb664af110af2acb5938b5dbe6ed1251dcd161a68",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KumanoFacesKakkazan.java",
   "java_sha256": "9d360c1d7ae337170e7d7618397f727d7460168aeca98e050a683a6c88b93fb1",
@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/sagas.rs::chapters_resolve_in_printed_order_and_return_the_new_back_face",
   "scryfall_reference": {
     "scryfall_id": "28d92cad-45b0-479d-97fc-c175f3a3f259",
     "set": "neo",

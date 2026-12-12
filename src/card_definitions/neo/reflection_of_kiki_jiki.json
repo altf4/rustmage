@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "b09618b69062bb5c042a8d96e3e08bc99512d16439e3a2622ef68207bfbac1d6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FableOfTheMirrorBreaker.java",
   "java_sha256": "ebbbc37c7690e8cf4037a89112ed96439e62fd46bf8cdbd59382ef4276df288c",
@@ -141,7 +141,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/sagas.rs::chapters_resolve_in_printed_order_and_return_the_new_back_face",
   "scryfall_reference": {
     "scryfall_id": "24c0d87b-0049-4beb-b9cb-6f813b7aa7dc",
     "set": "neo",
