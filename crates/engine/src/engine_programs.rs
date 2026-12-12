@@ -1008,6 +1008,13 @@ impl Game {
                         TriggerCondition::SelfNontokenDies => {
                             source.reference == event.before.reference && !event.before.is_token()
                         }
+                        TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary => event.before.is_creature(),
+                        TriggerCondition::SelfEntersOrOtherControlledNontokenSubtypeDies(subtype) => {
+                            source.reference != event.before.reference
+                                && source.controller == event.before.controller
+                                && !event.before.is_token()
+                                && event.before.has_subtype(subtype)
+                        }
                         TriggerCondition::SelfDies | TriggerCondition::SelfEntersOrDies => {
                             source.reference == event.before.reference
                         }
@@ -1378,6 +1385,7 @@ impl Game {
                     | TriggerCondition::SelfEntersOrTurnsFaceUp
                     | TriggerCondition::SelfEntersOrAttacks
                     | TriggerCondition::SelfEntersOrAttacksWhileSaddled
+                    | TriggerCondition::SelfEntersOrOtherControlledNontokenSubtypeDies(_)
                     | TriggerCondition::SelfEntersOrDies => same,
                     TriggerCondition::CreaturesFromGraveyardEnterYou { .. }
                     | TriggerCondition::CreaturesEnterYouWithoutManaSpent
@@ -1421,6 +1429,7 @@ impl Game {
                     | TriggerCondition::CreatureCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardEntersYourGraveyard
                     | TriggerCondition::LandCardsEnterYourGraveyard
+                    | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary
                     | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                     | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled

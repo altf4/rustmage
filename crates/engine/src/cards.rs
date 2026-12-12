@@ -10253,6 +10253,8 @@ pub enum TriggerCondition {
     PermanentCardsEnterYourGraveyard,
     /// A separate trigger for each permanent card moved from your library to your graveyard.
     PermanentCardEntersYourGraveyardFromLibrary,
+    /// One printed ability with pre-departure creature deaths and post-move library arrivals.
+    CreatureDiesOrCreatureCardEntersGraveyardFromLibrary,
     /// One occurrence for a simultaneous batch of land cards from your library.
     LandCardsEnterYourGraveyardFromLibrary,
     LandCardsEnterYourGraveyard,
@@ -10522,6 +10524,8 @@ pub enum TriggerCondition {
     /// The exact source dies, or another controlled nontoken permanent with this subtype dies.
     SelfOrOtherControlledSubtypeDies(&'static str),
     SelfOrOtherControlledSubtypesDie(&'static [&'static str]),
+    /// Self enters, or another nontoken permanent of this subtype dies under your control.
+    SelfEntersOrOtherControlledNontokenSubtypeDies(&'static str),
     SelfOrOtherControlledNontokenSubtypeDies(&'static str),
     /// A creature controlled by this observer was legendary immediately before it died.
     ControlledLegendaryCreatureDies,

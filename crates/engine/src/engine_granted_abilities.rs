@@ -143,7 +143,8 @@ impl Game {
                             | TriggerCondition::CreatureCardsEnterYourGraveyard
                             | TriggerCondition::CreatureCardEntersYourGraveyard
                             | TriggerCondition::LandCardsEnterYourGraveyard
-                            | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
+                            | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary
+                    | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                             | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                             | TriggerCondition::SpellCast { .. }
                             | TriggerCondition::SpellCastUsingSourceMana(_)
