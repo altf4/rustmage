@@ -1,5 +1,5 @@
 //! Explicit scalar declarations and complete interval domains. Work is bounded by
-//! immutable threshold breakpoints and at most 33 funding queries per segment, never X.
+//! immutable threshold breakpoints and logarithmic funding queries per segment, never X.
 use super::*;
 use crate::cards::CastFilter;
 
@@ -284,6 +284,7 @@ impl Game {
                 }
             }
         }
+        let count_discount = current.is_some_and(|a| self.add_target_price_x_cuts(a, &mut cuts));
         cuts.retain(|&cut| (minimum..=end).contains(&cut));
         cuts.sort_unstable();
         cuts.dedup();
@@ -293,6 +294,17 @@ impl Game {
             if let Some(a) = current {
                 let mut candidate = a.clone();
                 candidate.item.x = Some(x);
+                if self.exact_x_target_group(&candidate.item).is_some()
+                    || card.targets_up_to_x()
+                    || candidate.item.program().is_some_and(|(_, program)| {
+                        matches!(
+                            program.first(),
+                            Some(Instruction::UpToTargets(AmountValue::ChosenX))
+                        )
+                    })
+                {
+                    candidate.plan = self.target_spec(&candidate.item);
+                }
                 candidate.plan = candidate.plan.bind_chosen_x_mana_ceiling(x);
                 return candidate
                     .cost_options()
@@ -324,23 +336,40 @@ impl Game {
             {
                 continue;
             }
-            if forbidden.contains(&(card.fixed_mana_value() + symbols * u64::from(lo)))
-                || !fundable(lo)
-            {
+            if forbidden.contains(&(card.fixed_mana_value() + symbols * u64::from(lo))) {
                 continue;
             }
-            let (mut left, mut right) = (u64::from(lo), u64::from(hi));
-            while left < right {
-                let mid = left + (right - left).div_ceil(2);
-                if fundable(mid as u32) {
-                    left = mid;
-                } else {
-                    right = mid - 1;
+            let (mut left, mut right) = (lo, hi);
+            let range = if fundable(lo) {
+                while left < right {
+                    let mid = left + (right - left).div_ceil(2);
+                    if fundable(mid) {
+                        left = mid;
+                    } else {
+                        right = mid - 1;
+                    }
                 }
-            }
-            let range = XInterval {
-                minimum: lo,
-                maximum: left as u32,
+                XInterval {
+                    minimum: lo,
+                    maximum: left,
+                }
+            } else if count_discount && lo < hi && fundable(hi) {
+                // Each newly available target can reduce the total by more than
+                // the next X symbol increases it. Locate the first payable value.
+                while left < right {
+                    let mid = left + (right - left) / 2;
+                    if fundable(mid) {
+                        right = mid;
+                    } else {
+                        left = mid + 1;
+                    }
+                }
+                XInterval {
+                    minimum: left,
+                    maximum: hi,
+                }
+            } else {
+                continue;
             };
             if let Some(last) = intervals.last_mut()
                 && u64::from(last.maximum) + 1 == u64::from(range.minimum)

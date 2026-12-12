@@ -137,6 +137,100 @@ impl Game {
                 || self.visit_opposing_target_life_costs(actor, |_, _| true))
     }
 
+    /// Isolate changes in the set or number of targets available at each X.
+    /// A homogeneous count-only discount is monotonic on each side of saturation.
+    pub(super) fn add_target_price_x_cuts(&self, a: &Announcement, cuts: &mut Vec<u64>) -> bool {
+        let card = a.item.source.expect("spell cost source").card;
+        if !self.cast_requires_target_payment(a.item.controller, card)
+            && !card.has_target_cost_modifier()
+        {
+            return false;
+        }
+        if a.item.mode.is_none()
+            && let Some(modes) = a.item.modes()
+        {
+            for index in 0..modes.len() {
+                let mut choice = a.clone();
+                choice.item.mode = Some(index as u16);
+                self.add_target_price_x_cuts_for_mode(&choice, cuts, false);
+            }
+            return false;
+        }
+        self.add_target_price_x_cuts_for_mode(a, cuts, true)
+    }
+
+    fn add_target_price_x_cuts_for_mode(
+        &self,
+        a: &Announcement,
+        cuts: &mut Vec<u64>,
+        allow_count_only: bool,
+    ) -> bool {
+        let Some((plan, program)) = a.item.program() else {
+            return false;
+        };
+        let card = a.item.source.expect("spell cost source").card;
+        let group = self
+            .exact_x_target_group(&a.item)
+            .map(|(group, _)| group)
+            .or_else(|| {
+                (card.targets_up_to_x()
+                    || program.iter().any(|instruction| {
+                        matches!(
+                            instruction,
+                            Instruction::UpToTargets(AmountValue::ChosenX)
+                                | Instruction::DamageDividedScaled(AmountValue::ChosenX)
+                                | Instruction::DistributeCountersScaled {
+                                    total: AmountValue::ChosenX,
+                                    ..
+                                }
+                                | Instruction::DistributeCountersX { .. }
+                        )
+                    }))
+                .then_some(0)
+            });
+        if let Some((spec, base)) = plan.chosen_x_mana_ceiling() {
+            let strict = u64::from(matches!(spec.rule, TargetRule::ManaValueLessThanX { .. }));
+            self.visit_item_targets(&a.item, *base, |target| {
+                if let Target::Card(id) = target {
+                    cuts.push(self.object_mana_value(id).saturating_add(strict));
+                }
+                false
+            });
+        }
+        let Some(spec) = group.and_then(|group| plan.group(group)) else {
+            return false;
+        };
+        let rule = match spec.rule {
+            TargetRule::Grouped { base, .. } => *base,
+            _ => plan
+                .chosen_x_mana_ceiling()
+                .map_or(spec.rule, |(_, base)| *base),
+        };
+        let mut count = 0u64;
+        self.visit_item_targets(&a.item, rule, |_| {
+            count += 1;
+            false
+        });
+        let only_count = allow_count_only
+            && matches!(plan, TargetPlan::Single(_))
+            && !matches!(spec.rule, TargetRule::Grouped { .. })
+            && plan.chosen_x_mana_ceiling().is_none()
+            && self.mana_change_per_target(a.item.controller) < 0
+            && card.additional_target_mana().is_none()
+            && !card.has_target_cost_modifier()
+            && a.additional_cost().is_none()
+            && !self.visit_opposing_target_life_costs(a.item.controller, |_, _| true);
+        if only_count {
+            cuts.push(count);
+            cuts.push(count + 1);
+        } else {
+            // Independent target groups and target-specific payments can make different
+            // sizes affordable. Only actual candidates can create new cardinalities.
+            cuts.extend(1..=count + 1);
+        }
+        only_count
+    }
+
     pub(super) fn target_evidence_threshold(&self, a: &Announcement) -> Option<u64> {
         let additional = a.printed_additional_cost()?;
         if additional.kind != EffectChoiceKind::CollectEvidenceForTargetManaValue {

@@ -179,3 +179,105 @@ fn copied_spells_can_change_targets_without_paying_a_new_price() {
     settle(&mut game);
     assert_eq!(game.state.players[p.index()].life, 22);
 }
+
+const X_CREATURES: TargetPlan = TargetPlan::Single(TargetSpec {
+    rule: TargetRule::creature_you_control(),
+    min: 0,
+    max: usize::MAX,
+});
+const EXACT_SCALAR: CardRules = CardRules {
+    effect: Effect::Spell(X_CREATURES, &[Instruction::TargetsExactlyX]),
+    extras: &CardExtras {
+        x_symbols: 1,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const BOUNDED_SCALAR: CardRules = CardRules {
+    effect: Effect::Spell(X_CREATURES, &[]),
+    extras: &CardExtras {
+        x_symbols: 1,
+        targets_up_to_x: true,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn target_discounts_allow_positive_x_islands_and_stop_at_target_saturation() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GoblinPiker, &PROVIDER),
+        (opt, &EXACT_SCALAR),
+        (Card::Shock, &BOUNDED_SCALAR),
+    ]);
+    for p in [Player::P0, Player::P1] {
+        for optional in [false, true] {
+            let mut game = scenario(p);
+            let a = put(&mut game, p, "Goblin Piker", Zone::Battlefield);
+            put(&mut game, p, "Goblin Piker", Zone::Battlefield);
+            let spell = put(
+                &mut game,
+                p,
+                if optional { "Shock" } else { "Opt" },
+                Zone::Hand,
+            );
+            put(
+                &mut game,
+                p.other(),
+                "Thalia, the Survivor",
+                Zone::Battlefield,
+            );
+            game.state.players[p.index()].mana = [0; 6];
+            game.state.players[p.index()].mana[if optional { 3 } else { 1 }] = 1;
+            let begin = Action::AnnounceCast { card: spell };
+            let index = game
+                .legal_actions()
+                .iter()
+                .position(|legal| *legal == begin)
+                .unwrap();
+            let mut indexed = game.clone();
+            indexed.apply_index(p, indexed.revision(), index).unwrap();
+            act(&mut game, begin);
+            assert_eq!(game.snapshot(), indexed.snapshot());
+            let upper = if optional { 3 } else { 2 };
+            assert_eq!(
+                game.x_choice().unwrap().intervals,
+                vec![XInterval {
+                    minimum: 1,
+                    maximum: upper
+                }]
+            );
+            let legal = game.legal_actions();
+            let values: Vec<_> = legal
+                .iter()
+                .filter_map(|a| match a {
+                    Action::ChooseX { value } => Some(*value),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(values, (1..=upper).collect::<Vec<_>>());
+            reject(&mut game, Action::ChooseX { value: 0 });
+            reject(&mut game, Action::ChooseX { value: upper + 1 });
+            let mut restored = game.clone();
+            let checkpoint = game.snapshot();
+            for value in values {
+                restored.restore(&checkpoint).unwrap();
+                let action = Action::ChooseX { value };
+                let index = legal.iter().position(|legal| *legal == action).unwrap();
+                let mut indexed = restored.clone();
+                indexed.apply_index(p, indexed.revision(), index).unwrap();
+                act(&mut restored, action);
+                assert_eq!(restored.snapshot(), indexed.snapshot());
+            }
+            act(&mut game, Action::ChooseX { value: 1 });
+            act(&mut game, target(a));
+            if game.legal_actions().contains(&Action::FinishTargets) {
+                act(&mut game, Action::FinishTargets);
+            }
+            pay(&mut game);
+            assert_eq!(game.state.stack.last().unwrap().x, Some(1));
+            assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+        }
+    }
+}
