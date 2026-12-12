@@ -84,8 +84,8 @@ fn linked_land_play_rechecks_the_exile_and_tracks_the_player_and_last_known_land
     }
     let card = g.object_ref(grave);
     let bad = g.object_ref(hand);
-    reject(&mut g, Action::ChooseEffectObject { object: bad });
-    act(&mut g, Action::ChooseEffectObject { object: card });
+    reject(&mut g, Action::SelectResolutionExile { object: bad });
+    act(&mut g, Action::SelectResolutionExile { object: card });
     settle(&mut g);
     assert_eq!(g.object_view(grave).zone, Zone::Exile);
     act(&mut g, Action::PlayLand { card: hand });
@@ -108,8 +108,8 @@ fn linked_card_types_are_counted_once_and_filter_privately_selected_spell_faces(
     let p = Player::P0;
     let mut g = scenario(p);
     let source = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
-    let first = put(&mut g, p.other(), "Ornithopter", Zone::Exile);
-    let duplicate = put(&mut g, p, "Ornithopter", Zone::Exile);
+    let first = put(&mut g, p.other(), "Iron Apprentice", Zone::Exile);
+    let duplicate = put(&mut g, p, "Iron Apprentice", Zone::Exile);
     let top = put(&mut g, p, "Frolicking Familiar", Zone::Library);
     let golem = put(&mut g, p, "Meteor Golem", Zone::Hand);
     let source = g.object_ref(source);
@@ -213,9 +213,9 @@ fn death_excludes_its_own_graveyard_arrival_and_requires_the_exact_number_of_cou
     act(&mut g, Action::Pass);
     act(&mut g, Action::Pass);
     let own = g.object_ref(source);
-    reject(&mut g, Action::ChooseEffectObject { object: own });
+    reject(&mut g, Action::SelectResolutionExile { object: own });
     let exiled = g.object_ref(grave);
-    act(&mut g, Action::ChooseEffectObject { object: exiled });
+    act(&mut g, Action::SelectResolutionExile { object: exiled });
     let branch = g.snapshot();
     for mode in 0..2 {
         g.restore(&branch).unwrap();
