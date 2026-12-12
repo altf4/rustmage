@@ -45,11 +45,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(1),
                 },
-                Instruction::GrantLimitedExilePlays {
-                    limit: 1,
-                    next_turn: false,
-                    life_instead_of_mana: false,
-                },
                 Instruction::IfExiledLibraryCard {
                     land: false,
                     skip: 1,
@@ -57,6 +52,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::ReflexiveWithTargetLimit {
                     ability: 0,
                     limit: AmountValue::RememberedExileManaValue,
+                },
+                Instruction::GrantLimitedExilePlays {
+                    limit: 1,
+                    next_turn: false,
+                    life_instead_of_mana: false,
                 },
             ],
             guard: ActivationGuard::Always,

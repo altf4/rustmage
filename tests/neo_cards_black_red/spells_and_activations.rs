@@ -209,7 +209,7 @@ fn targeted_spells_damage_destroy_and_reward_the_caster() {
     let ogre = put(&mut g, p, "Unstoppable Ogre", Zone::Hand);
     cast(&mut g, ogre, None);
     pair(&mut g);
-    choose_target(&mut g, Target::Card(wall));
+    place_simultaneous_triggers(&mut g, Some(Target::Card(wall)));
     settle(&mut g);
     g.begin_step(Step::BeginCombat);
     pair(&mut g);
@@ -333,6 +333,7 @@ fn a_single_qualifying_attack_generates_each_printed_reward() {
             assert_eq!(g.object_view(top).zone, Zone::Exile);
         } else {
             g.begin_step(Step::Main2);
+            g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
             assert!(
                 g.legal_actions()
                     .iter()

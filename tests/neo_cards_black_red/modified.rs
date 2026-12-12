@@ -7,7 +7,7 @@ fn removing_the_last_modification_after_cast_preserves_the_printed_bonus() {
     for name in ["Lethal Exploit", "Flame Discharge"] {
         let mut g = scenario(p);
         let m = put(&mut g, p, "Bear Cub", Zone::Battlefield);
-        let victim = put(&mut g, p.other(), "Colossal Dreadmaw", Zone::Battlefield);
+        let victim = put(&mut g, p.other(), "Gigantosaurus", Zone::Battlefield);
         g.add_counter(m, CounterKind::Charge, 1);
         let source = put(&mut g, p, name, Zone::Hand);
         act(&mut g, Action::AnnounceCast { card: source });
@@ -21,7 +21,7 @@ fn removing_the_last_modification_after_cast_preserves_the_printed_bonus() {
         if name == "Flame Discharge" {
             assert_eq!(g.object_view(victim).damage, 3);
         } else {
-            assert_eq!(stats(&g, victim), (3, 3));
+            assert_eq!(stats(&g, victim), (7, 7));
         }
     }
 }

@@ -207,6 +207,12 @@ fn legendary_triggers_use_exact_exiles_deaths_and_token_names() {
     pay(&mut g);
     pair(&mut g);
     choose_target(&mut g, Target::Player(p.other()));
+    assert_eq!(g.object_view(top).zone, Zone::Exile);
+    assert_eq!(
+        g.state.stack.last().unwrap().reflexive_target_limit,
+        Some(4)
+    );
+    assert_eq!(g.observe(p).paid_exile_allowances.len(), 1);
     g.move_object(top, Zone::Hand);
     settle(&mut g);
     assert_eq!(g.state.players[p.other().index()].life, 16);
@@ -248,6 +254,8 @@ fn artifact_entries_sacrifices_and_delayed_returns() {
     let synth = put(&mut g, p, "Experimental Synthesizer", Zone::Hand);
     let top = put(&mut g, p, "Mountain", Zone::Library);
     cast(&mut g, synth, None);
+    pair(&mut g);
+    place_simultaneous_triggers(&mut g, None);
     settle(&mut g);
     assert_eq!(g.object_view(top).zone, Zone::Exile);
     assert_eq!(g.counter_count(reactor, CounterKind::Charge), 2);
@@ -325,7 +333,7 @@ fn artifact_entries_sacrifices_and_delayed_returns() {
 fn voltage_surge_and_smelter_reward_only_paid_artifacts() {
     let p = Player::P1;
     let mut g = scenario(p);
-    let victim = put(&mut g, p.other(), "Colossal Dreadmaw", Zone::Battlefield);
+    let victim = put(&mut g, p.other(), "Gigantosaurus", Zone::Battlefield);
     let boots = put(&mut g, p, "Swiftfoot Boots", Zone::Battlefield);
     let spell = put(&mut g, p, "Voltage Surge", Zone::Hand);
     act(&mut g, Action::AnnounceCast { card: spell });

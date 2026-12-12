@@ -15,6 +15,19 @@ fn pair(g: &mut Game) {
     act(g, Action::Pass);
 }
 
+fn place_simultaneous_triggers(g: &mut Game, target: Option<Target>) {
+    loop {
+        match g.state.pending {
+            Pending::OrderTriggers { .. } => choose(g, |a| matches!(a, Action::PutTrigger { .. })),
+            Pending::Targets { .. } => spells_and_activations::choose_target(
+                g,
+                target.expect("this trigger requires a target"),
+            ),
+            _ => return,
+        }
+    }
+}
+
 #[test]
 fn reconfigure_equipment_pays_the_printed_cost_and_moves_its_grants() {
     for (name, power, toughness, keyword, payment) in [
