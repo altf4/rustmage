@@ -3291,6 +3291,9 @@ pub struct LifeTriggerView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Pending {
+    AsTransform {
+        player: Player,
+    },
     OutsideSourcePlay {
         player: Player,
     },
@@ -3860,6 +3863,7 @@ struct State {
     delayed_upkeep_tokens: Option<Box<Vec<SpellView>>>,
     modal_history: modal_history::Rows,
     face_changes: faces::Rows,
+    transform_choices: Option<Box<faces::TransformBatch>>,
     room_state: Option<std::sync::Arc<rooms::RoomState>>,
     ability_resolutions: ability_resolutions::Rows,
     activation_ordinals: Option<SharedVec<ActivationOrdinalView>>,
@@ -5100,6 +5104,9 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub noted_life: Option<Box<Vec<(ObjectRef,i128)>>>,
     pub aura_entry: Option<entries::AuraEntryView>,
+    /// The public transforming permanent whose controller currently chooses.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_transform: Option<ObjectRef>,
     pub entry_life: Option<entries::EntryLifeView>,
     pub entry_replacement: Option<entry_tap::EntryTapView>,
     pub entry_timestamps: Option<entries::EntryTimestampView>,
@@ -5475,6 +5482,7 @@ impl Game {
                 delayed_upkeep_tokens: None,
                 modal_history: None,
                 face_changes: None,
+                transform_choices: None,
                 room_state: None,
                 ability_resolutions: None,
                 activation_ordinals: None,
@@ -5709,6 +5717,7 @@ impl Game {
             | Pending::CardName { player, .. }
             | Pending::EntryLife { player }
             | Pending::EntryBehold { player }
+            | Pending::AsTransform { player }
             | Pending::AuraEntry { player }
             | Pending::TokenChoice { player, .. }
             | Pending::KeywordChoice { player, .. }
@@ -6039,6 +6048,9 @@ impl Game {
                 if self.advance_replacements(true) {
                     break;
                 }
+                if self.state.transform_choices.is_some() && self.advance_transform_choices() {
+                    break;
+                }
                 if self.advance_entries() {
                     break;
                 }
@@ -6058,7 +6070,7 @@ impl Game {
                     && !matches!(self.state.pending, Pending::ManaRollback { .. })
                 {
                     self.state_based_actions();
-                    if self.state.entry_batch.is_some() {
+                    if self.state.entry_batch.is_some() || self.state.transform_choices.is_some() {
                         continue;
                     }
                     if self.continue_ending_turn() {
@@ -6571,6 +6583,7 @@ impl Game {
                     return true;
                 }
             }
+            Pending::AsTransform { .. } => return self.visit_transform_actions(&mut emit),
             Pending::AuraEntry { .. } => {
                 for player in [Player::P0, Player::P1] {
                     if self.entry_player_candidate(player)
@@ -9268,6 +9281,11 @@ impl Game {
             Action::ChooseEntryLife { pay } => self.choose_entry_life(pay),
             Action::ChooseEntryBehold { object } => self.choose_entry_behold(object),
             Action::ChooseAuraAttachment { object } => self.choose_aura_attachment(object),
+            action @ Action::ChooseAuraPlayerAttachment { .. }
+                if matches!(self.state.pending, Pending::AsTransform { .. }) =>
+            {
+                self.finish_transform_choice(action)
+            }
             Action::ChooseAuraPlayerAttachment { player } => {
                 self.choose_aura_player_attachment(player)
             }
@@ -13613,6 +13631,9 @@ impl Game {
         self.state.step = Step::Untap;
         self.phase_in_for_untap(self.state.active);
         self.update_day_night_at_untap(previous_active_casts);
+    }
+
+    fn finish_untap_after_transforms(&mut self) {
         if !self.untap_active_player() {
             self.begin_step(Step::Upkeep);
             self.give_priority();
@@ -15218,6 +15239,7 @@ impl Game {
                 Pending::EntryBehold { .. } => "entry_behold",
                 Pending::EntryReplacement { .. } => "entry_replacement",
                 Pending::AuraEntry { .. } => "aura_entry",
+                Pending::AsTransform { .. } => "as_transform",
                 Pending::Attackers => "attackers",
                 Pending::Blockers => "blockers",
                 Pending::Damage => "damage",
@@ -15358,6 +15380,7 @@ impl Game {
             entry_value: self.entry_choice_view(viewer),
             noted_life:self.state.noted_life.clone(),
             aura_entry: self.aura_entry_view(viewer),
+            as_transform: self.current_transform_choice().map(|c| c.object),
             entry_life: self.entry_life_view(viewer),
             entry_replacement: self.entry_tap_view(viewer),
             entry_timestamps: self.entry_timestamp_view(viewer),
@@ -16195,6 +16218,7 @@ impl Game {
             })
             + paradigm::owned_bytes(&s.paradigm)
             + faces::owned_bytes(&s.face_changes)
+            + s.transform_choices.as_ref().map_or(0, |batch| batch.owned_bytes())
             + modal_history::owned_bytes(&s.modal_history)
             + turn_cast_grants::owned_bytes(&s.turn_cast_grants)
             + s.uncounterable_spell_ids.as_ref().map_or(0, |ids| {

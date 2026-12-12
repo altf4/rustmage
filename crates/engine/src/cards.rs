@@ -304,6 +304,7 @@ pub enum DayNight {
 pub enum AsTransformEffect {
     CreateEmblem(Card),
     ChooseOpponent,
+    AttachToPlayer,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

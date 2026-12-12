@@ -4734,6 +4734,9 @@ impl Game {
     }
 
     pub(super) fn prepare_triggers(&mut self) {
+        if self.state.transform_choices.is_some() {
+            return;
+        }
         if self.state.pending == Pending::Priority
             && self.state.entry_batch.is_none()
             && self.state.resolving.is_none()
@@ -5508,6 +5511,12 @@ impl Game {
                 return;
             }
             self.sync_bound_faces();
+            if let Some(batch) = &mut self.state.transform_choices {
+                if batch.resume == faces::TransformResume::Caller {
+                    batch.resume = faces::TransformResume::Program;
+                }
+                return;
+            }
             // Type transitions remove combatants before the next instruction.
             self.refresh_combat_battle_types();
             // A transient threshold between instructions grants the designation
