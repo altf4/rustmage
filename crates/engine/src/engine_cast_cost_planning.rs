@@ -184,11 +184,18 @@ impl CostContext {
             paid_evidence: c.paid_evidence.clone(),
             selected,
             exact,
-            counters: a
-                .creature_counter_cost
-                .as_deref()
-                .cloned()
-                .unwrap_or_default(),
+            // The announcement retains the printed payment as an observation receipt.
+            // Falco's separate counter clause starts with its own empty selection.
+            counters: if !a.additional_paid
+                || matches!(c.active_clause(), Some(CastCostClause::OriginCounters(_)))
+            {
+                a.creature_counter_cost
+                    .as_deref()
+                    .cloned()
+                    .unwrap_or_default()
+            } else {
+                Vec::new()
+            },
         }))
     }
 }
