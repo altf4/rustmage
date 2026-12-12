@@ -194,20 +194,15 @@ fn restoration_can_discard_the_same_permanent_it_returns_and_architect_makes_a_s
         "The Restoration of Eiganjo // Architect of Restoration",
     );
     let hand = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+    let spare = put(&mut g, p, "Island", Zone::Hand);
     let illegal = put(&mut g, p, "Hill Giant", Zone::Graveyard);
     chapter(&mut g, id, 2);
     pair(&mut g);
     let saved = g.snapshot();
-    act(&mut g, Action::ChooseHandCard { object: None });
+    act(&mut g, Action::DeclineEffectPayment);
     assert_eq!(g.object_view(hand).zone, Zone::Hand);
     g.restore(&saved).unwrap();
-    let object = g.object_ref(hand);
-    act(
-        &mut g,
-        Action::ChooseHandCard {
-            object: Some(object),
-        },
-    );
+    act(&mut g, Action::Discard { card: hand });
     assert_eq!(g.object_view(hand).zone, Zone::Graveyard);
     reject(
         &mut g,
@@ -215,6 +210,7 @@ fn restoration_can_discard_the_same_permanent_it_returns_and_architect_makes_a_s
             target: Target::Card(illegal),
         },
     );
+    assert_eq!(g.object_view(spare).zone, Zone::Hand);
     target_card(&mut g, hand);
     settle(&mut g);
     assert!(g.on_battlefield(hand));

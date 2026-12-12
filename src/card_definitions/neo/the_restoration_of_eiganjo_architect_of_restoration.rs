@@ -18,10 +18,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::MayDiscardMatchingReflexive {
-                filter: SearchFilter::Any,
-                ability: 3,
-            }],
+            program: &[
+                Instruction::ChooseObjects {
+                    kind: EffectChoiceKind::Discard,
+                    players: PlayerSet::Controller,
+                    filter: SacrificeFilter {
+                        kinds: 0,
+                        keywords: Keywords::NONE,
+                        nonland: false,
+                        other: false,
+                        source_only: false,
+                        tokens: None,
+                        subtype: None,
+                        artifact_enchantment_or_token: false,
+                    },
+                    amount: 1,
+                    optional_skip: Some(1),
+                },
+                Instruction::Reflexive { ability: 3 },
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
