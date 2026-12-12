@@ -4,7 +4,7 @@
   "oracle_id": "12c03a03-36bf-487e-b8be-e55399525da5",
   "facts_sha256": "9726f35e44004ff5bcfbcb9830e36d4898f13a8b3387dc849944c5f0b905606f",
   "physical_metadata_sha256": "b06399efe72dfc56bd27ae8e6e5ef5d76139ff38c9c5404c9b41f6020165138b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/Mulch.java",
   "java_sha256": "fa391de4d374b282312392da86f3bbe66eb18cc6caa42fb8779a099eec3e931c",

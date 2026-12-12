@@ -4,7 +4,7 @@
   "oracle_id": "cede233b-4e27-4738-8099-c8e46862ba96",
   "facts_sha256": "ef35bc6cb0f0c522c0b37267b8544fbdbbe7cf75fe466b0cb9427f7833887d1b",
   "physical_metadata_sha256": "0037bac1c15f4110743c38f33a9be81887586d085b060e3f6fe2fbd7ac6b7487",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HowlpackPiper.java",
   "java_sha256": "fcd77696b9ff2cdf85debbe0515564f7176ffd4d5652ad0843cde7910137b1ae",

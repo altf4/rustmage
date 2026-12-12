@@ -4,7 +4,7 @@
   "oracle_id": "4d8505d3-c8a1-4850-95d4-5ddb8ad49770",
   "facts_sha256": "294aa4b687b7a48a30847b1c83427827ba8133d90867d8034a3b56368b67090e",
   "physical_metadata_sha256": "10ab89c2b1c76d258f80a4d01d6c12f388b6df4844c827f36da01bd50aedf3f2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CultivatorColossus.java",
   "java_sha256": "b9d837b3646b8235ca58ddd939a8cd5cde8b6a3567e37500ffa8ef94520a7ee2",

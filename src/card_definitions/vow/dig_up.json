@@ -4,7 +4,7 @@
   "oracle_id": "ae96fe7e-8d89-4f44-9cc4-3c9b124fdc4b",
   "facts_sha256": "d84e2e6b53dcfe5bd2489d3600d3a724faa8943222ee72ba04e087743fd4525e",
   "physical_metadata_sha256": "fe464d4c8e4f922230b4b641e2cd64621e27df7d25f979d2affea9bc13bb9772",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DigUp.java",
   "java_sha256": "22541ba1d1bf32aab7a2d6fc38107c8384927d89e5e4b2df652f5eda491fe12e",

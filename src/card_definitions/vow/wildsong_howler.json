@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "a1c43b0bbc2396baa6b45821a13048219a7b711c7c762ad0f1c004a373aa28de",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HowlpackPiper.java",
   "java_sha256": "fcd77696b9ff2cdf85debbe0515564f7176ffd4d5652ad0843cde7910137b1ae",

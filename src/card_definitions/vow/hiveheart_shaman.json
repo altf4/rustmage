@@ -4,7 +4,7 @@
   "oracle_id": "c3780529-d47e-48dc-86f6-c1a282c3b656",
   "facts_sha256": "bc74e381c78862fa824422ef7ecd7473fe6dab645d9bcbf1d9db113fc16506da",
   "physical_metadata_sha256": "ff127a7f496045142f30b06c562a2c5de7a0b74c1ebbe6bbfaab14998036761f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HiveheartShaman.java",
   "java_sha256": "4c5793fb0af5d5907c3e3a0e80c8386a0e2e8a2da48ea9217ac298d19cfddd42",

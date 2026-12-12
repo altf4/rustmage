@@ -4,7 +4,7 @@
   "oracle_id": "e05029b4-552d-4691-a5c4-885284fb1636",
   "facts_sha256": "33cac3f3a730cb4d806ecba540b8f0f421cd61f907e6e56fb5224913e5182351",
   "physical_metadata_sha256": "3cbdf5385fd70015045b181497c74fd64d2d96dda688562ee18eb47e8b9a3f8b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CartographersSurvey.java",
   "java_sha256": "56680d60f8c8e058a3221690c0c7af76c261a450ea1cd8a3a3067839638bfef9",

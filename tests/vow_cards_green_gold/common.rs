@@ -73,3 +73,48 @@ pub(super) fn attackers(g: &mut Game, cards: &[CardId]) {
     }
     act(g, Action::FinishAttackers);
 }
+pub(super) fn select(g: &mut Game, wanted: Action) {
+    for _ in 0..32 {
+        if g.legal_actions().contains(&wanted) {
+            act(g, wanted);
+            return;
+        }
+        choose(g, |a| {
+            matches!(
+                a,
+                Action::Pass
+                    | Action::PutTrigger { .. }
+                    | Action::FinishTargets
+                    | Action::FinishStackTargets
+            )
+        });
+    }
+    panic!("missing choice {wanted:?} at {:?}", g.state.pending);
+}
+pub(super) fn if_legal(g: &mut Game, a: Action) {
+    if g.legal_actions().contains(&a) {
+        act(g, a);
+    }
+}
+pub(super) fn ability_on(g: &mut Game, id: CardId, i: u16, targets: &[CardId]) {
+    act(
+        g,
+        Action::AnnounceActivate {
+            card: id,
+            ability: i,
+            counter_payment: Counters::default(),
+        },
+    );
+    for &id in targets {
+        act(
+            g,
+            Action::ChooseTarget {
+                target: Target::Card(id),
+            },
+        );
+    }
+    if_legal(g, Action::FinishTargets);
+    if g.state.announcing.is_some() {
+        pay(g);
+    }
+}

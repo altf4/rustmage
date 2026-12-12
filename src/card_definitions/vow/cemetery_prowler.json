@@ -4,7 +4,7 @@
   "oracle_id": "fa53cc50-f06f-44b0-850f-cfa6e0caa4c5",
   "facts_sha256": "5d91693c60cb9d2257eb737c48a2324135a7ad5fde97621130f789c189adee5c",
   "physical_metadata_sha256": "d1720ab97f8ec7d3e30e7382e423f31099473af2f1bd4a5cb1e094894f9b94ff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CemeteryProwler.java",
   "java_sha256": "676ade98cd32606fc1dfcc42990c6a301205bcaa2bd293f7c1f14f60488c931e",
