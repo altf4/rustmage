@@ -187,7 +187,7 @@ impl Game {
             return test(targets);
         };
         let count = targets.iter().filter(|bound| bound.group == group).count();
-        let exact = self.exact_x_targets(completion.item);
+        let exact = self.exact_x_targets(completion.item, group);
         let min = exact.unwrap_or(usize::from(spec.min));
         let max = exact.map_or(spec.max, |count| count.min(spec.max));
         if count > max || min > max {
@@ -315,7 +315,7 @@ impl Game {
             && let TargetPlan::Single(spec) = plan
             && !matches!(spec.rule, TargetRule::Grouped { .. })
         {
-            let exact = self.exact_x_targets(&a.item);
+            let exact = self.exact_x_targets(&a.item, 0);
             let min = exact.unwrap_or(usize::from(spec.min));
             let max = exact.map_or(spec.max, |x| x.min(spec.max));
             if min > max || targets.len() > max {

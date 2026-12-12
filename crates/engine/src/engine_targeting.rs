@@ -1519,10 +1519,23 @@ impl Game {
         }
     }
 
-    pub(super) fn exact_x_targets(&self, item: &SpellView) -> Option<usize> {
-        item.program()
-            .filter(|(_, program)| program.contains(&Instruction::TargetsExactlyX))
-            .map(|_| usize::try_from(item.x.unwrap_or(0)).expect("X fits target capacity"))
+    pub(super) fn exact_x_target_group(&self, item: &SpellView) -> Option<(u16, usize)> {
+        let (_, program) = item.program()?;
+        let group = program.iter().find_map(|instruction| match instruction {
+            Instruction::TargetsExactlyX => Some(0),
+            Instruction::TargetGroupExactlyX(group) => Some(*group),
+            _ => None,
+        })?;
+        Some((
+            group,
+            usize::try_from(item.x.unwrap_or(0)).expect("X fits target capacity"),
+        ))
+    }
+
+    pub(super) fn exact_x_targets(&self, item: &SpellView, group: u16) -> Option<usize> {
+        self.exact_x_target_group(item)
+            .filter(|&(bounded, _)| bounded == group)
+            .map(|(_, required)| required)
     }
 
     pub(super) fn exact_x_targets_fundable(
@@ -1531,24 +1544,36 @@ impl Game {
         extra: Option<Target>,
         finished: bool,
     ) -> bool {
-        let Some(required) = self.exact_x_targets(&a.item) else {
+        let Some((group, required)) = self.exact_x_target_group(&a.item) else {
             return true;
         };
-        let count = a.item.targets.len() + usize::from(extra.is_some());
-        if count > required || finished && count != required {
-            return false;
+        let extra = extra.filter(|_| a.group == group);
+        let mut count = a
+            .item
+            .targets
+            .iter()
+            .filter(|bound| bound.group == group)
+            .count()
+            + usize::from(extra.is_some());
+        if count >= required || a.group > group || a.group == group && finished {
+            return count == required;
         }
-        let TargetPlan::Single(spec) = self.target_spec(&a.item) else {
-            panic!("exact X target group");
-        };
-        let mut available = 0usize;
+        let spec = self
+            .target_spec(&a.item)
+            .group(group)
+            .expect("exact X group exists");
         self.visit_item_targets(&a.item, spec.rule, |target| {
-            if extra != Some(target) && !a.item.targets.iter().any(|b| b.target == target) {
-                available += 1;
+            if extra != Some(target)
+                && !a
+                    .item
+                    .targets
+                    .iter()
+                    .any(|b| b.group == group && b.target == target)
+            {
+                count += 1;
             }
-            false
-        });
-        count + available >= required
+            count == required
+        })
     }
 
     // A spell will leave its origin before targets are chosen (CR601.2a/c).
@@ -1676,17 +1701,16 @@ impl Game {
             // abilities with targets need a source-optional target query.
             return plan == TargetPlan::NONE;
         }
-        if let Some(required) = self.exact_x_targets(item)
-            && required != 0
+        if let Some((group, mut remaining)) = self.exact_x_target_group(item)
+            && remaining > 0
         {
-            let TargetPlan::Single(spec) = plan else {
-                panic!("exact X requires one homogeneous target group");
-            };
-            let mut remaining = required;
-            return self.visit_item_targets(item, spec.rule, |_| {
+            let spec = plan.group(group).expect("exact X group exists");
+            if !self.visit_item_targets(item, spec.rule, |_| {
                 remaining -= 1;
                 remaining == 0
-            });
+            }) {
+                return false;
+            }
         }
         self.targets_available_with(
             plan,
@@ -2569,11 +2593,15 @@ impl Game {
     fn advance_target_groups(&mut self) {
         loop {
             let announcement = self.state.announcing.as_ref().unwrap();
-            let Some(spec) = announcement.plan.group(announcement.group) else {
+            let Some(mut spec) = announcement.plan.group(announcement.group) else {
                 self.finish_announcement();
                 return;
             };
             let item = &announcement.item;
+            if let Some(required) = self.exact_x_targets(item, announcement.group) {
+                assert_eq!(spec.min, 0, "exact X has an explicit dynamic minimum");
+                spec.max = required;
+            }
             if spec.max > 0 && self.visit_item_targets(item, spec.rule, |_| true) {
                 let player = item.controller;
                 self.state.announcing.as_mut().unwrap().spec = spec;

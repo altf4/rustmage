@@ -4765,6 +4765,8 @@ pub enum Instruction {
     /// Definition header: the single homogeneous target group requires exactly X.
     /// Its static minimum is zero; the announced cardinality is not narrowed to u16.
     TargetsExactlyX,
+    /// Only this independent occurrence of "target" requires exactly the announced X.
+    TargetGroupExactlyX(u16),
     DestroyCombatDamagedPlayersPermanents,
     CreateCopyTokenWithExceptions {
         subject: Subject,

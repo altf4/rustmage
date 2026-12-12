@@ -11207,6 +11207,7 @@ impl Game {
                 | Instruction::ActivationNonmanaX
                 | Instruction::ActivationLifeX
                 | Instruction::TargetsExactlyX
+                | Instruction::TargetGroupExactlyX(_)
                 | Instruction::SourceCounterCost { .. }
                 | Instruction::WaterbendCost(_)
                 | Instruction::PhyrexianActivationCost(_)

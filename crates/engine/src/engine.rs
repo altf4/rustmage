@@ -8487,7 +8487,7 @@ impl Game {
                 // The target plan supplies the minimum even for a positive division.
                 if count >= usize::from(announcement.spec.min)
                     && self
-                        .exact_x_targets(&announcement.item)
+                        .exact_x_targets(&announcement.item, announcement.group)
                         .is_none_or(|required| count == required)
                     && self.disjoint_announcement_targets_available(announcement, None)
                     && self.announcement_target_fundable(announcement, None, None, None, None, true)
@@ -10550,7 +10550,7 @@ impl Game {
                     .expect("object-backed announcement")
                     .card
                     .targets_up_to_x()
-                    || self.exact_x_targets(&a.item).is_some()
+                    || self.exact_x_target_group(&a.item).is_some()
                     || a.declares_target_value_x()
                 {
                     let plan = self.target_spec(&a.item);
