@@ -1,0 +1,87 @@
+use crate::support::*;
+use rustmage_core::{cards::*, engine::*};
+
+#[test]
+fn defender_returns_a_nonland_and_the_original_attacker_gets_its_mana_value() {
+    for attacker in [Player::P0, Player::P1] {
+        let defender = attacker.other();
+        let mut game = scenario(attacker);
+        let source = put(
+            &mut game,
+            attacker,
+            "O-Kagachi Made Manifest",
+            Zone::Battlefield,
+        );
+        let first = put(&mut game, attacker, "Hill Giant", Zone::Graveyard);
+        let second = put(&mut game, attacker, "Opt", Zone::Graveyard);
+        let land = put(&mut game, attacker, "Island", Zone::Graveyard);
+        let foreign = put(&mut game, defender, "Hill Giant", Zone::Graveyard);
+        let walker = put(
+            &mut game,
+            defender,
+            "Oko, the Ringleader",
+            Zone::Battlefield,
+        );
+        game.add_counter(walker, CounterKind::Loyalty, 6);
+        game.begin_step(Step::BeginCombat);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let reference = game.object_ref(walker);
+        act(
+            &mut game,
+            Action::AttackPlaneswalker {
+                card: source,
+                defender: reference,
+            },
+        );
+        act(&mut game, Action::FinishAttackers);
+        game.move_object(walker, Zone::Exile);
+        let trigger = game.snapshot();
+        for (card, power) in [(first, 10), (second, 7)] {
+            game.restore(&trigger).unwrap();
+            act(&mut game, Action::Pass);
+            act(&mut game, Action::Pass);
+            assert_eq!(game.actor(), Some(defender));
+            let select = |game: &Game, card| Action::SelectGraveyardReturn {
+                object: game.object_ref(card),
+            };
+            for illegal in [land, foreign] {
+                let action = select(&game, illegal);
+                reject(&mut game, action);
+            }
+            reject(&mut game, Action::DeclineEffectPayment);
+            let action = select(&game, card);
+            let index = game
+                .legal_actions()
+                .iter()
+                .position(|a| *a == action)
+                .unwrap();
+            let mut indexed = game.clone();
+            indexed
+                .apply_index(defender, indexed.revision(), index)
+                .unwrap();
+            act(&mut game, action);
+            assert_eq!(game.snapshot(), indexed.snapshot());
+            assert_eq!(game.object_view(card).zone, Zone::Hand);
+            assert_eq!(stats(&game, source), (power, 6));
+            game.finish_cleanup();
+            assert_eq!(stats(&game, source), (6, 6));
+        }
+        game.restore(&trigger).unwrap();
+        game.move_object(source, Zone::Exile);
+        game.move_object(source, Zone::Battlefield);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let action = Action::SelectGraveyardReturn {
+            object: game.object_ref(first),
+        };
+        act(&mut game, action);
+        assert_eq!(game.object_view(first).zone, Zone::Hand);
+        assert_eq!(stats(&game, source), (6, 6));
+        game.restore(&trigger).unwrap();
+        game.move_object(first, Zone::Exile);
+        game.move_object(second, Zone::Exile);
+        settle(&mut game);
+        assert_eq!(stats(&game, source), (6, 6));
+    }
+}

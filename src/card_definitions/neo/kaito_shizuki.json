@@ -4,7 +4,7 @@
   "oracle_id": "ba48e067-f4d9-45b2-ade1-71cf8cda418c",
   "facts_sha256": "a763e8ecc214fe70ca57a851ae33b617971dad8e5e1a8925bd0eb906d8e67ca8",
   "physical_metadata_sha256": "6aaa6e52c29bcbfaaeaa4361ec367edd69e471fd0e335d59e373222ecdf405c0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KaitoShizuki.java",
   "java_sha256": "8ebb8a4fb51bb65754627ff1380dd1fda2924ff1e8b47a89a8b4bc77cd6490a9",

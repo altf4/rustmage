@@ -4,7 +4,7 @@
   "oracle_id": "54dc1c02-2d71-465b-a285-d6d11113991c",
   "facts_sha256": "0259b2dc70e2e8c6bfe114ecba6410cade11ccbedeb579a9130dcdf48e2983cb",
   "physical_metadata_sha256": "7a02e81d606989246040e8a6f62c4cf5aeb218310d9cc1641cd3a7a2b1fa0dae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CoilingStalker.java",
   "java_sha256": "eaf27e3a37d8f61bee69109174f4ae786f9242fbcbe061700f9c9b85e4f3c605",
