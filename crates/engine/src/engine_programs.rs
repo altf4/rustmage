@@ -8427,6 +8427,22 @@ impl Game {
                         self.move_object(grant.grantor.card, Zone::Hand);
                     }
                 }
+                Instruction::MaySacrificeAttachmentGrantor { skip_if_unpaid } => {
+                    let filter = SacrificeFilter {
+                        source_only: true,
+                        ..evidence::cost(0).filter
+                    };
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::Sacrifice,
+                        PlayerSet::Controller,
+                        filter,
+                        1,
+                        Some(skip_if_unpaid),
+                    ) {
+                        return;
+                    }
+                }
                 Instruction::SacrificeAttachmentGrantor => {
                     if let Some(grant) = &item.attachment_trigger
                         && self.on_battlefield(grant.grantor.card)

@@ -2230,13 +2230,17 @@ impl Game {
         }
         let source = if matches!(
             resolution.program.get(pc.saturating_sub(1)),
-            Some(Instruction::MaySacrificeForGrantedReflexive { .. })
+            Some(
+                Instruction::MaySacrificeForGrantedReflexive { .. }
+                    | Instruction::MaySacrificeAttachmentGrantor { .. }
+            )
         ) {
             let Some(grant) = item
                 .attachment_trigger
                 .as_ref()
                 .filter(|event| event.granted)
             else {
+                self.state.resolving.as_mut().unwrap().pc = pc + optional_skip.unwrap_or(0);
                 return false;
             };
             grant.grantor
@@ -3346,6 +3350,24 @@ impl Game {
             let item = resolution.item.clone();
             if let Some(&victim) = choice.selected[item.controller.index()].first() {
                 self.complete_exploit(&item, victim);
+            }
+            return false;
+        }
+        if matches!(
+            instruction,
+            Some(Instruction::MaySacrificeAttachmentGrantor { .. })
+        ) {
+            let player = resolution.item.controller;
+            let paid = choice.selected[player.index()]
+                .first()
+                .is_some_and(|&object| {
+                    object == choice.source
+                        && self.object_ref(object.card) == object
+                        && self.sacrifice_cost_batch_atomic(&[(player, object.card)])
+                });
+            if !paid {
+                self.state.resolving.as_mut().unwrap().pc =
+                    choice.skip_to.expect("optional grantor cost");
             }
             return false;
         }

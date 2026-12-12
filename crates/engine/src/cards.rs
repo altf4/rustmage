@@ -5725,6 +5725,10 @@ pub enum Instruction {
     ReturnAttachmentGrantorToHand,
     /// The exact attachment's controller sacrifices it. Exposes that controller to the program.
     SacrificeAttachmentGrantor,
+    /// The controller of a granted ability may sacrifice its exact grantor as a cost.
+    MaySacrificeAttachmentGrantor {
+        skip_if_unpaid: usize,
+    },
     ReturnSourceFromFirstPublicZoneToHand,
     ReturnDepartedSourceTransformedAttachedToTargetPlayer,
     /// Return this exact death's card transformed attached to the targeted permanent.

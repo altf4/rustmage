@@ -388,3 +388,113 @@ fn lasting_target_copy_snapshots_copiable_values_detaches_equipment_and_preserve
     g.restore(&check).unwrap();
     assert_eq!(g.object_view(equipment).name, "Shivan Dragon");
 }
+
+const TALISMAN: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::AttachmentTrigger(0)],
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Granted(&TriggerCondition::SourceDealtCombatDamage),
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::MaySacrificeAttachmentGrantor { skip_if_unpaid: 1 },
+            Instruction::CreateCopyToken {
+                subject: Subject::Source,
+                amount: 1,
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+fn pass_pair(g: &mut Game) {
+    act(g, Action::Pass);
+    act(g, Action::Pass);
+}
+#[test]
+fn combat_trigger_copies_the_bearers_last_copiable_values_only_after_its_controller_pays() {
+    let equipment = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(equipment, &TALISMAN)]);
+    let p = Player::P1;
+    let mut root = scenario(p);
+    let first = spawn(&mut root, p, equipment, Zone::Battlefield);
+    let second = spawn(&mut root, p, equipment, Zone::Battlefield);
+    let bearer = spawn(&mut root, p, Card::GrizzlyBears, Zone::Battlefield);
+    let another = spawn(&mut root, p.other(), Card::GoblinPiker, Zone::Battlefield);
+    let grantor = root.object_ref(first);
+    let original = root.object_ref(bearer);
+    assert!(root.attach_equipment(grantor, original));
+    root.state.step = Step::Attackers;
+    root.state.pending = Pending::Attackers;
+    act(&mut root, Action::Attack { card: bearer });
+    act(&mut root, Action::FinishAttackers);
+    pass_pair(&mut root);
+    act(&mut root, Action::FinishBlockers);
+    pass_pair(&mut root);
+    let packet = root.state.stack.last().unwrap();
+    assert_eq!(packet.source.unwrap().object, original);
+    assert_eq!(packet.attachment_trigger.as_ref().unwrap().grantor, grantor);
+    let before = root.snapshot();
+
+    let mut stolen = root.clone();
+    stolen.record_control(grantor, p.other(), None);
+    pass_pair(&mut stolen);
+    assert_eq!(stolen.state.pending, Pending::Priority);
+    assert!(stolen.state.stack.is_empty());
+    assert_eq!(stolen.object_view(first).zone, Zone::Battlefield);
+    let mut blinked = root.clone();
+    blinked.move_object(first, Zone::Hand);
+    blinked.move_object(first, Zone::Battlefield);
+    pass_pair(&mut blinked);
+    assert!(blinked.state.stack.is_empty());
+    assert_eq!(blinked.object_view(first).zone, Zone::Battlefield);
+    assert!(!blinked.state.objects.iter().any(|o| o.is_token()));
+
+    assert!(root.attach_equipment(grantor, root.object_ref(another)));
+    root.apply_temporary_copy(
+        original,
+        CopyRecipe::new(Card::GoblinPiker),
+        CopyDeadline::Permanent,
+    );
+    root.set_counters(bearer, Counters::of(CounterKind::PlusOne, 4));
+    root.move_object(bearer, Zone::Graveyard);
+    pass_pair(&mut root);
+    let wrong = Action::Sacrifice {
+        object: root.object_ref(second),
+    };
+    reject(&mut root, wrong);
+    let action = Action::Sacrifice { object: grantor };
+    let saved = root.snapshot();
+    let i = root
+        .legal_actions()
+        .iter()
+        .position(|a| a == &action)
+        .unwrap();
+    let mut raw = root.clone();
+    let mut indexed = root.clone();
+    drop(root);
+    act(&mut raw, action);
+    indexed.apply_index(p, indexed.revision(), i).unwrap();
+    assert_eq!(raw.snapshot(), indexed.snapshot());
+    assert_eq!(raw.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(raw.object_view(second).zone, Zone::Battlefield);
+    let tokens: Vec<_> = raw
+        .state
+        .objects
+        .iter()
+        .enumerate()
+        .filter(|(_, o)| o.is_token() && o.zone == Zone::Battlefield)
+        .collect();
+    assert_eq!(tokens.len(), 1);
+    let token = tokens[0].0 as CardId;
+    assert_eq!(raw.object_view(token).card, Card::GoblinPiker);
+    assert_eq!(stats(&raw, token), (2, 1));
+    assert_eq!(raw.object_view(token).controller, p);
+    raw.restore(&saved).unwrap();
+    act(&mut raw, Action::DeclineEffectPayment);
+    assert!(!raw.state.objects.iter().any(|o| o.is_token()));
+    raw.restore(&before).unwrap();
+    assert_eq!(raw.object_view(bearer).name, "Grizzly Bears");
+}
