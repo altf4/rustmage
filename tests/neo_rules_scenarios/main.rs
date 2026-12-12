@@ -28,6 +28,7 @@ mod resolution_count;
 mod shared_type_sacrifice;
 mod shrine_targets;
 mod solo_subtypes;
+mod source_counters;
 mod source_player_damage;
 mod tap_discount;
 mod target_costs;

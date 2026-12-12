@@ -97,6 +97,10 @@ fn a_created_token_watches_the_paid_exile_group_and_returns_surviving_cards_to_t
     }
     while game.state.announcing.is_some() {
         if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            assert!(game.legal_actions().iter().any(|action| matches!(action, Action::PayCosts { .. })),
+                "activation payment {:?}; additional {:?}; clauses {:?}; source {:?}; available {:?}",
+                game.observe(player).payment_request, game.observe(player).additional_cost, game.observe(player).cast_costs,
+                game.object_view(source).zone, game.legal_actions());
             pay(&mut game);
         } else {
             choose(&mut game, |action| {
