@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "b58d91c6507ac04403928436a1332bf9387ed12f8f9f9ed933278b2ce6c3b2a6",
+  "catalogue_version": "d8e74465e3492258c420556d17838a2fd4d9915203d8a453f0c93aae692478e5",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7340,
+  "implemented_total": 7341,
   "token_definitions": 301,
   "emblem_definitions": 22,
   "adventure_definitions": 75,
@@ -57098,8 +57098,8 @@
     {
       "name": "Nurturing Presence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/nurturing_presence.rs",
       "set": "vow"
     },

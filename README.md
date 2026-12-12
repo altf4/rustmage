@@ -103,6 +103,7 @@ Frozen tabletop/MTGO snapshot as of **2026-11-14**.
 
 ## Pioneer tracker
 
+[Innistrad: Crimson Vow](data/sets/vow.json) is complete at 272 of 272 card identities, including 49 double-faced cards.
 [Kamigawa: Neon Dynasty](data/sets/neo.json) is complete at 287 of 287 card identities, including 23 transforming Sagas.
 [Streets of New Capenna](data/sets/snc.json) is complete at 266 of 266 card identities.
 [Dominaria United](data/sets/dmu.json) is complete at 271 of 271 card identities, including five Jumpstart rares.
@@ -110,11 +111,11 @@ Frozen tabletop/MTGO snapshot as of **2026-11-14**.
 [Phyrexia: All Will Be One](data/sets/one.json) is complete at 271 of 271 card identities.
 [March of the Machine](data/sets/mom.json) is complete at 296 of 296 card identities.
 
-**27 / 68 sets complete · 40%**
+**28 / 68 sets complete · 41%**
 
 `████████░░░░░░░░░░░░`
 
-**6,781 / 15,079 unique Pioneer-legal cards implemented · 45%**
+**7,032 / 15,079 unique Pioneer-legal cards implemented · 47%**
 
 `█████████░░░░░░░░░░░`
 
@@ -122,11 +123,11 @@ Tabletop snapshot through **2026-10-15**.
 
 ## Modern tracker
 
-**27 / 113 sets complete · 24%**
+**28 / 113 sets complete · 25%**
 
 `█████░░░░░░░░░░░░░░░`
 
-**6,789 / 22,711 unique Modern-legal cards implemented · 30%**
+**7,040 / 22,711 unique Modern-legal cards implemented · 31%**
 
 `██████░░░░░░░░░░░░░░`
 
