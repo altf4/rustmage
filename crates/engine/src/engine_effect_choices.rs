@@ -560,12 +560,21 @@ impl Game {
                         })
                 });
         }
-        if let EffectChoiceKind::ReturnGraveyardToHandMatching(filter) = choice.kind {
+        if let EffectChoiceKind::ReturnGraveyardToHandMatching(filter)
+        | EffectChoiceKind::ReturnControllerGraveyardToHandRememberManaValue(filter) =
+            choice.kind
+        {
+            let owner = match choice.kind {
+                EffectChoiceKind::ReturnControllerGraveyardToHandRememberManaValue(_) => {
+                    self.state.resolving.as_ref().unwrap().item.controller
+                }
+                _ => player,
+            };
             return o.zone == Zone::Graveyard
-                && o.owner == player
+                && o.owner == owner
                 && o.is_card()
                 && self.object_ref(object.card) == object
-                && self.card_search_filter_matches(filter, player, object.card)
+                && self.card_search_filter_matches(filter, owner, object.card)
                 && !choice.selected[player.index()].contains(&object);
         }
         let graveyard_filter = match choice.kind {
@@ -2113,6 +2122,7 @@ impl Game {
                 | EffectChoiceKind::ReturnCombatDamageContributor
                 | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                 | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
+                | EffectChoiceKind::ReturnControllerGraveyardToHandRememberManaValue(_)
                 | EffectChoiceKind::TapAnyUntappedPermanents
                 | EffectChoiceKind::BottomHandRememberCount
                 | EffectChoiceKind::SacrificeAsCost
@@ -3792,6 +3802,14 @@ impl Game {
                     .then_some(object.card)
             })
             .collect();
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::ReturnControllerGraveyardToHandRememberManaValue(_)
+        ) && let Some(&chosen) = ids.first()
+        {
+            let value = self.object_mana_value(chosen);
+            self.state.resolving.as_mut().unwrap().moved_count = Some(value);
+        }
         if !ids.is_empty() {
             let events = self.move_objects_raw(&ids, Zone::Hand);
             if choice.kind == EffectChoiceKind::ReturnCombatDamageContributor {

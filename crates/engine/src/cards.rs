@@ -2265,6 +2265,9 @@ pub enum EffectChoiceKind {
         subtype: &'static str,
     },
     ReturnGraveyardToHandMatching(SearchFilter),
+    /// The chosen player returns a matching card from the ability controller’s graveyard.
+    /// Save its mana value for the rest of this resolution.
+    ReturnControllerGraveyardToHandRememberManaValue(SearchFilter),
     /// The chooser picks one surviving exact target of this group to take the damage.
     DamageAmongTargetGroup {
         group: u16,
@@ -2505,7 +2508,10 @@ impl EffectChoiceKind {
             Self::ReturnTappedCreature => Self::ReturnToHand,
             Self::ReturnGraveyardToHandOrSubtype { kinds, .. }
             | Self::ReturnUpToGraveyardToHand { kinds } => Self::ReturnGraveyardToHand { kinds },
-            Self::ReturnGraveyardToHandMatching(_) => Self::ReturnGraveyardToHand { kinds: 0 },
+            Self::ReturnGraveyardToHandMatching(_)
+            | Self::ReturnControllerGraveyardToHandRememberManaValue(_) => {
+                Self::ReturnGraveyardToHand { kinds: 0 }
+            }
             Self::ReturnManifestGraveyardToHand => Self::ReturnGraveyardToHand { kinds: 0 },
             Self::FilteredCost {
                 action: CostAction::Sacrifice,
