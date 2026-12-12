@@ -1,0 +1,64 @@
+{
+  "name": "Startle",
+  "catalogue_id": 8213,
+  "oracle_id": "7996222e-68c8-4a5c-9531-c60cdd88ae05",
+  "facts_sha256": "7f4f1284f51bc88a0a16ca77271526e42b490c89e0f5876da9df57d458c09c96",
+  "physical_metadata_sha256": "30cdcf72ea71eb1f2d84cb6554551ed14fc96724bc8677c92b5fa15dec0979ae",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/Startle.java",
+  "java_sha256": "0fcca58c617185e41a3695a2da114a5478c86301af056f60f8b88dd6310cc939",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/ZombieDecayedToken.java",
+      "sha256": "6f28e2beed8280c8042140f2ae284c6c682e749b96009d6246566fc405dcfeb2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "35f68eb3-9b40-4967-a52e-f95aec6e3fbf",
+    "set": "mid",
+    "collector_number": "78",
+    "uri": "https://scryfall.com/card/mid/78/startle?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/35f68eb3-9b40-4967-a52e-f95aec6e3fbf",
+    "type_line": "Instant",
+    "response_sha256": "082c58a3bbd620bc3d820ea2fc802d914de6414999e8f06c1ee38d4d950de23e"
+  }
+}

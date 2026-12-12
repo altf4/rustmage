@@ -1,0 +1,84 @@
+{
+  "name": "Candlegrove Witch",
+  "catalogue_id": 8132,
+  "oracle_id": "95f47e9b-0290-4ec4-a1ba-bc5a432ffab2",
+  "facts_sha256": "b7a75cb5ca82c0d7c13bbf057ea2daaa5e56ac9000c4cd1d7f9f5dc9e85bfb37",
+  "physical_metadata_sha256": "acd8e21dc87c66a5f85acd0a9556d1cb6b91d79dd3704543ccad182810daa91b",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CandlegroveWitch.java",
+  "java_sha256": "40e722a7ab3161ddf07466d539fc06687c8f9ce581f61f16b2245f3d03d17dc9",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/CovenCondition.java",
+      "sha256": "b906f4d656e8b67c7fc21b0a58ecd22c546c4ec4c0d6d082de12ba584a78e6b8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilitySourceEffect.java",
+      "sha256": "c50de3c643777a7006e318469307c6dcf3cf45ea9786e80ac4a67099495f27c9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/CovenHint.java",
+      "sha256": "508a03a9d879541a465f2e7169dee96e784611922b95e920b848fcc0ef51c23a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfCombatTriggeredAbility.java",
+      "sha256": "c8f16a3b46db04f428d1bebc9c1ee8171d14dc9879ff0f6f825a2b49909f2f41"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/AbilityWord.java",
+      "sha256": "d71138cdcee404732e2f78b64762f4c82dcc64d44324db381a40d113b08562a5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "dedfe6ea-cd43-4ec4-83a1-1f0f74e27f56",
+    "set": "mid",
+    "collector_number": "8",
+    "uri": "https://scryfall.com/card/mid/8/candlegrove-witch?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/dedfe6ea-cd43-4ec4-83a1-1f0f74e27f56",
+    "type_line": "Creature — Human Warlock",
+    "response_sha256": "082c58a3bbd620bc3d820ea2fc802d914de6414999e8f06c1ee38d4d950de23e"
+  }
+}

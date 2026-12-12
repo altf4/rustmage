@@ -1,0 +1,59 @@
+{
+  "name": "Tavern Ruffian // Tavern Smasher",
+  "catalogue_id": 8309,
+  "oracle_id": "73a3b9a1-37a0-469a-9557-8c118a1ee78f",
+  "facts_sha256": "ef59c6025212b37069656199b1809059d3ae753d55ce865719fd7b23a66bbfed",
+  "physical_metadata_sha256": "3838eca5afe31c332078b7284982805e99c7d57403d486f1c9ca34f7f8e9ecb2",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TavernRuffian.java",
+  "java_sha256": "0a1f975ca5fd7669319c616736453d1f61ac3691886ed9a3666092de2974ffed",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DayboundAbility.java",
+      "sha256": "4e0a5fa80d62c07c190bacb38eebebf1daf8706af635f1f117654af48503a598"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/NightboundAbility.java",
+      "sha256": "d42edc288fa66e0c98f117aa6ec79dd0696f73f621171b1593c5e430d86b0e84"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/TransformingDoubleFacedCard.java",
+      "sha256": "88d793500dc62ce3e2f672a6977b8ce38a603878244c82c564911611aeb2d5fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_red_green.rs",
+  "scryfall_reference": {
+    "scryfall_id": "1d7b2d05-ce5c-4b73-8fa6-d9b69619d58c",
+    "set": "mid",
+    "collector_number": "163",
+    "uri": "https://scryfall.com/card/mid/163/tavern-ruffian-tavern-smasher?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1d7b2d05-ce5c-4b73-8fa6-d9b69619d58c",
+    "type_line": "Creature — Human Warrior Werewolf // Creature — Werewolf",
+    "response_sha256": "082c58a3bbd620bc3d820ea2fc802d914de6414999e8f06c1ee38d4d950de23e"
+  },
+  "oracle_face": {
+    "oracle_id": "73a3b9a1-37a0-469a-9557-8c118a1ee78f",
+    "index": 0,
+    "sha256": "64d1a891b2a2db0a6a7e595e077bace5c3312aa9a6b4ccb7572e1e1eceb1e173"
+  }
+}

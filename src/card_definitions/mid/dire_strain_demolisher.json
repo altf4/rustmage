@@ -1,0 +1,69 @@
+{
+  "name": "Dire-Strain Demolisher",
+  "catalogue_id": 8323,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "c0ed6b023b5b562f569214a34d09788950a64dc62476568bab824a0beb5e0854",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BurlyBreaker.java",
+  "java_sha256": "b4caafa6f7e3b5e818ac96a0075ae7f8a58edf4cb69f43704a8a029a7990be8a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DayboundAbility.java",
+      "sha256": "4e0a5fa80d62c07c190bacb38eebebf1daf8706af635f1f117654af48503a598"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/NightboundAbility.java",
+      "sha256": "d42edc288fa66e0c98f117aa6ec79dd0696f73f621171b1593c5e430d86b0e84"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/WardAbility.java",
+      "sha256": "0faa4983a1bca62b83046bb50132641059988b79ddac19b918a72fd46312d09c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/TransformingDoubleFacedCard.java",
+      "sha256": "88d793500dc62ce3e2f672a6977b8ce38a603878244c82c564911611aeb2d5fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_red_green.rs",
+  "scryfall_reference": {
+    "scryfall_id": "3849ad37-f80d-4ffc-9240-25a63326b3dd",
+    "set": "mid",
+    "collector_number": "174",
+    "uri": "https://scryfall.com/card/mid/174/burly-breaker-dire-strain-demolisher?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3849ad37-f80d-4ffc-9240-25a63326b3dd",
+    "type_line": "Creature — Human Werewolf // Creature — Werewolf",
+    "response_sha256": "082c58a3bbd620bc3d820ea2fc802d914de6414999e8f06c1ee38d4d950de23e"
+  },
+  "oracle_face": {
+    "oracle_id": "4cbfb898-e1ca-4e34-9cb2-11ba50272984",
+    "index": 1,
+    "sha256": "39e2ef1e9f5bc63e340196759977851ce71491a8eb60cf4cbee72e168ee3003d"
+  }
+}

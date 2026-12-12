@@ -1,0 +1,49 @@
+{
+  "name": "@emblem/mid-wrenn-and-seven",
+  "catalogue_id": 8120,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "63253487944b978047f62a563c3a112414eca79ab1629cbd54fcc1dfcc42c868",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/WrennAndSevenEmblem.java",
+  "java_sha256": "258398a5635173d581efb524aa5d20db3141fcb8a6d670fa8e42280f32a6d56a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/MaximumHandSizeControllerEffect.java",
+      "sha256": "2ff5efca68eea0f1ed6e2f4d8365a2f7356727abd8f3485aaf07a91e6c4ed2c1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "c62eda69-f0c2-4977-8603-150d5d4bec49",
+    "set": "tmid",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/tmid/18/wrenn-and-seven-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c62eda69-f0c2-4977-8603-150d5d4bec49",
+    "type_line": "Emblem",
+    "response_sha256": "2999f292fb3273c2d0bd3645b144fdf30619b6e2e4280b666df837abc24c74aa"
+  }
+}

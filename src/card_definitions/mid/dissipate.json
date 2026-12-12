@@ -1,0 +1,54 @@
+{
+  "name": "Dissipate",
+  "catalogue_id": 8179,
+  "oracle_id": "4b2e9aa9-6f91-41de-84b6-e9a89be06a53",
+  "facts_sha256": "0911e4f1f312e0b96e9a8294780cb2187cf69b619328143be6ce405de889a4e7",
+  "physical_metadata_sha256": "f4cde3eec0d66196b09570ba277bdd59d6df84f919005216b7d294197f29d920",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/Dissipate.java",
+  "java_sha256": "395ebfad530bbcbecee5a1430be2dc0accbcae0992ab2fbc17596e92eeacaeb0",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetWithReplacementEffect.java",
+      "sha256": "8a8b01606e6b2af82070ecc7b743a5ff9f8b7470cff6b1e04f520701b6dee011"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "4689b3f2-e4b7-448e-b3d4-ab33194aafb2",
+    "set": "mid",
+    "collector_number": "49",
+    "uri": "https://scryfall.com/card/mid/49/dissipate?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4689b3f2-e4b7-448e-b3d4-ab33194aafb2",
+    "type_line": "Instant",
+    "response_sha256": "082c58a3bbd620bc3d820ea2fc802d914de6414999e8f06c1ee38d4d950de23e"
+  }
+}

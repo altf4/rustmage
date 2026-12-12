@@ -62,6 +62,7 @@ dependencies = [
  "rustmage-cards-legacy",
  "rustmage-cards-m19",
  "rustmage-cards-mat",
+ "rustmage-cards-mid",
  "rustmage-cards-mkm",
  "rustmage-cards-mom",
  "rustmage-cards-msc",
@@ -269,6 +270,13 @@ dependencies = [
 
 [[package]]
 name = "rustmage-cards-mat"
+version = "0.1.0"
+dependencies = [
+ "rustmage-core",
+]
+
+[[package]]
+name = "rustmage-cards-mid"
 version = "0.1.0"
 dependencies = [
  "rustmage-core",

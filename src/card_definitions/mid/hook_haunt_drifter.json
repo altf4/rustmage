@@ -1,0 +1,59 @@
+{
+  "name": "Hook-Haunt Drifter",
+  "catalogue_id": 8170,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "2347bb66dab6c5fbfaa7728430168e3ec20d3fff4fa47e18a1e5a1739202b262",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BaithookAngler.java",
+  "java_sha256": "a0ad27ca5649af04fb0482bfd51a873179a2b250d75b1739201f454aec3d5083",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DisturbAbility.java",
+      "sha256": "0352576caae932ba96553fec4f2844b8b4366030caf419d65140d61b49370132"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/TransformingDoubleFacedCard.java",
+      "sha256": "88d793500dc62ce3e2f672a6977b8ce38a603878244c82c564911611aeb2d5fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "36e71d16-0964-489d-bea2-9cec7991fc99",
+    "set": "mid",
+    "collector_number": "42",
+    "uri": "https://scryfall.com/card/mid/42/baithook-angler-hook-haunt-drifter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/36e71d16-0964-489d-bea2-9cec7991fc99",
+    "type_line": "Creature — Human Peasant // Creature — Spirit",
+    "response_sha256": "082c58a3bbd620bc3d820ea2fc802d914de6414999e8f06c1ee38d4d950de23e"
+  },
+  "oracle_face": {
+    "oracle_id": "c6bb4b41-8dae-429a-b928-ae9d39c74711",
+    "index": 1,
+    "sha256": "b93aa1fc83a100b96b19b2bd1426e142aad9a7fbc34565dae2140fc4d54ed7f9"
+  }
+}
