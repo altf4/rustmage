@@ -4,7 +4,7 @@
   "oracle_id": "234ff22f-2ff1-4a73-a7c5-e9c53557c4c6",
   "facts_sha256": "9e9bb0923fa38b73fd5b76f5ccfaf7600cae1862f14df41b2ece6be794e5b9bc",
   "physical_metadata_sha256": "4f4388729455a1f8ff9114ebb72c47d78d570ec8d4028df4b194892621bfc590",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AcquisitionOctopus.java",
   "java_sha256": "cc5e53fffd4082669324a4596c3e6609fdf161f1e69f98229c9b4cb2c3c7b5a8",

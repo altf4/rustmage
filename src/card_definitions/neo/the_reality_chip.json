@@ -4,7 +4,7 @@
   "oracle_id": "751f22bc-bcea-4213-a37b-b5f72448a4c4",
   "facts_sha256": "f2632f4c5812cae054369c73768477d57c578a0a8d5f88269e25d05283f81d34",
   "physical_metadata_sha256": "96fc196d88460eedeb90c8bd8b2f07b674401f3271002ce156c082ecceaca9d7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheRealityChip.java",
   "java_sha256": "02cffe166266852415898ff646fe2c4f5ce70699c04deaa04b75d26d55f0e8e9",

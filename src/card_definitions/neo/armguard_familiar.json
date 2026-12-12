@@ -4,7 +4,7 @@
   "oracle_id": "a7955f10-f502-4893-88ad-f36e7ff0af4f",
   "facts_sha256": "6f96578e89abdb70791065982a16380c660ba313fb20d0217542a320b211218c",
   "physical_metadata_sha256": "dca3326490aa3d142789ed0d297c31351ccf5cc38e0b29bd83face944aa01fbb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArmguardFamiliar.java",
   "java_sha256": "397d175aeed8df3075cc810cad7b30adf3013d3f4a66058d10c763577cbe2f80",

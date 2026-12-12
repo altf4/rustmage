@@ -4,7 +4,7 @@
   "oracle_id": "a34a71eb-26a4-4e37-8d3c-a0352bea491b",
   "facts_sha256": "00cd45dc4217fb89f7fedf31998aafe84540afd215fbb1472f22774be3376272",
   "physical_metadata_sha256": "3b220e0aafe5c7ba0e5d0156c1bf67989257a878d6b00d8382fe01df03df8f24",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CloudsteelKirin.java",
   "java_sha256": "1e41d0b7f2669a1b5604ab75926e96848292d1c8ddf5a8391b0751216c0da690",

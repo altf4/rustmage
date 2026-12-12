@@ -4,7 +4,7 @@
   "oracle_id": "50330e48-db74-4c5f-a0bc-f9a8607e8f31",
   "facts_sha256": "a8ad081fb6796c1f7a7569f8cc9226e45dce27d5c0e2a2639d83a158e3954fe4",
   "physical_metadata_sha256": "55435245b774b1b90fe4df3f82f2cec0af832d57b2a604d5ff91d843093285b9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LionSash.java",
   "java_sha256": "d8804fc203bf2bf436d841f9a9e97cad09193114f1dbbe723846c84a9dc6d574",
