@@ -14,6 +14,8 @@ pub struct PermanentDamageHistoryView {
     pub source: ObjectRef,
     pub recipient: ObjectRef,
     pub amount: u128,
+    /// Seats that controlled this exact source when it dealt damage to this recipient.
+    pub source_controllers: u8,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -438,6 +440,7 @@ impl Game {
                 .amount
                 .checked_add(view.amount)
                 .capacity("permanent damage amount exhausted");
+            row.view.source_controllers |= view.source_controllers;
             row.was_creature |= was_creature;
             row.noncombat |= noncombat;
         } else {

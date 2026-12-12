@@ -13816,6 +13816,7 @@ impl Game {
                         source: event.source.reference,
                         recipient: hit.recipient,
                         amount: event.amount.unsigned_abs(),
+                        source_controllers: 1 << event.source.controller.index(),
                     },
                     hit.was_creature,
                     !event.combat,

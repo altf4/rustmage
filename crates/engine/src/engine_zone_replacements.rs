@@ -907,7 +907,13 @@ impl Game {
                 || (creature_departure
                     && own_available
                     && own == Some(ZoneReplacementRule::ExileSelfCreatureDeath))
-                || exile_from_providers,
+                || exile_from_providers
+                || (creature_departure
+                    && death_exile::controller_damage_exile(
+                        self,
+                        self.state.permanent_damage_history.as_ref(),
+                        before.reference,
+                    )),
             exile_on_battlefield_exit,
             madness: false,
             discard_to_battlefield: before.zone == Zone::Hand
