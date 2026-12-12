@@ -204,6 +204,34 @@ fn tap_cost_reserves_source(goal: &FundingGoal, object: ObjectRef) -> bool {
         })
 }
 
+// Freeze the actual objects sacrificed before any cost replacement or later effect
+// can change their characteristics. A mana-instead branch never pays this cost.
+fn records_sacrifice_outcome(a: &Announcement) -> bool {
+    a.cost_discount_count().is_some()
+        || a.item
+            .cast
+            .is_some_and(|cast| cast.additional_cost_route == Some(AdditionalCostRoute::Nonmana))
+        || a.item.program().is_some_and(|(_, program)| {
+            program.iter().any(|instruction| match instruction {
+                Instruction::IfSacrificedVehicle { .. }
+                | Instruction::IfSacrificedOutlaw { .. }
+                | Instruction::IfSacrificedSuspected { .. }
+                | Instruction::IfSacrificedKlingon { .. }
+                | Instruction::IfSacrificedLegendary { .. }
+                | Instruction::OpponentsSacrificeMatchingPaidCardTypes
+                | Instruction::SearchCreatureWithMoreColorsThanSacrificed(_) => true,
+                Instruction::IfAmountAtLeast { value, .. } => value.any_leaf(|value| {
+                    matches!(
+                        value,
+                        AmountValue::PaidAdditionalCostCount
+                            | AmountValue::PaidAdditionalCostSelectionCount
+                    )
+                }),
+                _ => false,
+            })
+        })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn craft_material_selection_complete(&self) -> bool {
@@ -1499,10 +1527,10 @@ impl Game {
                 )
             }));
             let sacrifices: Vec<_> = group.iter().map(|r| (a.item.controller, r.card)).collect();
-            if a.cost_discount_count().is_some() {
+            if records_sacrifice_outcome(a) {
                 let paid = self
                     .sacrifice_cost_batch_outcome(&sacrifices)
-                    .expect("legal sacrifice discount group");
+                    .expect("legal sacrifice group");
                 a.item.paid_additional_cost = Some(Box::new(paid));
             } else if matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_)) {
                 assert!(
@@ -1978,20 +2006,7 @@ impl Game {
                 }) {
                     a.item.sacrificed_power = Some(Box::new(self.stats(object.card).power));
                 }
-                if a.item.program().is_some_and(|(_, p)| {
-                    p.iter().any(|i| {
-                        matches!(
-                            i,
-                            Instruction::IfSacrificedVehicle { .. }
-                                | Instruction::IfSacrificedOutlaw { .. }
-                                | Instruction::IfSacrificedSuspected { .. }
-                                | Instruction::IfSacrificedKlingon { .. }
-                                | Instruction::IfSacrificedLegendary { .. }
-                                | Instruction::OpponentsSacrificeMatchingPaidCardTypes
-                                | Instruction::SearchCreatureWithMoreColorsThanSacrificed(_)
-                        )
-                    })
-                }) {
+                if records_sacrifice_outcome(a) {
                     a.item.paid_additional_cost = Some(Box::new(
                         self.sacrifice_cost_batch_outcome(&[(a.item.controller, object.card)])
                             .expect("legal sacrifice cost"),

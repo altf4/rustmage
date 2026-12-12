@@ -443,3 +443,93 @@ fn equal_locked_totals_keep_the_route_on_copies_and_across_rollback() {
     assert_eq!(raw.object_view(reducer).zone, Zone::Battlefield);
     assert_eq!(game.object_view(reducer).zone, Zone::Graveyard);
 }
+
+const COUNT_PAYMENT: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::PaidAdditionalCostCount,
+                minimum: 1,
+                skip: 2,
+            },
+            Instruction::Damage(3),
+            Instruction::Skip(1),
+            Instruction::Damage(1),
+        ],
+    ),
+    extras: &CardExtras {
+        additional_mana_alternative: Some(ManaCost::ZERO),
+        additional_cost: Some(AdditionalCost {
+            kind: EffectChoiceKind::Sacrifice,
+            filter: SacrificeFilter {
+                kinds: 16,
+                keywords: Keywords::NONE,
+                source_only: false,
+                other: false,
+                nonland: false,
+                tokens: None,
+                subtype: None,
+                artifact_enchantment_or_token: false,
+            },
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+#[test]
+fn copied_sacrifice_receipt_counts_zero_value_artifacts_even_when_their_death_is_replaced() {
+    let _rules = fixture_rules::activate(&[(card("Abrade"), &COUNT_PAYMENT), (card("Opt"), &COPY)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Abrade", Zone::Hand);
+    let artifact = put(&mut g, p, "Mox Jasper", Zone::Battlefield);
+    let victim = put(&mut g, p.other(), "Gigantosaurus", Zone::Battlefield);
+    put(&mut g, p.other(), "Rest in Peace", Zone::Battlefield);
+    act(&mut g, Action::AnnounceCast { card: source });
+    let checkpoint = g.snapshot();
+    for (route, amount, damage) in [
+        (AdditionalCostRoute::Nonmana, 1, 6),
+        (AdditionalCostRoute::Mana, 0, 2),
+    ] {
+        g.restore(&checkpoint).unwrap();
+        let select = choose_route(&g, route);
+        let index = g.legal_actions().iter().position(|a| *a == select).unwrap();
+        let mut indexed = g.clone();
+        indexed.apply_index(p, indexed.revision(), index).unwrap();
+        act(&mut g, select);
+        assert_eq!(g.snapshot(), indexed.snapshot());
+        target(&mut g, victim);
+        let object = g.object_ref(artifact);
+        finish_costs(&mut g, [0, 0, 0, 1, 0, 1], object);
+        let item = g.state.stack.last().unwrap();
+        assert_eq!(
+            item.paid_additional_cost.as_ref().map_or(0, |r| r.count),
+            amount
+        );
+        assert_eq!(
+            item.paid_additional_cost.as_ref().map_or(0, |r| r.selected),
+            amount
+        );
+        assert_eq!(
+            g.object_view(artifact).zone,
+            if amount == 1 {
+                Zone::Exile
+            } else {
+                Zone::Battlefield
+            }
+        );
+        let copy = put(&mut g, p, "Opt", Zone::Hand);
+        cast(&mut g, copy, Some(Target::Spell(source)));
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::Pass);
+        let copied = g.state.stack.last().unwrap();
+        assert!(copied.is_copy);
+        assert_eq!(
+            copied.paid_additional_cost.as_ref().map_or(0, |r| r.count),
+            amount
+        );
+        settle(&mut g);
+        assert_eq!(g.object_view(victim).damage, damage);
+    }
+}
