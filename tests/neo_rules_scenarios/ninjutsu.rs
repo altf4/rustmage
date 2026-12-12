@@ -234,10 +234,22 @@ fn hand_knowledge_survives_private_choices_until_last_ninjutsu_leaves_the_stack(
         act(&mut game, Action::Pass);
         act(&mut game, Action::Pass);
         let object = game.object_ref(attackers[i]);
-        act(&mut game, Action::ChooseEffectObject { object });
-        if game.legal_actions().contains(&Action::FinishEffectChoice) {
-            act(&mut game, Action::FinishEffectChoice);
-        }
+        let action = Action::BottomHandCard { object };
+        let mut indexed = game.clone();
+        let index = indexed
+            .legal_actions()
+            .iter()
+            .position(|a| *a == action)
+            .unwrap();
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
+        act(&mut game, action);
+        assert_eq!(indexed.snapshot(), game.snapshot());
+        assert_eq!(
+            indexed.observe(other).known_hand,
+            game.observe(other).known_hand
+        );
         let public = game.observe(other);
         assert_eq!(public.known_hand.contains(&source), i == 0);
         assert_eq!(public.objects.iter().any(|o| o.reference == source), i == 0);
