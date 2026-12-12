@@ -119,6 +119,7 @@ impl Game {
             | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
             | TriggerCondition::ControlledSuspectedCreaturesAttack
             | TriggerCondition::ControlledCreatureAttacksAlone
+            | TriggerCondition::ControlledSubtypeAttacksAlone(_)
             | TriggerCondition::ControlledCreatureAttacksPlayerAlone
             | TriggerCondition::ControlledEquippedCreatureAttacks
             | TriggerCondition::CreaturesAttackDeclared { .. }

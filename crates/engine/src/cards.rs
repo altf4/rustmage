@@ -10181,6 +10181,8 @@ pub enum TriggerCondition {
     SelfAttacksWithCreatureToken,
     /// A completed declaration with exactly one controlled creature, whether this source attacked or not.
     ControlledCreatureAttacksAlone,
+    /// Exactly one creature was declared, with at least one of these effective subtypes.
+    ControlledSubtypeAttacksAlone(&'static [&'static str]),
     /// One trigger per controlled declared attacker or actual attacking entrant.
     ControlledCreatureAttacksOrEntersAttacking,
     DelayedCreatureAttacksAlone,

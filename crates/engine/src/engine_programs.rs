@@ -1488,6 +1488,7 @@ impl Game {
                     | TriggerCondition::SelfAttacksWithOthers
                     | TriggerCondition::SelfAttacksWithCreatureToken
                     | TriggerCondition::ControlledCreatureAttacksAlone
+                    | TriggerCondition::ControlledSubtypeAttacksAlone(_)
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks
                     | TriggerCondition::DelayedCreatureAttacksAlone
                     | TriggerCondition::DelayedCreatureAttacksSubtypeAny(_)
@@ -3504,8 +3505,19 @@ impl Game {
                         .unwrap()
                         .refer_objects(objects);
                 }
-                if ability.condition.event() == TriggerCondition::ControlledCreatureAttacksAlone
-                    && let Some(attacker) = alone
+                let condition = ability.condition.event();
+                let solo_attacker = match condition {
+                    TriggerCondition::ControlledCreatureAttacksAlone => alone,
+                    TriggerCondition::ControlledSubtypeAttacksAlone(subtypes) => {
+                        alone.filter(|attacker| {
+                            subtypes
+                                .iter()
+                                .any(|name| self.has_subtype(attacker.card, name))
+                        })
+                    }
+                    _ => None,
+                };
+                if let Some(attacker) = solo_attacker
                     && self.queue_attack_trigger(&source, index)
                 {
                     // This existing field holds a generic exact event object.
@@ -3534,7 +3546,6 @@ impl Game {
                         });
                     }
                 }
-                let condition = ability.condition.event();
                 if condition == TriggerCondition::ControlledSuspectedCreaturesAttack {
                     let attackers: Vec<_> = declared
                         .iter()
