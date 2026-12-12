@@ -243,3 +243,36 @@ fn jukai_trainee_grows_once_when_it_blocks_or_becomes_blocked() {
         assert_eq!(stats(&g, trainee), (2, 2));
     }
 }
+
+#[test]
+fn roaring_earth_preserves_an_existing_land_creature_type_until_its_animation_expires() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let cottage = put(&mut g, p, "Restless Cottage", Zone::Battlefield);
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: cottage,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut g);
+    settle(&mut g);
+    assert!(g.object_view(cottage).has_subtype("Horror"));
+    let roaring = put(&mut g, p, "Roaring Earth", Zone::Hand);
+    act(&mut g, activate(roaring));
+    act(&mut g, Action::ChooseX { value: 2 });
+    act(&mut g, target(cottage));
+    pay(&mut g);
+    settle(&mut g);
+    let view = g.object_view(cottage);
+    assert!(view.has_subtype("Horror") && view.has_subtype("Spirit"));
+    assert_eq!(stats(&g, cottage), (2, 2));
+    assert!(g.keywords(cottage).contains(Keywords::HASTE));
+    g.finish_cleanup();
+    let view = g.object_view(cottage);
+    assert!(view.has_subtype("Spirit"));
+    assert!(!view.has_subtype("Horror"));
+    assert_eq!(stats(&g, cottage), (2, 2));
+}
