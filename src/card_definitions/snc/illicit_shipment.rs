@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
+        &[Instruction::SearchRequired(SearchSpec {
             filter: SearchFilter::Any,
             maximum: 1,
             destination: SearchDestination::Hand,
