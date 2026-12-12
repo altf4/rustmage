@@ -1,0 +1,447 @@
+//! Abilities added to a token before entry remain copiable.
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::cards::authored::CardRules;
+use rustmage_core::engine::temporary_copy::CopyDeadline;
+use rustmage_core::rng::Rng;
+use rustmage_core::{cards::*, engine::*};
+
+const END_EXILE: TriggerCondition = TriggerCondition::AtStep {
+    step: TriggerStep::EndCombat,
+    relation: CastRelation::Any,
+    guard: StepGuard::Always,
+};
+const ATTACK: CardRules = CardRules {
+    effect: Effect::Creature(3, 2),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfAttacks,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+            program: &[
+                Instruction::RollDice(DiceRollSpec::D20),
+                Instruction::CreateTargetCopyTappedAttackingWithTrigger {
+                    ability: 1,
+                    nonlegendary: true,
+                },
+                Instruction::IfDieResult {
+                    minimum: 15,
+                    maximum: 20,
+                    skip: 1,
+                },
+                Instruction::MayRollAgain,
+            ],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::CopiedTemplate(&END_EXILE),
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ExileBattlefieldSource],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+const COPY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[Instruction::CreateCopyToken {
+            subject: Subject::Targets,
+            amount: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const BOOK: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            tap: true,
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::ExileSourceAndNamedArtifacts([
+                    "Combat Courier",
+                    "Prophetic Prism",
+                ]),
+                filter: SacrificeFilter {
+                    other: true,
+                    kinds: 16,
+                    keywords: Keywords::NONE,
+                    nonland: false,
+                    tokens: None,
+                    subtype: None,
+                    source_only: false,
+                    artifact_enchantment_or_token: false,
+                },
+            }),
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CreateTokenWithPaidExileTriggers(
+            Card::DrakeToken,
+        )],
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        sorcery: false,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::End,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+const EYE: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::AtStep {
+                step: TriggerStep::Upkeep,
+                relation: CastRelation::You,
+                guard: StepGuard::Always,
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+const HAND: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::BeginCombat,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+    }],
+    ..CardRules::EMPTY
+};
+const IMPOSTOR: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn named(name: &str) -> Card {
+    Card::from_name(name).unwrap()
+}
+
+fn pass_pair(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+fn drain(game: &mut Game) {
+    for _ in 0..64 {
+        if game.state.pending == Pending::Priority
+            && game.state.stack.is_empty()
+            && game.state.resolving.is_none()
+        {
+            return;
+        }
+        choose(game, |a| {
+            matches!(a, Action::Pass | Action::PutTrigger { .. })
+        });
+    }
+    panic!("unresolved trigger batch");
+}
+
+fn tokens(game: &Game, seat: Player) -> Vec<ObjectView> {
+    game.observe(seat)
+        .objects
+        .into_iter()
+        .filter(|row| row.zone == Zone::Battlefield && row.is_token())
+        .collect()
+}
+
+fn own_step(game: &mut Game, player: Player, step: Step) {
+    game.state.active = player;
+    game.begin_step(step);
+    game.give_priority();
+    drain(game);
+}
+
+fn copy_token(game: &mut Game, player: Player, recipient: CardId) {
+    let spell = put(game, player, "Opt", Zone::Hand);
+    announce(game, spell, &[Target::Card(recipient)]);
+    drain(game);
+}
+
+#[test]
+fn attacking_copies_choose_their_defenders_and_their_exile_trigger_can_be_copied_or_removed() {
+    let _rules = fixture_rules::activate(&[(named("Bear Cub"), &ATTACK), (named("Opt"), &COPY)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let attacker = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let target = put(
+            &mut game,
+            player,
+            "Ghalta, Primal Hunger",
+            Zone::Battlefield,
+        );
+        let walker = put(
+            &mut game,
+            opponent,
+            "Kaito, Cunning Infiltrator",
+            Zone::Battlefield,
+        );
+        game.set_counters(walker, Counters::of(CounterKind::Loyalty, 4));
+        let walker_defender = CombatDefender::Planeswalker(game.object_ref(walker));
+        let enemy = CombatDefender::Player(opponent);
+        game.state.step = Step::Attackers;
+        game.state.pending = Pending::Attackers;
+        act(&mut game, Action::Attack { card: attacker });
+        act(&mut game, Action::FinishAttackers);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        game.state.rng = Rng(0); // 16, then 1
+        let mut fizzled = game.clone();
+        fizzled.move_object(target, Zone::Exile);
+        drain(&mut fizzled);
+        assert!(fizzled.observe(opponent).last_dice_roll.is_none());
+        assert!(tokens(&fizzled, opponent).is_empty());
+        pass_pair(&mut game);
+        let choice = Action::ChooseEntryAttackingDefender {
+            defender: walker_defender,
+        };
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == choice)
+            .unwrap();
+        let snapshot = game.snapshot();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        act(&mut game, choice.clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&snapshot).unwrap();
+        act(&mut indexed, choice);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        let mut declined = game.clone();
+        act(&mut declined, Action::ChooseOptional { accept: false });
+        drain(&mut declined);
+        assert_eq!(tokens(&declined, opponent).len(), 1);
+
+        act(&mut game, Action::ChooseOptional { accept: true });
+        act(
+            &mut game,
+            Action::ChooseEntryAttackingDefender { defender: enemy },
+        );
+        drain(&mut game);
+        let made = tokens(&game, opponent);
+        assert_eq!(made.len(), 2);
+        for (row, defender) in made.iter().zip([walker_defender, enemy]) {
+            assert!(row.tapped && row.attacking);
+            assert!(!row.is_legendary());
+            assert_eq!(
+                row.copied_triggers.as_ref().unwrap().templates()[0].ability,
+                1
+            );
+            assert!(
+                game.state
+                    .attackers
+                    .iter()
+                    .any(|a| a.card == row.id && a.defender == Some(defender))
+            );
+        }
+        assert_eq!(game.declared_attackers_this_turn(player), 1);
+        copy_token(&mut game, player, made[0].id);
+        let all = tokens(&game, opponent);
+        assert_eq!(all.len(), 3);
+        assert!(!all[2].tapped && !all[2].attacking && !all[2].is_legendary());
+        assert_eq!(all[2].copied_triggers, made[0].copied_triggers);
+        assert!(game.observe(player).delayed_sacrifices.is_empty());
+        game.remove_abilities_exact(
+            &[made[1].reference],
+            made[1].reference,
+            player,
+            AnimationDuration::Permanent,
+        );
+        own_step(&mut game, player, Step::EndCombat);
+        assert_eq!(
+            tokens(&game, opponent)
+                .iter()
+                .map(|row| row.id)
+                .collect::<Vec<_>>(),
+            [made[1].id]
+        );
+        assert!(game.on_battlefield(attacker) && game.on_battlefield(target));
+    }
+}
+
+fn choose_cost(game: &mut Game, id: CardId) {
+    let object = game.object_ref(id);
+    act(game, Action::ChooseAdditionalCost { object });
+}
+
+fn select_cost_group(game: &mut Game, player: Player, source: CardId) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    if game.legal_actions().contains(&Action::BeginOrderedCosts) {
+        act(game, Action::BeginOrderedCosts);
+    }
+    if matches!(game.state.pending, Pending::CastCosts { .. }) {
+        let costs = game.observe(player).cast_costs.unwrap();
+        let clause = costs
+            .clauses
+            .iter()
+            .position(|row| row.clause == CastCostClause::Additional)
+            .unwrap() as u16;
+        act(game, Action::ChooseCastCost { clause });
+    }
+}
+
+#[test]
+fn named_exile_cost_requires_both_roles_and_the_token_inherits_all_actual_exiled_card_triggers() {
+    let _rules = fixture_rules::activate(&[
+        (named("Short Bow"), &BOOK),
+        (named("Combat Courier"), &EYE),
+        (named("Prophetic Prism"), &HAND),
+        (named("Hill Giant"), &IMPOSTOR),
+        (named("Opt"), &COPY),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let book = put(&mut game, player, "Short Bow", Zone::Battlefield);
+        let first_eye = put(&mut game, player, "Combat Courier", Zone::Battlefield);
+        let eye = put(&mut game, player, "Combat Courier", Zone::Battlefield);
+        let other_hand = put(&mut game, opponent, "Prophetic Prism", Zone::Battlefield);
+        let activate = Action::AnnounceActivate {
+            card: book,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        reject(&mut game, activate.clone());
+        let impostor = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        game.apply_temporary_copy(
+            game.object_ref(impostor),
+            CopyRecipe::new(named("Prophetic Prism")),
+            CopyDeadline::Permanent,
+        );
+        let mut intact = game.clone();
+        let real_hand = put(&mut intact, player, "Prophetic Prism", Zone::Battlefield);
+        for (game, hand, expected_gain) in [(&mut game, impostor, 9), (&mut intact, real_hand, 2)] {
+            let mut tapped = game.clone();
+            tapped.state.objects[book as usize].tapped = true;
+            reject(&mut tapped, activate.clone());
+            select_cost_group(game, player, book);
+            for id in [book, other_hand] {
+                let object = game.object_ref(id);
+                reject(game, Action::ChooseAdditionalCost { object });
+            }
+            choose_cost(game, eye);
+            for id in [eye, first_eye] {
+                let object = game.object_ref(id);
+                reject(game, Action::ChooseAdditionalCost { object });
+            }
+            let action = Action::ChooseAdditionalCost {
+                object: game.object_ref(hand),
+            };
+            let idx = game
+                .legal_actions()
+                .iter()
+                .position(|a| *a == action)
+                .unwrap();
+            let checkpoint = game.snapshot();
+            let mut indexed = game.clone();
+            indexed.apply_index(player, game.revision(), idx).unwrap();
+            act(game, action.clone());
+            assert_eq!(game.snapshot(), indexed.snapshot());
+            indexed.restore(&checkpoint).unwrap();
+            act(&mut indexed, action);
+            assert_eq!(game.snapshot(), indexed.snapshot());
+            while game.state.announcing.is_some() {
+                if matches!(game.state.pending, Pending::PayCosts { .. }) {
+                    pay(game);
+                } else {
+                    choose(game, |a| matches!(a, Action::ChooseCastCost { .. }));
+                }
+            }
+            for id in [book, eye, hand] {
+                assert_eq!(game.object_view(id).zone, Zone::Exile);
+            }
+            assert!(game.on_battlefield(first_eye) && game.on_battlefield(other_hand));
+            assert!(tokens(game, opponent).is_empty());
+            let mut stale = game.clone();
+            stale.move_object(eye, Zone::Hand);
+            stale.move_object(eye, Zone::Exile);
+            drain(&mut stale);
+            let stale_token = tokens(&stale, player).pop().unwrap();
+            assert!(
+                !stale_token
+                    .copied_triggers
+                    .unwrap()
+                    .templates()
+                    .iter()
+                    .any(|t| t.definition == named("Combat Courier"))
+            );
+            drain(game);
+            let token = tokens(game, opponent).pop().unwrap();
+            let templates = token.copied_triggers.as_ref().unwrap().templates();
+            assert!(templates.iter().any(|t| t.definition == named("Short Bow")));
+            assert_eq!(
+                templates
+                    .iter()
+                    .filter(|t| t.definition == named("Combat Courier"))
+                    .count(),
+                2
+            );
+            assert_eq!(
+                templates
+                    .iter()
+                    .any(|t| t.definition == named("Hill Giant")),
+                hand == impostor
+            );
+            assert_eq!(game.state.players[player.index()].life, 20 + expected_gain);
+            game.move_object(first_eye, Zone::Graveyard);
+            game.move_object(eye, Zone::Hand);
+            copy_token(game, player, token.id);
+            let copies = tokens(game, opponent);
+            assert_eq!(copies.len(), 2);
+            assert_eq!(copies[0].copied_triggers, copies[1].copied_triggers);
+            assert_eq!(
+                game.state.players[player.index()].life,
+                20 + 2 * expected_gain
+            );
+            if hand != impostor {
+                game.move_object(impostor, Zone::Graveyard);
+            }
+            own_step(game, player, Step::Upkeep);
+            own_step(game, player, Step::BeginCombat);
+            own_step(game, player, Step::End);
+            let total = 20 + 2 * expected_gain + 6 + if hand == impostor { 0 } else { 10 } + 2;
+            assert_eq!(game.state.players[player.index()].life, total);
+        }
+    }
+}

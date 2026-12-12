@@ -11,6 +11,9 @@ pub struct CopyRecipe {
     /// The complete immutable copiable definition, including fixed token exceptions.
     pub definition: Card,
     pub exceptions: CopyExceptions,
+    /// Index of the immutable trigger templates installed by the creation effect.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub copied_trigger_group: Option<std::num::NonZeroU32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub overrides: Option<CopyOverrides>,
     /// Copiable starting loyalty, independent of the original's current counters.
@@ -308,6 +311,7 @@ impl CopyRecipe {
             definition,
             sampled_size: None,
             exceptions: CopyExceptions::NONE,
+            copied_trigger_group: None,
             overrides: None,
             starting_loyalty: None,
             color_override: None,

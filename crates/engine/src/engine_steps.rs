@@ -361,6 +361,7 @@ impl Game {
             }
             TriggerCondition::InZone { event, .. }
             | TriggerCondition::Granted(event)
+            | TriggerCondition::CopiedTemplate(event)
             | TriggerCondition::OncePerTurn(event)
             | TriggerCondition::OncePerIncarnation(event)
             | TriggerCondition::DuringOpponentsTurn(event)
@@ -396,6 +397,7 @@ impl Game {
             TriggerCondition::InZone { event, .. }
             | TriggerCondition::When { event, .. }
             | TriggerCondition::Granted(event)
+            | TriggerCondition::CopiedTemplate(event)
             | TriggerCondition::OncePerTurn(event)
             | TriggerCondition::OncePerIncarnation(event)
             | TriggerCondition::DuringOpponentsTurn(event)

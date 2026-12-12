@@ -1279,6 +1279,7 @@ impl Game {
                     | TriggerCondition::CreatureManaSpent { .. }
                     | TriggerCondition::TreasureManaSpent(_)
                     | TriggerCondition::Granted(_)
+                    | TriggerCondition::CopiedTemplate(_)
                     | TriggerCondition::OncePerTurn(_)
                     | TriggerCondition::OncePerIncarnation(_)
                     | TriggerCondition::DuringOpponentsTurn(_)
@@ -2040,8 +2041,18 @@ impl Game {
         index: usize,
         event: Option<Box<AttachmentTriggerView>>,
     ) -> bool {
-        use granted_abilities::ACQUIRED_TRIGGER_INDEX;
-        let (index, acquired) = if index >= ACQUIRED_TRIGGER_INDEX {
+        use granted_abilities::{ACQUIRED_TRIGGER_INDEX, COPIED_TRIGGER_INDEX};
+        let copied = index.checked_sub(COPIED_TRIGGER_INDEX).and_then(|slot| {
+            source
+                .copied_triggers
+                .as_ref()?
+                .templates()
+                .get(slot)
+                .copied()
+        });
+        let (index, acquired) = if let Some(template) = copied {
+            (usize::from(template.ability), None)
+        } else if index >= ACQUIRED_TRIGGER_INDEX {
             let Some(acquired) = source.acquired_triggers.as_deref() else {
                 return false;
             };
@@ -2051,6 +2062,7 @@ impl Game {
         };
         if let Some(grant) = event.as_ref().filter(|grant| grant.granted) {
             if acquired.is_some()
+                || copied.is_some()
                 || !source.grant_available(
                     grant.grantor,
                     grant.granting_card,
@@ -2072,9 +2084,20 @@ impl Game {
             },
             |grant| grant.definition,
         );
-        let acquired_link_cohort = acquired.map(|grant| grant.cohort);
+        let definition = copied.map_or(definition, |template| template.definition);
+        let acquired_link_cohort = copied
+            .map(|template| template.cohort)
+            .or_else(|| acquired.map(|grant| grant.cohort));
+        if matches!(
+            definition.triggers()[index].condition,
+            TriggerCondition::CopiedTemplate(_)
+        ) && copied.is_none()
+        {
+            return false;
+        }
         let ability_origin = Self::trigger_link_origin(source, event.as_deref());
         if acquired.is_none()
+            && copied.is_none()
             && event.as_ref().is_none_or(|grant| !grant.granted)
             && (!entry_modes::trigger_available(source, definition, index)
                 || !rooms::printed_trigger_available(source, definition, index))
@@ -2251,7 +2274,9 @@ impl Game {
             backup: (condition.event() == TriggerCondition::Backup).then(|| {
                 Box::new(backup::BackupSnapshot::new(
                     source,
-                    acquired.is_none() && event.as_ref().is_none_or(|grant| !grant.granted),
+                    acquired.is_none()
+                        && copied.is_none()
+                        && event.as_ref().is_none_or(|grant| !grant.granted),
                 ))
             }),
             mana_copy_sources: None,
@@ -2268,7 +2293,8 @@ impl Game {
             modal_choice_limit: modal_x.map(|limit| u8::try_from(limit).unwrap_or(u8::MAX)),
             reflexive_target_limit: None,
             attachment_trigger: event,
-            acquired_trigger_definition: acquired.map(|grant| grant.definition),
+            acquired_trigger_definition: (acquired.is_some() || copied.is_some())
+                .then_some(definition),
             cast: None,
             id,
             kind: StackKind::TriggeredAbility {
@@ -2874,11 +2900,7 @@ impl Game {
         grant: Option<&AttachmentTriggerView>,
         kinds: u16,
     ) -> bool {
-        let cohort = source
-            .acquired_triggers
-            .as_ref()
-            .filter(|_| index >= granted_abilities::ACQUIRED_TRIGGER_INDEX)
-            .map(|grant| grant.cohort);
+        let cohort = source.trigger_link_cohort(index);
         kinds
             & self.linked_exile_card_types(
                 self,
@@ -11200,6 +11222,33 @@ impl Game {
                             1,
                             Some(kind),
                             temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+                        );
+                    }
+                }
+                Instruction::CreateTokenWithPaidExileTriggers(token) => {
+                    self.create_token_with_paid_exile_triggers(&item, token)
+                }
+                Instruction::CreateTargetCopyTappedAttackingWithTrigger {
+                    ability,
+                    nonlegendary,
+                } => {
+                    if let Some(recipe) = self.recipe_for_subject(&item, Subject::Targets) {
+                        let template = CopiedTriggerTemplate {
+                            definition: item.trigger_definition(),
+                            ability,
+                            cohort: self.next_role_timestamp(),
+                        };
+                        let recipe = recipe.with_exceptions(CopyExceptions {
+                            remove_legendary: nonlegendary,
+                            ..CopyExceptions::NONE
+                        });
+                        let recipe = self.recipe_with_triggers(recipe, [template]);
+                        self.stage_tapped_attacking_copy(
+                            &item,
+                            recipe,
+                            1,
+                            None,
+                            temporary_tokens::TokenCleanup::None,
                         );
                     }
                 }

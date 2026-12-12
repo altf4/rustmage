@@ -2236,6 +2236,8 @@ pub enum EffectChoiceKind {
         all_kinds: u16,
         or_subtype: &'static str,
     },
+    /// Exile this permanent and one other controlled artifact for each of two distinct names.
+    ExileSourceAndNamedArtifacts([&'static str; 2]),
     /// Non-targeted graveyard cards of this color, with this printed-symbol sum.
     ExileGraveyardSymbols {
         color: ChoiceColor,
@@ -2634,6 +2636,11 @@ impl EffectChoiceKind {
             }
             Self::DiscardOneMatchingOr { .. } => Self::Discard,
             Self::BottomHandRememberCount => Self::BottomHand,
+            Self::ExileSourceAndNamedArtifacts(_) => Self::ExileSourceAndOtherPermanents {
+                count: 2,
+                all_kinds: 16,
+                or_subtype: "",
+            },
             Self::ExileSourceAndNamed { amount, .. } => {
                 Self::ExileGraveyardCards(u32::from(amount))
             }
@@ -4316,6 +4323,13 @@ pub enum Instruction {
     CreateAttackingSourceCopyWithCounters(CounterKind),
     /// Create a tapped, attacking token copy and independently choose its defender.
     CreateTargetCopyTappedAttacking,
+    /// Give each attacking copy the indicated immutable trigger as part of its copiable values.
+    CreateTargetCopyTappedAttackingWithTrigger {
+        ability: u16,
+        nonlegendary: bool,
+    },
+    /// Create a token with all the triggered abilities of the cards exiled to pay this ability.
+    CreateTokenWithPaidExileTriggers(Card),
     /// Use one token creation event, doubling its initial count if the original has a listed subtype.
     CreateTargetCopyTappedAttackingDoubleForSubtypes(&'static [&'static str]),
     /// One token with copiable exceptions and a separate next-end-step sacrifice.
@@ -10494,6 +10508,8 @@ pub enum TriggerCondition {
     },
     /// Immutable Equipment program, with the exact recipient as ability source.
     Granted(&'static TriggerCondition),
+    /// An ability written inside a token-creation effect. It functions on a copy recipient.
+    CopiedTemplate(&'static TriggerCondition),
     SelfAttacksWhileSaddled,
     SelfEntersOrAttacksWhileSaddled,
     SelfSaddledFirst,
@@ -11203,6 +11219,7 @@ impl TriggerCondition {
             match self {
                 Self::InZone { event, .. }
                 | Self::Granted(event)
+                | Self::CopiedTemplate(event)
                 | Self::OncePerTurn(event)
                 | Self::OncePerIncarnation(event)
                 | Self::DuringOpponentsTurn(event)
@@ -11230,6 +11247,7 @@ impl TriggerCondition {
             ),
             Self::InZone { event, .. }
             | Self::Granted(event)
+            | Self::CopiedTemplate(event)
             | Self::OncePerTurn(event)
             | Self::OncePerIncarnation(event)
             | Self::DuringOpponentsTurn(event)
@@ -11265,6 +11283,7 @@ impl TriggerCondition {
             }
             Self::InZone { event, .. }
             | Self::Granted(event)
+            | Self::CopiedTemplate(event)
             | Self::OncePerTurn(event)
             | Self::OncePerIncarnation(event)
             | Self::DuringOpponentsTurn(event)
@@ -11289,6 +11308,7 @@ impl TriggerCondition {
         match self {
             Self::InZone { zone, .. } => Some(zone),
             Self::Granted(event)
+            | Self::CopiedTemplate(event)
             | Self::OncePerTurn(event)
             | Self::OncePerIncarnation(event)
             | Self::DuringOpponentsTurn(event)
@@ -11313,6 +11333,7 @@ impl TriggerCondition {
             } => Some((minimum, increment)),
             Self::InZone { event: e, .. }
             | Self::Granted(e)
+            | Self::CopiedTemplate(e)
             | Self::OncePerTurn(e)
             | Self::OncePerIncarnation(e)
             | Self::DuringOpponentsTurn(e)
@@ -11360,6 +11381,7 @@ impl TriggerCondition {
             | Self::CastFromOwnGraveyard(event)
             | Self::PlayFromOutsideOwnHand(event)
             | Self::Granted(event)
+            | Self::CopiedTemplate(event)
             | Self::OncePerTurn(event)
             | Self::OncePerIncarnation(event)
             | Self::TreasureManaSpent(event)
@@ -11382,6 +11404,7 @@ impl TriggerCondition {
             },
             Self::InZone { event, .. }
             | Self::Granted(event)
+            | Self::CopiedTemplate(event)
             | Self::OncePerTurn(event)
             | Self::OncePerIncarnation(event)
             | Self::DuringOpponentsTurn(event)
@@ -11405,6 +11428,7 @@ impl TriggerCondition {
             Self::OncePerTurn(event) => event.trigger_limit().or(Some(TriggerLimit::Turn)),
             Self::InZone { event, .. }
             | Self::Granted(event)
+            | Self::CopiedTemplate(event)
             | Self::When { event, .. }
             | Self::InterveningIf { event, .. }
             | Self::TreasureManaSpent(event)

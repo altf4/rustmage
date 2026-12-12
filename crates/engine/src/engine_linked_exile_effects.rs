@@ -114,11 +114,7 @@ impl Game {
                 if ability.condition.event() != TriggerCondition::PlayCardExiledWithSource {
                     continue;
                 }
-                let cohort = if index >= granted_abilities::ACQUIRED_TRIGGER_INDEX {
-                    view.acquired_triggers.as_ref().map(|grant| grant.cohort)
-                } else {
-                    None
-                };
+                let cohort = view.trigger_link_cohort(index);
                 if links.iter().any(|candidate| {
                     candidate.source == source
                         && candidate.ability_origin == origin

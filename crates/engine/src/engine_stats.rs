@@ -165,14 +165,21 @@ impl Game {
     fn register_battlefield_observer_indexes(&mut self, id: CardId, already_registered: bool) {
         let card = self.state.objects[id as usize].card;
         let acquired = borrowed_activations::chosen_trigger_donor(self, id);
-        let triggers = || {
-            card.triggers().iter().chain(
-                acquired
-                    .into_iter()
-                    .flat_map(|grant| grant.definition.triggers())
-                    .filter(|a| !a.condition.is_granted()),
-            )
-        };
+        let copied = copied_triggers::templates(self, id);
+        let triggers =
+            || {
+                card.triggers()
+                    .iter()
+                    .chain(
+                        acquired
+                            .into_iter()
+                            .flat_map(|grant| grant.definition.triggers())
+                            .filter(|a| copied_triggers::is_donor_trigger(a)),
+                    )
+                    .chain(copied.as_ref().into_iter().flat_map(|view| {
+                        view.templates().iter().map(|template| template.trigger())
+                    }))
+            };
         let register = |sources: &mut Vec<CardId>| {
             if !already_registered || !sources.contains(&id) {
                 sources.push(id);

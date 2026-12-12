@@ -6,23 +6,49 @@ use crate::cards::{StaticAbilityFragment, TriggeredAbility};
 // Trigger dispatch accepts both printed and acquired template slots. Owned
 // packets always retain the original index in their immutable definition.
 pub(super) const ACQUIRED_TRIGGER_INDEX: usize = u16::MAX as usize + 1;
+pub(super) const COPIED_TRIGGER_INDEX: usize = 2 * ACQUIRED_TRIGGER_INDEX;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn trigger_templates(
     printed: Card,
     acquired: Option<Card>,
+    copied: Option<CopiedTriggersView>,
 ) -> impl Iterator<Item = (usize, &'static TriggeredAbility)> {
-    printed.triggers().iter().enumerate().chain(
-        acquired
-            .into_iter()
-            .flat_map(|card| card.triggers().iter().enumerate())
-            .filter(|(_, ability)| !ability.condition.is_granted())
-            .map(|(index, ability)| (ACQUIRED_TRIGGER_INDEX + index, ability)),
-    )
+    printed
+        .triggers()
+        .iter()
+        .enumerate()
+        .filter(|(_, ability)| !matches!(ability.condition, TriggerCondition::CopiedTemplate(_)))
+        .chain(
+            acquired
+                .into_iter()
+                .flat_map(|card| card.triggers().iter().enumerate())
+                .filter(|(_, ability)| copied_triggers::is_donor_trigger(ability))
+                .map(|(index, ability)| (ACQUIRED_TRIGGER_INDEX + index, ability)),
+        )
+        .chain(
+            copied
+                .into_iter()
+                .flat_map(|view| view.slots())
+                .map(|(slot, template)| (COPIED_TRIGGER_INDEX + slot, template.trigger())),
+        )
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ObjectView {
+    pub(super) fn trigger_link_cohort(&self, index: usize) -> Option<u64> {
+        if let Some(slot) = index.checked_sub(COPIED_TRIGGER_INDEX) {
+            self.copied_triggers
+                .as_ref()?
+                .templates()
+                .get(slot)
+                .map(|template| template.cohort)
+        } else if index >= ACQUIRED_TRIGGER_INDEX {
+            self.acquired_triggers.as_ref().map(|grant| grant.cohort)
+        } else {
+            None
+        }
+    }
     pub(super) fn trigger_templates(
         &self,
     ) -> impl Iterator<Item = (usize, &'static TriggeredAbility)> + use<> {
@@ -34,12 +60,13 @@ impl ObjectView {
         grant: Option<&AttachmentTriggerView>,
     ) -> impl Iterator<Item = (usize, &'static TriggeredAbility)> + use<> {
         match grant.filter(|event| event.granted) {
-            Some(grant) => trigger_templates(grant.granting_card, None),
+            Some(grant) => trigger_templates(grant.granting_card, None, None),
             None => trigger_templates(
                 self.card,
                 self.acquired_triggers
                     .as_ref()
                     .map(|grant| grant.definition),
+                self.copied_triggers.clone(),
             ),
         }
     }
@@ -57,13 +84,21 @@ impl Game {
             .card
             .triggers()
             .iter()
-            .any(&matches)
+            .any(|ability| {
+                !matches!(ability.condition, TriggerCondition::CopiedTemplate(_))
+                    && matches(ability)
+            })
+            || copied_triggers::templates(self, id).is_some_and(|view| {
+                view.templates()
+                    .iter()
+                    .any(|template| matches(template.trigger()))
+            })
             || borrowed_activations::chosen_trigger_donor(self, id).is_some_and(|grant| {
                 grant
                     .definition
                     .triggers()
                     .iter()
-                    .any(|ability| !ability.condition.is_granted() && matches(ability))
+                    .any(|ability| copied_triggers::is_donor_trigger(ability) && matches(ability))
             })
     }
     pub(super) fn attachment_recipient(&self, grantor: CardId) -> Option<ObjectRef> {

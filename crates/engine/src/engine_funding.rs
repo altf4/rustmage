@@ -778,15 +778,13 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
     keywords: impl FnOnce(CardId) -> Keywords,
 ) -> bool {
     goal.reserve.is_none_or(|(reference, spec)| {
-        if let EffectChoiceKind::ExileSourceAndOtherPermanents {
-            all_kinds,
-            or_subtype,
-            ..
-        } = spec.kind
-        {
+        if matches!(
+            spec.kind.payment_kind(),
+            EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
+        ) {
             return goal.source.as_ref().is_some_and(|(source, ..)| {
                 additional_costs::controlled_exile_group_candidate(
-                    world, goal.actor, *source, reference, all_kinds, or_subtype,
+                    world, goal.actor, *source, reference, spec.kind,
                 )
             });
         }
@@ -1784,19 +1782,18 @@ impl<'g> FundingState<'g> {
             .and_then(|(r, _)| self.resources.iter().find(|s| s.id == r.card));
         (self.cast_costs.is_some()
             || self.cost_group.as_ref().is_none_or(|(spec, group)| {
-                if let EffectChoiceKind::ExileSourceAndOtherPermanents {
-                    all_kinds,
-                    or_subtype,
-                    ..
-                } = spec.kind
-                {
-                    return goal.source.as_ref().is_some_and(|(source, ..)| {
-                        group.iter().all(|&object| {
-                            additional_costs::controlled_exile_group_candidate(
-                                self, goal.actor, *source, object, all_kinds, or_subtype,
-                            )
-                        })
-                    });
+                if matches!(
+                    spec.kind.payment_kind(),
+                    EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
+                ) {
+                    return additional_costs::named_exile_group_matches(self, spec.kind, group)
+                        && goal.source.as_ref().is_some_and(|(source, ..)| {
+                            group.iter().all(|&object| {
+                                additional_costs::controlled_exile_group_candidate(
+                                    self, goal.actor, *source, object, spec.kind,
+                                )
+                            })
+                        });
                 }
                 if let EffectChoiceKind::ExileSourceAndNamed { name, .. } = spec.kind {
                     return goal.source.as_ref().is_some_and(|(source, ..)| {

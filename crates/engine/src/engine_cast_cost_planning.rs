@@ -860,14 +860,12 @@ impl FundingState<'_> {
             return r != source
                 && additional_costs::graveyard_exile_card_matches(self, self.actor, r, None);
         }
-        if let EffectChoiceKind::ExileSourceAndOtherPermanents {
-            all_kinds,
-            or_subtype,
-            ..
-        } = spec.kind
-        {
+        if matches!(
+            spec.kind.payment_kind(),
+            EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
+        ) {
             return additional_costs::controlled_exile_group_candidate(
-                self, self.actor, source, r, all_kinds, or_subtype,
+                self, self.actor, source, r, spec.kind,
             );
         }
         if let EffectChoiceKind::ExileSourceAndNamed { name, .. } = spec.kind {
@@ -2482,6 +2480,9 @@ impl FundingState<'_> {
         at: usize,
         selected: &mut Vec<ObjectRef>,
     ) -> bool {
+        if !additional_costs::named_exile_group_matches(self, spec.kind, selected) {
+            return false;
+        }
         let craft_materials = spec.kind.craft_materials();
         if craft_materials.is_some_and(|materials| {
             materials
@@ -2529,6 +2530,7 @@ impl FundingState<'_> {
                 spec.kind,
                 EffectChoiceKind::ExileSourceAndNamed { .. }
                     | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
+                    | EffectChoiceKind::ExileSourceAndNamedArtifacts(_)
             ) {
                 let mut batch = selected.clone();
                 batch.push(c.source);

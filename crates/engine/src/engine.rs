@@ -190,6 +190,10 @@ pub mod suspend;
 use copies::CopyFaces;
 pub use copies::CopyRecipe;
 #[doc(hidden)]
+#[path = "engine_copied_triggers.rs"]
+mod copied_triggers;
+pub use copied_triggers::{CopiedTriggerTemplate, CopiedTriggersView};
+#[doc(hidden)]
 #[path = "engine_copy_grant_origins.rs"]
 pub mod copy_grant_origins;
 #[doc(hidden)]
@@ -4002,6 +4006,7 @@ struct State {
     known_hand: Vec<ObjectRef>,
     explore_data: Option<Box<explore::ExploreState>>,
     last_dice_roll: Option<Box<DiceRollView>>,
+    copied_trigger_groups: Option<SharedVec<CopiedTriggersView>>,
     manifest: Option<Box<manifest::ManifestState>>,
     evidence_data: Option<Box<evidence::EvidenceState>>,
     last_target_library_move: Option<Box<TargetLibraryMovement>>,
@@ -4090,6 +4095,9 @@ pub struct ObjectView {
     /// Exact linked donor whose triggered abilities this view owns.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub acquired_triggers: Option<Box<AcquiredTriggersView>>,
+    /// Immutable templates installed as copiable abilities on this object.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub copied_triggers: Option<CopiedTriggersView>,
     /// Current card-type bits; Card is the effective immutable rules definition.
     /// A temporary copy retains its physical identity in `temporary_copy`.
     pub kinds: u16,
@@ -5205,6 +5213,9 @@ pub struct Observation {
     /// Most recent roll, including natural, modified, and ignored results. Public to both players.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_dice_roll: Option<DiceRollView>,
+    /// One-based groups referred to by copiable token and last-known recipes.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub copied_trigger_groups: Vec<CopiedTriggersView>,
     pub known_library_top: [Option<RevealedLibraryCard>; 2],
     pub payment_request: Option<PaymentRequestView>,
     pub resolution_payment: Option<resolution_mana::ResolutionPaymentView>,
@@ -5629,6 +5640,7 @@ impl Game {
                 known_hand: Vec::new(),
                 explore_data: None,
                 last_dice_roll: None,
+                copied_trigger_groups: None,
                 manifest: None,
                 evidence_data: None,
                 delayed_sacrifices: None,
@@ -16090,6 +16102,10 @@ impl Game {
             last_library_reveal: s.library_top.as_ref().and_then(|s| s.reveal.clone()),
             last_explore: s.explore_data.as_ref().and_then(|d| d.last.clone()),
             last_dice_roll: s.last_dice_roll.as_deref().cloned(),
+            copied_trigger_groups: s
+                .copied_trigger_groups
+                .as_ref()
+                .map_or_else(Vec::new, |rows| rows.to_vec()),
             known_library_top: std::array::from_fn(|i| {
                 self.visible_library_top(viewer, if i == 0 { Player::P0 } else { Player::P1 })
                     .map(|object| RevealedLibraryCard {
@@ -16423,6 +16439,7 @@ impl Game {
             + bending::owned_bytes(&s.bend_sources)
             + bending::owned_bytes(&s.bound_sources)
             + miracle::owned_bytes(&s.miracle)
+            + copied_triggers::owned_bytes(&s.copied_trigger_groups)
             + s.last_dice_roll
                 .as_deref()
                 .map_or(0, DiceRollView::owned_bytes)
