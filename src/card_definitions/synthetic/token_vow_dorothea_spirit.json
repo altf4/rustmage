@@ -1,0 +1,49 @@
+{
+  "name": "@token/vow-dorothea-spirit",
+  "catalogue_id": 7798,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "9f3fdf3c3c531c5d4b56c97feed2942b9a228c74add4365abde5f1b05e6099dd",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/DorotheasRetributionSpiritToken.java",
+  "java_sha256": "76dff13eb45c569876793811a9ad1f2f7487104e81153d47351c3dbeb44f0979",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
+  "rules_tests": "tests/vow_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "b61e7f44-c112-4501-8850-0565fc857397",
+    "set": "tvow",
+    "collector_number": "3",
+    "uri": "https://scryfall.com/card/tvow/3/spirit?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b61e7f44-c112-4501-8850-0565fc857397",
+    "type_line": "Token Creature — Spirit",
+    "response_sha256": "5beb8898434115ee64073d97498b2d0821c9ebb04ba70efb05da9dda201263c0"
+  }
+}

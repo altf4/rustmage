@@ -1,0 +1,59 @@
+{
+  "name": "Apprentice Sharpshooter",
+  "catalogue_id": 8019,
+  "oracle_id": "40d6e1ff-995b-42fc-8146-8d5e5f1adcd9",
+  "facts_sha256": "bbff5fafa769ea473a08bb6a79ba330b5f605d38634d392f58362866b612f021",
+  "physical_metadata_sha256": "eab75987f8aaae15cef14e0667a7f570672d5f15c3a35736daa985a18d19dd54",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/ApprenticeSharpshooter.java",
+  "java_sha256": "89eafd30828717c17e7ba13cf084533090051f3106263b05dab0d6c8ef8c4b72",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrainingAbility.java",
+      "sha256": "18e96ef2b855fe405d061e48a1a32a63a875ba919c57363b132ebbce64b963da"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
+  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "f03f0790-cdc9-4bb4-ae54-2c248435b0a4",
+    "set": "vow",
+    "collector_number": "185",
+    "uri": "https://scryfall.com/card/vow/185/apprentice-sharpshooter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f03f0790-cdc9-4bb4-ae54-2c248435b0a4",
+    "type_line": "Creature — Human Archer",
+    "response_sha256": "61674b3440284267ee58a530368f38d9b44c8ffcf00e97316a55fa0c2d2ebd78"
+  }
+}

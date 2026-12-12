@@ -66,6 +66,7 @@ rustmage-cards-tle = { path = "crates/cards/tle", version = "=0.1.0" }
 rustmage-cards-tmc = { path = "crates/cards/tmc", version = "=0.1.0" }
 rustmage-cards-tmt = { path = "crates/cards/tmt", version = "=0.1.0" }
 rustmage-cards-trk = { path = "crates/cards/trk", version = "=0.1.0" }
+rustmage-cards-vow = { path = "crates/cards/vow", version = "=0.1.0" }
 rustmage-cards-w17 = { path = "crates/cards/w17", version = "=0.1.0" }
 rustmage-cards-woe = { path = "crates/cards/woe", version = "=0.1.0" }
 rustmage-cards-znr = { path = "crates/cards/znr", version = "=0.1.0" }
@@ -261,6 +262,14 @@ path = "tests/spm_complete_games.rs"
 [[test]]
 name = "spm_scenarios"
 path = "tests/suite_spm_scenarios.rs"
+
+[[test]]
+name = "vow_card_scenarios"
+path = "tests/suite_vow_card_scenarios.rs"
+
+[[test]]
+name = "vow_complete_games"
+path = "tests/vow_complete_games.rs"
 
 [[test]]
 name = "vow_rules_scenarios"
