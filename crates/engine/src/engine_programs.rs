@@ -12989,6 +12989,9 @@ impl Game {
                 Instruction::RevealTopDrawIfArtifact => {
                     self.reveal_top_draw_if(&item, |game, id, _| game.current_kinds(id) & 16 != 0);
                 }
+                Instruction::RevealTopTransformSourceIf(filter) => {
+                    self.reveal_top_transform_source_if(&item, filter)
+                }
                 Instruction::RevealTopDrawIf(filter) => {
                     let chosen_type = self.source_chosen_creature_type(&item);
                     self.reveal_top_draw_if(&item, |game, id, _| {
@@ -14063,17 +14066,35 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::PutHandLand { tapped } => {
-                    if self.start_hand_land(&item, tapped) {
+                Instruction::PutHandLand { tapped }
+                | Instruction::MayPutHandLand { tapped, .. } => {
+                    let skip = match instruction {
+                        Instruction::MayPutHandLand { skip, .. } => skip,
+                        _ => 0,
+                    };
+                    if self.start_hand_land(&item, tapped, skip) {
                         return;
                     }
+                }
+                Instruction::DrawAndRepeatHandLand => {
+                    let resolution = self.state.resolving.as_mut().unwrap();
+                    let offer = resolution
+                        .pc
+                        .checked_sub(2)
+                        .expect("preceding optional hand-land action");
+                    assert!(matches!(
+                        resolution.program[offer],
+                        Instruction::MayPutHandLand { skip: 1, .. }
+                    ));
+                    resolution.pc = offer;
+                    self.draw_many(item.controller, 1);
                 }
                 Instruction::PutHandLandWithLife {
                     tapped,
                     subtype,
                     life,
                 } => {
-                    if self.start_hand_land(&item, tapped) {
+                    if self.start_hand_land(&item, tapped, 0) {
                         self.state
                             .resolving
                             .as_mut()

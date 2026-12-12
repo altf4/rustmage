@@ -1443,14 +1443,14 @@ impl Game {
             None,
         )
     }
-    pub(super) fn start_hand_land(&mut self, item: &SpellView, tapped: bool) -> bool {
+    pub(super) fn start_hand_land(&mut self, item: &SpellView, tapped: bool, skip: usize) -> bool {
         self.start_effect_choice_inner(
             item,
             EffectChoiceKind::HandLand { tapped },
             PlayerSet::Controller,
             evidence::cost(0).filter,
             1,
-            Some(0),
+            Some(skip),
             false,
             None,
         )

@@ -1548,6 +1548,7 @@ pub enum LibrarySelectionFilter {
     /// A permanent spell card; lands are handled by a separate subtype clause.
     NonlandPermanent,
     ManaValueAtMost(u64),
+    ManaValueAtLeast(u64),
     Kinds(u16),
     ExcludingKinds(u16),
     Subtype(&'static str),
@@ -3389,6 +3390,8 @@ pub enum Instruction {
     },
     RevealTopDrawIfArtifact,
     RevealTopDrawIf(LibrarySelectionFilter),
+    /// Reveal the top card in place and transform the exact source when it qualifies.
+    RevealTopTransformSourceIf(LibrarySelectionFilter),
     RevealTopMoveIfPermanent,
     /// Publicly reveal the top card and move it to hand if it matches.
     RevealTopMoveIf(LibrarySelectionFilter),
@@ -4523,6 +4526,13 @@ pub enum Instruction {
     PutHandLand {
         tapped: bool,
     },
+    /// Declining skips the following conditional block, including when the hidden hand has no land.
+    MayPutHandLand {
+        tapped: bool,
+        skip: usize,
+    },
+    /// Draw, then repeat the preceding optional hand-land action after this draw completes.
+    DrawAndRepeatHandLand,
     PutHandLandWithLife {
         tapped: bool,
         subtype: &'static str,
@@ -7661,6 +7671,7 @@ impl Instruction {
         matches!(
             self,
             Self::TransformSource
+                | Self::RevealTopTransformSourceIf(_)
                 | Self::TransformTarget
                 | Self::ChoosePermanentToTransform(_)
                 | Self::ChoosePermanentToAttemptTransform(_)
