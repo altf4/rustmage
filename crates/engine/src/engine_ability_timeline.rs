@@ -92,6 +92,7 @@ impl Card {
                             | StaticAbilityFragment::RemoveAttachedAbilities
                             | StaticAbilityFragment::LoyaltyPlaneswalkerCreature
                             | StaticAbilityFragment::RemoveAttachedKeywords(_)
+                            | StaticAbilityFragment::RemoveAttachedKeywordsIf { .. }
                             | StaticAbilityFragment::ControlAttached
                             | StaticAbilityFragment::AttachedCharacteristics(..)
                             | StaticAbilityFragment::AttachedCreatureBase(..)

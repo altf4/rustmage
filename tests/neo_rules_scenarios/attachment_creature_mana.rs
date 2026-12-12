@@ -106,16 +106,22 @@ fn opposing_aura_starts_and_stops_funding_its_vehicles_controller_as_creature_ty
 const CREATURE_BONUS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
-        condition: StatValue::AttachedPermanentIsCreature,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 2,
-                toughness: 2,
-            },
-            keywords: Keywords::MENACE,
+    fragments: &[
+        StaticAbilityFragment::RemoveAttachedKeywordsIf {
+            condition: StatValue::AttachedPermanentIsCreature,
+            keywords: Keywords::FLYING,
         },
-    }],
+        StaticAbilityFragment::AttachmentConditionalBonus {
+            condition: StatValue::AttachedPermanentIsCreature,
+            bonus: EquipmentSpec {
+                stats: Stats {
+                    power: 2,
+                    toughness: 2,
+                },
+                keywords: Keywords::MENACE,
+            },
+        },
+    ],
 }];
 const CONDITIONAL_AURA: CardRules = CardRules {
     static_groups: CREATURE_BONUS,
@@ -132,17 +138,18 @@ fn creature_only_attachment_bonuses_appear_on_crew_and_expire_when_the_host_stop
     let card = Card::from_name("Maze's Mantle").unwrap();
     let _fixture = fixture_rules::activate(&[(card, &CONDITIONAL_AURA)]);
     let mut g = scenario(p);
-    let vehicle = put(&mut g, p, "Broadcast Rambler", Zone::Battlefield);
-    let pilot = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let vehicle = put(&mut g, p, "War Balloon", Zone::Battlefield);
+    let pilot = put(&mut g, p, "Hill Giant", Zone::Battlefield);
     let aura = spawn(&mut g, p, card, Zone::Hand);
     cast(&mut g, aura, Some(Target::Card(vehicle)));
     settle(&mut g);
     assert!(!g.keywords(vehicle).contains(Keywords::MENACE));
+    assert!(g.keywords(vehicle).contains(Keywords::FLYING));
     act(
         &mut g,
         Action::AnnounceActivate {
             card: vehicle,
-            ability: 0,
+            ability: 1,
             counter_payment: Counters::default(),
         },
     );
@@ -154,13 +161,16 @@ fn creature_only_attachment_bonuses_appear_on_crew_and_expire_when_the_host_stop
     act(&mut g, Action::FinishCrew);
     settle(&mut g);
     assert!(g.keywords(vehicle).contains(Keywords::MENACE));
+    assert!(!g.keywords(vehicle).contains(Keywords::FLYING));
     let boosted = stats(&g, vehicle);
     let mut no_aura = g.clone();
     no_aura.move_object(aura, Zone::Hand);
+    assert!(no_aura.keywords(vehicle).contains(Keywords::FLYING));
     let normal = stats(&no_aura, vehicle);
     assert_eq!(boosted, (normal.0 + 2, normal.1 + 2));
     g.finish_cleanup();
     assert!(!g.is_creature(vehicle));
     assert!(!g.keywords(vehicle).contains(Keywords::MENACE));
+    assert!(g.keywords(vehicle).contains(Keywords::FLYING));
     assert_eq!(g.object_view(aura).attached_to, Some(g.object_ref(vehicle)));
 }

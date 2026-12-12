@@ -693,6 +693,11 @@ pub enum StaticAbilityFragment {
     PredefinedRoleBase,
     RemoveAttachedAbilities,
     RemoveAttachedKeywords(Keywords),
+    /// Remove the listed abilities in layer six while an earlier-layer condition holds.
+    RemoveAttachedKeywordsIf {
+        condition: StatValue,
+        keywords: Keywords,
+    },
     AttachedUntap(UntapRestriction),
     /// Prevent counters on the enchanted/equipped permanent.
     AttachedCounterProhibition,

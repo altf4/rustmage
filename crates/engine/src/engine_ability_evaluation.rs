@@ -940,7 +940,8 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                     group.fragments.iter().any(|fragment| match fragment {
                         StaticAbilityFragment::AttachmentRule(_)
                         | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
-                        | StaticAbilityFragment::RemoveAttachedKeywords(_) => true,
+                        | StaticAbilityFragment::RemoveAttachedKeywords(_)
+                        | StaticAbilityFragment::RemoveAttachedKeywordsIf { .. } => true,
                         StaticAbilityFragment::AttachmentEntryTurnKeywords(_) => {
                             world.entered_this_turn(world.reference(id))
                         }
@@ -1146,6 +1147,10 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         StaticAbilityFragment::RemoveAttachedKeywords(keywords) => {
                             removed.union(keywords)
                         }
+                        StaticAbilityFragment::RemoveAttachedKeywordsIf {
+                            condition,
+                            keywords,
+                        } if world.value(condition, id) != 0 => removed.union(keywords),
                         _ => removed,
                     });
             let provides = origin.fragments.iter().any(|f| {
