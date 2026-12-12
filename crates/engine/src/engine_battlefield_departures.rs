@@ -18,7 +18,28 @@ pub struct ChosenCreatureLinkView {
 pub(super) struct DepartureObserver {
     source: ObjectView,
     chosen_creature: Option<ObjectRef>,
+    blockers: Vec<ObjectRef>,
+    attached_death_grants: Vec<(usize, ObjectView, AttachmentTriggerView)>,
     greatest_opposing_power: Option<i128>,
+}
+
+impl TriggerCondition {
+    pub(super) fn matches_creature_death(self, source: &ObjectView, before: &ObjectView) -> bool {
+        let Self::CreatureDies {
+            relation,
+            other,
+            nontoken,
+            subtype,
+        } = self
+        else {
+            return false;
+        };
+        before.is_creature()
+            && relation.matches(source.controller, before.controller)
+            && (!other || source.reference != before.reference)
+            && (!nontoken || !before.is_token())
+            && subtype.is_none_or(|subtype| before.has_subtype(subtype))
+    }
 }
 
 impl DepartureRule {
@@ -141,6 +162,17 @@ impl Game {
         }
     }
 
+    pub(super) fn live_blockers_of(&self, attacker: CardId) -> Vec<CardId> {
+        self.state
+            .blocks
+            .iter()
+            .filter_map(|&(blocker, blocked)| {
+                (blocked == attacker && self.on_battlefield(blocker) && self.is_creature(blocker))
+                    .then_some(blocker)
+            })
+            .collect()
+    }
+
     pub(super) fn freeze_battlefield_departure_observers(
         &self,
         departing: impl IntoIterator<Item = ObjectRef>,
@@ -195,22 +227,66 @@ impl Game {
                         })[object.controller.other().index()]
                     })
                     .flatten();
-                (chosen_creature.is_some()
+                let has_attachment_grant = object.attached_to.is_some()
+                    && object.card.triggers().iter().any(|a| {
+                        a.condition.is_granted()
+                            && matches!(a.condition.event(), TriggerCondition::CreatureDies { .. })
+                    });
+                (has_attachment_grant
+                    || chosen_creature.is_some()
                     || observes_greatest_power
                     || self.has_trigger(id, |ability| {
                         matches!(
                             ability.condition.event(),
-                            TriggerCondition::PermanentLeaves(_)
+                            TriggerCondition::CreatureBlockingSourceDies
+                                | TriggerCondition::PermanentLeaves(_)
                                 | TriggerCondition::BattlefieldDeparture(_)
                                 | TriggerCondition::BattlefieldDepartureBatch(_)
                                 | TriggerCondition::SelfOrControlledPermanentDies(_)
                                 | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
                         )
                     }))
-                .then(|| DepartureObserver {
-                    source: self.object_view(id),
-                    chosen_creature,
-                    greatest_opposing_power,
+                .then(|| {
+                    let source = self.object_view(id);
+                    let blockers = if source.attacking
+                        && self.has_trigger(id, |ability| {
+                            ability.condition.event()
+                                == TriggerCondition::CreatureBlockingSourceDies
+                        }) {
+                        self.live_blockers_of(id)
+                            .into_iter()
+                            .map(|card| self.object_ref(card))
+                            .collect()
+                    } else {
+                        Vec::new()
+                    };
+                    let attached_death_grants = if has_attachment_grant {
+                        object
+                            .card
+                            .triggers()
+                            .iter()
+                            .enumerate()
+                            .filter_map(|(index, ability)| {
+                                (ability.condition.is_granted()
+                                    && matches!(
+                                        ability.condition.event(),
+                                        TriggerCondition::CreatureDies { .. }
+                                    ))
+                                .then(|| self.attachment_trigger_source(&source, index))
+                                .flatten()
+                                .map(|(recipient, grant)| (index, recipient, grant))
+                            })
+                            .collect()
+                    } else {
+                        Vec::new()
+                    };
+                    DepartureObserver {
+                        source,
+                        chosen_creature,
+                        greatest_opposing_power,
+                        blockers,
+                        attached_death_grants,
+                    }
                 })
             })
             .collect();
@@ -268,6 +344,24 @@ impl Game {
             .find_map(|(subject, equipment)| (*subject == before.reference).then_some(equipment));
         for observer in &sources.sources {
             let source = &observer.source;
+            if event.is_creature_death() {
+                for (index, recipient, grant) in &observer.attached_death_grants {
+                    let ability = &grant.granting_card.triggers()[*index];
+                    if ability
+                        .condition
+                        .event()
+                        .matches_creature_death(recipient, before)
+                        && self.queue_zone_trigger_from(
+                            recipient,
+                            *index,
+                            event,
+                            Some(Box::new(*grant)),
+                        )
+                    {
+                        self.capture_battlefield_departure_facts(event, ability.program);
+                    }
+                }
+            }
             for (index, ability) in source.trigger_templates() {
                 if ability.condition.event()
                     == TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
@@ -294,6 +388,9 @@ impl Game {
                         DepartureRule::from_legacy(filter).matches(source, event)
                     }
                     TriggerCondition::BattlefieldDeparture(rule) => rule.matches(source, event),
+                    TriggerCondition::CreatureBlockingSourceDies => {
+                        event.is_creature_death() && observer.blockers.contains(&before.reference)
+                    }
                     TriggerCondition::OpponentHighestPowerCreatureDies => {
                         event.destination == Zone::Graveyard
                             && before.controller != source.controller
@@ -312,6 +409,10 @@ impl Game {
                     _ => false,
                 };
                 if matched && self.queue_zone_trigger(source, index, event) {
+                    if ability.condition.event() == TriggerCondition::CreatureBlockingSourceDies {
+                        self.state.pending_triggers.last_mut().unwrap().event_player =
+                            Some(before.controller);
+                    }
                     self.capture_battlefield_departure_facts(event, ability.program);
                 }
             }
@@ -421,8 +522,10 @@ impl Game {
                 Instruction::GainLifeScaled(
                     _,
                     AmountValue::DeathEventToughness | AmountValue::DeathEventPower
-                ) | Instruction::MayPayControllerLifeScaled { amount: AmountValue::DeathEventPower, .. }
-                    | Instruction::DrawScaled(_, AmountValue::DeathEventPower)
+                ) | Instruction::MayPayControllerLifeScaled {
+                    amount: AmountValue::DeathEventPower,
+                    ..
+                } | Instruction::DrawScaled(_, AmountValue::DeathEventPower)
                     | Instruction::DamageScaled(AmountValue::DeathEventPower)
                     | Instruction::DamageAllTargetsScaled(AmountValue::DeathEventPower)
                     | Instruction::Mill(_, MillAmount::Amount(AmountValue::DeathEventPower))

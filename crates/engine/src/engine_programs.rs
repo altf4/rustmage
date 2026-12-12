@@ -1041,24 +1041,8 @@ impl Game {
                                     CastRelation::Any => true,
                                 }
                         }
-                        TriggerCondition::CreatureDies {
-                            relation,
-                            other,
-                            nontoken,
-                            subtype,
-                        } => {
-                            let related = match relation {
-                                CastRelation::You => source.controller == event.before.controller,
-                                CastRelation::Opponent => {
-                                    source.controller != event.before.controller
-                                }
-                                CastRelation::Any => true,
-                            };
-                            event.before.is_creature()
-                                && related
-                                && (!other || source.reference != event.before.reference)
-                                && (!nontoken || event.before.token.is_none())
-                                && subtype.is_none_or(|subtype| event.before.has_subtype(subtype))
+                        condition @ TriggerCondition::CreatureDies { .. } => {
+                            condition.matches_creature_death(source, &event.before)
                         }
                         condition @ (TriggerCondition::OtherControlledPermanentWithSubtypeDies { subtypes }
                         | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(subtypes)) => {
@@ -1517,6 +1501,7 @@ impl Game {
                     | TriggerCondition::BattlefieldDeparture(_)
                     | TriggerCondition::BattlefieldDepartureBatch(_)
                     | TriggerCondition::SelfOrControlledPermanentDies(_)
+                    | TriggerCondition::CreatureBlockingSourceDies
                     | TriggerCondition::OpponentHighestPowerCreatureDies
                     | TriggerCondition::ChosenCreatureLeaves
                     | TriggerCondition::ChosenPlayerLosesGame
@@ -6039,6 +6024,17 @@ impl Game {
                         .delayed_opponent_attack_until_next_turn
                         .get_or_insert_default()
                         .push(delayed);
+                }
+                Instruction::GrowCreaturesBlockingSource { power, toughness } => {
+                    let source = item.source.expect("blocked ability has a source").object;
+                    if self.object_ref(source.card) == source && self.on_battlefield(source.card) {
+                        let blockers = self.live_blockers_of(source.card);
+                        for id in blockers {
+                            self.state.objects[id as usize].growth += Stats {
+                                power: i128::from(power), toughness: i128::from(toughness),
+                            };
+                        }
+                    }
                 }
                 Instruction::GrowDeclaredAttackers {
                     power,

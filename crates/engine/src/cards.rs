@@ -3772,6 +3772,8 @@ pub enum Instruction {
         ability: u16,
     },
     /// Apply one temporary bonus to the exact attackers captured by that event.
+    /// Snapshot the current creatures blocking the exact source and modify them until cleanup.
+    GrowCreaturesBlockingSource { power: i32, toughness: i32 },
     GrowDeclaredAttackers {
         power: i32,
         toughness: i32,
@@ -10785,6 +10787,8 @@ pub enum TriggerCondition {
     BattlefieldDepartureBatch(DepartureRule),
     /// Uses the opposing controller's maximum power before the whole departure.
     OpponentHighestPowerCreatureDies,
+    /// The dying creature was blocking this exact permanent immediately before departure.
+    CreatureBlockingSourceDies,
     /// The source dies, or another controlled permanent of any specified kind dies.
     SelfOrControlledPermanentDies(u16),
     /// The linked battlefield incarnation leaves, regardless of its current types.
