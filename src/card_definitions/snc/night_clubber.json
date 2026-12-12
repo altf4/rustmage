@@ -1,0 +1,74 @@
+{
+  "name": "Night Clubber",
+  "catalogue_id": 7321,
+  "oracle_id": "4d2abfe1-f5f8-4ed5-915d-bfe98c6321ee",
+  "facts_sha256": "aeec44fd133be9ec386640a411e5abc0a5d6f8aabd3fddddd2253c4aeafc6acc",
+  "physical_metadata_sha256": "b629e83a7dff596b3a68fe233e9d683db0ce3171e2e75fa3cfedcd9d2f62e60c",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NightClubber.java",
+  "java_sha256": "c40be14fbc6fa11fe103e30d112ade9c855007da57d9b328cba975c4309b77ce",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/BlitzAbility.java",
+      "sha256": "d294048f0543e235a28b41e6f066a2ae72dbea0cd4760ccd48faceae9241ee6f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/streets-new-capenna-release-notes-2022-04-20",
+  "rules_tests": "tests/snc_cards_black_red.rs",
+  "scryfall_reference": {
+    "scryfall_id": "59fd3f8a-a13b-4a0a-bb27-b9246949ea7b",
+    "set": "snc",
+    "collector_number": "89",
+    "uri": "https://scryfall.com/card/snc/89/night-clubber?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/59fd3f8a-a13b-4a0a-bb27-b9246949ea7b",
+    "type_line": "Creature — Human Warrior",
+    "response_sha256": "69201649fe49a73e9a0b0be2579f680b8cd4411c4dcf1f59d3162a66961e4479"
+  }
+}

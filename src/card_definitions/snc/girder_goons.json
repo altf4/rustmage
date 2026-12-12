@@ -1,0 +1,69 @@
+{
+  "name": "Girder Goons",
+  "catalogue_id": 7313,
+  "oracle_id": "655961a3-94b5-4600-b9f1-f93163d03a49",
+  "facts_sha256": "91841f22da12cf700a538bee2ba42d2a7c448bf015ffe9f79e6f809c6c49ea5b",
+  "physical_metadata_sha256": "8d04c63184cf79e48cd9ebc8355ec5df01e6b1a4590e67ac91f0ff9822652b8a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GirderGoons.java",
+  "java_sha256": "5f8c58a7bafd48f61aea3962a3fe50d8e3bb2475c5d5dbc2660bdba088959584",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/BlitzAbility.java",
+      "sha256": "d294048f0543e235a28b41e6f066a2ae72dbea0cd4760ccd48faceae9241ee6f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/RogueToken.java",
+      "sha256": "3c6b7e7e779a9acbed831e14f8f24afbbe87b534eea03861ee62e45dd0c859e6"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/streets-new-capenna-release-notes-2022-04-20",
+  "rules_tests": "tests/snc_cards_black_red.rs",
+  "scryfall_reference": {
+    "scryfall_id": "4bfd6449-31a1-4572-8f9c-3f6f4670dc9d",
+    "set": "snc",
+    "collector_number": "80",
+    "uri": "https://scryfall.com/card/snc/80/girder-goons?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4bfd6449-31a1-4572-8f9c-3f6f4670dc9d",
+    "type_line": "Creature — Ogre Warrior",
+    "response_sha256": "69201649fe49a73e9a0b0be2579f680b8cd4411c4dcf1f59d3162a66961e4479"
+  }
+}
