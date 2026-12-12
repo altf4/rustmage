@@ -263,3 +263,43 @@ fn hand_knowledge_survives_private_choices_until_last_ninjutsu_leaves_the_stack(
             .any(|o| o.reference == source)
     );
 }
+
+#[test]
+fn courtyard_mana_checks_the_card_in_hand_that_owns_the_ninjutsu_ability() {
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &GRANTOR)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let courtyard = put(&mut game, player, "Secluded Courtyard", Zone::Hand);
+    act(&mut game, Action::PlayLand { card: courtyard });
+    act(
+        &mut game,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::CreatureType(CreatureType::from_name("Bear").unwrap()),
+        },
+    );
+    let grantor = put(&mut game, player, "Goblin Piker", Zone::Battlefield);
+    let attacker = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let matching = put(&mut game, player, "Bear Cub", Zone::Hand);
+    let unrelated = put(&mut game, player, "Hill Giant", Zone::Hand);
+    unblocked_attack(&mut game, attacker);
+    game.state.players[player.index()].mana = [0, 0, 1, 0, 0, 2];
+    act(
+        &mut game,
+        Action::AnnounceMana {
+            card: courtyard,
+            ability: 1,
+            counter_payment: Counters::default(),
+            production: [0, 1, 0, 0, 0, 0],
+        },
+    );
+    pay(&mut game);
+    let wrong_type = grant(&game, unrelated, grantor);
+    reject(&mut game, wrong_type);
+    let action = grant(&game, matching, grantor);
+    act(&mut game, action);
+    pay_return(&mut game, attacker);
+    settle(&mut game);
+    assert!(game.on_battlefield(matching));
+    assert_eq!(game.object_view(attacker).zone, Zone::Hand);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+}
