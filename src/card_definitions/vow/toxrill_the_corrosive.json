@@ -4,7 +4,7 @@
   "oracle_id": "c71b2325-bde6-4364-a93b-8477ffeb25d8",
   "facts_sha256": "6de544b0334acacae4ab5a4999c896d208c150786a6f5d63a297b80fb01c5890",
   "physical_metadata_sha256": "de668b945fa907311a5d88b39883358f5edceea49cce99ba0512d90c3de25a88",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ToxrillTheCorrosive.java",
   "java_sha256": "1ab4a0bbb5614c89ba71d929e01e83aaf14c837a461f5925a75f749c61f54955",
@@ -161,7 +161,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::toxrill_counters_enemy_creatures_creates_slugs_from_their_deaths_and_can_sacrifice_itself",
   "scryfall_reference": {
     "scryfall_id": "84e64f38-b1f3-47cd-8cfb-a4861369aca3",
     "set": "vow",

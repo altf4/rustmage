@@ -4,7 +4,7 @@
   "oracle_id": "b7d2feda-1a0e-4b62-be6d-a8dec7d8ea31",
   "facts_sha256": "8c542bde3ff2a893250777e69fffecb8b88471af4fe3253bf109d5c145a68d6f",
   "physical_metadata_sha256": "88952557fa59802f86aa3b9e92aa9a5d615cf22a30b356d4653fea405681934e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GroomsFinery.java",
   "java_sha256": "08bb7a81904b853effc49e3b08bf5b4fd1f91a5578b7d22934daaa262c085cd4",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::fangs_and_grooms_finerey_follow_the_current_creature_type_and_gowns_attachment",
   "scryfall_reference": {
     "scryfall_id": "43bc65cf-4444-4db3-9bb3-a7d91e560470",
     "set": "vow",

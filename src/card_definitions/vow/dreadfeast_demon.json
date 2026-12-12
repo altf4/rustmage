@@ -4,7 +4,7 @@
   "oracle_id": "aa364a33-7c72-4096-b8ed-ca9d5515c3fe",
   "facts_sha256": "26c4f78bea1d31cfecab30aad5c4bd47a80de2d9e9c41b8805ba7b3f805545e9",
   "physical_metadata_sha256": "543c51191809d205b358f8c90e87dffb0626673fa576a96511f89eb87a90ee05",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DreadfeastDemon.java",
   "java_sha256": "303c123c06f735ff5037317d797bfc8c0f801206a2b20a1179001e5f6e968bd5",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::dreadfeast_and_skulking_killer_check_live_creatures_at_resolution",
   "scryfall_reference": {
     "scryfall_id": "269199ea-2106-4299-ade0-10cce1320434",
     "set": "vow",

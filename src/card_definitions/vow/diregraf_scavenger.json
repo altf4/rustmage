@@ -4,7 +4,7 @@
   "oracle_id": "54731e3f-a84a-4fc9-8c02-2f769133c71c",
   "facts_sha256": "7d0df3e7279a0f00f31cd8d8171f637d8b4b97e21d7ac958ed0a67c0fde0d146",
   "physical_metadata_sha256": "7d136750fb2ca3f7bc102834e800fccb512cf4db8dd6b32561eb055d0028f0bc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DiregrafScavenger.java",
   "java_sha256": "7d69a60ad08dd9579ab8649bfab3387c11c0e56722c343e940b4f61ca19bdd74",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::courier_bat_scavenger_and_bargain_resolve_their_exact_zone_choices",
   "scryfall_reference": {
     "scryfall_id": "f72eb127-3f4c-42ed-8ba6-b6d83ea18545",
     "set": "vow",

@@ -4,7 +4,7 @@
   "oracle_id": "2c04371a-af69-4e42-8cda-096cf8312b5e",
   "facts_sha256": "14f3a1306e1a6f8b49f811683eb278ee2c583e13958937e87b94c31718edf910",
   "physical_metadata_sha256": "da27b3b7bfbe77c47bdd4f2c5c7c086bbb33a4782e7824b55b6250ee7b399786",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EdgarsAwakening.java",
   "java_sha256": "738af3d862999c2fe8b46ac1fe34fb75081c8bd906480b9da4e0f54e5b488e33",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::butler_and_edgars_awakening_choose_return_targets_after_the_optional_cost",
   "scryfall_reference": {
     "scryfall_id": "96ff9de6-f9ae-4b1c-9fd1-4ba9663922af",
     "set": "vow",

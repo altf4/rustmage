@@ -4,7 +4,7 @@
   "oracle_id": "d4fdacd7-3101-44e2-a880-dde7326137a4",
   "facts_sha256": "0b72b1bf61f1449c9e31c930202f56365916a71729803b7d7d26a4a9a37a2d2a",
   "physical_metadata_sha256": "d213ead43d8c077e52c8d0779ec6975e4288c16ad2f0f5c4179b73971b817b3e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeadlessRider.java",
   "java_sha256": "d2dc6c6b3248beb460d44b43430dbae80f37789508567588ebd33f7b9a226e41",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::dissenter_rider_and_dying_to_serve_distinguish_deaths_tokens_and_discard_batches",
   "scryfall_reference": {
     "scryfall_id": "c24018e8-b8f1-44a5-9355-8b79f363569d",
     "set": "vow",

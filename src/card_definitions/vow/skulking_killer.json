@@ -4,7 +4,7 @@
   "oracle_id": "e711a2d6-008d-4e7b-986e-f34805165679",
   "facts_sha256": "5f0dc06fc3debf60514a06ca4aa15f54ad72c2bbda069902a32753afb176c378",
   "physical_metadata_sha256": "58bcabbc6cbe856bf712db968aed85a34229c0fa6f8d26dbd717a369fba4fa7d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkulkingKiller.java",
   "java_sha256": "fd50fba9e11373b730ca2d05cff8614fe78483a37a61e7a6afb55cd2b0c50496",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::dreadfeast_and_skulking_killer_check_live_creatures_at_resolution",
   "scryfall_reference": {
     "scryfall_id": "497b94b9-c5d7-4e94-87c2-ca1342588d79",
     "set": "vow",

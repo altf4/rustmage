@@ -4,7 +4,7 @@
   "oracle_id": "2b719057-1bc0-4c3a-97c3-8377844570dd",
   "facts_sha256": "17e75d8a30667e64e38330cab9c0b7520d0bf652ec33ba5aec16a0a99d6e8f7d",
   "physical_metadata_sha256": "9ab0d38781c05f3068bfb7f78358a9a9bcf9ea2f0e002e75e89f02efde1cacc0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DyingToServe.java",
   "java_sha256": "56454882c8618f2339e9c19bd7ba7fc66db472735b03beb5fb50438460d74905",
@@ -41,7 +41,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::dissenter_rider_and_dying_to_serve_distinguish_deaths_tokens_and_discard_batches",
   "scryfall_reference": {
     "scryfall_id": "c2ea16cd-801e-478a-b924-5431582b70d1",
     "set": "vow",

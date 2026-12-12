@@ -4,7 +4,7 @@
   "oracle_id": "426fa8e8-b0f9-4b6c-b22b-04ec2073187a",
   "facts_sha256": "2f02d86616b0a89fe85344cda780498a12d21d113bd1af82f243103324e4065b",
   "physical_metadata_sha256": "68e8807a1285ad9eb082807d8e4c2c7b82e6807517df4e9440fdb257fc7000d2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UndeadButler.java",
   "java_sha256": "f0f1c1f840bd5211a7beff8241d87c5f05f843a3d0299ee327f8eb3fd7ee34fd",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::butler_and_edgars_awakening_choose_return_targets_after_the_optional_cost",
   "scryfall_reference": {
     "scryfall_id": "2c9b8582-8887-4652-82e2-f9b11ee21545",
     "set": "vow",

@@ -4,7 +4,7 @@
   "oracle_id": "5f4ad578-f2c4-47f6-8080-8fbc17383f6f",
   "facts_sha256": "d1b6de7f2900cf3d1a57b61ae735d44feb09ed119d1092c2c0e2872e2fb522cd",
   "physical_metadata_sha256": "a5c403ffc70269fa9b2121061973c75adffd840bb1c285c5c09854320b21aca1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PersistentSpecimen.java",
   "java_sha256": "0faa742d8abd1eef65d04bd391a5ea6bee00bb590b88820429f30e9e7ad1a299",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::persistent_specimen_and_forebear_pay_from_the_graveyard_and_return_with_different_tap_status",
   "scryfall_reference": {
     "scryfall_id": "f7baf973-3202-4fea-8861-a4a5ec228640",
     "set": "vow",

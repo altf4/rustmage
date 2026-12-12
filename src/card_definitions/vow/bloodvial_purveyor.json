@@ -4,7 +4,7 @@
   "oracle_id": "7292272d-6511-466b-aadd-c4fe7ed8df09",
   "facts_sha256": "25512f36bf450f8f8f2011f8a3fda85d579d6548209da82446698e4dc8765478",
   "physical_metadata_sha256": "97bb132129f9d82aa619aa9ecc812ffd0ee1adb23ad1948220d477d7651ee444",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodvialPurveyor.java",
   "java_sha256": "afc906e803f9e8aa79c790e64201dd6dc38bcb06e8a55eb4539465f8e747278b",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::bloodvial_purveyor_counts_defenders_tokens_and_bloodcaster_transforms_and_animates_one",
   "scryfall_reference": {
     "scryfall_id": "4889c58b-8b84-42af-a56c-e886655aa997",
     "set": "vow",

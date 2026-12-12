@@ -4,7 +4,7 @@
   "oracle_id": "a720f3d3-c2d7-4e50-8cc6-600120380e9c",
   "facts_sha256": "601c49b704f3ea10a3f392bd31bde00652b91ce372f7915e87769d0e60b13c2a",
   "physical_metadata_sha256": "7ff3425369d69795a5ad99ca060bedabd2272bd33425df33422355a5892b63d9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VoldarenBloodcaster.java",
   "java_sha256": "9cb123b3f92d9d651d6bc1af9b040e70f01d92d86e8693c2fd0bc2bb98b47d77",
@@ -151,7 +151,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::bloodvial_purveyor_counts_defenders_tokens_and_bloodcaster_transforms_and_animates_one",
   "scryfall_reference": {
     "scryfall_id": "ca5297a5-bcaa-41fd-a397-e44dc4e00ba3",
     "set": "vow",
