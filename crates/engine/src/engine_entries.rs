@@ -95,6 +95,7 @@ pub(super) struct EntryMove {
     pub attacking: Option<CombatDefender>,
     pub sneak_paid: bool,
     pub choose_attacking_defender: bool,
+    pub attacking_only_opponent_or_planeswalker: bool,
     /// Prospective creature fact frozen before entry replacement choices.
     pub attacking_entry_creature: bool,
     pub skipped: bool,
@@ -522,6 +523,7 @@ impl EntryMove {
             attacking: None,
             sneak_paid: false,
             choose_attacking_defender: false,
+            attacking_only_opponent_or_planeswalker: false,
             attacking_entry_creature: false,
             skipped: false,
             reveal_hand: false,
@@ -2515,7 +2517,12 @@ impl Game {
         emit: &mut impl FnMut(CombatDefender) -> bool,
     ) -> bool {
         let batch = self.state.entry_batch.as_ref().unwrap();
+        let restricted =
+            batch.moves[batch.choices[batch.next]].attacking_only_opponent_or_planeswalker;
         self.visit_attacking_defenders(player, &mut |defender| {
+            if restricted && matches!(defender, CombatDefender::Battle(_)) {
+                return false;
+            }
             let moving = match defender {
                 CombatDefender::Player(_) => false,
                 CombatDefender::Battle(object) | CombatDefender::Planeswalker(object) => batch

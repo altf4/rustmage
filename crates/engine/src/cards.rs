@@ -630,6 +630,8 @@ impl ColorCount {
 pub enum TargetPredicate {
     /// A physical card with available Adventure characteristics (CR 715.2a).
     HasAdventure,
+    /// Current rules text contains the disturb ability.
+    HasDisturb,
     SourceChosenCreatureType,
     OwnedByController,
     EnteredGraveyardThisTurn,
@@ -1721,6 +1723,8 @@ impl LibrarySelectionEffect {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum SearchFilter {
     Any,
+    HasDisturb,
+    HasFlashback,
     /// Room sharing no effective name with any Room controlled by the searcher.
     RoomWithoutSharedName,
     BasicLandWithoutControlledLandType,
@@ -1770,6 +1774,8 @@ impl SearchFilter {
     pub(crate) fn matches_with_kinds(self, card: Card, kinds: impl Fn() -> u16 + Copy) -> bool {
         match self {
             Self::Any => true,
+            Self::HasDisturb => card.disturb_cost().is_some(),
+            Self::HasFlashback => card.flashback_cost().is_some(),
             Self::NoAbilities => !card.has_rules_abilities(),
             Self::HasManaAbility => card.has_printed_mana_ability(),
             Self::Colorless => card.colors() == 0,
@@ -4248,6 +4254,8 @@ pub enum Instruction {
         token: Card,
         amount: AmountValue,
     },
+    /// For each opponent, create a tapped token attacking them or one of their planeswalkers.
+    CreateTokenAttackingEachOpponent(Card),
     CreateTokensAttacking {
         token: Card,
         amount: u16,
@@ -10368,6 +10376,8 @@ pub enum TriggerCondition {
         relation: CastRelation,
         one_or_more: bool,
     },
+    /// One trigger for each publicly classifiable discard matching the subtype or disturb.
+    DiscardedSubtypeOrDisturb(&'static str),
     /// One trigger per actual discard of a card of any specified kind.
     DiscardedKinds {
         relation: CastRelation,

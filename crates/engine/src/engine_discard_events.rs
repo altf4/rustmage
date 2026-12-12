@@ -326,7 +326,9 @@ impl Game {
         }
         for source in sources {
             for (index, ability) in source.trigger_templates() {
-                let (relation, one_or_more, kinds) = match ability.condition.event() {
+                let condition = ability.condition.event();
+                let (relation, one_or_more, kinds) = match condition {
+                    TriggerCondition::DiscardedSubtypeOrDisturb(_) => (CastRelation::You, false, 0),
                     TriggerCondition::Discarded {
                         relation,
                         one_or_more,
@@ -358,6 +360,17 @@ impl Game {
                         .filter(|event| {
                             event.moved
                                 && event.before.owner == player
+                                && match condition {
+                                    TriggerCondition::DiscardedSubtypeOrDisturb(subtype) => {
+                                        self.discarded_card_kinds(event).is_some()
+                                            && (event
+                                                .before
+                                                .granted_subtypes
+                                                .has(event.before.card, subtype)
+                                                || event.before.card.disturb_cost().is_some())
+                                    }
+                                    _ => true,
+                                }
                                 && (kinds == 0
                                     || self
                                         .discarded_card_kinds(event)

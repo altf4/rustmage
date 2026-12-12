@@ -299,6 +299,7 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::Discarded { .. }
                     | TriggerCondition::DiscardedKinds { .. }
+                    | TriggerCondition::DiscardedSubtypeOrDisturb(_)
                     | TriggerCondition::DiscardedKindsOneOrMore { .. }
             )
         }) {

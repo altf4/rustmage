@@ -538,6 +538,7 @@ pub(super) enum TokenCompletion {
     RoleAttachMany(Vec<ObjectRef>),
     Mobilize,
     Attacking,
+    AttackingOpponentOrPlaneswalker,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TokenCompletion {
@@ -4854,11 +4855,20 @@ impl Game {
                             }
                             if matches!(
                                 batch.completion,
-                                TokenCompletion::Mobilize | TokenCompletion::Attacking
+                                TokenCompletion::Mobilize
+                                    | TokenCompletion::Attacking
+                                    | TokenCompletion::AttackingOpponentOrPlaneswalker
                             ) {
                                 let sacrifice =
                                     matches!(batch.completion, TokenCompletion::Mobilize);
-                                self.start_mobilize_groups(batch.groups, sacrifice);
+                                self.start_mobilize_groups(
+                                    batch.groups,
+                                    sacrifice,
+                                    matches!(
+                                        batch.completion,
+                                        TokenCompletion::AttackingOpponentOrPlaneswalker
+                                    ),
+                                );
                                 if let Some(entry) = self.state.entry_batch.as_mut() {
                                     assert!(entry.replacement_resume.is_none());
                                     entry.replacement_resume = Some(state);
@@ -6167,9 +6177,15 @@ impl Game {
                 }
                 if matches!(
                     batch.completion,
-                    TokenCompletion::Mobilize | TokenCompletion::Attacking
+                    TokenCompletion::Mobilize
+                        | TokenCompletion::Attacking
+                        | TokenCompletion::AttackingOpponentOrPlaneswalker
                 ) {
                     movement.choose_attacking_defender = true;
+                    movement.attacking_only_opponent_or_planeswalker = matches!(
+                        batch.completion,
+                        TokenCompletion::AttackingOpponentOrPlaneswalker
+                    );
                 }
             }
         }

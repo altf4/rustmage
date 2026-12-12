@@ -51,6 +51,7 @@ pub(super) struct MobilizePlan {
     amount: usize,
     defenders: Vec<CombatDefender>,
     sacrifice: bool,
+    opponent_or_planeswalker: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -97,6 +98,9 @@ impl Game {
             return false;
         }
         self.visit_attacking_defenders(p, &mut |defender| {
+            if f.opponent_or_planeswalker && matches!(defender, CombatDefender::Battle(_)) {
+                return false;
+            }
             emit(Action::ChooseMobilizeDefender { defender })
         })
     }
@@ -137,6 +141,7 @@ impl Game {
         &mut self,
         groups: Vec<TokenGroupView>,
         sacrifice: bool,
+        opponent_or_planeswalker: bool,
     ) -> bool {
         let item = &self.state.resolving.as_ref().unwrap().item;
         let token = groups[0].token;
@@ -164,6 +169,7 @@ impl Game {
             amount,
             defenders,
             sacrifice,
+            opponent_or_planeswalker,
         }));
         // Use the same legal defender population as the public chooser. A
         // defended battle can require choices even without a planeswalker.

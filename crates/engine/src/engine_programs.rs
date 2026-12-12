@@ -1460,6 +1460,7 @@ impl Game {
                     | TriggerCondition::SelfCycled
                     | TriggerCondition::Discarded { .. }
                     | TriggerCondition::DiscardedKinds { .. }
+                    | TriggerCondition::DiscardedSubtypeOrDisturb(_)
                     | TriggerCondition::DiscardedKindsOneOrMore { .. }
                     | TriggerCondition::ControlledCreatureCombatDamageOwnTurn
                     | TriggerCondition::SourceDealtDamage
@@ -10908,6 +10909,13 @@ impl Game {
                 }
                 Instruction::BecomeSourceLandUntilNextTurn => {
                     self.source_land_until_next_turn(&item)
+                }
+                Instruction::CreateTokenAttackingEachOpponent(token) => {
+                    // Rustmage has two opposing seats. Restrict each replacement-produced token's defender.
+                    let completion = if self.attacking_return_combat(item.controller) {
+                        replacements::TokenCompletion::AttackingOpponentOrPlaneswalker
+                    } else { replacements::TokenCompletion::None };
+                    self.stage_token_creation(item.controller, token, 1, true, completion);
                 }
                 Instruction::CreateTokensAttacking { token, .. }
                 | Instruction::CreateTokensAttackingScaled { token, .. } => {

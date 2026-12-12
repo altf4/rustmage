@@ -3241,6 +3241,8 @@ impl Game {
                 // The base rule validates the object index and zone before this lookup.
                 let object = world.object(id);
                 return match *predicate {
+                    TargetPredicate::HasDisturb => object.card.disturb_cost().is_some()
+                        && world.printed_abilities_available(id),
                     TargetPredicate::HasAdventure => self.is_adventurer_card(id, object),
                     TargetPredicate::SourceChosenCreatureType => {
                         let chosen = qualification
