@@ -1395,6 +1395,7 @@ impl Game {
                     | TriggerCondition::SourceCombatDamagePlayerOrBattle
                     | TriggerCondition::ControlledCombatDamageCohort(_)
                     | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
+                    | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
                     | TriggerCondition::AttachedDealtCombatDamage
                     | TriggerCondition::AttachedDealtCombatDamageToPlayer
                     | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle

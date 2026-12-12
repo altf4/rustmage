@@ -10016,6 +10016,8 @@ pub enum TriggerCondition {
     ControlledCombatDamageCohort(&'static str),
     /// One exact cohort per player damaged by one or more controlled creatures.
     ControlledCreatureCombatDamagePlayerCohort,
+    /// One event per damaged player for creatures of any listed subtype.
+    ControlledSubtypeCombatDamagePlayerCohort(&'static [&'static str]),
     AttachedDealtCombatDamage,
     AttachedDealtCombatDamageToPlayer,
     /// One occurrence per player or Battle damaged by this attachment's creature.

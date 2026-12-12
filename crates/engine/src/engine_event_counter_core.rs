@@ -344,6 +344,7 @@ impl Game {
                             ability.condition.event(),
                             TriggerCondition::ControlledCombatDamageCohort(_)
                                 | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
+                                | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
                         )
                     })
             })
@@ -370,19 +371,31 @@ impl Game {
         for id in observers {
             let source = self.object_view(id);
             for (index, ability) in source.trigger_templates() {
-                let subtype = match ability.condition.event() {
-                    TriggerCondition::ControlledCombatDamageCohort(subtype) => Some(subtype),
-                    TriggerCondition::ControlledCreatureCombatDamagePlayerCohort => None,
-                    _ => continue,
-                };
+                let condition = ability.condition.event();
+                if !matches!(
+                    condition,
+                    TriggerCondition::ControlledCombatDamageCohort(_)
+                        | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
+                        | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
+                ) {
+                    continue;
+                }
                 let mut cohorts = std::collections::BTreeMap::<_, (u128, Vec<_>)>::new();
                 for &(recipient, event) in &hits {
-                    if event.source.controller == source.controller
-                        && subtype.map_or(
-                            matches!(recipient, CombatDamageRecipient::Player(_)),
-                            |subtype| event.source.facts.has_subtype(subtype),
-                        )
-                    {
+                    let player_hit = matches!(recipient, CombatDamageRecipient::Player(_));
+                    let qualifies = match condition {
+                        TriggerCondition::ControlledCombatDamageCohort(subtype) => {
+                            event.source.facts.has_subtype(subtype)
+                        }
+                        TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(subtypes) => {
+                            player_hit
+                                && subtypes
+                                    .iter()
+                                    .any(|subtype| event.source.facts.has_subtype(subtype))
+                        }
+                        _ => player_hit,
+                    };
+                    if event.source.controller == source.controller && qualifies {
                         let (amount, contributors) = cohorts.entry(recipient).or_default();
                         *amount = amount
                             .checked_add(event.amount as u128)
