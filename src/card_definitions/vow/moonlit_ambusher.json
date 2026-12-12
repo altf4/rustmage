@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "cae4bea467b6f4f96317166b49fca0c1c45f8603b6322889db846a6b7e3d7cfa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OakshadeStalker.java",
   "java_sha256": "214a2378291f4d05161a4ed62134d13b0d658dab6b6a052bf1c21957d966f26d",

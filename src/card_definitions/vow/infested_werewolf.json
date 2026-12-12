@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "de98829f33c74424c0f3d60e3dcb18c206e66c256812ac581f6ca46771d38dba",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InfestationExpert.java",
   "java_sha256": "c505d3368f725882f84b6bb341d77c73afca16384ad47bbdd94e7273028a82aa",

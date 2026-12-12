@@ -4,7 +4,7 @@
   "oracle_id": "a64ecae7-0b09-48e1-8108-89442547ffda",
   "facts_sha256": "e0405ae3b04bfdb11885b2548b13274635a62d511ec1ce2d97f08bebb63c5d1d",
   "physical_metadata_sha256": "02a66d50bf03c92dfc9787e736a0f6200714218eeac68c5f793045886bb81513",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WeaverOfBlossoms.java",
   "java_sha256": "9b455a59b8d112120412ec6d1c0cc71169f6946e5e78ff7ee09722b4ff739b4b",

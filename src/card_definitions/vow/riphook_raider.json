@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "599d596f3648170e5e25265dbc4ab39c6c47fe58a28b285e026ef2e519a9dd52",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HookhandMariner.java",
   "java_sha256": "74b5240ffb3b1f9c482e97f974e9c3cba367465b87efbdb911165f62e1f32b45",

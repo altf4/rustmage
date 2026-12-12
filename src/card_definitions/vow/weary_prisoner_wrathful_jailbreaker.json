@@ -4,7 +4,7 @@
   "oracle_id": "bdcf0af3-3976-400d-a8b7-15e959e2b255",
   "facts_sha256": "0fad617a5b183043ff62585698379e7c429da500b6506eaf260e620198b7fc54",
   "physical_metadata_sha256": "71553c4df1c932d7af9d2db5e4a35ce609fb8e26f25188501fc990c3707113df",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WearyPrisoner.java",
   "java_sha256": "883c197bf17a7897308dbdd245817024bb78d74b2dba7fb1b784c6c714be035b",

@@ -4,7 +4,7 @@
   "oracle_id": "fda06d9e-d17f-4bb6-916b-06116e47c8e8",
   "facts_sha256": "8c632da89042aab9cf2b77332d5a3b6127163235f677fbb361eb5cf862f3d0d4",
   "physical_metadata_sha256": "c51dc7133622977c94fd26c1b6369b7084c0729ee2cb3d239ac79faa23066d71",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RuralRecruit.java",
   "java_sha256": "7ed24004f968d826654d45c45e3b7ec2f7b19edf13910ef7a008465e8bce07be",

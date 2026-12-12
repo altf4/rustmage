@@ -4,7 +4,7 @@
   "oracle_id": "612ea70d-f4f2-4909-a025-218161ae1059",
   "facts_sha256": "85cf18001bc3d7ea83b9c59587f71b4741e7b1b8f06114b5762ab061de60c45c",
   "physical_metadata_sha256": "291b7f66c6bf8d71082761317cd315b74df33fe86619aae1bba772a17416a488",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ToxicScorpion.java",
   "java_sha256": "f7c328fdde37f75cb9136cdc4d0f1421a8c68b5f1045977c59a1a53ad7303ebf",

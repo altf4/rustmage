@@ -4,7 +4,7 @@
   "oracle_id": "bf69dc2a-9aec-4181-bbe9-70875055ec03",
   "facts_sha256": "0994a0c8913b841bf4706d3b0cec19b8adc4f7180fc2679dab16cef2611efb8d",
   "physical_metadata_sha256": "05901c85d6110a91a38073f2899131ebd0ced557cf74e457ce389fbda1785b1c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InfestationExpert.java",
   "java_sha256": "c505d3368f725882f84b6bb341d77c73afca16384ad47bbdd94e7273028a82aa",

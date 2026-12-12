@@ -4,7 +4,7 @@
   "oracle_id": "1b639537-a8fe-4615-b937-afa478fdec0f",
   "facts_sha256": "b477453ae43f56285e60b61f876730ec2a63b12713cf5fa09b43371ab26e5981",
   "physical_metadata_sha256": "cf360011358934871e5fb13c0bf5870a2ee27cdf3ada333b9cbe3bdd8c4e3906",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OakshadeStalker.java",
   "java_sha256": "214a2378291f4d05161a4ed62134d13b0d658dab6b6a052bf1c21957d966f26d",

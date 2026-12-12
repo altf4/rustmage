@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "ae8459139994278c86cbdf8e1510b2e3c3f5768edbc3de6740ffbd962dfef437",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WeaverOfBlossoms.java",
   "java_sha256": "9b455a59b8d112120412ec6d1c0cc71169f6946e5e78ff7ee09722b4ff739b4b",
