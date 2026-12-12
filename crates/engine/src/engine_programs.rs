@@ -4775,13 +4775,23 @@ impl Game {
             .acquired_triggers
             .as_ref()
             .is_some_and(|grant| grant.definition.keywords().contains(Keywords::DECAYED));
-        if source.keywords.contains(Keywords::DECAYED) || borrowed_decayed {
+        let copied_decayed = source
+            .copied_triggers
+            .as_ref()
+            .filter(|_| source.printed_abilities_available())
+            .map_or(0, |view| {
+                view.templates()
+                    .iter()
+                    .filter(|template| template.kind == CopiedTriggerKind::DecayedAttack)
+                    .count()
+            });
+        if source.keywords.contains(Keywords::DECAYED) || borrowed_decayed || copied_decayed > 0 {
             let printed_instances = if source.keywords.contains(Keywords::DECAYED) {
                 self.characteristic_query().decayed_instances(source.id)
             } else {
                 0
             };
-            let instances = printed_instances + usize::from(borrowed_decayed);
+            let instances = printed_instances + usize::from(borrowed_decayed) + copied_decayed;
             for _ in 0..instances {
                 let mut item = self.activation_item(source.controller, source.id, 0);
                 item.kind = StackKind::DecayedAttack;
@@ -11399,6 +11409,7 @@ impl Game {
                         let template = CopiedTriggerTemplate {
                             definition: item.trigger_definition(),
                             ability,
+                            kind: CopiedTriggerKind::Program,
                             cohort: self.next_role_timestamp(),
                         };
                         let recipe = recipe.with_exceptions(CopyExceptions {

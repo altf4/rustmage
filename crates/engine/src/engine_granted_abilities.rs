@@ -30,7 +30,11 @@ fn trigger_templates(
             copied
                 .into_iter()
                 .flat_map(|view| view.slots())
-                .map(|(slot, template)| (COPIED_TRIGGER_INDEX + slot, template.trigger())),
+                .filter_map(|(slot, template)| {
+                    template
+                        .trigger()
+                        .map(|trigger| (COPIED_TRIGGER_INDEX + slot, trigger))
+                }),
         )
 }
 
@@ -91,7 +95,8 @@ impl Game {
             || copied_triggers::templates(self, id).is_some_and(|view| {
                 view.templates()
                     .iter()
-                    .any(|template| matches(template.trigger()))
+                    .filter_map(|template| template.trigger())
+                    .any(&matches)
             })
             || borrowed_activations::chosen_trigger_donor(self, id).is_some_and(|grant| {
                 grant

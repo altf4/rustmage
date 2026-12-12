@@ -4165,6 +4165,7 @@ impl<'g> FundingState<'g> {
                 .iter()
                 .flat_map(|g| g.fragments)
                 .chain(mana_tap_bonus::acquired_tap_mana_triggers(self, id))
+                .chain(copied_triggers::tap_mana_triggers(self, id))
             {
                 match *fragment {
                     ControlledBasicLandManaMultiplier(factor)

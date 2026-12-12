@@ -1,7 +1,7 @@
 //! Immutable triggered abilities added to a token's copiable values before it enters.
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::TriggeredAbility;
+use crate::cards::{StaticAbilityFragment, TriggeredAbility};
 use std::num::NonZeroU32;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -9,13 +9,42 @@ use std::num::NonZeroU32;
 pub struct CopiedTriggerTemplate {
     pub definition: Card,
     pub ability: u16,
+    #[serde(skip_serializing_if = "CopiedTriggerKind::is_program")]
+    pub kind: CopiedTriggerKind,
     /// Abilities of a single physical donor share linked information and use limits.
     pub cohort: u64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum CopiedTriggerKind {
+    Program,
+    DecayedAttack,
+    /// The ability slot identifies the static group and the fragment identifies its mana trigger.
+    TapMana {
+        fragment: u16,
+    },
+}
+
+impl CopiedTriggerKind {
+    fn is_program(&self) -> bool {
+        *self == Self::Program
+    }
+}
+
 impl CopiedTriggerTemplate {
-    pub(super) fn trigger(self) -> &'static TriggeredAbility {
-        &self.definition.triggers()[usize::from(self.ability)]
+    pub(super) fn trigger(self) -> Option<&'static TriggeredAbility> {
+        self.kind
+            .is_program()
+            .then(|| &self.definition.triggers()[usize::from(self.ability)])
+    }
+    fn tap_mana(self) -> Option<&'static StaticAbilityFragment> {
+        let CopiedTriggerKind::TapMana { fragment } = self.kind else {
+            return None;
+        };
+        Some(
+            &self.definition.static_ability_groups()[usize::from(self.ability)].fragments
+                [usize::from(fragment)],
+        )
     }
 }
 
@@ -72,6 +101,16 @@ pub(super) fn templates<W: CharacteristicWorld + ?Sized>(
     Some(groups[(group.get() - 1) as usize].clone())
 }
 
+pub(super) fn tap_mana_triggers<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> impl Iterator<Item = &'static StaticAbilityFragment> + use<W> {
+    templates(world, id)
+        .into_iter()
+        .flat_map(|view| view.slots())
+        .filter_map(|(_, row)| row.tap_mana())
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn recipe_with_triggers(
@@ -102,6 +141,7 @@ impl Game {
                     .all(|(i, (a, b))| {
                         a.definition == b.definition
                             && a.ability == b.ability
+                            && a.kind == b.kind
                             && (i == 0
                                 || (a.cohort == existing[i - 1].cohort)
                                     == (b.cohort == templates[i - 1].cohort))
@@ -133,19 +173,40 @@ impl Game {
                 continue;
             }
             let definition = object.card;
-            if !definition.triggers().iter().any(is_donor_trigger) {
-                continue;
-            }
             let cohort = self.next_role_timestamp();
             templates.extend(definition.triggers().iter().enumerate().filter_map(
                 |(index, trigger)| {
                     is_donor_trigger(trigger).then(|| CopiedTriggerTemplate {
                         definition,
                         cohort,
+                        kind: CopiedTriggerKind::Program,
                         ability: u16::try_from(index).capacity("trigger slot exhausted"),
                     })
                 },
             ));
+            if definition.keywords().contains(Keywords::DECAYED) {
+                templates.push(CopiedTriggerTemplate {
+                    definition,
+                    cohort,
+                    ability: 0,
+                    kind: CopiedTriggerKind::DecayedAttack,
+                });
+            }
+            for (group, ability) in definition.static_ability_groups().iter().enumerate() {
+                for (slot, fragment) in ability.fragments.iter().enumerate() {
+                    if mana_tap_bonus::is_tap_mana_trigger(fragment) {
+                        templates.push(CopiedTriggerTemplate {
+                            definition,
+                            cohort,
+                            ability: u16::try_from(group).capacity("static ability slot exhausted"),
+                            kind: CopiedTriggerKind::TapMana {
+                                fragment: u16::try_from(slot)
+                                    .capacity("mana fragment slot exhausted"),
+                            },
+                        });
+                    }
+                }
+            }
         }
         let recipe = self.recipe_with_triggers(CopyRecipe::new(token), templates);
         self.stage_copy_creation(item.controller, recipe, 1);

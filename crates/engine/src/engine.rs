@@ -192,7 +192,7 @@ pub use copies::CopyRecipe;
 #[doc(hidden)]
 #[path = "engine_copied_triggers.rs"]
 mod copied_triggers;
-pub use copied_triggers::{CopiedTriggerTemplate, CopiedTriggersView};
+pub use copied_triggers::{CopiedTriggerKind, CopiedTriggerTemplate, CopiedTriggersView};
 #[doc(hidden)]
 #[path = "engine_copy_grant_origins.rs"]
 pub mod copy_grant_origins;

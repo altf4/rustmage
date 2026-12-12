@@ -166,20 +166,21 @@ impl Game {
         let card = self.state.objects[id as usize].card;
         let acquired = borrowed_activations::chosen_trigger_donor(self, id);
         let copied = copied_triggers::templates(self, id);
-        let triggers =
-            || {
-                card.triggers()
-                    .iter()
-                    .chain(
-                        acquired
-                            .into_iter()
-                            .flat_map(|grant| grant.definition.triggers())
-                            .filter(|a| copied_triggers::is_donor_trigger(a)),
-                    )
-                    .chain(copied.as_ref().into_iter().flat_map(|view| {
-                        view.templates().iter().map(|template| template.trigger())
-                    }))
-            };
+        let triggers = || {
+            card.triggers()
+                .iter()
+                .chain(
+                    acquired
+                        .into_iter()
+                        .flat_map(|grant| grant.definition.triggers())
+                        .filter(|a| copied_triggers::is_donor_trigger(a)),
+                )
+                .chain(copied.as_ref().into_iter().flat_map(|view| {
+                    view.templates()
+                        .iter()
+                        .filter_map(|template| template.trigger())
+                }))
+        };
         let register = |sources: &mut Vec<CardId>| {
             if !already_registered || !sources.contains(&id) {
                 sources.push(id);
@@ -788,6 +789,7 @@ impl Game {
                     | crate::cards::StaticAbilityFragment::ControlledCombatDamageAsUnblocked { .. }
                     | crate::cards::StaticAbilityFragment::ControlledStationWithGreaterToughness
                     | crate::cards::StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_))))
+            || copied_triggers::tap_mana_triggers(self, id).next().is_some()
             || self.state.objects[id as usize].card.has_creature_count_free_hand_cast()
             || self.state.objects[id as usize].card.has_free_hand_cast()
             || self.state.objects[id as usize].card.has_storm_grant()

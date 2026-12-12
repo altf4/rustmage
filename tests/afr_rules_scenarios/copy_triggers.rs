@@ -130,6 +130,14 @@ const HAND: CardRules = CardRules {
 };
 const IMPOSTOR: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
+    keywords: Keywords::DECAYED,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::ControlledLandTapManaBonus([
+            1, 0, 0, 0, 0, 0,
+        ])],
+    }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
@@ -322,6 +330,65 @@ fn select_cost_group(game: &mut Game, player: Player, source: CardId) {
     }
 }
 
+fn inherited_keyword_and_mana_triggers(game: &mut Game, player: Player, copies: &[ObjectView]) {
+    let rows = copies[0].copied_triggers.as_ref().unwrap().templates();
+    assert!(
+        rows.iter()
+            .any(|row| row.kind == CopiedTriggerKind::DecayedAttack)
+    );
+    assert!(
+        rows.iter()
+            .any(|row| matches!(row.kind, CopiedTriggerKind::TapMana { .. }))
+    );
+    let mut defender = game.clone();
+    defender.state.active = player.other();
+    assert!(defender.can_be_blocker(copies[0].id));
+    assert!(!defender.keywords(copies[0].id).contains(Keywords::DECAYED));
+
+    let forest = put(game, player, "Forest", Zone::Battlefield);
+    game.state.players[player.index()].mana = [0; 6];
+    let tap = Action::TapMana { card: forest };
+    let save = game.snapshot();
+    let i = game.legal_actions().iter().position(|a| *a == tap).unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), i).unwrap();
+    act(game, tap.clone());
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.state.players[player.index()].mana, [2, 0, 0, 0, 1, 0]);
+    indexed.restore(&save).unwrap();
+    indexed.remove_abilities_exact(
+        &[copies[0].reference],
+        copies[0].reference,
+        player,
+        AnimationDuration::Permanent,
+    );
+    act(&mut indexed, tap);
+    assert_eq!(
+        indexed.state.players[player.index()].mana,
+        [1, 0, 0, 0, 1, 0]
+    );
+    indexed.state.step = Step::Attackers;
+    indexed.state.pending = Pending::Attackers;
+    for copy in copies {
+        indexed.state.objects[copy.id as usize].summoning_sick = false;
+        act(&mut indexed, Action::Attack { card: copy.id });
+    }
+    act(&mut indexed, Action::FinishAttackers);
+    assert_eq!(
+        indexed
+            .state
+            .stack
+            .iter()
+            .filter(|item| item.kind == StackKind::DecayedAttack)
+            .count(),
+        1
+    );
+    drain(&mut indexed);
+    own_step(&mut indexed, player, Step::EndCombat);
+    assert!(indexed.on_battlefield(copies[0].id));
+    assert!(!indexed.on_battlefield(copies[1].id));
+}
+
 #[test]
 fn named_exile_cost_requires_both_roles_and_the_token_inherits_all_actual_exiled_card_triggers() {
     let _rules = fixture_rules::activate(&[
@@ -443,6 +510,9 @@ fn named_exile_cost_requires_both_roles_and_the_token_inherits_all_actual_exiled
             own_step(game, player, Step::End);
             let total = 20 + 2 * expected_gain + 6 + if hand == impostor { 0 } else { 10 } + 2;
             assert_eq!(game.state.players[player.index()].life, total);
+            if hand == impostor {
+                inherited_keyword_and_mana_triggers(game, player, &copies);
+            }
         }
     }
 }
