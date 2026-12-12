@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "9a1d9be87951e2464ef19a0eb35fabfaabcd54483a0e53e474d1e60b51377cb2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/WrennAndSevenTreefolkToken.java",
   "java_sha256": "ba97a97afd8bc3ee448480ffa4ef15f165d1720f09ce851a83aa31bc91135251",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_factories.rs",
+  "rules_tests": "tests/mid_cards_factories.rs::elemental_ooze_and_treefolk_recalculate_while_the_menace_zombie_keeps_its_creation_size",
   "scryfall_reference": {
     "scryfall_id": "94e4345b-61b1-4026-a01c-c9f2036c5c8a",
     "set": "tmid",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "b513db2ddd03163b0ae27ca205562e97114b1a27a10b7337b02c8d28ace33202",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/SeizeTheStormElementalToken.java",
   "java_sha256": "82725867a91987907033c05aa5305c621695597e5c342e420c6ba6930526d651",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_factories.rs",
+  "rules_tests": "tests/mid_cards_factories.rs::elemental_ooze_and_treefolk_recalculate_while_the_menace_zombie_keeps_its_creation_size",
   "scryfall_reference": {
     "scryfall_id": "c4052aed-981b-41d0-85f0-20c2599811ba",
     "set": "tmid",

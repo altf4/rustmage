@@ -8,5 +8,46 @@
     "revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
     "definition_sha256": "800cb6296cb90bc9ac3100384fca60db4ca10a5286ff331b0e232f069325c835"
   },
-  "physical_metadata_sha256": "33fe807625eb60fb43d61cc22e257fb9ff2f285e1ccfcccbdea5f07dceaef73f"
+  "physical_metadata_sha256": "33fe807625eb60fb43d61cc22e257fb9ff2f285e1ccfcccbdea5f07dceaef73f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/BatToken.java",
+  "java_sha256": "3e82042630a3e0a06988bee6e5364322e4b251ba9b029767e7e34eeed6201864",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_factories.rs::fixed_tokens_have_their_printed_characteristics_and_ability_presence",
+  "scryfall_reference": {
+    "scryfall_id": "e5c0f400-41be-488b-be84-b07289b1ef62",
+    "set": "tmid",
+    "collector_number": "4",
+    "uri": "https://scryfall.com/card/tmid/4/bat?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e5c0f400-41be-488b-be84-b07289b1ef62",
+    "type_line": "Token Creature — Bat",
+    "response_sha256": "2999f292fb3273c2d0bd3645b144fdf30619b6e2e4280b666df837abc24c74aa"
+  }
 }

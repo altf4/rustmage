@@ -8,5 +8,42 @@
     "revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
     "definition_sha256": "ffbed7f30aaeba5b6b97faa87194f01571c5d940812819cc3cda442a1594f410"
   },
-  "physical_metadata_sha256": "a05232bf47460c72307cd6eedf152145ffd86caa0c68e7189efd6cfaf6b6462d"
+  "physical_metadata_sha256": "a05232bf47460c72307cd6eedf152145ffd86caa0c68e7189efd6cfaf6b6462d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/Beast44Token.java",
+  "java_sha256": "98e64c03fa0df42e6d45c0802dd07bb082dddd330404a4fe246523fa7901516c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
+  "rules_tests": "tests/mid_cards_factories.rs::fixed_tokens_have_their_printed_characteristics_and_ability_presence",
+  "scryfall_reference": {
+    "scryfall_id": "f55c70b8-0fa5-4d08-9061-f53d6f949908",
+    "set": "tmid",
+    "collector_number": "8",
+    "uri": "https://scryfall.com/card/tmid/8/beast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f55c70b8-0fa5-4d08-9061-f53d6f949908",
+    "type_line": "Token Creature — Beast",
+    "response_sha256": "2999f292fb3273c2d0bd3645b144fdf30619b6e2e4280b666df837abc24c74aa"
+  },
+  "has_rules_abilities": false
 }

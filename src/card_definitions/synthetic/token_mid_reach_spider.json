@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "6224e88e416b2f3ff114740d0882ebd7204380f229e3a6d88edf4b957345defc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/SpiderToken.java",
   "java_sha256": "1069453a9b7c190994bc9af980f410f380e38bbe2ac56d351c33b15f47ca85bf",
@@ -36,7 +36,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_factories.rs",
+  "rules_tests": "tests/mid_cards_factories.rs::fixed_tokens_have_their_printed_characteristics_and_ability_presence",
   "scryfall_reference": {
     "scryfall_id": "41bee18a-46d6-4f60-9e19-5fc670a20a4d",
     "set": "tmid",

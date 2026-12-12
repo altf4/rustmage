@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "63253487944b978047f62a563c3a112414eca79ab1629cbd54fcc1dfcc42c868",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/WrennAndSevenEmblem.java",
   "java_sha256": "258398a5635173d581efb524aa5d20db3141fcb8a6d670fa8e42280f32a6d56a",
@@ -36,7 +36,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_factories.rs",
+  "rules_tests": "tests/mid_cards_factories.rs::teferis_emblem_adds_off_turn_untaps_and_draws_and_wrenn_removes_the_hand_limit",
   "scryfall_reference": {
     "scryfall_id": "c62eda69-f0c2-4977-8603-150d5d4bec49",
     "set": "tmid",

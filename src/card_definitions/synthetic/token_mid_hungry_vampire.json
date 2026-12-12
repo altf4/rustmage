@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "0e1a5fa267ae110f6a0161a7a996f1673493f7c08b3aa50be39fc4107f788ba4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/HungryForMoreVampireToken.java",
   "java_sha256": "c30344af0a18fe07b0f9029fb91c999d88fd25330026e90670504f2fbec4fd32",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_factories.rs",
+  "rules_tests": "tests/mid_cards_factories.rs::fixed_tokens_have_their_printed_characteristics_and_ability_presence",
   "scryfall_reference": {
     "scryfall_id": "0f8fe08d-b469-4471-8a7d-cf75850ba312",
     "set": "tmid",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "386bdd75a7917576a268e1bfc822a4aced55826e65b69db2ad0ab54266799c7b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/ConsumingBlobOozeToken.java",
   "java_sha256": "c48c9f9883f1622a677692c85faddb431325d730b1077f16a5f0d403edc7f59d",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_factories.rs",
+  "rules_tests": "tests/mid_cards_factories.rs::elemental_ooze_and_treefolk_recalculate_while_the_menace_zombie_keeps_its_creation_size",
   "scryfall_reference": {
     "scryfall_id": "faa10292-f358-48c1-a516-9a1eecf62b1d",
     "set": "tmid",

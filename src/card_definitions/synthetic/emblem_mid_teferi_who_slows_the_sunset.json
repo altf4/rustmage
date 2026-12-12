@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "2aa1b08c184d2cdb03e9f9a4651f50a76e71063c390df1f10cec984406fe988a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/TeferiWhoSlowsTheSunsetEmblem.java",
   "java_sha256": "5b9b0d7a6d92c539b18ca32f39255173840efa3380d1e8a08d1ce297576d6cb4",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_factories.rs",
+  "rules_tests": "tests/mid_cards_factories.rs::teferis_emblem_adds_off_turn_untaps_and_draws_and_wrenn_removes_the_hand_limit",
   "scryfall_reference": {
     "scryfall_id": "a970bebc-08e1-4125-a4c5-8883dfd5a5ca",
     "set": "tmid",

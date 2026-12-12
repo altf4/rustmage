@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "9d6adf05555dd80eabaf80e69e3c9aa5309bf85f5d78a861ff26db15c4ae885d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/OminousRoostBirdToken.java",
   "java_sha256": "cc3fcfe78672deeb74e3bcc4bc8d93e22bf28a8221c1517791824d977b99146c",
@@ -41,7 +41,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_factories.rs",
+  "rules_tests": "tests/mid_cards_factories.rs::the_roost_bird_can_only_block_fliers_and_a_decayed_attacker_is_sacrificed",
   "scryfall_reference": {
     "scryfall_id": "a0f7b2f0-16d3-4db0-a737-c7b8dcb9d5de",
     "set": "tmid",
