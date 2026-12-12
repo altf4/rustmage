@@ -4,9 +4,9 @@ use crate::cards::ChoiceColor;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     /// The target list was filtered at resolution. Commit one frozen zone batch,
-    /// then copy only cards whose actual move reached exile. The copy belongs to
+    /// then copy the specified public cards. The copy belongs to
     /// the resolving ability's controller, regardless of its owner's identity.
-    fn exile_graveyard_targets_and_copy(&mut self, item: &SpellView) -> Vec<ObjectRef> {
+    fn exile_graveyard_targets_and_copy(&mut self, item: &SpellView, only_exiled: bool) -> Vec<ObjectRef> {
         let ids: Vec<_> = item
             .targets
             .iter()
@@ -22,26 +22,40 @@ impl Game {
             .collect();
         let events = self.move_objects_raw(&ids, Zone::Exile);
         self.finish_zone_events(&events, &[]);
-        let recipes: Vec<_> = events
-            .iter()
-            .filter(|event| {
-                event.moved
-                    && event.destination == Zone::Exile
-                    && self.object_ref(event.after.card) == event.after
-                    && self.state.objects[event.after.card as usize].zone == Zone::Exile
-                    && self.state.objects[event.after.card as usize].is_card()
-                    && !self.exiled_face_down(event.after)
-            })
-            .map(|event| self.copiable_recipe(event.after))
-            .collect();
-        recipes
-            .into_iter()
-            .map(|recipe| {
-                let copy = self.allocate_card_copy(recipe.definition, item.controller);
-                self.set_copy_recipe(copy, recipe);
-                copy
-            })
-            .collect()
+        let mut copies = Vec::with_capacity(events.len());
+        for event in events {
+            if only_exiled && (!event.moved || event.destination != Zone::Exile) {
+                continue;
+            }
+            let Some((original, origin)) = self.public_card_after_copy_instruction(&event) else {
+                continue;
+            };
+            let recipe = self.copiable_recipe(original);
+            let copy = self.allocate_card_copy_in_zone(recipe.definition, item.controller, origin);
+            self.set_copy_recipe(copy, recipe);
+            copies.push(copy);
+        }
+        copies
+    }
+
+    fn public_card_after_copy_instruction(&self, event: &ZoneChange) -> Option<(ObjectRef, Zone)> {
+        let original = event.after;
+        let card = &self.state.objects[original.card as usize];
+        (self.object_ref(original.card) == original
+            && card.is_card()
+            && matches!(card.zone, Zone::Graveyard | Zone::Exile | Zone::Command)
+            && !self.exiled_face_down(original))
+        .then_some((original, card.zone))
+    }
+
+    pub(super) fn exile_targets_copy_offer_free_cast(&mut self, item: &SpellView) -> bool {
+        let copies = self.exile_graveyard_targets_and_copy(item, false);
+        if copies.is_empty() {
+            return false;
+        }
+        self.offer_exact_free_casts(item.controller, copies, Zone::Exile, None, false);
+        self.state.resolution_free_casts.as_mut().unwrap().casts_remaining = None;
+        true
     }
 
     pub(super) fn exile_targets_copy_free_with_budget(
@@ -49,7 +63,7 @@ impl Game {
         item: &SpellView,
         mana_value: u64,
     ) -> bool {
-        let remaining = self.exile_graveyard_targets_and_copy(item);
+        let remaining = self.exile_graveyard_targets_and_copy(item, true);
         if remaining.is_empty() {
             return false;
         }
@@ -83,7 +97,7 @@ impl Game {
         item: &SpellView,
         casts_remaining: Option<u16>,
     ) -> bool {
-        let remaining = self.exile_graveyard_targets_and_copy(item);
+        let remaining = self.exile_graveyard_targets_and_copy(item, true);
         if remaining.is_empty() {
             return false;
         }
@@ -106,15 +120,7 @@ impl Game {
         }
         let event = self.move_object_raw(id, Zone::Exile);
         self.finish_zone_events(std::slice::from_ref(&event), &[]);
-        let original = event.after;
-        let origin = self.state.objects[original.card as usize].zone;
-        if self.object_ref(original.card) != original
-            || !matches!(origin, Zone::Graveyard | Zone::Exile | Zone::Command)
-            || self.exiled_face_down(original)
-        {
-            return None;
-        }
-        Some((original, origin))
+        self.public_card_after_copy_instruction(&event)
     }
 
     pub(super) fn exile_target_copy_offer_paid_cast(&mut self, item: &SpellView) -> bool {

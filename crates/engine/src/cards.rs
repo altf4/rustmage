@@ -4124,6 +4124,9 @@ pub enum Instruction {
     ExileTargetCopyCastFreeRepeated(StatValue),
     /// Exile the exact targeted graveyard cards and optionally cast each copy by paying.
     ExileTargetsCopyCastPaid,
+    /// Exile the targets together and copy each legal card in its resulting public zone.
+    /// Any number of the copies may be cast for free during this resolution.
+    ExileTargetsCopyCastFree,
     /// Skip the following instructions if that offered cast did not commit.
     IfOfferedCastDeclined {
         skip: usize,

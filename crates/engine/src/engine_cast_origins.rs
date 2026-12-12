@@ -1472,7 +1472,7 @@ impl Game {
             .casts_remaining = Some(count);
     }
 
-    fn offer_exact_free_casts(
+    pub(super) fn offer_exact_free_casts(
         &mut self,
         player: Player,
         remaining: Vec<ObjectRef>,
@@ -1949,7 +1949,12 @@ impl Game {
         for &object in self.resolution_cast_candidates(free).iter() {
             let origin = self.state.objects[object.card as usize].zone;
             if self.object_ref(object.card) != object
-                || (origin != free.origin && Some(origin) != free.additional_origin)
+                || (origin != free.origin
+                    && Some(origin) != free.additional_origin
+                    // CR 707.12: copies of the exact targets can occupy different public
+                    // zones after replacements. The candidate list freezes their incarnations.
+                    && !(instruction == Some(Instruction::ExileTargetsCopyCastFree)
+                        && matches!(origin, Zone::Graveyard | Zone::Command)))
                 // CR 406.3b applies when the resulting spell must have specified qualities.
                 || (origin == Zone::Exile && free.spell_kinds != 0
                     && !self.can_view_hideaway(player, object))
