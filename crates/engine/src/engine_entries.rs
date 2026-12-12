@@ -2470,30 +2470,51 @@ impl Game {
                 })
             });
             self.commit_entries(batch);
-            if completes_manifest {
-                self.finish_manifest_entry();
+            if let Some(transform) = &mut self.state.transform_choices {
+                transform.resume = faces::TransformResume::Entry {
+                    completes_manifest,
+                    enclosing_entry: resume_entry,
+                    enclosing_replacement: replacement_resume,
+                };
+                return self.advance_transform_choices();
             }
-            if let Some(outer) = resume_entry {
-                self.resume_entry_after_nested(outer);
-                continue;
-            }
-            if let Some(outer) = replacement_resume {
-                self.state.replacements = Some(outer);
-                if self.advance_replacements(resume_program) {
-                    return true;
-                }
-            } else if resume_program && self.state.resolving.is_some() {
-                self.run_program();
-            }
-            if self.state.announcing.as_ref().is_some_and(|a| {
-                a.additional_paid
-                    || a.cast_costs
-                        .as_ref()
-                        .is_some_and(|c| c.mana_closed && c.active.is_none())
-            }) {
-                self.finish_announcement();
+            if self.resume_after_entry(completes_manifest, resume_entry, replacement_resume, resume_program) {
+                return true;
             }
         }
+    }
+
+    pub(super) fn resume_after_entry(
+        &mut self,
+        completes_manifest: bool,
+        enclosing_entry: Option<Box<EntryBatch>>,
+        enclosing_replacement: Option<Box<replacements::ReplacementState>>,
+        resume_program: bool,
+    ) -> bool {
+        if completes_manifest {
+            self.finish_manifest_entry();
+        }
+        if let Some(outer) = enclosing_entry {
+            self.resume_entry_after_nested(outer);
+            return false;
+        }
+        if let Some(outer) = enclosing_replacement {
+            self.state.replacements = Some(outer);
+            if self.advance_replacements(resume_program) {
+                return true;
+            }
+        } else if resume_program && self.state.resolving.is_some() {
+            self.run_program();
+        }
+        if self.state.announcing.as_ref().is_some_and(|a| {
+            a.additional_paid
+                || a.cast_costs
+                    .as_ref()
+                    .is_some_and(|c| c.mana_closed && c.active.is_none())
+        }) {
+            self.finish_announcement();
+        }
+        false
     }
     pub(super) fn entry_candidate(&self, target: ObjectRef) -> bool {
         let batch = self.state.entry_batch.as_ref().unwrap();

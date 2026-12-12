@@ -17,14 +17,29 @@ impl TransformBatch {
             + self.choices.len() * std::mem::size_of::<TransformChoice>()
             + self.objects.len() * std::mem::size_of::<ObjectRef>()
             + self.watch.owned_bytes()
+            + self.previous.as_ref().map_or(0, Pending::owned_bytes)
+            + match &self.resume {
+                TransformResume::Entry { enclosing_entry, enclosing_replacement, .. } => {
+                    enclosing_entry.as_ref().map_or(0, |entry| entry.bytes())
+                        + enclosing_replacement.as_ref().map_or(0, |replacement| replacement.bytes())
+                }
+                _ => 0,
+            }
     }
 }
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum TransformResume {
     Caller,
     Program,
     UntapDesignation(Option<u64>),
     UntapPermanents,
+    /// Completing this entry staged the transform. Its enclosing effect resumes
+    /// after all choices and transform observers have seen the resulting face.
+    Entry {
+        completes_manifest: bool,
+        enclosing_entry: Option<Box<entries::EntryBatch>>,
+        enclosing_replacement: Option<Box<replacements::ReplacementState>>,
+    },
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct TransformChoice {
@@ -716,6 +731,11 @@ impl Game {
             self.day_night_changed_triggers();
         }
         match b.resume {
+            TransformResume::Entry { completes_manifest, enclosing_entry, enclosing_replacement } => {
+                if self.resume_after_entry(completes_manifest, enclosing_entry, enclosing_replacement, true) {
+                    return true;
+                }
+            }
             TransformResume::Caller => (),
             TransformResume::Program => self.run_program(),
             TransformResume::UntapDesignation(casts) => self.finish_untap_designation(casts),
