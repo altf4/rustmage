@@ -93,7 +93,15 @@ fn ordered_discard_and_sacrifice_require_both_resources_and_can_be_paid_in_eithe
     reject(&mut no_mana, activate(vampire));
     let kindred = put(&mut g, p, "Firdoch Core", Zone::Battlefield);
     assert!(!g.object_view(kindred).is_creature());
-    act(&mut g, activate(vampire));
+    assert!(!g.state.objects[vampire as usize].tapped);
+    g.gain_life(p.other(), 2);
+    assert_eq!(g.state.players[p.other().index()].life, 20);
+    let action = activate(vampire);
+    let index = g.legal_actions().iter().position(|a| *a == action).unwrap();
+    let mut indexed = g.clone();
+    indexed.apply_index(p, indexed.revision(), index).unwrap();
+    act(&mut g, action);
+    assert_eq!(g.snapshot(), indexed.snapshot());
     let payment = g.snapshot();
     for (sacrifice, eligible) in [
         (CastCostClause::Additional, vampire),

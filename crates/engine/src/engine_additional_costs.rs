@@ -550,9 +550,7 @@ impl Game {
         }
         if matches!(
             spec.kind,
-            EffectChoiceKind::SacrificeAndDiscardCard
-                | EffectChoiceKind::ReturnTappedCreature
-                | EffectChoiceKind::UntapCreatures(_)
+            EffectChoiceKind::ReturnTappedCreature | EffectChoiceKind::UntapCreatures(_)
         ) && (!o.tapped || kinds & 1 == 0)
         {
             return false;
