@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "2b5a83062f66a4560c870a50424c96b8a779ddc324b61bcaa117f6bfc65d4c1e",
+  "catalogue_version": "eeac2e498f1f0fe1651f48d6db96ddfc0fce734beb7f0e777879f07d0e1442d7",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7087,
+  "implemented_total": 7086,
   "token_definitions": 290,
   "emblem_definitions": 21,
   "adventure_definitions": 75,
@@ -56490,8 +56490,8 @@
     {
       "name": "Gloomshrieker",
       "standard_legal": false,
-      "implemented": true,
-      "implementation": "typed_rust",
+      "implemented": false,
+      "implementation": null,
       "definition": "src/card_definitions/neo/gloomshrieker.rs",
       "set": "neo"
     },

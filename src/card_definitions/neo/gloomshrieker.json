@@ -4,7 +4,7 @@
   "oracle_id": "b58737a4-180e-4e2f-95ae-afd6d446d608",
   "facts_sha256": "3fc4873b6dae4382ceea9bae5326f5238227b679a06384c99f228b4070f45855",
   "physical_metadata_sha256": "dcbe9f70a506a4d29ad9c459868c4d2da9a67c2436de06dd597e87cced6e8d43",
-  "complete": true,
+  "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/Gloomshrieker.java",
   "java_sha256": "dc3e8fc7125b972fad70d96759540286c2cff4ad681f15c968ac7cba29799044",

@@ -45,11 +45,13 @@ mod march;
 mod march_matching_name;
 mod modified;
 mod modified_counts;
+mod multiple_damage_recipients;
 mod names;
 mod next_entry_counters;
 mod next_spell_discount;
 mod ninja_reflexives;
 mod ninjutsu;
+mod other_kind_bonus;
 mod permanent_groups;
 mod phase_targets;
 mod private_exile;
@@ -72,7 +74,3 @@ mod tapped_form;
 mod target_costs;
 mod targeted_distribution;
 mod targeted_group_damage;
-
-mod other_kind_bonus;
-
-mod multiple_damage_recipients;

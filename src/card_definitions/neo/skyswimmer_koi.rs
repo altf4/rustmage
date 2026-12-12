@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::ArtifactEntersYou,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 2 },
+            Instruction::MayDraw { skip: 2 },
             Instruction::Draw(PlayerSet::Controller, 1),
             Instruction::Discard(PlayerSet::Controller, 1),
         ],

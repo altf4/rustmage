@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 3 },
+            Instruction::MayDraw { skip: 3 },
             Instruction::Draw(PlayerSet::Controller, 1),
             Instruction::IfResolvedStatAtLeast {
                 value: ResolvedStatValue::Stat(StatValue::Not(&StatValue::SourceEnteredThisTurn)),
