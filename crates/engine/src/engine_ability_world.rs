@@ -24,6 +24,9 @@ pub(super) trait CharacteristicWorld {
             .contributor_source_facts(source)
             .map(|facts| facts.power)
     }
+    fn departed_source_counter_count(&self, _source: ObjectRef, _kind: CounterKind) -> Option<u64> {
+        None
+    }
     fn power(&self, id: CardId) -> i128 {
         characteristic_query::CharacteristicQuery::in_world(self)
             .stats(id)
@@ -2601,6 +2604,9 @@ struct SourceTappedWorld<'a, W: CharacteristicWorld + ?Sized> {
 impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<'_, W> {
     fn departed_source_power(&self, source: ObjectRef) -> Option<i128> {
         self.parent.departed_source_power(source)
+    }
+    fn departed_source_counter_count(&self, source: ObjectRef, kind: CounterKind) -> Option<u64> {
+        self.parent.departed_source_counter_count(source, kind)
     }
     fn departed_source_subtypes(&self, source: ObjectRef) -> Option<(Card, GrantedSubtypes)> {
         self.parent.departed_source_subtypes(source)

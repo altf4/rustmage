@@ -1680,6 +1680,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuery<'_, W> {
+    fn departed_source_counter_count(&self, source: ObjectRef, kind: CounterKind) -> Option<u64> {
+        self.world.departed_source_counter_count(source, kind)
+    }
     fn game(&self) -> &Game {
         self.game
     }

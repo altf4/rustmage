@@ -90,6 +90,15 @@ struct Resource {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+struct PaymentDeparture {
+    object: ObjectRef,
+    source: mana_lots::Source,
+    power: i128,
+    counters: Option<Rc<Counters>>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn activation_counter_placement_payable<W: CharacteristicWorld + ?Sized>(
     world: &W,
     goal: &FundingGoal,
@@ -136,7 +145,7 @@ pub(super) struct FundingState<'g> {
     required_face_up: Option<ObjectRef>,
     pub(super) contributors: Option<Box<crew::ContributorSelection>>,
     // Sparse last-known facts for exact enclosing sources that leave a speculative world.
-    payment_departures: Vec<(ObjectRef, mana_lots::Source, i128)>,
+    payment_departures: Vec<PaymentDeparture>,
     watched_sources: Vec<ObjectRef>,
     life: i128,
     other_life: i128,
@@ -188,15 +197,21 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
     fn departed_source_power(&self, source: ObjectRef) -> Option<i128> {
         self.payment_departures
             .iter()
-            .find(|(r, _, _)| *r == source)
-            .map(|(_, _, p)| *p)
+            .find(|departure| departure.object == source)
+            .map(|departure| departure.power)
             .or_else(|| self.game.contributor_source_facts(source).map(|f| f.power))
+    }
+    fn departed_source_counter_count(&self, source: ObjectRef, kind: CounterKind) -> Option<u64> {
+        self.payment_departures
+            .iter()
+            .find(|departure| departure.object == source)
+            .map(|departure| departure.counters.as_ref().map_or(0, |counters| counters.get(kind)))
     }
     fn departed_source_subtypes(&self, source: ObjectRef) -> Option<(Card, GrantedSubtypes)> {
         self.payment_departures
             .iter()
-            .find(|(object, _, _)| *object == source)
-            .map(|(_, facts, _)| (facts.card, facts.subtypes))
+            .find(|departure| departure.object == source)
+            .map(|departure| (departure.source.card, departure.source.subtypes))
             .or_else(|| {
                 self.game
                     .contributor_source_facts(source)
@@ -571,7 +586,7 @@ struct FundingKey {
     exhaust_activated: [bool; 2],
     permanent_left_battlefield: [bool; 2],
     void_active_this_turn: bool,
-    payment_departures: Vec<(ObjectRef, mana_lots::Source, i128)>,
+    payment_departures: Vec<PaymentDeparture>,
     source_linked_effects: Vec<SourceLinkedEffectView>,
     resolved_ability_modifications: Vec<ResolvedAbilityModificationView>,
     entries: Option<EntryFundingKey>,
@@ -3139,15 +3154,20 @@ impl<'g> FundingState<'g> {
         if self
             .payment_departures
             .iter()
-            .any(|(object, _, _)| *object == reference)
+            .any(|departure| departure.object == reference)
         {
             return;
         }
-        let facts = mana_lots::Source::in_world(self, id);
-        let power = self.power(id);
-        self.payment_departures.push((reference, facts, power));
+        let amounts = CharacteristicWorld::counter_amounts(self, id);
+        let departure = PaymentDeparture {
+            object: reference,
+            source: mana_lots::Source::in_world(self, id),
+            power: self.power(id),
+            counters: amounts.has_any().then(|| Rc::new(amounts.to_owned())),
+        };
+        self.payment_departures.push(departure);
         self.payment_departures
-            .sort_by_key(|(object, _, _)| (object.card, object.generation));
+            .sort_by_key(|departure| (departure.object.card, departure.object.generation));
     }
     fn apply(
         &mut self,
@@ -3305,6 +3325,12 @@ impl<'g> FundingState<'g> {
         // destination in the preserve-departure path.
         self.refresh_enduring_projection();
         if let Some(destination) = departure {
+            if let Some(output) = &step.output
+                && output.recipe.source_counter_kind().is_some()
+                && !self.watched_sources.contains(&output.instance.source)
+            {
+                self.watched_sources.push(output.instance.source);
+            }
             if preserve_departure_counters {
                 self.resources[step.resource].object.zone = destination;
             } else {
@@ -3477,13 +3503,13 @@ impl<'g> FundingState<'g> {
         let Some(output) = &step.output else {
             return Some(step.production);
         };
-        if let Some(split) = output.unselected_split(self, output.source_power) {
+        if let Some(split) = output.unselected_split(self, output.source_amount) {
             let (min, max) = split.bounds(self.projected_mana_split_capacity(receipt))?;
             return (min == max).then(|| split.production(min));
         }
         let mut first = None;
         let mut multiple = false;
-        output.visit(self, output.source_power, |production| {
+        output.visit(self, output.source_amount, |production| {
             if first.is_some_and(|one| one != production) {
                 multiple = true;
                 return true;
@@ -3515,7 +3541,7 @@ impl<'g> FundingState<'g> {
             })
         };
         if let Some(output) = &step.output {
-            if let Some(split) = output.unselected_split(self, output.source_power) {
+            if let Some(split) = output.unselected_split(self, output.source_amount) {
                 return self.visit_projected_mana_split(
                     split,
                     goal,
@@ -3524,7 +3550,7 @@ impl<'g> FundingState<'g> {
                     finish,
                 );
             }
-            output.visit(self, output.source_power, finish)
+            output.visit(self, output.source_amount, finish)
         } else {
             finish(step.production)
         }
@@ -5219,13 +5245,13 @@ impl<'g> FundingState<'g> {
             return self.live_mana_purpose();
         }
         if let Some((object, ability, _, definition, slot, ..)) = goal.source.as_ref() {
-            if let Some((_, facts, _)) = self
+            if let Some(departure) = self
                 .payment_departures
                 .iter()
-                .find(|(source, _, _)| source == object)
+                .find(|departure| departure.object == *object)
             {
                 return mana_lots::Purpose::Activation(
-                    (*facts)
+                    departure.source
                         .with_activation(definition.activation(*ability))
                         .with_activation_slot(*slot),
                 );
@@ -8528,8 +8554,8 @@ impl FundingState<'_> {
             })
         };
         if let Some(output) = &a.mana_output {
-            let power = a.item.source.expect("mana source").facts.power;
-            if let Some(split) = output.unselected_split(self, power) {
+            let amount = output.fallback_amount(&a.item);
+            if let Some(split) = output.unselected_split(self, amount) {
                 if let Some(production) = selected {
                     return split.contains(production) && finish(production);
                 }
@@ -8541,7 +8567,7 @@ impl FundingState<'_> {
                     finish,
                 );
             }
-            output.visit(self, power, finish)
+            output.visit(self, amount, finish)
         } else if let Some(production) = a.production {
             finish(production)
         } else {

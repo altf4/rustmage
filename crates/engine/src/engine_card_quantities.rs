@@ -56,6 +56,11 @@ fn read_target_counter_kinds(targets: TargetPlan, kinds: &mut Vec<CounterKind>) 
 fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
     for instruction in program {
         match *instruction {
+            Instruction::AddMana(production) => {
+                if let Some(kind) = production.source_counter_kind() {
+                    read_counter_amount(AmountValue::SourceCounterQuantity(kind), kinds);
+                }
+            }
             Instruction::CreateTokensWithSourceCounters { .. }
             | Instruction::PutSourceCountersOnTargets => {
                 for kind in CounterKind::ALL {

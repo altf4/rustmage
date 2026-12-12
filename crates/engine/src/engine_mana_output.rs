@@ -70,7 +70,7 @@ pub(super) struct ManaOutput {
     pub instance: mana_announcements::ManaActivationKey,
     pub controller: Player,
     pub quality: Option<mana_lots::Quality>,
-    pub source_power: i128,
+    pub source_amount: i128,
     /// Only speculative not-yet-payable starts carry this cost.
     pub deferred_cost: Option<ManaCost>,
     pub resume: Option<Box<Pending>>,
@@ -123,17 +123,29 @@ impl ManaOutput {
             instance,
             controller,
             quality,
-            // Only recipes that can fall back to departed-source power need
-            // its announcement-time value. Fixed outputs and other dynamic
-            // recipes never read this field.
-            source_power: match recipe {
+            // A projected activation may need the source's last quantity after
+            // its costs. Live packets refresh that quantity before departure.
+            source_amount: match recipe {
                 ManaProduction::SourcePower { .. }
                 | ManaProduction::TapSourcePowerChoice { .. }
                 | ManaProduction::SourcePowerSplit { .. } => world.power(instance.source.card),
-                _ => 0,
+                _ => recipe.source_counter_kind().map_or(0, |kind| {
+                    i128::from(world.counter_count(instance.source.card, kind))
+                }),
             },
             deferred_cost: None,
             resume: None,
+        }
+    }
+    pub(super) fn fallback_amount(&self, item: &SpellView) -> i128 {
+        if let Some(kind) = self.recipe.source_counter_kind() {
+            item.source_counter_lki
+                .iter()
+                .flat_map(|rows| rows.iter())
+                .find(|row| row.kind == kind)
+                .map_or(self.source_amount, |row| i128::from(row.count))
+        } else {
+            item.source.expect("mana source").facts.power
         }
     }
     pub(super) fn domain<W: CharacteristicWorld + ?Sized>(
@@ -179,6 +191,23 @@ impl ManaOutput {
                     second,
                     world.departed_source_power(source).unwrap_or(fallback),
                 )
+            }
+            ManaProduction::ChoiceStat {
+                colors,
+                amount: &StatValue::SourceCounters(kind),
+            } if !live => {
+                let count = world
+                    .departed_source_counter_count(source, kind)
+                    .map_or(fallback, i128::from);
+                let amount = u32::try_from(count).capacity("mana representation exhausted");
+                if amount == 0 {
+                    ManaProduction::Fixed([0; 6])
+                } else {
+                    ManaProduction::Choice {
+                        mask: colors,
+                        amount,
+                    }
+                }
             }
             ManaProduction::LinkedExileCardColor => {
                 ManaProduction::linked_exile_card_color(world, source, self.instance.source_origin)
@@ -241,6 +270,16 @@ impl ManaOutput {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManaProduction {
+    pub(super) fn source_counter_kind(self) -> Option<CounterKind> {
+        match self.base() {
+            Self::ChoiceStat {
+                amount: &StatValue::SourceCounters(kind),
+                ..
+            } => Some(kind),
+            _ => None,
+        }
+    }
+
     pub(super) fn with_sacrifice_mana_value(self, mana_value: u64) -> Self {
         let Self::SacrificeManaValue(color) = self.base() else {
             return self;
@@ -545,8 +584,8 @@ impl Game {
     }
     pub(super) fn finish_mana_output(&mut self, mut a: Announcement) {
         let output = a.mana_output.as_ref().expect("owned mana output");
-        let source = a.item.source.expect("mana source");
-        let domain = output.domain(self, source.facts.power);
+        let amount = output.fallback_amount(&a.item);
+        let domain = output.domain(self, amount);
         if output.choice.is_none()
             && matches!(
                 domain,
@@ -573,7 +612,7 @@ impl Game {
             return;
         }
         let mut production = None;
-        output.visit(self, source.facts.power, |mana| {
+        output.visit(self, amount, |mana| {
             production = Some(mana);
             true
         });
