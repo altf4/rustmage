@@ -6998,6 +6998,8 @@ pub enum Instruction {
     /// Untap the exact non-targeted object captured by an event packet.
     UntapEventObject,
     TapSource,
+    /// One simultaneous tap event for the exact source and all surviving targets.
+    TapSourceAndTargets,
     UntapCreatures(CreatureFilter),
     /// Untap each matching creature with this current color.
     UntapColoredCreatures {

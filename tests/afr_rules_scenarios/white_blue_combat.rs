@@ -202,3 +202,87 @@ fn attack_reward_counts_the_other_current_attackers_relative_to_the_chosen_targe
     );
     assert!(!alone.keywords(friend).contains(Keywords::DOUBLE_STRIKE));
 }
+
+const COLD_ENTRY: CardRules = CardRules {
+    effect: Effect::Creature(2, 4),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::Single(TargetSpec {
+            rule: TargetRule::Creature,
+            min: 0,
+            max: 1,
+        }),
+        program: &[
+            Instruction::TapSourceAndTargets,
+            Instruction::PreventNextControllerUntap(Subject::Source),
+            Instruction::PreventNextControllerUntap(Subject::Targets),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const TAPPED_COHORT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::ControlledCreaturesBecomeTapped,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+#[test]
+fn source_and_optional_target_tap_as_one_event_and_freeze_each_exact_surviving_creature() {
+    let _r = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &COLD_ENTRY),
+        (Card::Plains, &TAPPED_COHORT),
+    ]);
+    let p = Player::P0;
+    let mut root = scenario(p);
+    spawn(&mut root, p, Card::Plains, Zone::Battlefield);
+    let friendly = spawn(&mut root, p, Card::GoblinPiker, Zone::Battlefield);
+    let enemy = spawn(&mut root, p.other(), Card::GoblinPiker, Zone::Battlefield);
+    let source = spawn(&mut root, p, Card::GrizzlyBears, Zone::Hand);
+    cast(&mut root, source, None);
+    pass_pair(&mut root);
+    let point = root.snapshot();
+    let mut none = root.clone();
+    act(&mut none, Action::FinishTargets);
+    settle(&mut none);
+    assert!(none.object_view(source).tapped);
+    assert_eq!(
+        none.observe(p).next_controller_untap_locks,
+        [none.object_ref(source)]
+    );
+    for id in [friendly, enemy] {
+        let mut game = root.clone();
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(id),
+            },
+        );
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        let mut stale = game.clone();
+        stale.move_object(id, Zone::Hand);
+        settle(&mut stale);
+        assert!(!stale.object_view(source).tapped);
+        assert!(stale.observe(p).next_controller_untap_locks.is_empty());
+        let mut absent = game.clone();
+        absent.move_object(source, Zone::Hand);
+        settle(&mut absent);
+        assert!(absent.object_view(id).tapped);
+        assert_eq!(
+            absent.observe(p).next_controller_untap_locks,
+            [absent.object_ref(id)]
+        );
+        let life = game.state.players[p.index()].life;
+        settle(&mut game);
+        assert_eq!(game.state.players[p.index()].life, life + 1);
+        let locks = game.observe(p).next_controller_untap_locks;
+        assert_eq!(locks.len(), 2);
+        assert!(locks.contains(&game.object_ref(source)) && locks.contains(&game.object_ref(id)));
+        game.restore(&point).unwrap();
+        assert_eq!(game.snapshot(), point);
+    }
+}

@@ -16313,6 +16313,11 @@ impl Game {
                         self.remove_from_combat(id, self.object_ref(id));
                     }
                 }
+                Instruction::TapSourceAndTargets => {
+                    let mut permanents = self.keyword_subjects(&item, Subject::Source);
+                    permanents.extend(self.keyword_subjects(&item, Subject::Targets));
+                    self.tap_objects_as(item.controller, &permanents);
+                }
                 Instruction::UntapSource | Instruction::TapSource => {
                     if self.on_battlefield(
                         item.source
