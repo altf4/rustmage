@@ -602,6 +602,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesWithPowerAtLeastMaxOneBlocker(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesCannotBeBlockedByPower { .. }
+                            | crate::cards::StaticAbilityFragment::SourceConditionalWard { .. }
                             | crate::cards::StaticAbilityFragment::ConditionalWard { .. }
                             | crate::cards::StaticAbilityFragment::CounterBearingPermanentWard { .. }
                             | crate::cards::StaticAbilityFragment::ControlledPermanentWard { .. }

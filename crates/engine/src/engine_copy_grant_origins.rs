@@ -108,6 +108,7 @@ pub(super) fn program_grant_active<W: ability_world::CharacteristicWorld + ?Size
                     fragment,
                     F::AttachmentTrigger(_)
                         | F::AttachmentConditionalTrigger { .. }
+                        | F::SourceConditionalWard { .. }
                         | F::ConditionalWard { .. }
                         | F::CounterBearingPermanentWard { .. }
                         | F::ControlledPermanentWard { .. }

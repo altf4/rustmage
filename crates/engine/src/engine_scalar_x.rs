@@ -700,6 +700,18 @@ impl Game {
                     })
                     .unwrap_or(0)
             }
+            AmountValue::TargetPermanentStat { group, value } => item
+                .targets
+                .iter()
+                .filter(|bound| bound.group == group)
+                .filter_map(|bound| bound.object)
+                .find(|object| {
+                    self.on_battlefield(object.card) && self.object_ref(object.card) == *object
+                })
+                .map_or(0, |object| {
+                    let controller = self.state.objects[object.card as usize].controller;
+                    self.stat_value(value, object, controller).max(0) as u128
+                }),
             AmountValue::TargetPermanentManaValue(group)
             | AmountValue::TargetCardManaValue(group) => item
                 .targets

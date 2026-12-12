@@ -183,6 +183,7 @@ impl Card {
                             | StaticAbilityFragment::HarnessedTrigger(..)
                             | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
                             | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
+                            | StaticAbilityFragment::SourceConditionalWard { .. }
                             | StaticAbilityFragment::ConditionalWard { .. }
                             | StaticAbilityFragment::CounterBearingPermanentWard { .. }
                             | StaticAbilityFragment::ControlledPermanentWard { .. }

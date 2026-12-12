@@ -8160,6 +8160,11 @@ pub enum AmountValue {
     TargetNoncombatDamagedThisTurn(u16),
     /// Current mana value of the first surviving permanent target in this group.
     TargetPermanentManaValue(u16),
+    /// Sample a stat relative to the surviving permanent target and its current controller.
+    TargetPermanentStat {
+        group: u16,
+        value: StatValue,
+    },
     /// Current mana value of the exact, surviving card target in this group.
     TargetCardManaValue(u16),
     /// Successful library-to-graveyard transitions for the surviving target this turn.

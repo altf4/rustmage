@@ -919,6 +919,11 @@ pub enum StaticAbilityFragment {
         other: bool,
         subtype: &'static str,
     },
+    /// A separate Ward instance on this exact permanent while its condition holds.
+    SourceConditionalWard {
+        condition: StatValue,
+        ability: u16,
+    },
     /// A real Ward instance granted by a live conditional static ability.
     ConditionalWard {
         condition: StatValue,

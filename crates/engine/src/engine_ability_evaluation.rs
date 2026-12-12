@@ -296,7 +296,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
         }
-        StaticAbilityFragment::ConditionalWard { .. }
+        StaticAbilityFragment::SourceConditionalWard { .. }
+        | StaticAbilityFragment::ConditionalWard { .. }
         | StaticAbilityFragment::CounterBearingPermanentWard { .. }
         | StaticAbilityFragment::ControlledPermanentWard { .. } => {
             let ability = world.conditional_ward_ability(source, id, *fragment)?;
@@ -1211,6 +1212,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::HarnessedTrigger(..)
                         | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
                         | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
+                        | StaticAbilityFragment::SourceConditionalWard { .. }
                         | StaticAbilityFragment::ConditionalWard { .. }
                         | StaticAbilityFragment::CounterBearingPermanentWard { .. }
                         | StaticAbilityFragment::ControlledPermanentWard { .. }

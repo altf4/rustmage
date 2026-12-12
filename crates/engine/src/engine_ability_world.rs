@@ -1866,6 +1866,11 @@ pub(super) trait CharacteristicWorld {
             return None;
         }
         match fragment {
+            StaticAbilityFragment::SourceConditionalWard { condition, ability }
+                if self.reference(id) == source && self.value(condition, source.card) != 0 =>
+            {
+                Some(ability)
+            }
             StaticAbilityFragment::ConditionalWard {
                 condition,
                 filter,

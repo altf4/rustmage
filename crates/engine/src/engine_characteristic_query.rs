@@ -1540,7 +1540,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         {
                             Some(ward)
                         }
-                        StaticAbilityFragment::ConditionalWard { .. }
+                        StaticAbilityFragment::SourceConditionalWard { .. }
+                        | StaticAbilityFragment::ConditionalWard { .. }
                         | StaticAbilityFragment::CounterBearingPermanentWard { .. }
                         | StaticAbilityFragment::ControlledPermanentWard { .. } => self
                             .world
