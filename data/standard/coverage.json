@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "342bf2bade5b2cadbe6510e2a843dcd29cecb6bd0a7f31694bb6e46c5d731431",
+  "catalogue_version": "e06e81305fe5cf3330e96af5f1c2b496d1b844ccb60a952a7abaf41eab97d6cc",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7566,
+  "implemented_total": 7577,
   "token_definitions": 310,
   "emblem_definitions": 24,
   "adventure_definitions": 75,
@@ -58938,8 +58938,8 @@
     {
       "name": "Bereaved Survivor // Dauntless Avenger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/bereaved_survivor_dauntless_avenger.rs",
       "set": "mid"
     },
@@ -59154,8 +59154,8 @@
     {
       "name": "Search Party Captain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/search_party_captain.rs",
       "set": "mid"
     },
@@ -59202,16 +59202,16 @@
     {
       "name": "Sunset Revelry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/sunset_revelry.rs",
       "set": "mid"
     },
     {
       "name": "Thraben Exorcism",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/thraben_exorcism.rs",
       "set": "mid"
     },
@@ -59226,8 +59226,8 @@
     {
       "name": "Vanquish the Horde",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/vanquish_the_horde.rs",
       "set": "mid"
     },
@@ -59362,8 +59362,8 @@
     {
       "name": "Larder Zombie",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/larder_zombie.rs",
       "set": "mid"
     },
@@ -59402,8 +59402,8 @@
     {
       "name": "Mysterious Tome // Chilling Chronicle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/mysterious_tome_chilling_chronicle.rs",
       "set": "mid"
     },
@@ -59450,8 +59450,8 @@
     {
       "name": "Patrician Geist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/patrician_geist.rs",
       "set": "mid"
     },
@@ -59466,8 +59466,8 @@
     {
       "name": "Poppet Stitcher // Poppet Factory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/poppet_stitcher_poppet_factory.rs",
       "set": "mid"
     },
@@ -59498,16 +59498,16 @@
     {
       "name": "Skaab Wrangler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/skaab_wrangler.rs",
       "set": "mid"
     },
     {
       "name": "Sludge Monster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/sludge_monster.rs",
       "set": "mid"
     },
