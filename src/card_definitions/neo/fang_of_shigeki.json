@@ -4,7 +4,7 @@
   "oracle_id": "9e187d43-ae75-4589-81fc-476ae95ba5b9",
   "facts_sha256": "22f01714c99652a635f5cd5130301e06679d27047cc6c283f38f4532db5d9880",
   "physical_metadata_sha256": "d51483d84ddb5663e7d8868d04e9b1c34614a597ec6585bafe5e786a0beaf1f2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FangOfShigeki.java",
   "java_sha256": "8854eb16528aa418982c418b409dac5a61eada6f02013a58da2aee4dd1ba7456",

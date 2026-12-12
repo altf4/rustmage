@@ -4,7 +4,7 @@
   "oracle_id": "fe2fe9f2-908b-49a9-9648-b01e0417a364",
   "facts_sha256": "479932d2af33a392fbe0e614843d8b33d95240a6141ddfd9edebd5ba7556053d",
   "physical_metadata_sha256": "18e9af1b5c1a4fc7f31c7fb7edde77ab4bd0d2e61d779a08bf8b72a9691b7583",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EiganjoUprising.java",
   "java_sha256": "33f84dc4064abbfa8dbe7fc61b1c1b0a690d70f15c81be34e3775eda730447a4",

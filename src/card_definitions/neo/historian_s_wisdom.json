@@ -4,7 +4,7 @@
   "oracle_id": "7c2c460d-8059-41ff-b2d7-374aa498f011",
   "facts_sha256": "d7fd627058e3d87a0eb1022f2b2ebccba0d94a903ac2bf4257d23f5213682cc4",
   "physical_metadata_sha256": "1e56935881df338e216ab968d6104b94192851004394bc71aaca7ecbef06d488",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HistoriansWisdom.java",
   "java_sha256": "b9b8d2b9404be409d38b14e13374bfc746ff0cf38518fdd51f806e68e3be5e53",

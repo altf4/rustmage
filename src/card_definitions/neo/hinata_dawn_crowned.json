@@ -4,7 +4,7 @@
   "oracle_id": "aee473c7-c659-421c-96b5-05f57ca2ed97",
   "facts_sha256": "202667e85729fd2d05468577992b343167288b0badde529c8bd8a4c380fbf382",
   "physical_metadata_sha256": "07d9489975fbd2e605c8e5fbb39af9adb63a11affc9af090931592694f894785",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HinataDawnCrowned.java",
   "java_sha256": "1e43530d7c108245c0a3b6019fcf1ce92cad8fe0830dbaf56453dba7763dbb6b",

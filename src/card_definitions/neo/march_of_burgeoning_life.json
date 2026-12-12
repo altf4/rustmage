@@ -4,7 +4,7 @@
   "oracle_id": "a81fd70c-c2bc-4863-97a0-facde86f024c",
   "facts_sha256": "fbac8a14abf7a1a3ca58785ad36974bccc68e1a2cfb8038cbf5dfb162830993f",
   "physical_metadata_sha256": "eea4d87b60fda1e7f0dc41b5ea519f5ec7929d7325276ad239806c7601c30b74",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MarchOfBurgeoningLife.java",
   "java_sha256": "49df9d5436718ccb9e9c1e75719b272ee484d1362028a36221c7f20f69dd8e10",

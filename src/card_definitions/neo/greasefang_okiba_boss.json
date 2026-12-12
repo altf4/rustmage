@@ -4,7 +4,7 @@
   "oracle_id": "0129ffe2-389f-4e05-8a04-96461bac39a5",
   "facts_sha256": "d6466116b51a0ed535980aeeda8f75f63659fc127fba3943311507d815cae2f7",
   "physical_metadata_sha256": "977b90c99e9c617cba105e50b6f50fdff303e4fda17129d05048e74f69e9f290",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GreasefangOkibaBoss.java",
   "java_sha256": "6faba9846cb33470956dcc59281288d16029fcdad9ea42e327a4377b0058e294",

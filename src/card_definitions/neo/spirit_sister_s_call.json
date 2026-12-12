@@ -4,7 +4,7 @@
   "oracle_id": "83914a83-4de2-4d64-9770-f68a12014167",
   "facts_sha256": "42426255d3753f5c520244580ab0ed5d311c46c27d8e0516cf1cfa8377ebc8f9",
   "physical_metadata_sha256": "5511caa65bf1b857610f31d98553726bd1c4d9cb3fb7bcaa41780ed9f71186a1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpiritSistersCall.java",
   "java_sha256": "9058bad836fffb85a185b71d1a7a2486c6a80d43e53f72c9c0bb135df599aaf5",

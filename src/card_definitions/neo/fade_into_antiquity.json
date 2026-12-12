@@ -4,7 +4,7 @@
   "oracle_id": "3bd3156f-dbc7-48f7-9e50-1f2b8b227f97",
   "facts_sha256": "76286f6685373ab6defe38434434ec33fe0a6b29945fe9ea75e6738ced8d672a",
   "physical_metadata_sha256": "2764e0d96aa3f536f86542e80c61f0776daa655e1d73da440ebcc1d553915cd5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FadeIntoAntiquity.java",
   "java_sha256": "9c86ef4900902ac360fdc6a8f74d8c52ee0f78d8a323e280deffe336c0e02304",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "74e02694b487031249ef99aac85e611d9a36c67be6ccd857fc5ef5346a1bb45e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HidetsuguConsumesAll.java",
   "java_sha256": "475260284b79ba7f40fe9d8839cbd6e44903f5db6e5954a9e35bcf2297d809cf",

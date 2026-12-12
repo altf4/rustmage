@@ -4,7 +4,7 @@
   "oracle_id": "ed37ce4e-d84e-442a-ac4e-0512f358c138",
   "facts_sha256": "34c4945121de8ab4b73d93c9a17aba15a8effc6de5032aed5e0190b4686b9d5e",
   "physical_metadata_sha256": "a47dcda5054dfa262e883c185838b329ef753cc3fb08c6545fc62c111d4ec228",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpinningWheelKick.java",
   "java_sha256": "997bc669d8e49947e7a5d6aac9238a6651140fd4f0067f6483a1069351523b83",

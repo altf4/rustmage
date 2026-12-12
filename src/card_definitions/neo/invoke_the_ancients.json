@@ -4,7 +4,7 @@
   "oracle_id": "868b3c65-d753-4f32-b6ca-31e58782ea92",
   "facts_sha256": "d3a658b059643957cef24fd9256dbcd250307684b256ff64a91d5e48e74728b7",
   "physical_metadata_sha256": "d26a3796ae4ef34b597beef2a1ab698c528e820c57466308f75acc992512d89b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InvokeTheAncients.java",
   "java_sha256": "16b5f6f20cc73fa0c20e65f0cee0ec1da8114fe0ee887e4cf100b6f95dd3f177",

@@ -4,7 +4,7 @@
   "oracle_id": "bfef4daa-b950-46ce-8c08-11f9983741cf",
   "facts_sha256": "b2df0b4e4f02786fc81f55475ca3a915a8738ae5f0d8d758843eee3dfef44254",
   "physical_metadata_sha256": "021a77a3839ef754b6ce947eefba5eb61312429bae0e92cf17602b0eb0fbe2a0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KotoseTheSilentSpider.java",
   "java_sha256": "49448b0b4722cdbb6aa221f766013bc171c74537caa894f085c4ce51105759e7",
