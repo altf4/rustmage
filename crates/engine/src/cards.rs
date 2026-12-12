@@ -4097,6 +4097,8 @@ pub enum Instruction {
     /// Copy the exact source tapped and attacking, then put its counters of this kind
     /// on each resulting token. Sacrifice those tokens at the next end step.
     CreateAttackingSourceCopyWithCounters(CounterKind),
+    /// Create a tapped, attacking token copy and independently choose its defender.
+    CreateTargetCopyTappedAttacking,
     /// One token with copiable exceptions and a separate next-end-step sacrifice.
     CreateCopyWithExceptionsAndDelayedSacrifice(CopyExceptions),
     /// Copiable exceptions plus a temporary, noncopiable keyword grant and delayed sacrifice.
@@ -9991,6 +9993,7 @@ pub enum TriggerCondition {
     SelfEntersFromGraveyard,
     /// The incoming permanent’s controller owned the card in its former graveyard.
     SelfEntersFromYourGraveyard,
+    SelfEntersFromYourHand,
     /// One event for each creature entering from this player's graveyard under any controller.
     CreatureEntersFromYourGraveyard,
     /// The permanent spell was cast from the ability controller's graveyard.

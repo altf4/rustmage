@@ -1269,6 +1269,10 @@ impl Game {
                             && event.before.owner == source.controller
                             && entered.is_creature()
                     }
+                    TriggerCondition::SelfEntersFromYourHand => {
+                        same && event.before.zone == Zone::Hand
+                            && event.before.owner == source.controller
+                    }
                     TriggerCondition::SelfEntersFromGraveyard => {
                         same && event.before.zone == Zone::Graveyard
                     }
@@ -10607,7 +10611,22 @@ impl Game {
                 }
                 Instruction::CreateAttackingSourceCopyWithCounters(kind) => {
                     if let Some(recipe) = self.recipe_for_subject(&item, Subject::Source) {
-                        self.stage_tapped_attacking_copy(&item, recipe, Some(kind));
+                        self.stage_tapped_attacking_copy(
+                            &item,
+                            recipe,
+                            Some(kind),
+                            temporary_tokens::TokenCleanup::NextEndStepSacrifice,
+                        );
+                    }
+                }
+                Instruction::CreateTargetCopyTappedAttacking => {
+                    if let Some(recipe) = self.recipe_for_subject(&item, Subject::Targets) {
+                        self.stage_tapped_attacking_copy(
+                            &item,
+                            recipe,
+                            None,
+                            temporary_tokens::TokenCleanup::None,
+                        );
                     }
                 }
                 Instruction::CreateCopyWithExceptionsAndDelayedSacrifice(exceptions) => {

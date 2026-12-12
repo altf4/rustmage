@@ -24,6 +24,7 @@ pub(super) enum TokenAttack {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TokenCleanup {
+    None,
     NextUpkeepSacrifice,
     EndCombatSacrifice,
     NextEndStepSacrifice,

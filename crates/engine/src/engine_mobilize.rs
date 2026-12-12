@@ -272,7 +272,7 @@ impl Game {
         tokens: Vec<ObjectRef>,
         cleanup: TokenCleanup,
     ) {
-        if tokens.is_empty() {
+        if tokens.is_empty() || cleanup == TokenCleanup::None {
             return;
         }
         if let TokenCleanup::NextEndStepExile { ability } = cleanup {
