@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "5dde1b7858eb42bca45b8af6bad771fa92efc9bd791135ab648c9f4b374dad14",
+  "catalogue_version": "bad494de4d067fe6092f63bfc6213e7b7f6ff45e9b6ce6240faca04e9ba70365",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7303,
+  "implemented_total": 7322,
   "token_definitions": 301,
   "emblem_definitions": 22,
   "adventure_definitions": 75,
@@ -57290,16 +57290,16 @@
     {
       "name": "Chill of the Grave",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/chill_of_the_grave.rs",
       "set": "vow"
     },
     {
       "name": "Cobbled Lancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/cobbled_lancer.rs",
       "set": "vow"
     },
@@ -57314,56 +57314,56 @@
     {
       "name": "Cradle of Safety",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/cradle_of_safety.rs",
       "set": "vow"
     },
     {
       "name": "Cruel Witness",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/cruel_witness.rs",
       "set": "vow"
     },
     {
       "name": "Diver Skaab",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/diver_skaab.rs",
       "set": "vow"
     },
     {
       "name": "Dreadlight Monstrosity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/dreadlight_monstrosity.rs",
       "set": "vow"
     },
     {
       "name": "Dreamshackle Geist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/dreamshackle_geist.rs",
       "set": "vow"
     },
     {
       "name": "Fear of Death",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/fear_of_death.rs",
       "set": "vow"
     },
     {
       "name": "Geistlight Snare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/geistlight_snare.rs",
       "set": "vow"
     },
@@ -57386,8 +57386,8 @@
     {
       "name": "Hullbreaker Horror",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/hullbreaker_horror.rs",
       "set": "vow"
     },
@@ -57442,72 +57442,72 @@
     {
       "name": "Necroduality",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/necroduality.rs",
       "set": "vow"
     },
     {
       "name": "Overcharged Amalgam",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/overcharged_amalgam.rs",
       "set": "vow"
     },
     {
       "name": "Patchwork Crawler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/patchwork_crawler.rs",
       "set": "vow"
     },
     {
       "name": "Repository Skaab",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/repository_skaab.rs",
       "set": "vow"
     },
     {
       "name": "Scattered Thoughts",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/scattered_thoughts.rs",
       "set": "vow"
     },
     {
       "name": "Screaming Swarm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/screaming_swarm.rs",
       "set": "vow"
     },
     {
       "name": "Selhoff Entomber",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/selhoff_entomber.rs",
       "set": "vow"
     },
     {
       "name": "Serpentine Ambush",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/serpentine_ambush.rs",
       "set": "vow"
     },
     {
       "name": "Skywarp Skaab",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/skywarp_skaab.rs",
       "set": "vow"
     },

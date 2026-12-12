@@ -125,10 +125,15 @@ fn curtains_reveals_discard_options_and_restless_bloodseeker_consumes_exactly_tw
     pass_pair(&mut g);
     assert!(g.keywords(curtains).contains(Keywords::MENACE));
     let land = g.object_ref(land);
-    reject(&mut g, Action::ChooseHandCard { object: land });
+    reject(&mut g, Action::ChooseHandCard { object: Some(land) });
     let object = g.object_ref(creature);
     let hand = g.hand_count(p.other());
-    act(&mut g, Action::ChooseHandCard { object });
+    act(
+        &mut g,
+        Action::ChooseHandCard {
+            object: Some(object),
+        },
+    );
     settle(&mut g);
     assert_eq!(g.object_view(creature).zone, Zone::Graveyard);
     assert_eq!(g.hand_count(p.other()), hand);
