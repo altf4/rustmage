@@ -4,7 +4,7 @@
   "oracle_id": "b73c297a-1c39-450f-99c3-c8daa31c5f3f",
   "facts_sha256": "52e35a4f057c9d49d855728517b0e72ccbeb385d160c32a96654ad75650dd620",
   "physical_metadata_sha256": "b42e4f33dfb1936c4c090bf2081e9473fcc83839009f2b015b7144c226197a2a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OgreHeadHelm.java",
   "java_sha256": "1410703eba271354937a9bfc2590d52ff1b2fdd7cb7a8ca19d143e4ee87d3dac",
@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red.rs::reconfigure_equipment_pays_the_printed_cost_and_moves_its_grants",
   "scryfall_reference": {
     "scryfall_id": "3a0d5f7d-4e8a-42ad-8875-610004bd9796",
     "set": "neo",

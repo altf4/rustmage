@@ -4,7 +4,7 @@
   "oracle_id": "0a09f825-0484-40b4-8adf-1028385db480",
   "facts_sha256": "adffcf89715e555a6edab33332ff2b6c02c111d94b1ed0aeaf17b43241ab85b1",
   "physical_metadata_sha256": "be638a94818e851c49eb31697249a88023c847ee36f13d11ed5223f8354fb32d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BronzeplateBoar.java",
   "java_sha256": "8e9cc01b2f94143e3fd2a4c1193029b6b95514804b903e70dff4c314e889fda0",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red.rs::reconfigure_equipment_pays_the_printed_cost_and_moves_its_grants",
   "scryfall_reference": {
     "scryfall_id": "7c8f5da8-13a8-4b39-8ddc-7661892924af",
     "set": "neo",

@@ -4,7 +4,7 @@
   "oracle_id": "6d9ac636-3c6c-40ca-90f3-1a3387836bb4",
   "facts_sha256": "b561115dc6743ea22125e8b9ee40b759a4106f54d2e00148bbf02775c8230c0a",
   "physical_metadata_sha256": "1432173ed2ce1c32df990010cce59de4897c1befa107685819451367c5b28022",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BladeOfTheOni.java",
   "java_sha256": "aa8deb624413284166dc69eb0de4ef95ff2faf388966f1a1cd5d0c1f81877efe",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red.rs::reconfigure_equipment_pays_the_printed_cost_and_moves_its_grants",
   "scryfall_reference": {
     "scryfall_id": "b6bc3f71-b4ce-4c05-be3c-7a0faad476c3",
     "set": "neo",

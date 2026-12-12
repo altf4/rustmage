@@ -4,7 +4,7 @@
   "oracle_id": "1aaddaeb-baab-42b6-a442-d97339da54db",
   "facts_sha256": "b9f268e14ed6e4e44add49207460c85927918e2e760524742cffc63cfe948ddb",
   "physical_metadata_sha256": "7211e61dc8c3c0d96a541a4ef59a3eb2df636bbafc69ec2d616d3d37eadf773a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LeechGauntlet.java",
   "java_sha256": "52a3e41be925080aa475d2a617df127791f0d2bbdfdc6b5ee78bf3e1bc2ed076",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red.rs::reconfigure_equipment_pays_the_printed_cost_and_moves_its_grants",
   "scryfall_reference": {
     "scryfall_id": "97986b67-5ae4-492f-a9e0-81f57a829d86",
     "set": "neo",

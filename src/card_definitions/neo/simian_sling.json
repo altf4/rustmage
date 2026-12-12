@@ -4,7 +4,7 @@
   "oracle_id": "e49c4d9a-6413-440f-ba5b-396fea6c03d9",
   "facts_sha256": "3a243557392db568e0f0575b4753bbdeae37bf8e4d1de57ae660fc643e2880de",
   "physical_metadata_sha256": "a69b5e06f1d7cc647d9eb03b7e4791e679edebfd1a16744169ce5976796ac029",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SimianSling.java",
   "java_sha256": "22d6fad0666e21a36f7e112266db2f29630294c03683286ee710173f7a0be616",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red.rs::reconfigure_equipment_pays_the_printed_cost_and_moves_its_grants",
   "scryfall_reference": {
     "scryfall_id": "37a00f95-d563-4d51-a5f2-af139261921a",
     "set": "neo",

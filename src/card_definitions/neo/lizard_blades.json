@@ -4,7 +4,7 @@
   "oracle_id": "f6314e50-a610-4fff-8f60-803d23460ff0",
   "facts_sha256": "c252f337f2993007dfb423897ca829a39d699a7a34a7b5a12f88946d568ac0bb",
   "physical_metadata_sha256": "500de5d1cf4e8995839e7c31db37aaccf4cc01304871c49a85829af29f580e98",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LizardBlades.java",
   "java_sha256": "ce21b616315efc51becbecbf740c929311a9a7010893255221301a9826b07944",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red.rs::reconfigure_equipment_pays_the_printed_cost_and_moves_its_grants",
   "scryfall_reference": {
     "scryfall_id": "a747e6cf-c687-4c4f-8e07-d51165d6cb62",
     "set": "neo",

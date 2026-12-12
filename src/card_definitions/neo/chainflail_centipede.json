@@ -4,7 +4,7 @@
   "oracle_id": "e77a1809-d21a-4bb6-88a6-35eb13771b1d",
   "facts_sha256": "3ed5edeaaf786222caf64d003670ff67c9fa147ee0d6ae5288bfec562f98e834",
   "physical_metadata_sha256": "44298b53ae2850941770668f1329909f5f793edfece1871539a41b9ee3e73263",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChainflailCentipede.java",
   "java_sha256": "70184c0dfa759f5f643913baf43f79932f20a02157ffa662c42453549b5bf7d8",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red.rs::reconfigure_equipment_pays_the_printed_cost_and_moves_its_grants",
   "scryfall_reference": {
     "scryfall_id": "24b8efe0-2f7b-4ada-a1b9-9c5f9e6a114d",
     "set": "neo",
