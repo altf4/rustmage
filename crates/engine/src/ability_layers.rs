@@ -1107,6 +1107,10 @@ pub enum StaticAbilityFragment {
     CannotBeBlockedByCreaturesWithLessPower,
     CannotBeBlockedByNamelessCreatures,
     CannotBeBlockedByCreaturesWithPowerAtLeast(i128),
+    /// Block restriction supplied by this attachment; the bearer need not retain abilities.
+    AttachedCannotBeBlockedByPowerAtLeast(i128),
+    /// This attachment prevents all combat damage dealt by its bearer.
+    PreventAttachedCombatDamage,
     CannotBeBlockedByCreaturesWithKeyword(Keywords),
     /// This permanent can block only attacking creatures with flying.
     CanBlockOnlyFlying,

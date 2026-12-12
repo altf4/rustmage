@@ -2176,6 +2176,20 @@ impl Game {
                 }
             }
         }
+        if event.combat {
+            for id in self.live_attachments_with(event.source.reference, |f| {
+                matches!(
+                    f,
+                    crate::cards::StaticAbilityFragment::PreventAttachedCombatDamage
+                )
+            }) {
+                out.push(DamagePreventionView {
+                    source: self.object_ref(id),
+                    source_card: self.state.objects[id as usize].card,
+                    kind: DamagePreventionKind::CombatBySource,
+                });
+            }
+        }
         if event.combat && event.source.keywords.contains(Keywords::PREVENT_COMBAT_BY) {
             out.push(DamagePreventionView {
                 source: event.source.reference,

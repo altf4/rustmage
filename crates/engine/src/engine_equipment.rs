@@ -15,6 +15,23 @@ impl Game {
             })
     }
 
+    pub(super) fn live_attachments_with<'a>(
+        &'a self,
+        recipient: ObjectRef,
+        predicate: impl Fn(&crate::cards::StaticAbilityFragment) -> bool + Copy + 'a,
+    ) -> impl Iterator<Item = CardId> + 'a {
+        self.state
+            .attachment_sources
+            .iter()
+            .copied()
+            .filter(move |&id| {
+                let attachment = &self.state.objects[id as usize];
+                attachment.zone == Zone::Battlefield
+                    && attachment.attached_to == Some(recipient)
+                    && self.active_rule_fragment(id, predicate)
+            })
+    }
+
     pub(super) fn attached_permanent(&self, item: &SpellView) -> Option<CardId> {
         let source = item.source?;
         let target =

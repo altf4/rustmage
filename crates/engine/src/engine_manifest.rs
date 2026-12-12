@@ -383,7 +383,7 @@ impl Game {
             request.object,
         )
     }
-    pub(super) fn register_manifest_death(&mut self, item: &SpellView) {
+    pub(super) fn register_target_death(&mut self, item: &SpellView, kind: StackKind) {
         let Some(bound) = item.targets.first().copied() else {
             return;
         };
@@ -399,7 +399,10 @@ impl Game {
             .deaths
             .push(ManifestDeath {
                 object,
-                source: item.clone(),
+                source: SpellView {
+                    kind,
+                    ..item.clone()
+                },
             });
     }
     pub(super) fn queue_manifest_deaths(&mut self, events: &[ZoneChange]) {
@@ -421,7 +424,6 @@ impl Game {
         });
         for mut item in triggered {
             item.id = self.next_stack_id();
-            item.kind = StackKind::DelayedManifestDread;
             item.targets.clear();
             item.target_type_slots = None;
             item.mode = None;

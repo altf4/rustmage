@@ -203,11 +203,20 @@ impl Game {
     }
 
     pub(super) fn declared_subtype_attackers(&self, player: Player, subtype: &str) -> usize {
+        self.distinct_declared_attackers(player, Some(subtype))
+    }
+
+    pub(super) fn distinct_declared_attackers(
+        &self,
+        player: Player,
+        subtype: Option<&str>,
+    ) -> usize {
         let Some(history) = &self.state.declared_attack_history else {
             return 0;
         };
         let matches = |row: &DeclaredAttackRow| {
-            row.view.player == player && row.view.granted_subtypes.has(row.view.definition, subtype)
+            row.view.player == player
+                && subtype.is_none_or(|typ| row.view.granted_subtypes.has(row.view.definition, typ))
         };
         history
             .rows

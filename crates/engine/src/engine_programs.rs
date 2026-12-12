@@ -7214,7 +7214,8 @@ impl Game {
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
-                Instruction::ManifestDreadWhenTargetDies => self.register_manifest_death(&item),
+                Instruction::ManifestDreadWhenTargetDies => self.register_target_death(&item, StackKind::DelayedManifestDread),
+                Instruction::CreateTokenWhenTargetDiesThisTurn(token) => self.register_target_death(&item, StackKind::DelayedTokenCreation { token, amount: 1 }),
                 Instruction::CloakShuffledRememberedExile => {
                     self.cloak_shuffled_remembered_exile(item.controller);
                 }

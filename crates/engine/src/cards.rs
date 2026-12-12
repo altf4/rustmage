@@ -5232,6 +5232,8 @@ pub enum Instruction {
     SkipIfFaceDownEntryOrTurnUp(usize),
     /// When this exact target dies this turn, its controller's spell manifests dread.
     ManifestDreadWhenTargetDies,
+    /// Delay token creation until this exact target dies during the current turn.
+    CreateTokenWhenTargetDiesThisTurn(Card),
     /// Cloak the top card of the selected player's library under your control.
     CloakLibraryTop(PlayerSet),
     /// Shuffle the exact face-down exile receipts from the preceding choice, then cloak them.
@@ -8141,6 +8143,8 @@ pub enum StatValue {
     },
     /// One count for each actual declaration by this player this turn.
     DeclaredAttackersThisTurn,
+    /// Different creature incarnations this player declared as attackers this turn.
+    DistinctOwnDeclaredAttackersThisTurn,
     /// Number of different bending actions this player has completed this turn.
     ElementsBentThisTurn,
     /// Distinct creature incarnations declared by either player this turn.

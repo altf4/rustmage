@@ -13907,7 +13907,8 @@ impl Game {
         if !self.damage_prevention_allowed(event) {
             return false;
         }
-        if event.combat && event.source.keywords.contains(Keywords::PREVENT_COMBAT_BY) {
+        if event.combat && (event.source.keywords.contains(Keywords::PREVENT_COMBAT_BY)
+            || self.live_attachments_with(event.source.reference, |f| matches!(f, crate::cards::StaticAbilityFragment::PreventAttachedCombatDamage)).next().is_some()) {
             return true;
         }
         if let Target::Player(player) = event.target {
