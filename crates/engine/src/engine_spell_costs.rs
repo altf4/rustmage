@@ -324,6 +324,7 @@ impl Game {
                     cast.method,
                     CastMethod::Airbend
                         | CastMethod::Blitz
+                        | CastMethod::Cleave
                         | CastMethod::Foretell
                         | CastMethod::GrantedFixedFlashback(_)
                 )

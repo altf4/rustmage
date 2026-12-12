@@ -447,6 +447,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceDisguiseGraveyard { .. }
             | Action::AnnounceSourceGraveyardDisguise { .. }
             | Action::AnnounceSneak { .. }
+            | Action::AnnounceCleave { .. }
             | Action::AnnounceWebSlinging { .. }
             | Action::AnnounceBeamMeUp { .. }
             | Action::AnnounceForetold { .. }

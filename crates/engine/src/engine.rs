@@ -1255,6 +1255,7 @@ define_actions! {
         #[serde(skip_serializing_if = "Option::is_none")]
         permission: Option<(ObjectRef, PermanentType)> },
     AnnounceAdventure { card: CardId },
+    AnnounceCleave { card: CardId, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
     AnnounceWebSlinging {
         card: CardId,
         face: CastFace,
@@ -1821,6 +1822,7 @@ pub enum CastMethod {
     LibraryLife,
     Madness,
     Blitz,
+    Cleave,
 }
 impl CastMethod {
     fn is_flashback(self) -> bool {
@@ -2920,10 +2922,11 @@ impl SpellView {
                 Some((a.targets, a.program))
             }
             StackKind::Spell => self
-                .source
-                .expect("spell has a source")
-                .card
-                .spell_program(self.mode)
+                .cast
+                .filter(|cast| cast.method == CastMethod::Cleave)
+                .and_then(|_| self.source?.card.cleave())
+                .map(|spec| (spec.targets, spec.program))
+                .or_else(|| self.source?.card.spell_program(self.mode))
                 .map(|(plan, program)| {
                     let promised = self
                         .cast
@@ -9909,6 +9912,26 @@ impl Game {
                             .map(LimitedCastPermission::GraveyardSource)
                             .map(Box::new);
                     },
+                );
+            }
+            Action::AnnounceCleave {
+                card,
+                face,
+                flash_surcharge,
+                origin,
+            } => {
+                let definition = face
+                    .definition(self.state.objects[card as usize].card)
+                    .expect("selected cast face");
+                self.start_paid_cast_alternative(
+                    actor,
+                    card,
+                    face,
+                    PaidCastAlternative::Cleave(
+                        definition.cleave().expect("printed cleave cost").mana,
+                    ),
+                    flash_surcharge,
+                    origin,
                 );
             }
             Action::AnnounceWebSlinging {

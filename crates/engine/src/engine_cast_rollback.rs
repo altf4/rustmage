@@ -313,6 +313,7 @@ impl Game {
             | Action::AnnounceDisguiseGraveyard { card, .. }
             | Action::AnnounceSourceGraveyardDisguise { card, .. }
             | Action::AnnounceSneak { card, .. }
+            | Action::AnnounceCleave { card, .. }
             | Action::AnnounceWebSlinging { card, .. }
             | Action::AnnounceBeamMeUp { card, .. }
             | Action::AnnounceAdventure { card }

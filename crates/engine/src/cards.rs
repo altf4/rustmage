@@ -2831,6 +2831,16 @@ impl BlitzSpec {
     }
 }
 
+/// Casting this spell for its cleave cost removes its bracketed text on the stack.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CleaveSpec {
+    pub mana: ManaCost,
+    pub x_symbols: u8,
+    pub targets: TargetPlan,
+    pub program: &'static [Instruction],
+}
+
 /// The declared alternative cost and authorized origins of a printed warp ability.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -11989,6 +11999,9 @@ impl Card {
     }
     pub(crate) fn impending_spec(self) -> Option<ImpendingSpec> {
         authored::rules(self).and_then(|rules| rules.extras.impending)
+    }
+    pub(crate) fn cleave(self) -> Option<&'static CleaveSpec> {
+        authored::rules(self)?.extras.cleave
     }
     pub(crate) fn warp_spec(self) -> Option<WarpSpec> {
         authored::rules(self)

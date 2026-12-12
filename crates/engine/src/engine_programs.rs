@@ -4858,7 +4858,7 @@ impl Game {
                         return;
                     }
                     Effect::Spell(..) | Effect::Modal(_) => {
-                        source.card.spell_program(item.mode).unwrap().1
+                        item.program().expect("selected spell program").1
                     }
                     Effect::Land | Effect::Emblem | Effect::Unsupported => {
                         unreachable!("unsupported spell admitted")

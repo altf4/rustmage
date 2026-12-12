@@ -285,6 +285,7 @@ impl Announcement {
             CastMethod::LinkedExileWaterbend => self.origin_alternative_cost,
             CastMethod::Warp => Some(self.warp_spec().mana),
             CastMethod::Blitz => Some(self.item.source?.card.blitz_spec()?.mana),
+            CastMethod::Cleave => Some(self.item.source?.card.cleave()?.mana),
             CastMethod::Airbend => Some(ManaCost {
                 colored: [0; 6],
                 generic: 2,
@@ -413,6 +414,7 @@ impl Announcement {
                     | CastMethod::Miracle
                     | CastMethod::Madness
                     | CastMethod::WebSlinging
+                    | CastMethod::Cleave
                     | CastMethod::BeamMeUp
                     | CastMethod::BeamMeUpGranted(_) => {
                         self.fixed_alternative_cost().is_some_and(|base| {
@@ -698,6 +700,7 @@ impl Announcement {
                         cast.method,
                         CastMethod::WebSlinging
                             | CastMethod::Blitz
+                            | CastMethod::Cleave
                             | CastMethod::BeamMeUp
                             | CastMethod::BeamMeUpGranted(_)
                     )

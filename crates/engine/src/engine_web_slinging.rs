@@ -81,6 +81,7 @@ pub type WebSlingingOrigin = PaidCastOrigin;
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum PaidCastAlternative {
     Blitz(BlitzSpec),
+    Cleave(ManaCost),
     WebSlinging(ManaCost),
     BeamMeUp(ManaCost),
     Treasure(ManaCost),
@@ -93,7 +94,8 @@ impl PaidCastAlternative {
     fn mana_base(self) -> ManaCost {
         match self {
             Self::Blitz(spec) => spec.mana,
-            Self::WebSlinging(cost)
+            Self::Cleave(cost)
+            | Self::WebSlinging(cost)
             | Self::BeamMeUp(cost)
             | Self::Treasure(cost)
             | Self::Source { cost, .. } => cost,
@@ -126,6 +128,7 @@ impl PaidCastAlternative {
     fn method(self, origin: PaidCastOrigin) -> CastMethod {
         match self {
             Self::Blitz(_) => CastMethod::Blitz,
+            Self::Cleave(_) => CastMethod::Cleave,
             Self::WebSlinging(_) => CastMethod::WebSlinging,
             Self::BeamMeUp(_) => match origin {
                 PaidCastOrigin::BeamMeUpGranted(provider) => CastMethod::BeamMeUpGranted(provider),
@@ -480,6 +483,23 @@ impl Game {
         else {
             return false;
         };
+        let cleave = definition.cleave().filter(|_| {
+            !matches!(
+                origin,
+                PaidCastOrigin::BeamMeUp | PaidCastOrigin::BeamMeUpGranted(_)
+            ) && (origin != PaidCastOrigin::GraveyardAdditional
+                || physical.self_graveyard_alternative_mana().is_none())
+                && (origin != PaidCastOrigin::PaidResolution
+                    || self
+                        .state
+                        .resolution_free_casts
+                        .as_ref()
+                        .is_some_and(|offer| {
+                            offer.paid.is_some()
+                                && offer.alternative_cost.is_none()
+                                && !offer.discard_instead_of_mana
+                        }))
+        });
         let blitz = (origin == PaidCastOrigin::PaidResolution
             && face == CastFace::Normal
             && self
@@ -517,6 +537,7 @@ impl Game {
             && !granted_beam
             && web.is_empty()
             && blitz.is_none()
+            && cleave.is_none()
             && treasure.is_none()
             && cast_alternatives.is_empty()
         {
@@ -542,6 +563,7 @@ impl Game {
             web.into_iter()
                 .map(PaidCastAlternative::WebSlinging)
                 .chain(blitz.map(PaidCastAlternative::Blitz))
+                .chain(cleave.map(|spec| PaidCastAlternative::Cleave(spec.mana)))
                 .chain(treasure.map(PaidCastAlternative::Treasure))
                 .chain(cast_alternatives.iter().copied())
                 .collect()
@@ -582,6 +604,12 @@ impl Game {
                 ) && emit(match choice {
                     PaidCastAlternative::Blitz(_) => Action::AnnounceBlitz {
                         object: self.object_ref(card),
+                    },
+                    PaidCastAlternative::Cleave(_) => Action::AnnounceCleave {
+                        card,
+                        face,
+                        flash_surcharge,
+                        origin,
                     },
                     PaidCastAlternative::WebSlinging(_) => Action::AnnounceWebSlinging {
                         card,
@@ -760,7 +788,15 @@ impl Game {
     }
 
     pub(super) fn set_fixed_alternative_x(item: &mut SpellView) {
-        if item.source.unwrap().card.x_symbols() > 0 {
+        let card = item.source.unwrap().card;
+        if item
+            .cast
+            .is_some_and(|cast| cast.method == CastMethod::Cleave)
+            && card.cleave().is_some_and(|spec| spec.x_symbols > 0)
+        {
+            return;
+        }
+        if card.x_symbols() > 0 {
             item.x = Some(0);
         }
     }

@@ -1,0 +1,139 @@
+use crate::support::*;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::{cards::*, engine::*};
+
+const ANY: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Any));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CLEAVABLE: CardRules = CardRules {
+    effect: Effect::Spell(CREATURE, &[Instruction::Damage(1)]),
+    extras: &CardExtras {
+        cleave: Some(&CleaveSpec {
+            mana: ManaCost {
+                colored: [1, 0, 0, 0, 0, 0],
+                generic: 0,
+            },
+            x_symbols: 1,
+            targets: ANY,
+            program: &[Instruction::DamageScaled(AmountValue::ChosenX)],
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const COPY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        &[Instruction::CopyTargetSpell {
+            group: 0,
+            retarget: false,
+            exceptions: CopyExceptions::NONE,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const FREE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ExileTopCastFree {
+            amount: AmountValue::Fixed(1),
+            kinds: 12,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn cleave(card: CardId, origin: PaidCastOrigin) -> Action {
+    Action::AnnounceCleave {
+        card,
+        face: CastFace::Normal,
+        flash_surcharge: false,
+        origin,
+    }
+}
+
+#[test]
+fn alternate_targets_and_x_cost_survive_copy_without_becoming_a_mode_or_changing_mana_value() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &CLEAVABLE), (Card::Shock, &COPY)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let spell = put(&mut game, p, "Divination", Zone::Hand);
+    let copy = put(&mut game, p, "Shock", Zone::Hand);
+    game.state.players[p.index()].mana = [1, 0, 0, 1, 0, 3];
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, cleave(spell, PaidCastOrigin::Ordinary));
+    reject(&mut game, Action::ChooseX { value: 5 });
+    let mut branch = game.clone();
+    act(&mut branch, Action::ChooseX { value: 0 });
+    act(&mut game, Action::ChooseX { value: 3 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    act(
+        &mut game,
+        Action::PayCosts {
+            payment: [1, 0, 0, 0, 0, 3],
+        },
+    );
+    let original = game.state.stack.last().unwrap();
+    assert_eq!(original.x, Some(3));
+    assert_eq!(original.mode, None);
+    assert_eq!(original.mana_value(), 3);
+    assert_eq!(original.cast.unwrap().method, CastMethod::Cleave);
+    cast(&mut game, copy, Some(Target::Spell(spell)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let copied = game.state.stack.last().unwrap();
+    assert!(copied.is_copy);
+    assert_eq!(
+        (copied.mana_value(), copied.x, copied.mode),
+        (3, Some(3), None)
+    );
+    settle(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 14);
+}
+
+#[test]
+fn free_resolution_offer_uses_the_printed_program_and_excludes_cleave() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &CLEAVABLE), (Card::Shock, &FREE)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let spell = put(&mut game, p, "Divination", Zone::Library);
+    let creature = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+    let offer = put(&mut game, p, "Shock", Zone::Hand);
+    game.state.players[p.index()].mana = [1, 0, 0, 1, 0, 3];
+    cast(&mut game, offer, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.pending, Pending::ResolutionCasts { player: p });
+    reject(&mut game, cleave(spell, PaidCastOrigin::PaidResolution));
+    choose(&mut game, |action| {
+        matches!(action, Action::CastFreeDuringResolution { .. })
+    });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).damage, 1);
+}
