@@ -103,7 +103,7 @@ pub struct ExiledCopyGrant {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct OutsidePlay {
     pub player: Player,
-    pub source: ObjectRef,
+    pub source: Option<ObjectRef>,
     pub selection: Selection,
     pub object: ObjectRef,
 }
@@ -577,8 +577,8 @@ impl Game {
     pub(super) fn visit_source_outside_plays(
         &self,
         actor: Player,
-        sorcery: bool,
         casting_prohibited: bool,
+        cast_alternatives: &[PaidCastAlternative],
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         if self.decision_controller(actor) != actor {
@@ -587,18 +587,26 @@ impl Game {
         let Some(outside) = self.state.outside_game.as_ref() else {
             return false;
         };
+        if outside.plays_remaining[actor.index()] != 0 {
+            let mut proposal = self.clone();
+            for selection in outside.candidates(actor) {
+                proposal.select_outside_source_play(actor, None, selection);
+                let legal = proposal
+                    .visit_selected_outside_source_play(cast_alternatives, &mut |action| {
+                        action != Action::CancelOutsideSourcePlay
+                    });
+                proposal.cancel_outside_source_play();
+                if legal && emit(Action::SelectGrantedOutsidePlay { selection }) {
+                    return true;
+                }
+            }
+        }
         let kind = SourcePlayKind::GraveyardOrOutsidePermanent;
         for source in self.source_play_sources(actor, kind) {
             for selection in outside.candidates(actor) {
                 let card = outside.card(actor, selection);
-                let can_land = card.is_land()
-                    && sorcery
-                    && (!self.state.land_played
-                        || self
-                            .continuous_land_plays(actor)
-                            .checked_add(self.state.players[actor.index()].extra_land_plays_granted)
-                            .capacity("land allowance exhausted")
-                            > self.state.continuous_land_plays_used);
+                let can_land = (card.is_land() && self.can_play_land_now(actor))
+                    || self.can_play_modal_land_back(actor, card);
                 let can_spell = !casting_prohibited
                     && CastFace::choices(card).any(|face| {
                         face.definition(card)
@@ -617,7 +625,7 @@ impl Game {
     pub(super) fn select_outside_source_play(
         &mut self,
         actor: Player,
-        source: ObjectRef,
+        source: Option<ObjectRef>,
         selection: Selection,
     ) {
         let card = self
@@ -651,23 +659,67 @@ impl Game {
         let sorcery = self.state.active == actor
             && matches!(self.state.step, Step::Main1 | Step::Main2)
             && self.state.stack.is_empty();
-        if definition.is_land() {
-            return sorcery
-                && (!self.state.land_played
-                    || self
-                        .continuous_land_plays(actor)
-                        .checked_add(self.state.players[actor.index()].extra_land_plays_granted)
-                        .capacity("land allowance exhausted")
-                        > self.state.continuous_land_plays_used)
-                && emit(Action::PlaySelectedOutsideLand);
+        if definition.is_land()
+            && self.can_play_land_now(actor)
+            && emit(Action::PlaySelectedOutsideLand)
+        {
+            return true;
+        }
+        if self.can_play_modal_land_back(actor, definition) && emit(Action::PlayLandBack { card }) {
+            return true;
         }
         if self.casting_prohibited_for(actor) || self.nonhand_cast_prohibited(actor) {
             return false;
         }
+        if offer.source.is_none() {
+            for (method, action) in [
+                (CastMethod::Disguise, Action::AnnounceDisguise { card }),
+                (
+                    CastMethod::Sneak,
+                    Action::AnnounceSneak {
+                        card,
+                        permission: None,
+                    },
+                ),
+                (
+                    CastMethod::Blitz,
+                    Action::AnnounceBlitz {
+                        object: offer.object,
+                    },
+                ),
+            ] {
+                let available = match method {
+                    CastMethod::Disguise => definition.disguise_spec().is_some(),
+                    CastMethod::Sneak => {
+                        self.state.active == actor
+                            && self.state.step == Step::Blockers
+                            && self.has_sneak_cost(actor, card)
+                    }
+                    CastMethod::Blitz => definition.blitz_spec().is_some(),
+                    _ => unreachable!(),
+                };
+                if available
+                    && self.permitted_cast_available(
+                        actor,
+                        card,
+                        method,
+                        CastFace::Normal,
+                        sorcery,
+                        false,
+                    )
+                    && emit(action)
+                {
+                    return true;
+                }
+            }
+        }
         for face in CastFace::choices(definition) {
             if !face.definition(definition).is_some_and(|d| {
-                !d.is_land() && SourcePlayKind::GraveyardOrOutsidePermanent.accepts(d)
-            }) {
+                !d.is_land()
+                    && (offer.source.is_none()
+                        || SourcePlayKind::GraveyardOrOutsidePermanent.accepts(d))
+            }) || (face == CastFace::Back && definition.transforming_double_face())
+            {
                 continue;
             }
             if self.visit_paid_cast_alternative_face(
@@ -675,11 +727,15 @@ impl Game {
                 card,
                 face,
                 sorcery,
-                PaidCastOrigin::SourcePlay {
-                    source: offer.source,
-                    kind: SourcePlayKind::GraveyardOrOutsidePermanent,
-                    outside: true,
-                },
+                offer
+                    .source
+                    .map_or(PaidCastOrigin::GrantedOutsidePlay, |source| {
+                        PaidCastOrigin::SourcePlay {
+                            source,
+                            kind: SourcePlayKind::GraveyardOrOutsidePermanent,
+                            outside: true,
+                        }
+                    }),
                 cast_alternatives,
                 emit,
             ) {
@@ -693,9 +749,16 @@ impl Game {
                     face,
                     sorcery,
                     flash_surcharge,
-                ) && emit(Action::AnnounceSelectedOutsidePermanent {
-                    face,
-                    flash_surcharge,
+                ) && emit(if offer.source.is_some() {
+                    Action::AnnounceSelectedOutsidePermanent {
+                        face,
+                        flash_surcharge,
+                    }
+                } else {
+                    Action::AnnounceSelectedOutsideSpell {
+                        face,
+                        flash_surcharge,
+                    }
                 }) {
                     return true;
                 }
@@ -719,11 +782,15 @@ impl Game {
             false,
         );
         assert_eq!(self.state.objects[offer.object.card as usize].card, card);
-        self.use_source_play(
-            offer.player,
-            offer.source,
-            SourcePlayKind::GraveyardOrOutsidePermanent,
-        );
+        if let Some(source) = offer.source {
+            self.use_source_play(
+                offer.player,
+                source,
+                SourcePlayKind::GraveyardOrOutsidePermanent,
+            );
+        } else {
+            self.state.outside_game.as_mut().unwrap().plays_remaining[offer.player.index()] -= 1;
+        }
         self.state.pending = Pending::Priority;
         offer.object.card
     }

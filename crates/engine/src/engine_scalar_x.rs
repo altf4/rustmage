@@ -199,7 +199,9 @@ impl Game {
                     cast.origin == Zone::Library && cast.method != CastMethod::LibraryLife
                 }) && a.library_top_cast_permission().is_none()
             },
-        ) && self.state.resolving.is_none();
+        ) && self.state.resolving.is_none()
+            && !(self.state.objects[id as usize].owner != actor
+                && self.state.players[actor.index()].opposing_library_top_play);
         let plan = current.map_or_else(
             || match card.effect() {
                 Effect::Spell(plan, _) | Effect::Aura(plan) => plan,

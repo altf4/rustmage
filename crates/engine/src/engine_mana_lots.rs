@@ -1871,6 +1871,8 @@ impl Game {
                     && a.item.cast.is_some_and(|c| c.spend_any_mana)
             });
         source.spend_any_color = self.exile_cast_modifiers(actor, card).any_color
+            || (self.state.resolving.is_none()
+                && cast_origins::foreign_library_top(self, actor, card))
             || self.state.announcing.as_ref().is_some_and(|a| {
                 a.item.source.is_some_and(|source| source.id == card)
                     && a.item.cast.is_some_and(|cast| cast.spend_any_color)

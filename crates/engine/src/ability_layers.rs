@@ -99,6 +99,8 @@ pub enum StaticAbilityFragment {
     PlayLinkedExileOnOwnTurn,
     /// One play among all cards exiled with this source on each of its controller’s turns.
     PlayLinkedExileFreeOnceOnOwnTurn,
+    /// While this Class has the required level, its controller may play linked cards using any color.
+    PlayLinkedExileAnyColorAtClassLevel(u8),
     /// Instants and sorceries without this subtype gain printed-cost flashback.
     /// Instant and sorcery spell faces may be cast from your graveyard for their mana costs.
     GraveyardInstantSorceryFlashback,

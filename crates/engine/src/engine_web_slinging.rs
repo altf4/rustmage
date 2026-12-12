@@ -27,6 +27,7 @@ pub(super) const BEAM_RETURN_COST: AdditionalCost = AdditionalCost {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PaidCastOrigin {
     Ordinary,
+    GrantedOutsidePlay,
     BeamMeUp,
     BeamMeUpGranted(ObjectRef),
     LibraryTop {
@@ -365,6 +366,15 @@ impl Game {
             | PaidCastOrigin::BeamMeUp
             | PaidCastOrigin::BeamMeUpGranted(_)
             | PaidCastOrigin::GraveyardType { .. } => {}
+            PaidCastOrigin::GrantedOutsidePlay => {
+                if self.state.outside_play.as_ref().is_none_or(|offer| {
+                    offer.player != actor
+                        || offer.source.is_some()
+                        || offer.object != self.object_ref(card)
+                }) {
+                    return None;
+                }
+            }
             PaidCastOrigin::PaidResolution => terms.alternative.exact_paid_resolution_offer = true,
             PaidCastOrigin::LibraryTop { permission } => {
                 terms.alternative.library_top = Some(permission);
@@ -391,7 +401,7 @@ impl Game {
                         object.zone != Zone::Outside
                             || self.state.outside_play.as_ref().is_none_or(|offer| {
                                 offer.player != actor
-                                    || offer.source != source
+                                    || offer.source != Some(source)
                                     || offer.object != self.object_ref(card)
                             })
                     } else {
@@ -704,6 +714,9 @@ impl Game {
         } = origin
         {
             self.consume_graveyard_type(permission, permanent_type);
+        }
+        if origin == PaidCastOrigin::GrantedOutsidePlay {
+            assert_eq!(card, self.commit_outside_source_play());
         }
         if let PaidCastOrigin::SourcePlay {
             source,

@@ -3731,6 +3731,8 @@ pub enum Instruction {
     GrantExiledResultPlayUntilNextEndStep,
     /// Allow paid spells only from the preceding exact exiles through cleanup.
     GrantExiledResultFlexibleCast,
+    /// The exact exiled cards may be cast by their owners after another spell this turn.
+    GrantExiledResultCastAfterCastingSpell,
     ExileTopPlayScaled {
         amount: AmountValue,
         next_turn: bool,
@@ -3835,6 +3837,11 @@ pub enum Instruction {
     /// The same exact linked cohort, with no player granted look or play access.
     ExileControllerLibraryTopLinkedFaceDown(u16),
     ExileControllerLibraryTopLinkedFaceDownLook(u16),
+    /// Link the selected libraries' top cards face down; this ability's controller keeps access.
+    ExileLibraryTopLinkedFaceDownLook {
+        player: PlayerSet,
+        amount: u16,
+    },
     GrantLinkedExilePlay,
     /// Permit the exact exiled target to be cast for free this turn, replacing
     /// that spell's move to a graveyard with a move to its owner's library bottom.
@@ -5241,6 +5248,9 @@ pub enum Instruction {
     GrantLibraryTopLifePlayUntilEndTurn,
     /// Grant normal play and private access to the live library top this turn.
     GrantLibraryTopPlayUntilEndTurn,
+    /// This turn the target opponent cannot cast, and the controller may look at and
+    /// play the top of that library, spending mana as any color for those spells.
+    GrantTargetOpponentLibraryTopPlayUntilEndTurn,
     ExileTargetLibraryPlayLife {
         amount: AmountValue,
     },
@@ -5751,6 +5761,8 @@ pub enum Instruction {
     ExileEventGraveyardCardLinked,
     /// Exile the exact event permanent, allowing its actual resulting cards to be played this turn.
     ExileEventPermanentPlayThisTurn,
+    /// Return the exact battlefield permanent identified by this trigger to its owner's hand.
+    ReturnEventPermanentToHand,
     /// Put the physical cards from this source's actual death on their owner's library bottom.
     PutDepartedSourceOnLibraryBottom,
     /// Attempt to pay the exact death-card cost before returning linked exiles.
@@ -6206,6 +6218,8 @@ pub enum Instruction {
         minimum: u64,
     },
     ChooseOutsideGameCard,
+    /// One ordinary play this turn of an owned card from outside the game.
+    GrantOutsidePlayUntilEndTurn,
     SearchLibraryOrOutsideLegendarySplit {
         maximum: u16,
         opponent_choices: u16,

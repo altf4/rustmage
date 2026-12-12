@@ -1045,8 +1045,10 @@ define_actions! {
     AnnounceSourceGraveyardDisguise { card: CardId, source: ObjectRef },
     PlaySourceGraveyardLand { card: CardId, source: ObjectRef, play_kind: SourcePlayKind },
     SelectOutsideSourcePlay { source: ObjectRef, selection: outside_choices::Selection },
+    SelectGrantedOutsidePlay { selection: outside_choices::Selection },
     CancelOutsideSourcePlay,
     AnnounceSelectedOutsidePermanent { face: CastFace, flash_surcharge: bool },
+    AnnounceSelectedOutsideSpell { face: CastFace, flash_surcharge: bool },
     PlaySelectedOutsideLand,
     AnnounceExiledCopyGrant { source: ObjectRef },
     AnnounceGraveyardPaid { object: ObjectRef, permission: u64, face: CastFace, method: CastMethod, flash_surcharge: bool },
@@ -1177,6 +1179,7 @@ define_actions! {
     PlayExileAllowanceLand { object: ObjectRef, allowance: u64 },
     PlayCollectedExileLand { object: ObjectRef, source: ObjectRef },
     PlayLinkedFreeLand { object: ObjectRef, source: ObjectRef, face: CastFace },
+    PlayLinkedPaidLand { object: ObjectRef, source: ObjectRef, face: CastFace },
     AttemptHiddenLinkedPlay { source: ObjectRef, marker: u64 },
     AnnounceLinkedWaterbend { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceLinkedExileCounterCost { card: CardId, source: ObjectRef, face: CastFace, flash_surcharge: bool },
@@ -1189,6 +1192,8 @@ define_actions! {
     PlayLand {
         card: CardId,
     },
+    // Play the land back face of a modal double-faced card from an authorized zone.
+    PlayLandBack { card: CardId },
     TapMana {
         card: CardId,
     },
@@ -1567,6 +1572,7 @@ struct OutsideGameState {
     choice: Option<outside_choices::Choice>,
     pending_entry: Option<outside_choices::OutsideHandEvent>,
     pool_versions: [u64; 2],
+    plays_remaining: [u64; 2],
     next_choice_id: u64,
     known: [Vec<u16>; 2],
 }
@@ -1731,6 +1737,7 @@ struct PlayerState {
     jace_loyalty_anytime: bool,
     library_top_life_play: bool,
     library_top_play: bool,
+    opposing_library_top_play: bool,
     exile_opposing_creature_deaths: bool,
     /// Presence of a lasting grant; its authoritative order is in HandSizeState.
     no_maximum_hand_size: bool,
@@ -1974,13 +1981,21 @@ pub enum CastColorPaymentSource {
         #[serde(skip_serializing_if = "Option::is_none")]
         ability_origin: Option<u64>,
     },
+    LinkedClass {
+        object: ObjectRef,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        ability_origin: Option<u64>,
+        minimum_class_level: u8,
+    },
     /// A resolution-created allowance survives loss of the printed ability.
     ControlledAllowance { object: ObjectRef, allowance: u64 },
 }
 impl CastColorPaymentSource {
     fn object(self) -> ObjectRef {
         match self {
-            Self::Collection { object, .. } | Self::ControlledAllowance { object, .. } => object,
+            Self::Collection { object, .. }
+            | Self::LinkedClass { object, .. }
+            | Self::ControlledAllowance { object, .. } => object,
         }
     }
 }
@@ -4435,6 +4450,10 @@ pub struct PlayerView {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub retained_mana_colors_until_cleanup: Option<u8>,
     pub library_count: usize,
+    #[serde(skip_serializing_if = "is_false")]
+    pub opposing_library_top_play: bool,
+    #[serde(skip_serializing_if = "is_zero_u64")]
+    pub outside_plays_remaining: u64,
     pub hand_count: usize,
 }
 
@@ -5418,6 +5437,7 @@ impl Game {
             jace_loyalty_anytime: false,
             library_top_life_play: false,
             library_top_play: false,
+            opposing_library_top_play: false,
             exile_opposing_creature_deaths: false,
             no_maximum_hand_size: false,
             extra_land_plays_remaining: 0,
@@ -5519,6 +5539,7 @@ impl Game {
                         choice: None,
                         pending_entry: None,
                         pool_versions: [0; 2],
+                        plays_remaining: [0; 2],
                         next_choice_id: 0,
                         known: [Vec::new(), Vec::new()],
                     })
@@ -7394,8 +7415,8 @@ impl Game {
                 }
                 if self.visit_source_outside_plays(
                     actor,
-                    sorcery,
                     casting_prohibited || self.nonhand_cast_prohibited(actor),
+                    &cast_alternatives,
                     &mut emit,
                 ) {
                     return true;
@@ -7513,6 +7534,12 @@ impl Game {
                         return true;
                     }
                     let mut plotted = false;
+                    if cast_origins::foreign_library_top(self, actor, card)
+                        && self.can_play_modal_land_back(actor, obj.card)
+                        && emit(Action::PlayLandBack { card })
+                    {
+                        return true;
+                    }
                     let authorized_origin = match obj.zone {
                         Zone::Battlefield => obj.controller == actor,
                         Zone::Hand | Zone::Graveyard => obj.owner == actor,
@@ -9160,13 +9187,20 @@ impl Game {
         }
         match action {
             Action::SelectOutsideSourcePlay { source, selection } => {
-                self.select_outside_source_play(actor, source, selection);
+                self.select_outside_source_play(actor, Some(source), selection);
+            }
+            Action::SelectGrantedOutsidePlay { selection } => {
+                self.select_outside_source_play(actor, None, selection);
             }
             Action::CancelOutsideSourcePlay => self.cancel_outside_source_play(),
             Action::AnnounceExiledCopyGrant { source } => {
                 self.announce_exiled_copy_grant(actor, source);
             }
             Action::AnnounceSelectedOutsidePermanent {
+                face,
+                flash_surcharge,
+            }
+            | Action::AnnounceSelectedOutsideSpell {
                 face,
                 flash_surcharge,
             } => {
@@ -9600,7 +9634,9 @@ impl Game {
             }
             Action::PlayLand { .. }
             | Action::PlayResolutionLandBack { .. }
+            | Action::PlayLandBack { .. }
             | Action::PlayLinkedFreeLand { .. }
+            | Action::PlayLinkedPaidLand { .. }
             | Action::PlaySourceGraveyardLand { .. }
             | Action::PlaySelectedOutsideLand
             | Action::PlayTaxedExileLand { .. }
@@ -9616,14 +9652,24 @@ impl Game {
                         Action::PlayExileAllowanceLand { .. }
                             | Action::PlayCollectedExileLand { .. }
                             | Action::PlayLinkedFreeLand { .. }
+                            | Action::PlayLinkedPaidLand { .. }
                     );
                 let land_face = match action {
-                    Action::PlayLinkedFreeLand { face, .. } => Some(face),
-                    Action::PlayResolutionLandBack { .. } => Some(CastFace::Back),
+                    Action::PlayLinkedFreeLand { face, .. }
+                    | Action::PlayLinkedPaidLand { face, .. } => Some(face),
+                    Action::PlayLandBack { .. } | Action::PlayResolutionLandBack { .. } => {
+                        Some(CastFace::Back)
+                    }
                     _ => None,
                 };
                 let (card, tapped) = match action {
                     Action::PlayLand { card } | Action::PlayGraveyardPermanent { card, .. } => {
+                        (card, false)
+                    }
+                    Action::PlayLandBack { card } => {
+                        if self.state.outside_play.is_some() {
+                            assert_eq!(card, self.commit_outside_source_play());
+                        }
                         (card, false)
                     }
                     Action::PlaySourceGraveyardLand {
@@ -9649,6 +9695,11 @@ impl Game {
                         self.use_exile_allowance(allowance, actor);
                         (object.card, false)
                     }
+                    Action::PlayLinkedPaidLand { object, .. } => {
+                        self.reveal_hideaway_object(object);
+                        self.state.pending = Pending::Priority;
+                        (object.card, false)
+                    }
                     Action::PlayLinkedFreeLand { object, source, .. } => {
                         self.commit_once_linked_land(actor, source, object);
                         (object.card, false)
@@ -9668,7 +9719,10 @@ impl Game {
                     self.finish_committed_library_top_play();
                 }
                 if self.state.objects[card as usize].zone == Zone::Library {
-                    self.remember_library_top(actor, self.object_ref(card));
+                    self.remember_library_top(
+                        self.state.objects[card as usize].owner,
+                        self.object_ref(card),
+                    );
                 }
                 if matches!(
                     self.state.objects[card as usize].card.entry_tapped(),
@@ -10304,6 +10358,9 @@ impl Game {
                 provider.map_or(PaidCastOrigin::BeamMeUp, PaidCastOrigin::BeamMeUpGranted),
             ),
             Action::AnnounceSneak { card, permission } => {
+                if self.state.outside_play.is_some() {
+                    assert_eq!(self.commit_outside_source_play(), card);
+                }
                 if let Some((source, kind)) = permission {
                     self.consume_graveyard_type(source, kind);
                 }
@@ -10314,6 +10371,9 @@ impl Game {
             Action::AnnounceDisguise { card }
             | Action::AnnounceDisguiseGraveyard { card, .. }
             | Action::AnnounceSourceGraveyardDisguise { card, .. } => {
+                if self.state.outside_play.is_some() {
+                    assert_eq!(self.commit_outside_source_play(), card);
+                }
                 let graveyard_source = match action {
                     Action::AnnounceSourceGraveyardDisguise { source, .. } => {
                         Some(self.graveyard_source_play(source))
@@ -10362,6 +10422,9 @@ impl Game {
                 self.start_linked_alternative(actor, object, source, method);
             }
             Action::AnnounceBlitz { object } => {
+                if self.state.outside_play.is_some() {
+                    assert_eq!(self.commit_outside_source_play(), object.card);
+                }
                 if matches!(self.state.pending, Pending::ResolutionCasts { .. }) {
                     let spec = self.state.objects[object.card as usize]
                         .card
@@ -13938,6 +14001,9 @@ impl Game {
         self.state.casting_prohibited = false;
         self.state.noncreature_casting_prohibited = false;
         self.state.player_casting_prohibited = [false; 2];
+        if let Some(outside) = &mut self.state.outside_game {
+            outside.plays_remaining = [0; 2];
+        }
         self.state.damage_prevention_prohibited = false;
         self.state.life_gain_prohibited = false;
         self.expire_draw_exile_replacements();
@@ -13963,6 +14029,7 @@ impl Game {
             player.jace_loyalty_anytime = false;
             player.library_top_life_play = false;
             player.library_top_play = false;
+            player.opposing_library_top_play = false;
             player.exile_opposing_creature_deaths = false;
         }
         // Until-end-of-turn effects expire before any cleanup-induced SBA death.
@@ -15457,6 +15524,11 @@ impl Game {
                 lands_entered_this_turn: s.players[i].lands_entered_this_turn,
                 mount_or_vehicle_entries_this_turn: s.players[i].mount_or_vehicle_entries_this_turn,
                 spells_cast_this_turn: s.players[i].spells_cast_this_turn,
+                opposing_library_top_play: s.players[i].opposing_library_top_play,
+                outside_plays_remaining: s
+                    .outside_game
+                    .as_ref()
+                    .map_or(0, |outside| outside.plays_remaining[i]),
                 dilemmas_faced_this_turn: s.players[i].dilemmas_faced_this_turn,
                 cards_drawn_this_turn: s.players[i].cards_drawn_this_turn,
                 scried_or_surveilled_this_turn: s.players[i].scried_or_surveilled_this_turn,

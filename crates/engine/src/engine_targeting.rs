@@ -3865,6 +3865,8 @@ impl Game {
             .prepare_linked_exile_cast(actor, card)
             .map(|approval| (approval, self.has_exile_free_permission(actor, card)));
         let modifiers = self.exile_cast_modifiers(actor, card);
+        let foreign_library_color =
+            self.state.resolving.is_none() && cast_origins::foreign_library_top(self, actor, card);
         let origin = self.state.objects[card as usize].zone;
         let before = self.object_view(card);
         let play_links = self.links_before_play(&before);
@@ -3912,7 +3914,7 @@ impl Game {
         }
         item.cast.as_mut().unwrap().stash_origin = stash_origin;
         item.cast.as_mut().unwrap().spend_any_mana = modifiers.any_type;
-        item.cast.as_mut().unwrap().spend_any_color = modifiers.any_color;
+        item.cast.as_mut().unwrap().spend_any_color = modifiers.any_color || foreign_library_color;
         item.cast.as_mut().unwrap().exile_on_graveyard = modifiers.exile_on_graveyard;
         if let Some(purpose) = purpose {
             self.pay_direct_cast(&mut item, payment, purpose);
@@ -4004,7 +4006,9 @@ impl Game {
             attachment_trigger: None,
             cast: Some(CastInfo {
                 color_payment_source: None,
-                spend_any_color: self.exile_cast_modifiers(actor, card).any_color,
+                spend_any_color: self.exile_cast_modifiers(actor, card).any_color
+                    || (self.state.resolving.is_none()
+                        && cast_origins::foreign_library_top(self, actor, card)),
                 spend_any_mana: self.exile_cast_modifiers(actor, card).any_type
                     || self.resolution_offer_spends_any_mana(actor, card),
                 exile_on_graveyard: self.exile_cast_modifiers(actor, card).exile_on_graveyard,
@@ -4879,7 +4883,7 @@ impl Game {
                                     ability_origin,
                                 );
                             }
-                            None => {}
+                            Some(linked_source_casts::LinkedExilePaidUse::Class { .. }) | None => {}
                         }
                         if let Some(kind) = permission.entry_counter {
                             let spell = announcement.item.source.expect("paid spell").object;

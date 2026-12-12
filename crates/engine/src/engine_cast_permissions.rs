@@ -1244,6 +1244,7 @@ impl Game {
             && method != CastMethod::LibraryLife
             && self.state.resolving.is_none()
             && !scalar_x
+            && !cast_origins::foreign_library_top(self, actor, card)
             && !cast_origins::library_spell_value_permission(
                 self,
                 actor,

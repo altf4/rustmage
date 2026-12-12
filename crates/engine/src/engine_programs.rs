@@ -6041,6 +6041,17 @@ impl Game {
                     let ids = exile::top_library_cards(self, item.controller, u128::from(amount));
                     self.exile_objects_linked_with_visibility(&item, &ids, viewers);
                 }
+                Instruction::ExileLibraryTopLinkedFaceDownLook { player, amount } => {
+                    let ids = self
+                        .program_players(player, &item)
+                        .flat_map(|owner| exile::top_library_cards(self, owner, u128::from(amount)))
+                        .collect::<Vec<_>>();
+                    self.exile_objects_linked_with_visibility(
+                        &item,
+                        &ids,
+                        Some(1 << item.controller.index()),
+                    );
+                }
                 Instruction::GrantLinkedExilePlay => self.grant_linked_exile_play(&item),
                 Instruction::GrantExiledTargetFreeCastWithBottomReplacement => {
                     self.grant_exiled_target_free_cast_with_bottom_replacement(&item);
@@ -8250,6 +8261,11 @@ impl Game {
                     }
                 }
                 Instruction::ReturnEventCardToHand => self.return_event_card_to_hand(&item),
+                Instruction::ReturnEventPermanentToHand => {
+                    if let Some(id) = self.entering_subject(&item) {
+                        self.move_object(id, Zone::Hand);
+                    }
+                }
                 Instruction::ExileEventGraveyardCard
                 | Instruction::ExileEventGraveyardCardLinked => {
                     let cards: Vec<_> = item
@@ -9228,6 +9244,15 @@ impl Game {
                     if let Some(player) = self.program_players(beneficiary, &item).next() {
                         self.grant_exiled_result_any_color_play(player);
                     }
+                }
+                Instruction::GrantExiledResultCastAfterCastingSpell => {
+                    self.grant_remembered_exile_permission(
+                        item.controller,
+                        ExilePlayExpiry::WhileExiledAfterCastingSpell,
+                        true,
+                        false,
+                        None,
+                    );
                 }
                 Instruction::GrantExiledResultFlexiblePlay
                 | Instruction::GrantExiledResultFlexibleCast => {
@@ -13809,6 +13834,26 @@ impl Game {
                 }
                 Instruction::ExileTopPlay { amount, next_turn } => {
                     self.exile_top_play(item.controller, u128::from(amount), next_turn);
+                }
+                Instruction::GrantTargetOpponentLibraryTopPlayUntilEndTurn => {
+                    let opponent = item.controller.other();
+                    if item
+                        .targets
+                        .iter()
+                        .any(|bound| bound.target == Target::Player(opponent))
+                    {
+                        self.state.player_casting_prohibited[opponent.index()] = true;
+                        self.state.players[item.controller.index()].opposing_library_top_play =
+                            true;
+                    }
+                }
+                Instruction::GrantOutsidePlayUntilEndTurn => {
+                    if let Some(outside) = &mut self.state.outside_game {
+                        let count = &mut outside.plays_remaining[item.controller.index()];
+                        *count = count
+                            .checked_add(1)
+                            .capacity("outside play allowance exhausted");
+                    }
                 }
                 Instruction::GrantLibraryTopPlayUntilEndTurn => {
                     self.state.players[item.controller.index()].library_top_play = true;

@@ -52,6 +52,7 @@ impl Card {
                         | StaticAbilityFragment::OwnTurnGraveyardFlashbackExceptSubtype(_)
                         | StaticAbilityFragment::OwnTurnGraveyardSubtypeFlashback { .. }
                         | StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
+                        | StaticAbilityFragment::PlayLinkedExileAnyColorAtClassLevel(_)
                         | StaticAbilityFragment::PlayCollectedExileOnceEachTurn
                         | StaticAbilityFragment::PlayOwnedExileWithCounter(_)
                         | StaticAbilityFragment::GrantManaCostMayhem
@@ -206,6 +207,16 @@ fn is_library_top<W: ability_world::CharacteristicWorld + ?Sized>(
                 candidate.zone == Zone::Library && candidate.is_card()
             })
             == Some(card)
+}
+/// The grant authorizes only the current top of the other player's library.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn foreign_library_top<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    card: CardId,
+) -> bool {
+    world.game().state.players[player.index()].opposing_library_top_play
+        && is_library_top(world, player.other(), card)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn library_cast_guard<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -366,7 +377,9 @@ pub(super) fn library_spell_origin_available<W: ability_world::CharacteristicWor
     card: CardId,
     definition: Card,
 ) -> bool {
-    is_library_top(world, player, card) && library_spell_face_permission(world, player, definition)
+    (is_library_top(world, player, card)
+        && library_spell_face_permission(world, player, definition))
+        || (!definition.is_land() && foreign_library_top(world, player, card))
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn spends_any_type<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -426,6 +439,14 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
                     }
                     let ability_origin = match provider {
                         CastColorPaymentSource::Collection { ability_origin, .. } => ability_origin,
+                        CastColorPaymentSource::LinkedClass {
+                            object,
+                            ability_origin,
+                            minimum_class_level,
+                        } => {
+                            return linked_class_play_level(world, player, object, ability_origin)
+                                == Some(minimum_class_level);
+                        }
                         CastColorPaymentSource::ControlledAllowance { allowance, .. } => {
                             return world.game().state.linked_choices.as_ref().is_some_and(
                                 |state| {
@@ -471,6 +492,40 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
         }),
         _ => false,
     }
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn linked_class_play_level<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    source: ObjectRef,
+    origin: Option<u64>,
+) -> Option<u8> {
+    let object = world.object(source.card);
+    if object.zone != Zone::Battlefield
+        || object.controller != player
+        || world.reference(source.card) != source
+        || world.ability_origin(source.card) != origin
+    {
+        return None;
+    }
+    let query = characteristic_query::CharacteristicQuery::in_world(world);
+    world
+        .recipe(source.card)
+        .definition
+        .static_ability_groups()
+        .iter()
+        .flat_map(|group| group.fragments)
+        .find_map(|fragment| {
+            let StaticAbilityFragment::PlayLinkedExileAnyColorAtClassLevel(minimum) = *fragment
+            else {
+                return None;
+            };
+            (object.class_level >= minimum
+                && query.continuous_fragment_available(source.card, |found| {
+                    std::ptr::eq(found, fragment)
+                }))
+            .then_some(minimum)
+        })
 }
 fn substitute_mana(mut required: Mana, mut generic: u32, symbols: usize) -> (Mana, u32) {
     for amount in &mut required[..symbols] {
@@ -557,6 +612,9 @@ impl Game {
     }
     pub(super) fn can_play_static_land(&self, player: Player, card: CardId) -> bool {
         let object = &self.state.objects[card as usize];
+        if foreign_library_top(self, player, card) {
+            return object.card.is_land();
+        }
         object.owner == player
             && object.card.is_land()
             && object.is_card()
@@ -576,7 +634,8 @@ impl Game {
         library_spell_origin_available(self, player, card, definition)
     }
     pub(super) fn has_library_spell_face(&self, player: Player, card: CardId) -> bool {
-        if !is_library_top(self, player, card) {
+        let foreign = foreign_library_top(self, player, card);
+        if !foreign && !is_library_top(self, player, card) {
             return false;
         }
         let physical = self.state.objects[card as usize].card;
@@ -586,7 +645,13 @@ impl Game {
             .chain(physical.disguise_spec().map(|_| {
                 Card::from_name("@face-down/disguise").expect("pinned catalogue identity")
             }))
-            .any(|definition| library_spell_face_permission(self, player, definition))
+            .any(|definition| {
+                if foreign {
+                    !definition.is_land()
+                } else {
+                    library_spell_face_permission(self, player, definition)
+                }
+            })
     }
     pub(super) fn can_look_library_top(&self, player: Player) -> bool {
         let state = &self.state.players[player.index()];
@@ -632,7 +697,10 @@ impl Game {
         if self.library_top_deferred(owner) {
             return None;
         }
-        if self.shares_information(viewer, owner) && self.can_look_library_top(owner) {
+        if (self.shares_information(viewer, owner) && self.can_look_library_top(owner))
+            || (self.shares_information(viewer, owner.other())
+                && self.state.players[owner.other().index()].opposing_library_top_play)
+        {
             self.top_library_card(owner).map(|id| self.object_ref(id))
         } else {
             self.public_library_top(owner)

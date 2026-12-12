@@ -368,7 +368,8 @@ impl Game {
             | Action::AnnounceLibraryTop { object, .. }
             | Action::AnnounceSelfGraveyardWithCounter { object, .. }
             | Action::AnnounceGraveyardWithLife { object, .. } => object.card,
-            Action::AnnounceSelectedOutsidePermanent { .. } => {
+            Action::AnnounceSelectedOutsidePermanent { .. }
+            | Action::AnnounceSelectedOutsideSpell { .. } => {
                 self.state.outside_play.as_ref().unwrap().object.card
             }
             Action::PlayGraveyardPermanent { card, .. }

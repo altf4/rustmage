@@ -524,6 +524,8 @@ impl Game {
         // Permission guards inspect the public card in its origin zone, so
         // capture these before applying face-down spell characteristics.
         let modifiers = self.exile_cast_modifiers(player, id);
+        let foreign_color =
+            self.state.resolving.is_none() && cast_origins::foreign_library_top(self, player, id);
         let stash_origin = self.foreign_stash(player, id);
         let id = if origin == Zone::Hand {
             // Remaining known disguise candidates would identify the card by
@@ -547,7 +549,7 @@ impl Game {
         let mut item = self.cast_item(player, id, [0; 6]);
         if let Some(cast) = &mut item.cast {
             cast.spend_any_mana = modifiers.any_type;
-            cast.spend_any_color = modifiers.any_color;
+            cast.spend_any_color = modifiers.any_color || foreign_color;
             cast.exile_on_graveyard = modifiers.exile_on_graveyard;
             cast.stash_origin = stash_origin;
         }

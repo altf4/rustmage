@@ -357,7 +357,7 @@ impl Game {
             .state
             .players
             .iter()
-            .any(|p| p.library_top_life_play || p.library_top_play)
+            .any(|p| p.library_top_life_play || p.library_top_play || p.opposing_library_top_play)
             && !self.state.objects.iter().any(|o| {
                 o.card.static_ability_groups().iter().any(|g| {
                     g.fragments.iter().any(|f| {
@@ -402,6 +402,7 @@ impl Game {
             land: matches!(
                 action,
                 Action::PlayLand { .. }
+                    | Action::PlayLandBack { .. }
                     | Action::PlayTaxedExileLand { .. }
                     | Action::PlayGraveyardPermanent {
                         permanent_type: PermanentType::Land,
