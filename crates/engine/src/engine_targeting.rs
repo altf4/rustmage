@@ -2478,15 +2478,15 @@ impl Game {
     }
 
     pub(super) fn choose_mode(&mut self, mode: u16) {
-        if self
-            .state
-            .announcing
-            .as_ref()
-            .unwrap()
-            .item
-            .bounded_mode_count(usize::from(mode))
-            == Some(0)
-        {
+        if matches!(
+            self.state
+                .announcing
+                .as_ref()
+                .unwrap()
+                .item
+                .mode_count_and_limit(usize::from(mode)),
+            Some((0, _))
+        ) {
             // CR700.2b/603.3c: choosing no modes removes the triggered ability.
             assert!(self.state.announcing.take().unwrap().trigger);
             self.continue_trigger_order();
@@ -2513,7 +2513,7 @@ impl Game {
                     .and_then(|source| source.card.selected_mode_count(mode))
                     .is_some_and(|count| count > 0),
                 StackKind::ActivatedAbility { .. } | StackKind::TriggeredAbility { .. } => {
-                    item.bounded_mode_count(usize::from(mode)) != Some(0)
+                    !matches!(item.mode_count_and_limit(usize::from(mode)), Some((0, _)))
                 }
                 _ => false,
             };
@@ -2525,6 +2525,9 @@ impl Game {
         }
         let announcement = self.state.announcing.as_mut().unwrap();
         announcement.item.mode = Some(mode);
+        // Its chosen mode is now fixed, including on copies. A new reflexive or
+        // delayed ability created on resolution has its own modal bound.
+        announcement.item.modal_choice_limit = None;
         announcement.plan = plan;
         announcement.group = 0;
         if faces_dilemma {

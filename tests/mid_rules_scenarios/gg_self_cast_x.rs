@@ -53,34 +53,67 @@ fn self_cast_trigger_keeps_the_announced_x_if_the_creature_spell_is_countered() 
     }
 }
 
-const SELF_CAST_MODES: &[TriggeredAbility] = &[TriggeredAbility {
-    condition: TriggerCondition::SelfCast,
-    targets: TargetPlan::NONE,
-    program: &[Instruction::ModalUpToStat {
-        maximum: StatValue::Fixed(2),
-        modes: &[
-            SpellMode {
-                text: "Choose no modes",
-                targets: TargetPlan::NONE,
-                program: &[],
-            },
-            SpellMode {
-                text: "Choose two modes",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::GainLifeScaled(
-                    PlayerSet::Controller,
-                    AmountValue::ChosenX,
-                )],
-            },
-            SpellMode {
-                text: "Choose three modes",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-            },
-        ],
-        counts: &[0, 2, 3],
-    }],
-}];
+const SELF_CAST_MODES: &[TriggeredAbility] = &[
+    TriggeredAbility {
+        condition: TriggerCondition::SelfCast,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ModalUpToStat {
+            maximum: StatValue::Fixed(2),
+            modes: &[
+                SpellMode {
+                    text: "Choose no modes",
+                    targets: TargetPlan::NONE,
+                    program: &[],
+                },
+                SpellMode {
+                    text: "Choose two modes",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::GainLifeScaled(
+                        PlayerSet::Controller,
+                        AmountValue::ChosenX,
+                    )],
+                },
+                SpellMode {
+                    text: "Choose three modes",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                },
+                SpellMode {
+                    text: "Pay for a new triggered ability",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::PayColoredUnitsReflexive {
+                        ability: 1,
+                        color: ChoiceColor::Green,
+                        maximum: 3,
+                    }],
+                },
+            ],
+            counts: &[0, 2, 3, 1],
+        }],
+    },
+    TriggeredAbility {
+        condition: TriggerCondition::Reflexive,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ModalUpToX {
+            modes: &[
+                SpellMode {
+                    text: "Choose no modes",
+                    targets: TargetPlan::NONE,
+                    program: &[],
+                },
+                SpellMode {
+                    text: "Choose three modes",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::GainLifeScaled(
+                        PlayerSet::Controller,
+                        AmountValue::ChosenX,
+                    )],
+                },
+            ],
+            counts: &[0, 3],
+        }],
+    },
+];
 const MODAL_X: CardRules = CardRules {
     triggers: SELF_CAST_MODES,
     ..X_SPELL
@@ -105,13 +138,54 @@ fn self_cast_modes_keep_their_stat_limit_and_resolve_with_the_spells_actual_x() 
         }
         pay(&mut g);
         assert!(g.legal_actions().contains(&Action::ChooseMode { mode: 0 }));
+        assert_eq!(
+            g.state.announcing.as_ref().unwrap().item.modal_choice_limit,
+            Some(2)
+        );
         reject(&mut g, Action::ChooseMode { mode: 2 });
         act(&mut g, Action::ChooseMode { mode: 1 });
-        assert_eq!(g.state.stack.last().unwrap().modal_choice_limit, Some(2));
         settle(&mut g);
         assert_eq!(
             g.state.players[p.index()].life,
             20 + i128::from(announced.unwrap_or(0))
+        );
+    }
+}
+
+#[test]
+fn a_reflexive_mode_limit_uses_its_own_payment_after_a_stat_bounded_choice() {
+    let card = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &MODAL_NO_X)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = spawn(&mut g, p, card, Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: source });
+    pay(&mut g);
+    act(&mut g, Action::ChooseMode { mode: 3 });
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    for units in [1, 3] {
+        let mut branch = g.clone();
+        act(&mut branch, Action::ChooseX { value: units });
+        act(
+            &mut branch,
+            Action::PayResolutionMana {
+                payment: [0, 0, 0, 0, units, 0],
+            },
+        );
+        let child = &branch.state.announcing.as_ref().unwrap().item;
+        assert_eq!(child.modal_choice_limit, None);
+        assert_eq!(child.x, Some(units));
+        if units < 3 {
+            reject(&mut branch, Action::ChooseMode { mode: 1 });
+            act(&mut branch, Action::ChooseMode { mode: 0 });
+        } else {
+            act(&mut branch, Action::ChooseMode { mode: 1 });
+        }
+        settle(&mut branch);
+        assert_eq!(
+            branch.state.players[p.index()].life,
+            if units == 3 { 23 } else { 20 }
         );
     }
 }

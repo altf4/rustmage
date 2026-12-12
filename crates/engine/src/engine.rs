@@ -2312,7 +2312,7 @@ pub struct SpellView {
     /// Full-width X for loyalty costs, retained by ability copies and snapshots.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub loyalty_x: Option<u64>,
-    /// Frozen maximum number of modes from a stat-based trigger, independent of a spell's X.
+    /// Frozen stat limit while announcing a modal trigger, independent of a spell's X.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub modal_choice_limit: Option<u8>,
     /// Number of objects available to a quantity-bound reflexive trigger.
@@ -2866,7 +2866,7 @@ impl SpellView {
             StackKind::DelayedManifestDread | StackKind::InherentRule { .. } => None,
         }
     }
-    pub(crate) fn bounded_mode_count(&self, mode: usize) -> Option<u8> {
+    pub(crate) fn mode_count_and_limit(&self, mode: usize) -> Option<(u8, u32)> {
         let StackKind::TriggeredAbility { ability } = self.kind else {
             return None;
         };
@@ -2874,9 +2874,16 @@ impl SpellView {
             .program
             .first()
         {
-            Some(
-                Instruction::ModalUpToX { counts, .. } | Instruction::ModalUpToStat { counts, .. },
-            ) => Some(counts[mode]),
+            Some(Instruction::ModalUpToX { counts, .. }) => {
+                Some((counts[mode], self.x.unwrap_or(0)))
+            }
+            Some(Instruction::ModalUpToStat { counts, .. }) => Some((
+                counts[mode],
+                self.modal_choice_limit
+                    .map(u32::from)
+                    .or(self.x)
+                    .unwrap_or(0),
+            )),
             _ => None,
         }
     }
