@@ -14,3 +14,4 @@ mod external_play;
 mod payment_combat;
 mod spellbook;
 mod target_budgets;
+mod white_blue_combat;
