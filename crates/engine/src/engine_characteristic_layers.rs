@@ -284,6 +284,11 @@ fn source_conditional_creature<W: CharacteristicWorld + ?Sized>(
                                 .then_some(SubtypeChange::Named(subtypes, false));
                             Some((0, true, change))
                         }
+                        StaticAbilityFragment::SourceTappedCreatureTypes(types)
+                            if object.tapped =>
+                        {
+                            Some((0, true, Some(SubtypeChange::Named(types, false))))
+                        }
                         StaticAbilityFragment::SourceOffTurnCreature
                             if object.controller != world.game().state.active =>
                         {
