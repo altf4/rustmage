@@ -1404,6 +1404,7 @@ impl Game {
                     | TriggerCondition::NonmanaAbilityActivated
                     | TriggerCondition::ManaAbilityResolved
                     | TriggerCondition::EnchantedPlayerCastsChosenName
+                        | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
                     | TriggerCondition::ExhaustAbilityActivated
                     | TriggerCondition::DelayedExhaustAbilityActivated
@@ -3140,6 +3141,14 @@ impl Game {
                         && self.queue_trigger_from(&source, index, grant.map(Box::new))
                     {
                         self.capture_linked_play(caster, event.object);
+                    }
+                    continue;
+                }
+                if condition == TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell {
+                    if ordinal > 1 && source.attached_to_player == Some(caster)
+                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                    {
+                        self.state.pending_triggers.last_mut().unwrap().event_player = Some(caster);
                     }
                     continue;
                 }

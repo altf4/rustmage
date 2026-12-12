@@ -154,6 +154,7 @@ impl Game {
                             | TriggerCondition::SpellCastOrLandPlayedBy(_)
                             | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
                             | TriggerCondition::EnchantedPlayerCastsChosenName
+                        | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
                             | TriggerCondition::ModalSpellCastByYou
                             | TriggerCondition::FaceDilemma(_)

@@ -1498,7 +1498,20 @@ impl Game {
     fn push_targeted_stack_copy(&mut self, mut copy: SpellView) {
         self.capture_transform_stack_serial(&mut copy);
         self.acquire_stack_target_set(&copy, &[]);
+        let copied_by = (copy.kind == StackKind::Spell).then_some(copy.controller);
         self.state.stack.push(copy);
+        if let Some(player) = copied_by {
+            for (source, grant) in self.indexed_trigger_sources(&self.state.cast_sources) {
+                if source.attached_to_player != Some(player) { continue; }
+                for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                    if ability.condition.event() == TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
+                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                    {
+                        self.state.pending_triggers.last_mut().unwrap().event_player = Some(player);
+                    }
+                }
+            }
+        }
     }
 
     fn allocate_cast_spell_copy_to_source(&mut self, item: &SpellView) -> Option<SpellView> {

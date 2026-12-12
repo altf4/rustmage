@@ -10318,6 +10318,7 @@ pub enum TriggerCondition {
     /// nonland card name chosen as this exact permanent entered.
     OpponentCastsOrActivatesChosenName,
     EnchantedPlayerCastsChosenName,
+    EnchantedPlayerCastsNonfirstOrCopiesSpell,
     /// A committed exhaust activation, including mana abilities.
     ExhaustAbilityActivated,
     /// Source-independent next nonmana exhaust activation until cleanup.
