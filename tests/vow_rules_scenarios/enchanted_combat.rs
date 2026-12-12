@@ -127,6 +127,8 @@ fn each_combat_dealer_grants_the_exact_exile_to_its_live_or_last_known_controlle
 
 #[test]
 fn an_explicit_colorless_symbol_still_needs_colorless_mana() {
+    // The fixture costs four by its ordinary route. Only the {2}{C} route
+    // fits the three available units.
     const COLORLESS: CardRules = CardRules {
         effect: Effect::Spell(TargetPlan::NONE, &[]),
         extras: &CardExtras {
@@ -140,13 +142,13 @@ fn an_explicit_colorless_symbol_still_needs_colorless_mana() {
     };
     let _rules = fixture_rules::activate(&[
         (Card::from_name("Grievous Wound").unwrap(), &AURA),
-        (Card::from_name("Quick Study").unwrap(), &COLORLESS),
+        (Card::from_name("Hill Giant").unwrap(), &COLORLESS),
     ]);
     let p = Player::P1;
     let mut g = scenario(p);
     attach(&mut g, p, p.other());
     let attacker = put(&mut g, p, "Bear Cub", Zone::Battlefield);
-    let spell = put(&mut g, p.other(), "Quick Study", Zone::Library);
+    let spell = put(&mut g, p.other(), "Hill Giant", Zone::Library);
     g.apply_damage_batch(&[DamageEvent {
         source: g.damage_source(attacker),
         target: Target::Player(p.other()),
