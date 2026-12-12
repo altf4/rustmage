@@ -3829,6 +3829,12 @@ pub enum Instruction {
         relation: CastRelation,
         ability: u16,
     },
+    /// Schedule a step trigger for the exact permanent that actually entered.
+    ScheduleStepWithEntryResult {
+        step: TriggerStep,
+        relation: CastRelation,
+        ability: u16,
+    },
     /// Schedule a step trigger owning this resolution's exact remembered exile batch.
     ScheduleStepWithExiledResult {
         step: TriggerStep,

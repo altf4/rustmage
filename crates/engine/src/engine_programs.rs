@@ -7911,6 +7911,22 @@ impl Game {
                             .then_some(self.state.turn);
                     self.schedule_delayed_step(&item, step, relation, ability, None, expires_turn);
                 }
+                Instruction::ScheduleStepWithEntryResult {
+                    step,
+                    relation,
+                    ability,
+                } => {
+                    if let Some(recipient) = self.captured_entry_result() {
+                        self.schedule_delayed_step(
+                            &item,
+                            step,
+                            relation,
+                            ability,
+                            Some(recipient),
+                            None,
+                        );
+                    }
+                }
                 Instruction::ScheduleStepWithExiledResult {
                     step,
                     relation,
