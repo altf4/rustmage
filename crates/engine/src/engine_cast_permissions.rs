@@ -1286,6 +1286,7 @@ impl Game {
             activation_choice: None,
             mana_output: None,
             activation_reductions: None,
+            spell_order_costs: None,
             limited_cast_permission: linked_exile_paid
                 .map(LimitedCastPermission::LinkedExilePaid)
                 .or_else(|| library_top.map(LimitedCastPermission::LibraryTop))

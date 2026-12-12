@@ -1118,6 +1118,7 @@ define_actions! {
     ChooseSpellCost {
         cost: u16,
     },
+    ChooseSpellReductionOrder { generic: u32 },
     ChooseActivationCost {
         cost: u16,
     },
@@ -5165,6 +5166,8 @@ pub struct Observation {
     pub mana_tap_bonus_source: Option<ObjectRef>,
     pub mode_choices: Vec<ModeChoiceView>,
     pub cost_choices: Vec<SpellCostChoiceView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub spell_reduction_choices: Vec<ManaCost>,
     pub announcing_cost: Option<ManaCost>,
     pub targeting_group: Option<u16>,
     /// Public APNAP choices already made for an optional wheel; None means undecided.
@@ -8761,6 +8764,13 @@ impl Game {
             }
             Pending::SpellCost { player: _ } | Pending::ActivationCost { player: _ } => {
                 let a = s.announcing.as_ref().unwrap();
+                if let Some(costs) = &a.spell_order_costs {
+                    return costs.iter().any(|cost| {
+                        emit(Action::ChooseSpellReductionOrder {
+                            generic: cost.generic,
+                        })
+                    });
+                }
                 for (index, _) in a.cost_choices().enumerate() {
                     if self.announcement_cost_choice_fundable(a, index)
                         && emit(if a.item.kind == StackKind::Spell {
@@ -11003,6 +11013,20 @@ impl Game {
             }
             Action::ChooseSpellCost { cost } | Action::ChooseActivationCost { cost } => {
                 self.choose_mana_cost(cost)
+            }
+            Action::ChooseSpellReductionOrder { generic } => {
+                let a = self.state.announcing.as_mut().unwrap();
+                let costs = a.spell_order_costs.take().expect("pending reduction order");
+                a.total_cost = Some(
+                    *costs
+                        .iter()
+                        .find(|cost| cost.generic == generic)
+                        .expect("legal reduction order"),
+                );
+                self.state.pending = Pending::Targets {
+                    player: a.item.controller,
+                };
+                self.finish_announcement();
             }
             Action::ChooseMode { mode } => self.choose_mode(mode),
             Action::FinishStackTargets => self.finish_stack_targets(),
@@ -15869,7 +15893,19 @@ impl Game {
                 None
             },
             announcing_cost: s.announcing.as_ref().and_then(|a| a.cost),
+            spell_reduction_choices: if owns_choice {
+                s.announcing
+                    .as_ref()
+                    .and_then(|a| a.spell_order_costs.as_deref())
+                    .unwrap_or_default()
+                    .to_vec()
+            } else {
+                Vec::new()
+            },
             cost_choices: if owns_choice
+                && s.announcing
+                    .as_ref()
+                    .is_some_and(|a| a.spell_order_costs.is_none())
                 && matches!(
                     s.pending,
                     Pending::SpellCost { .. } | Pending::ActivationCost { .. }
@@ -16411,6 +16447,9 @@ impl Game {
                 .map_or(0, |r| r.bytes())
             + s.announcing.as_ref().map_or(0, |a| {
                 a.counter_payment.owned_bytes()
+                    + a.spell_order_costs
+                        .as_deref()
+                        .map_or(0, std::mem::size_of_val)
                     + a.mana_output.as_ref().map_or(0, |o| o.bytes())
                     + a.activation_choice.as_ref().map_or(0, |_| {
                         std::mem::size_of::<targeting::ActivationCostChoice>()

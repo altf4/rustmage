@@ -1917,6 +1917,8 @@ impl Game {
             | EffectChoiceKind::OrderTransformations(_)
             | EffectChoiceKind::OrderExiledTypeReplacements
             | EffectChoiceKind::SacrificeMatchingCardTypes(_)
+            | EffectChoiceKind::SacrificeDistinctCardTypes(_)
+            | EffectChoiceKind::SacrificeUnlessLoseLife { .. }
             | EffectChoiceKind::HandCreatures { .. }
             | EffectChoiceKind::ReturnToHandCounting
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)

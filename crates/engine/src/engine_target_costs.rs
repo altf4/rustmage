@@ -625,6 +625,20 @@ impl Game {
         finished: bool,
         reduction: u64,
     ) -> Option<ManaCost> {
+        self.target_proposal_with_order(a, base, plan, extra, finished, reduction, None)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn target_proposal_with_order(
+        &self,
+        a: &Announcement,
+        base: ManaCost,
+        plan: TargetPlan,
+        extra: Option<Target>,
+        finished: bool,
+        reduction: u64,
+        order: Option<&mut spell_costs::ReductionOrder>,
+    ) -> Option<ManaCost> {
         let source = a.item.source.expect("spell cost source");
         let c = Completion {
             actor: a.item.controller,
@@ -670,6 +684,7 @@ impl Game {
             discount,
             reduction.saturating_add(per_target_reduction),
             source.facts.granted_subtypes,
+            order,
         )
     }
     fn target_total(

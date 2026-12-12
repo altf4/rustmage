@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const BLUE: Mana = [0, 1, 0, 0, 0, 0];
@@ -295,4 +295,136 @@ fn each_recipient_counts_its_own_equipment_regardless_of_who_owns_it() {
     assert_eq!(stats(&game, smith), (4, 2));
     game.move_object(boots, Zone::Exile);
     assert_eq!(stats(&game, smith), (2, 2));
+}
+
+const LEGENDARY_DISCOUNT: SpellReduction = SpellReduction {
+    filter: CastFilter::Legendary,
+    source_only: false,
+    turn: CostTurn::Any,
+    guard: StepGuard::ClassLevelAtLeast(2),
+    amount: SpellReductionAmount::MatchingColors([0, 0, 0, 1, 1]),
+};
+const MATCHING: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(0, LEGENDARY_DISCOUNT)],
+    }],
+    extras: &CardExtras {
+        cost_reductions: &[LEGENDARY_DISCOUNT],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const fn ordinary(color: ChoiceColor) -> SpellReduction {
+    SpellReduction {
+        guard: StepGuard::Always,
+        amount: SpellReductionAmount::ColoredStat {
+            color,
+            value: StatValue::Fixed(1),
+            factor: 1,
+        },
+        ..LEGENDARY_DISCOUNT
+    }
+}
+const ORDINARY_COLORS: &[SpellReduction] =
+    &[ordinary(ChoiceColor::Red), ordinary(ChoiceColor::Green)];
+const ORDINARY: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::CostReduction(0, ORDINARY_COLORS[0]),
+            StaticAbilityFragment::CostReduction(1, ORDINARY_COLORS[1]),
+        ],
+    }],
+    extras: &CardExtras {
+        cost_reductions: ORDINARY_COLORS,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn matching_color_reductions_stack_and_only_reduce_printed_colored_requirements() {
+    let class = Card::from_name("Blacksmith's Talent").unwrap();
+    let _fixture = fixture_rules::activate(&[(class, &MATCHING)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let first = spawn(&mut game, p, class, Zone::Battlefield);
+    let second = spawn(&mut game, p, class, Zone::Battlefield);
+    let gwenna = put(&mut game, p, "Gwenna, Eyes of Gaea", Zone::Hand);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
+    reject(&mut game, Action::AnnounceCast { card: gwenna });
+    for id in [first, second] {
+        game.state.objects[id as usize].class_level = 2;
+    }
+    reject(&mut game, Action::AnnounceCast { card: bear });
+    let mut short = game.clone();
+    short.state.players[p.index()].mana[5] = 1;
+    reject(&mut short, Action::AnnounceCast { card: gwenna });
+    act(&mut game, Action::AnnounceCast { card: gwenna });
+    assert_eq!(game.mana_payment_domain().unwrap().generic, 2);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(gwenna).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+}
+
+#[test]
+fn a_multiple_color_reduction_is_one_effect_in_the_casters_chosen_order() {
+    let class = Card::from_name("Blacksmith's Talent").unwrap();
+    let ordinary = Card::from_name("Phyrexian Arena").unwrap();
+    let _fixture = fixture_rules::activate(&[(class, &MATCHING), (ordinary, &ORDINARY)]);
+    let owner = Player::P1;
+    let mut game = scenario(owner);
+    let source = spawn(&mut game, owner, class, Zone::Battlefield);
+    game.state.objects[source as usize].class_level = 2;
+    spawn(&mut game, owner, ordinary, Zone::Battlefield);
+    let spell = put(&mut game, owner, "Radha, Coalition Warlord", Zone::Hand);
+    game.state.players[owner.index()].mana = [0, 0, 0, 0, 0, 2];
+    let mut short = game.clone();
+    short.state.players[owner.index()].mana[5] = 1;
+    act(&mut short, Action::AnnounceCast { card: spell });
+    assert_eq!(short.mana_payment_domain().unwrap().generic, 0);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    assert_eq!(
+        game.observe(owner)
+            .spell_reduction_choices
+            .iter()
+            .map(|cost| cost.generic)
+            .collect::<Vec<_>>(),
+        [0, 2]
+    );
+    assert!(
+        game.observe(owner.other())
+            .spell_reduction_choices
+            .is_empty()
+    );
+    reject(&mut game, Action::ChooseSpellReductionOrder { generic: 1 });
+    let checkpoint = game.snapshot();
+    for payable in [0, 2] {
+        game.restore(&checkpoint).unwrap();
+        let action = Action::ChooseSpellReductionOrder { generic: payable };
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == action)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(owner, indexed.revision(), index)
+            .unwrap();
+        act(&mut game, action);
+        assert_eq!(indexed.snapshot(), game.snapshot());
+        assert_eq!(game.mana_payment_domain().unwrap().generic, payable);
+        pay(&mut game);
+        assert_eq!(
+            game.state.players[owner.index()].mana[5],
+            u128::from(2 - payable)
+        );
+    }
 }

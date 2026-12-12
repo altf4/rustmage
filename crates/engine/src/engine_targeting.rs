@@ -160,6 +160,7 @@ pub(super) struct Announcement {
     /// Only explicit alternative choices allocate this cold pre-reduction receipt.
     pub activation_choice: Option<Box<ActivationCostChoice>>,
     pub activation_reductions: Option<Box<power_up::ActivationCostReductions>>,
+    pub spell_order_costs: Option<Box<[ManaCost]>>,
     /// The selected independent use becomes spent only when this cast commits.
     pub limited_cast_permission: Option<Box<LimitedCastPermission>>,
     /// Mandatory nonmana cost belonging to the selected origin permission.
@@ -4163,6 +4164,7 @@ impl Game {
             activation_choice: None,
             mana_output: None,
             activation_reductions,
+            spell_order_costs: None,
             limited_cast_permission: None,
             origin_counter_cost: None,
             origin_additional_cost: None,
@@ -4415,6 +4417,7 @@ impl Game {
             activation_choice: None,
             mana_output,
             activation_reductions,
+            spell_order_costs: None,
             limited_cast_permission: None,
             origin_counter_cost,
             origin_additional_cost: None,
@@ -4522,6 +4525,7 @@ impl Game {
                     .expect("validated target spell cost")
                 };
                 let fees = self.locked_target_life_costs(announcement);
+                let mut orders = self.spell_reduction_orders(announcement, base, extra);
                 let evidence = self.target_evidence_threshold(announcement);
                 let initialize = !fees.is_empty() || evidence.is_some();
                 let can_contribute =
@@ -4536,6 +4540,22 @@ impl Game {
                 }
                 announcement.harmonize_discount = discount;
                 announcement.total_cost = Some(total);
+                if !orders.is_empty() {
+                    let template = announcement.clone();
+                    orders.retain(|&cost| self.locked_spell_total_fundable(&template, cost));
+                    if orders.len() > 1 {
+                        let announcement = self.state.announcing.as_mut().unwrap();
+                        announcement.total_cost = None;
+                        announcement.spell_order_costs = Some(orders.into_boxed_slice());
+                        self.state.pending = Pending::SpellCost {
+                            player: announcement.item.controller,
+                        };
+                        return;
+                    }
+                    if let Some(&cost) = orders.first() {
+                        self.state.announcing.as_mut().unwrap().total_cost = Some(cost);
+                    }
+                }
             }
             if self.state.announcing.as_ref().unwrap().cast_costs.is_none()
                 && self

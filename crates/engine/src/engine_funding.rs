@@ -6244,6 +6244,7 @@ impl Game {
             || a.additional_cost().is_some_and(forage::is_forage_cost) && a.forage.is_none()
             || a.needs_mana_cost()
             || a.activation_order_costs().is_some()
+            || a.spell_order_costs.is_some()
             || (a
                 .item
                 .source
@@ -7353,6 +7354,24 @@ impl Game {
         }
         self.mana_total_parent_fundable(&child, payment)
     }
+    pub(super) fn locked_spell_total_fundable(
+        &self,
+        announcement: &Announcement,
+        total: ManaCost,
+    ) -> bool {
+        let mut proposed = announcement.clone();
+        proposed.total_cost = Some(total);
+        let goal = self.funding_goal(&proposed);
+        let mut world = FundingState::from_game_with_convoke(
+            self,
+            &goal,
+            convoke::item_potential(self, &proposed.item),
+        );
+        world.set_purpose(self.purpose_for_item(&proposed.item));
+        world.set_payment_context(&proposed);
+        world.reachable(&goal, &mut HashSet::new())
+    }
+
     pub(super) fn activation_total_fundable(&self, candidate: &Announcement) -> bool {
         self.activation_packet_fundable(candidate)
             && (candidate.production.is_none() || self.mana_total_parent_fundable(candidate, None))

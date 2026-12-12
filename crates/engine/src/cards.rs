@@ -10001,6 +10001,8 @@ pub enum SpellReductionAmount {
         value: StatValue,
         factor: u16,
     },
+    /// Remove the specified colors together, without reducing generic mana.
+    MatchingColors([u32; 5]),
     CreaturePower {
         filter: CreatureFilter,
         greatest: bool,
