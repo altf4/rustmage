@@ -4,7 +4,7 @@
   "oracle_id": "a16eeef9-e03c-4ebb-b986-325252a9491f",
   "facts_sha256": "5cbf727ac45a18e8b6886c1142e0e1733fad059e8f32e6c782dff666081b855f",
   "physical_metadata_sha256": "05df720c595b08efa2a0627d47d1bcf18eab559e8390feeb28fe7b85ec17b9f4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ResistanceSquad.java",
   "java_sha256": "b0ffba4e9c4f6d2463ba16412825a7f3414ca26fd674992e8bb67da28a03d1ad",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::resistance_squad_rechecks_another_human_and_welcoming_vampire_triggers_once",
   "scryfall_reference": {
     "scryfall_id": "093ae747-350f-4253-b903-8c6892d78c83",
     "set": "vow",

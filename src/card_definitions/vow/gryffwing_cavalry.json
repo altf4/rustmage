@@ -4,7 +4,7 @@
   "oracle_id": "8e5e6f1d-4945-4074-a33e-c0e8b6b24a47",
   "facts_sha256": "e82fd41e6a964c5615138b6071d3ce50443d5f1f8a8e44c15e88c2af849f34e5",
   "physical_metadata_sha256": "9fe774fc6fb1ff7306c3f3685833603e21a0d9877d7b1662316298b3f72d05be",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GryffwingCavalry.java",
   "java_sha256": "c99c7a32a80890e7275dfa30fee1d0cf5ba49e29e710f9f33cdf815fcc86f963",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::training_counts_stronger_attackers_and_moves_actual_death_counters",
   "scryfall_reference": {
     "scryfall_id": "792d5b41-27f3-455b-890e-a1771944fc7d",
     "set": "vow",

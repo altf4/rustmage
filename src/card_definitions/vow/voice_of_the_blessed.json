@@ -4,7 +4,7 @@
   "oracle_id": "01e742ed-660c-43c6-b393-e589a54cbe1b",
   "facts_sha256": "99f1d33686947473e9763c91c2c3278020fbde841be08d27fb028d261679167d",
   "physical_metadata_sha256": "a7894095e12aae00f249d63b60e06b93b9d551d68556e5144dcee137727464c1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VoiceOfTheBlessed.java",
   "java_sha256": "f98964a646da8c7e1bf753f4a14c6ad0d5fe8f3ea56fd1a88ad451e60149d8ca",
@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::enchantment_spells_gain_life_and_life_events_grow_the_blessed",
   "scryfall_reference": {
     "scryfall_id": "a16c0871-3f40-4d5a-9d21-e7f944b64a65",
     "set": "vow",

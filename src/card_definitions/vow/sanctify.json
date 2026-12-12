@@ -4,7 +4,7 @@
   "oracle_id": "c804ac8e-7427-43c6-b496-3ee6de192f03",
   "facts_sha256": "bffcee7701a3f93d5bd2f9e8a5ca0d8d8bd4bf12b3ab0475d69bafba3efa00a4",
   "physical_metadata_sha256": "80359e21fba56f77b1cee310645caf64f7377434e7e7cdf47ae73154a211fa15",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/Sanctify.java",
   "java_sha256": "4c77c97f76e07605778054bcc14d28202392cc0eb0d8440e595b6af81226c1b7",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::sanctify_gains_three_and_the_slayer_destroys_the_damaged_vampire",
   "scryfall_reference": {
     "scryfall_id": "880e071a-6d6c-41c4-b2eb-c9e6626d0c7f",
     "set": "vow",

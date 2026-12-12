@@ -4,7 +4,7 @@
   "oracle_id": "e1733392-1402-458b-bbc7-673d733c731c",
   "facts_sha256": "e547f5fa8f47f2dcf5d06d492c70315ef25aa22d8958fc1ac11bc77b543b4fee",
   "physical_metadata_sha256": "66dab0c77fe08c9b41dddbadd7080b69a9d2b266ca82cd5704c0c90c17067678",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/ParishBladeTrainee.java",
   "java_sha256": "43f434b6b1133d26bb75077e5c3134bc4621bc39126f35be6746c84903082e9e",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::training_counts_stronger_attackers_and_moves_actual_death_counters",
   "scryfall_reference": {
     "scryfall_id": "9845cdf2-e5ba-44a0-8136-72a1eb03a6a1",
     "set": "vow",

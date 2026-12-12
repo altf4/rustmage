@@ -4,7 +4,7 @@
   "oracle_id": "e1ca5c24-bbd8-4eed-bb2b-17163f90e72b",
   "facts_sha256": "3748c0eaa51bb0a8d13f8773c4cc4cf7e42fe636eb018aba7a09021a465f8579",
   "physical_metadata_sha256": "fc1a523a6bb0b476f63c765a71865c9ce122a5e592fdf2ce06e8f5a34371136d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GryffRider.java",
   "java_sha256": "e2a31cb0a9da3e2a3c16c786ce596f4d1fc1d850bfcb69162466a73357149a99",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::training_counts_stronger_attackers_and_moves_actual_death_counters",
   "scryfall_reference": {
     "scryfall_id": "5317077b-370e-41a9-9162-c713362fd7f4",
     "set": "vow",

@@ -4,7 +4,7 @@
   "oracle_id": "14a555eb-9720-45b4-9eb5-77b739e1045c",
   "facts_sha256": "98fcf018c8737b508cfcbe49a1ea8c9136cebd3deb15242a5deaf0a7031a46dc",
   "physical_metadata_sha256": "3f70d56e3182f326d12db20281616593ba89071bc0c10614320c39f2c725e255",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AngelicQuartermaster.java",
   "java_sha256": "799b5bc50c23888cafd3465321b8ab40651d9aa5bf78487b904ba4fc8154ede9",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::quartermaster_distributes_counters_only_to_other_creatures",
   "scryfall_reference": {
     "scryfall_id": "41d81b88-c19b-4148-89ba-ae8fb53843e1",
     "set": "vow",

@@ -62,3 +62,6 @@ mod table_effects;
 
 #[path = "vow_cards_white_blue/transformation.rs"]
 mod transformation;
+
+#[path = "vow_cards_white_blue/white_permanents.rs"]
+mod white_permanents;

@@ -4,7 +4,7 @@
   "oracle_id": "f297648b-0dda-4c58-a3eb-fdabdfb42177",
   "facts_sha256": "14b731157bd8732b309fc7bdbf01487849d144959ba58985439c4e0322b83d71",
   "physical_metadata_sha256": "55adaae2e88b20369284ca0fc47f085f1f7f1db7812671d003102505f3442936",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeronOfHope.java",
   "java_sha256": "f31644469d4a16a0f76b8d359cf9f54b553b5f6875e4109f66e84dc10efb56e7",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::enchantment_spells_gain_life_and_life_events_grow_the_blessed",
   "scryfall_reference": {
     "scryfall_id": "fa7e6933-5c64-4fcd-bb7f-740767a149cb",
     "set": "vow",

@@ -4,7 +4,7 @@
   "oracle_id": "a9f111aa-5d34-4317-9a03-35cd94a888c7",
   "facts_sha256": "abb4d6cf1e968d654df493e7e0f6d88d4edcc41d4a04646fa20f288491b640a1",
   "physical_metadata_sha256": "eeb76846144d716e6abd7137371b1744de2bc0ee48fd6589f455ced7cbe379bc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EstwaldShieldbasher.java",
   "java_sha256": "53d98ae8a42de12a6834e99a0404c9716ab98ea8a739c5cbc55d034aeb33f88e",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::militia_and_shieldbasher_attack_with_their_printed_restrictions_and_costs",
   "scryfall_reference": {
     "scryfall_id": "61c7d889-8cc0-4e80-b6d5-d41961820224",
     "set": "vow",

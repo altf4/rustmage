@@ -4,7 +4,7 @@
   "oracle_id": "1d789ccd-8192-41b1-a5bb-1e2174657698",
   "facts_sha256": "91abfcf48986c6b0f0e1fa9ff6b394f43bff15c69f237df5dea4a60d8d6bcdab",
   "physical_metadata_sha256": "fa976a368066f8a56cafcba082d2387c822a11bb5000b27bf025d3ff9a62e58a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TravelingMinister.java",
   "java_sha256": "939274b9792520f576639e9b9cc7b472d141144bd53b78681023db0c74ec4f4b",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::white_tap_and_sacrifice_abilities_check_timing_targets_and_payment",
   "scryfall_reference": {
     "scryfall_id": "e672a05c-5f1a-4aa6-9398-e33df01c7c96",
     "set": "vow",

@@ -4,7 +4,7 @@
   "oracle_id": "ed7a2ee0-289d-4e5f-92e0-1539395baf33",
   "facts_sha256": "ab1adaa5063beb6480f425e9b6097474d88787bcc51e573a7c25854b02585341",
   "physical_metadata_sha256": "d65deaf2dab5475623e4e90fa353aaf085994e1e068d4e6bdd5f4f979b019930",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DawnhartGeist.java",
   "java_sha256": "0acfee1eafad7837d9ea6c4b83d83f6eb3cc2a55dcd54fb1582d0ff313acb279",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::enchantment_spells_gain_life_and_life_events_grow_the_blessed",
   "scryfall_reference": {
     "scryfall_id": "a1d27617-2d3d-44a1-b93f-0694253b6774",
     "set": "vow",

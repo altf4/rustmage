@@ -4,7 +4,7 @@
   "oracle_id": "d5377597-3454-4636-8563-7e6a5544e36a",
   "facts_sha256": "5d3b4916e94f54619426676305c8ebbdac1ed0b5237058658a00eb753596594d",
   "physical_metadata_sha256": "e4ab9d8b960af1cce5dc16346eb7297bae6b3708625ee07507f1305b94ab8420",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MilitiaRallier.java",
   "java_sha256": "4c10626fa61c4faf27f30b0a6f3ff5e10aa9b13c126c7c69ab5dac470ef98b41",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::militia_and_shieldbasher_attack_with_their_printed_restrictions_and_costs",
   "scryfall_reference": {
     "scryfall_id": "51b3ff40-3185-4369-985e-17613bb6ad22",
     "set": "vow",

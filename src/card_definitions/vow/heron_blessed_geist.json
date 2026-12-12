@@ -4,7 +4,7 @@
   "oracle_id": "9c5897cd-f209-4e51-adc2-d791e5671029",
   "facts_sha256": "c6118405fbbacd213aab223a5fab0df35e7478593a87871f27d825cef4669629",
   "physical_metadata_sha256": "979c5bd000d6782950e73c3eca4ba900a7e3f374a2ae0454706502f654ecc61d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeronBlessedGeist.java",
   "java_sha256": "187660a1913efad751be31488f3d7a1bc19cfae61ca732e9bcbaf1da37ba17d0",
@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::the_spirit_in_the_graveyard_requires_an_enchantment_and_creates_two_fliers",
   "scryfall_reference": {
     "scryfall_id": "83bacf4a-4e99-4008-97e4-3a82dddd4e45",
     "set": "vow",

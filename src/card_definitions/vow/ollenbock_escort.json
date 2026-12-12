@@ -4,7 +4,7 @@
   "oracle_id": "7a8fa68b-8c87-4ecd-ac29-50fd90c62159",
   "facts_sha256": "ab0b3ecae5d3f74ad90bbccf68dcaf9deefe9a49c27bbcb2d62854cde5c4de13",
   "physical_metadata_sha256": "c5a1934b94f6a31fd4a5346d39c1e2744021faf3e03f45242a9b8e67671375b7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OllenbockEscort.java",
   "java_sha256": "81106becc3ccf950c750788761a155798179be5c70f7fcfaddbc40fb6b484143",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::white_tap_and_sacrifice_abilities_check_timing_targets_and_payment",
   "scryfall_reference": {
     "scryfall_id": "f7a659bf-9d85-4011-980e-c3a8dc4513e9",
     "set": "vow",

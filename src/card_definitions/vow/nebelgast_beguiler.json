@@ -4,7 +4,7 @@
   "oracle_id": "b1e76ce9-6f39-419c-99e3-ede2dfa4858c",
   "facts_sha256": "b27e0870c578fca008becafcbb18ff90d9c23927c6e514cd35cadfba984de04b",
   "physical_metadata_sha256": "353d5299b24336a1ca604b0f51d07b6d626a2fc41bf3981db0ca471447f2a9b7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NebelgastBeguiler.java",
   "java_sha256": "9eb0cb1fd0135083b1cc4a631ba4560cf0cfd0a626afe8aadb9e4b9b9f84d0a1",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_white_blue.rs",
+  "rules_tests": "tests/vow_cards_white_blue.rs::white_permanents::white_tap_and_sacrifice_abilities_check_timing_targets_and_payment",
   "scryfall_reference": {
     "scryfall_id": "04c68dbd-e61b-49a7-aa17-da6b26c9fd29",
     "set": "vow",
