@@ -31,7 +31,7 @@ fn triggering_spells_deal_their_own_damage_at_resolution_and_keep_departure_keyw
     let _fixture = fixture_rules::activate(&[
         (class, &SPELL_DAMAGE),
         (Card::Shock, &QUIET_SPELL),
-        (Card::Opt, &QUIET_SPELL),
+        (Card::from_name("Opt").unwrap(), &QUIET_SPELL),
     ]);
     for player in [Player::P0, Player::P1] {
         let mut g = scenario(player);
