@@ -109,6 +109,8 @@ fn eruth_replaces_its_controllers_draw_and_rutstein_tests_the_actual_milled_card
         assert_eq!(g.object_view(card).zone, Zone::Graveyard);
         assert_eq!(tokens(&g, p, ["Treasure", "Insect", "Blood"][i]).len(), 1);
     }
+    g.state.step = Step::Main1;
+    g.give_priority();
     enter(&mut g, "Eruth, Tormented Prophet");
     let cards = ["Bear Cub", "Forest"].map(|n| put(&mut g, p, n, Zone::Library));
     g.draw_many(p, 1);
@@ -164,9 +166,9 @@ fn lumberknot_changes_combat_assignment_for_its_controllers_creatures() {
     let p = Player::P0;
     let mut g = scenario(p);
     let knot = enter(&mut g, "Ancient Lumberknot");
-    let own = put(&mut g, p, "Giant Spider", Zone::Battlefield);
-    let foe = put(&mut g, p.other(), "Giant Spider", Zone::Battlefield);
+    let own = put(&mut g, p, "Apprentice Sharpshooter", Zone::Battlefield);
+    let foe = put(&mut g, p.other(), "Apprentice Sharpshooter", Zone::Battlefield);
     assert_eq!(g.combat_assignment_amount(knot, g.keywords(knot)), 4);
     assert_eq!(g.combat_assignment_amount(own, g.keywords(own)), 4);
-    assert_eq!(g.combat_assignment_amount(foe, g.keywords(foe)), 2);
+    assert_eq!(g.combat_assignment_amount(foe, g.keywords(foe)), 1);
 }
