@@ -160,6 +160,7 @@ fn only_an_eligible_instant_face_is_offered_and_an_uncast_card_stays_private_in_
         ("Shock", CastFace::Normal, true),
         ("Quick Study", CastFace::Normal, false),
         ("Cease // Desist", CastFace::SplitLeft, true),
+        ("Picklock Prankster", CastFace::Adventure, true),
         ("Hill Giant", CastFace::Normal, false),
     ] {
         let mut game = scenario(p);
@@ -189,6 +190,26 @@ fn only_an_eligible_instant_face_is_offered_and_an_uncast_card_stays_private_in_
             eligible,
             "{name} on {face:?}"
         );
+        if name == "Shock" {
+            let mut casting = game.clone();
+            let action = child(&casting, card, face);
+            act(&mut casting, action);
+            act(
+                &mut casting,
+                Action::ChooseTarget {
+                    target: Target::Player(p.other()),
+                },
+            );
+            if matches!(casting.state.pending, Pending::PayCosts { .. }) {
+                pay(&mut casting);
+            }
+            if matches!(casting.state.pending, Pending::ResolutionCasts { .. }) {
+                act(&mut casting, Action::FinishResolutionCasts);
+            }
+            settle(&mut casting);
+            assert_eq!(casting.object_view(card).zone, Zone::Graveyard);
+            assert_eq!(casting.state.players[p.other().index()].life, 18);
+        }
         act(&mut game, Action::FinishResolutionCasts);
         settle(&mut game);
         assert_eq!(game.object_view(card).zone, Zone::Hand);
