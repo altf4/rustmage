@@ -65,7 +65,7 @@ fn every_individual_draw_exiles_at_most_two_and_grants_both_cards_ordinary_play_
     }
     g.move_object(source, Zone::Hand);
     g.state.players[p.index()].mana = [0; 6];
-    reject(&mut g, Action::AnnounceCast { card: spell });
+    reject(&mut g, Action::AnnounceExile { card: spell });
     act(&mut g, Action::PlayLand { card: land });
     let stale = expected[2];
     g.move_object(stale, Zone::Graveyard);
@@ -74,8 +74,9 @@ fn every_individual_draw_exiles_at_most_two_and_grants_both_cards_ordinary_play_
     g.state.players[p.index()].mana = [8; 6];
     let mut expired = g.clone();
     expired.state.turn += 1;
-    reject(&mut expired, Action::AnnounceCast { card: spell });
-    cast(&mut g, spell, None);
+    reject(&mut expired, Action::AnnounceExile { card: spell });
+    act(&mut g, Action::AnnounceExile { card: spell });
+    pay(&mut g);
     settle(&mut g);
     assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
 }
