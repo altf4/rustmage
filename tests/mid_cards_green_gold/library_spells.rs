@@ -1,6 +1,6 @@
 use super::common::*;
 use crate::support::*;
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::engine::*;
 
 // MID 200,201,210
 #[test]
