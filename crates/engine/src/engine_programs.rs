@@ -8569,7 +8569,30 @@ impl Game {
                 | Instruction::GrantRememberedExilePlayAllowanceUntilNextEndStep => {
                     let play = instruction
                         == Instruction::GrantRememberedExilePlayAllowanceUntilNextEndStep;
-                    self.grant_remembered_exile_allowance(&item, play);
+                    let expiry = if play {
+                        ExilePlayExpiry::StartOfNextEndStep(item.controller)
+                    } else {
+                        ExilePlayExpiry::EndOfNextTurn
+                    };
+                    self.grant_remembered_exile_allowance(&item, play, expiry, 1, false);
+                }
+                Instruction::GrantLimitedExilePlays {
+                    limit,
+                    next_turn,
+                    life_instead_of_mana,
+                } => {
+                    let expiry = if next_turn {
+                        ExilePlayExpiry::EndOfNextTurn
+                    } else {
+                        ExilePlayExpiry::Turn(self.state.turn)
+                    };
+                    self.grant_remembered_exile_allowance(
+                        &item,
+                        true,
+                        expiry,
+                        limit,
+                        life_instead_of_mana,
+                    );
                 }
                 Instruction::GrantExiledResultCastUntilEndOfNextTurn => {
                     self.grant_remembered_exile_permission(

@@ -1,9 +1,9 @@
-//! One committed play from an exact cohort exiled by a single resolution.
+//! A finite number of committed plays from an exact cohort exiled by a single resolution.
 use super::*;
 use crate::cards::CastFilter;
 use linked_source_casts::{LinkedExilePaidCast, LinkedExilePaidUse};
 
-/// A source-independent right to commit one eligible spell or land from this exile batch.
+/// A source-independent right to commit eligible spells or lands from this exile batch.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct PaidExileAllowance {
     pub id: u64,
@@ -13,19 +13,30 @@ pub struct PaidExileAllowance {
     /// The original public exile incarnations, including any that have since left exile.
     pub objects: Vec<ObjectRef>,
     pub expiry: ExilePlayExpiry,
+    pub remaining: u16,
+    /// Spells played this way cost life equal to their mana value instead of their mana cost.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub life_instead_of_mana: bool,
     /// Authorize all legal spell faces and land plays through this allowance.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub allow_all_card_types: bool,
 }
 
 impl Game {
-    pub(super) fn grant_remembered_exile_allowance(&mut self, item: &SpellView, play: bool) {
+    pub(super) fn grant_remembered_exile_allowance(
+        &mut self,
+        item: &SpellView,
+        allow_all_card_types: bool,
+        expiry: ExilePlayExpiry,
+        remaining: u16,
+        life_instead_of_mana: bool,
+    ) {
         let Some(source) = item.source else {
             return;
         };
         let mut objects = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
         objects.retain(|&object| self.is_exact_face_up_exile_card(object));
-        if objects.is_empty() {
+        if objects.is_empty() || remaining == 0 {
             return;
         }
         let id = self.next_stack_id();
@@ -39,12 +50,10 @@ impl Game {
                 source: source.object,
                 player: item.controller,
                 objects,
-                expiry: if play {
-                    ExilePlayExpiry::StartOfNextEndStep(item.controller)
-                } else {
-                    ExilePlayExpiry::EndOfNextTurn
-                },
-                allow_all_card_types: play,
+                expiry,
+                remaining,
+                life_instead_of_mana,
+                allow_all_card_types,
             });
     }
 
@@ -94,6 +103,7 @@ impl Game {
             entry_counter: None,
             grants_flash: false,
             spend_any_mana: false,
+            life_instead_of_mana: grant.life_instead_of_mana,
             usage: Some(LinkedExilePaidUse::Allowance(grant.id)),
         })
     }
@@ -123,29 +133,32 @@ impl Game {
                 else {
                     continue;
                 };
-                if face == CastFace::Normal
+                if !grant.life_instead_of_mana
+                    && face == CastFace::Normal
                     && self.exile_blitz_available(player, card, sorcery, receipt)
                     && emit(Action::AnnounceExileAllowanceBlitz { object, allowance })
                 {
                     return true;
                 }
-                if self.visit_exile_zero_face(
-                    player,
-                    object,
-                    face,
-                    sorcery,
-                    ExileZeroOrigin::Allowance { allowance },
-                    exile_zero,
-                    emit,
-                ) || self.visit_paid_cast_alternative_face(
-                    player,
-                    card,
-                    face,
-                    sorcery,
-                    PaidCastOrigin::ExileAllowance { object, allowance },
-                    cast_alternatives,
-                    emit,
-                ) {
+                if !grant.life_instead_of_mana
+                    && (self.visit_exile_zero_face(
+                        player,
+                        object,
+                        face,
+                        sorcery,
+                        ExileZeroOrigin::Allowance { allowance },
+                        exile_zero,
+                        emit,
+                    ) || self.visit_paid_cast_alternative_face(
+                        player,
+                        card,
+                        face,
+                        sorcery,
+                        PaidCastOrigin::ExileAllowance { object, allowance },
+                        cast_alternatives,
+                        emit,
+                    ))
+                {
                     return true;
                 }
                 for flash_surcharge in [false, true] {
@@ -247,7 +260,11 @@ impl Game {
             .iter()
             .position(|grant| grant.id == allowance && grant.player == player)
             .expect("unspent approved exile allowance");
-        grants.remove(index);
+        let grant = &mut grants[index];
+        grant.remaining -= 1;
+        if grant.remaining == 0 {
+            grants.remove(index);
+        }
     }
 
     pub(super) fn begin_exile_allowance_turn(&mut self) {

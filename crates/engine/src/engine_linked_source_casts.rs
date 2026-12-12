@@ -29,6 +29,7 @@ pub(super) struct LinkedExilePaidCast {
     pub entry_counter: Option<CounterKind>,
     pub grants_flash: bool,
     pub spend_any_mana: bool,
+    pub life_instead_of_mana: bool,
     pub usage: Option<LinkedExilePaidUse>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -218,6 +219,7 @@ impl Game {
                 entry_counter: None,
                 grants_flash: false,
                 spend_any_mana: false,
+                life_instead_of_mana: false,
                 usage: Some(LinkedExilePaidUse::Collection {
                     ability_origin: self.copy_ability_origin(source),
                 }),
@@ -239,6 +241,7 @@ impl Game {
                         entry_counter,
                         grants_flash: false,
                         spend_any_mana: false,
+                        life_instead_of_mana: false,
                         usage: None,
                     },
                     StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
@@ -249,6 +252,7 @@ impl Game {
                             entry_counter: None,
                             grants_flash: true,
                             spend_any_mana: true,
+                            life_instead_of_mana: false,
                             usage: None,
                         }
                     }
@@ -569,7 +573,11 @@ impl Game {
         self.permitted_cast_with_alternative(
             player,
             card,
-            CastMethod::Normal,
+            if permission.life_instead_of_mana {
+                CastMethod::ExileLife
+            } else {
+                CastMethod::Normal
+            },
             face,
             sorcery,
             flash_surcharge,
@@ -595,7 +603,11 @@ impl Game {
         let mut item = self.cast_item(player, object.card, [0; 6]);
         self.set_cast_face(&mut item, face);
         self.select_linked_paid_cast(&mut item, Some(permission));
-        item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
+        if permission.life_instead_of_mana {
+            Self::configure_mana_value_life_cast(&mut item, CastMethod::ExileLife, flash_surcharge);
+        } else {
+            item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;
+        }
         self.open_payment_announcement_configured(item, Counters::default(), None, None, |a| {
             a.limited_cast_permission =
                 Some(Box::new(LimitedCastPermission::LinkedExilePaid(permission)));

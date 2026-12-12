@@ -3420,6 +3420,12 @@ pub enum Instruction {
     GrantRememberedExileSpellAllowance,
     /// Allow one ordinary play from the remembered exile batch until your next end step.
     GrantRememberedExilePlayAllowanceUntilNextEndStep,
+    /// Share a finite number of plays among the exact exiles of this resolution.
+    GrantLimitedExilePlays {
+        limit: u16,
+        next_turn: bool,
+        life_instead_of_mana: bool,
+    },
     /// Allow playing the preceding exact exile results with any type of mana until
     /// your next end step begins.
     GrantExiledResultFlexiblePlayUntilNextEndStep,
