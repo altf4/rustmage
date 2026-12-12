@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "a2984dac52af1a310560c3ebd778ccb2d22405ecdd15fe762c72b22f1f323a93",
+  "catalogue_version": "394b74cb8c463974b24b18e4a845270eaf2e8f815aae0985b16392192e598bbc",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7350,
+  "implemented_total": 7370,
   "token_definitions": 310,
   "emblem_definitions": 24,
   "adventure_definitions": 75,
@@ -59562,16 +59562,16 @@
     {
       "name": "Vivisection",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/vivisection.rs",
       "set": "mid"
     },
     {
       "name": "Arrogant Outlaw",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/arrogant_outlaw.rs",
       "set": "mid"
     },
@@ -59586,24 +59586,24 @@
     {
       "name": "Bat Whisperer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/bat_whisperer.rs",
       "set": "mid"
     },
     {
       "name": "Bladebrand",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/bladebrand.rs",
       "set": "mid"
     },
     {
       "name": "Blood Pact",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/blood_pact.rs",
       "set": "mid"
     },
@@ -59618,8 +59618,8 @@
     {
       "name": "Champion of the Perished",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/champion_of_the_perished.rs",
       "set": "mid"
     },
@@ -59650,8 +59650,8 @@
     {
       "name": "Defenestrate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/defenestrate.rs",
       "set": "mid"
     },
@@ -59666,8 +59666,8 @@
     {
       "name": "Dreadhound",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/dreadhound.rs",
       "set": "mid"
     },
@@ -59722,24 +59722,24 @@
     {
       "name": "Hobbling Zombie",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/hobbling_zombie.rs",
       "set": "mid"
     },
     {
       "name": "Infernal Grasp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/infernal_grasp.rs",
       "set": "mid"
     },
     {
       "name": "Jadar, Ghoulcaller of Nephalia",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/jadar_ghoulcaller_of_nephalia.rs",
       "set": "mid"
     },
@@ -59810,8 +59810,8 @@
     {
       "name": "Novice Occultist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/novice_occultist.rs",
       "set": "mid"
     },
@@ -59842,16 +59842,16 @@
     {
       "name": "Siege Zombie",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/siege_zombie.rs",
       "set": "mid"
     },
     {
       "name": "Slaughter Specialist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/slaughter_specialist.rs",
       "set": "mid"
     },
@@ -59882,8 +59882,8 @@
     {
       "name": "Ardent Elementalist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/ardent_elementalist.rs",
       "set": "mid"
     },
@@ -59946,8 +59946,8 @@
     {
       "name": "Falkenrath Perforator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/falkenrath_perforator.rs",
       "set": "mid"
     },
@@ -59978,8 +59978,8 @@
     {
       "name": "Festival Crasher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/festival_crasher.rs",
       "set": "mid"
     },
@@ -60010,16 +60010,16 @@
     {
       "name": "Immolation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/immolation.rs",
       "set": "mid"
     },
     {
       "name": "Lambholt Harrier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/lambholt_harrier.rs",
       "set": "mid"
     },
@@ -60058,8 +60058,8 @@
     {
       "name": "Mounted Dreadknight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/mounted_dreadknight.rs",
       "set": "mid"
     },
