@@ -3,6 +3,8 @@ mod support;
 
 mod attached_protection;
 mod crew;
+mod hand_graveyard_casts;
+mod library_and_vehicle;
 mod limited_plays;
 mod linked_equipment;
 mod march;
@@ -13,6 +15,7 @@ mod next_spell_discount;
 mod ninjutsu;
 mod reconfigure;
 mod resolution_count;
+mod shared_type_sacrifice;
 mod shrine_targets;
 mod solo_subtypes;
 mod tap_discount;
