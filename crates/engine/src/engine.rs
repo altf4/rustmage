@@ -4546,13 +4546,13 @@ pub struct SearchChoiceView {
     pub selected: Vec<CardId>,
 }
 
-/// Publicly revealed selected cards whose destinations are being chosen.
+/// Selected cards with an open destination choice, visible to their chooser or when revealed.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
 pub struct SearchDestinationChoiceView {
     pub player: Player,
     pub cards: Vec<ObjectView>,
-    pub destinations: [crate::SearchDestination; 2],
+    pub destinations: Vec<crate::SearchDestination>,
 }
 
 /// Revealed search results whose split destinations are being assigned.
@@ -8990,10 +8990,7 @@ impl Game {
             Pending::EffectSearch { player } => {
                 let choice = s.resolving.as_ref().unwrap().search.as_ref().unwrap();
                 if choice.destination_pending {
-                    for destination in [
-                        crate::SearchDestination::Hand,
-                        crate::SearchDestination::Graveyard,
-                    ] {
+                    for destination in choice.destinations(self, player) {
                         if emit(Action::ChooseSearchDestination { destination }) {
                             return true;
                         }
@@ -16048,10 +16045,9 @@ impl Game {
                         .iter()
                         .map(|&id| query.object_view(id))
                         .collect(),
-                    destinations: [
-                        crate::SearchDestination::Hand,
-                        crate::SearchDestination::Graveyard,
-                    ],
+                    destinations: choice
+                        .destinations(self, self.semantic_actor().unwrap())
+                        .collect(),
                 }),
             search_distribution: s
                 .resolving

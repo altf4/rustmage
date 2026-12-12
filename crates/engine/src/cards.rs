@@ -1870,6 +1870,8 @@ impl SearchFilter {
 pub enum SearchDestination {
     /// Reveal the selected cards, then choose one destination for the selection.
     HandOrGraveyard,
+    /// Private, unrestricted search: the chosen artifact may enter, otherwise it goes to hand.
+    HandOrBattlefieldIfArtifact,
     BeheldCreatureType,
     /// Face-up exile linked to this exact source incarnation, without an automatic return.
     LinkedExile,
@@ -5508,6 +5510,12 @@ pub enum Instruction {
     ChooseGraveyardReturnWithCounter(CounterKind),
     /// Put one creature card from either graveyard onto the battlefield under your control.
     ChooseGraveyardReturnFromEither,
+    /// Mandatory nontargeted return; its exact entrant creates an indefinite delayed death trigger.
+    ChooseGraveyardReturnFromEitherWithDeathTrigger {
+        ability: u16,
+    },
+    /// Choose uniformly among the controller's graveyard cards and put that card in hand.
+    ReturnRandomGraveyardCardToHand,
     /// Choose one matching permanent card from each graveyard that has one;
     /// put all chosen cards onto the battlefield together under your control.
     ChooseGraveyardReturnFromEach {
@@ -8282,6 +8290,8 @@ pub enum AmountValue {
     LifeLostThisTurn,
     /// Gross life lost by the opponent during the current turn, before this effect.
     OpponentLifeLostThisTurn,
+    /// Remaining gross loss needed for the opponent to have lost this much life this turn.
+    OpponentLifeLossShortfall(u16),
     LifeEventAmount,
     CardsDiscardedThisTurn,
     /// Actual cards in this packet's one completed simultaneous discard event.
@@ -10181,6 +10191,7 @@ pub enum StepGuard {
     /// Either player actually discarded a card this turn.
     AnyPlayerDiscardedThisTurn,
     OpponentLostLife,
+    OpponentLifeLostLessThan(u16),
     CommittedCrimeThisTurn,
     /// The source's current designation, or the one it had as it left the battlefield.
     SourceSaddled,
@@ -10660,6 +10671,8 @@ pub enum TriggerCondition {
     ControlledCombatDamageCohort(&'static str),
     /// One exact cohort per player damaged by one or more controlled creatures.
     ControlledCreatureCombatDamagePlayerCohort,
+    /// One event per opponent dealt simultaneous combat damage by creatures you control.
+    ControlledCreatureCombatDamageOpponentCohort,
     /// One event per damaged player for creatures of any listed subtype.
     ControlledSubtypeCombatDamagePlayerCohort(&'static [&'static str]),
     /// One event per qualifying controlled damage source and player, including simultaneous combat hits.

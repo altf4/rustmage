@@ -1574,7 +1574,10 @@ impl Game {
         self.state.resolving.as_ref().is_some_and(|resolution| {
             matches!(
                 resolution.program.get(resolution.pc.saturating_sub(1)),
-                Some(Instruction::ChooseGraveyardReturnFromEither)
+                Some(
+                    Instruction::ChooseGraveyardReturnFromEither
+                        | Instruction::ChooseGraveyardReturnFromEitherWithDeathTrigger { .. }
+                )
             )
         })
     }
@@ -1754,7 +1757,18 @@ impl Game {
             })
             .collect::<Vec<_>>();
         if !movements.is_empty() {
-            self.stage_entries(movements, None);
+            if let Some(Instruction::ChooseGraveyardReturnFromEitherWithDeathTrigger { ability }) =
+                instruction
+            {
+                let (item, ability) = (item.clone(), *ability);
+                self.stage_entries_with_cleanup(
+                    movements,
+                    &item,
+                    entries::EntryCleanup::WatchDeath { ability },
+                );
+            } else {
+                self.stage_entries(movements, None);
+            }
         }
     }
 

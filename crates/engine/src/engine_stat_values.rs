@@ -1413,6 +1413,8 @@ impl Game {
             AmountValue::OpponentLifeLostThisTurn => {
                 self.state.players[owner.other().index()].life_lost_this_turn
             }
+            AmountValue::OpponentLifeLossShortfall(threshold) => u128::from(threshold)
+                .saturating_sub(self.state.players[owner.other().index()].life_lost_this_turn),
             AmountValue::Divided { value, divisor } => {
                 self.amount_value(*value, source, owner) / u128::from(divisor.get())
             }

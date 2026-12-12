@@ -1482,6 +1482,7 @@ impl Game {
                     | TriggerCondition::SourceCombatDamagePlayerOrBattle
                     | TriggerCondition::ControlledCombatDamageCohort(_)
                     | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
+                    | TriggerCondition::ControlledCreatureCombatDamageOpponentCohort
                     | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
                     | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
                     | TriggerCondition::AttachedDealtCombatDamage
@@ -8843,10 +8844,14 @@ impl Game {
                     }
                 }
                 Instruction::ChooseGraveyardReturnWithCounter(_)
-                | Instruction::ChooseGraveyardReturnFromEither => {
+                | Instruction::ChooseGraveyardReturnFromEither
+                | Instruction::ChooseGraveyardReturnFromEitherWithDeathTrigger { .. } => {
                     if self.start_graveyard_return_selection(&item, 1, u64::MAX, false) {
                         return;
                     }
+                }
+                Instruction::ReturnRandomGraveyardCardToHand => {
+                    self.return_random_graveyard_card_to_hand(item.controller)
                 }
                 Instruction::ChooseGraveyardReturnFromEach { kinds } => {
                     if self.start_graveyard_return_from_each(&item, kinds) {

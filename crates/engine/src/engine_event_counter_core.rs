@@ -389,12 +389,15 @@ impl Game {
             .iter()
             .copied()
             .filter(|&id| {
-                self.on_battlefield(id)
+                let provider = &self.state.objects[id as usize];
+                (self.on_battlefield(id)
+                    || provider.zone == Zone::Command && provider.card.is_emblem())
                     && self.has_trigger(id, |ability| {
                         matches!(
                             ability.condition.event(),
                             TriggerCondition::ControlledCombatDamageCohort(_)
                                 | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
+                                | TriggerCondition::ControlledCreatureCombatDamageOpponentCohort
                                 | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
                                 | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
                         )
@@ -428,6 +431,7 @@ impl Game {
                     condition,
                     TriggerCondition::ControlledCombatDamageCohort(_)
                         | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
+                        | TriggerCondition::ControlledCreatureCombatDamageOpponentCohort
                         | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
                         | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
                 ) {
@@ -437,6 +441,9 @@ impl Game {
                 for &(recipient, event) in &hits {
                     let player_hit = matches!(recipient, CombatDamageRecipient::Player(_));
                     let qualifies = match condition {
+                        TriggerCondition::ControlledCreatureCombatDamageOpponentCohort => {
+                            recipient == CombatDamageRecipient::Player(source.controller.other())
+                        }
                         TriggerCondition::ControlledCombatDamageCohort(subtype) => {
                             event.source.facts.has_subtype(subtype)
                         }

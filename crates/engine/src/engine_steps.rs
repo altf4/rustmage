@@ -905,6 +905,10 @@ impl Game {
                 return self.state.players[player.other().index()]
                     .controlled_creature_died_this_turn;
             }
+            StepGuard::OpponentLifeLostLessThan(threshold) => {
+                return self.state.players[player.other().index()].life_lost_this_turn
+                    < u128::from(threshold);
+            }
             StepGuard::OpponentLostLife => {
                 return self.state.players[player.other().index()].life_lost_this_turn > 0;
             }

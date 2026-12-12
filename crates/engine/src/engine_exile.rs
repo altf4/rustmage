@@ -477,6 +477,12 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
+    pub(super) fn return_random_graveyard_card_to_hand(&mut self, player: Player) {
+        if let Some(id) = self.random_graveyard_cards(player, 1, |_| true).pop() {
+            self.move_object(id, Zone::Hand);
+        }
+    }
+
     pub(super) fn exile_random_graveyard_permanent(&mut self, player: Player) -> Option<Card> {
         let cards = self.random_graveyard_cards(player, 1, |card| {
             card.kind_mask() & (1 | 2 | 16 | 32 | 64 | crate::cards::BATTLE_KIND) != 0

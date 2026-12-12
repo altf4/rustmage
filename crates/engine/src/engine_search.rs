@@ -47,6 +47,29 @@ pub(super) struct SearchChoice {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SearchChoice {
+    pub(super) fn destinations(
+        &self,
+        game: &Game,
+        player: Player,
+    ) -> impl Iterator<Item = SearchDestination> {
+        let other = match self.spec.destination {
+            SearchDestination::HandOrGraveyard => Some(SearchDestination::Graveyard),
+            SearchDestination::HandOrBattlefieldIfArtifact => self
+                .selected
+                .first()
+                .filter(|&&card| {
+                    game.card_search_filter_matches(
+                        crate::cards::SearchFilter::Artifact,
+                        player,
+                        card,
+                    )
+                })
+                .map(|_| SearchDestination::Battlefield),
+            _ => None,
+        };
+        std::iter::once(SearchDestination::Hand).chain(other)
+    }
+
     pub(super) fn qualifies_for_open_role(
         &self,
         game: &Game,
@@ -212,8 +235,10 @@ impl Game {
             .search
             .as_mut()
             .unwrap();
-        if choice.spec.destination == SearchDestination::HandOrGraveyard
-            && !choice.selected.is_empty()
+        if matches!(
+            choice.spec.destination,
+            SearchDestination::HandOrGraveyard | SearchDestination::HandOrBattlefieldIfArtifact
+        ) && !choice.selected.is_empty()
         {
             choice.destination_pending = true;
             return;
@@ -366,13 +391,8 @@ impl Game {
             .search
             .as_mut()
             .unwrap();
-        assert!(
-            choice.destination_pending
-                && matches!(
-                    destination,
-                    SearchDestination::Hand | SearchDestination::Graveyard
-                )
-        );
+        // The legal-action visitor validates the chosen destination against the private card.
+        assert!(choice.destination_pending);
         choice.destination_pending = false;
         choice.spec.destination = destination;
         self.commit_search(player);
@@ -546,7 +566,8 @@ impl Game {
                     | SearchDestination::OpponentChosenShuffleRestHand { .. } => {
                         unreachable!("custom search committed before entry moves")
                     }
-                    SearchDestination::HandOrGraveyard => {
+                    SearchDestination::HandOrGraveyard
+                    | SearchDestination::HandOrBattlefieldIfArtifact => {
                         unreachable!("destination chosen before movement")
                     }
                     SearchDestination::ExileFaceDown => {

@@ -270,6 +270,9 @@ pub(super) enum EntryCleanup {
     ReturnToHandAtNextEndStep {
         ability: u16,
     },
+    WatchDeath {
+        ability: u16,
+    },
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2162,6 +2165,9 @@ impl Game {
                 .filter(|event| event.moved && event.destination == Zone::Battlefield)
                 .map(|event| event.after);
             match packet.action {
+                EntryCleanup::WatchDeath { ability } => {
+                    self.watch_entered_creatures_dying(&packet.item, ability, recipients)
+                }
                 EntryCleanup::ReturnToHandAtNextEndStep { ability } => self.schedule_delayed_step(
                     &packet.item,
                     TriggerStep::End,
