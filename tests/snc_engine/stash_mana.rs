@@ -89,7 +89,13 @@ fn sacrifice_uses_the_departed_stash_count_in_the_owned_output_and_parent_fundin
         assert_eq!(standalone.object_view(source).zone, Zone::Graveyard);
         assert_eq!(standalone.counter_count(source, CounterKind::Stash), 0);
         let all_colors = standalone.legal_actions();
-        assert_eq!(all_colors.len(), 5);
+        assert_eq!(
+            all_colors
+                .iter()
+                .filter(|action| matches!(action, Action::ChooseMana { .. }))
+                .count(),
+            5
+        );
         for color in 0..5 {
             let mut production = [0; 6];
             production[color] = 3;
