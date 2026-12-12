@@ -9,7 +9,7 @@ fn token_creation_on_target_death_uses_original_incarnation_and_spell_controller
         effect: Effect::Spell(
             one(TargetRule::Creature),
             &[Instruction::CreateTokenWhenTargetDiesThisTurn(
-                Card::GrizzlyBears,
+                Card::DrakeToken,
             )],
         ),
         ..CardRules::EMPTY
@@ -31,7 +31,7 @@ fn token_creation_on_target_death_uses_original_incarnation_and_spell_controller
     assert_eq!(g.state.pending_triggers.len(), 1);
     g.prepare_triggers();
     settle(&mut g);
-    assert!(g.state.objects.iter().any(|o| o.card == Card::GrizzlyBears
+    assert!(g.state.objects.iter().any(|o| o.card == Card::DrakeToken
         && o.zone == Zone::Battlefield
         && o.controller == p
         && o.is_token()));

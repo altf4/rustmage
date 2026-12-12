@@ -9,7 +9,7 @@ fn restricted_attacking_tokens_can_attack_an_opposing_walker_but_never_a_battle(
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[Instruction::CreateTokenAttackingEachOpponent(
-                Card::GrizzlyBears,
+                Card::DrakeToken,
             )],
         ),
         ..CardRules::EMPTY
@@ -100,7 +100,7 @@ fn disturb_is_a_removable_object_ability_and_search_uses_its_library_face() {
     settle(&mut g);
     assert_eq!(g.object_view(a).zone, Zone::Battlefield);
     let front = put(&mut g, p, "Drogskol Infantry", Zone::Library);
-    let flashback = put(&mut g, p, "Faithful Mending", Zone::Library);
+    let flashback = put(&mut g, p, "Viral Spawning", Zone::Library);
     let plain = put(&mut g, p, "Opt", Zone::Library);
     let filter = SearchFilter::AnyOf(&[SearchFilter::HasDisturb, SearchFilter::HasFlashback]);
     assert!(g.object_search_filter_matches(filter, front));
