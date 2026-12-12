@@ -537,7 +537,22 @@ impl Game {
                     && ability.condition.is_granted()
                     && source.card.static_ability_groups().iter().any(|group| {
                         group.fragments.iter().any(|fragment| {
-                            matches!(fragment, crate::cards::StaticAbilityFragment::AttachmentTrigger(slot) if usize::from(*slot) == index)
+                            use crate::cards::StaticAbilityFragment as F;
+                            match *fragment {
+                                F::AttachmentTrigger(slot) => usize::from(slot) == index,
+                                F::AttachmentConditionalTrigger {
+                                    ability: slot,
+                                    condition,
+                                } => {
+                                    usize::from(slot) == index
+                                        && self.stat_value(
+                                            condition,
+                                            source.reference,
+                                            source.controller,
+                                        ) != 0
+                                }
+                                _ => false,
+                            }
                         })
                     })
                     && self.attachment_recipient(id) == Some(recipient)
