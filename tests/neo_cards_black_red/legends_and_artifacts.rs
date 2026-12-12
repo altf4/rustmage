@@ -412,8 +412,8 @@ fn hidetsugu_can_sacrifice_itself_to_scry_and_exiling_a_land_only_grants_the_pla
     commit_cost(&mut g, oni);
     assert_eq!(g.object_view(oni).zone, Zone::Graveyard);
     pair(&mut g);
-    assert!(g.observe(p.other()).library_selection.is_none());
-    assert_eq!(g.observe(p).library_selection.unwrap().remaining.len(), 2);
+    assert!(g.observe(p.other()).library_choice.is_none());
+    assert_eq!(g.observe(p).library_choice.unwrap().remaining.len(), 2);
     act(
         &mut g,
         Action::ArrangeLibrary {
