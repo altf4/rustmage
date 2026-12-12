@@ -4,7 +4,7 @@
   "oracle_id": "9ba31dd0-d78e-4639-a550-bd72cac5898a",
   "facts_sha256": "6d1fbac4c076c6ce5abd63fc4e1cd4e19aa7da7a4ec3f11129468f1cc17ed3ca",
   "physical_metadata_sha256": "c4e06c87e2b50aea543128878e26b388932e1a284abc07b7364bd2e63bc23c49",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GiftOfWrath.java",
   "java_sha256": "6ccc265d32a2313c42d12bb52546faa80ace98b2d0f42e51c373b4235aa0206e",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/attachments.rs::artifact_auras_follow_creature_type_and_grant_their_printed_effects",
   "scryfall_reference": {
     "scryfall_id": "3c33f6d9-be29-4698-96f9-d393a2c8ad68",
     "set": "neo",

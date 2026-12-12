@@ -4,7 +4,7 @@
   "oracle_id": "7818e900-2f4e-4710-87a4-5a9ac170a677",
   "facts_sha256": "1c6e0af32c5caef0d77a2e2e138dc81140bba8d4a6949764862dd2a00348f385",
   "physical_metadata_sha256": "99ff31b7631d0627f9eaf4fc9ecdba16aa995842a4cee0933a72d7c312be09e0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EnormousEnergyBlade.java",
   "java_sha256": "3fb325ea690791d4c358b9d8b37cef7e82f4ca5ddee1bf2038e1383742c4f81d",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/attachments.rs::enormous_energy_blade_taps_the_creature_from_each_attachment_event",
   "scryfall_reference": {
     "scryfall_id": "991370bd-a96a-4ed0-bdf9-f03b98191abf",
     "set": "neo",

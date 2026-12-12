@@ -4,7 +4,7 @@
   "oracle_id": "2e29efee-1eed-4bef-8574-0f6ff99d3cda",
   "facts_sha256": "85c7b7a2e8eb3ad5be353f15380e0b967f33c4c8540cd4c628558aa5d1cf5179",
   "physical_metadata_sha256": "f6052fa7c7978a1021f1134a08a34002c6027be8f5665557c075bc7680c5a8cf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TwistedEmbrace.java",
   "java_sha256": "d8532669bcf038e417df7ac2e026f155aaaef7346453000e641764e0253e2e4f",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/attachments.rs::artifact_auras_follow_creature_type_and_grant_their_printed_effects",
   "scryfall_reference": {
     "scryfall_id": "e4c7919a-de62-46df-a937-593647473ef5",
     "set": "neo",

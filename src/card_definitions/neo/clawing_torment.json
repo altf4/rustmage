@@ -4,7 +4,7 @@
   "oracle_id": "0ac5c149-f6af-46b6-974e-14689e9a583d",
   "facts_sha256": "bc19c0703bcb52992e12c95db5f42be3c80883392b0397c2d485a480f48cf216",
   "physical_metadata_sha256": "6336df9ce5ce20dd0655c64e059ef5fd7d0b0b050f32b05481f5f9c129cac522",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClawingTorment.java",
   "java_sha256": "38359aa31c4ab4e3ba7c4902209fe202075c1dffd29b317f51438f2db766a876",
@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/attachments.rs::artifact_auras_follow_creature_type_and_grant_their_printed_effects",
   "scryfall_reference": {
     "scryfall_id": "621fce96-5933-4e2b-98ec-2589940e24cb",
     "set": "neo",
