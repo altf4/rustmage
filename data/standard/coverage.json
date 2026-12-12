@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "3794c3d47eb6a6b0be9e6c17142f81933c0b918716a7706ca1841e912db044f3",
+  "catalogue_version": "66399a524e273d41734badd4904173724bfbe60e192cd7803f90f0db08f6adae",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 6832,
+  "implemented_total": 6854,
   "token_definitions": 290,
   "emblem_definitions": 21,
   "adventure_definitions": 75,
@@ -54834,8 +54834,8 @@
     {
       "name": "Cloudsteel Kirin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/cloudsteel_kirin.rs",
       "set": "neo"
     },
@@ -54978,8 +54978,8 @@
     {
       "name": "Lion Sash",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/lion_sash.rs",
       "set": "neo"
     },
@@ -55122,8 +55122,8 @@
     {
       "name": "Acquisition Octopus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/acquisition_octopus.rs",
       "set": "neo"
     },
@@ -55138,8 +55138,8 @@
     {
       "name": "Armguard Familiar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/armguard_familiar.rs",
       "set": "neo"
     },
@@ -55362,8 +55362,8 @@
     {
       "name": "The Reality Chip",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/the_reality_chip.rs",
       "set": "neo"
     },
@@ -55458,8 +55458,8 @@
     {
       "name": "Biting-Palm Ninja",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/biting_palm_ninja.rs",
       "set": "neo"
     },
@@ -55506,16 +55506,16 @@
     {
       "name": "Dokuchi Shadow-Walker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/dokuchi_shadow_walker.rs",
       "set": "neo"
     },
     {
       "name": "Dokuchi Silencer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/dokuchi_silencer.rs",
       "set": "neo"
     },
@@ -55650,8 +55650,8 @@
     {
       "name": "Mukotai Ambusher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/mukotai_ambusher.rs",
       "set": "neo"
     },
@@ -55666,8 +55666,8 @@
     {
       "name": "Nashi, Moon Sage's Scion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/nashi_moon_sage_s_scion.rs",
       "set": "neo"
     },
@@ -55682,8 +55682,8 @@
     {
       "name": "Nezumi Prowler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/nezumi_prowler.rs",
       "set": "neo"
     },
@@ -56194,16 +56194,16 @@
     {
       "name": "Fade into Antiquity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/fade_into_antiquity.rs",
       "set": "neo"
     },
     {
       "name": "Fang of Shigeki",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/fang_of_shigeki.rs",
       "set": "neo"
     },
@@ -56274,16 +56274,16 @@
     {
       "name": "Historian's Wisdom",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/historian_s_wisdom.rs",
       "set": "neo"
     },
     {
       "name": "Invoke the Ancients",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/invoke_the_ancients.rs",
       "set": "neo"
     },
@@ -56346,8 +56346,8 @@
     {
       "name": "March of Burgeoning Life",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/march_of_burgeoning_life.rs",
       "set": "neo"
     },
@@ -56394,8 +56394,8 @@
     {
       "name": "Spinning Wheel Kick",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/spinning_wheel_kick.rs",
       "set": "neo"
     },
@@ -56474,8 +56474,8 @@
     {
       "name": "Eiganjo Uprising",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/eiganjo_uprising.rs",
       "set": "neo"
     },
@@ -56498,8 +56498,8 @@
     {
       "name": "Greasefang, Okiba Boss",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/greasefang_okiba_boss.rs",
       "set": "neo"
     },
@@ -56514,8 +56514,8 @@
     {
       "name": "Hinata, Dawn-Crowned",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/hinata_dawn_crowned.rs",
       "set": "neo"
     },
@@ -56562,8 +56562,8 @@
     {
       "name": "Kotose, the Silent Spider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/kotose_the_silent_spider.rs",
       "set": "neo"
     },
@@ -56634,8 +56634,8 @@
     {
       "name": "Spirit-Sister's Call",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/neo/spirit_sister_s_call.rs",
       "set": "neo"
     },
