@@ -13145,6 +13145,7 @@ impl Game {
                     }
                 }
                 Instruction::PayXReflexive { .. }
+                | Instruction::PayXReflexiveForEntrant { .. }
                 | Instruction::PayXReflexiveLimited { .. }
                 | Instruction::PayColoredUnitsReflexive { .. } => {
                     self.state.pending = Pending::ResolutionX {

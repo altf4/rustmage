@@ -4442,6 +4442,10 @@ pub enum Instruction {
     PayXReflexive {
         ability: u16,
     },
+    /// Retain the exact entrant for the separate ability caused by paying X.
+    PayXReflexiveForEntrant {
+        ability: u16,
+    },
     /// One reflexive trigger after one or more unit generic payments, with a finite bound.
     PayXReflexiveLimited {
         ability: u16,

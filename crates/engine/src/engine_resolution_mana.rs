@@ -36,11 +36,13 @@ impl Game {
 
     pub(super) fn variable_resolution_mana_payment(&self) -> Option<VariableResolutionManaPayment> {
         match self.previous_resolution_instruction()? {
-            Instruction::PayXReflexive { .. } => Some(VariableResolutionManaPayment {
-                unpaid_skip: None,
-                maximum: None,
-                color: None,
-            }),
+            Instruction::PayXReflexive { .. } | Instruction::PayXReflexiveForEntrant { .. } => {
+                Some(VariableResolutionManaPayment {
+                    unpaid_skip: None,
+                    maximum: None,
+                    color: None,
+                })
+            }
             Instruction::PayXReflexiveLimited { maximum, .. } => {
                 Some(VariableResolutionManaPayment {
                     unpaid_skip: None,
@@ -1083,6 +1085,14 @@ impl Game {
                         .facts
                         .get_or_insert_with(Default::default)
                         .resolution_x = Some(request.cost.generic);
+                }
+                Some(Instruction::PayXReflexiveForEntrant { ability }) => {
+                    let item = self.state.resolving.as_ref().unwrap().item.clone();
+                    let index = self.state.pending_triggers.len();
+                    self.queue_reflexive(&item, ability, None);
+                    if let Some(trigger) = self.state.pending_triggers.get_mut(index) {
+                        trigger.entering_object = item.entering_object;
+                    }
                 }
                 Some(
                     Instruction::PayXReflexive { ability }
