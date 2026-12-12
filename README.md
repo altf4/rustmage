@@ -103,17 +103,18 @@ Frozen tabletop/MTGO snapshot as of **2026-11-14**.
 
 ## Pioneer tracker
 
+[Kamigawa: Neon Dynasty](data/sets/neo.json) is complete at 287 of 287 card identities, including 23 transforming Sagas.
 [Streets of New Capenna](data/sets/snc.json) is complete at 266 of 266 card identities.
 [Dominaria United](data/sets/dmu.json) is complete at 271 of 271 card identities, including five Jumpstart rares.
 [The Brothers’ War](data/sets/bro.json) is complete at 280 of 280 card identities, including three meld results.
 [Phyrexia: All Will Be One](data/sets/one.json) is complete at 271 of 271 card identities.
 [March of the Machine](data/sets/mom.json) is complete at 296 of 296 card identities.
 
-**26 / 68 sets complete · 38%**
+**27 / 68 sets complete · 40%**
 
 `████████░░░░░░░░░░░░`
 
-**6,515 / 15,079 unique Pioneer-legal cards implemented · 43%**
+**6,781 / 15,079 unique Pioneer-legal cards implemented · 45%**
 
 `█████████░░░░░░░░░░░`
 
@@ -121,11 +122,11 @@ Tabletop snapshot through **2026-10-15**.
 
 ## Modern tracker
 
-**26 / 113 sets complete · 23%**
+**27 / 113 sets complete · 24%**
 
 `█████░░░░░░░░░░░░░░░`
 
-**6,523 / 22,711 unique Modern-legal cards implemented · 29%**
+**6,789 / 22,711 unique Modern-legal cards implemented · 30%**
 
 `██████░░░░░░░░░░░░░░`
 

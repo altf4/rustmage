@@ -1041,7 +1041,10 @@ fn changed_base<W: CharacteristicWorld + ?Sized>(
         |fragment| match fragment {
             StaticAbilityFragment::AttachedCharacteristics(spec) => spec.base,
             StaticAbilityFragment::AttachedCreatureBase(power, toughness)
-                if world.kinds(id) & 1 != 0 => Some((*power, *toughness)),
+                if world.kinds(id) & 1 != 0 =>
+            {
+                Some((*power, *toughness))
+            }
             _ => None,
         },
     );
