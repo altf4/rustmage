@@ -68,6 +68,8 @@ mod land_activations;
 mod linked_cast_copies;
 #[path = "snc_engine/linked_mana.rs"]
 mod linked_mana;
+#[path = "snc_engine/live_counter_guard.rs"]
+mod live_counter_guard;
 #[path = "snc_engine/loyalty_equipment.rs"]
 mod loyalty_equipment;
 #[path = "snc_maestros_engine.rs"]
