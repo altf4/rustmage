@@ -36,6 +36,7 @@ mod support;
 mod wu_cast_color_receipts;
 mod wu_combat;
 mod wu_curses;
+mod wu_granted_cost_options;
 mod wu_graveyard;
 mod wu_lethal_life;
 mod wu_life_notes;
