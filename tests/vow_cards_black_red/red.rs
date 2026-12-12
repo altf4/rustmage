@@ -8,6 +8,10 @@ fn change_of_fortune_counts_the_whole_turn_and_daybreak_pumps_only_its_target() 
     g.discard_batch(&[before], None);
     let hand = ["Mountain", "Island"].map(|s| put(&mut g, p, s, Zone::Hand));
     cast_named(&mut g, p, "Change of Fortune", None);
+    pass_pair(&mut g);
+    for card in hand {
+        act(&mut g, Action::Discard { card });
+    }
     settle(&mut g);
     assert_eq!(g.hand_count(p), 3);
     for id in hand {
@@ -198,8 +202,8 @@ fn magma_pummeler_spends_real_counters_and_manaform_tracks_the_exact_illusion() 
     pay(&mut g);
     settle(&mut g);
     assert_eq!(g.counter_count(magma, CounterKind::PlusOne), 3);
-    let dealer = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
-    damage(&mut g, dealer, Target::Card(magma), 4, false);
+    cast_named(&mut g, p, "Rending Flame", Some(Target::Card(magma)));
+    pass_pair(&mut g);
     choose_target(&mut g, Target::Player(p.other()));
     settle(&mut g);
     assert_eq!(g.object_view(magma).zone, Zone::Graveyard);
