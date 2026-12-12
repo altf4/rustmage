@@ -151,7 +151,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/modes_and_legendary_faces.rs::glorious_sunrise_can_choose_its_four_combat_effects_and_samples_power_on_resolution",
   "scryfall_reference": {
     "scryfall_id": "a2caf73e-c3eb-4fa8-996a-d3d18b2ffaeb",
     "set": "vow",

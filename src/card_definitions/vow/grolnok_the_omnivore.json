@@ -141,7 +141,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/spirits_and_legends.rs::an_attacking_grolnok_exiles_each_milled_permanent_and_allows_its_owner_to_play_it",
   "scryfall_reference": {
     "scryfall_id": "7aaba76b-9cec-4c2b-b0eb-8f44201f6422",
     "set": "vow",

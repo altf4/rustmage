@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/combat_and_equipment.rs::howling_moon_buffs_wolves_and_packsong_pup_rechecks_its_other_wolf_and_uses_last_power",
   "scryfall_reference": {
     "scryfall_id": "ca50b6a5-2e58-4de3-b0e1-0b33536f69a6",
     "set": "vow",

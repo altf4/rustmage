@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::magma_pummeler_spends_real_counters_and_manaform_tracks_the_exact_illusion",
+  "rules_tests": "tests/vow_cards_black_red/red.rs::magma_pummeler_spends_real_counters_and_manaform_tracks_the_exact_illusion",
   "scryfall_reference": {
     "scryfall_id": "42f133d6-35c3-49b7-85f6-d6cfa6bac3d9",
     "set": "vow",

@@ -41,7 +41,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/library_and_lands.rs::survey_selects_two_tapped_lands_while_mulch_reveals_every_card_and_keeps_all_lands",
   "scryfall_reference": {
     "scryfall_id": "950dd57e-b2e1-4a27-a212-86fbfdbf914d",
     "set": "vow",

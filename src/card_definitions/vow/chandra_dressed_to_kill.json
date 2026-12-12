@@ -156,7 +156,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::chandra_tracks_red_cards_and_red_spells_separately_and_her_emblem_remembers_actual_mana",
+  "rules_tests": "tests/vow_cards_black_red/cemetery_walkers.rs::chandra_tracks_red_cards_and_red_spells_separately_and_her_emblem_remembers_actual_mana",
   "scryfall_reference": {
     "scryfall_id": "681f7c73-92c6-47ba-af56-3ff032ac12da",
     "set": "vow",

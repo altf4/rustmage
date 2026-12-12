@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::all_four_exploiters_sacrifice_exact_creatures_and_resolve_their_own_payoffs",
+  "rules_tests": "tests/vow_cards_black_red/cleave_exploit.rs::all_four_exploiters_sacrifice_exact_creatures_and_resolve_their_own_payoffs",
   "scryfall_reference": {
     "scryfall_id": "0bb2103b-3462-4439-a1e1-243a15c5f318",
     "set": "vow",

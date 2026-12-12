@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/bound_creatures.rs::rural_recruit_trains_with_its_boar_and_sharpshooter_trains_in_the_same_attack",
   "scryfall_reference": {
     "scryfall_id": "1bf35971-f1c4-4ccb-af5c-fd396391bb4b",
     "set": "vow",

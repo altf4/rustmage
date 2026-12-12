@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::olivias_attendants_and_lacerate_flesh_create_blood_from_actual_damage",
+  "rules_tests": "tests/vow_cards_black_red/red.rs::olivias_attendants_and_lacerate_flesh_create_blood_from_actual_damage",
   "scryfall_reference": {
     "scryfall_id": "c7e0c0dc-2d35-4e5a-81da-dd5f35b8e579",
     "set": "vow",

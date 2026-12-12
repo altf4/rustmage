@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/spells_and_creatures.rs::waltzer_and_purifier_resolve_combat_and_end_step_benefits",
   "scryfall_reference": {
     "scryfall_id": "c2f45bc0-36ed-44ec-9bc8-31ea7c7fafdb",
     "set": "vow",

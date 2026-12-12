@@ -146,7 +146,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/modes_and_legendary_faces.rs::edgar_returns_as_his_coffin_and_restores_his_vampire_anthem_after_three_upkeeps",
   "scryfall_reference": {
     "scryfall_id": "63ba8eef-b834-4031-b0a1-0f8505d53813",
     "set": "vow",

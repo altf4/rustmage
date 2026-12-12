@@ -36,7 +36,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/spells_and_creatures.rs::wurm_gains_life_on_entry_and_as_an_exile_cost_and_reclamation_only_returns_lands",
   "scryfall_reference": {
     "scryfall_id": "fad4ca85-4d2d-4d1e-86ca-aa25edfcda61",
     "set": "vow",

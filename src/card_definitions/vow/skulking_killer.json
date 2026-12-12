@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::dreadfeast_and_skulking_killer_check_live_creatures_at_resolution",
+  "rules_tests": "tests/vow_cards_black_red/black.rs::dreadfeast_and_skulking_killer_check_live_creatures_at_resolution",
   "scryfall_reference": {
     "scryfall_id": "497b94b9-c5d7-4e94-87c2-ca1342588d79",
     "set": "vow",

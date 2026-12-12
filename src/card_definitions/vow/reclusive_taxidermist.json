@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/combat_and_equipment.rs::taxidermist_tracks_four_creature_cards_and_can_pay_from_its_own_tap_ability",
   "scryfall_reference": {
     "scryfall_id": "10edf37a-ee35-491d-b83a-39035f7df65a",
     "set": "vow",

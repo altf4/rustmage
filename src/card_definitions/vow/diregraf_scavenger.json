@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::courier_bat_scavenger_and_bargain_resolve_their_exact_zone_choices",
+  "rules_tests": "tests/vow_cards_black_red/black.rs::courier_bat_scavenger_and_bargain_resolve_their_exact_zone_choices",
   "scryfall_reference": {
     "scryfall_id": "f72eb127-3f4c-42ed-8ba6-b6d83ea18545",
     "set": "vow",

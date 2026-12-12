@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/spells_and_creatures.rs::lumberknot_changes_combat_assignment_for_its_controllers_creatures",
   "scryfall_reference": {
     "scryfall_id": "22264087-bac4-4746-b6ce-0d44cce163e6",
     "set": "vow",

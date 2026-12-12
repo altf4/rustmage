@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/green_transforms.rs::dormant_grove_uses_postcounter_toughness_and_oddity_grants_other_creatures_its_bonus",
   "scryfall_reference": {
     "scryfall_id": "e7d3012e-1798-4f72-8d9a-b2d16f817502",
     "set": "vow",

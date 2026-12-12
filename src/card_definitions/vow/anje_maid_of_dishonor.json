@@ -131,7 +131,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/gold_triggers.rs::anje_and_harvester_produce_blood_and_pay_their_distinct_sacrifice_costs",
   "scryfall_reference": {
     "scryfall_id": "1bfac4ab-97f1-448c-8554-42ed03eb5656",
     "set": "vow",

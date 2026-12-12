@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/combat_and_equipment.rs::both_equipment_cast_attach_and_requip_and_the_ripsaw_keeps_its_original_attacker",
   "scryfall_reference": {
     "scryfall_id": "f3017ae1-9744-493b-a1a2-fb2a60f7e7e4",
     "set": "vow",

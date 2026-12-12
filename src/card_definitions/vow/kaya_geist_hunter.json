@@ -141,7 +141,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/modes_and_legendary_faces.rs::kaya_grants_deathtouch_to_creatures_doubles_later_token_creation_and_counts_both_graveyards",
   "scryfall_reference": {
     "scryfall_id": "a98a208c-ee2b-4672-a43b-f4a708585b1a",
     "set": "vow",

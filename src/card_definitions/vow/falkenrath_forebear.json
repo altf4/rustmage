@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::persistent_specimen_and_forebear_pay_from_the_graveyard_and_return_with_different_tap_status",
+  "rules_tests": "tests/vow_cards_black_red/black.rs::persistent_specimen_and_forebear_pay_from_the_graveyard_and_return_with_different_tap_status",
   "scryfall_reference": {
     "scryfall_id": "451559d0-b62d-4757-8eb5-f6b0e240899c",
     "set": "vow",

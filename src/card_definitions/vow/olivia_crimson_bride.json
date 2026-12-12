@@ -151,7 +151,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/spirits_and_legends.rs::olivia_reanimates_tapped_and_attacking_until_the_returned_creature_lacks_a_legendary_vampire",
   "scryfall_reference": {
     "scryfall_id": "301dacc9-ef92-4515-b907-a70d6c3fd73e",
     "set": "vow",

@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::fugue_and_grasp_use_the_paid_cast_for_their_choices_and_targets",
+  "rules_tests": "tests/vow_cards_black_red/cleave_exploit.rs::fugue_and_grasp_use_the_paid_cast_for_their_choices_and_targets",
   "scryfall_reference": {
     "scryfall_id": "0713adf7-1770-4d5b-80f7-d6cbd24f7890",
     "set": "vow",

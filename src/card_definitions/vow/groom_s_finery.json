@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::fangs_and_grooms_finerey_follow_the_current_creature_type_and_gowns_attachment",
+  "rules_tests": "tests/vow_cards_black_red/black.rs::fangs_and_grooms_finerey_follow_the_current_creature_type_and_gowns_attachment",
   "scryfall_reference": {
     "scryfall_id": "43bc65cf-4444-4db3-9bb3-a7d91e560470",
     "set": "vow",

@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/library_and_lands.rs::dig_up_cleave_searches_an_unrevealed_creature_and_its_normal_cost_only_finds_a_basic_land",
   "scryfall_reference": {
     "scryfall_id": "8f14c947-2452-4fd6-8f1a-391cf5898100",
     "set": "vow",

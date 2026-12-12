@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/modes_and_legendary_faces.rs::crushing_canopy_and_sawblade_slinger_resolve_their_selected_modes_against_legal_opposing_permanents",
   "scryfall_reference": {
     "scryfall_id": "225773f9-1843-4ee0-8564-8e4a5dfef775",
     "set": "vow",

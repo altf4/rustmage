@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::dissenter_rider_and_dying_to_serve_distinguish_deaths_tokens_and_discard_batches",
+  "rules_tests": "tests/vow_cards_black_red/black.rs::dissenter_rider_and_dying_to_serve_distinguish_deaths_tokens_and_discard_batches",
   "scryfall_reference": {
     "scryfall_id": "f7c0cf16-81ea-45e3-99cc-4424d59bb44b",
     "set": "vow",

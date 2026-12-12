@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/combat_and_equipment.rs::packleader_observes_high_mana_cast_and_vanguard_counts_only_own_other_nontoken_humans",
   "scryfall_reference": {
     "scryfall_id": "142c5b67-5de9-41da-b57f-7ce771457a3e",
     "set": "vow",

@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/spirits_and_legends.rs::runo_reveals_the_returned_card_and_krothuss_copies_another_attacker_by_its_live_types",
   "scryfall_reference": {
     "scryfall_id": "f6c0fca5-b759-4543-95e2-8d712aae5281",
     "set": "vow",

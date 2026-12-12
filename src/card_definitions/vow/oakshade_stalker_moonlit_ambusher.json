@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/bound_creatures.rs::stalker_can_cast_off_turn_for_two_extra_mana_and_enters_as_the_ambusher_at_night",
   "scryfall_reference": {
     "scryfall_id": "8bcaa944-4e45-457c-be9c-07377b6ed08b",
     "set": "vow",

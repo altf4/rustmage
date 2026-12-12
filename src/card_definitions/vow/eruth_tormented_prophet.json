@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/spells_and_creatures.rs::eruth_replaces_its_controllers_draw_and_rutstein_tests_the_actual_milled_card",
   "scryfall_reference": {
     "scryfall_id": "9f764077-df2d-4ac7-b507-2c8e08386d49",
     "set": "vow",

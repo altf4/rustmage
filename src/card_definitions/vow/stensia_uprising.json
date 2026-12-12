@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::stensia_uprising_counts_after_its_human_enters_and_targets_only_after_sacrifice",
+  "rules_tests": "tests/vow_cards_black_red/red.rs::stensia_uprising_counts_after_its_human_enters_and_targets_only_after_sacrifice",
   "scryfall_reference": {
     "scryfall_id": "df71a8c1-25af-4e6a-9197-11b96b959b46",
     "set": "vow",

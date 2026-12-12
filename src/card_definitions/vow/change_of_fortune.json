@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::change_of_fortune_counts_the_whole_turn_and_daybreak_pumps_only_its_target",
+  "rules_tests": "tests/vow_cards_black_red/red.rs::change_of_fortune_counts_the_whole_turn_and_daybreak_pumps_only_its_target",
   "scryfall_reference": {
     "scryfall_id": "63ca5ce5-94e7-43a1-8f2b-f0a4532f617a",
     "set": "vow",

@@ -141,7 +141,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::cemetery_creatures_use_the_exact_exiled_card_and_offer_the_reflexive_target_after_exiling",
+  "rules_tests": "tests/vow_cards_black_red/cemetery_walkers.rs::cemetery_creatures_use_the_exact_exiled_card_and_offer_the_reflexive_target_after_exiling",
   "scryfall_reference": {
     "scryfall_id": "48da33b1-d59c-43f1-8e55-480096b674e5",
     "set": "vow",

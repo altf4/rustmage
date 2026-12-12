@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::squire_farmer_and_recluse_transform_from_their_own_events_and_graveyard",
+  "rules_tests": "tests/vow_cards_black_red/transforms.rs::squire_farmer_and_recluse_transform_from_their_own_events_and_graveyard",
   "scryfall_reference": {
     "scryfall_id": "7fb728de-0d6e-4b32-b0c4-edd7382d1391",
     "set": "vow",

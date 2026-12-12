@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::dominating_vampire_checks_live_mana_value_and_markov_retribution_pumps_before_the_bite",
+  "rules_tests": "tests/vow_cards_black_red/red.rs::dominating_vampire_checks_live_mana_value_and_markov_retribution_pumps_before_the_bite",
   "scryfall_reference": {
     "scryfall_id": "48d3840c-db27-4512-bfe3-92249094e5b4",
     "set": "vow",

@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::bloodvial_purveyor_counts_defenders_tokens_and_bloodcaster_transforms_and_animates_one",
+  "rules_tests": "tests/vow_cards_black_red/black.rs::bloodvial_purveyor_counts_defenders_tokens_and_bloodcaster_transforms_and_animates_one",
   "scryfall_reference": {
     "scryfall_id": "4889c58b-8b84-42af-a56c-e886655aa997",
     "set": "vow",

@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/gold_triggers.rs::odric_counts_each_keyword_once_and_paladin_requires_a_real_plus_one_placement",
   "scryfall_reference": {
     "scryfall_id": "81a79f5f-a65a-4b43-b58c-cdfa09cc7855",
     "set": "vow",

@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::suitor_and_puppeteer_follow_only_the_two_attackers_and_dancer_retains_red",
+  "rules_tests": "tests/vow_cards_black_red/transforms.rs::suitor_and_puppeteer_follow_only_the_two_attackers_and_dancer_retains_red",
   "scryfall_reference": {
     "scryfall_id": "397ffd01-c090-4233-9f5a-5f765886d498",
     "set": "vow",

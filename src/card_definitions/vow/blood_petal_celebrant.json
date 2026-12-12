@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::blood_hypnotist_limits_blocking_once_and_celebrant_has_first_strike_only_while_attacking",
+  "rules_tests": "tests/vow_cards_black_red/red.rs::blood_hypnotist_limits_blocking_once_and_celebrant_has_first_strike_only_while_attacking",
   "scryfall_reference": {
     "scryfall_id": "0c3a4927-f06c-424d-92a9-b40cf8e3e209",
     "set": "vow",

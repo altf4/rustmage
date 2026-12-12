@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/green_transforms.rs::child_of_the_pack_creates_wolves_and_savage_packmate_buffs_only_other_creatures",
   "scryfall_reference": {
     "scryfall_id": "cb168e3c-2c78-4e70-a39b-06aa6a47998c",
     "set": "vow",

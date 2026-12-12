@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::watcher_and_loner_use_the_current_face_for_damage_costs_and_echoes",
+  "rules_tests": "tests/vow_cards_black_red/werewolves.rs::watcher_and_loner_use_the_current_face_for_damage_costs_and_echoes",
   "scryfall_reference": {
     "scryfall_id": "63d96c52-66ce-4b46-9a0b-7cd9a43f9253",
     "set": "vow",

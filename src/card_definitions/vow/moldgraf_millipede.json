@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/gold_triggers.rs::millipede_counts_earlier_creatures_and_laid_to_rest_sees_both_events_on_a_countered_human",
   "scryfall_reference": {
     "scryfall_id": "5252ea27-63d1-4b80-beae-8e016373d004",
     "set": "vow",

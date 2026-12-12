@@ -161,7 +161,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::toxrill_counters_enemy_creatures_creates_slugs_from_their_deaths_and_can_sacrifice_itself",
+  "rules_tests": "tests/vow_cards_black_red/black.rs::toxrill_counters_enemy_creatures_creates_slugs_from_their_deaths_and_can_sacrifice_itself",
   "scryfall_reference": {
     "scryfall_id": "84e64f38-b1f3-47cd-8cfb-a4861369aca3",
     "set": "vow",

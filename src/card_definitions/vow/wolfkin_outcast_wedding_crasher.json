@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/green_transforms.rs::wolves_discount_outcast_and_wedding_crasher_draws_for_actual_wolf_deaths",
   "scryfall_reference": {
     "scryfall_id": "7a743426-6333-4ca6-9207-163b325ba435",
     "set": "vow",

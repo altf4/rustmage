@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/combat_and_equipment.rs::infestation_mills_optionally_and_only_the_first_own_turn_creature_batch_creates_an_insect",
   "scryfall_reference": {
     "scryfall_id": "0ab55dae-5393-4356-9f81-66d6ea5d23c0",
     "set": "vow",

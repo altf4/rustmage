@@ -146,7 +146,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/modes_and_legendary_faces.rs::dorothea_sacrifices_itself_and_its_disturbed_aura_creates_a_separate_temporary_attacker",
   "scryfall_reference": {
     "scryfall_id": "8c927707-abb5-4a9d-ac53-25df182d6e9b",
     "set": "vow",

@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::festival_bolt_pyres_and_rending_flame_observe_permanent_types_and_controllers",
+  "rules_tests": "tests/vow_cards_black_red/red.rs::festival_bolt_pyres_and_rending_flame_observe_permanent_types_and_controllers",
   "scryfall_reference": {
     "scryfall_id": "51332c31-41df-4379-aa63-6a734a4df618",
     "set": "vow",

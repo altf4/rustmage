@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::butler_and_edgars_awakening_choose_return_targets_after_the_optional_cost",
+  "rules_tests": "tests/vow_cards_black_red/black.rs::butler_and_edgars_awakening_choose_return_targets_after_the_optional_cost",
   "scryfall_reference": {
     "scryfall_id": "96ff9de6-f9ae-4b1c-9fd1-4ba9663922af",
     "set": "vow",

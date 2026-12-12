@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/library_and_lands.rs::cemetery_prowler_links_different_graveyards_on_entry_and_attack_and_discounts_real_casts",
   "scryfall_reference": {
     "scryfall_id": "b124ccc4-76e3-41a4-92b2-8f1d06ea9cb8",
     "set": "vow",

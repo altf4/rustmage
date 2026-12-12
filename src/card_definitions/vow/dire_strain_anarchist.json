@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::arsonist_and_anarchist_attack_with_three_independently_optional_recipients",
+  "rules_tests": "tests/vow_cards_black_red/werewolves.rs::arsonist_and_anarchist_attack_with_three_independently_optional_recipients",
   "scryfall_reference": {
     "scryfall_id": "87a02ac1-c43a-43cc-9c2b-628cfdeb4cbf",
     "set": "vow",

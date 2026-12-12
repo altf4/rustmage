@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/green_transforms.rs::caretaker_protects_other_permanents_only_at_night_and_counters_the_right_creatures",
   "scryfall_reference": {
     "scryfall_id": "c0c358b4-5af2-438f-8bd5-beb0ee6b518b",
     "set": "vow",

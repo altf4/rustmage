@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::blood_attackers_choose_whether_to_pay_and_combat_damage_creates_blood",
+  "rules_tests": "tests/vow_cards_black_red/blood.rs::blood_attackers_choose_whether_to_pay_and_combat_damage_creates_blood",
   "scryfall_reference": {
     "scryfall_id": "1bb844c4-f41c-4411-a80a-c19e1d97b272",
     "set": "vow",

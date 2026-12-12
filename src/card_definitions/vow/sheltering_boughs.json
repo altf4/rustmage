@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/combat_and_equipment.rs::both_auras_modify_creatures_and_natures_embrace_grants_a_land_its_own_mana_ability",
   "scryfall_reference": {
     "scryfall_id": "915dd4c2-0e9f-440c-8e4c-80db351a5eba",
     "set": "vow",

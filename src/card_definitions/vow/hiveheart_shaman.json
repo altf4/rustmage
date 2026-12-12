@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/library_and_lands.rs::hiveheart_shaman_excludes_shared_land_types_and_places_domain_counters_on_its_insect",
   "scryfall_reference": {
     "scryfall_id": "33efdb5a-7667-4475-9905-95f8fc9be2d3",
     "set": "vow",

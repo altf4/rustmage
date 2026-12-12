@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/library_and_lands.rs::piper_deploys_a_creature_untaps_for_wolves_and_its_back_selects_a_creature",
   "scryfall_reference": {
     "scryfall_id": "c7ceaf83-09c0-4492-a75d-4c47bd421858",
     "set": "vow",

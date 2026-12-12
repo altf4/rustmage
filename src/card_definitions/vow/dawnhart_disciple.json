@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/spells_and_creatures.rs::humans_pump_disciple_and_cadet_observes_a_training_counter_only_once",
   "scryfall_reference": {
     "scryfall_id": "c4bb669c-155e-4002-ba55-7e901760c0e8",
     "set": "vow",

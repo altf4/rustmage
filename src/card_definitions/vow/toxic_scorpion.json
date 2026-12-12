@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/bound_creatures.rs::scorpion_grants_deathtouch_to_another_own_creature_and_crawler_draws_on_death",
   "scryfall_reference": {
     "scryfall_id": "4cfca481-cf2d-435d-b4b6-07b1fe2a8e5d",
     "set": "vow",

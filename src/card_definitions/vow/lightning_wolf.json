@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::wolves_count_each_wolf_once_and_wolfrider_exiles_three_exact_cards",
+  "rules_tests": "tests/vow_cards_black_red/red.rs::wolves_count_each_wolf_once_and_wolfrider_exiles_three_exact_cards",
   "scryfall_reference": {
     "scryfall_id": "7211e4c3-e940-41da-88e4-4630eab447a6",
     "set": "vow",

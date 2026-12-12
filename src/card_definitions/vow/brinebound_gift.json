@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/spirits_and_legends.rs::brine_comber_and_its_disturb_aura_each_see_entry_and_aura_targeting",
   "scryfall_reference": {
     "scryfall_id": "8d233bc5-8a08-4d38-abd4-21a112141afd",
     "set": "vow",

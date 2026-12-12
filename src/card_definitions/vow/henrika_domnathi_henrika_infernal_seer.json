@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::fodder_traveler_and_henrika_transform_after_live_combat_or_upkeep_choices",
+  "rules_tests": "tests/vow_cards_black_red/transforms.rs::fodder_traveler_and_henrika_transform_after_live_combat_or_upkeep_choices",
   "scryfall_reference": {
     "scryfall_id": "946ca338-5f43-4cff-bd93-1b28449c5fdc",
     "set": "vow",

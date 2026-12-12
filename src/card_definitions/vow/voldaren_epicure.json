@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::blood_permanents_create_their_printed_cohorts_and_drain_or_gain_life",
+  "rules_tests": "tests/vow_cards_black_red/blood.rs::blood_permanents_create_their_printed_cohorts_and_drain_or_gain_life",
   "scryfall_reference": {
     "scryfall_id": "ae154e64-f626-45fb-bd52-840c1c27b2d3",
     "set": "vow",

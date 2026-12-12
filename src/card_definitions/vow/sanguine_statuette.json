@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::the_hearse_taps_exactly_two_creatures_and_statuette_animates_after_a_blood_sacrifice",
+  "rules_tests": "tests/vow_cards_black_red/red.rs::the_hearse_taps_exactly_two_creatures_and_statuette_animates_after_a_blood_sacrifice",
   "scryfall_reference": {
     "scryfall_id": "706fafd4-443f-4e16-972e-86c16f22670a",
     "set": "vow",

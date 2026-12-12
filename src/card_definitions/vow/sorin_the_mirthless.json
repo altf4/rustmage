@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::sorin_looks_privately_and_reveals_only_on_acceptance_creates_his_vampire_and_drains_thirteen",
+  "rules_tests": "tests/vow_cards_black_red/cemetery_walkers.rs::sorin_looks_privately_and_reveals_only_on_acceptance_creates_his_vampire_and_drains_thirteen",
   "scryfall_reference": {
     "scryfall_id": "cc7ff5f4-a7cc-41a1-a22b-8cf67ad18707",
     "set": "vow",

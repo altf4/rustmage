@@ -151,7 +151,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::curse_of_hospitality_gives_only_the_creatures_controller_access_to_the_exact_exiled_card",
+  "rules_tests": "tests/vow_cards_black_red/cemetery_walkers.rs::curse_of_hospitality_gives_only_the_creatures_controller_access_to_the_exact_exiled_card",
   "scryfall_reference": {
     "scryfall_id": "45bcb839-4cff-4349-9892-0c76ae81929c",
     "set": "vow",

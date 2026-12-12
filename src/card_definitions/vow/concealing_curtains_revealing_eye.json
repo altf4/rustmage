@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs::curtains_reveals_discard_options_and_restless_bloodseeker_consumes_exactly_two_blood",
+  "rules_tests": "tests/vow_cards_black_red/transforms.rs::curtains_reveals_discard_options_and_restless_bloodseeker_consumes_exactly_two_blood",
   "scryfall_reference": {
     "scryfall_id": "612b2e6e-fe8d-49ad-b845-6fa7fa59ffd1",
     "set": "vow",

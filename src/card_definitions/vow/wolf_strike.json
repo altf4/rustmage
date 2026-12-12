@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/green_transforms.rs::wolf_strike_uses_the_own_creature_as_damage_source_and_night_bonus_only_at_night",
   "scryfall_reference": {
     "scryfall_id": "02e9cd00-7ffd-44e1-aa0f-c94489ff4a0f",
     "set": "vow",

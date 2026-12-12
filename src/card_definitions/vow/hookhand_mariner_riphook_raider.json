@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_green_gold.rs",
+  "rules_tests": "tests/vow_cards_green_gold/bound_creatures.rs::prisoner_changes_from_defender_to_compulsory_attacker_and_raider_restricts_blockers",
   "scryfall_reference": {
     "scryfall_id": "54a4b031-0919-44aa-a35e-68da7a27235a",
     "set": "vow",
