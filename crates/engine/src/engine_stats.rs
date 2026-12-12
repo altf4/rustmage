@@ -27,6 +27,7 @@ impl Game {
                         | TriggerCondition::SpellCastOrLandPlayed
                         | TriggerCondition::SpellCastOrLandPlayedBy(_)
                         | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
+                        | TriggerCondition::EnchantedPlayerCastsChosenName
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
                         | TriggerCondition::ModalSpellCastByYou
                         | TriggerCondition::FaceDilemma(_)
@@ -429,6 +430,7 @@ impl Game {
                         | TriggerCondition::SpellCastOrLandPlayed
                         | TriggerCondition::SpellCastOrLandPlayedBy(_)
                         | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
+                        | TriggerCondition::EnchantedPlayerCastsChosenName
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
                         | TriggerCondition::ModalSpellCastByYou
                         | TriggerCondition::FaceDilemma(_)
@@ -491,6 +493,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTax(_)
                             | crate::cards::StaticAbilityFragment::NoncreatureSpellTax(_)
                             | crate::cards::StaticAbilityFragment::OpponentNamedSpellTax(_)
+                            | crate::cards::StaticAbilityFragment::EnchantedPlayerNamedSpellTax(_)
                             | crate::cards::StaticAbilityFragment::OptionalLifeForColoredPermanent(_)
                             | crate::cards::StaticAbilityFragment::OpponentGraveyardOrExileSpellTax(_)
                             | crate::cards::StaticAbilityFragment::ExileCastForZeroOncePerTurn

@@ -307,6 +307,7 @@ pub enum StaticAbilityFragment {
     NoncreatureSpellTax(u32),
     /// Generic increase for opposing spells with the source's chosen name.
     OpponentNamedSpellTax(u32),
+    EnchantedPlayerNamedSpellTax(u32),
     /// Optional payment of 2 life to subtract one strictly colored mana.
     OptionalLifeForColoredPermanent(crate::cards::ChoiceColor),
     /// Generic cost increase on opposing casts from a graveyard or exile.

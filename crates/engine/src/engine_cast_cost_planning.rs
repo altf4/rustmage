@@ -607,6 +607,7 @@ impl FundingState<'_> {
                                 | OpponentNoncreatureSpellTax(_)
                                 | NoncreatureSpellTax(_)
                                 | OpponentNamedSpellTax(_)
+                                | EnchantedPlayerNamedSpellTax(_)
                                 | OpponentGraveyardOrExileSpellTax(_)
                                 | SpellCastLimit(_)
                                 | SpellCastLimitExceptCreatureType { .. }

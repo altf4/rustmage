@@ -192,7 +192,19 @@ impl Game {
         for (source, grant) in sources {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 if self.step_event_matches(ability.condition, step, source.controller) {
-                    self.queue_trigger_from(&source, index, grant.map(Box::new));
+                    let queued = self.queue_trigger_from(&source, index, grant.map(Box::new));
+                    if queued
+                        && matches!(
+                            ability.condition,
+                            TriggerCondition::When {
+                                guard: StepGuard::EnchantedPlayerTurn,
+                                ..
+                            }
+                        )
+                    {
+                        self.state.pending_triggers.last_mut().unwrap().event_player =
+                            Some(self.state.active);
+                    }
                 }
             }
         }
@@ -703,6 +715,12 @@ impl Game {
             }
             StepGuard::CastManaValueAtLeastFourThisTurn => {
                 return p.turn_facts.cast_mana_value_at_least_four;
+            }
+            StepGuard::EnchantedPlayerTurn => {
+                return self.on_battlefield(source.card)
+                    && self.object_ref(source.card) == source
+                    && self.state.objects[source.card as usize].attached_to_player
+                        == Some(self.state.active);
             }
             StepGuard::AttachedControllerTurn => {
                 return attached_to_player_permanent(world, source, self.state.active);

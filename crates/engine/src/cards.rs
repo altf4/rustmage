@@ -662,6 +662,7 @@ pub enum TargetPredicate {
     OtherThanAttachmentEventRecipient,
     /// May also target a player. Compare against the Aura's current or last attachment.
     OtherThanAuraAttachment,
+    OtherThanEventPlayer,
     Blocking,
     /// The target creature is blocking this exact attacking ability source.
     BlockingSource,
@@ -8255,6 +8256,8 @@ pub enum StatValue {
     /// Actual permanent card arrivals in this player's graveyard this turn.
     DescendedThisTurn,
     ControllerHandSize,
+    /// Permanents with this subtype attached to the evaluating player, under any controller.
+    AttachedToPlayerWithSubtype(&'static str),
     OpponentHandSize,
     OpponentPoisonCounters,
     /// At least one player's current hand has at most this many cards.
@@ -9886,6 +9889,8 @@ pub enum StepGuard {
     OpponentPermanentDealtExcessDamageThisTurn,
     /// Trigger-time attachment relation; wrap the step event in When.
     AttachedControllerTurn,
+    /// Trigger-time restriction for a player Aura, independent of who controls it.
+    EnchantedPlayerTurn,
     /// The source is attached to an exact creature with positive effective toxic.
     AttachedCreatureHasToxic,
     AttachedCreatureHasGreatestPower,
@@ -10220,6 +10225,7 @@ pub enum TriggerCondition {
     /// An opposing cast or activation whose effective source name matches the
     /// nonland card name chosen as this exact permanent entered.
     OpponentCastsOrActivatesChosenName,
+    EnchantedPlayerCastsChosenName,
     /// A committed exhaust activation, including mana abilities.
     ExhaustAbilityActivated,
     /// Source-independent next nonmana exhaust activation until cleanup.

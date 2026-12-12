@@ -153,7 +153,8 @@ impl Game {
                             | TriggerCondition::SpellCastOrLandPlayed
                             | TriggerCondition::SpellCastOrLandPlayedBy(_)
                             | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
-                            | TriggerCondition::OpponentCastsOrActivatesChosenName
+                            | TriggerCondition::EnchantedPlayerCastsChosenName
+                        | TriggerCondition::OpponentCastsOrActivatesChosenName
                             | TriggerCondition::ModalSpellCastByYou
                             | TriggerCondition::FaceDilemma(_)
                             | TriggerCondition::FirstSpellKindOrOtherCreatureType { .. }

@@ -1352,6 +1352,7 @@ struct TargetSourceCharacteristics<'a> {
     source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
     damaged_player: Option<Player>,
+    event_player: Option<Player>,
     defending_player: Option<Player>,
     acquired_link_cohort: Option<u64>,
 }
@@ -1369,6 +1370,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             source_counters: None,
             event_object: None,
             damaged_player: None,
+            event_player: None,
             defending_player: None,
             acquired_link_cohort: None,
         }
@@ -1391,6 +1393,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             source_quantities: item.source_quantity_lki.as_deref(),
             source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
             event_object: item.event_object.as_deref(),
+            event_player: item.event_player,
             damaged_player: item.damage_event.map(|event| event.player),
             defending_player: item
                 .attachment_trigger
@@ -3250,6 +3253,9 @@ impl Game {
                 ) {
                     return false;
                 }
+                if *predicate == TargetPredicate::OtherThanEventPlayer {
+                    return matches!(target, Target::Player(player) if qualification.and_then(|q| q.event_player).is_some_and(|event| event != player));
+                }
                 if matches!(
                     predicate,
                     TargetPredicate::OtherThanAuraAttachment | TargetPredicate::OtherThanSource
@@ -3263,8 +3269,11 @@ impl Game {
                 // The base rule validates the object index and zone before this lookup.
                 let object = world.object(id);
                 return match *predicate {
-                    TargetPredicate::HasDisturb => object.card.disturb_cost().is_some()
-                        && world.printed_abilities_available(id),
+                    TargetPredicate::OtherThanEventPlayer => false,
+                    TargetPredicate::HasDisturb => {
+                        object.card.disturb_cost().is_some()
+                            && world.printed_abilities_available(id)
+                    }
                     TargetPredicate::HasAdventure => self.is_adventurer_card(id, object),
                     TargetPredicate::SourceChosenCreatureType => {
                         let chosen = qualification

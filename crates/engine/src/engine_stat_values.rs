@@ -140,6 +140,16 @@ impl Game {
             )
         };
         match value {
+            StatValue::AttachedToPlayerWithSubtype(subtype) => world
+                .attachment_sources()
+                .iter()
+                .filter(|&&id| {
+                    let object = world.object(id);
+                    object.zone == Zone::Battlefield
+                        && object.attached_to_player == Some(owner)
+                        && subtypes(id).has(object.card, subtype)
+                })
+                .count() as i128,
             StatValue::AttachedPermanentIsLegendary => i128::from(
                 world
                     .object(source.card)

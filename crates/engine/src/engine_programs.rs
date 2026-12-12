@@ -1410,7 +1410,8 @@ impl Game {
                     | TriggerCondition::NinjutsuActivated
                     | TriggerCondition::NonmanaAbilityActivated
                     | TriggerCondition::ManaAbilityResolved
-                    | TriggerCondition::OpponentCastsOrActivatesChosenName
+                    | TriggerCondition::EnchantedPlayerCastsChosenName
+                        | TriggerCondition::OpponentCastsOrActivatesChosenName
                     | TriggerCondition::ExhaustAbilityActivated
                     | TriggerCondition::DelayedExhaustAbilityActivated
                     | TriggerCondition::DelayedTargetEvent
@@ -3145,11 +3146,14 @@ impl Game {
                     }
                     continue;
                 }
-                if condition == TriggerCondition::OpponentCastsOrActivatesChosenName {
+                if matches!(condition, TriggerCondition::OpponentCastsOrActivatesChosenName | TriggerCondition::EnchantedPlayerCastsChosenName) {
                     let spell_name = stack
                         .and_then(|position| self.state.stack[position].source)
-                        .map_or(card.name(), |spell| self.object_name(spell.id));
-                    if source.controller != caster
+                        .and_then(|spell| self.copy_recipe(spell.object))
+                        .and_then(|recipe| recipe.overrides?.name)
+                        .unwrap_or_else(|| card.name());
+                    let related = if condition == TriggerCondition::EnchantedPlayerCastsChosenName { source.attached_to_player == Some(caster) } else { source.controller != caster };
+                    if related
                         && matches!(source.entry_choice,
                             Some(EntryChoiceValue::CardName(name)) if name.matches(spell_name))
                         && self.queue_trigger_from(&source, index, grant.map(Box::new))
