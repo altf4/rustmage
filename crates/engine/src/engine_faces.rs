@@ -304,9 +304,7 @@ impl Game {
         }
         let front = card.card.front_face();
         let face = if transformed {
-            if !front.transforming_double_face() {
-                return None;
-            }
+            // CR 712.11a applies to both modal and nonmodal double-faced cards.
             front.back_face()?
         } else {
             front

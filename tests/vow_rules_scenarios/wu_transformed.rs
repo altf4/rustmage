@@ -225,3 +225,39 @@ fn sacrificed_source_returns_under_its_owner_from_its_exact_public_destination_a
         );
     }
 }
+
+#[test]
+fn a_sacrificed_modal_double_faced_copy_returns_on_its_own_permanent_back() {
+    let p = Player::P1;
+    let template = Card::GrizzlyBears;
+    let _rules = fixture_rules::activate(&[(template, &EGG)]);
+    let mut g = scenario(p);
+    let donor = spawn(&mut g, p, template, Zone::Battlefield);
+    let physical = put(&mut g, p, "Tony Stark", Zone::Battlefield);
+    let original = g.object_ref(physical);
+    g.apply_temporary_copy(
+        original,
+        g.copiable_recipe(g.object_ref(donor)),
+        CopyDeadline::EndOfTurn,
+    );
+    assert_eq!(g.object_view(physical).card, template);
+    g.sacrifice_batch(&[(p, physical)]);
+    g.prepare_triggers();
+    settle(&mut g);
+    assert_eq!(
+        g.object_view(physical).card,
+        Card::from_name("Tony Stark").unwrap()
+    );
+    assert_eq!(g.object_view(physical).zone, Zone::Graveyard);
+    g.begin_step(Step::End);
+    g.give_priority();
+    g.prepare_triggers();
+    settle(&mut g);
+    assert_eq!(g.object_view(physical).zone, Zone::Battlefield);
+    assert_eq!(
+        g.object_view(physical).card,
+        Card::from_name("The Invincible Iron Man").unwrap()
+    );
+    assert_ne!(g.object_ref(physical), original);
+    assert_eq!(g.object_view(donor).card, template);
+}
