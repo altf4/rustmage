@@ -4,7 +4,7 @@
   "oracle_id": "efcaadbe-24e3-4dfc-b08c-a910f003d427",
   "facts_sha256": "67ae3fe62cd375b270c4e0dd27981122b9df9f9eeb269ed1e75be7e9274b10de",
   "physical_metadata_sha256": "6ebd9007680378a45508f3511500c867280351d04c7c9d43ceb0621ee4f2ebe5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LiesaForgottenArchangel.java",
   "java_sha256": "6438f4f8580e93a64d056c916042c8db2350f8cf7b1250bc05250125e8c9cf4a",
@@ -126,7 +126,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/spirits_and_sacrifices.rs::sacrificing_another_creature_scries_gains_life_and_liesa_returns_its_exact_card_at_end_step",
   "scryfall_reference": {
     "scryfall_id": "532fca6b-f788-43f8-b29f-7273e7a48449",
     "set": "mid",

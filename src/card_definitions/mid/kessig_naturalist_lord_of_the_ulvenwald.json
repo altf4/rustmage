@@ -4,7 +4,7 @@
   "oracle_id": "54f8acb1-58f3-49d1-bff8-c1b578245936",
   "facts_sha256": "f2765169b14c17b84b8a85c6dabfb7349f334d6fea733799fec621f9d0b4c5a3",
   "physical_metadata_sha256": "1374c51d3bfd42c1ec4a07c8aa8f6a755bb6000d76f19884692241cd313f31c8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KessigNaturalist.java",
   "java_sha256": "82b21f9f1d21b10f29bfc0380e42c1affd88f32d56a13df75e845ecfbe25df25",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/pack_legends.rs::kessig_retains_only_its_attack_mana_and_tovolar_draws_for_each_wolf_dealer_on_both_faces",
   "scryfall_reference": {
     "scryfall_id": "8ab5f2e6-0e0a-4f7d-a959-3d07948ff317",
     "set": "mid",

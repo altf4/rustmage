@@ -4,7 +4,7 @@
   "oracle_id": "6c728edd-ab67-44ce-b19d-aa98dfce68bb",
   "facts_sha256": "bc04474cd463b4e703d5502f2e796b4963a1cad0b1b77e066a5fb81213e82f5c",
   "physical_metadata_sha256": "fad87dfe8588daecf601641e2ccc39486264009a6051149aed436fdfdf912965",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KatildaDawnhartPrime.java",
   "java_sha256": "4f7a9110d41cf128eed5eda5913595bd9f2f8a98a430bd945452f7a568b1198f",
@@ -161,7 +161,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/linked_legends.rs::katilda_grants_humans_their_own_colors_and_rootcoil_distinguishes_graveyard_and_hand_casts",
   "scryfall_reference": {
     "scryfall_id": "673cd775-d417-4652-a91d-825ad5c89e8a",
     "set": "mid",

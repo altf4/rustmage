@@ -4,7 +4,7 @@
   "oracle_id": "45d49831-548a-4a0e-9a18-9f7397913895",
   "facts_sha256": "98e22b36cb71aa55149f27de15cbcdde4751ce55b7c1401c477c333f6c594c28",
   "physical_metadata_sha256": "4bd9ca0ee838523b54702df2efa074721adc87ff0fb40e734fb1473d1f088bb6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TovolarDireOverlord.java",
   "java_sha256": "dd1933717b10a48e4e4e06e6df026822fc2549ac9691c47ce3c508e6bbd12efe",
@@ -186,7 +186,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/pack_legends.rs::kessig_retains_only_its_attack_mana_and_tovolar_draws_for_each_wolf_dealer_on_both_faces",
   "scryfall_reference": {
     "scryfall_id": "f953fad3-0cd1-48aa-8ed9-d7d2e293e6e2",
     "set": "mid",

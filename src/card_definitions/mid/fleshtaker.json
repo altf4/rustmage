@@ -4,7 +4,7 @@
   "oracle_id": "14d5fdb3-14a3-461d-8515-a520c2c9e666",
   "facts_sha256": "848e1dbb95f2fa0bbafea97af68e37188adf0f271317480a0fd1d296083e3c93",
   "physical_metadata_sha256": "f0dc9f7284ab6cddb207f71f05156c3c7040fcfd94ed6e459f78fee4efdcbbe5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/Fleshtaker.java",
   "java_sha256": "7938d13a782db1c6051000d30f01eeb39822474fcd9e56325e8a6853627f3511",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/spirits_and_sacrifices.rs::sacrificing_another_creature_scries_gains_life_and_liesa_returns_its_exact_card_at_end_step",
   "scryfall_reference": {
     "scryfall_id": "2ed8c0ef-2b53-49b5-bc2f-428628cb3975",
     "set": "mid",

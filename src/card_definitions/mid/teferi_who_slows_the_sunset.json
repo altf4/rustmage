@@ -4,7 +4,7 @@
   "oracle_id": "98c389ed-b960-42e2-9c76-a062f77c9a78",
   "facts_sha256": "4ba96df86f7055fafd186af96febe7c480b3335a5ae09af5cb270028f8c94137",
   "physical_metadata_sha256": "9c80e36f013c78656c7f666fdee3bd9d3b7baffa1367cf0e6e9aaa4a20210015",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TeferiWhoSlowsTheSunset.java",
   "java_sha256": "a5ff7355e3e266ed4300a232ac2182f1a93a7a97a1cdb5243343c5c1f032f954",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/planeswalkers.rs::teferi_reorients_by_controller_selects_a_card_and_grants_opposing_turn_untap_and_draw",
   "scryfall_reference": {
     "scryfall_id": "ad2e18d4-986c-4a44-8f26-1b8689339cfb",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "b0c70ac34cdb768d5f2ea667bd337d140c7a8ff8e62ee745d648ee2b0b0db00a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LudevicNecrogenius.java",
   "java_sha256": "db1609da7feadca4a417be7848b7f52ef209ca64f5a481c7535ed23d1b9fd27b",
@@ -181,7 +181,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/linked_legends.rs::stickfingers_cast_reveals_to_x_creatures_and_ludevic_copies_only_its_own_paid_exiles",
   "scryfall_reference": {
     "scryfall_id": "788288f6-7944-48f4-91b0-f452e209c9ce",
     "set": "mid",

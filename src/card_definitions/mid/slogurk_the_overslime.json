@@ -4,7 +4,7 @@
   "oracle_id": "cee836f1-87a4-43db-a6ea-55575a4ce781",
   "facts_sha256": "cd4a5f75b45262d9a647f94f62d87ee3923491a109347b4f0d5fcc9d061b7547",
   "physical_metadata_sha256": "f6cc8ac75681fed437c7f1dd06ef5a702a24a5fb6851e6bb2171894e1294fce5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SlogurkTheOverslime.java",
   "java_sha256": "84399d013ac2adc7160d5784692a64f37598906def6a638189d3ad8225e495dd",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/linked_legends.rs::slogurk_receives_one_counter_for_each_milled_land_and_leaves_to_recover_the_selected_lands",
   "scryfall_reference": {
     "scryfall_id": "f94e888b-6eeb-4ef3-ab21-5ed2bf0036a3",
     "set": "mid",

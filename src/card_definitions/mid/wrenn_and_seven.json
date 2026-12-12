@@ -4,7 +4,7 @@
   "oracle_id": "63a509ea-cedc-40e9-b4e8-0ff4fc356485",
   "facts_sha256": "292a17140f2100e1aeda2bba203b280ef9aa1e1a7ac4a6c7de5d4c44d0e3af0f",
   "physical_metadata_sha256": "3dc284b50155780385201e1e03a5fd1e40bd9f8af6ff58d29449e19055cd715c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WrennAndSeven.java",
   "java_sha256": "0a258da23043fa41da3b919dc4810d7b31a9a52be0a1e6a5f5b74a7a4cba644d",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/planeswalkers.rs::wrenn_reveals_lands_deploys_them_tapped_and_leaves_a_treefolk_or_hand_size_emblem",
   "scryfall_reference": {
     "scryfall_id": "a7757e99-8d51-4b92-b346-6961845def24",
     "set": "mid",

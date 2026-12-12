@@ -4,7 +4,7 @@
   "oracle_id": "101f06f8-7980-41d1-98fa-3cb959380737",
   "facts_sha256": "7e0174ebc383fd8cd6c359a6c6bc39bc902083bb7db42940583df286079ac193",
   "physical_metadata_sha256": "13d58d301bd0649ae2fc423d0e312498ede8122d4760705799b9ffa3cbe74620",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RootcoilCreeper.java",
   "java_sha256": "9b3fd97d948feee744c468f044f3f77adc663592df4e5424166c39b1a617c593",
@@ -146,7 +146,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/linked_legends.rs::katilda_grants_humans_their_own_colors_and_rootcoil_distinguishes_graveyard_and_hand_casts",
   "scryfall_reference": {
     "scryfall_id": "3743cf9c-226f-43a3-b385-375a25414792",
     "set": "mid",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "7b90f7db66c27f819f801d3f5fba4828b8bd4dc147a1be6a0d82ebd39c771cd6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DevotedGrafkeeper.java",
   "java_sha256": "729154a7ed76e67327d1901d957207e0dcb9ca9c855e9b0db5eb182c6fd92d6d",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/spirits_and_sacrifices.rs::disturb_spirits_change_their_graveyard_rules_and_exile_on_their_back_faces",
   "scryfall_reference": {
     "scryfall_id": "965e6bd5-dc32-406c-bc99-ceb15be4d3f2",
     "set": "mid",

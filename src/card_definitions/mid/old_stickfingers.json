@@ -4,7 +4,7 @@
   "oracle_id": "1d85eec2-80db-466c-bd48-d2a12866e8bd",
   "facts_sha256": "26a927acc3a2fbff660e4166c826b5683d0e8a6302d9e2f3a75d384c3bbe10ca",
   "physical_metadata_sha256": "57a7df00e4412d615c3a345fc49d4e9be697a6615debdfc93283c790cc79f352",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OldStickfingers.java",
   "java_sha256": "460c06bd5bfe11b1d36f7c5fda5a777ee3c04e1d11dfdc2a95df324ce4cbf2cd",
@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/linked_legends.rs::stickfingers_cast_reveals_to_x_creatures_and_ludevic_copies_only_its_own_paid_exiles",
   "scryfall_reference": {
     "scryfall_id": "b203be6f-c565-4d8f-b200-b537569a0292",
     "set": "mid",

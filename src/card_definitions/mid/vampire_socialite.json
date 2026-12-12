@@ -4,7 +4,7 @@
   "oracle_id": "91a45e96-2a93-4c48-b472-11904d2b856d",
   "facts_sha256": "9df36ca07e7ede5eea6fb734c465ec59246124cff7b68b6528f7148445edb35c",
   "physical_metadata_sha256": "77130f90337a39aa920150d86ac74d899a169da71a054a24dbba61504bf9f352",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VampireSocialite.java",
   "java_sha256": "0af7854f38a75c18b906058c8f2bc71ea84828ab718419be86d5065a3862da12",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_green_gold.rs",
+  "rules_tests": "tests/mid_cards_green_gold/linked_legends.rs::sigarda_selects_a_human_at_coven_and_socialite_uses_historical_loss_for_existing_and_new_vampires",
   "scryfall_reference": {
     "scryfall_id": "f07cbf04-2864-4407-800e-4d55c10d3426",
     "set": "mid",

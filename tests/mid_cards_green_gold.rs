@@ -4,4 +4,8 @@ mod coven_and_wolves;
 mod graveyard_creatures;
 mod graveyard_spells;
 mod library_spells;
+mod linked_legends;
+mod pack_legends;
+mod planeswalkers;
+mod spirits_and_sacrifices;
 mod token_rites;
