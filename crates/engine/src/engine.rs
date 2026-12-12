@@ -4668,6 +4668,8 @@ pub struct Observation {
     pub creature_damage_history: Vec<CreatureDamageHistoryView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub permanent_damage_history: Vec<PermanentDamageHistoryView>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub player_damage_history: Vec<PlayerDamageHistoryView>,
     pub counter_placement_history: Vec<CounterPlacementHistoryView>,
     pub cast_entry_counters: Vec<CastEntryCounterView>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -13790,6 +13792,14 @@ impl Game {
         self.qualify_damage_destruction(event);
         match (event.target, permanent) {
             (Target::Player(player), None) => {
+                if event.source.facts.battlefield {
+                    event_counter_core::add_player_damage(
+                        &mut self.turn_event_history_mut().damage_to_players,
+                        event.source.reference,
+                        player,
+                        event.amount.unsigned_abs(),
+                    );
+                }
                 let player = &mut self.state.players[player.index()];
                 if event.combat {
                     player.combat_damage_since_last_own_turn = true;
@@ -14466,6 +14476,7 @@ impl Game {
                         .collect()
                 },
             ),
+            player_damage_history: self.damage_to_players_this_turn().to_vec(),
             permanent_damage_history: s
                 .permanent_damage_history
                 .as_ref()
@@ -16216,7 +16227,9 @@ pub use search::OptionalSearchSequence;
 #[doc(hidden)]
 #[path = "engine_event_counter_core.rs"]
 pub mod event_counter_core;
-pub use event_counter_core::{CreatureDamageHistoryView, PermanentDamageHistoryView};
+pub use event_counter_core::{
+    CreatureDamageHistoryView, PermanentDamageHistoryView, PlayerDamageHistoryView,
+};
 
 #[doc(hidden)]
 #[path = "engine_continuous_control.rs"]

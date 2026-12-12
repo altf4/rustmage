@@ -82,6 +82,7 @@ impl Game {
         source: &ObjectView,
         dealer: DamageSource,
         subject: DamageSubject,
+        player: Player,
     ) -> bool {
         match subject {
             DamageSubject::AnySources | DamageSubject::AnyNoncombatSources => true,
@@ -103,6 +104,10 @@ impl Game {
                 dealer.controller == source.controller && dealer.facts.legendary_creature
             }
             DamageSubject::Source => dealer.reference == source.reference,
+            DamageSubject::SourceWithTurnDamageToPlayerAtLeast(minimum) => {
+                dealer.reference == source.reference
+                    && self.damage_to_player_this_turn(source.reference, player) >= minimum
+            }
             DamageSubject::SourceOrControlledEnchantedCreature => {
                 dealer.reference == source.reference
                     || dealer.controller == source.controller
@@ -465,7 +470,7 @@ impl Game {
                         || (combat_only && !combat)
                         || (opponent_only && source.controller == player)
                         || enchanted_player.is_some_and(|enchanted| enchanted != player)
-                        || !self.damage_qualified(&source, dealer, subject)
+                        || !self.damage_qualified(&source, dealer, subject, player)
                     {
                         continue;
                     }

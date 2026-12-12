@@ -82,6 +82,7 @@ pub(super) struct PlayerDamageTurn<'a> {
 pub(super) struct TurnEventHistory {
     zone_changes: ZoneChangeTurnHistory,
     pub(super) damage_sources: [Vec<ObjectRef>; 2],
+    pub(super) damage_to_players: Vec<PlayerDamageHistoryView>,
     activated_permanents: Vec<ObjectRef>,
     plus_one_counter_recipients: [bool; 2],
 }
@@ -118,6 +119,7 @@ impl TurnEventHistory {
                 .iter()
                 .map(|rows| std::mem::size_of_val(rows.as_slice()))
                 .sum::<usize>()
+            + std::mem::size_of_val(self.damage_to_players.as_slice())
             + std::mem::size_of_val(self.activated_permanents.as_slice())
     }
 }
@@ -235,6 +237,19 @@ impl Game {
             .turn_event_history
             .as_ref()
             .is_some_and(|history| history.activated_permanents.binary_search(&object).is_ok())
+    }
+
+    pub(super) fn damage_to_players_this_turn(&self) -> &[PlayerDamageHistoryView] {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .map_or(&[], |history| history.damage_to_players.as_slice())
+    }
+
+    pub(super) fn damage_to_player_this_turn(&self, source: ObjectRef, player: Player) -> u128 {
+        let rows = self.damage_to_players_this_turn();
+        rows.binary_search_by_key(&(source, player), |row| (row.source, row.recipient))
+            .map_or(0, |index| rows[index].amount)
     }
 
     pub(super) fn record_damage_source_this_turn(&mut self, source: DamageSource) {

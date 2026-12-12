@@ -6,6 +6,7 @@ use super::*;
 #[derive(Clone, Hash, PartialEq, Eq)]
 pub(super) struct DamageHistory {
     sources: [Vec<ObjectRef>; 2],
+    damage_to_players: Vec<PlayerDamageHistoryView>,
     received: [bool; 2],
     by_color: [[u128; 5]; 2],
     permanents: Option<SharedVec<event_counter_core::PermanentDamageRecord>>,
@@ -17,6 +18,7 @@ impl DamageHistory {
         let players = [Player::P0, Player::P1];
         Self {
             sources: players.map(|p| game.damage_turn_facts(p).sources.to_vec()),
+            damage_to_players: game.damage_to_players_this_turn().to_vec(),
             received: game
                 .state
                 .players
@@ -41,9 +43,11 @@ impl DamageHistory {
     }
 
     fn write_to(&self, game: &mut Game) {
-        game.turn_event_history_mut()
-            .damage_sources
-            .clone_from(&self.sources);
+        let history = game.turn_event_history_mut();
+        history.damage_sources.clone_from(&self.sources);
+        history
+            .damage_to_players
+            .clone_from(&self.damage_to_players);
         game.state
             .permanent_damage_history
             .clone_from(&self.permanents);
@@ -93,6 +97,12 @@ impl FundingState<'_> {
             if let Err(index) = sources.binary_search(&source) {
                 sources.insert(index, source);
             }
+            event_counter_core::add_player_damage(
+                &mut history.damage_to_players,
+                source,
+                self.actor,
+                amount as u128,
+            );
             history.received[self.actor.index()] = true;
             damage_triggers::add_noncombat_color_totals(
                 &mut history.by_color[controller.index()],

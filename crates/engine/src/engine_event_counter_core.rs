@@ -19,6 +19,39 @@ pub struct PermanentDamageHistoryView {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
+pub struct PlayerDamageHistoryView {
+    pub source: ObjectRef,
+    pub recipient: Player,
+    pub amount: u128,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn add_player_damage(
+    rows: &mut Vec<PlayerDamageHistoryView>,
+    source: ObjectRef,
+    player: Player,
+    amount: u128,
+) {
+    match rows.binary_search_by_key(&(source, player), |row| (row.source, row.recipient)) {
+        Ok(i) => {
+            rows[i].amount = rows[i]
+                .amount
+                .checked_add(amount)
+                .capacity("player damage history exhausted")
+        }
+        Err(i) => rows.insert(
+            i,
+            PlayerDamageHistoryView {
+                source,
+                recipient: player,
+                amount,
+            },
+        ),
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) struct PermanentDamageRecord {
     pub(super) view: PermanentDamageHistoryView,

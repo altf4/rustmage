@@ -9574,6 +9574,8 @@ pub enum DamageSubject {
     ControlledLegendaryCreatures,
     ControlledFaceDownCreatures,
     Source,
+    /// Damage from this permanent, with an intervening threshold for this individual player.
+    SourceWithTurnDamageToPlayerAtLeast(u128),
     SourceOrControlledEnchantedCreature,
     Attached,
     Creatures {

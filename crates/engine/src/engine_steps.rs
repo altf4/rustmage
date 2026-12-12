@@ -392,6 +392,16 @@ impl Game {
         let Some(source) = item.source else {
             return false;
         };
+        if let TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::SourceWithTurnDamageToPlayerAtLeast(minimum),
+            ..
+        } = condition.event()
+            && item.damage_event.is_none_or(|event| {
+                self.damage_to_player_this_turn(source.object, event.player) < minimum
+            })
+        {
+            return false;
+        }
         if let TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(subtype) =
             condition.event()
             && item
