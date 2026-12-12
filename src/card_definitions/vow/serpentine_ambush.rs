@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::ReplaceTargetCreatureForm(AnimationSpec {
+            Instruction::ChangeTargetCreatureForm(AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Named(&["Serpent"]),
                 base: Some((5, 5)),

@@ -74,8 +74,10 @@ fn cobbled_lancer_and_skywarp_skaab_exile_exact_creature_cards() {
     let skaab = put(&mut g, p, "Skywarp Skaab", Zone::Hand);
     cast(&mut g, skaab, None);
     resolve(&mut g, |a| {
-        matches!(a, Action::ChooseResolutionCost { .. })
-            || matches!(a,Action::ChooseEffectObject{object}|Action::SelectResolutionExile{object} if choices.contains(&object.card))
+        matches!(
+            a,
+            Action::ChooseResolutionCost { .. } | Action::PayResolutionMana { .. }
+        ) || matches!(a,Action::ChooseEffectObject{object}|Action::SelectResolutionExile{object}|Action::ChooseAdditionalCost{object} if choices.contains(&object.card))
     });
     for id in choices {
         assert_eq!(g.object_view(id).zone, Zone::Exile);
