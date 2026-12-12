@@ -1756,6 +1756,11 @@ impl Game {
             if spec.min == 0 {
                 return true;
             }
+            if matches!(spec.rule, TargetRule::Grouped {
+                constraint: TargetGroupConstraint::OptionalOtherThanEarlierGroups, ..
+            }) {
+                return false;
+            }
             let mut count = [0usize; 2];
             let mut seen_kinds = 0u16;
             let mut seen_creature_types = [subtypes::CreatureTypeSet::default(); 2];
@@ -1959,6 +1964,11 @@ impl Game {
             masks.push(self.target_slot_mask(rule, target).unwrap());
             return card_type_assignment::distinct_type_assignment(&masks);
         }
+        if constraint == TargetGroupConstraint::OptionalOtherThanEarlierGroups {
+            return chosen.iter().all(|bound| {
+                bound.group >= group || bound.target != target || !self.same_target_object(*bound)
+            });
+        }
         if let TargetGroupConstraint::OtherThanGroup(first) = constraint {
             return chosen
                 .iter()
@@ -1971,7 +1981,8 @@ impl Game {
             return false;
         };
         match constraint {
-            TargetGroupConstraint::OtherThanGroup(_) | TargetGroupConstraint::TotalManaValueAtMost(_)
+            TargetGroupConstraint::OtherThanGroup(_) | TargetGroupConstraint::OptionalOtherThanEarlierGroups
+                | TargetGroupConstraint::TotalManaValueAtMost(_)
                 | TargetGroupConstraint::DistinctCardTypeSlots
                 | TargetGroupConstraint::DistinctColorSlots => unreachable!(),
             TargetGroupConstraint::TotalManaValueAtMostX => false,
@@ -3178,6 +3189,7 @@ impl Game {
                     | TargetGroupConstraint::ControllerOfPlayerGroup(_)
                     | TargetGroupConstraint::AttachedToGroup(_) => Some(Zone::Battlefield),
                     TargetGroupConstraint::OtherThanGroup(_)
+                    | TargetGroupConstraint::OptionalOtherThanEarlierGroups
                     | TargetGroupConstraint::SharedCreatureType
                     | TargetGroupConstraint::TotalManaValueAtMost(_) => None,
                     TargetGroupConstraint::TotalManaValueAtMostX => return false,

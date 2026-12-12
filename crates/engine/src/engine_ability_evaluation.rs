@@ -153,6 +153,16 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
     }
+    if let StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) = *fragment {
+        return world.attached(source, id).then(|| LayerSixGrant {
+            recipient: id,
+            toxic: 0,
+            requires_toxic: false,
+            keywords: Keywords::NONE,
+            abilities: vec![key(GrantedAbilityKind::ProtectionFromSubtype(subtype))],
+            mana: Vec::new(),
+        });
+    }
     let keywords = match *fragment {
         StaticAbilityFragment::LinkedExileKeywords(allowed)
         | StaticAbilityFragment::AttachedLinkedExileKeywords(allowed) => {
@@ -886,7 +896,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                 || source.zone == Zone::Command && source.card.is_emblem())
                 && source.card.static_ability_groups().iter().any(|group| {
                     group.fragments.iter().any(|fragment| {
-                        matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
+                        matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
                     })
                 })
         })
@@ -1240,6 +1250,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                         | StaticAbilityFragment::AttachmentToxic(_)
+                        | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
                         | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
                         | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                         | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }

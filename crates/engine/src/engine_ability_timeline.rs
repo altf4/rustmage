@@ -106,6 +106,7 @@ impl Card {
                             | StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
                             | StaticAbilityFragment::SourceOffTurnCreature
                             | StaticAbilityFragment::ControlledCreatureSubtype { .. }
+                            | StaticAbilityFragment::ControlledCreatureWithCounterSubtype { .. }
                             | StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones
                             | StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_)
                             | StaticAbilityFragment::AttachedAllCreatureTypes
@@ -156,6 +157,7 @@ impl Card {
                             | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                             | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | StaticAbilityFragment::AttachmentToxic(_)
+                            | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
                             | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
                             | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                             | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }

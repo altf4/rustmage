@@ -1330,7 +1330,8 @@ impl Game {
             TargetRule::Grouped {
                 constraint: TargetGroupConstraint::SameGraveyard
                     | TargetGroupConstraint::SharedCardType
-                    | TargetGroupConstraint::OtherThanGroup(_),
+                    | TargetGroupConstraint::OtherThanGroup(_)
+                    | TargetGroupConstraint::OptionalOtherThanEarlierGroups,
                 ..
             }
         ) {

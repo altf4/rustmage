@@ -394,6 +394,8 @@ pub enum TargetGroupConstraint {
     DifferentControllers,
     SameController,
     OtherThanGroup(u16),
+    /// An optional occurrence whose targets must differ from every earlier occurrence.
+    OptionalOtherThanEarlierGroups,
     TotalManaValueAtMost(u64),
     /// Bind the sole target group's combined mana-value budget to the packet's X.
     TotalManaValueAtMostX,
@@ -7655,6 +7657,7 @@ pub enum LiveStatRecipients {
     EquippedCreaturesYouControl,
     ModifiedCreaturesYouControl,
     CreaturesAttackingYou,
+    ControlledCreaturesWithCounter(CounterKind),
     Attached,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

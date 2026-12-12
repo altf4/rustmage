@@ -449,6 +449,8 @@ pub enum StaticAbilityFragment {
         grant: CreatureSubtypeGrant,
         required_subtype: Option<&'static str>,
     },
+    /// A controlled creature with the indicated counter gains an additional subtype.
+    ControlledCreatureWithCounterSubtype { counter: CounterKind, subtype: &'static str },
     /// Add the source's chosen type to controlled creatures and creature spells, and owned creature cards.
     ChosenCreatureSubtypeAcrossZones,
     /// Add this subtype to controlled creatures owned by another player.
@@ -611,6 +613,8 @@ pub enum StaticAbilityFragment {
     PlayerProtectionFromOpponents,
     /// This permanent has protection from sources with the specified effective subtype.
     ProtectionFromSubtype(&'static str),
+    /// Grant a separate instance to the exact enchanted or equipped permanent.
+    AttachmentProtectionFromSubtype(&'static str),
     ActivateControlledCreaturesAsHaste,
     PlayerHexproofIfSourceCounter {
         kind: CounterKind,
