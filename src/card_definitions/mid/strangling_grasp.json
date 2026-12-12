@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "579938f59094e18e393cb10595f48d5e42cd4f9e943895a54112fbb570e9155d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VengefulStrangler.java",
   "java_sha256": "2af1450621e6c97b133167664a6aca36831b507010fca2e49752da5a829f3577",
@@ -131,7 +131,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-midnight-hunt-release-notes",
-  "rules_tests": "tests/mid_cards_black_red.rs",
+  "rules_tests": "tests/mid_cards_black_red/transform_and_relics.rs::spectral_adversary_can_phase_the_grasps_bearer_in_response_to_its_upkeep",
   "scryfall_reference": {
     "scryfall_id": "d4054ae6-0227-4d99-8cb5-72e8b5d0b726",
     "set": "mid",

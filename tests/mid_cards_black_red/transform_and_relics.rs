@@ -281,3 +281,145 @@ fn smoldering_egg_counts_only_mana_spent_and_ashmouth_burns_on_later_spell_casts
     settle(&mut g);
     assert_eq!(life(&g, p.other()), 14);
 }
+
+#[test]
+fn strangler_returns_under_its_controller_on_an_opposing_creature_or_planeswalker() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let strangler = put(&mut g, p.other(), "Vengeful Strangler", Zone::Battlefield);
+    g.record_control(g.object_ref(strangler), p, None);
+    let own = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let enemy = put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let walker = put(
+        &mut g,
+        p.other(),
+        "Ajani, Caller of the Pride",
+        Zone::Battlefield,
+    );
+    g.add_counter(walker, CounterKind::Loyalty, 3);
+    let mut combat = g.clone();
+    combat.state.active = p.other();
+    attack(&mut combat, &[enemy]);
+    pair(&mut combat);
+    reject(
+        &mut combat,
+        Action::Block {
+            blocker: strangler,
+            attacker: enemy,
+        },
+    );
+    g.move_object(strangler, Zone::Graveyard);
+    g.prepare_triggers();
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(own),
+        },
+    );
+    for id in [walker, enemy] {
+        let mut branch = g.clone();
+        choose_target(&mut branch, Target::Card(id));
+        let mut gone = branch.clone();
+        gone.move_object(strangler, Zone::Exile);
+        gone.move_object(strangler, Zone::Graveyard);
+        settle(&mut gone);
+        assert_eq!(gone.object_view(strangler).zone, Zone::Graveyard);
+        settle(&mut branch);
+        let aura = branch.object_view(strangler);
+        assert_eq!(
+            (aura.card, aura.zone, aura.owner, aura.controller),
+            (
+                Card::from_name("Strangling Grasp").unwrap(),
+                Zone::Battlefield,
+                p.other(),
+                p
+            )
+        );
+        assert_eq!(aura.attached_to, Some(branch.object_ref(id)));
+        step(&mut branch, Step::Upkeep);
+        pair(&mut branch);
+        assert_eq!(branch.actor(), Some(p.other()));
+        let object = branch.object_ref(id);
+        act(&mut branch, Action::Sacrifice { object });
+        settle(&mut branch);
+        assert_eq!(
+            (
+                branch.object_view(id).zone,
+                branch.object_view(strangler).zone,
+                life(&branch, p.other())
+            ),
+            (Zone::Graveyard, Zone::Graveyard, 19)
+        );
+    }
+}
+
+#[test]
+fn spectral_adversary_can_phase_the_grasps_bearer_in_response_to_its_upkeep() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let bearer = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    let strangler = put(&mut g, p, "Vengeful Strangler", Zone::Battlefield);
+    g.move_object(strangler, Zone::Graveyard);
+    g.prepare_triggers();
+    choose_target(&mut g, Target::Card(bearer));
+    settle(&mut g);
+    assert_eq!(
+        g.object_view(strangler).attached_to,
+        Some(g.object_ref(bearer))
+    );
+    step(&mut g, Step::Upkeep);
+    act(&mut g, Action::Pass);
+    let adversary = cast_named(&mut g, p.other(), "Spectral Adversary", None);
+    pair(&mut g);
+    pair(&mut g);
+    act(&mut g, Action::ChooseX { value: 1 });
+    choose(&mut g, |a| matches!(a, Action::PayResolutionMana { .. }));
+    choose_target(&mut g, Target::Card(bearer));
+    pair(&mut g);
+    assert_eq!(g.counter_count(adversary, CounterKind::PlusOne), 1);
+    assert_eq!(
+        (g.object_view(bearer).zone, g.object_view(strangler).zone),
+        (Zone::PhasedOut, Zone::PhasedOut)
+    );
+    assert_eq!(g.state.stack.len(), 1);
+    let mut returned = g.clone();
+    returned.phase_in_for_untap(p.other());
+    returned.record_control(returned.object_ref(bearer), p, None);
+    returned.state_based_actions();
+    assert_eq!(returned.object_view(strangler).zone, Zone::Graveyard);
+    pair(&mut returned);
+    assert_eq!(returned.actor(), Some(p));
+    let object = returned.object_ref(bearer);
+    act(&mut returned, Action::Sacrifice { object });
+    settle(&mut returned);
+    assert_eq!((life(&returned, p), life(&returned, p.other())), (19, 20));
+
+    pair(&mut g);
+    let missing = g.object_ref(bearer);
+    reject(&mut g, Action::Sacrifice { object: missing });
+    let object = g.object_ref(adversary);
+    let choice = Action::Sacrifice { object };
+    let start = g.snapshot();
+    let mut indexed = g.clone();
+    let index = indexed
+        .legal_actions()
+        .iter()
+        .position(|a| *a == choice)
+        .unwrap();
+    indexed
+        .apply_index(p.other(), indexed.revision(), index)
+        .unwrap();
+    act(&mut g, choice.clone());
+    assert_eq!(g.snapshot(), indexed.snapshot());
+    g.restore(&start).unwrap();
+    act(&mut g, choice);
+    settle(&mut g);
+    assert_eq!(
+        (
+            g.object_view(adversary).zone,
+            life(&g, p),
+            life(&g, p.other())
+        ),
+        (Zone::Graveyard, 20, 19)
+    );
+}
