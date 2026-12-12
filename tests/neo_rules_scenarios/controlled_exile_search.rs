@@ -33,7 +33,7 @@ fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
 }
 fn pick(game: &Game, id: CardId) -> Action {
-    Action::ChooseEffectObject {
+    Action::SelectResolutionExile {
         object: game.object_ref(id),
     }
 }

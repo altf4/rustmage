@@ -75,7 +75,7 @@ fn defender_returns_a_nonland_and_the_original_attacker_gets_its_mana_value() {
             act(&mut game, Action::Pass);
             act(&mut game, Action::Pass);
             assert_eq!(game.actor(), Some(defender));
-            let select = |game: &Game, card| Action::ChooseEffectObject {
+            let select = |game: &Game, card| Action::SelectGraveyardReturn {
                 object: game.object_ref(card),
             };
             for illegal in [land, foreign] {
@@ -105,7 +105,7 @@ fn defender_returns_a_nonland_and_the_original_attacker_gets_its_mana_value() {
         game.move_object(source, Zone::Battlefield);
         act(&mut game, Action::Pass);
         act(&mut game, Action::Pass);
-        let action = Action::ChooseEffectObject {
+        let action = Action::SelectGraveyardReturn {
             object: game.object_ref(first),
         };
         act(&mut game, action);
