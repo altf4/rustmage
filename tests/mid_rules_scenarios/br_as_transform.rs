@@ -128,3 +128,63 @@ fn day_during_untap_finishes_its_attachment_before_the_enchanted_players_upkeep(
     settle(&mut g);
     assert_eq!(g.state.players[p.index()].life, 19);
 }
+
+#[test]
+fn an_entry_choice_finishes_before_the_attaching_transform_and_following_instruction() {
+    const RETURNING: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            origin: ActivationOrigin::Graveyard,
+            cost: ActivationCost::ZERO,
+            guard: ActivationGuard::Always,
+            cycling: false,
+            exhaust: false,
+            once_per_turn: false,
+            sorcery: true,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::ReturnGraveyardSourceTransformed,
+                Instruction::GainLife(PlayerSet::Controller, 4),
+            ],
+        }],
+        ..FRONT
+    };
+    const CHOOSING: CardRules = CardRules {
+        extras: &CardExtras {
+            bound_face: Some(DayNight::Night),
+            entry_choice: Some(EntryChoiceKind::NumberRange {
+                minimum: 1,
+                maximum: 2,
+            }),
+            ..CardExtras::EMPTY
+        },
+        ..BACK
+    };
+    let front = Card::from_name("Grievous Wound").unwrap();
+    let f = fixture_rules::activate(&[(front, &RETURNING), (Card::HillGiant, &CHOOSING)]);
+    f.pair_faces(front, Card::HillGiant);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.become_day_night(DayNight::Day);
+    let curse = spawn(&mut g, p, front, Zone::Graveyard);
+    choose(
+        &mut g,
+        |a| matches!(a, Action::Activate {card, ability: 0,..} if *card == curse),
+    );
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    act(
+        &mut g,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::Number(1),
+        },
+    );
+    assert_eq!(g.observe(p).as_transform, Some(g.object_ref(curse)));
+    assert_eq!(g.state.players[p.index()].life, 20);
+    reject(&mut g, Action::Pass);
+    act(
+        &mut g,
+        Action::ChooseAuraPlayerAttachment { player: p.other() },
+    );
+    assert_eq!(g.state.players[p.index()].life, 24);
+    assert_eq!(g.object_view(curse).attached_to_player, Some(p.other()));
+}
