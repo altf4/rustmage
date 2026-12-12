@@ -196,7 +196,7 @@ impl Card {
                             | StaticAbilityFragment::SourceConditionalTapMana { .. }
                             | StaticAbilityFragment::ControlledTokenTapMana { .. }
                             | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                            | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
+                            | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
                             | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
                             | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                             | StaticAbilityFragment::CounterKeyword(..)

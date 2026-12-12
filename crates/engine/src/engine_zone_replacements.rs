@@ -31,7 +31,9 @@ pub(super) fn exile_on_battlefield_exit<W: CharacteristicWorld + ?Sized>(
     };
     let mut grants = rows.iter().filter(|grant| {
         grant.recipient == object
-            && grant.kind == SelfGrantedAbilityKind::ExileOnLeavingBattlefield
+            && (grant.kind == SelfGrantedAbilityKind::ExileOnLeavingBattlefield
+                || requested == Zone::Graveyard
+                    && grant.kind == SelfGrantedAbilityKind::ExileOnDeath)
             && grant
                 .expires_turn
                 .is_none_or(|turn| turn == world.game().state.turn)

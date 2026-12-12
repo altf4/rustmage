@@ -529,7 +529,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::SourceConditionalTapMana { .. }
                             | crate::cards::StaticAbilityFragment::ControlledTokenTapMana { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | crate::cards::StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
                             | crate::cards::StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
                             | crate::cards::StaticAbilityFragment::ControlledArtifactFood(_)
                             | crate::cards::StaticAbilityFragment::OtherCreaturesFood(_)

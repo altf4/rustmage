@@ -1331,6 +1331,8 @@ pub enum ManaProduction {
     /// Tap mana of one of the recipient's colors, usable only while it has a
     /// different activated ability. The ability itself is still granted.
     SourceColorsWithOtherActivation,
+    /// Add one mana of any of the mana ability source’s current colors.
+    SourceColors,
     ChoiceStat {
         colors: u8,
         amount: &'static StatValue,
@@ -1473,6 +1475,7 @@ impl ManaProduction {
             | Self::ColorsAmongControlledPermanents
             | Self::TapLegendaryPermanentColor
             | Self::SourceColorsWithOtherActivation
+            | Self::SourceColors
             | Self::ChoiceStat { .. }
             | Self::SourcePower { .. }
             | Self::SacrificeManaValue(_)

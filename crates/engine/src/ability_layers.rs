@@ -965,6 +965,12 @@ pub enum StaticAbilityFragment {
         subtype: &'static str,
         production: ManaProduction,
     },
+    /// A single tap mana ability for controlled permanents matching both effective kind and subtype.
+    ControlledKindAndSubtypeTapMana {
+        kinds: u16,
+        subtype: &'static str,
+        production: ManaProduction,
+    },
     /// Other controlled permanents of this subtype gain the indexed mana ability.
     OtherControlledSubtypeTapManaActivation {
         subtype: &'static str,

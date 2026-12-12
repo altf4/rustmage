@@ -1902,7 +1902,8 @@ pub(super) trait CharacteristicWorld {
             | StaticAbilityFragment::SourceConditionalTapMana { production, .. }
             | StaticAbilityFragment::ControlledTokenTapMana { production, .. }
             | StaticAbilityFragment::ControlledSubtypeTapMana { production, .. }
-            | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { production, .. } => {
+            | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { production, .. }
+            | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { production, .. } => {
                 production
             }
             _ => return None,
@@ -1938,6 +1939,10 @@ pub(super) trait CharacteristicWorld {
             }
             StaticAbilityFragment::ControlledSubtypeTapMana { subtype, .. } => {
                 own && self.subtypes(id).has(target.card, subtype)
+            }
+            StaticAbilityFragment::ControlledKindAndSubtypeTapMana { kinds, subtype, .. } => {
+                own && self.kinds(id) & kinds != 0
+                    && self.subtypes(id).has(self.definition(id), subtype)
             }
             StaticAbilityFragment::ControlledKindOrSubtypeTapMana { kinds, subtype, .. } => {
                 own && (self.kinds(id) & kinds != 0
@@ -2586,7 +2591,7 @@ impl ManaProduction {
                 Self::split_for_power(first, second, power)
             }
             Self::AnyColorChangingSource(amount) => Self::any_color(amount),
-            Self::SourceColorsWithOtherActivation => {
+            Self::SourceColorsWithOtherActivation | Self::SourceColors => {
                 let mask = world.colors(source);
                 if mask == 0 {
                     Self::Fixed([0; 6])

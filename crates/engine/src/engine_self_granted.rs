@@ -15,6 +15,8 @@ pub enum SelfGrantedAbilityKind {
     AttacksEachCombat,
     /// Replace this permanent's departure from the battlefield with exile.
     ExileOnLeavingBattlefield,
+    /// Replace this exact permanent’s move from battlefield to graveyard with exile.
+    ExileOnDeath,
     /// This permanent has first strike on its current controller's turn.
     OwnTurnFirstStrike,
     /// Other creatures controlled by the current controller of this exact permanent.
@@ -312,6 +314,7 @@ impl Game {
                     SelfGrantedAbilityKind::Activated { .. }
                         | SelfGrantedAbilityKind::AttacksEachCombat
                         | SelfGrantedAbilityKind::ExileOnLeavingBattlefield
+                        | SelfGrantedAbilityKind::ExileOnDeath
                 ) {
                     None
                 } else {

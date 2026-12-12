@@ -12420,6 +12420,7 @@ impl Game {
                         | ManaProduction::CraftMaterialColors
                         | ManaProduction::LinkedExileCardColor
                         | ManaProduction::SourceColorsWithOtherActivation
+                        | ManaProduction::SourceColors
                         | ManaProduction::DistinctCreaturePowers
                         | ManaProduction::CountSubtype { .. }
                         | ManaProduction::SourcePower { .. }
