@@ -1,6 +1,7 @@
 #[path = "../support/mod.rs"]
 mod support;
 
+mod black_red_triggers;
 mod class_rules;
 mod combat_and_lands;
 mod copy_triggers;

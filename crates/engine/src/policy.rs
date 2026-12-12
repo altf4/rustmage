@@ -423,6 +423,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::AnnounceFreeCounterGraveyard { .. }
             | Action::AnnounceSourceGraveyard { .. }
             | Action::AnnounceSelectedOutsidePermanent { .. }
+            | Action::AnnounceSelectedOutsideSpell { .. }
             | Action::AnnounceFreeGraveyardPermanent { .. }
             | Action::AnnounceFreeGraveyardAdditionalCosts { .. }
             | Action::AnnounceFreeFromPermission { .. }
@@ -484,6 +485,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceSplit { .. } => 79,
             Action::AnnouncePlot { .. }
             | Action::SelectOutsideSourcePlay { .. }
+            | Action::SelectGrantedOutsidePlay { .. }
             | Action::AnnounceForetell { .. }
             | Action::AnnounceLibraryTopPlot { .. }
             | Action::BeginFaceUp { .. }
@@ -688,6 +690,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::PlayExileAllowanceLand { .. }
             | Action::AttemptHiddenLinkedPlay { .. }
             | Action::PlayLinkedFreeLand { .. }
+            | Action::PlayLinkedPaidLand { .. }
+            | Action::PlayLandBack { .. }
             | Action::PlayResolutionLandBack { .. }
             | Action::PlayCollectedExileLand { .. }
             | Action::PlayGraveyardPermanent {

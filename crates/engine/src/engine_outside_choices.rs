@@ -306,6 +306,7 @@ impl Game {
                 choice: None,
                 pending_entry: None,
                 pool_versions: [0; 2],
+                plays_remaining: [0; 2],
                 next_choice_id: 0,
                 known: [Vec::new(), Vec::new()],
             })

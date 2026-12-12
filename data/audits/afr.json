@@ -2630,7 +2630,7 @@
       "oracle_text_sha256": "8f1c7197c9202cdb35035ce96c8b88d6ba13bc0b8379609cf9bd916ede8c8303",
       "response_sha256": "d8f802bb5a790758a5f03c823817d03ffc77d4cee6fda8c969fac82c8c1bc28b",
       "existing_definition": null,
-      "rules_and_scenarios": "At real creature cast, compare effective creature subtypes on the spell against all creatures currently controlled **and** all creature cards in caster's graveyard. Add cast filter for both zones, including changeling/type-changing effects and typeless creatures. Reuse copy captured **exact** spell (choices, X, permanent spell token on resolution). Each exclusion independently prevents trigger. Grave card leaves after cast and battlefield creature gains a type after cast cannot change qualification. Counter original in response, no copy of departed spell. Copies are not cast."
+      "rules_and_scenarios": "At real creature cast, compare effective creature subtypes on the spell against all creatures currently controlled **and** all creature cards in caster's graveyard. Add cast filter for both zones, including changeling/type-changing effects and typeless creatures. Reuse copy captured **exact** spell (choices, X, permanent spell token on resolution). Each exclusion independently prevents trigger. Grave card leaves after cast and battlefield creature gains a type after cast cannot change qualification. Counter the original in response and copy its last-known stack characteristics. Copies are not cast."
     },
     {
       "oracle_id": "1a168ba5-8e11-41dd-8f8a-8cb23bbde056",
