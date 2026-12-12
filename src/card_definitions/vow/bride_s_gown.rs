@@ -18,21 +18,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         equipment: Some(BASE),
         ..CardExtras::EMPTY
     },
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStats(BASE.stats)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::AttachmentStats(BASE.stats),
+            StaticAbilityFragment::AttachmentConditionalBonus {
                 condition: StatValue::NamedEquipmentOnControlledCreature("Groom's Finery"),
                 bonus: EXTRA,
-            }],
-        },
-    ],
+            },
+        ],
+    }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost {

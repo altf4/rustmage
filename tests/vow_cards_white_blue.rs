@@ -80,3 +80,6 @@ mod other_white;
 
 #[path = "vow_cards_white_blue/final_faces.rs"]
 mod final_faces;
+
+#[path = "vow_cards_white_blue/kindred.rs"]
+mod kindred;

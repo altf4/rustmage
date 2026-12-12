@@ -50,6 +50,27 @@ fn brides_gown_follows_the_named_equipment_on_a_creature_its_controller_controls
             g.object_view(own).keywords.contains(Keywords::FIRST_STRIKE),
             bonus
         );
+        if bonus {
+            let mut blanked = g.clone();
+            let blank = put(&mut blanked, p, "Tamiyo's Compleation", Zone::Hand);
+            cast(&mut blanked, blank, Some(Target::Card(gown)));
+            act(&mut blanked, Action::Pass);
+            act(&mut blanked, Action::Pass);
+            assert_eq!(
+                blanked.object_view(gown).attached_to,
+                Some(blanked.object_ref(own))
+            );
+            assert_eq!(stats(&blanked, own), (2, 2));
+            assert!(
+                !blanked
+                    .object_view(own)
+                    .keywords
+                    .contains(Keywords::FIRST_STRIKE)
+            );
+            settle(&mut blanked);
+            assert_eq!(blanked.object_view(gown).attached_to, None);
+            assert_eq!(stats(&blanked, own), (2, 2));
+        }
     }
 }
 
