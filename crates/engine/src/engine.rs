@@ -4187,6 +4187,9 @@ pub struct PlayerView {
     pub turn_cast_grants: Option<PlayerCastGrantsView>,
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub next_enchantment_creature_entry_counters: u64,
+    /// Current-turn card types of permanents put into this player’s graveyard from the battlefield.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub permanent_types_put_into_graveyard: Option<u16>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub colored_spell_reductions: Vec<ColoredSpellReductionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -14777,6 +14780,12 @@ impl Game {
                     .roles
                     .as_ref()
                     .map_or(0, |r| r.next_enchantment_creature_entry_counters[i]),
+                permanent_types_put_into_graveyard: {
+                    let kinds = self
+                        .zone_change_turn_history()
+                        .owned_permanent_graveyard_types[i];
+                    (kinds != 0).then_some(kinds)
+                },
                 colored_spell_reductions: self.colored_spell_reductions_view(i),
                 kind_spell_reductions: self.kind_spell_reductions_view(i),
                 turns_to_skip: s.turn_skips.as_ref().map_or(0, |v| v[i]),

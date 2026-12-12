@@ -9433,6 +9433,8 @@ pub enum StepGuard {
     OtherControlledCreatureWithAttachedSubtype(&'static str),
     PermanentLeftBattlefieldThisTurn,
     PermanentPutIntoGraveyardThisTurn,
+    /// A permanent with any of these types went from the battlefield to your graveyard.
+    OwnedPermanentTypePutIntoGraveyardThisTurn(u16),
     /// A permanent actually moved from the battlefield to this player's hand.
     PermanentReturnedToYourHandThisTurn,
     /// Either player warped a spell or a nonland permanent left this turn.

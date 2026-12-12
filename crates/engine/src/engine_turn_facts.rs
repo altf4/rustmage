@@ -11,6 +11,7 @@ pub(super) struct ZoneChangeTurnHistory {
     pub(super) artifact_permanent_arrivals: u64,
     pub(super) artifact_sacrifices: [bool; 2],
     pub(super) permanent_put_into_graveyard: bool,
+    pub(super) owned_permanent_graveyard_types: [u16; 2],
     pub(super) controlled_non_skeleton_creature_died: [bool; 2],
     pub(super) artifact_entries: [u64; 2],
     pub(super) removed_named_counters: [u128; 2],
@@ -19,6 +20,18 @@ pub(super) struct ZoneChangeTurnHistory {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ZoneChangeTurnHistory {
+    pub(super) fn record_battlefield_departure(
+        &mut self,
+        owner: Player,
+        kinds: u16,
+        destination: Zone,
+    ) {
+        if destination == Zone::Graveyard {
+            self.permanent_put_into_graveyard = true;
+            self.owned_permanent_graveyard_types[owner.index()] |= kinds;
+        }
+    }
+
     pub(super) fn record_artifact_entry(&mut self, controller: Player, amount: u64) {
         let count = &mut self.artifact_entries[controller.index()];
         *count = count
@@ -167,8 +180,8 @@ impl Game {
         let artifact_permanent = permanent && before.kinds & 16 != 0;
         if creature_card || permanent {
             let history = &mut self.turn_event_history_mut().zone_changes;
-            history.permanent_put_into_graveyard |= permanent;
             if permanent {
+                history.record_battlefield_departure(owner, before.kinds, Zone::Graveyard);
                 history.graveyard_permanent_named_counters |=
                     CounterAmounts::from(&before.counters).named_mask();
                 let non_skeleton_death =

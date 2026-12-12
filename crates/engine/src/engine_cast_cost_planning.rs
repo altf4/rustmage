@@ -1082,8 +1082,8 @@ impl FundingState<'_> {
                     };
                     if before_zone == Zone::Battlefield && zone != Zone::Battlefield {
                         n.permanent_left_battlefield[controller.index()] = true;
-                        n.zone_change_turn_history.permanent_put_into_graveyard |=
-                            zone == Zone::Graveyard;
+                        n.zone_change_turn_history
+                            .record_battlefield_departure(owner, kinds, zone);
                         if zone == Zone::Graveyard {
                             n.zone_change_turn_history
                                 .graveyard_permanent_named_counters |=

@@ -584,8 +584,17 @@ impl Game {
             }
             StepGuard::SecondMainPhase => return self.second_main_phase(),
             StepGuard::SourceSneakedThisTurn => return self.source_sneaked_this_turn(source),
+            StepGuard::OwnedPermanentTypePutIntoGraveyardThisTurn(kinds) => {
+                return world
+                    .zone_change_turn_history()
+                    .owned_permanent_graveyard_types[player.index()]
+                    & kinds
+                    != 0;
+            }
             StepGuard::PermanentPutIntoGraveyardThisTurn => {
-                return self.zone_change_turn_history().permanent_put_into_graveyard;
+                return world
+                    .zone_change_turn_history()
+                    .permanent_put_into_graveyard;
             }
             StepGuard::PermanentLeftBattlefieldThisTurn => {
                 return p.turn_facts.permanent_left_battlefield;

@@ -544,6 +544,12 @@ impl FundingState<'_> {
             StepGuard::NoExtraTurnBegunThisGame => !state.has_begun_extra_turn_this_game,
             StepGuard::SecondMainPhase => self.game.second_main_phase(),
             StepGuard::SourceSneakedThisTurn => self.game.source_sneaked_this_turn(source),
+            StepGuard::OwnedPermanentTypePutIntoGraveyardThisTurn(kinds) => {
+                self.zone_change_turn_history
+                    .owned_permanent_graveyard_types[player.index()]
+                    & kinds
+                    != 0
+            }
             StepGuard::PermanentPutIntoGraveyardThisTurn => {
                 self.zone_change_turn_history.permanent_put_into_graveyard
             }
@@ -1864,8 +1870,11 @@ impl FundingState<'_> {
             }
             if m.before.zone == Zone::Battlefield && m.destination != Zone::Battlefield {
                 next.permanent_left_battlefield[m.before.controller.index()] = true;
-                next.zone_change_turn_history.permanent_put_into_graveyard |=
-                    m.destination == Zone::Graveyard;
+                next.zone_change_turn_history.record_battlefield_departure(
+                    m.before.owner,
+                    m.before.kinds,
+                    m.destination,
+                );
                 next.void_active_this_turn |= m.before.kinds & 2 == 0;
                 if m.destination == Zone::Graveyard && m.before.is_creature() {
                     next.zone_change_turn_history
