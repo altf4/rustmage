@@ -11025,22 +11025,8 @@ impl Game {
                     a.add_cast_cost_clause(CastCostClause::Life(value));
                 }
                 let a = self.state.announcing.as_ref().unwrap();
-                if a.item
-                    .source
-                    .expect("object-backed announcement")
-                    .card
-                    .targets_up_to_x()
-                    || self.exact_x_target_group(&a.item).is_some()
-                    || a.declares_target_value_x()
-                {
-                    let plan = self.target_spec(&a.item);
-                    self.state.announcing.as_mut().unwrap().plan = plan;
-                } else if a.item.kind == StackKind::Spell
-                    && a.plan.chosen_x_mana_ceiling().is_some()
-                {
-                    let plan = a.plan.bind_chosen_x_mana_ceiling(value);
-                    self.state.announcing.as_mut().unwrap().plan = plan;
-                }
+                let plan = self.chosen_x_target_plan(a, value);
+                self.state.announcing.as_mut().unwrap().plan = plan;
                 self.continue_announcement_choices(false);
             }
             Action::ChooseLibraryCastPermission { with_counter } => {

@@ -297,18 +297,7 @@ impl Game {
             if let Some(a) = current {
                 let mut candidate = a.clone();
                 candidate.item.x = Some(x);
-                if self.exact_x_target_group(&candidate.item).is_some()
-                    || card.targets_up_to_x()
-                    || candidate.item.program().is_some_and(|(_, program)| {
-                        matches!(
-                            program.first(),
-                            Some(Instruction::UpToTargets(AmountValue::ChosenX))
-                        )
-                    })
-                {
-                    candidate.plan = self.target_spec(&candidate.item);
-                }
-                candidate.plan = candidate.plan.bind_chosen_x_mana_ceiling(x);
+                candidate.plan = self.chosen_x_target_plan(&candidate, x);
                 return candidate
                     .cost_options()
                     .any(|cost| self.announcement_cost_fundable(&candidate, cost));

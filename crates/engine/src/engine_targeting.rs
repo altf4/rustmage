@@ -1572,6 +1572,36 @@ impl Game {
         }
     }
 
+    /// Rebind target counts and mana-value limits after choosing X in both the real and projected announcement.
+    pub(super) fn chosen_x_target_plan(&self, a: &Announcement, x: u32) -> TargetPlan {
+        let item = &a.item;
+        let dynamic = item.program().is_some_and(|(plan, program)| {
+            matches!(
+                program.first(),
+                Some(Instruction::UpToTargets(AmountValue::ChosenX))
+            ) || matches!(
+                plan.single(),
+                Some(TargetSpec {
+                    rule: TargetRule::Grouped {
+                        constraint: TargetGroupConstraint::TotalManaValueAtMostX,
+                        ..
+                    },
+                    ..
+                })
+            )
+        });
+        let plan = if dynamic
+            || self.exact_x_target_group(item).is_some()
+            || item.source.is_some_and(|s| s.card.targets_up_to_x())
+            || a.declares_target_value_x()
+        {
+            self.target_spec(item)
+        } else {
+            a.plan
+        };
+        plan.bind_chosen_x_mana_ceiling(x)
+    }
+
     pub(super) fn exact_x_target_group(&self, item: &SpellView) -> Option<(u16, usize)> {
         let (_, program) = item.program()?;
         let group = program.iter().find_map(|instruction| match instruction {
