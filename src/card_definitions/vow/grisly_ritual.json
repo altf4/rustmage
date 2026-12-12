@@ -4,7 +4,7 @@
   "oracle_id": "56c78349-e4fa-48ba-ae8e-d2312ae6edc6",
   "facts_sha256": "adfc33df8d5ceabbce8ac954ee0821c76549d30dfc68a37f1f473f4ccb6b1964",
   "physical_metadata_sha256": "50e8c074a3ad4b0e5ad04dd825f198b043657f780de0af5002e38b9f59281b6c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GrislyRitual.java",
   "java_sha256": "0aac999ba737f6fe37dea8f9b5c8771ca2adc643093c9782c88591ae7935625d",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::blood_spells_apply_their_effects_before_creating_tokens",
   "scryfall_reference": {
     "scryfall_id": "53cdf2ab-3acd-49bd-8273-84c1cfc92883",
     "set": "vow",

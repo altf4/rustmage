@@ -4,7 +4,7 @@
   "oracle_id": "7e165b4e-4c8f-4a0f-bd6e-7b0a15b12d1d",
   "facts_sha256": "3823f0a8c315647ed5ca6fa4c6f2360bb666aa5b0af3962473b93bc88053b0c8",
   "physical_metadata_sha256": "9772e4f7062ba4f8d6d293c8703cbf33a5f905cb02d046f8ab8312f78e2a52d1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodcrazedSocialite.java",
   "java_sha256": "745c8ea735cefb9ec88cbd2c85fa4b2847459e771a40e3403bcc2655e5907a4a",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::blood_attackers_choose_whether_to_pay_and_combat_damage_creates_blood",
   "scryfall_reference": {
     "scryfall_id": "8b12c378-1103-4a50-88fa-cf5a2deef463",
     "set": "vow",

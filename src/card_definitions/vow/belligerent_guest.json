@@ -4,7 +4,7 @@
   "oracle_id": "417e798d-9ca6-4cd0-adb4-f61d3becb201",
   "facts_sha256": "740781c8023939981c33fc6dcdad7123121d66862dcdd2ace36e4587d7282bae",
   "physical_metadata_sha256": "2ea293c93d44e57584b5a2204c1826b0c0abd67cc60df5e3b1b95aad303bee1d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BelligerentGuest.java",
   "java_sha256": "9badb3a523712ad524fa188d145243b066ef9aedb3d791663237ac31ea5eb2f4",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::blood_attackers_choose_whether_to_pay_and_combat_damage_creates_blood",
   "scryfall_reference": {
     "scryfall_id": "1bb844c4-f41c-4411-a80a-c19e1d97b272",
     "set": "vow",

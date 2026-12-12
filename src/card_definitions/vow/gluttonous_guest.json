@@ -4,7 +4,7 @@
   "oracle_id": "2d338aa5-22bc-4cc4-a1e0-cc5018ce001e",
   "facts_sha256": "805d0dcc0e9e2bc5ad8b31eb6e788aed31f2a422c8ddf3e56be9c0814f2e6285",
   "physical_metadata_sha256": "5bb47e255cbe4426fae90f5df1b95e4321bb3eed3077a6bfe5f0218cd58b0d08",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GluttonousGuest.java",
   "java_sha256": "9c0d11afc78638e5fe71ff712b00c41663b81e3af7df44975a1fac8dadde46a1",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::blood_permanents_create_their_printed_cohorts_and_drain_or_gain_life",
   "scryfall_reference": {
     "scryfall_id": "18c07288-1c71-4e71-bdf5-910eb583a1d8",
     "set": "vow",

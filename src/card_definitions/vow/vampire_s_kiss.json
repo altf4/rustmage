@@ -4,7 +4,7 @@
   "oracle_id": "105cea6e-18e9-4dec-a533-0dca4d41320b",
   "facts_sha256": "5c2d85fe114ded2d26fb0b80a4a0bea1d22cde60bf9aea1cc478a980d9ee1d50",
   "physical_metadata_sha256": "b55b184fd894e8e692e4ff5ff0519edc62f09045f42d584b1404804accba1e49",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VampiresKiss.java",
   "java_sha256": "7f7635f9b886ff51dcd66fd9e9e5fcd4325b25daf40fbf00ad693e3decce0a42",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::blood_spells_apply_their_effects_before_creating_tokens",
   "scryfall_reference": {
     "scryfall_id": "974bf8cc-4259-48cc-8e7f-1580bb010d3f",
     "set": "vow",

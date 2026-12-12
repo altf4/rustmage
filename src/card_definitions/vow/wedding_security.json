@@ -4,7 +4,7 @@
   "oracle_id": "86360908-6b8b-4c1c-9e10-4f3d389aaa3e",
   "facts_sha256": "b4f3970e19489ae1dc72ce379e2f8e79b377f52782d1f8f4b39b765f8472c914",
   "physical_metadata_sha256": "7b14b98bade7ad30a8fcc30cbbaabc4f18898ce114f275a3d17727e6dbf6e831",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WeddingSecurity.java",
   "java_sha256": "8f5a7d53e547d44a5e42c7245f1844c53286538747d4e5a58aa2e8f6f586149a",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::blood_attackers_choose_whether_to_pay_and_combat_damage_creates_blood",
   "scryfall_reference": {
     "scryfall_id": "1ddfdd10-2a99-4376-abee-f868b0d5e7c1",
     "set": "vow",

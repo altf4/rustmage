@@ -4,7 +4,7 @@
   "oracle_id": "cef82674-1f61-407b-801b-a76a3803e598",
   "facts_sha256": "e98b98d5d84975a80fccf11a6eb5ca56ed796a5aa4eb6442aa06831a1d5b409d",
   "physical_metadata_sha256": "993b3facab3ac72e8b559955381c3975c4fca5fbd0c0ebfa532207e00fa5168e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VoldarenEpicure.java",
   "java_sha256": "2c8e448e09181edb7f9b66c9c775c98d72e06a5ed845edc4e47dc311b471be89",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::blood_permanents_create_their_printed_cohorts_and_drain_or_gain_life",
   "scryfall_reference": {
     "scryfall_id": "ae154e64-f626-45fb-bd52-840c1c27b2d3",
     "set": "vow",
