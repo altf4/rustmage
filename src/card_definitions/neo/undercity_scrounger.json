@@ -4,7 +4,7 @@
   "oracle_id": "2750451f-348e-452f-88d0-bc921c46e8cc",
   "facts_sha256": "9a9021f2637f2649007765f6263138e01a1e2b554b3b983e6e6727399f684f57",
   "physical_metadata_sha256": "8f06195bc0b7dd3f9f5283ae26f2d1fd1186536261b70e2d3b0dff3bfa11fae3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UndercityScrounger.java",
   "java_sha256": "0f29e4b238ac2aa48f999e28b59078cf5295e37cc83ae5cbb6a53aca3fc8cac5",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::paid_activations_consume_their_own_resources",
   "scryfall_reference": {
     "scryfall_id": "6319b84b-8a3d-4bc8-af48-8b500f124be1",
     "set": "neo",

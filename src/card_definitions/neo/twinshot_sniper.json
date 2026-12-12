@@ -4,7 +4,7 @@
   "oracle_id": "b72fd535-0051-4f59-9d99-75895f751006",
   "facts_sha256": "2b3b1e4e4a05c5f015cd7620d1d2634c08d7ed4f771a80060b80ea6e66788f57",
   "physical_metadata_sha256": "2819774f6d45fca0c06043a8b2555078842bba4ef2cfdf577c3e9c2f427e11cb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TwinshotSniper.java",
   "java_sha256": "74c39240053c98ec77b388bfe303a6fccf87275e4d33130376e5bf8d8ca4e03f",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::channel_abilities_pay_from_hand_and_the_creatures_keep_their_battlefield_abilities",
   "scryfall_reference": {
     "scryfall_id": "08a86009-4637-4b6c-9d36-367151583668",
     "set": "neo",

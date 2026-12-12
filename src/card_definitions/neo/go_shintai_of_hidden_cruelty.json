@@ -4,7 +4,7 @@
   "oracle_id": "ff8cf669-a38a-44ae-baff-420f59492371",
   "facts_sha256": "cc57cd7bbd6e0e44b68973ae3f5a76004e471c9859f0527500e166e50ccea3a2",
   "physical_metadata_sha256": "44cd1217adfebf72d502b7337072991b6060c94958e06397636b7fa6a2928021",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoShintaiOfHiddenCruelty.java",
   "java_sha256": "6f087bff484cd0212d0c8366510fa86f10fb122e6e1d0c9ee720d34c19ee2081",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::shrine_payment_creates_a_new_trigger_and_counts_living_shrines",
   "scryfall_reference": {
     "scryfall_id": "45e1ff1e-916b-4455-84cb-4125a79d76de",
     "set": "neo",

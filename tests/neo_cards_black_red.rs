@@ -140,3 +140,5 @@ fn reconfigure_equipment_pays_the_printed_cost_and_moves_its_grants() {
 
 #[path = "neo_cards_black_red/ninjas.rs"]
 mod ninjas;
+#[path = "neo_cards_black_red/spells_and_activations.rs"]
+mod spells_and_activations;

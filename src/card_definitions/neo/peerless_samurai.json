@@ -4,7 +4,7 @@
   "oracle_id": "fe3b0393-dc50-4fa6-9b3f-1175a6a825e4",
   "facts_sha256": "0721a271344b7d5c3b34a9af67ff32ddd71966fa06f3a2efbc78d1cb83d27cba",
   "physical_metadata_sha256": "50a74114569388a4eadd9fbfd5023d7d55efe0aac0504cd261f8a491b8d7dcc9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PeerlessSamurai.java",
   "java_sha256": "edfd29c8e822a4d0a63a68334267e495f04dbdb59d4bd6e61d0fc52e84062b79",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::a_single_qualifying_attack_generates_each_printed_reward",
   "scryfall_reference": {
     "scryfall_id": "e5b2176d-8925-4474-9d3e-1c97192715fb",
     "set": "neo",

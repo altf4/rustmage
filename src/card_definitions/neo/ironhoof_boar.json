@@ -4,7 +4,7 @@
   "oracle_id": "90266ce6-4360-4de4-9b06-adff7d6c378b",
   "facts_sha256": "ccd34cfdd2c5d108da4a1e262d7363d22e2ff1fb047c632940cbc1c39b174702",
   "physical_metadata_sha256": "4b7f9b66190be0183a3234b6109888c05c536b14747e645fa23b73f769296d01",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IronhoofBoar.java",
   "java_sha256": "f1cec70da3bfe2ea740ef9ef30bd224649a48619ea70266a3bf5a4dda1cdfe63",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::channel_abilities_pay_from_hand_and_the_creatures_keep_their_battlefield_abilities",
   "scryfall_reference": {
     "scryfall_id": "73abe574-6fb8-4809-9c18-0cf989f986f5",
     "set": "neo",

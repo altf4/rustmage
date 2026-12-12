@@ -4,7 +4,7 @@
   "oracle_id": "6a45d09a-6af3-45fb-8f7c-cf630cb37f24",
   "facts_sha256": "7188a5b3d0c7f05c08a558ac0649d25655d1d4ef2cb9ee8b6542b7dac7b89e75",
   "physical_metadata_sha256": "7a966447f3bdadd14a6828728f245532c110683ddf3b37d89c0a312bbb5c3f82",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InkriseInfiltrator.java",
   "java_sha256": "664b6e846121719240ff039a4ee8f47a5f93f27f347d0f144b49f01e73b60d05",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::paid_activations_consume_their_own_resources",
   "scryfall_reference": {
     "scryfall_id": "cbb6e447-5f40-4039-8a17-257b4a55382c",
     "set": "neo",

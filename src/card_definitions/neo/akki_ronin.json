@@ -4,7 +4,7 @@
   "oracle_id": "4b4c76e1-c480-4d10-93d4-483ef2debc4b",
   "facts_sha256": "8da11286307dbc4602263dd07811a7c3a699a1bc89a1f1ab3ba47ef2dbb63d40",
   "physical_metadata_sha256": "ac7f91d2d57789b6d8b6d5c35e6bb6eaca02135b9ae5923750455f3b2f5ab64f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AkkiRonin.java",
   "java_sha256": "9d0325d9ee4ca246f4852cf14bc1c627405440882a4d9e9441a4170f2e2c959f",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::a_single_qualifying_attack_generates_each_printed_reward",
   "scryfall_reference": {
     "scryfall_id": "96f15754-1ca6-45b0-a7de-2fe507df2a1a",
     "set": "neo",

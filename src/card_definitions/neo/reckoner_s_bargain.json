@@ -4,7 +4,7 @@
   "oracle_id": "044ea111-ce87-49ab-98f7-ae8447f48ac5",
   "facts_sha256": "4e0eb93f432da121ba461d4a5f889e811f0425425aa0e45cb2eeeaa008e44c89",
   "physical_metadata_sha256": "ab159b19fedb7650bbcd7bce46b3dcb0d0edf32e26e17d864e4ed7a8e995a4f8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReckonersBargain.java",
   "java_sha256": "6f81f205a0736758127d6de2473f11cdeb422c0ea0947d01aec867436f36ae62",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::paid_activations_consume_their_own_resources",
   "scryfall_reference": {
     "scryfall_id": "6338942d-d650-4571-8ec6-4d658792c53e",
     "set": "neo",

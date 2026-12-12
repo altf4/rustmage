@@ -4,7 +4,7 @@
   "oracle_id": "c1157d79-38ea-4a88-b346-7b12614ff78a",
   "facts_sha256": "71ef85a28eb3cce368162a565096a6d1922eb9c623a923b4387bfe2f5d20794f",
   "physical_metadata_sha256": "8566e658620f30bc2a7f5e49095bd7ba5d66071bad8768ce270eae027df9e512",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YouAreAlreadyDead.java",
   "java_sha256": "63530e46fefe79fbb97f59a0bac64331e27484fff74a5f6962df825d9db37e5a",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::targeted_spells_damage_destroy_and_reward_the_caster",
   "scryfall_reference": {
     "scryfall_id": "768727ce-4f84-4527-8d69-3c9b7877b748",
     "set": "neo",

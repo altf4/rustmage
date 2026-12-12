@@ -4,7 +4,7 @@
   "oracle_id": "1733777d-87fe-4975-b099-1ff803a721e8",
   "facts_sha256": "769d7bf27078f57046fd51c8be356c142e480c2fafb13c01effcdffd9010db90",
   "physical_metadata_sha256": "ff9753070ff1471633a0946c5724bf16397e449ee17f805e8c74b21a7a5dda71",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnstoppableOgre.java",
   "java_sha256": "14db6a121d95ad7a6539cb554757008ec24e0a9c0054b0806ffbceec3b28e835",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::targeted_spells_damage_destroy_and_reward_the_caster",
   "scryfall_reference": {
     "scryfall_id": "719f20d9-2baa-49b3-8c6a-89f21a07d538",
     "set": "neo",

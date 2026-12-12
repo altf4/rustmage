@@ -4,7 +4,7 @@
   "oracle_id": "d76fc3aa-3962-4d64-a082-765e09bcdf25",
   "facts_sha256": "cce9be7c64e567b77107e4c885ca87d8a3e55746f7745b130ae1fcb9adec63ca",
   "physical_metadata_sha256": "9fb3b77b1fd54588dc623cf5b04270950fea24f187809e51c35a0afad12126cd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KamisFlare.java",
   "java_sha256": "a62d4be46ef346854be95e8d085a3bf38e32943a0d202c0589596107da8824fa",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::targeted_spells_damage_destroy_and_reward_the_caster",
   "scryfall_reference": {
     "scryfall_id": "bef5d58e-b490-4682-9a44-12cd61a94c0f",
     "set": "neo",

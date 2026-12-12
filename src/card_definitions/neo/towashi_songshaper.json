@@ -4,7 +4,7 @@
   "oracle_id": "d2c7d10e-86d9-4e2d-a0da-2e39c172aae2",
   "facts_sha256": "814cbce5e6e06495dc7f406c6654d6da7452ccd2c4540301e9c876220583d47c",
   "physical_metadata_sha256": "5f6748d307751f9fdd09eeeac6d0f8a3e404807954e206136a577253fa26ceeb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TowashiSongshaper.java",
   "java_sha256": "6005c70f92041fd416cc5ef61ce32badd19619678bf70cfe285d14e06a66a90d",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::targeted_spells_damage_destroy_and_reward_the_caster",
   "scryfall_reference": {
     "scryfall_id": "f7ff9be1-765f-4001-a0ac-39c8099924eb",
     "set": "neo",

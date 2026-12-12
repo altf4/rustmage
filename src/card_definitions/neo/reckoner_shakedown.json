@@ -4,7 +4,7 @@
   "oracle_id": "15159091-84ec-4b8c-8d84-8a8bb8baf27d",
   "facts_sha256": "76854612437e888d0922c2c7be6d0afdd0f3b6cd94933ffcb55aeedfeb5ca8e5",
   "physical_metadata_sha256": "72ebb8e7047d34a173c14c1225f206c86c84644efa1edc030cb1cc59293311fb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReckonerShakedown.java",
   "java_sha256": "f31de38d63d1516bcdb62f60855b67d0adce205f247de8ffab032e041a74396f",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::revealed_hand_or_vehicle_counters",
   "scryfall_reference": {
     "scryfall_id": "cf57666f-366b-43bf-95c7-39c1f7f061e2",
     "set": "neo",

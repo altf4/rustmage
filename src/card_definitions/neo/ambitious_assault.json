@@ -4,7 +4,7 @@
   "oracle_id": "3fb399fa-123f-448e-a473-573a1fab2c78",
   "facts_sha256": "5949019953bd89dfd9a4dbc1ccf28306b31baf0a82af1a49c50e228c2370020c",
   "physical_metadata_sha256": "9d01757cdfef0a98405aad2f1b4ba3a915ce1baddc03a112619322c2e7ac256f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AmbitiousAssault.java",
   "java_sha256": "11efcb1013cc5a00d6f8f0c790893d8b2e777960fbfc82c9f7dfab0650eabda2",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::targeted_spells_damage_destroy_and_reward_the_caster",
   "scryfall_reference": {
     "scryfall_id": "d00d618d-abad-475b-b938-e111282ea1c3",
     "set": "neo",

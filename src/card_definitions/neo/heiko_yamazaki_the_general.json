@@ -4,7 +4,7 @@
   "oracle_id": "a4d67f2d-6b0f-4feb-bf7d-90ab4f2e46ab",
   "facts_sha256": "2545311680462aabf9a2e68718d838cf978fe95a9d978f5c18b73801d15aa6c1",
   "physical_metadata_sha256": "b8592c60a03a56378181290fda84025c63021bd00fee98feda972ef781b1b8df",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeikoYamazakiTheGeneral.java",
   "java_sha256": "7227eec2e6d161ffa591735c8b68ac03f5b0dcd474e3b042cca6e3a17f5d6130",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kamigawa-neon-dynasty-release-notes-2022-02-09",
-  "rules_tests": "tests/neo_cards_black_red.rs",
+  "rules_tests": "tests/neo_cards_black_red/spells_and_activations.rs::a_single_qualifying_attack_generates_each_printed_reward",
   "scryfall_reference": {
     "scryfall_id": "9ea5e61c-d903-410b-9acf-96a917ce05cc",
     "set": "neo",
