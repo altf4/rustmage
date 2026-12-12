@@ -691,3 +691,70 @@ fn choose_reject_exile(g: &mut Game, card: CardId) {
     let object = g.object_ref(card);
     reject(g, Action::SelectResolutionExile { object });
 }
+#[test]
+fn silver_bolt_and_the_black_arrow_follow_redirected_damage_and_respect_prevention() {
+    let defender = Player::P0;
+    for (arrow, subtype, amount) in [(false, "Werewolf", 3), (true, "Dragon", 1)] {
+        let mut g = scenario(defender);
+        let leyline = put(&mut g, defender, "Leyline of Transformation", Zone::Hand);
+        cast(&mut g, leyline, None);
+        pair(&mut g);
+        act(
+            &mut g,
+            Action::ChooseEntryValue {
+                value: EntryChoiceValue::CreatureType(CreatureType::from_name(subtype).unwrap()),
+            },
+        );
+        settle(&mut g);
+        let turtle = put(&mut g, defender, "Ancient Adamantoise", Zone::Battlefield);
+        let original = put(&mut g, defender, "Bear Cub", Zone::Battlefield);
+        let source = put(
+            &mut g,
+            defender.other(),
+            if arrow {
+                "The Black Arrow"
+            } else {
+                "Silver Bolt"
+            },
+            if arrow { Zone::Hand } else { Zone::Battlefield },
+        );
+        act(&mut g, Action::Pass);
+        if arrow {
+            cast(&mut g, source, None);
+            pair(&mut g);
+            act(
+                &mut g,
+                Action::ChooseTarget {
+                    target: Target::Player(defender),
+                },
+            );
+        } else {
+            activate(&mut g, source, 0, Some(original), 3);
+        }
+        let pending = g.snapshot();
+        for (keep_subtype, shield) in [(true, false), (false, false), (true, true)] {
+            g.restore(&pending).unwrap();
+            if !keep_subtype {
+                g.move_object(leyline, Zone::Hand);
+            }
+            if shield {
+                g.add_counter(turtle, CounterKind::Shield, 1);
+            }
+            settle(&mut g);
+            assert_eq!(g.state.players[defender.index()].life, 20);
+            assert!(g.on_battlefield(original));
+            assert_eq!(g.object_view(original).damage, 0);
+            if keep_subtype && !shield {
+                // Adamantoise's own death ability exiles it after destruction.
+                assert_eq!(g.object_view(turtle).zone, Zone::Exile);
+            } else {
+                assert!(g.on_battlefield(turtle));
+                assert_eq!(
+                    g.object_view(turtle).damage,
+                    if shield { 0 } else { amount }
+                );
+                assert_eq!(g.counter_count(turtle, CounterKind::Shield), 0);
+            }
+        }
+    }
+}
