@@ -3181,6 +3181,8 @@ pub enum TurnCallbackEvent {
     SpellCast,
     NoncreatureCast,
     CreatureEntry,
+    /// Each permanent of any listed kind entering under this delayed ability’s controller.
+    ControlledPermanentEntry(u16),
     AnyCreatureDeath,
     ControlledCreatureDeath,
     ControlledNontokenCreatureDeath,
@@ -10249,6 +10251,10 @@ pub enum TriggerCondition {
     CreatureCardsEnterYourGraveyard,
     /// One trigger for each matching physical card, including simultaneous arrivals.
     CreatureCardEntersYourGraveyard,
+    /// One simultaneous batch of physical creature cards arriving in any graveyards.
+    CreatureCardsEnterAnyGraveyard,
+    /// Each physical land arriving in your graveyard, even within a batch.
+    LandCardEntersYourGraveyard,
     /// A whole event batch put one or more owned permanent cards into a graveyard.
     PermanentCardsEnterYourGraveyard,
     /// A separate trigger for each permanent card moved from your library to your graveyard.

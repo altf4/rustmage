@@ -240,23 +240,30 @@ impl Game {
                 let owner = Some(source.controller);
                 let (kinds, from, per_card, owner) = match ability.condition.event() {
                     TriggerCondition::CreatureCardsEnterYourGraveyard => (1, None, false, owner),
+                    TriggerCondition::CreatureCardsEnterAnyGraveyard => (1, None, false, None),
                     TriggerCondition::CreatureCardEntersYourGraveyard => (1, None, true, owner),
                     TriggerCondition::PermanentCardsEnterYourGraveyard => {
                         (crate::cards::PERMANENT_KINDS, None, false, owner)
                     }
-                    TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary => {
-                        (crate::cards::PERMANENT_KINDS, Some(Zone::Library), true, owner)
-                    }
+                    TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary => (
+                        crate::cards::PERMANENT_KINDS,
+                        Some(Zone::Library),
+                        true,
+                        owner,
+                    ),
                     TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary => {
                         (1, Some(Zone::Library), true, None)
                     }
                     TriggerCondition::LandCardsEnterYourGraveyard => (2, None, false, owner),
+                    TriggerCondition::LandCardEntersYourGraveyard => (2, None, true, owner),
                     TriggerCondition::LandCardsEnterYourGraveyardFromLibrary => {
                         (2, Some(Zone::Library), false, owner)
                     }
                     _ => continue,
                 };
-                let matching = self.graveyard_arrivals(events, owner, kinds, from).collect::<Vec<_>>();
+                let matching = self
+                    .graveyard_arrivals(events, owner, kinds, from)
+                    .collect::<Vec<_>>();
                 let width = if per_card { 1 } else { matching.len().max(1) };
                 for group in matching.chunks(width) {
                     if !self.queue_trigger_from(&source, index, grant.map(Box::new)) {

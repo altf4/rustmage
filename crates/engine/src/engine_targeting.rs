@@ -1,5 +1,6 @@
 //! Shared target predicates, binding, and owned incremental announcements.
 use super::*;
+use crate::cards::StaticAbilityFragment;
 use ability_world::CharacteristicWorld;
 use std::collections::BTreeSet;
 
@@ -3030,6 +3031,27 @@ impl Game {
                 .get(id as usize)
                 .map(|_| world.object(id))
         };
+        if matches!(target, Target::Card(id) if lookup(id).is_some_and(|object| object.zone == Zone::Graveyard && object.is_card()))
+            && world.static_sources().iter().any(|&provider| {
+                let is_prohibition = |fragment: &StaticAbilityFragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::GraveyardCardsCannotBeTargeted
+                    )
+                };
+                let object = world.object(provider);
+                object.zone == Zone::Battlefield
+                    && world
+                        .definition(provider)
+                        .static_ability_groups()
+                        .iter()
+                        .any(|group| group.fragments.iter().any(is_prohibition))
+                    && characteristic_query::CharacteristicQuery::in_world(world)
+                        .continuous_fragment_available(provider, is_prohibition)
+            })
+        {
+            return false;
+        }
         let characteristics = || characteristic_query::CharacteristicQuery::in_world(world);
         let has_subtype = |id, subtype| world.subtypes(id).has(world.definition(id), subtype);
         match rule {

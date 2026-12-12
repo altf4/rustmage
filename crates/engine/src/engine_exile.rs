@@ -1447,12 +1447,14 @@ impl Game {
             self.zone_triggers(event, death_sources, &sources, entry_rules);
             if event.moved && event.destination == Zone::Battlefield {
                 let entrant = self.object_view(event.after.card);
-                if entrant.kinds & 1 != 0 && !entry_rules.suppresses_entrant(&entrant) {
-                    self.queue_turn_callbacks(
-                        crate::cards::TurnCallbackEvent::CreatureEntry,
-                        entrant.controller,
-                        Some(event.after),
-                    );
+                if self
+                    .state
+                    .combat_rules
+                    .as_ref()
+                    .is_some_and(|rules| !rules.turn_callbacks.is_empty())
+                    && !entry_rules.suppresses_entrant(&entrant)
+                {
+                    self.entry_turn_callbacks(entrant.kinds, entrant.controller, event.after);
                 }
                 // Entering with counters is a placement event on every entry path,
                 // including raw returns and tokens, exactly once after the whole batch.

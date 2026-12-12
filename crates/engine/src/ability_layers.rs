@@ -219,6 +219,8 @@ pub enum StaticAbilityFragment {
     LookAtOpponentFaceDownCreatures,
     /// Cards in graveyards cannot be exiled by any player.
     GraveyardCardsCannotBeExiled,
+    /// Cards in all graveyards cannot be targets of spells or abilities.
+    GraveyardCardsCannotBeTargeted,
     /// Permanent cards cannot move directly from any graveyard to the battlefield.
     GraveyardPermanentEntryProhibited,
     /// Noncreature spells may not be cast from either named public zone.
