@@ -205,6 +205,18 @@ fn transformed_abilities_keep_their_printed_mana_restriction_combat_and_copy_rul
     pair(&mut g);
     act(&mut g, Action::Attack { card: animus });
     act(&mut g, Action::FinishAttackers);
+    let attack = g.state.stack.last().unwrap().id;
+    let mut copied = g.clone();
+    let defender = p.other();
+    copied.state.players[defender.index()].mana = [0, 0, 0, 2, 0, 1];
+    let favor = put(&mut copied, defender, "Return the Favor", Zone::Hand);
+    act(&mut copied, Action::Pass);
+    act(&mut copied, Action::AnnounceCast { card: favor });
+    act(&mut copied, Action::ChooseMode { mode: 0 });
+    super::spells_and_activations::choose_target(&mut copied, Target::Stack(attack));
+    pay(&mut copied);
+    settle(&mut copied);
+    assert_eq!(stats(&copied, animus), (4, 4));
     settle(&mut g);
     assert_eq!(stats(&g, animus), (2, 4));
     g.state.step = Step::Attackers;

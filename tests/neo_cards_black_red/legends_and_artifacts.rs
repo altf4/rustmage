@@ -588,3 +588,54 @@ fn tatsunari_can_target_a_kindred_frog_vehicle_before_it_becomes_a_creature() {
         },
     );
 }
+
+#[test]
+fn dragonspark_reactor_deals_both_sets_of_lifelink_damage_in_one_event() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let reactor = put(&mut g, p, "Dragonspark Reactor", Zone::Hand);
+    cast(&mut g, reactor, None);
+    settle(&mut g);
+    let boots = put(&mut g, p, "Swiftfoot Boots", Zone::Hand);
+    cast(&mut g, boots, None);
+    settle(&mut g);
+    assert_eq!(g.counter_count(reactor, CounterKind::Charge), 2);
+    let animate = put(&mut g, p, "Mightstone's Animation", Zone::Hand);
+    cast(&mut g, animate, Some(Target::Card(reactor)));
+    settle(&mut g);
+    let lifelink = put(&mut g, p, "Take Up the Shield", Zone::Hand);
+    cast(&mut g, lifelink, Some(Target::Card(reactor)));
+    settle(&mut g);
+    assert!(g.keywords(reactor).contains(Keywords::LIFELINK));
+    let cat = put(&mut g, p, "Ajani's Pridemate", Zone::Battlefield);
+    let bear = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    act(&mut g, activate(reactor, 0));
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    choose_target(&mut g, Target::Card(bear));
+    pay(&mut g);
+    assert_eq!(g.object_view(reactor).zone, Zone::Graveyard);
+    let mut shielded = g.clone();
+    shielded.add_counter(bear, CounterKind::Shield, 1);
+    settle(&mut shielded);
+    assert_eq!(shielded.state.players[p.index()].life, 22);
+    assert_eq!(shielded.state.players[p.other().index()].life, 18);
+    assert_eq!(shielded.counter_count(bear, CounterKind::Shield), 0);
+    assert_eq!(shielded.object_view(bear).zone, Zone::Battlefield);
+    assert_eq!(shielded.object_view(bear).damage, 0);
+    assert_eq!(shielded.counter_count(cat, CounterKind::PlusOne), 1);
+    let mut partial = g.clone();
+    partial.move_object(bear, Zone::Hand);
+    settle(&mut partial);
+    assert_eq!(partial.state.players[p.index()].life, 22);
+    assert_eq!(partial.counter_count(cat, CounterKind::PlusOne), 1);
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].life, 24);
+    assert_eq!(g.state.players[p.other().index()].life, 18);
+    assert_eq!(g.object_view(bear).zone, Zone::Graveyard);
+    assert_eq!(g.counter_count(cat, CounterKind::PlusOne), 1);
+}

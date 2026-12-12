@@ -28,11 +28,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 1,
             },
         ]),
-        program: &[
-            Instruction::DamageScaled(AmountValue::SourceCounterQuantity(CounterKind::Charge)),
-            Instruction::SelectGroup(1),
-            Instruction::DamageScaled(AmountValue::SourceCounterQuantity(CounterKind::Charge)),
-        ],
+        program: &[Instruction::DamageAllTargetsScaled(
+            AmountValue::SourceCounterQuantity(CounterKind::Charge),
+        )],
         guard: ActivationGuard::Always,
         sorcery: false,
         cycling: false,
