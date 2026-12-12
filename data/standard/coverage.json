@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "27ea86b97fb331de30066cd05f23516545cdd2f87d2a8e12c07a027c34302b23",
+  "catalogue_version": "f047c93e1e3398af5e042e22f24709e22d379e9337d658fce7adaf68fb9df308",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7236,
+  "implemented_total": 7269,
   "token_definitions": 301,
   "emblem_definitions": 22,
   "adventure_definitions": 75,
@@ -56986,8 +56986,8 @@
     {
       "name": "Faithbound Judge // Sinner's Judgment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/faithbound_judge_sinner_s_judgment.rs",
       "set": "vow"
     },
@@ -57058,8 +57058,8 @@
     {
       "name": "Katilda, Dawnhart Martyr // Katilda's Rising Dawn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/katilda_dawnhart_martyr_katilda_s_rising_dawn.rs",
       "set": "vow"
     },
@@ -57274,8 +57274,8 @@
     {
       "name": "Biolume Egg // Biolume Serpent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/biolume_egg_biolume_serpent.rs",
       "set": "vow"
     },
@@ -57378,8 +57378,8 @@
     {
       "name": "Gutter Skulker // Gutter Shortcut",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/gutter_skulker_gutter_shortcut.rs",
       "set": "vow"
     },
@@ -57426,8 +57426,8 @@
     {
       "name": "Mirrorhall Mimic // Ghastly Mimicry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/mirrorhall_mimic_ghastly_mimicry.rs",
       "set": "vow"
     },
@@ -58002,16 +58002,16 @@
     {
       "name": "Blood Hypnotist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/blood_hypnotist.rs",
       "set": "vow"
     },
     {
       "name": "Blood Petal Celebrant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/blood_petal_celebrant.rs",
       "set": "vow"
     },
@@ -58042,8 +58042,8 @@
     {
       "name": "Change of Fortune",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/change_of_fortune.rs",
       "set": "vow"
     },
@@ -58066,24 +58066,24 @@
     {
       "name": "Daybreak Combatants",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/daybreak_combatants.rs",
       "set": "vow"
     },
     {
       "name": "Dominating Vampire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/dominating_vampire.rs",
       "set": "vow"
     },
     {
       "name": "End the Festivities",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/end_the_festivities.rs",
       "set": "vow"
     },
@@ -58106,8 +58106,8 @@
     {
       "name": "Flame-Blessed Bolt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/flame_blessed_bolt.rs",
       "set": "vow"
     },
@@ -58122,16 +58122,16 @@
     {
       "name": "Honeymoon Hearse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/honeymoon_hearse.rs",
       "set": "vow"
     },
     {
       "name": "Hungry Ridgewolf",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/hungry_ridgewolf.rs",
       "set": "vow"
     },
@@ -58162,16 +58162,16 @@
     {
       "name": "Kessig Wolfrider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/kessig_wolfrider.rs",
       "set": "vow"
     },
     {
       "name": "Lacerate Flesh",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/lacerate_flesh.rs",
       "set": "vow"
     },
@@ -58186,80 +58186,80 @@
     {
       "name": "Lightning Wolf",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/lightning_wolf.rs",
       "set": "vow"
     },
     {
       "name": "Magma Pummeler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/magma_pummeler.rs",
       "set": "vow"
     },
     {
       "name": "Manaform Hellkite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/manaform_hellkite.rs",
       "set": "vow"
     },
     {
       "name": "Markov Retribution",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/markov_retribution.rs",
       "set": "vow"
     },
     {
       "name": "Olivia's Attendants",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/olivia_s_attendants.rs",
       "set": "vow"
     },
     {
       "name": "Pyre Spawn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/pyre_spawn.rs",
       "set": "vow"
     },
     {
       "name": "Rending Flame",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/rending_flame.rs",
       "set": "vow"
     },
     {
       "name": "Runebound Wolf",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/runebound_wolf.rs",
       "set": "vow"
     },
     {
       "name": "Sanguine Statuette",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/sanguine_statuette.rs",
       "set": "vow"
     },
     {
       "name": "Stensia Uprising",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/stensia_uprising.rs",
       "set": "vow"
     },
@@ -58346,16 +58346,16 @@
     {
       "name": "Cartographer's Survey",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/cartographer_s_survey.rs",
       "set": "vow"
     },
     {
       "name": "Cemetery Prowler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/cemetery_prowler.rs",
       "set": "vow"
     },
@@ -58386,8 +58386,8 @@
     {
       "name": "Cultivator Colossus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/cultivator_colossus.rs",
       "set": "vow"
     },
@@ -58402,8 +58402,8 @@
     {
       "name": "Dig Up",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/dig_up.rs",
       "set": "vow"
     },
@@ -58442,8 +58442,8 @@
     {
       "name": "Hiveheart Shaman",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/hiveheart_shaman.rs",
       "set": "vow"
     },
@@ -58466,8 +58466,8 @@
     {
       "name": "Howlpack Piper // Wildsong Howler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/howlpack_piper_wildsong_howler.rs",
       "set": "vow"
     },
@@ -58506,8 +58506,8 @@
     {
       "name": "Mulch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/vow/mulch.rs",
       "set": "vow"
     },
