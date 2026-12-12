@@ -3,6 +3,19 @@ use crate::support::*;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
+const fn own_nonland_graveyard(kinds: u8) -> TargetRule {
+    TargetRule::Object {
+        zone: TargetZone::Graveyard,
+        kinds,
+        relation: 0,
+        other: false,
+        nonland: true,
+        tapped: false,
+        min_mana: 0,
+        max_mana: u32::MAX,
+    }
+}
+
 const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
@@ -12,16 +25,13 @@ const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::ManaValueExactly {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1 | 16 | 32 | 64 | 256,
-                relation: 0,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::Union(&[
+                own_nonland_graveyard(1 | 16 | 32 | 64),
+                TargetRule::Filtered {
+                    base: &own_nonland_graveyard(0),
+                    predicate: &TargetPredicate::Kinds(256),
+                },
+            ]),
             amount: AmountValue::ChosenX,
             value: None,
         }),
@@ -79,6 +89,21 @@ fn exact_loyalty_only_offers_payable_target_values_and_copies_the_printed_perman
         put(&mut zero, player, "Mox Jasper", Zone::Graveyard);
         act(&mut zero, begin.clone());
         assert!(zero.source_counter_choice().unwrap().contains(0));
+        let mut battle = game.clone();
+        let siege = put(
+            &mut battle,
+            player,
+            "Invasion of Zendikar // Awakened Skyclave",
+            Zone::Graveyard,
+        );
+        act(&mut battle, begin.clone());
+        act(&mut battle, Action::ChooseSourceCounterAmount { amount: 4 });
+        act(
+            &mut battle,
+            Action::ChooseTarget {
+                target: Target::Card(siege),
+            },
+        );
         let mut sparse = game.clone();
         sparse.add_counter(source, CounterKind::Loyalty, 1_000_000_000);
         act(&mut sparse, begin.clone());
