@@ -253,3 +253,28 @@ fn skyswimmer_koi_can_decline_or_loot_on_an_artifact_entry() {
     }
     assert_eq!(g.object_view(top).zone, Zone::Graveyard);
 }
+
+#[test]
+fn a_prohibited_optional_draw_does_not_force_a_discard_from_a_hacker_or_koi() {
+    let p = Player::P0;
+    for name in ["Moon-Circuit Hacker", "Skyswimmer Koi"] {
+        let mut g = scenario(p);
+        put(&mut g, p.other(), "Mornsong Aria", Zone::Battlefield);
+        let source = put(&mut g, p, name, Zone::Battlefield);
+        let retained = put(&mut g, p, "Island", Zone::Hand);
+        if name == "Moon-Circuit Hacker" {
+            attack_through_damage(&mut g, source);
+            assert_eq!(g.state.players[p.other().index()].life, 18);
+        } else {
+            let artifact = put(&mut g, p, "Swiftfoot Boots", Zone::Hand);
+            cast(&mut g, artifact, None);
+            pair(&mut g);
+        }
+        assert!(!g.state.stack.is_empty());
+        pair(&mut g);
+        assert_eq!(g.state.pending, Pending::Priority);
+        reject(&mut g, Action::ChooseOptional { accept: true });
+        assert_eq!(g.hand_count(p), 1);
+        assert_eq!(g.object_view(retained).zone, Zone::Hand);
+    }
+}
