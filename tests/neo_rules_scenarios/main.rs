@@ -6,6 +6,7 @@ mod artifact_effects;
 mod attached_greatest_power;
 mod attached_library;
 mod attached_protection;
+mod attachment_and_return;
 mod attachment_colors_blocking;
 mod attachment_creature_mana;
 mod attacking_copy;
