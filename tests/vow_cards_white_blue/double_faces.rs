@@ -79,6 +79,19 @@ fn katilda_counts_spirit_enchantments_once_and_protects_its_bearer() {
     let host = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
     cast_disturbed(&mut g, katilda, Target::Card(host));
     assert_eq!(stats(&g, host), (6, 6));
+    let mut blanked = g.clone();
+    let blank = put(&mut blanked, p, "Tamiyo's Compleation", Zone::Hand);
+    cast(&mut blanked, blank, Some(Target::Card(host)));
+    settle(&mut blanked);
+    assert!(
+        !blanked
+            .object_view(host)
+            .keywords
+            .contains(Keywords::FLYING)
+    );
+    assert!(!blanked.protected_from_subtype(host, |subtype| subtype == "Vampire"));
+    // Compleation is a fourth controlled enchantment or Spirit.
+    assert_eq!(stats(&blanked, host), (7, 7));
     hit(&mut g, host);
     assert!(
         g.object_view(host)

@@ -12,23 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         relation: -1,
         bonus: BONUS,
     }),
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentKeywords(BONUS.keywords)],
-        },
-        StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentProtectionFromSubtype(
-                "Vampire",
-            )],
-        },
-        StaticAbilityGroup {
-            line: 3,
-            first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStatsBySourceStat {
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::AttachmentKeywords(BONUS.keywords),
+            StaticAbilityFragment::AttachmentProtectionFromSubtype("Vampire"),
+            StaticAbilityFragment::AttachmentStatsBySourceStat {
                 value: StatValue::CountUnion(&[
                     CountFilter {
                         zone: CountZone::Battlefield,
@@ -55,9 +45,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     power: 1,
                     toughness: 1,
                 },
-            }],
-        },
-    ],
+            },
+        ],
+    }],
     extras: &CardExtras {
         zone_replacement: Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard),
         ..CardExtras::EMPTY
