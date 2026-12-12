@@ -6474,7 +6474,10 @@ impl Game {
             proposal.total_cost = Some(cost);
             return self.activation_packet_fundable(&proposal);
         }
-        if a.source_mana_alternative().is_some() || a.independent_additional_mana().is_some() {
+        if a.source_mana_alternative().is_some()
+            || a.independent_additional_mana().is_some()
+                && !a.item.cast.is_some_and(|cast| cast.method.is_harmonize())
+        {
             return self.behold_announcement_fundable(a, cost);
         }
         if a.blight_x_cost() {

@@ -266,8 +266,16 @@ impl Announcement {
         self.origin_alternative_cost
     }
     pub(super) fn independent_additional_mana(&self) -> Option<ManaCost> {
-        self.item.cast?;
-        self.item.source?.card.explicit_additional_mana()
+        let cast = self.item.cast?;
+        let card = self.item.source?.card;
+        // A granted printed-cost ability replaces only the base mana cost.
+        // Keep either printed additional payment independently selectable.
+        match cast.method {
+            CastMethod::GrantedFlashback | CastMethod::GrantedHarmonize => {
+                card.mana_additional_alternative()
+            }
+            _ => card.explicit_additional_mana(),
+        }
     }
     pub(super) fn fixed_alternative_cost(&self) -> Option<ManaCost> {
         self.item.cast.and_then(|c| match c.method {
