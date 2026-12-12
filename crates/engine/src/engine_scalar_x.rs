@@ -1111,6 +1111,22 @@ impl Game {
                         && object.card.is_creature()
                 })
                 .count() as u128,
+            AmountValue::MilledCardKinds { any, excluded } => self
+                .state
+                .resolving
+                .as_ref()
+                .unwrap()
+                .milled
+                .iter()
+                .copied()
+                .filter(|&reference| {
+                    if !self.public_milled_object(reference) || self.exiled_face_down(reference) {
+                        return false;
+                    }
+                    let kinds = self.current_kinds(reference.card);
+                    (any == 0 || kinds & any != 0) && kinds & excluded == 0
+                })
+                .count() as u128,
             AmountValue::MilledSubtypeCount(subtype) => self
                 .state
                 .resolving

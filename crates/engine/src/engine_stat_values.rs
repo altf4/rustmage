@@ -1232,6 +1232,23 @@ impl Game {
                 .characteristic_query()
                 .controlled_creature_power_count(owner, None, i128::from(minimum)..)
                 as u128,
+            AmountValue::DistinctControlledCreatureKeywordFamilies(families) => {
+                let query = self.characteristic_query();
+                let mut combined = Keywords::NONE;
+                for (index, object) in self.state.objects.iter().enumerate() {
+                    let id = index as CardId;
+                    if self.on_battlefield(id)
+                        && object.controller == owner
+                        && ability_world::CharacteristicWorld::kinds(&query, id) & 1 != 0
+                    {
+                        combined = combined.union(query.keywords(id));
+                    }
+                }
+                families
+                    .iter()
+                    .filter(|&&family| combined.intersects(family))
+                    .count() as u128
+            }
             AmountValue::ControlledCreatureKeywordCount(keyword) => {
                 let query = self.characteristic_query();
                 self.state
@@ -1308,6 +1325,7 @@ impl Game {
                     .fold(i128::from(minimum), i128::max) as u128
             }
             AmountValue::GreatestCreaturePower(filter)
+            | AmountValue::GreatestFilteredCreatureToughness(filter)
             | AmountValue::GreatestCreaturePowerOrToughness(filter) => {
                 let query = self.characteristic_query();
                 (0..self.state.objects.len())
@@ -1315,10 +1333,12 @@ impl Game {
                     .filter(|&id| query.creature_matches(filter, owner, source, id))
                     .map(|id| {
                         let stats = query.stats(id);
-                        if matches!(value, AmountValue::GreatestCreaturePowerOrToughness(_)) {
-                            stats.power.max(stats.toughness)
-                        } else {
-                            stats.power
+                        match value {
+                            AmountValue::GreatestFilteredCreatureToughness(_) => stats.toughness,
+                            AmountValue::GreatestCreaturePowerOrToughness(_) => {
+                                stats.power.max(stats.toughness)
+                            }
+                            _ => stats.power,
                         }
                     })
                     .max()
@@ -1370,6 +1390,7 @@ impl Game {
             | AmountValue::TargetPlayersCreatureCount
             | AmountValue::DelayedExiledCardCount
             | AmountValue::MilledCreatures
+            | AmountValue::MilledCardKinds { .. }
             | AmountValue::MilledSubtypeCount(_)
             | AmountValue::MovedCount
             | AmountValue::MovedCountShortfall(_)

@@ -6,7 +6,7 @@ use crate::cards::StaticAbilityFragment;
 use serde::ser::{SerializeSeq, SerializeStruct};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-const LAND_TYPES: [&str; 17] = [
+pub(super) const LAND_TYPES: [&str; 17] = [
     "Cave",
     "Desert",
     "Forest",

@@ -577,6 +577,7 @@ pub enum ActivationManaCondition {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LiveTargetPredicate {
+    ToughnessAtLeast(i32),
     /// The permanent is legendary or has at least one of these card types.
     KindsOrLegendary(u16),
     /// At least one color in the given mask is present.
@@ -1688,6 +1689,7 @@ pub enum SearchFilter {
     Any,
     /// Room sharing no effective name with any Room controlled by the searcher.
     RoomWithoutSharedName,
+    BasicLandWithoutControlledLandType,
     /// An Aura sharing no name with the searcher's controlled Auras.
     AuraWithoutSharedNameAtMost(u64),
     NoAbilities,
@@ -1760,6 +1762,7 @@ impl SearchFilter {
             // Card characteristics in the library; flashback is not flash.
             // Dynamic outside-battlefield ability grants remain gated.
             Self::Keyword(keyword) => card.keywords().contains(keyword),
+            Self::BasicLandWithoutControlledLandType => card.is_basic_land(),
             Self::RoomWithoutSharedName => card.has_subtype("Room"),
             Self::AuraWithoutSharedNameAtMost(maximum) => {
                 card.has_subtype("Aura") && card.fixed_mana_value() <= maximum
@@ -7746,6 +7749,9 @@ pub enum AmountValue {
     },
     /// Current creatures whose effective abilities contain this keyword.
     ControlledCreatureKeywordCount(Keywords),
+    /// Number of distinct keyword families present across the controller's creatures.
+    /// Each mask represents a single family, including its qualified variants.
+    DistinctControlledCreatureKeywordFamilies(&'static [Keywords]),
     /// Controlled creatures with effective power at or below a signed bound.
     ControlledCreaturePowerAtMost {
         maximum: i32,
@@ -7783,6 +7789,7 @@ pub enum AmountValue {
     /// Resolution-time derived quantity, floored at zero if no positive toughness exists.
     GreatestCreatureToughness,
     GreatestCreaturePower(CreatureFilter),
+    GreatestFilteredCreatureToughness(CreatureFilter),
     GreatestCreaturePowerOrToughness(CreatureFilter),
     /// Greatest effective power in a live permanent set, with a floor.
     GreatestPermanentPower {
@@ -7875,6 +7882,11 @@ pub enum AmountValue {
     MilledCreatures,
     /// Cards of this subtype still identifiable from the preceding actual mill.
     MilledSubtypeCount(&'static str),
+    /// Exact publicly identifiable results of the last mill; zero in any allows all types.
+    MilledCardKinds {
+        any: u16,
+        excluded: u16,
+    },
     Stat(StatValue),
     LifeGainedThisTurn,
     /// Gross life actually lost by the controller this turn, including life payments.

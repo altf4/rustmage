@@ -7243,6 +7243,10 @@ impl Game {
                                 self.current_kinds(id) & kinds != 0
                                     || ability_world::CharacteristicWorld::legendary(self, id)
                             }
+                            crate::cards::LiveTargetPredicate::ToughnessAtLeast(minimum) => {
+                                self.is_creature(id)
+                                    && self.stats(id).toughness >= i128::from(minimum)
+                            }
                             crate::cards::LiveTargetPredicate::Colors(colors) => {
                                 ability_world::CharacteristicWorld::colors(self, id) & colors != 0
                             }
