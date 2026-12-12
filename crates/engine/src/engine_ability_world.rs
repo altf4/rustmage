@@ -49,20 +49,8 @@ pub(super) trait CharacteristicWorld {
             .unwrap_or(0)
     }
     fn distinct_controlled_creature_powers(&self, controller: Player) -> usize {
-        let query = characteristic_query::CharacteristicQuery::in_world(self);
-        let mut powers: Vec<_> = (0..self.game().state.objects.len())
-            .map(|id| id as CardId)
-            .filter(|&id| {
-                let object = self.object(id);
-                object.zone == Zone::Battlefield
-                    && object.controller == controller
-                    && self.kinds(id) & 1 != 0
-            })
-            .map(|id| query.stats(id).power)
-            .collect();
-        powers.sort_unstable();
-        powers.dedup();
-        powers.len()
+        characteristic_query::CharacteristicQuery::in_world(self)
+            .distinct_controlled_creature_powers(controller)
     }
 
     fn controls_greatest_creature_power(&self, player: Player) -> bool {
