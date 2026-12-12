@@ -42,6 +42,8 @@ mod draw;
 mod draw_exile;
 #[path = "snc_entry_engine.rs"]
 mod entries;
+#[path = "snc_engine/graveyard_alternative_mana.rs"]
+mod graveyard_alternative_mana;
 #[path = "snc_envoy_engine.rs"]
 mod envoy;
 #[path = "snc_engine/equipment_count.rs"]
