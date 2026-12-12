@@ -93,7 +93,7 @@ impl entries::EntryMove {
     pub(super) fn apply_daybound_entry(
         &mut self,
         designation: Option<DayNight>,
-        is_token: bool,
+        represented_by_card: bool,
         has_abilities: impl FnOnce(&Self) -> bool,
     ) {
         let movement = self;
@@ -115,7 +115,9 @@ impl entries::EntryMove {
             .and_then(|copy| copy.entering_face)
             .or_else(|| movement.source_before.as_ref().map(|before| before.card))
             .unwrap_or(movement.before.card);
-        if is_token || physical.face_parent().is_some() {
+        // CR 702.145b applies only to a permanent represented by a double-faced card.
+        // Copies enter front face up and may transform immediately after entry.
+        if !represented_by_card || physical.face_parent().is_some() {
             return;
         }
         let Some(back) = physical.back_face() else {
@@ -125,7 +127,7 @@ impl entries::EntryMove {
             return;
         }
         if back.kind_mask() & PERMANENT_KINDS == 0 {
-            // CR 701.27j and 712.14: a resolving spell goes to the graveyard;
+            // CR 701.27j and 712.11b: a resolving spell goes to the graveyard;
             // a card entering from another zone stays where it was.
             if movement.before.zone == Zone::Stack {
                 movement.destination = Zone::Graveyard;

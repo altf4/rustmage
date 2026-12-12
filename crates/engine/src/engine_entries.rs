@@ -975,7 +975,7 @@ impl Game {
         for movement in &mut moves {
             movement.apply_daybound_entry(
                 self.state.day_night,
-                self.state.objects[movement.before.id as usize].is_token(),
+                self.state.objects[movement.before.id as usize].is_card(),
                 |entry| {
                     self.ghost_entry_preview(&entry.replacement_preview())
                         .is_none_or(|view| view.printed_abilities_available())

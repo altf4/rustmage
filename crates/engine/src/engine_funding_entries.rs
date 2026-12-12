@@ -1152,7 +1152,7 @@ impl FundingState<'_> {
         for movement in &mut moves {
             movement.apply_daybound_entry(
                 self.game.state.day_night,
-                self.object(movement.before.id).is_token(),
+                self.object(movement.before.id).is_card(),
                 |entry| {
                     self.preview_entry_view(&entry.replacement_preview())
                         .is_none_or(|view| view.printed_abilities_available())
