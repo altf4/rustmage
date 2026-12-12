@@ -4,7 +4,7 @@
   "oracle_id": "7b4c2dcf-86f4-409d-90c3-8fe83966cac0",
   "facts_sha256": "e922fcedccc0cff71d09aa8e25e594049d0cb507c70e933c97b319eb82f85dc8",
   "physical_metadata_sha256": "525838515ef2d8d3ff27730f037ce7b016f98c83609d3cb912801266fde1890e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WanderlightSpirit.java",
   "java_sha256": "6b77786de39a8c4ee09b55b765d15953420ac1896d7914149c78fffccb776849",

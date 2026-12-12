@@ -4,7 +4,7 @@
   "oracle_id": "abfa5753-8c02-4e2f-8f98-b0636907293a",
   "facts_sha256": "81ecb1c4c69999b8c3561f7ba0e090ab42569c7bea84b3fe592e65dca1c457fc",
   "physical_metadata_sha256": "790c0a9359fe4ddb191eb7090a86a4446ddc55e9b644a110f2278f09f04b0140",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodFountain.java",
   "java_sha256": "8f09fd4b8b3b0ac3153b79941bc0c1147307e6f00d7a7ad6191e4eb4ab9768e1",

@@ -4,7 +4,7 @@
   "oracle_id": "fc7f00ad-7cc1-4be4-9924-16531e4fb829",
   "facts_sha256": "9149ec59416edf4b4671d55d86437f0c0a1fc6f8ae30b97dbc3805b33cdf1be6",
   "physical_metadata_sha256": "afc282b48ae5f3ce645f574611462513eb29f49b0449b94e4ea2ccb9eb1fdcda",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WitnessTheFuture.java",
   "java_sha256": "9de6db070d714e20f87f72802d0fd868084e15b86f8d734d78a4d2bf48a9be36",

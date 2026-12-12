@@ -4,7 +4,7 @@
   "oracle_id": "a9530416-d5fb-4ddd-ae6f-0eefb9f276c5",
   "facts_sha256": "cedd4d6d63ad872fcb6a03b9a0503bc74ecdd09a7b924259e31e18c2061a0ac6",
   "physical_metadata_sha256": "900f02ae69cbbdc1fa083a6f740d812eed8e880702f65856a6dd5a976379ecfe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StormchaserDrake.java",
   "java_sha256": "db81570fe9804d33090d1fd5d4a60f774fb523c47f3032b1420e1dd321d6078f",

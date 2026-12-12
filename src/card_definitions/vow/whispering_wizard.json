@@ -4,7 +4,7 @@
   "oracle_id": "321e101c-a426-4d18-be0b-c26c5348b70d",
   "facts_sha256": "ddf76dd3eede52f767774e1ca0a7f7957a9c365eb1a34f9218ef92a16fecb4f1",
   "physical_metadata_sha256": "d870729d2a5d890eaf1dcc4e3fc646f48000efc81b4211fc29e38ec7aa008446",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WhisperingWizard.java",
   "java_sha256": "eac65a35f9c75cd1205316290951437190ec8272212ea9072f6e7ffebdd1128b",

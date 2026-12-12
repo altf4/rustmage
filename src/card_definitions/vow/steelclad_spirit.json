@@ -4,7 +4,7 @@
   "oracle_id": "3dc225a2-61b6-4ac9-a86b-df0c2b0b3898",
   "facts_sha256": "0b7a9fa51a9564e8aef577f543bacadbea4e9f6861a6356452e047cd6e744dd8",
   "physical_metadata_sha256": "1e11203854f4e582255881ee00ee11b7841a8b6a4d6754b4e6ff73367c796a37",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SteelcladSpirit.java",
   "java_sha256": "843780dffd538516e6b9111b6d1c3a40cc2df39e216fcf734270ba89d9e8434b",

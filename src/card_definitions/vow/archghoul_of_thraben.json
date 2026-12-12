@@ -4,7 +4,7 @@
   "oracle_id": "575ffeb4-6d12-4f69-bcc9-15db325daac1",
   "facts_sha256": "f41d20e3849fe478187c2df4e1a2b855637221950fb68e4c7b14245dc49c3554",
   "physical_metadata_sha256": "c2dcfc7107ab55052bd9c214be3e2a43cbfea5a785412fb0de77ffdc7ce6f2af",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArchghoulOfThraben.java",
   "java_sha256": "1d2a1fb35ce3e31735a91e6cc73c1d7d9f45c8c98bee29753f43f02794b5b9b3",

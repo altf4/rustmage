@@ -4,7 +4,7 @@
   "oracle_id": "e6e7b5ba-ea10-4f53-8afc-045aa1906c6b",
   "facts_sha256": "552fa8787f675c5c50abc949dba8cad27c3d82f6017e6b1433980981389a4fba",
   "physical_metadata_sha256": "5ea0ea2fac9f1d3cedf7f1c31402ab41205029ec2cb00df226a41e4d0dfc9d10",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SyphonEssence.java",
   "java_sha256": "f1fa2d9573d9e94c7b014741ec1b669a18be27a8fd4250a9f397ebd36fa3c0be",

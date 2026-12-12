@@ -4,7 +4,7 @@
   "oracle_id": "eedbc164-032c-420f-ac59-bd2675ff1b69",
   "facts_sha256": "f88b32a43af54b55ea9ae98d9ab3f353880faffe0dd55bd9f73b4ac58265c623",
   "physical_metadata_sha256": "cbef734078c42c5baca78b290a817b8cc2c97b7279eab65c3383ab19ccda65e5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StitchedAssistant.java",
   "java_sha256": "fb9b99080c9068d60b6b42b287c9462562c29d065274100b6eef1100f2e3c3b4",

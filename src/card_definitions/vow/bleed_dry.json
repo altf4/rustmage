@@ -4,7 +4,7 @@
   "oracle_id": "6c3faf4f-83c1-4098-98b8-bae15d59b0de",
   "facts_sha256": "b2d920421f4e20e67a09a2c934f78bb2ef3762af2ffdbb30f894d910d006cd6a",
   "physical_metadata_sha256": "bf30df08c90683270c88a9d1704a197feaa1d654f4531c7206c7546106ff4a07",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BleedDry.java",
   "java_sha256": "e8301f449405f2d3b092f890d0c6610444cb128d6f94adeee99b2e46fc21adc6",

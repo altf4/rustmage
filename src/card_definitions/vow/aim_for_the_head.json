@@ -4,7 +4,7 @@
   "oracle_id": "b191ae0c-7d54-459f-abe3-aab5d792e514",
   "facts_sha256": "2ef7ce4522d14d0c8ed5796472f5fe120759019e4aad159138a6fa6e3f47bea0",
   "physical_metadata_sha256": "15f1c41d00d46b35f6ad1646f1d97f941f0150d44776298ddc7917a87b1c6f5d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AimForTheHead.java",
   "java_sha256": "dff2c022fc5d8a8467f7212475264091cc92b54bd5d1b97f1112ac195a996261",

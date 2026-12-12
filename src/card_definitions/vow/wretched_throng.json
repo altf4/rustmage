@@ -4,7 +4,7 @@
   "oracle_id": "7e484372-a052-4df6-a6b2-2c6accccabef",
   "facts_sha256": "e4784455b3f9c1431902cc7538a70e2faa694e897993451421f439a45ab86028",
   "physical_metadata_sha256": "49be2552c5d3408fdd6c23460502ecfea63cd7ee6d6327b8935a9ba630a7fc61",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WretchedThrong.java",
   "java_sha256": "55518a492bb95d5ebdc47990218f09a91ec97c63399e1bb17450ae930c33f290",

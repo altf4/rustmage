@@ -4,7 +4,7 @@
   "oracle_id": "1e05e6ef-14af-451d-9d54-e75b1f8871ab",
   "facts_sha256": "7bac2a6502ba988ee29d8e4ce1e93bb4918e14b97bcb0a35e5bfbc3c095195e6",
   "physical_metadata_sha256": "0dcbf75689aa08083816ac944c642c493e1c933d05d1e5566c4da40fea624729",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThirstForDiscovery.java",
   "java_sha256": "174267d3cce5554570d81e0cf6cc51c23e771eedc3686134529732c38e18cbb4",

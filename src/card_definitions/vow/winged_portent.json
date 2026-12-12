@@ -4,7 +4,7 @@
   "oracle_id": "378567f8-7aef-42b6-853e-8591641052e8",
   "facts_sha256": "db9da8eb58828862fba0a4c0bfbb4ae759292300574119fdfd75e29814dc3edc",
   "physical_metadata_sha256": "f59b9a02adf9390588242184130dfb50b9399a1e6a4cf8df82b758da81147e90",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WingedPortent.java",
   "java_sha256": "4e338f19a9940f2e5df09af2df5755b3ca2af400d2b4b83c9fefec2805fcf9a5",

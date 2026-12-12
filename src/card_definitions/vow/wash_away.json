@@ -4,7 +4,7 @@
   "oracle_id": "a4630da0-fe9b-4ead-9621-eac4b7825c35",
   "facts_sha256": "e44182686ddbb76e9a9edefe97ecab1a0b8e3985d50525144b4f8faeaaf82e66",
   "physical_metadata_sha256": "1bffa8e56a9ff0f1bde6c82c3ad6c7a07a449b7810ed5b81547592fb8521c982",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WashAway.java",
   "java_sha256": "4d63e6e3ecb36a0c9767f3e04f61f6dd37153530e5c83914e5cc719f19420ad8",
