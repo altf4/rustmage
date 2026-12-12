@@ -196,3 +196,54 @@ fn a_copied_as_transform_ability_uses_links_for_its_own_acquisition() {
     assert!(g.keywords(body).contains(Keywords::LIFELINK));
     assert!(g.has_subtype(body, "Bird") && g.has_subtype(body, "Zombie"));
 }
+
+#[test]
+fn the_transformed_copy_survives_phasing_and_ends_on_a_zone_change() {
+    let who = Player::P0;
+    let (front, back) = (Card::GrizzlyBears, Card::from_name("Goblin Piker").unwrap());
+    let rules =
+        fixture_rules::activate(&[(front, &FRONT), (back, &BACK), (Card::Divination, &CHANGE)]);
+    rules.pair_faces(front, back);
+    let mut g = scenario(who);
+    let body = spawn(&mut g, who, front, Zone::Battlefield);
+    let original = g.object_ref(body);
+    let hawk = put(&mut g, who, "Healer's Hawk", Zone::Exile);
+    g.link_exile_to_ability(original, None, g.object_ref(hawk));
+    let spell = spawn(&mut g, who, Card::Divination, Zone::Hand);
+    cast(&mut g, spell, Some(Target::Card(body)));
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    let copy = Action::ChooseTransformCopy {
+        object: g.object_ref(hawk),
+    };
+    act(&mut g, copy);
+    settle(&mut g);
+    let slip = put(&mut g, who, "Slip Out the Back", Zone::Hand);
+    cast(&mut g, slip, Some(Target::Card(body)));
+    settle(&mut g);
+    assert_eq!(g.object_view(body).zone, Zone::PhasedOut);
+    g.begin_turn_after(None);
+    assert_eq!(g.object_ref(body), original);
+    let v = g.object_view(body);
+    assert_eq!(
+        (v.zone, v.name(), v.colors),
+        (Zone::Battlefield, back.name(), 1 | 2 | 4)
+    );
+    assert!(g.has_subtype(body, "Bird") && g.has_subtype(body, "Zombie"));
+    assert!(
+        g.keywords(body)
+            .contains(Keywords::FLYING.union(Keywords::LIFELINK))
+    );
+    assert_eq!(g.counter_count(body, CounterKind::PlusOne), 2);
+    assert_eq!(stats(&g, body), (6, 6));
+
+    let bounce = put(&mut g, who, "Unsummon", Zone::Hand);
+    g.state.players[who.index()].mana = [0, 1, 0, 0, 0, 0];
+    cast(&mut g, bounce, Some(Target::Card(body)));
+    settle(&mut g);
+    let returned = g.object_view(body);
+    assert_eq!((returned.zone, returned.card), (Zone::Hand, front));
+    assert_ne!(returned.reference, original);
+    assert!(g.temporary_copy_view(returned.reference).is_none());
+    assert_eq!(g.counter_count(body, CounterKind::PlusOne), 0);
+}

@@ -41,9 +41,19 @@ impl CopyOverrides {
 pub enum CopyDeadline {
     EndOfTurn,
     NextEndStep,
-    NextTurn { player: Player, created_turn: u32 },
-    WhileSource { source: ObjectRef },
-    WhileAttached { source: ObjectRef, origin: u64 },
+    NextTurn {
+        player: Player,
+        created_turn: u32,
+    },
+    WhileSource {
+        source: ObjectRef,
+    },
+    WhileAttached {
+        source: ObjectRef,
+        origin: u64,
+    },
+    /// An indefinite copy ends when the recipient actually changes zones.
+    Permanent,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CopyDeadline {
@@ -56,7 +66,10 @@ impl CopyDeadline {
     fn expired(self, turn: u32, active: Player, cleanup: bool) -> bool {
         match self {
             Self::EndOfTurn => cleanup,
-            Self::NextEndStep | Self::WhileSource { .. } | Self::WhileAttached { .. } => false,
+            Self::Permanent
+            | Self::NextEndStep
+            | Self::WhileSource { .. }
+            | Self::WhileAttached { .. } => false,
             Self::NextTurn {
                 player,
                 created_turn,

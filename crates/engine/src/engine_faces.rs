@@ -682,13 +682,7 @@ impl Game {
             if legendary {
                 overrides.legendary = Some(true);
             }
-            self.apply_temporary_copy(
-                choice.object,
-                recipe,
-                CopyDeadline::WhileSource {
-                    source: choice.object,
-                },
-            );
+            self.apply_temporary_copy(choice.object, recipe, CopyDeadline::Permanent);
         }
         self.effect_counter_by(
             choice.object.card,
