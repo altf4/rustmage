@@ -423,3 +423,58 @@ fn spectral_adversary_can_phase_the_grasps_bearer_in_response_to_its_upkeep() {
         (Zone::Graveyard, 20, 19)
     );
 }
+
+#[test]
+fn a_flail_copying_vengeful_strangler_returns_as_equipment_on_a_creature_or_unattached_for_a_walker()
+ {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let flail = put(&mut g, p.other(), "Dire Flail", Zone::Battlefield);
+    let bear = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    let walker = put(&mut g, p.other(), "Ajani, Caller of the Pride", Zone::Hand);
+    g.move_object(walker, Zone::Battlefield);
+    let naga = put(&mut g, p, "Naga Fleshcrafter", Zone::Graveyard);
+    let strangler = cast_named(&mut g, p, "Vengeful Strangler", None);
+    settle(&mut g);
+
+    let glyph = cast_named(&mut g, p, "Zoetic Glyph", Some(Target::Card(flail)));
+    settle(&mut g);
+    assert_eq!(stats(&g, flail), (5, 4));
+    cast_named(&mut g, p, "Pack's Betrayal", Some(Target::Card(flail)));
+    settle(&mut g);
+    assert_eq!(
+        (g.object_view(flail).owner, g.object_view(flail).controller),
+        (p.other(), p)
+    );
+
+    act(&mut g, activation(naga, 0));
+    choose_target(&mut g, Target::Card(strangler));
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.object_view(naga).zone, Zone::Exile);
+    assert_eq!(g.object_view(flail).name, "Vengeful Strangler");
+    assert!(g.keywords(flail).contains(Keywords::CANT_BLOCK));
+    assert_eq!(g.object_view(glyph).zone, Zone::Graveyard);
+
+    cast_named(&mut g, p, "Infernal Grasp", Some(Target::Card(flail)));
+    pair(&mut g);
+    assert_eq!(g.object_view(flail).zone, Zone::Graveyard);
+    let corpse = g.object_ref(flail);
+    assert!(!g.object_view(walker).is_creature());
+    for (target, attached) in [(bear, true), (walker, false)] {
+        let mut branch = g.clone();
+        choose_target(&mut branch, Target::Card(target));
+        settle(&mut branch);
+        let back = branch.object_view(flail);
+        assert_eq!(
+            (back.zone, back.name),
+            (Zone::Battlefield, "Dire Blunderbuss")
+        );
+        assert_ne!(branch.object_ref(flail), corpse);
+        assert_eq!((back.owner, back.controller), (p.other(), p));
+        assert!(branch.has_subtype(flail, "Equipment"));
+        assert_eq!(back.attached_to, attached.then(|| branch.object_ref(bear)));
+        assert_eq!(stats(&branch, bear), if attached { (5, 2) } else { (2, 2) });
+        assert!(branch.on_battlefield(walker));
+    }
+}
