@@ -17,7 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: 3,
         }),
-        program: &[Instruction::ShuffleGraveyardTargetsIntoControllerLibrary { cards_group: 0 }],
+        program: &[
+            Instruction::MayPlayer {
+                player: PlayerSet::Controller,
+                skip: 1,
+            },
+            Instruction::ShuffleGraveyardTargetsIntoControllerLibrary { cards_group: 0 },
+        ],
     }],
     extras: &CardExtras {
         zone_replacement: Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard),

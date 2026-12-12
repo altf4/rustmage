@@ -171,7 +171,7 @@ fn loyal_gryff_can_rescue_another_creature_at_instant_speed() {
         reject(&mut g, Action::ChooseEffectObject { object });
     }
     let mut skip = g.clone();
-    act(&mut skip, Action::DeclineEffectPayment);
+    act(&mut skip, Action::ChooseOptional { accept: false });
     settle(&mut skip);
     assert_eq!(skip.object_view(friend).zone, Zone::Battlefield);
     let object = g.object_ref(friend);

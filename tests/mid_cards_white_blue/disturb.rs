@@ -125,6 +125,10 @@ fn disturbed_creatures_use_their_printed_cost_face_and_exile_replacement() {
         if g.legal_actions().contains(&Action::FinishTargets) {
             act(&mut g, Action::FinishTargets);
         }
+        if back == "Ghostly Castigator" {
+            resolve_top(&mut g);
+            act(&mut g, Action::ChooseOptional { accept: false });
+        }
         settle(&mut g);
         assert_eq!(
             g.object_view(id).card,
@@ -227,12 +231,32 @@ fn castaway_mills_then_castigator_shuffles_its_chosen_cards() {
     }
     disturb(&mut g, id);
     resolve_top(&mut g);
-    for c in &milled {
-        target_card(&mut g, *c);
-    }
-    settle(&mut g);
-    for c in milled {
-        assert_eq!(g.object_view(c).zone, Zone::Library);
+    let targets = g.snapshot();
+    for count in [0, 1, 3] {
+        g.restore(&targets).unwrap();
+        for &card in &milled[..count] {
+            target_card(&mut g, card);
+        }
+        if count < 3 {
+            act(&mut g, Action::FinishTargets);
+        }
+        resolve_top(&mut g);
+        let decision = g.snapshot();
+        for accept in [false, true] {
+            g.restore(&decision).unwrap();
+            let rng = g.state.rng;
+            act(&mut g, Action::ChooseOptional { accept });
+            settle(&mut g);
+            assert_eq!(g.state.rng != rng, accept);
+            for (index, &card) in milled.iter().enumerate() {
+                let zone = if accept && index < count {
+                    Zone::Library
+                } else {
+                    Zone::Graveyard
+                };
+                assert_eq!(g.object_view(card).zone, zone);
+            }
+        }
     }
 }
 
