@@ -1,6 +1,7 @@
 #[path = "../support/mod.rs"]
 mod support;
 
+mod artifacts_support;
 mod black_red_exile;
 mod black_red_rolls;
 mod black_red_triggers;
