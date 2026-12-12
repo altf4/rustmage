@@ -533,6 +533,27 @@ impl Game {
             }
             for (index, ability) in source.trigger_templates() {
                 let event = ability.condition.event();
+                if event == TriggerCondition::SourceDealtCombatDamage
+                    && ability.condition.is_granted()
+                    && source.card.static_ability_groups().iter().any(|group| {
+                        group.fragments.iter().any(|fragment| {
+                            matches!(fragment, crate::cards::StaticAbilityFragment::AttachmentTrigger(slot) if usize::from(*slot) == index)
+                        })
+                    })
+                    && self.attachment_recipient(id) == Some(recipient)
+                {
+                    let wearer = self.object_view(recipient.card);
+                    let grant = AttachmentTriggerView {
+                        grantor: source.reference,
+                        granting_card: source.card,
+                        recipient,
+                        defender: None,
+                        granted: true,
+                        origin: source.copied_grant_origin(),
+                    };
+                    self.queue_trigger_from(&wearer, index, Some(Box::new(grant)));
+                    continue;
+                }
                 let amounts = match event {
                     TriggerCondition::AttachedDealtCombatDamage => [amount, 0],
                     TriggerCondition::AttachedDealtCombatDamageToPlayer => by_player,

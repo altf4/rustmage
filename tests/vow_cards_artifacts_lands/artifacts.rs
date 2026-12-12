@@ -157,7 +157,14 @@ fn journal_draws_for_a_tap_and_counter_or_sacrifices_without_tapping() {
     let journal = cast_hand(&mut g, p, "Investigator's Journal");
     settle(&mut g);
     assert_eq!(g.counter_count(journal, CounterKind::Suspect), 2);
-    start(&mut g, journal, 0);
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: journal,
+            ability: 0,
+            counter_payment: Counters::of(CounterKind::Suspect, 1),
+        },
+    );
     pay(&mut g);
     settle(&mut g);
     assert!(g.object_view(journal).tapped);

@@ -15,6 +15,7 @@ mod br_temporary_tokens;
 mod cemetery;
 mod copy_cost;
 mod enchanted_combat;
+mod equipped_combat_damage;
 mod gg_attachments;
 mod gg_characteristics;
 mod gg_combat_death;
