@@ -61,6 +61,9 @@ fn entry_turn_permission_applies_to_exact_loyalty_source_across_control_changes(
         g.state.step = Step::BeginCombat;
         let old = spawn(&mut g, p, walker, Zone::Battlefield);
         g.set_counters(old, Counters::of(CounterKind::Loyalty, 3));
+        // The shared spawn helper records a fresh entry. This walker predates the turn.
+        g.state.entered_this_turn = None;
+        assert!(!g.entered_this_turn(g.object_ref(old)));
         let source = spawn(&mut g, p, walker, Zone::Hand);
         priority(&mut g, p);
         reject(&mut g, activation(old, 0));
