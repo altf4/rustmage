@@ -2972,7 +2972,7 @@ impl Game {
         self.casualty_declaration_fundable(a)
     }
 
-    pub(super) fn casualty_x_fundable(&self, value: u32) -> bool {
+    pub(in crate::engine) fn casualty_x_fundable(&self, value: u32) -> bool {
         let mut a = self.state.announcing.as_ref().unwrap().clone();
         a.choose_casualty_x(value);
         self.casualty_declaration_fundable(a)
