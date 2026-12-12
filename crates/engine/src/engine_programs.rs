@@ -4821,6 +4821,8 @@ impl Game {
                             || !source.card.cast_entry_counters().is_empty()
                             || !source.card.evoke_costs().is_empty()
                             || linked_cast_exile[0].is_some()
+                            || self.state.day_night == Some(crate::cards::DayNight::Night)
+                                && source.card.bound_face() == Some(crate::cards::DayNight::Day)
                             || source.card.entry_choice().is_some()
                             || source.card.entry_copy().is_some()
                             || source.card.entry_exile_counters().is_some()
