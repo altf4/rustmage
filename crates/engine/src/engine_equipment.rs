@@ -33,13 +33,7 @@ impl Game {
     }
 
     pub(super) fn attached_permanent(&self, item: &SpellView) -> Option<CardId> {
-        let source = item.source?;
-        let target =
-            if self.on_battlefield(source.id) && self.object_ref(source.id) == source.object {
-                self.state.objects[source.id as usize].attached_to
-            } else {
-                item.source_attachment
-            }?;
+        let target = item.attachment_reference(&self.state.objects)?;
         (self.on_battlefield(target.card) && self.object_ref(target.card) == target)
             .then_some(target.card)
     }

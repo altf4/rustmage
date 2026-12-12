@@ -14611,6 +14611,24 @@ impl Game {
                 Instruction::EventObjectDamageTargets(amount) => {
                     self.event_object_damage_targets(&item, i128::from(amount));
                 }
+                Instruction::RememberAttachedController { skip } => {
+                    let controller =
+                        item.attachment_reference(&self.state.objects)
+                            .and_then(|bearer| {
+                                if self.on_battlefield(bearer.card)
+                                    && self.object_ref(bearer.card) == bearer
+                                {
+                                    Some(self.state.objects[bearer.card as usize].controller)
+                                } else {
+                                    item.departed_controller(bearer)
+                                }
+                            });
+                    let resolution = self.state.resolving.as_mut().unwrap();
+                    resolution.item.event_player = controller;
+                    if controller.is_none() {
+                        resolution.pc += skip;
+                    }
+                }
                 Instruction::AttachedCreaturePowerDamage => {
                     self.attached_creature_power_damage(&item)
                 }

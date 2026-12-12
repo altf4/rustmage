@@ -2423,11 +2423,9 @@ impl Game {
                     if self.same_target_object(*other) && self.on_battlefield(other_id) {
                         Some(self.state.objects[other_id as usize].controller)
                     } else {
-                        item.target_controller_lki.as_ref().and_then(|history| {
-                            history.iter().find_map(|(reference, player)| {
-                                (Some(*reference) == other.object).then_some(*player)
-                            })
-                        })
+                        other
+                            .object
+                            .and_then(|object| item.departed_controller(object))
                     };
                 other_controller.is_some_and(|other| other != controller)
             })

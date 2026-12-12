@@ -5727,6 +5727,11 @@ pub enum Instruction {
         amount: u16,
         skip: usize,
     },
+    /// Freeze the current or last-known controller of the source's attached permanent
+    /// as EventPlayer. Without a bearer, skip the dependent instructions.
+    RememberAttachedController {
+        skip: usize,
+    },
     /// Offer the damage dealer's current or last-known controller a life payment.
     /// EventPlayer names that payer for the subsequent instructions.
     MayPayDamageDealerLife {

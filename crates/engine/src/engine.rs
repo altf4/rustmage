@@ -2246,7 +2246,7 @@ pub struct SpellView {
     #[serde(skip)]
     #[allow(clippy::box_collection)]
     pub(crate) proposed_play_links: Option<Box<Vec<LinkedExileView>>>,
-    /// Allocated only after a targeted permanent departs; these are public facts.
+    /// Last battlefield controllers of exact targets or attachment bearers used by this packet.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[allow(clippy::box_collection)]
     pub target_controller_lki: Option<Box<Vec<(ObjectRef, Player)>>>,
@@ -2457,30 +2457,73 @@ impl SpellView {
             self.event_object = None;
         }
     }
-    fn needs_source_copy_lki(&self) -> bool {
-        // Some legacy event packets carry no corresponding typed ability.
+    // Legacy triggered and activated packets can lack a typed ability entry.
+    fn has_typed_ability(&self) -> bool {
         match self.kind {
-            StackKind::TriggeredAbility { ability }
-                if self
-                    .trigger_definition()
-                    .triggers()
-                    .get(ability as usize)
-                    .is_none() =>
-            {
-                return false;
-            }
-            StackKind::ActivatedAbility { ability }
-                if self
-                    .source
-                    .expect("activated ability has source")
+            StackKind::TriggeredAbility { ability } => self
+                .trigger_definition()
+                .triggers()
+                .get(usize::from(ability))
+                .is_some(),
+            StackKind::ActivatedAbility { ability } => self.source.is_some_and(|source| {
+                source
                     .card
                     .activations()
-                    .get(ability as usize)
-                    .is_none() =>
-            {
-                return false;
-            }
-            _ => {}
+                    .get(usize::from(ability))
+                    .is_some()
+            }),
+            _ => true,
+        }
+    }
+
+    pub(super) fn attachment_reference(&self, objects: &[Object]) -> Option<ObjectRef> {
+        let source = self.source?.object;
+        if let Some(live) = objects.get(source.card as usize)
+            && live.generation == source.generation
+            && live.zone == Zone::Battlefield
+        {
+            live.attached_to
+        } else {
+            self.source_attachment
+        }
+    }
+
+    fn reads_attached_controller(&self) -> bool {
+        if !self.has_typed_ability() {
+            return false;
+        }
+        let reads = |body: &[Instruction]| {
+            body.iter()
+                .any(|op| matches!(op, Instruction::RememberAttachedController { .. }))
+        };
+        self.program().is_some_and(|(_, body)| reads(body))
+            || self
+                .modes()
+                .is_some_and(|modes| modes.iter().any(|mode| reads(mode.program)))
+    }
+
+    fn remember_departed_controller(&mut self, before: &ObjectView) {
+        let history = self
+            .target_controller_lki
+            .get_or_insert_with(|| Box::new(Vec::new()));
+        if !history
+            .iter()
+            .any(|(reference, _)| *reference == before.reference)
+        {
+            history.push((before.reference, before.controller));
+        }
+    }
+
+    pub(super) fn departed_controller(&self, object: ObjectRef) -> Option<Player> {
+        self.target_controller_lki
+            .as_ref()?
+            .iter()
+            .find_map(|(reference, player)| (*reference == object).then_some(*player))
+    }
+
+    fn needs_source_copy_lki(&self) -> bool {
+        if !self.has_typed_ability() {
+            return false;
         }
         let copies_source = |program: &[Instruction]| {
             program.iter().any(|instruction| {
@@ -2531,30 +2574,8 @@ impl SpellView {
             .find_map(|(reference, facts)| (*reference == object).then_some(*facts))
     }
     fn needs_target_relation_lki(&self, required: TargetGroupConstraint) -> bool {
-        // Legacy event packets can have no typed ability entry. They cannot
-        // contain a typed relational target plan and must not enter program().
-        match self.kind {
-            StackKind::TriggeredAbility { ability }
-                if self
-                    .trigger_definition()
-                    .triggers()
-                    .get(ability as usize)
-                    .is_none() =>
-            {
-                return false;
-            }
-            StackKind::ActivatedAbility { ability }
-                if self
-                    .source
-                    .expect("activated ability has source")
-                    .card
-                    .activations()
-                    .get(ability as usize)
-                    .is_none() =>
-            {
-                return false;
-            }
-            _ => {}
+        if !self.has_typed_ability() {
+            return false;
         }
         let needs = |spec: TargetSpec| {
             matches!(
@@ -12985,17 +13006,14 @@ impl Game {
                         .iter()
                         .any(|bound| bound.object == Some(before.reference))
                 {
-                    let history = item
-                        .target_controller_lki
-                        .get_or_insert_with(|| Box::new(Vec::new()));
-                    if !history
-                        .iter()
-                        .any(|(object, _)| *object == before.reference)
-                    {
-                        history.push((before.reference, before.controller));
-                    }
+                    item.remember_departed_controller(&before);
                 }
                 item.visit_with_captured_copies_mut(|item| {
+                    if item.attachment_reference(&self.state.objects) == Some(before.reference)
+                        && item.reads_attached_controller()
+                    {
+                        item.remember_departed_controller(&before);
+                    }
                     if item
                         .source
                         .is_some_and(|source| source.object == before.reference)
