@@ -164,3 +164,172 @@ fn name_restrictions_exclude_every_matching_name_even_after_an_in_place_copy() {
     settle(&mut root);
     assert!(!root.object_view(legal).tapped);
 }
+
+const SPLIT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: false,
+        })),
+        &[Instruction::ChooseHalfRoundedUp {
+            players: PlayerSet::Controller,
+            kind: EffectChoiceKind::ReturnTargetPlayersCreatures,
+            filter: SacrificeFilter {
+                keywords: Keywords::NONE,
+                source_only: false,
+                kinds: 1,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const PROTECTED: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    keywords: Keywords::HEXPROOF,
+    ..CardRules::EMPTY
+};
+#[test]
+fn caster_selects_half_the_target_players_creatures_together_ignoring_their_hexproof() {
+    let _rules =
+        fixture_rules::activate(&[(Card::Divination, &SPLIT), (Card::GrizzlyBears, &PROTECTED)]);
+    let p = Player::P1;
+    for total in 0usize..=4 {
+        let mut game = scenario(p);
+        let own = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+        let land = put(&mut game, p.other(), "Mountain", Zone::Battlefield);
+        let creatures: Vec<_> = (0..total)
+            .map(|index| {
+                let id = spawn(&mut game, p.other(), Card::GrizzlyBears, Zone::Battlefield);
+                if index == 0 {
+                    game.state.objects[id as usize].owner = p;
+                }
+                id
+            })
+            .collect();
+        let spell = spawn(&mut game, p, Card::Divination, Zone::Hand);
+        cast(&mut game, spell, Some(Target::Player(p.other())));
+        pass_pair(&mut game);
+        let to_return = total.div_ceil(2);
+        if to_return > 0 {
+            let choice = game.observe(p).effect_choice.unwrap();
+            assert_eq!(game.actor(), Some(p));
+            assert_eq!(choice.required[p.index()], to_return as u32);
+            for id in [own, land] {
+                let reference = game.object_ref(id);
+                reject(&mut game, Action::ChooseEffectObject { object: reference });
+            }
+            let save = game.snapshot();
+            let mut other = game.clone();
+            for (index, &id) in creatures[..to_return].iter().enumerate() {
+                let action = Action::ChooseEffectObject {
+                    object: game.object_ref(id),
+                };
+                let pos = other
+                    .legal_actions()
+                    .iter()
+                    .position(|a| a == &action)
+                    .unwrap();
+                act(&mut game, action.clone());
+                other.apply_index(p, other.revision(), pos).unwrap();
+                if index + 1 < to_return {
+                    reject(&mut game, action);
+                    assert!(creatures.iter().all(|&id| game.on_battlefield(id)));
+                }
+            }
+            assert_eq!(other.snapshot(), game.snapshot());
+            other.restore(&save).unwrap();
+            assert!(creatures.iter().all(|&id| other.on_battlefield(id)));
+        }
+        assert_eq!(game.state.pending, Pending::Priority);
+        for (index, &id) in creatures.iter().enumerate() {
+            assert_eq!(
+                game.object_view(id).zone,
+                if index < to_return {
+                    Zone::Hand
+                } else {
+                    Zone::Battlefield
+                }
+            );
+        }
+        if total > 0 {
+            assert_eq!(game.object_view(creatures[0]).owner, p);
+        }
+        assert!(game.on_battlefield(own));
+    }
+}
+const EXCHANGE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ExchangeHandAndLibrary,
+            Instruction::ShuffleYourLibrary,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+#[test]
+fn hand_library_exchange_moves_cards_without_draws_or_discards_even_with_an_empty_zone() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &EXCHANGE)]);
+    let p = Player::P0;
+    for (in_hand, in_library) in [(3, 2), (0, 4), (3, 0), (0, 0)] {
+        let mut root = scenario(p);
+        let library = root.state.players[p.index()].library.clone();
+        for id in library {
+            root.move_object(id, Zone::Graveyard);
+        }
+        let hand: Vec<_> = (0..in_hand)
+            .map(|_| put(&mut root, p, "Goblin Piker", Zone::Hand))
+            .collect();
+        let library: Vec<_> = (0..in_library)
+            .map(|_| put(&mut root, p, "Shivan Dragon", Zone::Library))
+            .collect();
+        let unused = put(&mut root, p.other(), "Bear Cub", Zone::Hand);
+        let spell = spawn(&mut root, p, Card::Divination, Zone::Hand);
+        cast(&mut root, spell, None);
+        let save = root.snapshot();
+        let mut replay = root.clone();
+        settle(&mut root);
+        assert!(
+            hand.iter()
+                .all(|&id| root.object_view(id).zone == Zone::Library)
+        );
+        assert!(
+            library
+                .iter()
+                .all(|&id| root.object_view(id).zone == Zone::Hand)
+        );
+        assert_eq!(root.object_view(unused).zone, Zone::Hand);
+        assert_eq!(root.hand_count(p), in_library);
+        assert_eq!(root.state.players[p.index()].library.len(), in_hand);
+        assert_eq!(root.state.players[p.index()].cards_drawn_this_turn, 0);
+        assert!(root.observe(p.other()).known_hand.is_empty());
+        settle(&mut replay);
+        assert_eq!(root.snapshot(), replay.snapshot());
+        replay.restore(&save).unwrap();
+        if let Some(&id) = hand.first() {
+            struct Reset;
+            impl Drop for Reset {
+                fn drop(&mut self) {
+                    zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|cell| cell.set(None));
+                }
+            }
+            let _reset = Reset;
+            zone_replacements::TEST_PREVENT_ZONE_MOVE
+                .with(|cell| cell.set(Some(replay.object_ref(id))));
+            settle(&mut replay);
+            assert!(
+                hand.iter()
+                    .all(|&i| replay.object_view(i).zone == Zone::Hand)
+            );
+            assert!(
+                library
+                    .iter()
+                    .all(|&i| replay.object_view(i).zone == Zone::Library)
+            );
+        }
+    }
+}

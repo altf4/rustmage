@@ -6946,6 +6946,9 @@ impl Game {
                         .collect::<Vec<_>>();
                     self.shuffle_into_owners_libraries(&ids);
                 }
+                Instruction::ExchangeHandAndLibrary => {
+                    self.exchange_hand_and_library(item.controller)
+                }
                 Instruction::ShuffleYourLibrary => {
                     self.forget_library_top(item.controller);
                     self.shuffle_library_cards(item.controller);

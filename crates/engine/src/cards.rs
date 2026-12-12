@@ -2393,6 +2393,8 @@ pub enum EffectChoiceKind {
     ReturnUnblockedAttacker,
     /// Return a tapped creature you control to its owner's hand.
     ReturnTappedCreature,
+    /// The caster chooses among creatures controlled by the surviving player target.
+    ReturnTargetPlayersCreatures,
     ReturnToHand,
     /// Non-targeted return of a physical card from the choosing player's graveyard.
     /// A zero kind mask allows any card.
@@ -2675,7 +2677,7 @@ impl EffectChoiceKind {
             | Self::SacrificeSelectionForPower
             | Self::SacrificeExceptAttackingAttachment
             | Self::SacrificeExceptSourceAttachment => Self::Sacrifice,
-            Self::ReturnTappedCreature => Self::ReturnToHand,
+            Self::ReturnTappedCreature | Self::ReturnTargetPlayersCreatures => Self::ReturnToHand,
             Self::ReturnGraveyardToHandOrSubtype { kinds, .. }
             | Self::ReturnUpToGraveyardToHand { kinds } => Self::ReturnGraveyardToHand { kinds },
             Self::ReturnGraveyardToHandMatching(_)
@@ -7454,6 +7456,8 @@ pub enum Instruction {
     ShuffleTargetIntoLibrary,
     /// Shuffle the live source and valid target into their owners' libraries together.
     ShuffleSourceAndTargetIntoLibraries,
+    /// Exchange your entire hand and library as a single zone-change event.
+    ExchangeHandAndLibrary,
     ShuffleYourLibrary,
     ShuffleGraveyardIntoLibrary,
     /// Each selected player shuffles their controlled nonlands into their owners’ libraries.

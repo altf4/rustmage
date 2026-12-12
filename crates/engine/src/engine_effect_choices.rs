@@ -234,6 +234,17 @@ impl Game {
             return player == self.state.resolving.as_ref().unwrap().item.controller
                 && self.remembered_exile_copy_candidate(object, excluded_kinds);
         }
+        if choice.kind == EffectChoiceKind::ReturnTargetPlayersCreatures {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            return player == item.controller
+                && self.object_ref(object.card) == object
+                && self.on_battlefield(object.card)
+                && self.is_creature(object.card)
+                && self
+                    .program_players(PlayerSet::Targeted, item)
+                    .any(|target| target == self.state.objects[object.card as usize].controller)
+                && !choice.selected[player.index()].contains(&object);
+        }
         if let EffectChoiceKind::CopyControlledNonlegendaryPermanent { kinds } = choice.kind {
             let id = object.card;
             return self.on_battlefield(id)
@@ -1056,7 +1067,9 @@ impl Game {
         let payment = kind.payment_kind();
         assert!(matches!(
             payment,
-            EffectChoiceKind::Discard | EffectChoiceKind::Sacrifice
+            EffectChoiceKind::Discard
+                | EffectChoiceKind::Sacrifice
+                | EffectChoiceKind::ReturnToHand
         ));
         let mut choice = EffectChoice {
             discard_draw: None,

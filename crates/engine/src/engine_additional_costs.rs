@@ -1922,6 +1922,7 @@ impl Game {
             | EffectChoiceKind::SacrificeUnlessLoseLife { .. }
             | EffectChoiceKind::HandCreatures { .. }
             | EffectChoiceKind::ReturnToHandCounting
+            | EffectChoiceKind::ReturnTargetPlayersCreatures
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
