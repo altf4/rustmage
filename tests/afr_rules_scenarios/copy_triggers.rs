@@ -174,6 +174,7 @@ fn own_step(game: &mut Game, player: Player, step: Step) {
     game.state.active = player;
     game.begin_step(step);
     game.give_priority();
+    game.prepare_triggers();
     drain(game);
 }
 

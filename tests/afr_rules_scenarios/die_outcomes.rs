@@ -25,7 +25,7 @@ const DECK: CardRules = CardRules {
                 maximum: 0,
                 skip: 1,
             },
-            Instruction::DiscardHand(PlayerSet::Controller),
+            Instruction::DiscardHandRememberCount(PlayerSet::Controller),
             Instruction::IfDieResult {
                 minimum: 1,
                 maximum: 9,
@@ -225,12 +225,12 @@ fn deck_requires_a_creature_from_either_graveyard_and_its_delayed_death_uses_the
         );
         assert!(!seen.optional);
         let illegal = game.object_ref(forbidden);
-        reject(&mut game, Action::ChooseEffectObject { object: illegal });
-        reject(&mut game, Action::DeclineEffectPayment);
+        reject(&mut game, Action::SelectGraveyardReturn { object: illegal });
+        reject(&mut game, Action::FinishGraveyardReturn);
         for target in [ours, theirs] {
             let mut chosen = game.clone();
             let expected_owner = chosen.object_view(target).owner;
-            let action = Action::ChooseEffectObject {
+            let action = Action::SelectGraveyardReturn {
                 object: chosen.object_ref(target),
             };
             let before = chosen.snapshot();
@@ -263,11 +263,13 @@ fn deck_requires_a_creature_from_either_graveyard_and_its_delayed_death_uses_the
             blink.move_object(target, Zone::Battlefield);
             blink.move_object(target, Zone::Graveyard);
             blink.give_priority();
+            blink.prepare_triggers();
             assert!(blink.state.delayed_target_events.is_none());
             assert!(blink.state.stack.is_empty() && blink.outcome().is_none());
             chosen.change_controller(chosen.object_ref(target), player.other());
             chosen.move_object(target, Zone::Graveyard);
             chosen.give_priority();
+            chosen.prepare_triggers();
             let packet = chosen.state.stack.last().unwrap();
             assert_eq!(packet.controller, player);
             assert_eq!(packet.event_player, Some(expected_owner));
@@ -422,6 +424,7 @@ fn end_of_first_combat_emblem_untaps_its_exact_target_and_schedules_only_one_ext
         game.state.objects[target as usize].tapped = true;
         game.begin_step(Step::EndCombat);
         game.give_priority();
+        game.prepare_triggers();
         reject(
             &mut game,
             Action::ChooseTarget {
@@ -449,6 +452,7 @@ fn end_of_first_combat_emblem_untaps_its_exact_target_and_schedules_only_one_ext
         assert_eq!(game.state.step, Step::BeginCombat);
         game.begin_step(Step::EndCombat);
         game.give_priority();
+        game.prepare_triggers();
         assert_eq!(game.state.pending, Pending::Priority);
         assert!(game.state.stack.is_empty());
     }
