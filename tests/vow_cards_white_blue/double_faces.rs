@@ -89,7 +89,13 @@ fn katilda_counts_spirit_enchantments_once_and_protects_its_bearer() {
             .keywords
             .contains(Keywords::FLYING)
     );
-    assert!(!blanked.protected_from_subtype(host, |subtype| subtype == "Vampire"));
+    assert!(
+        !rustmage_core::engine::ability_world::CharacteristicWorld::protected_from_subtype(
+            &blanked,
+            host,
+            |subtype| subtype == "Vampire"
+        )
+    );
     // Compleation is a fourth controlled enchantment or Spirit.
     assert_eq!(stats(&blanked, host), (7, 7));
     hit(&mut g, host);
