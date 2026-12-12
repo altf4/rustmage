@@ -729,6 +729,22 @@ impl Game {
             data.hidden.remove(&object);
         }
     }
+    pub(super) fn face_down_exile_counters(&self) -> Vec<(ObjectRef, Player, Counters)> {
+        self.state
+            .linked_choices
+            .as_ref()
+            .into_iter()
+            .flat_map(|data| data.hidden.keys())
+            .filter_map(|&object| {
+                let card = &self.state.objects[object.card as usize];
+                let counters = self.counter_amounts(object.card);
+                (card.zone == Zone::Exile
+                    && self.object_ref(object.card) == object
+                    && counters.has_any())
+                .then(|| (object, card.owner, counters.to_owned()))
+            })
+            .collect()
+    }
     pub(super) fn exiled_face_down(&self, object: ObjectRef) -> bool {
         self.state
             .linked_choices

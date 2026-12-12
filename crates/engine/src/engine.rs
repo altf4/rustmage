@@ -4658,6 +4658,9 @@ pub struct Observation {
     pub hand_deployment: Option<HandDeploymentView>,
     pub keep_types: Option<KeepTypesView>,
     pub linked_exile: Vec<LinkedExileView>,
+    /// Public counter markers on face-down exiled cards, without their card identities.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub face_down_exile_counters: Vec<(ObjectRef, Player, Counters)>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub chosen_creature_links: Vec<ChosenCreatureLinkView>,
     pub dream_exiles: Vec<DreamExileView>,
@@ -14239,6 +14242,7 @@ impl Game {
                 .linked_choices
                 .as_ref()
                 .map_or_else(Vec::new, |s| s.free_cast_approvals.clone()),
+            face_down_exile_counters: self.face_down_exile_counters(),
             linked_exile: s.linked_choices.as_ref().map_or_else(Vec::new, |c| {
                 c.links
                     .iter()

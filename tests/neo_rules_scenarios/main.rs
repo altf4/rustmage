@@ -30,6 +30,7 @@ mod next_entry_counters;
 mod next_spell_discount;
 mod ninja_reflexives;
 mod ninjutsu;
+mod private_exile;
 mod reconfigure;
 mod resolution_count;
 mod shared_type_sacrifice;

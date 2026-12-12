@@ -1003,10 +1003,22 @@ impl Game {
         if ids.is_empty() {
             return;
         }
+        // Knowledge of a face-down card does not become public when it moves to hand.
+        let known = ids
+            .iter()
+            .copied()
+            .filter(|&id| {
+                self.can_view_hideaway(
+                    self.state.objects[id as usize].owner.other(),
+                    self.object_ref(id),
+                )
+            })
+            .collect::<Vec<_>>();
         let events = self.move_objects_raw(&ids, Zone::Hand);
         for event in &events {
             if event.moved
                 && event.destination == Zone::Hand
+                && known.contains(&event.before.id)
                 && !self.state.known_hand.contains(&event.after)
             {
                 self.state.known_hand.push(event.after);
@@ -1361,6 +1373,54 @@ impl Game {
         remaining_mana_value: Option<u64>,
     ) {
         self.offer_exact_free_casts(player, vec![object], origin, remaining_mana_value, false);
+    }
+
+    pub(super) fn offer_owned_countered_exile(
+        &mut self,
+        player: Player,
+        counter: CounterKind,
+        spell_kinds: u8,
+    ) {
+        let objects = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, obj)| {
+                let id = index as CardId;
+                (obj.owner == player
+                    && obj.zone == Zone::Exile
+                    && obj.is_card()
+                    && self.counter_count(id, counter) > 0)
+                    .then(|| self.object_ref(id))
+            })
+            .collect();
+        self.offer_exact_free_casts(player, objects, Zone::Exile, None, false);
+        self.state
+            .resolution_free_casts
+            .as_mut()
+            .unwrap()
+            .spell_kinds = spell_kinds;
+    }
+
+    pub(super) fn offer_remembered_exile_or_hand(
+        &mut self,
+        player: Player,
+        spell_kinds: u8,
+        maximum: u64,
+    ) {
+        let objects = self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .remembered_objects
+            .as_ref()
+            .map_or_else(Vec::new, |objects| objects.to_vec());
+        self.offer_exact_free_casts(player, objects, Zone::Exile, None, true);
+        let offer = self.state.resolution_free_casts.as_mut().unwrap();
+        offer.spell_kinds = spell_kinds;
+        offer.maximum_mana_value = Some(maximum);
     }
 
     pub(super) fn offer_repeated_exact_free_casts(

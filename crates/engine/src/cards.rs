@@ -1576,6 +1576,10 @@ pub enum LibraryPickDestination {
     ExileCastFreeThisTurn,
     /// Exile the selected physical card face up and mark the actual exile plotted.
     ExilePlotted,
+    /// The selector may look at each remembered face-down card, optionally marked with a counter.
+    ExileFaceDownRemember {
+        counter: Option<CounterKind>,
+    },
     /// The selector can look at and play each exact face-down exile result.
     ExileFaceDownPlay {
         spend_any_mana: bool,
@@ -3994,6 +3998,16 @@ pub enum Instruction {
     },
     CastTargetedGraveyardFree,
     CastOpponentGraveyardFreeThenExile,
+    /// Choose a spell face of the permitted type among owned cards in exile with this counter.
+    CastOwnedCounteredExileFree {
+        counter: CounterKind,
+        spell_kinds: u8,
+    },
+    /// Offer a remembered exile card, returning it to hand if it is not cast.
+    CastRememberedExileOrHand {
+        spell_kinds: u8,
+        maximum_mana_value: u64,
+    },
     /// Offer spells from the controller's hand and graveyard under one count and mana-value budget.
     CastHandOrGraveyardFree {
         spell_kinds: u8,
@@ -8653,11 +8667,12 @@ pub enum CounterKind {
     Oil,
     Phyresis,
     Collection,
+    Hatching,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 66] = [
+    pub const ALL: [Self; 67] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -8724,6 +8739,7 @@ impl CounterKind {
         Self::Oil,
         Self::Phyresis,
         Self::Collection,
+        Self::Hatching,
     ];
     pub(crate) const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
@@ -8793,6 +8809,7 @@ impl CounterKind {
                 | Self::Oil
                 | Self::Phyresis
                 | Self::Collection
+                | Self::Hatching
         )
     }
 }
@@ -10078,6 +10095,7 @@ pub enum TriggerCondition {
     /// One pre-departure event per controlled permanent matching any of these subtypes, including self.
     ControlledPermanentWithSubtypeDiesAny(&'static [&'static str]),
     /// The exact source dies, or another controlled nontoken permanent with this subtype dies.
+    SelfOrOtherControlledSubtypeDies(&'static str),
     SelfOrOtherControlledNontokenSubtypeDies(&'static str),
     /// A creature controlled by this observer was legendary immediately before it died.
     ControlledLegendaryCreatureDies,

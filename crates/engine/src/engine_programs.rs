@@ -1057,10 +1057,12 @@ impl Game {
                             source.controller == event.before.controller
                                 && event.before.has_subtype(subtype)
                         }
-                        TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(subtype) => {
+                        condition @ (TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(subtype)
+                        | TriggerCondition::SelfOrOtherControlledSubtypeDies(subtype)) => {
                             source.reference == event.before.reference
                                 || (source.controller == event.before.controller
-                                    && !event.before.is_token()
+                                    && (matches!(condition, TriggerCondition::SelfOrOtherControlledSubtypeDies(_))
+                                        || !event.before.is_token())
                                     && event.before.has_subtype(subtype))
                         }
                         TriggerCondition::Sacrificed { filter: f, .. }
@@ -1432,6 +1434,7 @@ impl Game {
                     | TriggerCondition::OtherControlledPermanentWithSubtypeDies { .. }
                     | TriggerCondition::ControlledPermanentWithSubtypeDies(_)
                     | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(_)
+                    | TriggerCondition::SelfOrOtherControlledSubtypeDies(_)
                     | TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies(_)
                     | TriggerCondition::ControlledLegendaryCreatureDies
                     | TriggerCondition::OtherControlledLegendaryCreatureDies
@@ -8650,6 +8653,24 @@ impl Game {
                     exile_instants_sorceries,
                 } => {
                     self.offer_paid_graveyard_cast(&item, kinds, exile_instants_sorceries);
+                    return;
+                }
+                Instruction::CastOwnedCounteredExileFree {
+                    counter,
+                    spell_kinds,
+                } => {
+                    self.offer_owned_countered_exile(item.controller, counter, spell_kinds);
+                    return;
+                }
+                Instruction::CastRememberedExileOrHand {
+                    spell_kinds,
+                    maximum_mana_value,
+                } => {
+                    self.offer_remembered_exile_or_hand(
+                        item.controller,
+                        spell_kinds,
+                        maximum_mana_value,
+                    );
                     return;
                 }
                 Instruction::CastHandOrGraveyardFree {
