@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const LOCK: CardRules = CardRules {
@@ -18,6 +18,13 @@ const LOCK: CardRules = CardRules {
 const EMPTY: CardRules = CardRules {
     effect: Effect::Spell(TargetPlan::NONE, &[]),
     ..CardRules::EMPTY
+};
+const VARIABLE: CardRules = CardRules {
+    extras: &CardExtras {
+        x_symbols: 1,
+        ..CardExtras::EMPTY
+    },
+    ..EMPTY
 };
 const RECOVER: CardRules = CardRules {
     effect: Effect::Spell(
@@ -99,7 +106,7 @@ fn captured_cast_values_keep_separate_x_holes_until_the_controllers_next_turn() 
     let variable = Card::from_name("Torch the Witness").unwrap();
     let _rules = fixture_rules::activate(&[
         (Card::GrizzlyBears, &LOCK),
-        (variable, &EMPTY),
+        (variable, &VARIABLE),
         (Card::Divination, &EMPTY),
     ]);
     let mut g = scenario(p);
