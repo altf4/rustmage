@@ -178,7 +178,7 @@ fn the_two_hybrid_initiates_accept_both_colors_and_keep_only_temporary_changes()
         ("Brokers Initiate", [1, 4], 4, (0, 4), Keywords::NONE),
         ("Obscura Initiate", [0, 2], 1, (2, 2), Keywords::FLYING),
     ] {
-        for color in colors {
+        for (cost, color) in colors.into_iter().enumerate() {
             let mut game = scenario(player);
             let source = put(&mut game, player, name, Zone::Battlefield);
             game.add_counter(source, CounterKind::PlusOne, 1);
@@ -187,6 +187,12 @@ fn the_two_hybrid_initiates_accept_both_colors_and_keep_only_temporary_changes()
             reject(&mut game, activation(source, 0));
             game.state.players[player.index()].mana[color] = 1;
             act(&mut game, activation(source, 0));
+            act(
+                &mut game,
+                Action::ChooseActivationCost {
+                    cost: cost.try_into().unwrap(),
+                },
+            );
             pay(&mut game);
             settle(&mut game);
             assert!(game.keywords(source).contains(keywords));
@@ -814,8 +820,10 @@ fn yield_can_consume_stun_and_revelation_reads_any_counter_after_casting() {
     assert_eq!(game.counter_count(creature, CounterKind::Stun), 0);
     assert_eq!(stats(&game, creature), (4, 9));
     game.finish_cleanup();
-    game.begin_step(Step::Main1);
+    assert_eq!(stats(&game, creature), (2, 2));
 
+    let mut game = scenario(player);
+    let creature = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
     let revelation = put(&mut game, player, "Revelation of Power", Zone::Hand);
     cast(&mut game, revelation, Some(Target::Card(creature)));
     let mut none = game.clone();
