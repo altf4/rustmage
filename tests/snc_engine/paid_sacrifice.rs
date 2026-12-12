@@ -72,6 +72,7 @@ const BLITZ_MANA: Mana = [0, 0, 1, 0, 0, 0];
 const BLITZ_CREATURE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     extras: &CardExtras {
+        x_symbols: 1,
         blitz: Some(&BlitzSpec {
             mana: ManaCost {
                 colored: BLITZ_MANA,
@@ -327,7 +328,9 @@ fn only_the_exact_paid_search_result_can_blitz_and_rollback_restores_its_offer()
     {
         act(&mut game, Action::FinishResolutionCasts);
     }
-    let cast = game.state.stack.last().unwrap().cast.unwrap();
+    let spell = game.state.stack.last().unwrap();
+    assert_eq!(spell.x, Some(0));
+    let cast = spell.cast.unwrap();
     assert_eq!((cast.origin, cast.method), (Zone::Exile, CastMethod::Blitz));
     assert_eq!(cast.payment, BLITZ_MANA);
     assert_eq!(game.state.players[player.index()].life, STARTING_LIFE - 2);
