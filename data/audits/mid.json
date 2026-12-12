@@ -6321,7 +6321,9 @@
         "When you cast this spell, reveal cards from the top of your library until you reveal X creature cards. Put all creature cards revealed this way into your graveyard, then put the rest on the bottom of your library in a random order.\nOld Stickfingers's power and toughness are each equal to the number of creature cards in your graveyard.",
         "Self-cast trigger publicly reveals through X creature cards, puts all found creatures in own grave and bottoms others at random. All-zone CDA equals own grave creature counts."
       ],
-      "engine_dependencies": [],
+      "engine_dependencies": [
+        "A spell’s own cast trigger must retain the announced X independently if the spell leaves the stack."
+      ],
       "scenarios": [
         "Use LibraryLook::UntilCount with triggering cast's X and mandatory all chosen creatures. Try X=0, X=2, insufficient library. Counter original spell while trigger remains; copied spell does not queue own cast trigger."
       ],
@@ -7203,7 +7205,9 @@
         }
       ],
       "baseline_obligations": "Pay three, tap and sacrifice to deal three to a creature. Destroy a Werewolf actually dealt damage by that instruction.",
-      "engine_dependencies": "Reuse DamageForSubtypeDestruction and DestroyDamagedSubtype to act on the exact positive-damage recipient with the Werewolf subtype at the damage event. Preserve prevention, redirect and normal destruction replacement.",
+      "engine_dependencies": [
+        "Record the exact permanent that actually received positive damage and had the Werewolf subtype at that moment, including after redirection. A fully prevented hit cannot destroy it."
+      ],
       "scenarios": "Compare Werewolf/other, total vs partial prevention, redirect to another Werewolf, indestructible and invalidated target."
     },
     {
