@@ -8306,7 +8306,10 @@ impl Game {
                     self.prevent_target_activations_until_untapped(&item);
                 }
                 Instruction::ReturnDepartedSourceTransformedAttachedToTargetPlayer => {
-                    self.return_departed_source_transformed_attached_to_player(&item);
+                    self.return_departed_source_transformed_attached(&item, true);
+                }
+                Instruction::ReturnDepartedSourceTransformedAttachedToTargetPermanent => {
+                    self.return_departed_source_transformed_attached(&item, false);
                 }
                 Instruction::ReturnSourceFromFirstPublicZoneToHand => {
                     self.return_source_from_first_public_zone_to_hand(&item);

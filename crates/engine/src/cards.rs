@@ -5610,6 +5610,8 @@ pub enum Instruction {
     SacrificeAttachmentGrantor,
     ReturnSourceFromFirstPublicZoneToHand,
     ReturnDepartedSourceTransformedAttachedToTargetPlayer,
+    /// Return this exact death's card transformed attached to the targeted permanent.
+    ReturnDepartedSourceTransformedAttachedToTargetPermanent,
     /// Stop a targeted permanent’s activated abilities until its next actual untap.
     PreventTargetActivationsWhileTapped,
     /// Return the exact resulting graveyard card captured from this death event.

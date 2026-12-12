@@ -52,9 +52,10 @@ impl Game {
             bind(&mut resolution.item, events);
         }
     }
-    pub(super) fn return_departed_source_transformed_attached_to_player(
+    pub(super) fn return_departed_source_transformed_attached(
         &mut self,
         item: &SpellView,
+        to_player: bool,
     ) {
         let Some(movement) = item.source_move.as_deref() else {
             return;
@@ -66,10 +67,7 @@ impl Game {
         {
             return;
         }
-        let Some(player) = item.targets.iter().find_map(|bound| match bound.target {
-            Target::Player(player) => Some(player),
-            _ => None,
-        }) else {
+        let Some(target) = item.targets.first() else {
             return;
         };
         let moves: Vec<_> = movement
@@ -81,15 +79,22 @@ impl Game {
                     true,
                     Some(item.controller),
                 )?;
-                if !ability_world::player_aura_can_enchant(
-                    self,
-                    entry.before.card,
-                    item.controller,
-                    player,
-                ) {
-                    return None;
+                match (to_player, target.target) {
+                    (true, Target::Player(player))
+                        if ability_world::player_aura_can_enchant(
+                            self,
+                            entry.before.card,
+                            item.controller,
+                            player,
+                        ) =>
+                    {
+                        entry.player_attachment = Some(player)
+                    }
+                    (false, Target::Card(_)) if movement.destination == Zone::Graveyard => {
+                        entry.specified_aura_attachment = Some(target.object?);
+                    }
+                    _ => return None,
                 }
-                entry.player_attachment = Some(player);
                 Some(entry)
             })
             .collect();
