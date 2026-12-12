@@ -1726,6 +1726,7 @@ impl Game {
             | EffectChoiceKind::SacrificeDifferentNames(_)
             | EffectChoiceKind::SacrificePermanents(_)
             | EffectChoiceKind::SacrificeForGenericReduction
+            | EffectChoiceKind::TapForGenericReduction
             | EffectChoiceKind::ExileHandForGenericReduction(_)
             | EffectChoiceKind::ExileHandCardsOfColor { .. }
             | EffectChoiceKind::SacrificeCreaturesExceptSubtype(_)

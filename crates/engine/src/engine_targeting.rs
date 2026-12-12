@@ -1204,6 +1204,7 @@ impl Announcement {
         costs
             .sacrifice_discount_count
             .or(costs.exile_discount_count)
+            .or(costs.tap_discount_count)
     }
     pub(super) fn declare_cost_discount_count(&mut self, count: u32) {
         let kind = self
@@ -1222,6 +1223,7 @@ impl Announcement {
             EffectChoiceKind::ExileHandForGenericReduction(_) => {
                 costs.exile_discount_count = Some(count)
             }
+            EffectChoiceKind::TapForGenericReduction => costs.tap_discount_count = Some(count),
             _ => unreachable!("declared discount cost"),
         }
     }

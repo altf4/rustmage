@@ -60,6 +60,8 @@ pub struct CastCostTransaction {
     pub(crate) sacrifice_discount_count: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) exile_discount_count: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) tap_discount_count: Option<u32>,
     pub mana_closed: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) target_mana_value: Option<u64>,
