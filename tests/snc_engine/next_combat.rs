@@ -97,3 +97,28 @@ fn a_requirement_resolving_after_combat_begins_waits_for_the_extra_combat() {
     assert!(game.observe(player).must_attack_next_combat.is_empty());
     assert!(game.observe(player).must_attack_this_combat.is_empty());
 }
+
+#[test]
+fn phasing_out_through_the_other_combat_preserves_the_exact_requirement() {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &SPELL)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let creature = put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+    let object = game.object_ref(creature);
+    resolve_requirement(&mut game, player, creature);
+    game.phase_out_batch(&[creature]);
+    assert_eq!(game.object_view(creature).zone, Zone::PhasedOut);
+    to_attackers(&mut game);
+    assert_eq!(game.observe(player).must_attack_next_combat, [object]);
+    act(&mut game, Action::FinishAttackers);
+    to_attackers(&mut game);
+    assert_eq!(game.state.active, player.other());
+    assert_eq!(game.object_ref(creature), object);
+    assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
+    reject(&mut game, Action::FinishAttackers);
+}

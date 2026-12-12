@@ -81,7 +81,9 @@ impl Game {
         let objects = &self.state.objects;
         rules.must_attack_next_combat.retain(|&reference| {
             let object = &objects[reference.card as usize];
-            if object.generation != reference.generation || object.zone != Zone::Battlefield {
+            if object.generation != reference.generation
+                || !matches!(object.zone, Zone::Battlefield | Zone::PhasedOut)
+            {
                 return false;
             }
             if object.controller == active {

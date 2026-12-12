@@ -14427,7 +14427,13 @@ impl Game {
                     .must_attack_next_combat
                     .iter()
                     .copied()
-                    .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)
+                    .filter(|r| {
+                        self.object_ref(r.card) == *r
+                            && matches!(
+                                s.objects[r.card as usize].zone,
+                                Zone::Battlefield | Zone::PhasedOut
+                            )
+                    })
                     .collect()
             }),
             require_all_attack_until_next_turn: s.combat_rules.as_ref().and_then(|rules| {

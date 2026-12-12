@@ -7216,7 +7216,8 @@ pub enum Instruction {
     MayOncePerTurn {
         skip: usize,
     },
-    /// Optional choice limited by this exact ability regardless of controller changes.
+    /// Open a trigger program with this optional choice to limit the exact
+    /// ability regardless of controller changes.
     MayOncePerAbilityEachTurn {
         skip: usize,
     },
