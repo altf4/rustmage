@@ -2252,6 +2252,7 @@ impl Game {
             return_link: None,
             x: modal_x,
             loyalty_x: None,
+            modal_choice_limit: modal_x.map(|limit| u8::try_from(limit).unwrap_or(u8::MAX)),
             reflexive_target_limit: None,
             attachment_trigger: event,
             acquired_trigger_definition: acquired.map(|grant| grant.definition),

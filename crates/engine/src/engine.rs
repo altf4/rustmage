@@ -2312,6 +2312,9 @@ pub struct SpellView {
     /// Full-width X for loyalty costs, retained by ability copies and snapshots.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub loyalty_x: Option<u64>,
+    /// Frozen maximum number of modes from a stat-based trigger, independent of a spell's X.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub modal_choice_limit: Option<u8>,
     /// Number of objects available to a quantity-bound reflexive trigger.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reflexive_target_limit: Option<u32>,

@@ -262,6 +262,7 @@ impl Game {
             additional_triggers: 0,
             loyalty_counters_paid: 0,
             loyalty_x: None,
+            modal_choice_limit: None,
             reflexive_target_limit: None,
             mana_tap_bonus: None,
             event_player: None,

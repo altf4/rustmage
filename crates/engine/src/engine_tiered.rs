@@ -71,9 +71,15 @@ impl Game {
             && a.item
                 .source
                 .is_some_and(|source| source.card.kicked_targets().is_some());
+        let mode_limit = a
+            .item
+            .modal_choice_limit
+            .map(u32::from)
+            .or(a.item.x)
+            .unwrap_or(0);
         if a.item
             .bounded_mode_count(index)
-            .is_some_and(|count| u32::from(count) > a.item.x.unwrap_or(0))
+            .is_some_and(|count| u32::from(count) > mode_limit)
             || !self.item_mode_eligible(&a.item, index)
             || !self.teamwork_mode_allowed(&a.item, index)
             || !self.blight_mode_allowed(&a.item, index)
