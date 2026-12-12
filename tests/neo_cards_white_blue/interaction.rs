@@ -52,7 +52,19 @@ fn a_white_march_checks_the_objects_mana_value_and_blue_march_phases_multiple_co
         }
         target_card(&mut g, one);
         if !white {
+            let mut stop_after_one = g.clone();
+            act(&mut stop_after_one, Action::FinishTargets);
+            assert!(matches!(
+                stop_after_one.state.pending,
+                Pending::PayCosts { .. }
+            ));
             target_card(&mut g, two);
+            reject(
+                &mut g,
+                Action::ChooseTarget {
+                    target: Target::Card(costly),
+                },
+            );
         }
         if g.legal_actions().contains(&Action::FinishTargets) {
             act(&mut g, Action::FinishTargets);

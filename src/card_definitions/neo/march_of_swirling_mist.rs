@@ -5,13 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        &[
-            Instruction::UpToTargets(AmountValue::ChosenX),
-            Instruction::PhaseOut(Subject::Targets),
-        ],
+        &[Instruction::PhaseOut(Subject::Targets)],
     ),
     extras: &CardExtras {
         x_symbols: 1,
+        targets_up_to_x: true,
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::ExileHandForGenericReduction(ChoiceColor::Blue),
             filter: SacrificeFilter {
