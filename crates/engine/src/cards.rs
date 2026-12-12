@@ -5760,6 +5760,10 @@ pub enum Instruction {
         filter: SacrificeFilter,
         skip: usize,
     },
+    /// May sacrifice a controlled permanent sharing any current card type with the target.
+    MaySacrificeMatchingTargetCardType {
+        skip: usize,
+    },
     /// Skip the fallback when the opponent sacrifices a permanent sharing a remembered card type.
     OpponentMaySacrificeMatchingCardType {
         skip_if_paid: usize,

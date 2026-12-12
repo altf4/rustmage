@@ -10130,6 +10130,24 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::MaySacrificeMatchingTargetCardType { skip } => {
+                    let kinds = item
+                        .targets
+                        .first()
+                        .and_then(|target| target.object)
+                        .filter(|object| self.object_ref(object.card) == *object)
+                        .map_or(0, |object| self.current_kinds(object.card));
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::SacrificeMatchingCardTypes(kinds),
+                        PlayerSet::Controller,
+                        evidence::cost(0).filter,
+                        1,
+                        Some(skip),
+                    ) {
+                        return;
+                    }
+                }
                 Instruction::OpponentMaySacrificeMatchingCardType { .. } => {
                     let card_types = self
                         .state

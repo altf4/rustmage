@@ -3168,19 +3168,28 @@ impl Game {
             return false;
         }
         match instruction.copied() {
-            Some(Instruction::MaySacrificeRememberCardTypes { .. }) => {
+            Some(
+                Instruction::MaySacrificeRememberCardTypes { .. }
+                | Instruction::MaySacrificeMatchingTargetCardType { .. },
+            ) => {
+                let remember = matches!(
+                    instruction,
+                    Some(Instruction::MaySacrificeRememberCardTypes { .. })
+                );
                 let player = resolution.item.controller;
                 let card_types = choice.selected[player.index()]
                     .first()
                     .and_then(|&object| self.paid_sacrifice_card_types(player, object));
                 let resolution = self.state.resolving.as_mut().unwrap();
-                if let Some(card_types) = card_types {
-                    resolution
-                        .facts
-                        .get_or_insert_with(Default::default)
-                        .sacrificed_card_types = Some(card_types);
-                } else {
-                    resolution.pc = choice.skip_to.expect("optional sacrifice");
+                match card_types {
+                    Some(kinds) if remember => {
+                        resolution
+                            .facts
+                            .get_or_insert_with(Default::default)
+                            .sacrificed_card_types = Some(kinds);
+                    }
+                    None => resolution.pc = choice.skip_to.expect("optional sacrifice"),
+                    _ => {}
                 }
                 return false;
             }
