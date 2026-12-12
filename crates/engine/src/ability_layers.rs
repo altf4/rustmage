@@ -124,6 +124,8 @@ pub enum StaticAbilityFragment {
     StartYourEngines,
     /// No player can draw cards while this rule ability is active.
     CantDrawCards,
+    /// Add one die to each numerical roll by the controller and ignore one lowest result.
+    RollExtraDieIgnoreLowest,
     /// Phased-out permanents cannot return while this permanent's rule is active.
     PermanentsCantPhaseIn,
     /// Skip a draw for this source's controller if their library is empty.

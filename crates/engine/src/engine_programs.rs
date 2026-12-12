@@ -72,6 +72,8 @@ pub(super) struct ResolutionFacts {
         Option<super::color_sequences::RememberedCounterDistribution>,
     /// X paid by a variable mana payment within this program.
     pub resolution_x: Option<u32>,
+    /// Instruction to resume on “roll again” and its retained maximum result.
+    pub die_roll: Option<(usize, i64)>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1365,6 +1367,8 @@ impl Game {
                     TriggerCondition::SelfBargained => same && event.bargained,
                     TriggerCondition::SelfEvidence => same && event.evidence_collected,
                     TriggerCondition::EvidenceCollected
+                    | TriggerCondition::YouRolledDice
+                    | TriggerCondition::YouRolledNatural(_)
                     | TriggerCondition::ScryOrSurveil
                     | TriggerCondition::ScryToBottom
                     | TriggerCondition::DiscoveredYou
@@ -2280,6 +2284,7 @@ impl Game {
             discard_event: None,
             draw_event: None,
             life_event: None,
+            dice_event: None,
             scried_to_bottom: None,
             source_counter_payment: None,
             mana_activation_life_increase: 0,
@@ -11957,6 +11962,29 @@ impl Game {
                     }
                 }
                 Instruction::BecomeDayNight(designation) => self.become_day_night(designation),
+                Instruction::RollDice(spec) => self.roll_dice(&item, spec),
+                Instruction::IfDieResult {
+                    minimum,
+                    maximum,
+                    skip,
+                } => {
+                    let result = resolution
+                        .facts
+                        .as_deref()
+                        .and_then(|facts| facts.die_roll)
+                        .map(|(_, result)| result)
+                        .or_else(|| item.dice_event.as_ref().map(|event| event.result));
+                    if !result.is_some_and(|n| (minimum..=maximum).contains(&n)) {
+                        resolution.pc += skip;
+                    }
+                }
+                Instruction::MayRollAgain => {
+                    self.state.pending = Pending::EffectOptional {
+                        player: item.controller,
+                        skip_to: resolution.pc,
+                    };
+                    return;
+                }
                 Instruction::ToggleDayNight => {
                     use crate::cards::DayNight;
                     self.become_day_night(if self.state.day_night == Some(DayNight::Night) {

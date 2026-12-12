@@ -611,8 +611,12 @@ pub mod craft;
 #[doc(hidden)]
 #[path = "engine_delayed_steps.rs"]
 pub mod delayed_steps;
+#[doc(hidden)]
+#[path = "engine_dice.rs"]
+pub mod dice;
 #[path = "engine_exiled_type_replacements.rs"]
 mod exiled_type_replacements;
+pub use dice::{DiceRollView, DiceTriggerView};
 #[doc(hidden)]
 #[path = "engine_explore.rs"]
 pub mod explore;
@@ -2367,6 +2371,9 @@ pub struct SpellView {
     /// Number chosen for the bottom during the scry that created this trigger.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub scried_to_bottom: Option<std::num::NonZeroU32>,
+    /// Roll that caused this trigger; subsequent rolls do not change its result.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dice_event: Option<Box<DiceTriggerView>>,
     /// Non-targeted player captured when an ability triggered.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub event_player: Option<Player>,
@@ -2627,6 +2634,7 @@ impl SpellView {
                 .event_object
                 .as_ref()
                 .map_or(0, |event| event.owned_bytes())
+            + self.dice_event.as_deref().map_or(0, std::mem::size_of_val)
             + self
                 .counter_placement
                 .as_ref()
@@ -3988,6 +3996,7 @@ struct State {
     warp: Option<Box<warp::WarpState>>,
     known_hand: Vec<ObjectRef>,
     explore_data: Option<Box<explore::ExploreState>>,
+    last_dice_roll: Option<Box<DiceRollView>>,
     manifest: Option<Box<manifest::ManifestState>>,
     evidence_data: Option<Box<evidence::EvidenceState>>,
     last_target_library_move: Option<Box<TargetLibraryMovement>>,
@@ -5185,6 +5194,9 @@ pub struct Observation {
     pub known_hand: Vec<ObjectRef>,
     pub explore_choice: Option<ExploreChoiceView>,
     pub last_explore: Option<ExploreEventView>,
+    /// Most recent roll, including natural, modified, and ignored results. Public to both players.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_dice_roll: Option<DiceRollView>,
     pub known_library_top: [Option<RevealedLibraryCard>; 2],
     pub payment_request: Option<PaymentRequestView>,
     pub resolution_payment: Option<resolution_mana::ResolutionPaymentView>,
@@ -5608,6 +5620,7 @@ impl Game {
                 warp: None,
                 known_hand: Vec::new(),
                 explore_data: None,
+                last_dice_roll: None,
                 manifest: None,
                 evidence_data: None,
                 delayed_sacrifices: None,
@@ -11510,6 +11523,9 @@ impl Game {
                 self.choose_optional_search(actor, accept);
             }
             Action::ChooseOptional { accept } => {
+                if self.complete_dice_repeat(accept) {
+                    return;
+                }
                 if self.complete_target_spell_controller_exile(accept) {
                     return;
                 }
@@ -16061,6 +16077,7 @@ impl Game {
                 .and_then(|explore| explore.choice.clone()),
             last_library_reveal: s.library_top.as_ref().and_then(|s| s.reveal.clone()),
             last_explore: s.explore_data.as_ref().and_then(|d| d.last.clone()),
+            last_dice_roll: s.last_dice_roll.as_deref().cloned(),
             known_library_top: std::array::from_fn(|i| {
                 self.visible_library_top(viewer, if i == 0 { Player::P0 } else { Player::P1 })
                     .map(|object| RevealedLibraryCard {
@@ -16394,6 +16411,9 @@ impl Game {
             + bending::owned_bytes(&s.bend_sources)
             + bending::owned_bytes(&s.bound_sources)
             + miracle::owned_bytes(&s.miracle)
+            + s.last_dice_roll
+                .as_deref()
+                .map_or(0, DiceRollView::owned_bytes)
             + prepared::owned_bytes(&s.preparations)
             + s.adventures.as_ref().map_or(0, |p| p.bytes())
             + s.plot.as_ref().map_or(0, |p| p.bytes())

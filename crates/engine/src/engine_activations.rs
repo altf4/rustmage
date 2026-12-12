@@ -1216,6 +1216,7 @@ impl Game {
             discard_event: None,
             draw_event: None,
             life_event: None,
+            dice_event: None,
             scried_to_bottom: None,
             source_counter_payment: None,
             mana_activation_life_increase:

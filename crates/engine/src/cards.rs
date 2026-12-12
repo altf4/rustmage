@@ -609,6 +609,22 @@ pub enum ExileCastColor {
     SpellColorCount(ColorCount),
 }
 
+/// A numerical roll before applying roll replacements (CR 706).
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DiceRollSpec {
+    pub count: std::num::NonZeroU16,
+    pub sides: std::num::NonZeroU16,
+    pub subtract_hand_size: bool,
+}
+impl DiceRollSpec {
+    pub const D20: Self = Self {
+        count: std::num::NonZeroU16::MIN,
+        sides: std::num::NonZeroU16::new(20).unwrap(),
+        subtract_hand_size: false,
+    };
+}
+
 /// A condition on the actual mana spent to activate a resolving ability.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -3301,6 +3317,16 @@ impl BackupGrants {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instruction {
+    /// Roll a simultaneous numerical group using owned game randomness.
+    RollDice(DiceRollSpec),
+    /// Branch on the highest retained, modified result of the current roll or its trigger.
+    IfDieResult {
+        minimum: i64,
+        maximum: i64,
+        skip: usize,
+    },
+    /// Repeat the most recent roll instruction in this resolution if its controller chooses.
+    MayRollAgain,
     CounterOpponentsCounted,
     CounterAndDrawForController {
         amount: u16,
@@ -10306,6 +10332,10 @@ impl DepartureRule {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TriggerCondition {
+    /// Once per simultaneous group rolled by this ability's controller.
+    YouRolledDice,
+    /// Once per retained die whose unmodified upper face shows the given number.
+    YouRolledNatural(u16),
     /// One printed ability observing either entry or an actual untapped-to-tapped change.
     SelfEntersOrBecomesTapped,
     /// One triggered ability on this permanent's entry or a new Aura spell targeting
