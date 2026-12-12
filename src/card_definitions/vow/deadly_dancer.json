@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "4b64fca9b39d2c10e490175f6f3ad0e65da90aba559c5c406516032120d83a38",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlluringSuitor.java",
   "java_sha256": "880e5a5d0468a7d5e8355e2516254d5998010189cbacce0a3d896f9d4a25b583",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::suitor_and_puppeteer_follow_only_the_two_attackers_and_dancer_retains_red",
   "scryfall_reference": {
     "scryfall_id": "397ffd01-c090-4233-9f5a-5f765886d498",
     "set": "vow",

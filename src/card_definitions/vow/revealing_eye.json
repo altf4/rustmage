@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "a65da51e4a39e034dc5aa47da125584893adee7b9d3cfa6759f8f90e60cb7855",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ConcealingCurtains.java",
   "java_sha256": "554547978ec850e720bf75a252435d021f89aa4138d3e0d02d45ec557139f694",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::curtains_reveals_discard_options_and_restless_bloodseeker_consumes_exactly_two_blood",
   "scryfall_reference": {
     "scryfall_id": "612b2e6e-fe8d-49ad-b845-6fa7fa59ffd1",
     "set": "vow",

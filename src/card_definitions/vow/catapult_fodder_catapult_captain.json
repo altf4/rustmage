@@ -4,7 +4,7 @@
   "oracle_id": "aa2c0d23-8df8-408b-a8c0-c4cd005f078d",
   "facts_sha256": "6e71ab54480101b0700cf305c338d3b08630a53630d6ad904823d96832aa2de0",
   "physical_metadata_sha256": "6c36da47eb495bd6c4805e2fb6b53303bd655ceff4b610d481e66321c1f7cc95",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CatapultFodder.java",
   "java_sha256": "b463bee41ec80966c96aaf43e3d98587a952aa3e79f8b9513baa29b9e8ded89e",
@@ -131,7 +131,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::fodder_traveler_and_henrika_transform_after_live_combat_or_upkeep_choices",
   "scryfall_reference": {
     "scryfall_id": "e61b3afa-66e0-4f7b-84bc-7ae2cc6d28d4",
     "set": "vow",

@@ -70,3 +70,44 @@ mod blood;
 mod cleave_exploit;
 #[path = "vow_cards_black_red/werewolves.rs"]
 mod werewolves;
+
+fn step(game: &mut Game, step: Step) {
+    game.begin_step(step);
+    game.prepare_triggers();
+}
+
+fn pay_with(game: &mut Game, materials: &[CardId]) {
+    let mut next = 0;
+    for _ in 0..16 {
+        if game.state.announcing.is_none() {
+            assert_eq!(next, materials.len());
+            return;
+        }
+        let actions = game.legal_actions();
+        if let Some(&id) = materials.get(next) {
+            let action = Action::ChooseAdditionalCost {
+                object: game.object_ref(id),
+            };
+            if actions.contains(&action) {
+                act(game, action);
+                next += 1;
+                continue;
+            }
+        }
+        if actions.contains(&Action::BeginOrderedCosts) {
+            act(game, Action::BeginOrderedCosts);
+            continue;
+        }
+        if let Some(action) = actions
+            .iter()
+            .find(|a| matches!(a, Action::ChooseCastCost { .. }))
+        {
+            act(game, action.clone());
+            continue;
+        }
+        pay(game);
+    }
+    panic!("initial costs did not finish");
+}
+#[path = "vow_cards_black_red/transforms.rs"]
+mod transforms;

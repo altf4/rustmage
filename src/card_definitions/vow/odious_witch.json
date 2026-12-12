@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "88ad6abfcd20f8a137c10d05defb2c8f8d6530c45fe13b0eb943e9accec7d3be",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RaggedRecluse.java",
   "java_sha256": "1e7cbf1ad7780c9b63cb77ca826f08b9a6441f4fd779ba5a93a4d2f016998983",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/innistrad-crimson-vow-release-notes-2021-11-10",
-  "rules_tests": "tests/vow_cards_black_red.rs",
+  "rules_tests": "tests/vow_cards_black_red.rs::squire_farmer_and_recluse_transform_from_their_own_events_and_graveyard",
   "scryfall_reference": {
     "scryfall_id": "7fb728de-0d6e-4b32-b0c4-edd7382d1391",
     "set": "vow",
