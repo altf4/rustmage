@@ -4,7 +4,7 @@
   "oracle_id": "6629e5f3-ac59-48f8-b09c-3b98f59b9922",
   "facts_sha256": "39c285ffceab5dad179cb8d86591665d73f2246056f01b6316257287bf1be5f6",
   "physical_metadata_sha256": "699f5ab0eb507ee8f2ac909e12bc3b560596872fa4e87eb612d85051393683e6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AwakenedAwareness.java",
   "java_sha256": "d9337ff9b0e96235ee55036ff3b1670c27e69d3aafb2dcba644d7693529a1093",

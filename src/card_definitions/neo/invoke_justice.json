@@ -4,7 +4,7 @@
   "oracle_id": "3e5cd60f-8fef-4152-a957-0a803997b3da",
   "facts_sha256": "04c191e7668bf35a3081655421b85df94b519b4acb893ca7916a8c16e09dd450",
   "physical_metadata_sha256": "0e777644b978b744fe5b05862cb3ac3cd798a3af767ef2f8480cd8d52705d2d8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InvokeJustice.java",
   "java_sha256": "ebc6033782a0bb7203c1958b21a0d609fba34c3746d6377e70dc1b3bbbad2f9d",

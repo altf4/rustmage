@@ -4,7 +4,7 @@
   "oracle_id": "98636623-bbc6-4935-a2bb-2234691eb6d8",
   "facts_sha256": "9bd160fd358e0b08dd0b1c05ea5f810aed0baf3c5c1002ce4e061409eb128c89",
   "physical_metadata_sha256": "624a29a793a5cce41403efa9afed560a05f061607207d6813c61323fd4af70d3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThousandFacedShadow.java",
   "java_sha256": "19600450159cbdba344fa23fad3deb43a44ca0195a3bb9b1a202ead4bca5da54",

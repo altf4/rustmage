@@ -4,7 +4,7 @@
   "oracle_id": "1c2a3f13-6bcb-42ad-98f6-642151ad54f1",
   "facts_sha256": "503655d5d34edd4e9f530aaa2c1fb1fbcfbbb78307a5847c20887db362b41a69",
   "physical_metadata_sha256": "c2467f5906b5e8d5044f9f5877d951ee73be4aa85f646fc40c5be32951427c7d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DiscoverTheImpossible.java",
   "java_sha256": "ce7f67e37cc2fa6d183e24ce9a6c58bd82d6a317c4f513a40e9a19980387f13c",

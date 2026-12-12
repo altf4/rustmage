@@ -187,3 +187,56 @@ fn ward_on_equipment_and_each_granted_ward_charge_the_opposing_caster_separately
     assert!(game.on_battlefield(host));
     assert_eq!(game.object_view(bounce).zone, Zone::Graveyard);
 }
+
+#[path = "neo_cards_white_blue/brilliant_restoration.rs"]
+mod brilliant_restoration;
+
+#[path = "neo_cards_white_blue/invoke_justice.rs"]
+mod invoke_justice;
+
+#[path = "neo_cards_white_blue/light_paws.rs"]
+mod light_paws;
+
+#[path = "neo_cards_white_blue/anchor_to_reality.rs"]
+mod anchor_to_reality;
+
+#[path = "neo_cards_white_blue/awakened_awareness.rs"]
+mod awakened_awareness;
+
+#[path = "neo_cards_white_blue/guardians_of_oboro.rs"]
+mod guardians_of_oboro;
+
+#[path = "neo_cards_white_blue/jin_gitaxias.rs"]
+mod jin_gitaxias;
+
+#[path = "neo_cards_white_blue/replication_specialist.rs"]
+mod replication_specialist;
+
+#[path = "neo_cards_white_blue/thousand_faced_shadow.rs"]
+mod thousand_faced_shadow;
+
+#[path = "neo_cards_white_blue/discover_the_impossible.rs"]
+mod discover_the_impossible;
+
+#[path = "neo_cards_white_blue/mindlink_mech.rs"]
+mod mindlink_mech;
+
+#[test]
+fn futurist_operative_changes_type_and_unblockability_when_tapped() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Futurist Operative", Zone::Battlefield);
+    let blocker = put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
+    assert!(g.has_subtype(source, "Ninja"));
+    assert_eq!(stats(&g, source), (3, 4));
+    g.state.objects[source as usize].tapped = true;
+    assert!(g.has_subtype(source, "Human") && g.has_subtype(source, "Citizen"));
+    assert!(!g.has_subtype(source, "Ninja"));
+    assert!(!g.can_block_pair(blocker, source));
+    assert_eq!(stats(&g, source), (1, 1));
+    act(&mut g, activate(source, 0));
+    pay(&mut g);
+    settle(&mut g);
+    assert!(g.has_subtype(source, "Ninja") && !g.has_subtype(source, "Citizen"));
+    assert!(g.can_block_pair(blocker, source));
+}

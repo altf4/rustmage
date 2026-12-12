@@ -4,7 +4,7 @@
   "oracle_id": "f5daadc1-98ff-480a-82bb-fe7bfaa7b60e",
   "facts_sha256": "81ab592b96057ee6edf98a0c8348502f18ae051606e5012805f246a981b67e0e",
   "physical_metadata_sha256": "792af8b96745d4b8ef52d9bfca1520965895b2c77f8f5a2e6254953d083441f2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JinGitaxiasProgressTyrant.java",
   "java_sha256": "27a63a7948a4dfe98d05f5f8eb11b9606403207cec07b428399c7c0ad105fba8",

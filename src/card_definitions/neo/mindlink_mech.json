@@ -4,7 +4,7 @@
   "oracle_id": "009a4073-5946-4131-928c-c5c373745344",
   "facts_sha256": "a4e10f0b6461776b84552414d239e5cb6d5cd363a602057842dcce8c1d27fb4c",
   "physical_metadata_sha256": "5227f48daa935cbd50038c870f763ead11f1b4e02c16313855a8abdbb7c60267",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MindlinkMech.java",
   "java_sha256": "a644039222e3324dc6951227aedc93b234b745e98ea99f326317df6c70738077",

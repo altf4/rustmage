@@ -4,7 +4,7 @@
   "oracle_id": "1718a442-b878-4690-b608-a013de3d79fc",
   "facts_sha256": "6a83b391530616fa0243f5a3b15fcf3f888924a4ea7c241e39e26d84e737858d",
   "physical_metadata_sha256": "7e0cd513046c6e0ce3719959db2059e95e04013a0d220be23cba6a6d2a30e1d7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LightPawsEmperorsVoice.java",
   "java_sha256": "bac5139a1f78dc25a44c6f2243d2f3ead23f876b9422f958f718def958eefe7e",

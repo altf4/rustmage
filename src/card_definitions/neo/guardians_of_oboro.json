@@ -4,7 +4,7 @@
   "oracle_id": "42b28dfb-de4d-4005-b0d7-1db3917cf159",
   "facts_sha256": "9edfc50871345081715cb72344be52e77a33c6e425c8f2c6524fc06658d433a8",
   "physical_metadata_sha256": "5560b1268b39eda0baf8e07aeb54a8369a57efb16a7188892c92f25808b7cefe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GuardiansOfOboro.java",
   "java_sha256": "7ed9b51e265a3eebdfe3542f95a445ceb78eb85cf1591b4ca5d49b9a6551a498",
