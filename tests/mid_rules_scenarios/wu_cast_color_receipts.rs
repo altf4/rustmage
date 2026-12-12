@@ -275,7 +275,7 @@ fn color_changes_follow_a_permanent_spell_through_replacement_preview_entry_and_
     cast(&mut g, paint, Some(Target::Spell(id)));
     resolve_top(&mut g);
     let stack_object = g.object_ref(id);
-    let previous = g
+    let previous = *g
         .state
         .roles
         .as_ref()
@@ -283,8 +283,7 @@ fn color_changes_follow_a_permanent_spell_through_replacement_preview_entry_and_
         .animations
         .iter()
         .find(|row| row.object == stack_object)
-        .unwrap()
-        .clone();
+        .unwrap();
     let entry = g.entry_move(id, Zone::Battlefield, false);
     let preview = g.ghost_entry_preview(&entry).unwrap();
     assert_eq!((preview.colors, preview.power), (2 | 8 | 16, 3));
