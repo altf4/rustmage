@@ -12039,6 +12039,7 @@ impl Game {
                 | Instruction::SearchScaled { spec, .. }
                 | Instruction::SearchDamageReceived(spec)
                 | Instruction::SearchCreatureWithMoreColorsThanSacrificed(spec)
+                | Instruction::SearchCreatureWithTargetName(spec)
                 | Instruction::SearchTargetController(spec)
                 | Instruction::SearchTargetControllerWithEntryCounters { spec, .. }
                 | Instruction::SearchWithEntryCounters { spec, .. }
@@ -12093,6 +12094,20 @@ impl Game {
                         spec.filter = crate::SearchFilter::CreatureColorCount(
                             u8::try_from(colors.count_ones() + 1).expect("color count"),
                         );
+                    }
+                    if matches!(instruction, Instruction::SearchCreatureWithTargetName(_)) {
+                        let Some(object) = item
+                            .targets
+                            .first()
+                            .filter(|target| self.same_target_object(**target))
+                            .and_then(|target| target.object)
+                        else {
+                            continue;
+                        };
+                        spec.filter = crate::SearchFilter::KindsWithName {
+                            kinds: 1,
+                            name: self.object_name(object.card),
+                        };
                     }
                     if matches!(instruction, Instruction::SearchDifferentNamesChosenX(_)) {
                         spec.maximum = u64::from(item.x.unwrap_or(0));

@@ -155,6 +155,7 @@ fn attached_target(rule: TargetRule) -> bool {
         TargetRule::OtherThanEventObject { base, .. }
         | TargetRule::ManaValueExactly { base, .. }
         | TargetRule::ManaValueAtMost { base, .. }
+        | TargetRule::ManaValueLessThanX { base, .. }
         | TargetRule::Grouped { base, .. } => attached_target(*base),
         TargetRule::Union(rules) => rules.iter().copied().any(attached_target),
         _ => false,

@@ -409,6 +409,11 @@ pub enum TargetRule {
         amount: AmountValue,
         maximum: Option<u64>,
     },
+    /// A permanent's mana value must be strictly below the packet's announced X.
+    ManaValueLessThanX {
+        base: &'static TargetRule,
+        x: Option<u32>,
+    },
     Grouped {
         base: &'static TargetRule,
         constraint: TargetGroupConstraint,
@@ -772,7 +777,8 @@ impl TargetPlan {
                 TargetRule::Grouped { base, .. }
                 | TargetRule::OtherThanEventObject { base, .. }
                 | TargetRule::ManaValueExactly { base, .. }
-                | TargetRule::ManaValueAtMost { base, .. } => reads(*base, visit),
+                | TargetRule::ManaValueAtMost { base, .. }
+                | TargetRule::ManaValueLessThanX { base, .. } => reads(*base, visit),
                 TargetRule::Union(rules) => rules.iter().copied().any(|rule| reads(rule, visit)),
                 _ => false,
             }
@@ -804,25 +810,31 @@ impl TargetPlan {
 
     pub(crate) fn chosen_x_mana_ceiling(self) -> Option<(TargetSpec, &'static TargetRule)> {
         let spec = self.single()?;
-        let TargetRule::ManaValueAtMost {
-            base,
-            amount: AmountValue::ChosenX,
-            ..
-        } = spec.rule
-        else {
-            return None;
-        };
-        Some((spec, base))
+        match spec.rule {
+            TargetRule::ManaValueAtMost {
+                base,
+                amount: AmountValue::ChosenX,
+                ..
+            }
+            | TargetRule::ManaValueLessThanX { base, .. } => Some((spec, base)),
+            _ => None,
+        }
     }
 
     pub(crate) fn bind_chosen_x_mana_ceiling(self, value: u32) -> Self {
         let Some((mut spec, base)) = self.chosen_x_mana_ceiling() else {
             return self;
         };
-        spec.rule = TargetRule::ManaValueAtMost {
-            base,
-            amount: AmountValue::ChosenX,
-            maximum: Some(u64::from(value)),
+        spec.rule = match spec.rule {
+            TargetRule::ManaValueLessThanX { .. } => TargetRule::ManaValueLessThanX {
+                base,
+                x: Some(value),
+            },
+            _ => TargetRule::ManaValueAtMost {
+                base,
+                amount: AmountValue::ChosenX,
+                maximum: Some(u64::from(value)),
+            },
         };
         Self::Single(spec)
     }
@@ -1678,6 +1690,10 @@ pub enum SearchFilter {
     AnyOf(&'static [SearchFilter]),
     AllOf(&'static [SearchFilter]),
     Name(&'static str),
+    KindsWithName {
+        kinds: u16,
+        name: &'static str,
+    },
     Kinds(u16),
     Keyword(Keywords),
     BasicLand,
@@ -1719,6 +1735,10 @@ impl SearchFilter {
                 .iter()
                 .all(|filter| filter.matches_with_kinds(card, kinds)),
             Self::Name(name) => crate::card_names::same_name(card.name(), name),
+            Self::KindsWithName {
+                kinds: allowed,
+                name,
+            } => kinds() & allowed != 0 && crate::card_names::same_name(card.name(), name),
             Self::Kinds(allowed) => kinds() & allowed != 0,
             // Card characteristics in the library; flashback is not flash.
             // Dynamic outside-battlefield ability grants remain gated.
@@ -6096,6 +6116,8 @@ pub enum Instruction {
     SearchDamageReceived(SearchSpec),
     /// Qualify the creature search by the colors of the single sacrificed cost object plus one.
     SearchCreatureWithMoreColorsThanSacrificed(SearchSpec),
+    /// Search for a creature card sharing a rules name with the legal target.
+    SearchCreatureWithTargetName(SearchSpec),
     /// Choose hidden hand/library search zones, then find up to one card.
     SearchHandAndOrLibrary(SearchFilter),
     /// Choose one or more of your graveyard, hand, and library for one battlefield result.

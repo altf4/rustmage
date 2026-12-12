@@ -1488,6 +1488,11 @@ impl Game {
             };
             return TargetPlan::Single(spec);
         }
+        if let TargetPlan::Single(spec) = plan
+            && matches!(spec.rule, TargetRule::ManaValueLessThanX { .. })
+        {
+            return plan.bind_chosen_x_mana_ceiling(item.x.unwrap_or(0));
+        }
         if let TargetPlan::Single(mut spec) = plan
             && let TargetRule::ManaValueAtMost { base, amount, .. } = spec.rule
         {
@@ -1626,7 +1631,7 @@ impl Game {
                     amount: AmountValue::ChosenX,
                     maximum: None,
                     ..
-                }
+                } | TargetRule::ManaValueLessThanX { x: None, .. }
             )
         }) {
             plan.bind_chosen_x_mana_ceiling(u32::MAX)
@@ -1658,11 +1663,15 @@ impl Game {
         }
         let minimum = usize::from(spec.min);
         let qualification = TargetSourceCharacteristics::for_spell(source, definition);
-        if let Some(world) = self.cast_departure(source, actor) {
+        let minimum_value = if let Some(world) = self.cast_departure(source, actor) {
             self.minimum_target_x_in_world(&world, *base, minimum, actor, source, qualification)
         } else {
             self.minimum_target_x_in_world(self, *base, minimum, actor, source, qualification)
-        }
+        }?;
+        minimum_value.checked_add(u32::from(matches!(
+            spec.rule,
+            TargetRule::ManaValueLessThanX { .. }
+        )))
     }
 
     fn minimum_target_x_in_world<W: CharacteristicWorld>(
@@ -3051,6 +3060,10 @@ impl Game {
             }
             TargetRule::ManaValueExactly { base, value, .. } => {
                 return value.is_some_and(|value| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) == value)))
+                    && self.target_matches_in_world(world, *base, controller, source, target, qualification);
+            }
+            TargetRule::ManaValueLessThanX { base, x, .. } => {
+                return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.mana_value(id) < u64::from(x))))
                     && self.target_matches_in_world(world, *base, controller, source, target, qualification);
             }
             TargetRule::ManaValueAtMost { base, maximum, .. } => {
