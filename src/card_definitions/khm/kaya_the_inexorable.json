@@ -4,7 +4,7 @@
   "oracle_id": "13a4f88b-6832-43a1-b4fa-c1ee60560bad",
   "facts_sha256": "ab04c46379defacc9596674ffbc440cb3c22358a84be66bd74d9e5a9604c0acc",
   "physical_metadata_sha256": "6af393c02d79600d66447c49d8a15d6f682182cee23d73c15ec6ac05b22d5603",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KayaTheInexorable.java",
   "java_sha256": "5177cdf20d29ea041a04978508f1c53142bdafc3fcab296d2b2d814cc9e549ae",

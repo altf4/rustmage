@@ -4,7 +4,7 @@
   "oracle_id": "781162c4-9c0f-436c-b9a5-214e60e009e4",
   "facts_sha256": "bc38762e30fa6d9dfb8cf328cd6043cace96fadb659d1b7ead2d711ecb233508",
   "physical_metadata_sha256": "b0c3707a9fcbd2287e8e570520a823320f5c79356f6b8461a6cffe2a79899a9e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NikoAris.java",
   "java_sha256": "cb1d3031e2b418ceaea844dca1f9165893fb020a6c07a74a92722017bfcc8ff0",

@@ -92,3 +92,6 @@ mod cohorts;
 
 #[path = "khm_cards_green_gold/late_sagas.rs"]
 mod late_sagas;
+
+#[path = "khm_cards_green_gold/planeswalkers_and_koma.rs"]
+mod planeswalkers_and_koma;

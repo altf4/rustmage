@@ -4,7 +4,7 @@
   "oracle_id": "6ba0656f-e0d2-4735-9c66-3a00afa9fc23",
   "facts_sha256": "9902a285c9e05de6beb1939740df6cacb5bbeef2bb26ec2eb31b1c85cede8a95",
   "physical_metadata_sha256": "415c8c8d6c0ef84bc3ccc41d13c1ecf53d424a2622a6ff961474220d33d24324",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KomaCosmosSerpent.java",
   "java_sha256": "1fc041e1ad020c88c871472e60fe316148b488580718a874c007b57598016c98",
