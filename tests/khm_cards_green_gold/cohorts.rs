@@ -449,12 +449,13 @@ fn colossal_plow_crews_for_six_power_then_gains_three_life_and_retains_only_its_
     act(&mut g, Action::FinishCrew);
     settle(&mut g);
     assert_eq!(stats(&g, plow), (6, 3));
+    g.state.players[p.index()].mana = [0; 6];
     start_attack(&mut g, &[plow]);
     settle(&mut g);
     assert_eq!(g.state.players[p.index()].life, 23);
     let plains = put(&mut g, p, "Plains", Zone::Battlefield);
     act(&mut g, Action::TapMana { card: plains });
     assert_eq!(g.state.players[p.index()].mana[0], 4);
-    g.begin_step(Step::EndCombat);
+    passes(&mut g);
     assert_eq!(g.state.players[p.index()].mana[0], 3);
 }

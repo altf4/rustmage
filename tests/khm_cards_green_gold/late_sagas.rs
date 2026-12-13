@@ -1,5 +1,14 @@
 use super::*;
 
+fn next_own_turn(g: &mut Game, controller: Player) {
+    for next in [controller.other(), controller] {
+        g.begin_step(Step::End);
+        g.give_priority();
+        passes(g);
+        assert_eq!(g.state.active, next);
+    }
+}
+
 fn select(id: CardId) -> Action {
     Action::ChooseTarget {
         target: Target::Card(id),
@@ -172,7 +181,7 @@ fn narfi_mills_both_players_allows_one_from_each_graveyard_and_resets_paid_acces
         settle(&mut casting);
         assert_eq!(casting.object_view(foreign).controller, p);
         assert_eq!(casting.object_view(foreign).owner, p.other());
-        g.finish_cleanup();
+        next_own_turn(&mut g, p);
     }
 }
 
@@ -318,7 +327,7 @@ fn showdown_exiles_four_for_next_turn_and_its_two_watchers_target_only_your_crea
         choose_target(&mut g, Target::Card(mine));
         settle(&mut g);
         assert_eq!(g.counter_count(mine, CounterKind::PlusOne), n);
-        g.finish_cleanup();
+        next_own_turn(&mut g, p);
     }
 }
 
