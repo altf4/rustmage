@@ -4,7 +4,7 @@
   "oracle_id": "d551fae8-6b40-4118-b9db-29d2f5dff405",
   "facts_sha256": "9f9f31b6d4c60ecc246a54068c143ce6605da378f29c184a137308098f8051c0",
   "physical_metadata_sha256": "024d4343369cee7181438cc6bcfdda972f764f1a9d51b5a179a4afd82d2a9c9f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BurningRuneDemon.java",
   "java_sha256": "62c6ad73f174a1d947fc36ec76780f3e26b7145d1231c34c18376c422b3464c3",
@@ -236,7 +236,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/demon.rs",
   "scryfall_reference": {
     "scryfall_id": "f358a52b-8044-404e-8d04-2ec5903386cc",
     "set": "khm",

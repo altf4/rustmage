@@ -11,6 +11,8 @@ mod blue_spells;
 
 #[path = "khm_cards_white_blue/combat.rs"]
 mod combat;
+#[path = "khm_cards_white_blue/demon.rs"]
+mod demon;
 #[path = "khm_cards_white_blue/foretell.rs"]
 mod foretell;
 #[path = "khm_cards_white_blue/modal_gods.rs"]
