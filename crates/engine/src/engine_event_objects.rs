@@ -64,6 +64,10 @@ pub enum EventObjectFacts {
     DamageDealt {
         amount: u128,
     },
+    /// Portion of the simultaneous damage beyond this exact recipient's lethal threshold.
+    ExcessDamage {
+        amount: u128,
+    },
     /// Frozen total actually prevented by one effect in a simultaneous damage batch.
     CountersRemovedByPrevention {
         kind: CounterKind,
@@ -727,6 +731,7 @@ impl Game {
                     | EventObjectFacts::UntapStepCount(_)
                     | EventObjectFacts::ManaAbilityOutput(_)
                     | EventObjectFacts::DamageDealt { .. }
+                    | EventObjectFacts::ExcessDamage { .. }
                     | EventObjectFacts::CountersRemovedByPrevention { .. }
                     | EventObjectFacts::DamagePrevented { .. }
                     | EventObjectFacts::DamageActorAtEvent(_)

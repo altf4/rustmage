@@ -8625,6 +8625,8 @@ pub enum AmountValue {
         reason = "Core quantity is scenario-tested while its consumer cards remain gated"
     )]
     DamageEventAmount,
+    /// Damage in excess of lethal for the exact permanent in this event.
+    ExcessDamageEventAmount,
     /// Damage actually prevented by the exact effect that produced this trigger.
     PreventedDamageAmount,
     /// Counters actually removed by the damage prevention effect that made this trigger.
@@ -10749,6 +10751,15 @@ pub enum DamageSubject {
     },
 }
 
+/// Qualifying sources at the time they actually dealt damage to a permanent.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DamageHistorySource {
+    Spell,
+    Giant,
+    Wizard,
+}
+
 /// Complete entry-time predicates over the post-event permanent.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -11218,6 +11229,14 @@ pub enum TriggerCondition {
     /// Once per completed damage batch with one or more excess noncombat hits.
     ExcessNoncombatDamageToCreatures {
         relation: CastRelation,
+    },
+    /// Once for each creature or planeswalker dealt excess damage in this batch.
+    /// A nonempty history filter requires an earlier or simultaneous hit by the
+    /// observer's controller from at least one of the listed source kinds.
+    ExcessDamageToCreatureOrPlaneswalker {
+        relation: CastRelation,
+        noncombat_only: bool,
+        damage_history: &'static [DamageHistorySource],
     },
     PlayerDamaged {
         subject: DamageSubject,

@@ -3407,8 +3407,16 @@ pub struct CounterPlacementView {
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct DamageResults {
     gains: Vec<LifeTriggerView>,
-    excess_noncombat_recipients: Vec<ObjectRef>,
+    excess_recipients: Vec<ExcessDamageRecipient>,
     excess_damage_controllers: u8,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct ExcessDamageRecipient {
+    object: ObjectRef,
+    total: u128,
+    noncombat: u128,
 }
 
 /// The actual results of a damage event on its exact permanent. Damage can
@@ -14474,10 +14482,11 @@ impl Game {
         self.controlled_spell_damage_triggers(events);
         self.controlled_spell_player_or_battle_damage_triggers(events);
         self.creature_toughness_damage_triggers(events);
+        let (excess_recipients, excess_damage_controllers) = self.excess_damage_results(events);
         DamageResults {
             gains,
-            excess_noncombat_recipients: self.excess_noncombat_recipients(events),
-            excess_damage_controllers: self.excess_damage_controllers(events),
+            excess_recipients,
+            excess_damage_controllers,
         }
     }
 
@@ -14592,7 +14601,7 @@ impl Game {
                 results.excess_damage_controllers,
             ));
         }
-        self.excess_noncombat_damage_triggers(&results.excess_noncombat_recipients);
+        self.excess_damage_triggers(&results.excess_recipients);
         self.creature_damage_events(events);
         self.creature_received_damage_triggers(events);
         self.per_source_damage_received_triggers(events);
@@ -14669,12 +14678,7 @@ impl Game {
                     self.pay_counters(id, &Counters::of(CounterKind::Defense, hit.defense_removed));
                 }
                 self.record_permanent_damage(
-                    PermanentDamageHistoryView {
-                        source: event.source.reference,
-                        recipient: hit.recipient,
-                        amount: event.amount.unsigned_abs(),
-                        source_controllers: 1 << event.source.controller.index(),
-                    },
+                    PermanentDamageHistoryView::from_hit(hit, event),
                     hit.was_creature,
                     !event.combat,
                 );

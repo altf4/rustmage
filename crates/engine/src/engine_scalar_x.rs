@@ -1086,6 +1086,12 @@ impl Game {
                 .map_or(0, |(source, player)| {
                     self.stat_value(value, source.object, player).max(0) as u128
                 }),
+            AmountValue::ExcessDamageEventAmount => {
+                match item.event_object.as_deref().map(|event| &event.facts) {
+                    Some(EventObjectFacts::ExcessDamage { amount }) => *amount,
+                    _ => panic!("excess damage amount requires its recipient event"),
+                }
+            }
             AmountValue::DamageEventAmount => {
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(

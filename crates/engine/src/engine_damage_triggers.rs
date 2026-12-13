@@ -557,41 +557,88 @@ impl Game {
         }
     }
 
-    pub(super) fn excess_noncombat_damage_triggers(&mut self, recipients: &[ObjectRef]) {
+    pub(super) fn excess_damage_triggers(&mut self, recipients: &[ExcessDamageRecipient]) {
         if recipients.is_empty() {
             return;
         }
-        // As with other damage triggers, classify the exact recipients and
-        // observers after the event's results and before state-based actions.
-        let mut damaged_controllers = [false; 2];
-        for &recipient in recipients {
-            if self.on_battlefield(recipient.card)
-                && self.object_ref(recipient.card) == recipient
-                && self.is_creature(recipient.card)
-            {
-                let controller = self.state.objects[recipient.card as usize].controller;
-                damaged_controllers[controller.index()] = true;
+        // Classify after the damage results, before state-based actions. Grouped
+        // triggers see a seat once; individual triggers retain the exact recipient.
+        let mut damaged_creatures = 0u8;
+        let mut permanents = Vec::new();
+        for &hit in recipients {
+            let id = hit.object.card;
+            if !self.on_battlefield(id) || self.object_ref(id) != hit.object {
+                continue;
             }
+            let kinds = self.current_kinds(id);
+            if kinds & (1 | 64) == 0 {
+                continue;
+            }
+            let controller = self.state.objects[id as usize].controller;
+            if hit.noncombat > 0 && kinds & 1 != 0 {
+                damaged_creatures |= 1 << controller.index();
+            }
+            permanents.push((hit, controller));
         }
-        if damaged_controllers == [false; 2] {
+        if permanents.is_empty() {
             return;
         }
         for (source, grant) in self.indexed_trigger_sources(&self.state.damage_sources) {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                let TriggerCondition::ExcessNoncombatDamageToCreatures { relation } =
-                    ability.condition.event()
-                else {
-                    continue;
-                };
-                let matches = match relation {
-                    CastRelation::You => damaged_controllers[source.controller.index()],
-                    CastRelation::Opponent => {
-                        damaged_controllers[source.controller.other().index()]
+                match ability.condition.event() {
+                    TriggerCondition::ExcessNoncombatDamageToCreatures { relation } => {
+                        if [Player::P0, Player::P1].into_iter().any(|seat| {
+                            damaged_creatures & (1 << seat.index()) != 0
+                                && relation.matches(source.controller, seat)
+                        }) {
+                            self.queue_trigger_from(&source, index, grant.map(Box::new));
+                        }
                     }
-                    CastRelation::Any => true,
-                };
-                if matches {
-                    self.queue_trigger_from(&source, index, grant.map(Box::new));
+                    TriggerCondition::ExcessDamageToCreatureOrPlaneswalker {
+                        relation,
+                        noncombat_only,
+                        damage_history,
+                    } => {
+                        for &(hit, controller) in &permanents {
+                            let amount = if noncombat_only {
+                                hit.noncombat
+                            } else {
+                                hit.total
+                            };
+                            if amount == 0 || !relation.matches(source.controller, controller) {
+                                continue;
+                            }
+                            if !damage_history.is_empty()
+                                && !self.state.permanent_damage_history.as_ref().is_some_and(
+                                    |rows| {
+                                        rows.iter().any(|row| {
+                                            row.view.recipient == hit.object
+                                                && row.view.has_contributor(
+                                                    source.controller,
+                                                    damage_history,
+                                                )
+                                        })
+                                    },
+                                )
+                            {
+                                continue;
+                            }
+                            if self.queue_trigger_from(&source, index, grant.map(Box::new)) {
+                                self.state
+                                    .pending_triggers
+                                    .last_mut()
+                                    .unwrap()
+                                    .set_event_object(EventObjectView {
+                                        object: hit.object,
+                                        facts: EventObjectFacts::ExcessDamage { amount },
+                                        semantic_objects: None,
+                                        conniver_creature: None,
+                                        subtype_lki: None,
+                                    });
+                            }
+                        }
+                    }
+                    _ => {}
                 }
             }
         }

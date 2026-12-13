@@ -962,8 +962,8 @@ impl ReplacementState {
                     } => {
                         events.len() * std::mem::size_of::<DamageEvent>()
                             + results.gains.len() * std::mem::size_of::<LifeTriggerView>()
-                            + results.excess_noncombat_recipients.len()
-                                * std::mem::size_of::<ObjectRef>()
+                            + results.excess_recipients.len()
+                                * std::mem::size_of::<ExcessDamageRecipient>()
                             + prevention_trigger_bytes(prevention_triggers)
                     }
                     Work::Proliferate(b) => b.used.len() * std::mem::size_of::<(ObjectRef, u16)>(),
