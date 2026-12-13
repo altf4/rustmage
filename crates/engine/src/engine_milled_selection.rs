@@ -291,10 +291,17 @@ impl Game {
         // A public replacement destination can be the stack. Removing its spell
         // packet is movement, not a counter event. Hidden destinations never enter
         // this continuation and no old-generation object can be recovered.
-        self.state.stack.retain(|item| {
-            item.source
-                .is_none_or(|source| !selected.contains(&source.object))
-        });
+        let departing = self
+            .state
+            .stack
+            .extract_if(.., |item| {
+                item.source
+                    .is_some_and(|source| selected.contains(&source.object))
+            })
+            .collect::<Vec<_>>();
+        for item in &departing {
+            self.retain_departing_stack_for_triggers(item);
+        }
         let count_hand = matches!(
             destination,
             MilledDestination::HandAndCount | MilledDestination::HandAndCountSubtype(_)

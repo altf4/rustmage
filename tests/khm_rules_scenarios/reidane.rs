@@ -384,3 +384,270 @@ fn simultaneous_attackers_each_lose_one_damage_and_lifelink_uses_the_amount_deal
     assert_eq!(game.state.players[q.index()].life, 18);
     assert_eq!(game.state.players[p.index()].life, 21);
 }
+
+const TARGET_TOLL: CardRules = CardRules {
+    effect: Effect::Creature(3, 4),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::OpponentTargetsControllerOrOtherPermanent,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CounterUnlessPay {
+            cost: ManaCost {
+                colored: [0; 6],
+                generic: 1,
+            },
+            subject: CounterSubject::RelatedAbilityController,
+            exile: false,
+            unpaid_skip: 0,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+const TWO_TARGETS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Groups(&[
+            TargetSpec::one(TargetRule::Any),
+            TargetSpec::one(TargetRule::Any),
+        ]),
+        &[Instruction::GainLife(PlayerSet::Controller, 5)],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn order_target_triggers(game: &mut Game) {
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(game, |action| matches!(action, Action::PutTrigger { .. }));
+    }
+}
+fn toll_decision(game: &mut Game, payer: Player, victim: u64, paid: bool) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+    let request = game.observe(payer).resolution_payment.unwrap();
+    assert_eq!(
+        (request.payer, request.victim, request.cost.generic),
+        (payer, Some(victim), 1)
+    );
+    if paid {
+        choose(game, |action| {
+            matches!(action, Action::PayResolutionMana { .. })
+        });
+    } else {
+        let decline = Action::DeclineResolutionMana;
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == decline)
+            .unwrap();
+        let saved = game.snapshot();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(payer, indexed.revision(), index)
+            .unwrap();
+        act(game, decline);
+        assert_eq!(indexed.snapshot(), game.snapshot());
+        indexed.restore(&saved).unwrap();
+        assert_eq!(
+            indexed.observe(payer).resolution_payment.unwrap().victim,
+            Some(victim)
+        );
+    }
+}
+
+#[test]
+fn only_distinct_protected_targets_create_tolls_on_the_exact_opposing_spell() {
+    let _scope = fixture_rules::activate(&[
+        (Card::HillGiant, &TARGET_TOLL),
+        (Card::Divination, &TWO_TARGETS),
+    ]);
+    let owner = Player::P1;
+    for caster in [owner, owner.other()] {
+        let mut base = scenario(caster);
+        let shield = spawn(&mut base, owner, Card::HillGiant, Zone::Battlefield);
+        let ally = put(&mut base, owner, "Grizzly Bears", Zone::Battlefield);
+        let spell = spawn(&mut base, caster, Card::Divination, Zone::Hand);
+        let player = Target::Player(owner);
+        let creature = Target::Card(ally);
+        for (targets, opposing_tolls) in [
+            ([player, creature], 2usize),
+            ([player, player], 1),
+            ([creature, creature], 1),
+            ([Target::Card(shield), Target::Player(owner.other())], 0),
+        ] {
+            let mut g = base.clone();
+            announce(&mut g, spell, &targets);
+            order_target_triggers(&mut g);
+            let expected = if caster == owner { 0 } else { opposing_tolls };
+            assert_eq!(g.state.stack.len(), 1 + expected);
+            let victim = g.state.stack[0].id;
+            for toll in &g.state.stack[1..] {
+                assert_eq!(toll.source.unwrap().id, shield);
+                assert!(toll.targets.is_empty());
+                assert_eq!(toll.related_stack.unwrap().id, victim);
+            }
+            let mut decline = g.clone();
+            for _ in 0..expected {
+                toll_decision(&mut g, caster, victim, true);
+                toll_decision(&mut decline, caster, victim, false);
+            }
+            settle(&mut g);
+            settle(&mut decline);
+            assert_eq!(g.state.players[caster.index()].life, 25);
+            assert_eq!(
+                decline.state.players[caster.index()].life,
+                if expected == 0 { 25 } else { 20 }
+            );
+            assert_eq!(decline.object_view(spell).zone, Zone::Graveyard);
+        }
+    }
+}
+
+const ABILITY_SOURCE: CardRules = CardRules {
+    effect: Effect::Creature(2, 4),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost::ZERO,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        program: &[Instruction::Damage(2)],
+        sorcery: false,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        program: &[Instruction::Damage(2)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn an_entry_trigger_and_an_activation_can_each_be_countered_after_their_target_is_chosen() {
+    let _scope = fixture_rules::activate(&[
+        (Card::HillGiant, &TARGET_TOLL),
+        (Card::GrizzlyBears, &ABILITY_SOURCE),
+    ]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(p);
+    let shield = put(&mut game, q, "Hill Giant", Zone::Battlefield);
+    let source = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    let target = put(&mut game, q, "Shivan Dragon", Zone::Battlefield);
+    cast(&mut game, source, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(q),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    order_target_triggers(&mut game);
+    let entering = game.state.stack[0].id;
+    assert!(matches!(
+        game.state.stack[0].kind,
+        StackKind::TriggeredAbility { .. }
+    ));
+    assert_eq!(game.state.stack.len(), 2);
+    toll_decision(&mut game, p, entering, false);
+    settle(&mut game);
+    assert_eq!(game.state.players[q.index()].life, 20);
+    let activate = Action::AnnounceActivate {
+        card: source,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    act(&mut game, activate);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    order_target_triggers(&mut game);
+    let activated = game.state.stack[0].id;
+    assert_ne!(activated, entering);
+    assert!(matches!(
+        game.state.stack[0].kind,
+        StackKind::ActivatedAbility { .. }
+    ));
+    assert_eq!(game.state.stack.len(), 2);
+    // The triggered ability survives its source leaving before resolution.
+    if game.actor() != Some(q) {
+        act(&mut game, Action::Pass);
+    }
+    let rescue = put(&mut game, q, "Unsummon", Zone::Hand);
+    cast(&mut game, rescue, Some(Target::Card(shield)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.object_view(shield).zone, Zone::Hand);
+    let mut allow = game.clone();
+    toll_decision(&mut game, p, activated, false);
+    toll_decision(&mut allow, p, activated, true);
+    settle(&mut game);
+    settle(&mut allow);
+    assert_eq!(game.object_view(target).damage, 0);
+    assert_eq!(allow.object_view(target).damage, 2);
+}
+
+#[test]
+fn a_retargeted_copy_pays_for_its_final_distinct_targets_and_countering_it_leaves_the_original() {
+    let _scope = fixture_rules::activate(&[
+        (Card::HillGiant, &TARGET_TOLL),
+        (Card::Divination, &TWO_TARGETS),
+    ]);
+    let p = Player::P1;
+    let q = p.other();
+    let mut game = scenario(p);
+    let shield = put(&mut game, q, "Hill Giant", Zone::Battlefield);
+    let teacher = put(&mut game, p, "Teach by Example", Zone::Hand);
+    let spell = put(&mut game, p, "Divination", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: teacher });
+    if matches!(game.state.pending, Pending::SpellCost { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::ChooseSpellCost { .. })
+        });
+    }
+    pay(&mut game);
+    settle(&mut game);
+    announce(&mut game, spell, &[Target::Player(p), Target::Card(shield)]);
+    for _ in 0..16 {
+        if game.observe(p).retarget.is_some() {
+            break;
+        }
+        choose(&mut game, |a| {
+            matches!(a, Action::Pass | Action::PutTrigger { .. })
+        });
+    }
+    assert!(game.observe(p).retarget.is_some());
+    let original = game.state.stack[0].id;
+    for index in [0, 1] {
+        act(
+            &mut game,
+            Action::SetStackTarget {
+                index,
+                target: Target::Player(q),
+            },
+        );
+    }
+    assert!(game.state.pending_triggers.is_empty());
+    act(&mut game, Action::FinishStackTargets);
+    order_target_triggers(&mut game);
+    assert_eq!(game.state.stack.len(), 3);
+    let copy = game.state.stack[1].id;
+    assert_ne!(copy, original);
+    assert!(game.state.stack[1].is_copy);
+    assert_eq!(game.state.stack[2].related_stack.unwrap().id, copy);
+    toll_decision(&mut game, p, copy, false);
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(game.state.stack[0].id, original);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 25);
+}

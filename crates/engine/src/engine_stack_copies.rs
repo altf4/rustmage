@@ -126,37 +126,39 @@ impl SpellView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    /// Keep the final modes and targets of an ability referenced by a
-    /// nontargeting copy effect, even after it leaves the stack (CR608.2h).
-    pub(super) fn retain_departing_ability_for_triggers(&mut self, departed: &SpellView) {
-        if !matches!(
+    /// Retain the last controller of an associated stack object and the final
+    /// choices of an ability referenced by a nontargeting copy effect (CR 608.2h).
+    pub(super) fn retain_departing_stack_for_triggers(&mut self, departed: &SpellView) {
+        let ability = matches!(
             departed.kind,
             StackKind::ActivatedAbility { .. }
                 | StackKind::TriggeredAbility { .. }
                 | StackKind::DecayedAttack
-        ) {
-            return;
-        }
+        )
+        .then_some(departed);
+        let link = StackLink {
+            id: departed.id,
+            controller: departed.controller,
+        };
         let retain = |packet: &mut SpellView| {
-            if packet
-                .related_stack
-                .is_some_and(|link| link.id == departed.id)
-                && packet.program().is_some_and(|(_, program)| {
-                    program.iter().any(|instruction| {
-                        matches!(
-                            instruction,
-                            Instruction::CounterUnlessPay {
-                                subject: crate::cards::CounterSubject::RelatedAbilityController,
-                                ..
-                            }
-                        )
-                    })
+            if packet.related_stack.is_some_and(|related| {
+                related.id == link.id && related.controller != link.controller
+            }) && packet.program().is_some_and(|(_, program)| {
+                program.iter().any(|instruction| {
+                    matches!(
+                        instruction,
+                        Instruction::CounterUnlessPay {
+                            subject: crate::cards::CounterSubject::RelatedAbilityController,
+                            ..
+                        }
+                    )
                 })
-            {
-                packet.related_stack.as_mut().unwrap().controller = departed.controller;
+            }) {
+                packet.related_stack = Some(link);
             }
-            if let Some(event) = packet.copy_event.as_mut()
-                && event.spell.id == departed.id
+            if let Some(departed) = ability
+                && let Some(event) = packet.copy_event.as_mut()
+                && event.spell.id == link.id
             {
                 event.spell = departed.clone();
             }

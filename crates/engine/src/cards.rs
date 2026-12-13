@@ -3249,7 +3249,7 @@ pub struct CounterPlacementChoice {
 pub enum CounterSubject {
     Targets,
     Related,
-    /// The associated ability's current controller, or its last known controller.
+    /// The associated spell or ability's current controller, or its last known controller.
     RelatedAbilityController,
 }
 
@@ -11049,6 +11049,8 @@ pub enum TriggerCondition {
     OpponentTargetsControlledCreature,
     /// One event for each distinct controlled permanent acquired as a target.
     OpponentTargetsControlledPermanent,
+    /// Opposing stack object targets this controller or a different permanent they control.
+    OpponentTargetsControllerOrOtherPermanent,
     /// A completed cast used at least one mana unit from this exact permanent.
     SpellCastUsingSourceMana(CastFilter),
     /// Each completed instant or sorcery cast or each new copy put onto the stack.

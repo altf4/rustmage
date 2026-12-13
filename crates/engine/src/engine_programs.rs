@@ -1416,6 +1416,7 @@ impl Game {
                     | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
                     | TriggerCondition::OpponentTargetsControlledCreature
                     | TriggerCondition::OpponentTargetsControlledPermanent
+                    | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
                     | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
                     | TriggerCondition::ControlledCreatureTargetedByBackup
                     | TriggerCondition::ControlledCreatureTargetedBySpell
@@ -5067,7 +5068,7 @@ impl Game {
 
     pub(super) fn resolve_top(&mut self) {
         let mut item = self.state.stack.pop().unwrap();
-        self.retain_departing_ability_for_triggers(&item);
+        self.retain_departing_stack_for_triggers(&item);
         // Radiation has an intervening-if condition at trigger and resolution.
         if let StackKind::InherentRule {
             rule: SourceLessRule::Radiation,

@@ -88,6 +88,7 @@ impl Game {
                                 | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
                                 | TriggerCondition::OpponentTargetsControlledCreature
                                 | TriggerCondition::OpponentTargetsControlledPermanent
+                                | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
                         )
                 }
                 Zone::Graveyard => {
@@ -242,7 +243,7 @@ impl Game {
         }
     }
 
-    /// Dispatch each newly acquired permanent or creature-spell target to its controller’s observers.
+    /// Dispatch a newly targeted player, permanent or creature spell to its controller’s observers.
     pub(super) fn controlled_target_acquired(&mut self, item: &SpellView, bound: BoundTarget) {
         if self.state.ability_target_sources.is_none()
             || item
@@ -253,6 +254,7 @@ impl Game {
             return;
         }
         let target = match bound.target {
+            Target::Player(player) => Some((player, false)),
             Target::Card(id)
                 if bound
                     .object
@@ -289,7 +291,13 @@ impl Game {
             .into_iter()
             .flat_map(|rows| rows.iter())
             .filter(|&&id| {
-                self.on_battlefield(id) && self.state.objects[id as usize].controller == controller
+                self.on_battlefield(id)
+                    && self.state.objects[id as usize].controller == controller
+                    && (!matches!(bound.target, Target::Player(_))
+                        || self.has_trigger(id, |ability| {
+                            ability.condition.event()
+                                == TriggerCondition::OpponentTargetsControllerOrOtherPermanent
+                        }))
             })
             .map(|&id| self.object_view(id))
             .collect();
@@ -307,12 +315,27 @@ impl Game {
                         opponent && creature
                     }
                     TriggerCondition::OpponentTargetsControlledPermanent => opponent && permanent,
+                    TriggerCondition::OpponentTargetsControllerOrOtherPermanent => {
+                        opponent
+                            && (matches!(bound.target, Target::Player(_))
+                                || permanent && bound.object != Some(source.reference))
+                    }
                     _ => false,
                 };
                 if matched && self.queue_trigger(&source, index) {
                     let packet = self.state.pending_triggers.last_mut().unwrap();
-                    if event == TriggerCondition::OpponentTargetsControlledCreatureOrSpell {
-                        // This listener's primary event is the targeting stack object.
+                    if event == TriggerCondition::OpponentTargetsControllerOrOtherPermanent {
+                        packet.related_stack = Some(StackLink {
+                            id: item.id,
+                            controller: item.controller,
+                        });
+                    }
+                    if matches!(
+                        event,
+                        TriggerCondition::OpponentTargetsControlledCreatureOrSpell
+                            | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
+                    ) {
+                        // These abilities refer to the stack object that acquired the target.
                         packet.refer_sources(item.semantic_stack_reference());
                         packet.refer_objects(bound.object);
                     } else {

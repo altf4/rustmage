@@ -13403,12 +13403,15 @@ impl Game {
         }
         if before.zone == Zone::Stack {
             self.capture_waiting_source_types(&before);
-            self.state.stack.retain(|spell| {
-                spell.kind != StackKind::Spell
-                    || !spell
+            if let Some(index) = self.state.stack.iter().position(|spell| {
+                spell.kind == StackKind::Spell
+                    && spell
                         .source
                         .is_some_and(|source| source.object == before.reference)
-            });
+            }) {
+                let departed = self.state.stack.remove(index);
+                self.retain_departing_stack_for_triggers(&departed);
+            }
         }
         if before.zone == Zone::Battlefield {
             self.capture_delayed_copy_source_departure(&before);
