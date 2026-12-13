@@ -90,6 +90,16 @@ fn library_with_known_candidates(player: Player) -> (Game, [CardId; 2]) {
     assert!(public_zone.objects.iter().any(|c| c.id == second));
     g.move_object(first, Zone::Library);
     g.move_object(second, Zone::Library);
+    // An opponent-owned linked return enables normal casting checkpoints for
+    // proposals whose payment could require a decision from that opponent.
+    let enchantment = put(&mut g, player, "Banishing Light", Zone::Battlefield);
+    let returnee = put(&mut g, owner, "Hill Giant", Zone::Exile);
+    g.state.exile_links.push(ExileLink {
+        ability_origin: None,
+        source: g.object_ref(enchantment),
+        exiled: g.object_ref(returnee),
+        return_zone: Zone::Battlefield,
+    });
     (g, [first, second])
 }
 
