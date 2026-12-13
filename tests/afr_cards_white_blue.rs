@@ -2,6 +2,8 @@ use rustmage::{Action, CardId, Counters, Game, ObjectView, Player, Target};
 
 mod support;
 
+#[path = "afr_cards_white_blue/dungeons.rs"]
+mod dungeons;
 #[path = "afr_cards_white_blue/payments.rs"]
 mod payments;
 #[path = "afr_cards_white_blue/resolution.rs"]
