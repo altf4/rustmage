@@ -2236,7 +2236,9 @@ pub enum EffectChoiceKind {
     /// Choose without targeting, and retain only cards actually moved to exile.
     ExileCardFromAnyGraveyardRemember,
     /// Choose up to one matching card per graveyard, then exile and link the group.
-    ExileOnePerGraveyardLinked { kinds: u16 },
+    ExileOnePerGraveyardLinked {
+        kinds: u16,
+    },
     /// Select one owned graveyard card of a matching kind. Exile remembers the actual arrival.
     MoveOwnedGraveyardCard {
         kinds: u16,
@@ -7246,6 +7248,12 @@ pub enum Instruction {
     DamageRememberPlayers(i32),
     /// Remember each exact permanent actually dealt damage after replacement and prevention.
     DamageRememberPermanents(i32),
+    /// Remember only permanents that were creatures when they received the damage.
+    DamageRememberCreatures(i32),
+    GrowRememberedDamagedCreatures {
+        power: i32,
+        toughness: i32,
+    },
     PreventDamagedCreaturesBlockingThisTurn,
     DamageRememberPlayersScaled(AmountValue),
     /// Only players actually damaged by the preceding remembered batch discard.
@@ -10726,6 +10734,7 @@ pub enum StepGuard {
     FaceDownCreatureEnteredThisTurn,
     OpponentHasMoreCardsInHand,
     OpponentControlsMoreCreatures,
+    ControlsPermanentSubtype(&'static str),
     AnyPlayerControlsNoCreatures,
     ControlsGreatestCreaturePower,
     /// A creature this player controls has current power above its current base power.

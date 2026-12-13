@@ -57,6 +57,7 @@ pub(super) struct OptionalWheel {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct RememberedDamage {
     pub permanents: Option<Vec<ObjectRef>>,
+    pub creatures_only: bool,
     pub players: u8,
     pub amount: u128,
 }
@@ -17191,6 +17192,7 @@ impl Game {
                 Instruction::Damage(_)
                 | Instruction::DamageRememberPlayers(_)
                 | Instruction::DamageRememberPermanents(_)
+                | Instruction::DamageRememberCreatures(_)
                 | Instruction::DamageRememberPlayersScaled(_)
                 | Instruction::DamageScaled(_)
                 | Instruction::DamageByEnteringPower
@@ -17201,6 +17203,7 @@ impl Game {
                         Instruction::Damage(amount)
                         | Instruction::DamageRememberPlayers(amount)
                         | Instruction::DamageRememberPermanents(amount)
+                        | Instruction::DamageRememberCreatures(amount)
                         | Instruction::DamagePlayers(_, amount) => i128::from(amount),
                         Instruction::DamageScaled(value)
                         | Instruction::DamageRememberPlayersScaled(value)
@@ -17247,6 +17250,7 @@ impl Game {
                         instruction,
                         Instruction::DamageRememberPlayers(_)
                             | Instruction::DamageRememberPermanents(_)
+                            | Instruction::DamageRememberCreatures(_)
                             | Instruction::DamageRememberPlayersScaled(_)
                     ) {
                         self.state
@@ -17259,13 +17263,40 @@ impl Game {
                             permanents: matches!(
                                 instruction,
                                 Instruction::DamageRememberPermanents(_)
+                                    | Instruction::DamageRememberCreatures(_)
                             )
                             .then(Vec::new),
+                            creatures_only: matches!(
+                                instruction,
+                                Instruction::DamageRememberCreatures(_)
+                            ),
                             ..RememberedDamage::default()
                         });
                         self.apply_damage_batch_recording(&events, Some(item.id));
                     } else {
                         self.apply_damage_batch(&events);
+                    }
+                }
+                Instruction::GrowRememberedDamagedCreatures { power, toughness } => {
+                    let recipients = self
+                        .state
+                        .resolving
+                        .as_mut()
+                        .and_then(|resolution| resolution.facts.as_mut())
+                        .and_then(|facts| facts.damage.as_mut())
+                        .filter(|damage| damage.creatures_only)
+                        .and_then(|damage| damage.permanents.take())
+                        .unwrap_or_default();
+                    let stats = Stats {
+                        power: i128::from(power),
+                        toughness: i128::from(toughness),
+                    };
+                    for object in recipients {
+                        if self.on_battlefield(object.card)
+                            && self.object_ref(object.card) == object
+                        {
+                            self.state.objects[object.card as usize].growth += stats;
+                        }
                     }
                 }
                 Instruction::SetBaseStats {

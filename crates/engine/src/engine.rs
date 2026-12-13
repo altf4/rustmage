@@ -14643,6 +14643,10 @@ impl Game {
             if event.amount <= 0 {
                 continue;
             }
+            let permanent = match event.target {
+                Target::Card(id) => Some(self.permanent_damage_result(id, event)),
+                _ => None,
+            };
             if let Some(id) = remembering {
                 let resolution = self
                     .state
@@ -14665,25 +14669,18 @@ impl Game {
                 match event.target {
                     Target::Player(p) => receipt.players |= 1 << p.index(),
                     Target::Card(id) => {
-                        if let Some(permanents) = &mut receipt.permanents {
-                            let object = &self.state.objects[id as usize];
-                            let reference = ObjectRef {
-                                card: id,
-                                generation: object.generation,
-                            };
-                            if object.zone == Zone::Battlefield && !permanents.contains(&reference)
-                            {
-                                permanents.push(reference);
-                            }
+                        if let Some(permanents) = &mut receipt.permanents
+                            && let Some(permanent) = permanent
+                            && (!receipt.creatures_only || permanent.was_creature)
+                            && self.state.objects[id as usize].zone == Zone::Battlefield
+                            && !permanents.contains(&permanent.recipient)
+                        {
+                            permanents.push(permanent.recipient);
                         }
                     }
                     _ => {}
                 }
             }
-            let permanent = match event.target {
-                Target::Card(id) => Some(self.permanent_damage_result(id, event)),
-                _ => None,
-            };
             if capture_damage {
                 self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::Deal {
                     event: *event,

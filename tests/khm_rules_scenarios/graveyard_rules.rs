@@ -30,6 +30,7 @@ const UPKEEP_EXILE: CardRules = CardRules {
         condition: TriggerCondition::AtStep {
             step: TriggerStep::Upkeep,
             relation: CastRelation::You,
+            guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
         program: &[
@@ -38,6 +39,35 @@ const UPKEEP_EXILE: CardRules = CardRules {
             Instruction::Draw(PlayerSet::Controller, 1),
         ],
     }],
+    ..CardRules::EMPTY
+};
+
+const OWN_UPKEEP: TriggerCondition = TriggerCondition::AtStep {
+    step: TriggerStep::Upkeep,
+    relation: CastRelation::You,
+    guard: StepGuard::Always,
+};
+const DAMAGE_OPPONENT: &[Instruction] = &[Instruction::DamagePlayers(PlayerSet::Opponent, 2)];
+const GIANT_UPKEEP: CardRules = CardRules {
+    effect: Effect::Creature(5, 4),
+    triggers: &[
+        TriggeredAbility {
+            condition: OWN_UPKEEP,
+            targets: TargetPlan::NONE,
+            program: DAMAGE_OPPONENT,
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::InZone {
+                zone: TargetZone::Graveyard,
+                event: &TriggerCondition::When {
+                    guard: StepGuard::ControlsPermanentSubtype("Giant"),
+                    event: &OWN_UPKEEP,
+                },
+            },
+            targets: TargetPlan::NONE,
+            program: DAMAGE_OPPONENT,
+        },
+    ],
     ..CardRules::EMPTY
 };
 
@@ -161,6 +191,53 @@ fn mandatory_graveyard_exile_is_all_or_nothing_and_failure_draws_after_the_sourc
         } else {
             assert_eq!(game.object_view(accessible).zone, Zone::Graveyard);
             assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+        }
+    }
+}
+
+#[test]
+fn graveyard_upkeep_requires_a_live_giant_only_when_it_triggers() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GIANT_UPKEEP)]);
+    for player in [Player::P0, Player::P1] {
+        let mut root = scenario(player);
+        let front = put(&mut root, player, "Grizzly Bears", Zone::Battlefield);
+        let grave = put(&mut root, player, "Grizzly Bears", Zone::Graveyard);
+        put(&mut root, player.other(), "Grizzly Bears", Zone::Graveyard);
+        put(&mut root, player.other(), "Hill Giant", Zone::Battlefield);
+        put(&mut root, player, "Grizzly Bears", Zone::Hand);
+        let mut with_giant = root.clone();
+        let giant = put(&mut with_giant, player, "Hill Giant", Zone::Battlefield);
+        for (branch, expected) in [(&mut root, 1), (&mut with_giant, 2)] {
+            branch.begin_step(Step::Upkeep);
+            branch.give_priority();
+            branch.prepare_triggers();
+            while matches!(branch.state.pending, Pending::OrderTriggers { .. }) {
+                choose(branch, |action| matches!(action, Action::PutTrigger { .. }));
+            }
+            assert_eq!(branch.state.stack.len(), expected);
+            assert!(
+                branch
+                    .state
+                    .stack
+                    .iter()
+                    .any(|item| item.source.unwrap().id == front)
+            );
+            if expected == 2 {
+                assert!(
+                    branch
+                        .state
+                        .stack
+                        .iter()
+                        .any(|item| item.source.unwrap().id == grave)
+                );
+                assert!(branch.move_object(giant, Zone::Exile).moved);
+                assert!(branch.move_object(grave, Zone::Exile).moved);
+            }
+            settle(branch);
+            assert_eq!(
+                branch.observe(player).players[player.other().index()].life,
+                20 - 2 * expected as i128
+            );
         }
     }
 }
