@@ -43,6 +43,43 @@ fn cast_revealed(g: &Game, card: CardId) -> Action {
 }
 
 #[test]
+fn a_publicly_revealed_singleton_stays_known_and_a_shuffled_pair_loses_its_order() {
+    let _scope = fixture_rules::activate(&[(Card::Divination, &PREFIX)]);
+    let p = Player::P0;
+    for cards in [&["Forest"][..], &["Bear Cub"], &["Forest", "Island"]] {
+        let mut game = scenario(p);
+        while let Some(id) = game.top_library_card(p) {
+            game.move_object(id, Zone::Hand);
+        }
+        let ids: Vec<_> = cards
+            .iter()
+            .map(|name| put(&mut game, p, name, Zone::Library))
+            .collect();
+        let spell = spawn(&mut game, p, Card::Divination, Zone::Hand);
+        resolve_reveal(&mut game, spell);
+        if cards == ["Bear Cub"] {
+            assert!(game.legal_actions().contains(&cast_revealed(&game, ids[0])));
+            act(&mut game, Action::FinishResolutionCasts);
+        }
+        settle(&mut game);
+        let expected = (ids.len() == 1).then(|| game.object_ref(ids[0]));
+        for viewer in [p, p.other()] {
+            assert_eq!(
+                game.observe(viewer).known_library_top[p.index()]
+                    .as_ref()
+                    .map(|v| v.object),
+                expected
+            );
+        }
+        assert_eq!(game.state.players[p.index()].library.len(), ids.len());
+        assert!(
+            ids.iter()
+                .all(|id| game.state.players[p.index()].library.contains(id))
+        );
+    }
+}
+
+#[test]
 fn a_revealed_land_enters_after_the_land_play_while_a_nonland_can_stay_or_cost_one() {
     let _scope = fixture_rules::activate(&[(Card::Divination, &TOP)]);
     for p in [Player::P0, Player::P1] {

@@ -198,6 +198,18 @@ impl Game {
             })
             .map(|r| r.card)
             .collect::<Vec<_>>();
+        if bottom.is_empty() {
+            return;
+        }
+        if self.state.players[looked.player.index()].library.len() == 1 {
+            let only = self.object_ref(bottom[0]);
+            if looked.public {
+                self.remember_library_top(looked.player, only);
+            } else {
+                self.remember_private_library_top(looked.player, looked.player, only);
+            }
+            return;
+        }
         self.state.rng.shuffle(&mut bottom);
         self.forget_library_top(looked.player);
         self.library_top_changed(looked.player);

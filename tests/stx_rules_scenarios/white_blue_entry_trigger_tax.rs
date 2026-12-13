@@ -49,6 +49,44 @@ const COPY: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const FIRST_DAY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ScheduleTurnTrigger {
+            event: TurnCallbackEvent::CreatureEntry,
+            ability: 0,
+            once: false,
+        }],
+    ),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::DelayedTargetEvent,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::PutCounters {
+                subject: Subject::Entering,
+                kind: CounterKind::PlusOne,
+                amount: 1,
+            },
+            Instruction::GrantKeywords {
+                subject: Subject::Entering,
+                keywords: Keywords::HASTE,
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const TWO_TOKENS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::CreateTokens {
+            token: Card::DrakeToken,
+            amount: 2,
+            tapped: false,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
 fn order(game: &mut Game) {
     while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
         choose(game, |a| matches!(a, Action::PutTrigger { .. }));
@@ -57,6 +95,53 @@ fn order(game: &mut Game) {
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);
+}
+
+#[test]
+fn each_creature_entering_in_a_batch_gets_an_independently_taxed_turn_callback() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &TAX),
+        (Card::Divination, &FIRST_DAY),
+        (opt, &TWO_TOKENS),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let proctor = spawn(&mut game, p.other(), Card::HillGiant, Zone::Battlefield);
+    let first_day = spawn(&mut game, p, Card::Divination, Zone::Hand);
+    cast(&mut game, first_day, None);
+    settle(&mut game);
+    let pair = spawn(&mut game, p, opt, Zone::Hand);
+    cast(&mut game, pair, None);
+    pass_pair(&mut game);
+    order(&mut game);
+    assert_eq!(game.state.stack.len(), 4);
+    let mut entrants = Vec::new();
+    for pay in [false, true] {
+        let tax = game.state.stack.last().unwrap();
+        assert_eq!(tax.source.unwrap().id, proctor);
+        let victim = tax.related_stack.unwrap().id;
+        let trigger = game.state.stack.iter().find(|s| s.id == victim).unwrap();
+        let entrant = trigger.entering_object.unwrap().card;
+        entrants.push(entrant);
+        pass_pair(&mut game);
+        let request = game.observe(p).resolution_payment.unwrap();
+        assert_eq!(
+            (request.payer, request.victim, request.cost.generic),
+            (p, Some(victim), 2)
+        );
+        if pay {
+            choose(&mut game, |a| matches!(a, Action::PayResolutionMana { .. }));
+        } else {
+            act(&mut game, Action::DeclineResolutionMana);
+        }
+    }
+    settle(&mut game);
+    assert_ne!(entrants[0], entrants[1]);
+    for (index, id) in entrants.into_iter().enumerate() {
+        assert_eq!(game.counter_count(id, CounterKind::PlusOne), index as u64);
+        assert_eq!(game.keywords(id).contains(Keywords::HASTE), index == 1);
+    }
 }
 
 #[test]

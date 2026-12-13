@@ -1485,7 +1485,9 @@ impl Game {
                     .is_some_and(|rules| !rules.turn_callbacks.is_empty())
                     && !entry_rules.suppresses_entrant(&entrant)
                 {
+                    let first = self.state.pending_triggers.len();
                     self.entry_turn_callbacks(entrant.kinds, entrant.controller, event.after);
+                    self.observe_entry_triggers(first, &sources);
                 }
                 // Entering with counters is a placement event on every entry path,
                 // including raw returns and tokens, exactly once after the whole batch.
