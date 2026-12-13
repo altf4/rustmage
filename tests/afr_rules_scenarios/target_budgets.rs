@@ -209,9 +209,8 @@ fn copied_permanent_spell_retains_x_and_an_entry_without_x_checks_required_targe
     act(&mut game, Action::AnnounceCast { card: original });
     act(&mut game, Action::ChooseX { value: 1 });
     pay(&mut game);
-    let spell_id = game.state.stack.last().unwrap().id;
     let copy = put(&mut game, p, "Shock", Zone::Hand);
-    cast(&mut game, copy, Some(Target::Stack(spell_id)));
+    cast(&mut game, copy, Some(Target::Spell(original)));
     reach_entry_mode(&mut game);
     assert_eq!(game.object_view(original).zone, Zone::Stack);
     act(&mut game, Action::ChooseMode { mode: 2 });
