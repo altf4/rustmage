@@ -4,7 +4,7 @@
   "oracle_id": "9110339d-72ba-4132-801f-cd2fd738b71d",
   "facts_sha256": "6fe9544d9cfb1bcc4653c0524a31e1d1fe2c275214534ab5e950594264a46f87",
   "physical_metadata_sha256": "145d21a4f44804c3d3ef8618eb691e055bf94db8caca907e2e2f0d140fdabd06",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AugmenterPugilist.java",
   "java_sha256": "faf54848a683cdea4d6e23ab9c9bd481fdcd077647c8d618f5b54910a11f315d",

@@ -4,7 +4,7 @@
   "oracle_id": "5f1d3d22-18f7-42b7-8039-ef7aa5d29856",
   "facts_sha256": "fab74f95f3ad8d89461c18104694433fae9868df347837914aa829d3b213d04b",
   "physical_metadata_sha256": "deac2af161ae556dd0b8864a0e8adb69f98b00b333e3d74b70745cf9d352884c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlamescrollCelebrant.java",
   "java_sha256": "718afc1bc9cecd4692a1894a2777305905654eefbc266ba8f36b26ff972fadcc",

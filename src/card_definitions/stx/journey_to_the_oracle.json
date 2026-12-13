@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "8fb7fb7d40079aa9a344f8327c39df0bae108029f77b787eba42484e62a2d688",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JadziOracleOfArcavios.java",
   "java_sha256": "c31a3c22b4ccd0c6fd984ce2efa65bd245de4713d7ee4e86196fc10589cd827f",

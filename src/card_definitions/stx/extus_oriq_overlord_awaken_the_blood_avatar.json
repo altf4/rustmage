@@ -4,7 +4,7 @@
   "oracle_id": "0b299983-9f0f-404a-acd1-8f142572b1f1",
   "facts_sha256": "e6bea881f57cf21470c03dc527e4ee712130c382f0707a6455204c2d907900dc",
   "physical_metadata_sha256": "990918dea2139e9abf4bdbaee683c77d92ab207897929476b36747811d212feb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExtusOriqOverlord.java",
   "java_sha256": "374d755bc498be7216bb2458c490cd66115fc8481f54107707e3cd74c840346d",

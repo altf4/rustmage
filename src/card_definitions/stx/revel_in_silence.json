@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "9925c9503b6a4392d1ea9738250e225162acead6500bb475893e95f294e8637c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlamescrollCelebrant.java",
   "java_sha256": "718afc1bc9cecd4692a1894a2777305905654eefbc266ba8f36b26ff972fadcc",

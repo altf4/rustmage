@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "93cd6a6afc8a4ce2fbc0687bbe97c3d43b3d6282e2349ebc0befa37d56d074fa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlexVexingPest.java",
   "java_sha256": "c8ebdba96fb1ba7b41fa0a6ab68a773a0811da8f66617577a10c92f8eb87e8e1",
