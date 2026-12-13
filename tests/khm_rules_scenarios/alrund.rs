@@ -260,6 +260,50 @@ fn the_controller_publicly_names_a_type_before_the_reveal_and_keeps_every_multit
 }
 
 #[test]
+fn the_end_step_type_choice_uses_front_faces_and_live_library_type_grants() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &CHOOSE)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    put(&mut game, p, "Encroaching Mycosynth", Zone::Battlefield);
+    let virtue = put(
+        &mut game,
+        p,
+        "Virtue of Persistence // Locthwain Scorn",
+        Zone::Library,
+    );
+    let origins = put(
+        &mut game,
+        p,
+        "Esper Origins // Summon: Esper Maduin",
+        Zone::Library,
+    );
+    until(&mut game, |game| {
+        matches!(game.state.pending, Pending::ResolutionCardType { .. })
+    });
+    let saved = game.snapshot();
+    for (kind, selected, other) in [
+        (NoncreatureCardType::Sorcery, origins, virtue),
+        (NoncreatureCardType::Enchantment, virtue, origins),
+        (NoncreatureCardType::Artifact, virtue, origins),
+    ] {
+        choose_type(&mut game, p, CardTypeChoice::Noncreature(kind));
+        reject(&mut game, Action::SelectLibrary { card: other });
+        act(&mut game, Action::SelectLibrary { card: selected });
+        act(&mut game, Action::FinishLibrarySelection);
+        act(&mut game, Action::OrderLibraryBottom { card: other });
+        assert_eq!(game.object_view(selected).zone, Zone::Hand);
+        assert!(
+            game.observe(p.other())
+                .known_hand
+                .contains(&game.object_ref(selected))
+        );
+        assert_eq!(game.object_view(other).zone, Zone::Library);
+        game.restore(&saved).unwrap();
+    }
+}
+
+#[test]
 fn the_end_step_trigger_still_takes_both_matching_lands_after_its_source_leaves() {
     let _scope = fixture_rules::activate(&[(Card::HillGiant, &CHOOSE)]);
     let p = Player::P0;

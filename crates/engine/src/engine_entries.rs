@@ -402,11 +402,7 @@ impl EntryMove {
         world: &W,
     ) {
         if self.destination == Zone::Battlefield
-            && world.battlefield_entry_prohibited(
-                self.before.id,
-                self.before.card,
-                self.entry_kinds(),
-            )
+            && world.battlefield_entry_prohibited(self.before.id, self.entry_kinds())
         {
             self.skipped = true;
         }

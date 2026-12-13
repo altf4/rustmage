@@ -675,7 +675,7 @@ impl Game {
             if self.state.players[player.index()].library.len() > 1 {
                 self.forget_library_top(player);
             }
-            self.shuffle_library_cards(player);
+            self.shuffle_library_except(player, &choice.selected);
             let library = &mut self.state.players[player.index()].library;
             for &id in &choice.selected {
                 let position = library.iter().position(|&card| card == id).unwrap();

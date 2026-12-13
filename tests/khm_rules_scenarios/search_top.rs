@@ -90,7 +90,21 @@ fn the_targeted_searcher_remembers_their_unrevealed_choice_until_the_next_draw()
         for id in [a, b] {
             let mut chosen = game.clone();
             let object = chosen.object_ref(id);
+            let mut expected_rng = chosen.state.rng;
+            let mut expected_library: Vec<_> = chosen.state.players[owner.index()]
+                .library
+                .iter()
+                .copied()
+                .filter(|&card| card != id)
+                .collect();
+            expected_rng.shuffle(&mut expected_library);
+            expected_library.push(id);
             choose_top(&mut chosen, id);
+            assert_eq!(chosen.state.rng, expected_rng);
+            assert_eq!(
+                chosen.state.players[owner.index()].library.as_slice(),
+                expected_library
+            );
             assert_eq!(known(&chosen, owner, owner), Some(object));
             assert_eq!(known(&chosen, owner.other(), owner), None);
             assert!(

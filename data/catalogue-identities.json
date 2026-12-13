@@ -177059,7 +177059,7 @@
       "oracle_keywords": [],
       "standard_legal": true,
       "legendary": true,
-      "kind": 20,
+      "kind": 16,
       "basic": false,
       "mana_color": null,
       "colored": [
@@ -191356,7 +191356,8 @@
       "front_face": {
         "name": "Virtue of Courage",
         "mana_cost": "{3}{R}{R}",
-        "type_line": "Enchantment"
+        "type_line": "Enchantment",
+        "kind": 32
       }
     },
     {
@@ -191388,7 +191389,8 @@
       "front_face": {
         "name": "Virtue of Knowledge",
         "mana_cost": "{4}{U}",
-        "type_line": "Enchantment"
+        "type_line": "Enchantment",
+        "kind": 32
       }
     },
     {
@@ -191420,7 +191422,8 @@
       "front_face": {
         "name": "Virtue of Loyalty",
         "mana_cost": "{3}{W}{W}",
-        "type_line": "Enchantment"
+        "type_line": "Enchantment",
+        "kind": 32
       }
     },
     {
@@ -191452,7 +191455,8 @@
       "front_face": {
         "name": "Virtue of Persistence",
         "mana_cost": "{5}{B}{B}",
-        "type_line": "Enchantment"
+        "type_line": "Enchantment",
+        "kind": 32
       }
     },
     {
@@ -191484,7 +191488,8 @@
       "front_face": {
         "name": "Virtue of Strength",
         "mana_cost": "{5}{G}{G}",
-        "type_line": "Enchantment"
+        "type_line": "Enchantment",
+        "kind": 32
       }
     },
     {

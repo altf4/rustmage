@@ -20,13 +20,13 @@ def boolean(value):return str(value).lower()
 def physical_digest(metadata,card):
     return hashlib.sha256(canonical(dict(card=card,intrinsic_colors=metadata['colors'][card['index']]))).hexdigest()
 def validate_spell_type(card):
-    face = card.get('front_face', card)
+    face = dict(card, **card.get('front_face', {}))
     type_line = face['type_line']
     if ' // ' in type_line:
         return  # Combined split-card characteristics have separate face records.
     types = type_line.partition(' — ')[0].split()
-    expected = 8 if 'Instant' in types else 4 if 'Sorcery' in types else None
-    if expected is not None and face['kind'] & 12 != expected:
+    expected = 8 if 'Instant' in types else 4 if 'Sorcery' in types else 0
+    if face['kind'] & 12 != expected:
         raise ValueError('spell type differs from printed type line: ' + card['name'])
 
 def validate_simple_mana_components(metadata, records):

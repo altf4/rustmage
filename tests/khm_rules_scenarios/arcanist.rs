@@ -61,9 +61,11 @@ fn arcanist_reduction_is_one_for_either_type_and_search_uses_current_own_graveya
     let witness = put(&mut game, player, "Opt", Zone::Graveyard);
     put(&mut game, player.other(), "Unsummon", Zone::Graveyard);
     put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
+    let adventure = "Virtue of Persistence // Locthwain Scorn";
+    put(&mut game, player, adventure, Zone::Graveyard);
     let available = put(&mut game, player, "Opt", Zone::Library);
-    let mismatches =
-        ["Grizzly Bears", "Unsummon"].map(|name| put(&mut game, player, name, Zone::Library));
+    let mismatches = ["Grizzly Bears", "Unsummon", adventure]
+        .map(|name| put(&mut game, player, name, Zone::Library));
     let mut remove_witness = game.clone();
     remove_witness.move_object(witness, Zone::Exile);
     for branch in [&mut game, &mut remove_witness] {
