@@ -24,30 +24,38 @@ const ROGUE: CardRules = CardRules {
             3,
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Creatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::PlayerDamaged {
+                subject: DamageSubject::Creatures {
+                    filter: CreatureFilter {
+                        relation: 0,
+                        other: false,
+                        subtype: None,
+                        keyword: Keywords::NONE,
+                        attacking: false,
+                        tokens: None,
+                        artifact: false,
+                    },
+                    qualification: DamageQualification::Any,
                 },
-                qualification: DamageQualification::Any,
+                combat_only: true,
+                opponent_only: false,
+                one_or_more: false,
             },
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ExileLibraryTopLinkedFaceDownLook {
+                player: PlayerSet::DamagedPlayer,
+                amount: 1,
+            }],
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileLibraryTopLinkedFaceDownLook {
-            player: PlayerSet::DamagedPlayer,
-            amount: 1,
-        }],
-    }],
+        // Verify the original exile receipt survives observation and the nested mana choice.
+        TriggeredAbility {
+            condition: TriggerCondition::PlayCardExiledWithSource,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        },
+    ],
     ..CardRules::EMPTY
 };
 
@@ -75,6 +83,14 @@ fn public(game: &Game, viewer: Player) -> serde_json::Value {
     let mut view = game.observe(viewer);
     view.revision = 0;
     serde_json::to_value(view).unwrap()
+}
+
+fn native_proposals(game: &Game, select: impl Fn(Observation) -> SpellView) -> [SpellView; 2] {
+    [Player::P0, Player::P1].map(|viewer| {
+        let spell = select(game.observe(viewer));
+        assert!(spell.proposed_play_links.is_none());
+        spell
+    })
 }
 
 fn library_with_known_candidates(player: Player) -> (Game, [CardId; 2]) {
@@ -238,6 +254,13 @@ fn linked_class_disguise_consumes_the_exact_original_exile_and_transfer_keeps_ac
         root.state.objects[class as usize].class_level = 3;
         let source = root.object_ref(class);
         let attacker = put(&mut root, p, "Grizzly Bears", Zone::Battlefield);
+        root.create_tokens(
+            p,
+            Card::from_name("@token/b60f6cd3b44b22bd289fe4e2").unwrap(),
+            1,
+            false,
+        );
+        let treasure = root.controlled_token_ids(p).next().unwrap();
         let mut views = Vec::new();
         for (seed, original) in [2, 0].into_iter().zip(candidates) {
             let mut g = shuffled_top(&root, p.other(), seed, original);
@@ -248,7 +271,7 @@ fn linked_class_disguise_consumes_the_exact_original_exile_and_transfer_keeps_ac
             g.state.priority = p;
             g.state.pending = Pending::Priority;
             g.state.passes = 0;
-            g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 3];
+            g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
             let original_ref = g.object_ref(original);
             let marker = g.observe(p.other()).face_down_exile_links[0].marker;
             assert!(
@@ -265,7 +288,10 @@ fn linked_class_disguise_consumes_the_exact_original_exile_and_transfer_keeps_ac
             assert!(!candidates.contains(&handle.card));
             assert!(g.observe(p.other()).face_down_exile_links.is_empty());
             assert_eq!(g.observe(p.other()).face_down_spells[0].underlying, None);
-            let committing = public(&g, p.other());
+            let committing = (
+                public(&g, p.other()),
+                native_proposals(&g, |view| view.announcing.unwrap()),
+            );
             let mut unsuccessful = g.clone();
             unsuccessful.finish_cast_rollback(false);
             assert_eq!(unsuccessful.snapshot(), checkpoint);
@@ -273,8 +299,32 @@ fn linked_class_disguise_consumes_the_exact_original_exile_and_transfer_keeps_ac
                 unsuccessful.observe(p.other()).face_down_exile_links[0].marker,
                 marker
             );
+            act(
+                &mut g,
+                Action::ActivateMana {
+                    card: treasure,
+                    ability: 0,
+                    payment: [0; 6],
+                    counter_payment: Counters::default(),
+                    production: [0; 6],
+                },
+            );
+            let suspended = (
+                public(&g, p.other()),
+                native_proposals(&g, |mut view| {
+                    assert_eq!(view.suspended_mana_announcements.len(), 1);
+                    view.suspended_mana_announcements.pop().unwrap().item
+                }),
+            );
+            choose(&mut g, |action| matches!(action, Action::ChooseMana { .. }));
+            let life = g.state.players[p.index()].life;
             pay(&mut g);
-            let spell = g.observe(p.other()).stack.last().unwrap().clone();
+            let spell = g
+                .observe(p.other())
+                .stack
+                .into_iter()
+                .find(|item| item.kind == StackKind::Spell)
+                .unwrap();
             assert_eq!(
                 spell.cast.unwrap().color_payment_source,
                 Some(CastColorPaymentSource::LinkedClass {
@@ -286,6 +336,7 @@ fn linked_class_disguise_consumes_the_exact_original_exile_and_transfer_keeps_ac
             assert_eq!(spell.cast.unwrap().origin, Zone::Exile);
             assert_eq!(spell.source_identity().unwrap().0, handle);
             settle(&mut g);
+            assert_eq!(g.state.players[p.index()].life, life + 1);
             assert_eq!(
                 g.observe(p).face_down_permanents[0].underlying,
                 Some(physical)
@@ -295,7 +346,7 @@ fn linked_class_disguise_consumes_the_exact_original_exile_and_transfer_keeps_ac
                     .underlying
                     .is_none()
             );
-            views.push((committing, public(&g, p.other())));
+            views.push((committing, suspended, public(&g, p.other())));
             g.restore(&checkpoint).unwrap();
             assert!(g.legal_actions().contains(&action));
             assert_eq!(g.observe(p.other()).face_down_exile_links[0].marker, marker);

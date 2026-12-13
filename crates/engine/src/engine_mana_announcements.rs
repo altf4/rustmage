@@ -142,7 +142,7 @@ impl Game {
             .map(|frame| {
                 let a = &frame.announcement;
                 let owns = self.shares_information(viewer, a.item.controller);
-                let mut item = a.item.clone();
+                let mut item = a.item.observation_copy();
                 if !owns {
                     item.redact_uncommitted_targets();
                 }

@@ -2438,6 +2438,14 @@ pub struct SpellView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
+    /// The original exile identity is needed to dispatch linked triggers when a cast commits.
+    /// Neither player receives that receipt in an observation of the proposed spell.
+    pub(super) fn observation_copy(&self) -> Self {
+        let mut view = self.clone();
+        view.proposed_play_links = None;
+        view
+    }
+
     fn tap_mana_bonus<W: ability_world::CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
