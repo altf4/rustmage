@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "6498e45c23feccb9facd7ce3ba63b7fc8c9be64a4c7385d59415c4722fe429cc",
+  "catalogue_version": "a4045f420b549ee12a8237284e7eb50a0eddbc663f2081674b98d845ec78b024",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8369,
+  "implemented_total": 8406,
   "token_definitions": 334,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -65442,8 +65442,8 @@
     {
       "name": "Valor of the Worthy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/valor_of_the_worthy.rs",
       "set": "khm"
     },
@@ -65570,8 +65570,8 @@
     {
       "name": "Draugr Thought-Thief",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/draugr_thought_thief.rs",
       "set": "khm"
     },
@@ -66530,8 +66530,8 @@
     {
       "name": "Jorn, God of Winter // Kaldring, the Rimestaff",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/jorn_god_of_winter_kaldring_the_rimestaff.rs",
       "set": "khm"
     },
@@ -66650,8 +66650,8 @@
     {
       "name": "Spirit of the Aldergard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/spirit_of_the_aldergard.rs",
       "set": "khm"
     },
@@ -66674,8 +66674,8 @@
     {
       "name": "Tyvar Kell",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/tyvar_kell.rs",
       "set": "khm"
     },
@@ -66818,16 +66818,16 @@
     {
       "name": "Kardur's Vicious Return",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/kardur_s_vicious_return.rs",
       "set": "khm"
     },
     {
       "name": "Kaya the Inexorable",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/kaya_the_inexorable.rs",
       "set": "khm"
     },
@@ -66850,8 +66850,8 @@
     {
       "name": "Koma, Cosmos Serpent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/koma_cosmos_serpent.rs",
       "set": "khm"
     },
@@ -66882,8 +66882,8 @@
     {
       "name": "Niko Aris",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/niko_aris.rs",
       "set": "khm"
     },
@@ -66954,8 +66954,8 @@
     {
       "name": "Waking the Trolls",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/waking_the_trolls.rs",
       "set": "khm"
     },
@@ -66994,8 +66994,8 @@
     {
       "name": "Maskwood Nexus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/maskwood_nexus.rs",
       "set": "khm"
     },
@@ -67034,8 +67034,8 @@
     {
       "name": "Runed Crown",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/runed_crown.rs",
       "set": "khm"
     },
@@ -67082,16 +67082,16 @@
     {
       "name": "Barkchannel Pathway // Tidechannel Pathway",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/barkchannel_pathway_tidechannel_pathway.rs",
       "set": "khm"
     },
     {
       "name": "Blightstep Pathway // Searstep Pathway",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/blightstep_pathway_searstep_pathway.rs",
       "set": "khm"
     },
@@ -67106,16 +67106,16 @@
     {
       "name": "Darkbore Pathway // Slitherbore Pathway",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/darkbore_pathway_slitherbore_pathway.rs",
       "set": "khm"
     },
     {
       "name": "Faceless Haven",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/faceless_haven.rs",
       "set": "khm"
     },
@@ -67154,8 +67154,8 @@
     {
       "name": "Hengegate Pathway // Mistgate Pathway",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/hengegate_pathway_mistgate_pathway.rs",
       "set": "khm"
     },
@@ -67186,8 +67186,8 @@
     {
       "name": "Littjara Mirrorlake",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/littjara_mirrorlake.rs",
       "set": "khm"
     },
@@ -67210,8 +67210,8 @@
     {
       "name": "Shimmerdrift Vale",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/shimmerdrift_vale.rs",
       "set": "khm"
     },
@@ -67250,8 +67250,8 @@
     {
       "name": "Tyrite Sanctum",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/tyrite_sanctum.rs",
       "set": "khm"
     },
@@ -67274,8 +67274,8 @@
     {
       "name": "The World Tree",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/the_world_tree.rs",
       "set": "khm"
     },
@@ -67322,64 +67322,64 @@
     {
       "name": "Valkyrie Harbinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/valkyrie_harbinger.rs",
       "set": "khm"
     },
     {
       "name": "Surtland Elementalist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/surtland_elementalist.rs",
       "set": "khm"
     },
     {
       "name": "Cleaving Reaper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/cleaving_reaper.rs",
       "set": "khm"
     },
     {
       "name": "Surtland Flinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/surtland_flinger.rs",
       "set": "khm"
     },
     {
       "name": "Canopy Tactician",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/canopy_tactician.rs",
       "set": "khm"
     },
     {
       "name": "Armed and Armored",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/armed_and_armored.rs",
       "set": "khm"
     },
     {
       "name": "Starnheim Aspirant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/starnheim_aspirant.rs",
       "set": "khm"
     },
     {
       "name": "Warchanter Skald",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/warchanter_skald.rs",
       "set": "khm"
     },
@@ -67402,56 +67402,56 @@
     {
       "name": "Elderfang Ritualist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/elderfang_ritualist.rs",
       "set": "khm"
     },
     {
       "name": "Renegade Reaper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/renegade_reaper.rs",
       "set": "khm"
     },
     {
       "name": "Thornmantle Striker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/thornmantle_striker.rs",
       "set": "khm"
     },
     {
       "name": "Bearded Axe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/bearded_axe.rs",
       "set": "khm"
     },
     {
       "name": "Fire Giant's Fury",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/fire_giant_s_fury.rs",
       "set": "khm"
     },
     {
       "name": "Gilded Assault Cart",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/gilded_assault_cart.rs",
       "set": "khm"
     },
     {
       "name": "Elven Ambush",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/elven_ambush.rs",
       "set": "khm"
     },
@@ -67466,8 +67466,8 @@
     {
       "name": "Rampage of the Valkyries",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/rampage_of_the_valkyries.rs",
       "set": "khm"
     }
