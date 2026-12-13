@@ -163,6 +163,10 @@ fn one_cast_and_a_rootha_copy_trigger_two_magecraft_growths_and_only_the_origina
             target: Target::Spell(spell),
         },
     );
+    let wrong = g.object_ref(lore);
+    reject(&mut g, Action::ChooseAdditionalCost { object: wrong });
+    let returned = g.object_ref(rootha);
+    checked(&mut g, Action::ChooseAdditionalCost { object: returned });
     pay(&mut g);
     assert_eq!(g.object_view(rootha).zone, Zone::Hand);
     assert_eq!(g.state.players[p.index()].mana, [0; 6]);
