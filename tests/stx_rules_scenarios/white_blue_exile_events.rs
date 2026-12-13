@@ -142,7 +142,10 @@ fn exiling_an_opponents_spell_or_a_hand_card_uses_the_same_source_limit_but_a_to
     act(&mut game, Action::Pass);
     act(&mut game, Action::Pass);
     let selected = game.object_ref(from_hand);
-    act(&mut game, Action::ChooseEffectObject { object: selected });
+    act(
+        &mut game,
+        Action::SelectResolutionExile { object: selected },
+    );
     settle(&mut game);
     assert_eq!(game.object_view(from_hand).zone, Zone::Exile);
     assert_eq!(game.counter_count(observer, CounterKind::PlusOne), 1);

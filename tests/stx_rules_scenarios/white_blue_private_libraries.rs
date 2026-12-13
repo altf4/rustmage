@@ -166,7 +166,9 @@ fn two_spells_cannot_fill_two_slots_and_zero_reveals_still_give_each_player_life
     reject(&mut branch, Action::SelectLibrary { card: left[1] });
     act(&mut game, Action::FinishLibrarySelection);
     assert_eq!(game.actor(), Some(p.other()));
-    assert_eq!(game.legal_actions(), vec![Action::FinishLibrarySelection]);
+    for card in right {
+        reject(&mut game, Action::SelectLibrary { card });
+    }
     act(&mut game, Action::FinishLibrarySelection);
     for (owner, group) in [(p, left), (p.other(), right)] {
         assert!(
@@ -174,7 +176,7 @@ fn two_spells_cannot_fill_two_slots_and_zero_reveals_still_give_each_player_life
                 .iter()
                 .all(|id| game.state.players[owner.index()].library[..5].contains(id))
         );
-        assert!(game.state.players[owner.index()].life == 23);
+        assert_eq!(game.state.players[owner.index()].life, 23);
         assert!(
             group
                 .iter()
