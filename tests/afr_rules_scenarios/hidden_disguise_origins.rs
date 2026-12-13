@@ -91,17 +91,21 @@ fn library_with_known_candidates(player: Player) -> (Game, [CardId; 2]) {
     assert!(public_zone.objects.iter().any(|c| c.id == second));
     g.move_object(first, Zone::Library);
     g.move_object(second, Zone::Library);
+    add_foreign_return(&mut g, player);
+    (g, [first, second])
+}
+
+fn add_foreign_return(g: &mut Game, player: Player) {
     // An opponent-owned linked return enables normal casting checkpoints for
     // proposals whose payment could require a decision from that opponent.
-    let enchantment = put(&mut g, player, "Banishing Light", Zone::Battlefield);
-    let returnee = put(&mut g, owner, "Hill Giant", Zone::Exile);
+    let enchantment = put(g, player, "Banishing Light", Zone::Battlefield);
+    let returnee = put(g, player.other(), "Hill Giant", Zone::Exile);
     g.state.exile_links.push(ExileLink {
         ability_origin: None,
         source: g.object_ref(enchantment),
         exiled: g.object_ref(returnee),
         return_zone: Zone::Battlefield,
     });
-    (g, [first, second])
 }
 
 fn shuffled_top(root: &Game, owner: Player, seed: u64, expected: CardId) -> Game {
@@ -299,5 +303,89 @@ fn linked_class_disguise_consumes_the_exact_original_exile_and_transfer_keeps_ac
             );
         }
         assert_eq!(views[0], views[1]);
+    }
+}
+
+#[test]
+fn blind_free_linked_play_releases_checkpoints_on_success_land_and_impossible_proposals() {
+    let owner = Player::P0;
+    let actor = owner.other();
+    let insight = Card::from_name("Hauken's Insight").unwrap();
+    for (physical, land_played) in [
+        (Card::Divination, false),
+        (Card::Forest, false),
+        (Card::Forest, true),
+    ] {
+        let mut root = scenario(owner);
+        let provider = spawn(&mut root, owner, insight, Zone::Battlefield);
+        let card = spawn(&mut root, owner, physical, Zone::Library);
+        let source = root.object_ref(provider);
+        assert!(root.queue_trigger(&root.object_view(provider), 0));
+        root.prepare_triggers();
+        settle(&mut root);
+        let object = root.object_ref(card);
+        let marker = root.face_down_exile_marker(object).unwrap();
+        root.record_control(source, actor, None);
+        root.state.active = actor;
+        root.state.priority = actor;
+        root.state.land_played = land_played;
+        root.state.players[actor.index()].mana = [0; 6];
+        assert!(!root.can_view_hideaway(actor, object));
+        for foreign_return in [false, true] {
+            let mut g = root.clone();
+            if foreign_return {
+                add_foreign_return(&mut g, actor);
+            }
+            act(&mut g, Action::AttemptHiddenLinkedPlay { source, marker });
+            if land_played {
+                assert_eq!(g.state.pending, Pending::Priority);
+                assert!(g.state.cast_rollback.is_none());
+                assert_eq!(g.face_down_exile_marker(object), Some(marker));
+                assert!(g.can_view_hideaway(owner, object) && g.can_view_hideaway(actor, object));
+                assert!(g.observe(actor).linked_free_cast_uses.is_empty());
+                continue;
+            }
+            assert_eq!(g.state.cast_rollback.is_some(), foreign_return);
+            assert_eq!(
+                g.state.pending,
+                Pending::RevealedLinkedPlay {
+                    player: actor,
+                    source,
+                    object
+                }
+            );
+            if physical.is_land() {
+                act(
+                    &mut g,
+                    Action::PlayLinkedFreeLand {
+                        source,
+                        object,
+                        face: CastFace::Normal,
+                    },
+                );
+                assert_eq!(g.object_view(card).zone, Zone::Battlefield);
+                assert_eq!(g.object_view(card).controller, actor);
+            } else {
+                act(
+                    &mut g,
+                    Action::AnnounceLinkedFree {
+                        card,
+                        source,
+                        face: CastFace::Normal,
+                        flash_surcharge: false,
+                    },
+                );
+                assert_eq!(g.state.cast_rollback.is_some(), foreign_return);
+                pay(&mut g);
+                assert_eq!(
+                    g.state.stack.last().unwrap().source.unwrap().object.card,
+                    card
+                );
+            }
+            assert!(g.state.cast_rollback.is_none());
+            let uses = g.observe(actor).linked_free_cast_uses;
+            assert_eq!(uses.len(), 1);
+            assert_eq!((uses[0].player, uses[0].source), (actor, source));
+        }
     }
 }
