@@ -1003,6 +1003,10 @@ impl<'g> FundingState<'g> {
                     production,
                     ..
                 }
+                | crate::cards::StaticAbilityFragment::ConditionalControlledPermanentTapMana {
+                    production,
+                    ..
+                }
                 | crate::cards::StaticAbilityFragment::ControlledTokenTapMana {
                     production, ..
                 }
@@ -1408,6 +1412,7 @@ impl<'g> FundingState<'g> {
                             matches!(
                                 fragment,
                                 StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                                    | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
                                     | StaticAbilityFragment::ControlledTokenTapMana { .. }
                                     | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                                     | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
@@ -1494,6 +1499,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::SourceAdditionalCardTypes(_)
                                         | StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed { .. }
                                         | StaticAbilityFragment::SourceConditionalTapMana { .. }
+                                        | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
                                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                                         | StaticAbilityFragment::ControlledArtifactActivation(_)
                                         | StaticAbilityFragment::ControlledLandActivation(_)
@@ -4963,6 +4969,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::AttachmentSacrificeMana(_)
                                         | StaticAbilityFragment::LandMana { .. }
                                         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                                        | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
                                         | StaticAbilityFragment::SourceConditionalTapMana { .. }
                                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                                         | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
