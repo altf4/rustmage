@@ -19,6 +19,7 @@ mod dragon_and_walls;
 mod dungeons;
 mod equipment;
 mod external_play;
+mod granted_equipment_damage;
 mod graveyard_keywords;
 mod green_gold;
 mod hidden_disguise_origins;
