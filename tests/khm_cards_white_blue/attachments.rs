@@ -225,7 +225,7 @@ fn each_entry_equipment_can_decline_or_pay_for_its_own_attached_token_and_then_r
         choose(&mut g, |a| matches!(a, Action::PayResolutionMana { .. }));
         settle(&mut g);
         let host = g.object_view(gear).attached_to.unwrap().card;
-        assert_eq!(g.object_view(host).card.name(), token_name);
+        assert_eq!(g.object_view(host).card.identity(), token_name);
         assert_eq!(stats(&g, host), (power, toughness));
         assert!(g.object_view(host).keywords.contains(if cost == 2 {
             Keywords::HEXPROOF
