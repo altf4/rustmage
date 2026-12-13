@@ -84,6 +84,24 @@ impl Game {
         card: CardId,
         definition: Card,
     ) -> bool {
+        if let Some(names) = self
+            .state
+            .roles
+            .as_ref()
+            .and_then(|roles| roles.prohibited_opponent_cast_names.as_ref())
+            && !definition.name().is_empty()
+        {
+            let proposed = self
+                .copy_recipe(self.object_ref(card))
+                .and_then(|recipe| recipe.overrides?.name)
+                .unwrap_or_else(|| definition.name());
+            if names
+                .iter()
+                .any(|(controller, name)| *controller != actor && name.matches(proposed))
+            {
+                return true;
+            }
+        }
         let prohibited = self.prohibited_cast_values(actor);
         if !prohibited.is_empty()
             && definition.x_symbols() == 0

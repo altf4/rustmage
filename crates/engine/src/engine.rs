@@ -5017,6 +5017,8 @@ pub struct Observation {
     /// Values disallowed for opponents, indexed by the player whose next turn expires them.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prohibited_opponent_cast_values: Option<Box<[Vec<u64>; 2]>>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub prohibited_opponent_cast_names: Vec<(Player, crate::CardName)>,
     pub damage_prevention_prohibited: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub life_gain_prohibited: bool,
@@ -13813,6 +13815,12 @@ impl Game {
                     roles.prohibited_opponent_cast_values = None;
                 }
             }
+            if let Some(names) = &mut roles.prohibited_opponent_cast_names {
+                names.retain(|(controller, _)| *controller != self.state.active);
+                if names.is_empty() {
+                    roles.prohibited_opponent_cast_names = None;
+                }
+            }
             roles.creature_flash_and_entry_counters[self.state.active.index()] = 0;
             roles
                 .player_damage_shields
@@ -15062,6 +15070,9 @@ impl Game {
                 .roles
                 .as_ref()
                 .and_then(|roles| roles.prohibited_opponent_cast_values.clone()),
+            prohibited_opponent_cast_names: s.roles.as_ref()
+                .and_then(|roles| roles.prohibited_opponent_cast_names.as_ref())
+                .map_or_else(Vec::new, |names| names.to_vec()),
             prohibit_opponent_nonhand_casts: s.roles.as_ref().and_then(|roles| {
                 roles
                     .prohibit_opponent_nonhand_casts

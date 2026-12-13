@@ -1326,7 +1326,7 @@ pub(super) trait CharacteristicWorld {
             || (target.zone == Zone::Battlefield
                 && self.roles().is_some_and(|roles| {
                     roles.source_linked_effects.iter().any(|row| {
-                        row.kind == SourceLinkedEffectKind::PreventActivationsUntilUntapped
+                        matches!(row.kind, SourceLinkedEffectKind::PreventActivationsUntilUntapped | SourceLinkedEffectKind::PreventActivationsUntilNextTurn)
                             && row.recipient == self.reference(id)
                             && source_linked_effects::active(self, row)
                     })

@@ -6621,6 +6621,11 @@ impl Game {
                 }
                 Instruction::GiveGift => self.give_gift(&item),
                 Instruction::ReturnSpellToHand => self.return_targeted_spells_to_hand(&item),
+                Instruction::ProhibitOpponentsCastingChosenNameUntilNextTurn => {
+                    if let Some(name) = resolution.chosen_card_name {
+                        self.prohibit_opponents_casting_name(item.controller, name);
+                    }
+                }
                 Instruction::ProhibitOpponentCastEventManaValueUntilNextTurn => {
                     if let Some(event) = &item.cast_event {
                         self.prohibit_opponent_cast_value(item.controller, event.mana_value);
@@ -18485,6 +18490,9 @@ impl Game {
                         &item,
                         SourceLinkedEffectKind::CombatLockWhileSourceControlled,
                     );
+                }
+                Instruction::PreventTargetActivationsUntilNextTurn => {
+                    self.resolve_source_linked_effect(&item, SourceLinkedEffectKind::PreventActivationsUntilNextTurn);
                 }
                 Instruction::PreventTargetAttackAndBlockUntilNextTurn => {
                     self.resolve_source_linked_effect(

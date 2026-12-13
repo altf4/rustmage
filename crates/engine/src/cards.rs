@@ -7541,6 +7541,7 @@ pub enum Instruction {
     ProhibitOpponentNonhandCastsUntilNextTurn,
     /// Opponents cannot cast the captured mana value until this controller begins another turn.
     ProhibitOpponentCastEventManaValueUntilNextTurn,
+    ProhibitOpponentsCastingChosenNameUntilNextTurn,
     ExileTargetsForModifiedCast,
     ExileTargetsPlay {
         next_turn: bool,
@@ -7760,6 +7761,7 @@ pub enum Instruction {
     GainControlAndPreventCombatWhileSourceControlled,
     /// Exact target restriction that ends as the resolving controller's next turn starts.
     PreventTargetAttackAndBlockUntilNextTurn,
+    PreventTargetActivationsUntilNextTurn,
     /// The exact recipient cannot attack until the resolving controller's next turn.
     PreventTargetAttackUntilNextTurn,
     /// The captured entry cannot attack or block while you continuously control
