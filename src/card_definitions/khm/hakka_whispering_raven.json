@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "dbd0476f836cb54a82bf4239b34798b39b3004cf1fda08f5c024680aaa67d0ee",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlrundGodOfTheCosmos.java",
   "java_sha256": "286bb5bb7a8d010ced43c7888099da9fd55e9651686e979a18649efa92fb2077",
@@ -376,7 +376,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/modal_gods.rs",
   "scryfall_reference": {
     "scryfall_id": "5d131784-c1a3-463e-a37b-b720af67ab62",
     "set": "khm",

@@ -13,6 +13,8 @@ mod blue_spells;
 mod combat;
 #[path = "khm_cards_white_blue/foretell.rs"]
 mod foretell;
+#[path = "khm_cards_white_blue/modal_gods.rs"]
+mod modal_gods;
 #[path = "khm_cards_white_blue/snow.rs"]
 mod snow;
 

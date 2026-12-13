@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "4cd3ba8b79298db43dd5c74f9a9827fe967f2aa35945b5e5efcbaf80af30d2a1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReidaneGodOfTheWorthy.java",
   "java_sha256": "c33fa13362db82f79c7212187091efbf266196fac25d4286b77c1c2f81ff14bb",
@@ -261,7 +261,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/modal_gods.rs",
   "scryfall_reference": {
     "scryfall_id": "3606519e-5677-4c21-a34e-be195b6669fa",
     "set": "khm",

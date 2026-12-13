@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "3c7df01945462a2d250a167a1293e82c1ccec90aebb17404ed88dcecfd6f7e01",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HalvarGodOfBattle.java",
   "java_sha256": "f3a77a4c8441e789b020b53fa9d49e4acdbad21440cd9af04635b28a652e9a73",
@@ -556,7 +556,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/modal_gods.rs",
   "scryfall_reference": {
     "scryfall_id": "97502411-5c93-434c-b77b-ceb2c32feae7",
     "set": "khm",

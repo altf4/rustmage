@@ -4,7 +4,7 @@
   "oracle_id": "648100cd-d44a-48f8-87e4-a1d5467f348c",
   "facts_sha256": "b3c648e09b8875c4b4402bfdb26ef0de8093082cd24061b6f4c6b07a39c3f4e4",
   "physical_metadata_sha256": "4ca5231bc486694ca851ba297084543db08b7810dd17ec34e31e16b3ca2d0b86",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CosimaGodOfTheVoyage.java",
   "java_sha256": "235f24f959db5900accf41528e0ff4eb1759177e7c23667a1128998cc01a3d4d",
@@ -466,7 +466,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/modal_gods.rs",
   "scryfall_reference": {
     "scryfall_id": "fab2fca4-a99f-4ffe-9c02-edb6e0be2358",
     "set": "khm",
