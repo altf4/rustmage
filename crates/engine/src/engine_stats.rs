@@ -393,6 +393,7 @@ impl Game {
                     | TriggerCondition::NoncreaturePermanentsReturnedToHand
                     | TriggerCondition::DamagedCreatureDies
                     | TriggerCondition::SelfDies
+                    | TriggerCondition::SelfDiesWithPowerAtLeast(_)
                     | TriggerCondition::SelfNontokenDies
                     | TriggerCondition::SelfCreatureDies
                     | TriggerCondition::SelfLeaves

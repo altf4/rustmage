@@ -165,6 +165,8 @@ pub enum StaticAbilityFragment {
     CastOpponentsIceExileWithSnowMana,
     /// Use live toughness rather than power when paying Crew or Saddle costs.
     CrewSaddleWithToughness,
+    /// Substitute toughness when this creature contributes to crew on a Vehicle.
+    CrewVehiclesWithToughness,
     /// A layer-six activated-ability template granted to this source at max speed.
     SourceMaxSpeedActivation(u16),
     /// Generic increase for activations whose actual source has this chosen name.

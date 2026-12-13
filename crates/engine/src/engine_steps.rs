@@ -525,6 +525,13 @@ impl Game {
         {
             return false;
         }
+        if let TriggerCondition::SelfEntersIfCastOrdinal(ordinal) = condition.event()
+            && !item.cast_event.as_ref().is_some_and(|cast| {
+                cast.controller == item.controller && cast.cast_ordinal == ordinal
+            })
+        {
+            return false;
+        }
         if let TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(subtype) =
             condition.event()
             && item

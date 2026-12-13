@@ -4296,6 +4296,7 @@ impl Game {
                 bottom_on_graveyard: false,
                 caster: actor,
                 first_spell_cast_this_game: false,
+                cast_ordinal: 0,
                 was_foretold: origin == Zone::Exile && self.is_foretold(object),
                 cast_during_casters_main_phase: false,
                 gift: None,
@@ -4952,6 +4953,7 @@ impl Game {
                         | EffectChoiceKind::SacrificePermanents(_)
                         | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                         | EffectChoiceKind::ReturnToHand
+                        | EffectChoiceKind::ReturnSnowLands(_)
                         | EffectChoiceKind::UntapCreatures(_)
                 ) || forage::is_forage_cost(spec)
                     || evidence::threshold(spec).is_some()

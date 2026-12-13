@@ -208,13 +208,7 @@ fn snow_land_return_cost_is_exact_owned_and_follows_live_land_types() {
     indexed.restore(&saved).unwrap();
     act(&mut indexed, third);
     assert_eq!(game.snapshot(), indexed.snapshot());
-    if game
-        .legal_actions()
-        .iter()
-        .any(|action| matches!(action, Action::PayCosts { .. }))
-    {
-        pay(&mut game);
-    }
+    pay(&mut game);
     for land in [first, second, borrowed] {
         assert_eq!(game.object_view(land).zone, Zone::Hand);
     }

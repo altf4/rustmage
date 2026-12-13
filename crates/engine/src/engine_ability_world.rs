@@ -596,7 +596,8 @@ pub(super) trait CharacteristicWorld {
             matches!(
                 fragment,
                 crate::cards::StaticAbilityFragment::CrewSaddleWithToughness
-            )
+            ) || (subject == crew::ContributorSubject::Vehicle
+                && matches!(fragment, StaticAbilityFragment::CrewVehiclesWithToughness))
         };
         if self
             .definition(card)

@@ -2049,6 +2049,9 @@ pub struct CastInfo {
     /// Historical cast fact retained by this packet; copies are never cast.
     #[serde(skip)]
     pub first_spell_cast_this_game: bool,
+    /// One-based cast sequence for this caster during the casting turn.
+    #[serde(skip)]
+    pub cast_ordinal: u64,
     /// This spell was the exact exiled foretold card immediately before it was cast.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub was_foretold: bool,

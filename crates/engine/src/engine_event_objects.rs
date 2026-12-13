@@ -652,7 +652,13 @@ impl Game {
                         view.reference == source.object || Some(view.reference) == attached
                     })
                     || !packet.program().is_some_and(|(_, program)| {
-                        program.contains(&Instruction::AttachedCreaturePowerDamage)
+                        program.iter().any(|instruction| {
+                            matches!(
+                                instruction,
+                                Instruction::AttachedCreaturePowerDamage
+                                    | Instruction::AttachedCreaturePowerDamagePlayers(_)
+                            )
+                        })
                     })
                 {
                     return None;
@@ -1124,7 +1130,11 @@ impl Game {
         self.effect_counters(changes, replacements::ResumeMode::Program);
     }
 
-    pub(super) fn attached_creature_power_damage(&mut self, item: &SpellView) {
+    pub(super) fn attached_creature_power_damage(
+        &mut self,
+        item: &SpellView,
+        players: Option<PlayerSet>,
+    ) {
         let Some(aura) = item.source else {
             return;
         };
@@ -1136,14 +1146,24 @@ impl Game {
         let Some(attached) = attached else {
             return;
         };
-        if self.on_battlefield(attached.card) && self.object_ref(attached.card) == attached {
-            self.damage_targets_by_actor_power(item, self.damage_source(attached.card));
-        } else if item
-            .event_object
-            .as_ref()
-            .is_some_and(|event| event.object == attached)
-        {
-            self.event_object_power_damage(item);
+        let source =
+            if self.on_battlefield(attached.card) && self.object_ref(attached.card) == attached {
+                Some(self.damage_source(attached.card))
+            } else if item
+                .event_object
+                .as_ref()
+                .is_some_and(|event| event.object == attached)
+            {
+                self.event_object_damage_source(item)
+            } else {
+                None
+            };
+        if let Some(source) = source {
+            if let Some(players) = players {
+                self.damage_players_by_actor_power(item, players, source);
+            } else {
+                self.damage_targets_by_actor_power(item, source);
+            }
         }
     }
 
@@ -1210,6 +1230,15 @@ impl Game {
         let Some(source) = self.event_object_damage_source(item) else {
             return;
         };
+        self.damage_players_by_actor_power(item, players, source);
+    }
+
+    fn damage_players_by_actor_power(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+        source: DamageSource,
+    ) {
         let amount = if source.facts.is_creature() {
             source.facts.power.max(0)
         } else {

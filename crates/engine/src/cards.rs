@@ -4791,6 +4791,7 @@ pub enum Instruction {
     /// its current characteristics or its last known battlefield state.
     EventObjectDamageTargets(i32),
     AttachedCreaturePowerDamage,
+    AttachedCreaturePowerDamagePlayers(PlayerSet),
     CreateRolesMatching {
         token: Card,
         filter: CreatureFilter,
@@ -8697,6 +8698,7 @@ pub enum AmountValue {
     TargetCreaturePower,
     /// Nonnegative current power of the same entering creature, or zero after it leaves.
     EnteringCreaturePower,
+    EnteringCreatureToughness,
     /// Battlefield mana value recorded by paying a sacrifice cost during this resolution.
     ResolutionSacrificedManaValue,
     /// Exact pre-event source facts for a death trigger, never a new incarnation.
@@ -11084,6 +11086,8 @@ pub enum TriggerCondition {
     SelfEntersIfCast,
     /// This entrant was actually cast by the trigger's controller.
     SelfEntersIfCastByController,
+    /// The entrant is the exact spell this player cast at this ordinal this turn.
+    SelfEntersIfCastOrdinal(u64),
     ControlledSubtypeEntersIfCastByController(&'static str),
     /// The incoming object itself moved from a graveyard.
     SelfEntersFromGraveyard,
@@ -11524,6 +11528,7 @@ pub enum TriggerCondition {
         minimum: u64,
     },
     SelfDies,
+    SelfDiesWithPowerAtLeast(i128),
     SelfNontokenDies,
     /// Frozen source was a creature immediately before its actual death.
     SelfCreatureDies,

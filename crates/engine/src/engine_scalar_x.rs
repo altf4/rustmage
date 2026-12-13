@@ -1002,6 +1002,20 @@ impl Game {
                 .entering_subject(item)
                 .filter(|&id| self.is_creature(id))
                 .map_or(0, |id| self.stats(id).power.max(0) as u128),
+            AmountValue::EnteringCreatureToughness => {
+                let Some(event) = &item.event_object else {
+                    return 0;
+                };
+                let EventObjectFacts::CreatureComparison(saved) = event.facts else {
+                    return 0;
+                };
+                let current = self.comparison_facts(event.object, saved);
+                if current.creature {
+                    current.toughness.max(0) as u128
+                } else {
+                    0
+                }
+            }
             AmountValue::SourceLastKnownPower => item
                 .source
                 .filter(|source| source.facts.is_creature())

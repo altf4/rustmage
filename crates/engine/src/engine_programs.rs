@@ -1039,6 +1039,11 @@ impl Game {
                         TriggerCondition::SelfDies | TriggerCondition::SelfEntersOrDies => {
                             source.reference == event.before.reference
                         }
+                        TriggerCondition::SelfDiesWithPowerAtLeast(minimum) => {
+                            source.reference == event.before.reference
+                                && event.before.is_creature()
+                                && event.before.power >= minimum
+                        }
                         condition @ (TriggerCondition::CreatureDiesWithCounters { relation }
                         | TriggerCondition::CreatureDiesWithCounter {
                             relation, ..
@@ -1318,6 +1323,12 @@ impl Game {
                                 .as_ref()
                                 .is_some_and(|cast| cast.controller == source.controller)
                     }
+                    TriggerCondition::SelfEntersIfCastOrdinal(ordinal) => {
+                        same && event.was_cast
+                            && event.cast_event.as_ref().is_some_and(|cast| {
+                                cast.controller == source.controller && cast.cast_ordinal == ordinal
+                            })
+                    }
                     TriggerCondition::ControlledSubtypeEntersIfCastByController(subtype) => {
                         yours
                             && entered.has_subtype(subtype)
@@ -1537,6 +1548,7 @@ impl Game {
                     | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                     | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                     | TriggerCondition::SelfDies
+                    | TriggerCondition::SelfDiesWithPowerAtLeast(_)
                     | TriggerCondition::SelfNontokenDies
                     | TriggerCondition::SelfCreatureDies
                     | TriggerCondition::SelfLeaves
@@ -1851,6 +1863,22 @@ impl Game {
                     }
                     let packet = self.state.pending_triggers.last_mut().unwrap();
                     packet.entering_object = Some(event.after);
+                    if packet.event_object.is_none()
+                        && ability.program.iter().any(|instruction| matches!(instruction,
+                            Instruction::GainLifeScaled(_, amount)
+                                if amount.any_leaf(|value| value == AmountValue::EnteringCreatureToughness)
+                        ))
+                    {
+                        packet.set_event_object(EventObjectView {
+                            object: entered.reference,
+                            facts: EventObjectFacts::CreatureComparison(
+                                CreatureComparisonFacts::from_view(&entered),
+                            ),
+                            semantic_objects: None,
+                            conniver_creature: None,
+                            subtype_lki: None,
+                        });
+                    }
                     if ability.program.iter().any(|instruction| {
                         matches!(
                             instruction,
@@ -1954,7 +1982,13 @@ impl Game {
                 .unwrap()
                 .program()
                 .is_some_and(|(_, program)| {
-                    program.contains(&Instruction::AttachedCreaturePowerDamage)
+                    program.iter().any(|instruction| {
+                        matches!(
+                            instruction,
+                            Instruction::AttachedCreaturePowerDamage
+                                | Instruction::AttachedCreaturePowerDamagePlayers(_)
+                        )
+                    })
                 })
         {
             self.bind_trigger_damage_actor(recipient);
@@ -3223,6 +3257,13 @@ impl Game {
         let count = &mut player.spells_cast_this_turn;
         *count = count.checked_add(1).capacity("spell count exhausted");
         let ordinal = *count;
+        if let Some(index) = stack {
+            self.state.stack[index]
+                .cast
+                .as_mut()
+                .expect("committed spell")
+                .cast_ordinal = ordinal;
+        }
         if cast_kinds & (4 | 8) != 0 {
             let count = &mut player.instant_sorcery_cast_this_turn;
             *count = count
@@ -15548,7 +15589,10 @@ impl Game {
                     }
                 }
                 Instruction::AttachedCreaturePowerDamage => {
-                    self.attached_creature_power_damage(&item)
+                    self.attached_creature_power_damage(&item, None);
+                }
+                Instruction::AttachedCreaturePowerDamagePlayers(players) => {
+                    self.attached_creature_power_damage(&item, Some(players));
                 }
                 Instruction::ReflexiveFight => {
                     self.reflexive_fight(&item);
