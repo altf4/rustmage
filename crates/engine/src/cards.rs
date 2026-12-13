@@ -2530,6 +2530,8 @@ pub enum EffectChoiceKind {
     ReturnTappedCreature,
     /// The caster chooses among creatures controlled by the surviving player target.
     ReturnTargetPlayersCreatures,
+    /// The resolving ability's controller chooses among the targeted player's strongest creatures.
+    ExileTargetPlayersGreatestPowerCreature,
     ReturnToHand,
     /// Non-targeted return of a physical card from the choosing player's graveyard.
     /// A zero kind mask allows any card.
@@ -2804,6 +2806,7 @@ impl EffectChoiceKind {
                 Self::ExileGraveyardCards(bound.map_or(1, |x| x.get()))
             }
             Self::ExileControlledForLinkedReturn => Self::ExileControlled,
+            Self::ExileTargetPlayersGreatestPowerCreature => Self::ExileControlled,
             Self::ExileGraveyardLinked | Self::ExileGraveyardRememberManaValue => {
                 Self::ExileGraveyard
             }

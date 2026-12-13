@@ -1958,6 +1958,7 @@ impl Game {
             | EffectChoiceKind::HandCreatures { .. }
             | EffectChoiceKind::ReturnToHandCounting
             | EffectChoiceKind::ReturnTargetPlayersCreatures
+            | EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }

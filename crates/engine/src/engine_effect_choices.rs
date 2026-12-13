@@ -242,7 +242,11 @@ impl Game {
             return player == self.state.resolving.as_ref().unwrap().item.controller
                 && self.remembered_exile_copy_candidate(object, excluded_kinds);
         }
-        if choice.kind == EffectChoiceKind::ReturnTargetPlayersCreatures {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::ReturnTargetPlayersCreatures
+                | EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature
+        ) {
             let item = &self.state.resolving.as_ref().unwrap().item;
             return player == item.controller
                 && self.object_ref(object.card) == object
@@ -251,6 +255,9 @@ impl Game {
                 && self
                     .program_players(PlayerSet::Targeted, item)
                     .any(|target| target == self.state.objects[object.card as usize].controller)
+                && (choice.kind != EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature
+                    || choice.greatest_value[player.index()]
+                        == Some(self.stats(object.card).power))
                 && !choice.selected[player.index()].contains(&object);
         }
         if choice.kind == EffectChoiceKind::CopyOtherControlledCastTarget {
@@ -2602,8 +2609,15 @@ impl Game {
                     kind,
                     EffectChoiceKind::ExileGreatestManaValue
                         | EffectChoiceKind::SacrificeGreatestManaValue
+                        | EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature
                 )
             {
+                let population =
+                    if kind == EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature {
+                        self.program_players(PlayerSet::Targeted, item).next()
+                    } else {
+                        Some(player)
+                    };
                 choice.greatest_value[player.index()] = self
                     .state
                     .objects
@@ -2611,7 +2625,7 @@ impl Game {
                     .enumerate()
                     .filter(|(id, o)| {
                         o.zone == Zone::Battlefield
-                            && o.controller == player
+                            && Some(o.controller) == population
                             && if kind == EffectChoiceKind::SacrificeGreatestManaValue {
                                 // Greatest value describes the controlled set, not
                                 // only the subset currently able to be sacrificed.

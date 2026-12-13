@@ -845,3 +845,214 @@ fn the_final_chapter_observes_each_actual_qualifying_cast_after_the_saga_leaves(
     assert_eq!(g.state.stack.len(), 1);
     settle(&mut g);
 }
+
+const FALL_COUNTER: TriggeredAbility = TriggeredAbility {
+    condition: TriggerCondition::Chapter { number: 1 },
+    targets: TargetPlan::Single(TargetSpec {
+        rule: TargetRule::Creature,
+        min: 0,
+        max: 1,
+    }),
+    program: &[Instruction::PutCounters {
+        subject: Subject::Targets,
+        kind: CounterKind::PlusOne,
+        amount: 1,
+    }],
+};
+const FALL_EXILE: TriggeredAbility = TriggeredAbility {
+    condition: TriggerCondition::Chapter { number: 3 },
+    targets: one(TargetRule::Player {
+        opponent_only: true,
+    }),
+    program: &[Instruction::ChooseObjects {
+        kind: EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature,
+        players: PlayerSet::Controller,
+        filter: SacrificeFilter {
+            source_only: false,
+            kinds: 1,
+            nonland: false,
+            other: false,
+            tokens: None,
+            artifact_enchantment_or_token: false,
+            subtype: None,
+            keywords: Keywords::NONE,
+        },
+        amount: 1,
+        optional_skip: None,
+    }],
+};
+const IMPOSTOR_CHAPTERS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[
+        FALL_COUNTER,
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 2 },
+            ..FALL_COUNTER
+        },
+        FALL_EXILE,
+    ],
+    ..CardRules::EMPTY
+};
+const EXILE_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(FALL_EXILE.targets, FALL_EXILE.program),
+    ..CardRules::EMPTY
+};
+fn pick_target(g: &mut Game, target: Target) {
+    act(g, Action::ChooseTarget { target });
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(g, Action::FinishTargets);
+    }
+}
+
+#[test]
+fn the_chapter_controller_breaks_ties_for_the_targeted_opponents_current_signed_power() {
+    const PROTECTED: CardRules = CardRules {
+        effect: Effect::Creature(-2, 7),
+        keywords: Keywords::PROTECTION_EVERYTHING,
+        ..CardRules::EMPTY
+    };
+    const HEXPROOF: CardRules = CardRules {
+        effect: Effect::Creature(-5, 7),
+        keywords: Keywords::HEXPROOF,
+        ..CardRules::EMPTY
+    };
+    const WEAKEST: CardRules = CardRules {
+        effect: Effect::Creature(-8, 7),
+        ..CardRules::EMPTY
+    };
+    const PUMP: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::Creature),
+            &[Instruction::Grow {
+                subject: Subject::Targets,
+                power: 3,
+                toughness: 0,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let saga_card = Card::from_name("Gadwick's First Duel").unwrap();
+    let lions = Card::from_name("Savannah Lions").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (saga_card, &IMPOSTOR_CHAPTERS),
+        (Card::GiantGrowth, &ADD_LORE),
+        (Card::GrizzlyBears, &PROTECTED),
+        (lions, &HEXPROOF),
+        (Card::LlanowarElves, &WEAKEST),
+        (Card::Shock, &PUMP),
+        (Card::Divination, &EXILE_SPELL),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let own = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let protected = spawn(&mut g, p.other(), Card::GrizzlyBears, Zone::Battlefield);
+    let hexproof = spawn(&mut g, p.other(), lions, Zone::Battlefield);
+    let weak = spawn(&mut g, p.other(), Card::LlanowarElves, Zone::Battlefield);
+    let saga = spawn(&mut g, p, saga_card, Zone::Hand);
+    cast(&mut g, saga, None);
+    passes(&mut g);
+    let mut skip = g.clone();
+    act(&mut skip, Action::FinishTargets);
+    settle(&mut skip);
+    assert_eq!(skip.counter_count(weak, CounterKind::PlusOne), 0);
+    for id in [protected, hexproof] {
+        reject(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(id),
+            },
+        );
+    }
+    pick_target(&mut g, Target::Card(weak));
+    settle(&mut g);
+    assert_eq!(g.counter_count(weak, CounterKind::PlusOne), 1);
+    cast_lore(&mut g, p, saga);
+    passes(&mut g);
+    pick_target(&mut g, Target::Card(own));
+    settle(&mut g);
+    assert_eq!(g.counter_count(own, CounterKind::PlusOne), 1);
+    cast_lore(&mut g, p, saga);
+    passes(&mut g);
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Player(p),
+        },
+    );
+    pick_target(&mut g, Target::Player(p.other()));
+    let chapter_targets = &g.state.stack.last().unwrap().targets;
+    assert_eq!(chapter_targets.len(), 1);
+    assert_eq!(chapter_targets[0].target, Target::Player(p.other()));
+
+    let mut invalid = g.clone();
+    if invalid.actor() != Some(p.other()) {
+        act(&mut invalid, Action::Pass);
+    }
+    let shield = put(&mut invalid, p.other(), "Surge of Salvation", Zone::Hand);
+    cast(&mut invalid, shield, None);
+    settle(&mut invalid);
+    for id in [protected, hexproof, weak] {
+        assert_eq!(invalid.object_view(id).zone, Zone::Battlefield);
+    }
+    assert_eq!(invalid.object_view(saga).zone, Zone::Graveyard);
+
+    let exile = |game: &Game, id| Action::SelectResolutionExile {
+        object: game.object_ref(id),
+    };
+    let protected_choice = exile(&g, protected);
+    let hexproof_choice = exile(&g, hexproof);
+    let mut unchanged = g.clone();
+    reach(&mut unchanged, &protected_choice);
+    reject(&mut unchanged, hexproof_choice.clone());
+    act(&mut unchanged, protected_choice.clone());
+    settle(&mut unchanged);
+    assert_eq!(unchanged.object_view(protected).zone, Zone::Exile);
+
+    if g.actor() != Some(p.other()) {
+        act(&mut g, Action::Pass);
+    }
+    let boost = spawn(&mut g, p.other(), Card::Shock, Zone::Hand);
+    cast(&mut g, boost, Some(Target::Card(hexproof)));
+    reach(&mut g, &hexproof_choice);
+    assert_eq!(g.actor(), Some(p));
+    assert_eq!(
+        (
+            g.object_view(protected).power,
+            g.object_view(hexproof).power
+        ),
+        (-2, -2)
+    );
+    for id in [weak, own] {
+        let ineligible = exile(&g, id);
+        reject(&mut g, ineligible);
+    }
+    reject(&mut g, Action::FinishEffectChoice);
+    let snapshot = g.snapshot();
+    let index = g
+        .legal_actions()
+        .iter()
+        .position(|a| a == &hexproof_choice)
+        .unwrap();
+    let mut choose_other = g.clone();
+    act(&mut choose_other, protected_choice);
+    settle(&mut choose_other);
+    assert_eq!(choose_other.object_view(protected).zone, Zone::Exile);
+    assert_eq!(choose_other.object_view(hexproof).zone, Zone::Battlefield);
+    choose_other.restore(&snapshot).unwrap();
+    choose_other
+        .apply_index(p, choose_other.revision(), index)
+        .unwrap();
+    act(&mut g, hexproof_choice);
+    assert_eq!(choose_other.snapshot(), g.snapshot());
+    settle(&mut g);
+    assert_eq!(g.object_view(hexproof).zone, Zone::Exile);
+    assert_eq!(g.object_view(protected).zone, Zone::Battlefield);
+    assert_eq!(g.object_view(saga).zone, Zone::Graveyard);
+
+    let mut empty = scenario(p.other());
+    let unaffected = spawn(&mut empty, p.other(), Card::GrizzlyBears, Zone::Battlefield);
+    let spell = spawn(&mut empty, p.other(), Card::Divination, Zone::Hand);
+    cast(&mut empty, spell, Some(Target::Player(p)));
+    settle(&mut empty);
+    assert_eq!(empty.object_view(unaffected).zone, Zone::Battlefield);
+}
