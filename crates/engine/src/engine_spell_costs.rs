@@ -873,11 +873,13 @@ impl Game {
             && self.affinity_grants(actor, definition) == 0
         {
             return SpellCostReduction {
-                generic: self.turn_spell_reduction(
-                    actor,
-                    definition,
-                    self.spell_face_kinds(self.object_ref(id), definition),
-                ),
+                generic: self
+                    .turn_spell_reduction(
+                        actor,
+                        definition,
+                        self.spell_face_kinds(self.object_ref(id), definition),
+                    )
+                    .saturating_add(self.paid_resolution_reduction(actor, id)),
                 ..SpellCostReduction::default()
             };
         }
@@ -1103,7 +1105,9 @@ impl Game {
         // Raw scalar requirements fit u64; discounts above u64::MAX are
         // equivalent and impose no artificial reducer-count limit.
         let mut reduction = SpellCostReduction {
-            generic: self.turn_spell_reduction(actor, definition, kinds),
+            generic: self
+                .turn_spell_reduction(actor, definition, kinds)
+                .saturating_add(self.paid_resolution_reduction(actor, id)),
             ..SpellCostReduction::default()
         };
         let affinity_grants = self.affinity_grants(actor, definition);

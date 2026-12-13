@@ -215,6 +215,7 @@ impl Game {
             remaining,
             Some(1),
             ResolutionPaidCast {
+                generic_reduction: 0,
                 kinds: 12,
                 exile_instants_sorceries: false,
                 bottom_on_graveyard: true,

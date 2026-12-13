@@ -2930,6 +2930,8 @@ impl SpellView {
             | StackKind::DecayedAttack
             | StackKind::SuspendTick
             | StackKind::SuspendCast
+            | StackKind::ExileCounterTick { .. }
+            | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
@@ -3123,6 +3125,12 @@ impl SpellView {
                     prior_spells: false,
                 }],
             )),
+            StackKind::ExileCounterTick { .. } => {
+                Some((TargetPlan::NONE, &[Instruction::ResolveExileCounterTick]))
+            }
+            StackKind::ExileCounterCast { .. } => {
+                Some((TargetPlan::NONE, &[Instruction::ResolveExileCounterCast]))
+            }
             StackKind::SuspendTick => Some((TargetPlan::NONE, &[Instruction::ResolveSuspendTick])),
             StackKind::SuspendCast => Some((TargetPlan::NONE, &[Instruction::ResolveSuspendCast])),
             StackKind::ReboundCast => Some((TargetPlan::NONE, &[Instruction::ResolveReboundCast])),
@@ -3220,6 +3228,12 @@ pub enum StackKind {
     DecayedAttack,
     SuspendTick,
     SuspendCast,
+    ExileCounterTick {
+        counter: CounterKind,
+    },
+    ExileCounterCast {
+        generic_reduction: u32,
+    },
     ReboundCast,
     CopyEndStepConditionalSacrifice,
     CasualtyCopy,
@@ -5131,6 +5145,8 @@ pub struct Observation {
     /// Exact public exile cards that have gained suspend, including cards with no time counters.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub suspend_cards: Option<Vec<ObjectRef>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exile_countdowns: Option<Vec<suspend::ExileCountdownView>>,
     pub cascade: Option<CascadeView>,
     pub miracle: Option<MiracleChoiceView>,
     pub adventures: Vec<AdventurePermission>,
@@ -10483,7 +10499,7 @@ impl Game {
                 if during_resolution {
                     let free = self.state.resolution_free_casts.as_mut().unwrap();
                     if free.casts_remaining.is_some() || free.remaining_mana_value.is_some() {
-                        free.pending_cast = Some(item.id);
+                        free.pending_cast = Some((item.id, item.source.expect("casting source").object));
                     }
                     self.isolate_linked_paid_resolution_cast(&mut item);
                 }
@@ -15797,6 +15813,7 @@ impl Game {
                 })
                 .map(|offer| {
                     let mut view = offer.clone();
+                    view.pending_cast = None;
                     if let std::borrow::Cow::Owned(cards) = self.resolution_cast_candidates(offer) {
                         view.remaining = cards;
                     }
@@ -15807,6 +15824,7 @@ impl Game {
                     view
                 }),
             suspend_cards: self.suspend_views(),
+            exile_countdowns: self.exile_countdown_views(),
             graveyard_type_uses: s
                 .graveyard_type_uses
                 .as_ref()

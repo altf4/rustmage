@@ -5059,6 +5059,8 @@ impl Game {
             | StackKind::DecayedAttack
             | StackKind::SuspendTick
             | StackKind::SuspendCast
+            | StackKind::ExileCounterTick { .. }
+            | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
@@ -6463,6 +6465,16 @@ impl Game {
                 }
                 Instruction::SuspendCapturedSpell { time } => {
                     self.suspend_captured_spell(&item, time)
+                }
+                Instruction::MayExileHandCardWithCountdown { kinds, counter, amount, generic_reduction } => {
+                    self.start_exile_hand_countdown(&item, kinds, counter, amount, generic_reduction);
+                    return;
+                }
+                Instruction::ResolveExileCounterTick => self.resolve_exile_counter_tick(&item),
+                Instruction::ResolveExileCounterCast => {
+                    if self.resolve_exile_counter_cast(&item) {
+                        return;
+                    }
                 }
                 Instruction::ResolveSuspendTick => self.resolve_suspend_tick(&item),
                 Instruction::GrantCastRebound => self.grant_cast_rebound(&item),
@@ -9582,6 +9594,7 @@ impl Game {
                     exile_on_graveyard,
                 } => {
                     let paid = ResolutionPaidCast {
+                        generic_reduction: 0,
                         kinds: u8::MAX,
                         exile_instants_sorceries: false,
                         bottom_on_graveyard: false,

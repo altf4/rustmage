@@ -1,24 +1,39 @@
-//! Exact exile suspend grants and ordinary counterable suspend triggers (CR702.62).
+//! Exile countdowns and suspend (CR 702.62) retain exact incarnations and use
+//! ordinary stack triggers. Only suspend adds haste to the spell's result.
 use super::*;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct ExileCountdownView {
+    pub object: ObjectRef,
+    pub counter: CounterKind,
+    pub generic_reduction: u32,
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SuspendState {
     cards: Vec<ObjectRef>,
+    countdowns: Vec<ExileCountdownView>,
     offering: Option<ObjectRef>,
     casting: Option<(u64, ObjectRef)>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn owned_bytes(state: &Option<Box<SuspendState>>) -> usize {
     state.as_ref().map_or(0, |state| {
-        std::mem::size_of::<SuspendState>() + state.cards.len() * std::mem::size_of::<ObjectRef>()
+        std::mem::size_of::<SuspendState>()
+            + state.cards.len() * std::mem::size_of::<ObjectRef>()
+            + state.countdowns.len() * std::mem::size_of::<ExileCountdownView>()
     })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     fn release_suspend(&mut self) {
         if self.state.suspend.as_ref().is_some_and(|state| {
-            state.cards.is_empty() && state.offering.is_none() && state.casting.is_none()
+            state.cards.is_empty()
+                && state.countdowns.is_empty()
+                && state.offering.is_none()
+                && state.casting.is_none()
         }) {
             self.state.suspend = None;
         }
@@ -48,6 +63,7 @@ impl Game {
     pub(super) fn forget_suspend_card(&mut self, object: ObjectRef) {
         if let Some(state) = &mut self.state.suspend {
             state.cards.retain(|&r| r != object);
+            state.countdowns.retain(|grant| grant.object != object);
         }
         self.release_suspend();
     }
@@ -110,6 +126,113 @@ impl Game {
         for object in cards {
             self.queue_suspend_trigger(object, StackKind::SuspendTick);
         }
+        let grants = self
+            .state
+            .suspend
+            .as_ref()
+            .map(|state| state.countdowns.clone());
+        for grant in grants.into_iter().flatten() {
+            if self.state.objects[grant.object.card as usize].owner == self.state.active {
+                self.queue_suspend_trigger(
+                    grant.object,
+                    StackKind::ExileCounterTick {
+                        counter: grant.counter,
+                    },
+                );
+            }
+        }
+    }
+    pub(super) fn exile_countdown_views(&self) -> Option<Vec<ExileCountdownView>> {
+        let grants = &self.state.suspend.as_ref()?.countdowns;
+        (!grants.is_empty()).then(|| grants.clone())
+    }
+    pub(super) fn grant_exile_countdown(
+        &mut self,
+        object: ObjectRef,
+        counter: CounterKind,
+        amount: u16,
+        generic_reduction: u32,
+    ) {
+        self.state
+            .suspend
+            .get_or_insert_with(Default::default)
+            .countdowns
+            .push(ExileCountdownView {
+                object,
+                counter,
+                generic_reduction,
+            });
+        self.effect_counter(
+            object.card,
+            counter,
+            u64::from(amount),
+            replacements::ResumeMode::Program,
+        );
+    }
+    pub(super) fn exile_countdowns_reaching_zero(
+        &self,
+        object: ObjectRef,
+        after: &Counters,
+    ) -> Vec<ExileCountdownView> {
+        let Some(state) = &self.state.suspend else {
+            return Vec::new();
+        };
+        state
+            .countdowns
+            .iter()
+            .copied()
+            .filter(|grant| {
+                grant.object == object
+                    && after.get(grant.counter) == 0
+                    && self.counter_count(object.card, grant.counter) != 0
+            })
+            .collect()
+    }
+    pub(super) fn queue_exile_counter_cast(&mut self, grant: ExileCountdownView) {
+        self.queue_suspend_trigger(
+            grant.object,
+            StackKind::ExileCounterCast {
+                generic_reduction: grant.generic_reduction,
+            },
+        );
+    }
+    fn is_same_exiled_card(&self, object: ObjectRef) -> bool {
+        self.object_ref(object.card) == object
+            && self.state.objects[object.card as usize].zone == Zone::Exile
+    }
+    pub(super) fn resolve_exile_counter_tick(&mut self, item: &SpellView) {
+        let StackKind::ExileCounterTick { counter } = item.kind else {
+            return;
+        };
+        let Some(source) = item.source else { return };
+        if self.is_same_exiled_card(source.object) && self.counter_count(source.id, counter) != 0 {
+            self.pay_counters(source.id, &Counters::of(counter, 1));
+        }
+    }
+    pub(super) fn resolve_exile_counter_cast(&mut self, item: &SpellView) -> bool {
+        let StackKind::ExileCounterCast { generic_reduction } = item.kind else {
+            return false;
+        };
+        let Some(source) = item.source else {
+            return false;
+        };
+        if !self.is_same_exiled_card(source.object) {
+            return false;
+        }
+        self.offer_cards_with_paid_rules(
+            item.controller,
+            Zone::Exile,
+            vec![source.object],
+            Some(1),
+            ResolutionPaidCast {
+                kinds: u8::MAX,
+                generic_reduction,
+                exile_instants_sorceries: false,
+                bottom_on_graveyard: false,
+                spend_any_mana: false,
+            },
+        );
+        true
     }
     pub(super) fn queue_suspend_cast(&mut self, object: ObjectRef) {
         if self.has_suspend(object) {

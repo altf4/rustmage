@@ -447,7 +447,7 @@ impl Game {
                 .resolution_free_casts
                 .as_ref()
                 .is_some_and(|offer| {
-                    offer.pending_cast == Some(item.id)
+                    offer.pending_cast.is_some_and(|(id, _)| id == item.id)
                         && offer.paid.is_some_and(|paid| paid.bottom_on_graveyard)
                 })
         {

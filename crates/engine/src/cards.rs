@@ -4202,6 +4202,16 @@ pub enum Instruction {
     SuspendCapturedSpell {
         time: u16,
     },
+    /// Exile one optional card from hand. The exact exile card gains an upkeep
+    /// trigger and a last-counter trigger that offers an ordinary discounted cast.
+    MayExileHandCardWithCountdown {
+        kinds: u16,
+        counter: CounterKind,
+        amount: u16,
+        generic_reduction: u32,
+    },
+    ResolveExileCounterTick,
+    ResolveExileCounterCast,
     ResolveSuspendTick,
     ResolveSuspendCast,
     GrantCastRebound,

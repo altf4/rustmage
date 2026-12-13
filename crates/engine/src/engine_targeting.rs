@@ -582,6 +582,8 @@ impl Announcement {
             | StackKind::DecayedAttack
             | StackKind::SuspendTick
             | StackKind::SuspendCast
+            | StackKind::ExileCounterTick { .. }
+            | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
@@ -860,6 +862,8 @@ impl Announcement {
             | StackKind::DecayedAttack
             | StackKind::SuspendTick
             | StackKind::SuspendCast
+            | StackKind::ExileCounterTick { .. }
+            | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
@@ -1394,6 +1398,8 @@ impl Announcement {
                 | StackKind::DecayedAttack
                 | StackKind::SuspendTick
                 | StackKind::SuspendCast
+                | StackKind::ExileCounterTick { .. }
+                | StackKind::ExileCounterCast { .. }
                 | StackKind::ReboundCast
                 | StackKind::CopyEndStepSacrifice
                 | StackKind::CopyEndStepConditionalSacrifice
