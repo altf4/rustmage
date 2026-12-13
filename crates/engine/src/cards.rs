@@ -2304,6 +2304,8 @@ pub enum EffectChoiceKind {
     ExileOnePerGraveyardLinked {
         kinds: u16,
     },
+    /// The resolving controller chooses the required number of cards from each graveyard.
+    ShuffleFromEachGraveyard,
     /// Select one owned graveyard card of a matching kind. Exile remembers the actual arrival.
     MoveOwnedGraveyardCard {
         kinds: u16,

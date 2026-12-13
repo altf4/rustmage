@@ -675,6 +675,18 @@ impl Game {
                     .iter()
                     .any(|prior| self.state.objects[prior.card as usize].owner == o.owner);
         }
+        if choice.kind == EffectChoiceKind::ShuffleFromEachGraveyard {
+            let selected = &choice.selected[player.index()];
+            return o.zone == Zone::Graveyard
+                && o.is_card()
+                && self.object_ref(object.card) == object
+                && !selected.contains(&object)
+                && selected
+                    .iter()
+                    .filter(|prior| self.state.objects[prior.card as usize].owner == o.owner)
+                    .count()
+                    < choice.amount as usize;
+        }
         if let Some((kinds, subtype)) = graveyard_filter {
             return o.zone == Zone::Graveyard
                 && o.owner == player
@@ -2685,6 +2697,24 @@ impl Game {
                 }
                 continue;
             }
+            if kind == EffectChoiceKind::ShuffleFromEachGraveyard {
+                let mut counts = [0u32; 2];
+                for card in self
+                    .state
+                    .objects
+                    .iter()
+                    .filter(|card| card.zone == Zone::Graveyard && card.is_card())
+                {
+                    let count = &mut counts[card.owner.index()];
+                    if *count < amount {
+                        *count += 1;
+                    }
+                }
+                choice.required[player.index()] = counts[0]
+                    .checked_add(counts[1])
+                    .capacity("graveyard choice count exhausted");
+                continue;
+            }
             let available = if kind == EffectChoiceKind::OrderExiledTypeReplacements {
                 self.exiled_type_candidates(player).count()
             } else {
@@ -3182,6 +3212,30 @@ impl Game {
                 self.state.pending = Pending::EffectChoice { player };
                 return true;
             }
+        }
+        if choice.kind == EffectChoiceKind::ShuffleFromEachGraveyard {
+            let choice = self
+                .state
+                .resolving
+                .as_mut()
+                .unwrap()
+                .choice
+                .take()
+                .unwrap();
+            let cards = choice
+                .selected
+                .into_iter()
+                .flatten()
+                .filter_map(|object| {
+                    let card = &self.state.objects[object.card as usize];
+                    (card.zone == Zone::Graveyard
+                        && card.is_card()
+                        && self.object_ref(object.card) == object)
+                        .then_some(object.card)
+                })
+                .collect::<Vec<_>>();
+            self.shuffle_into_owners_libraries(&cards);
+            return false;
         }
         if let EffectChoiceKind::DeployRevealedSearchResult {
             to_opponent,

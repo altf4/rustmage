@@ -71,6 +71,29 @@ const GIANT_UPKEEP: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const SHUFFLE_EACH_GRAVEYARD: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ChooseObjects {
+            kind: EffectChoiceKind::ShuffleFromEachGraveyard,
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter {
+                kinds: 0,
+                keywords: Keywords::NONE,
+                other: false,
+                source_only: false,
+                nonland: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+            amount: 3,
+            optional_skip: None,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);
@@ -240,4 +263,65 @@ fn graveyard_upkeep_requires_a_live_giant_only_when_it_triggers() {
             );
         }
     }
+}
+
+#[test]
+fn a_graveyard_shuffle_requires_the_complete_per_owner_cohort_and_skips_empty_graveyards() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &SHUFFLE_EACH_GRAVEYARD)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Shock", Zone::Hand);
+    let own = ["Forest", "Grizzly Bears", "Opt", "Hill Giant"]
+        .map(|name| put(&mut game, player, name, Zone::Graveyard));
+    let other = ["Forest", "Opt"].map(|name| put(&mut game, player.other(), name, Zone::Graveyard));
+    let foreign = put(&mut game, player, "Opt", Zone::Exile);
+    let mut empty = game.clone();
+    for card in other {
+        empty.move_object(card, Zone::Exile);
+    }
+    let unshuffled = empty.state.players[player.other().index()].library.clone();
+    for branch in [&mut game, &mut empty] {
+        cast(branch, spell, None);
+        pass_pair(branch);
+        assert_eq!(branch.actor(), Some(player));
+        reject(branch, Action::DeclineEffectPayment);
+        let choose = |game: &Game, card| Action::ChooseEffectObject {
+            object: game.object_ref(card),
+        };
+        let invalid = choose(branch, foreign);
+        reject(branch, invalid);
+        for card in own[..3].iter().copied() {
+            let action = choose(branch, card);
+            act(branch, action);
+        }
+    }
+    let invalid = Action::ChooseEffectObject {
+        object: game.object_ref(own[3]),
+    };
+    reject(&mut game, invalid);
+    assert!(
+        own.iter()
+            .all(|&card| game.object_view(card).zone == Zone::Graveyard)
+    );
+    for card in other {
+        let action = Action::ChooseEffectObject {
+            object: game.object_ref(card),
+        };
+        act(&mut game, action);
+    }
+    assert!(
+        own[..3]
+            .iter()
+            .all(|&card| game.state.players[player.index()].library.contains(&card))
+    );
+    assert!(other.iter().all(|&card| {
+        game.state.players[player.other().index()]
+            .library
+            .contains(&card)
+    }));
+    assert_eq!(game.object_view(own[3]).zone, Zone::Graveyard);
+    assert_eq!(
+        empty.state.players[player.other().index()].library,
+        unshuffled
+    );
 }

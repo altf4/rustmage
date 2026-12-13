@@ -7251,6 +7251,7 @@ impl Game {
                             | EffectChoiceKind::BlinkControlledCreatures
                             | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
                             | EffectChoiceKind::ExileControlledPermanentsRemember
+                            | EffectChoiceKind::ShuffleFromEachGraveyard
                             | EffectChoiceKind::CopyDifferentNamedPermanents
                             | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
                             | EffectChoiceKind::CloakFromHand
