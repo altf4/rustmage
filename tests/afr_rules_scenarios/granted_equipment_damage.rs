@@ -407,8 +407,22 @@ fn a_bearers_timed_trigger_does_not_turn_the_equipment_template_into_a_second_gr
         }],
         ..TEMPORARY
     };
+    const TWO_STATIC: CardRules = CardRules {
+        static_groups: &[
+            BOTH.static_groups[0],
+            StaticAbilityGroup {
+                line: 1,
+                first_layer: AbilityLayer::Ability,
+                fragments: &[StaticAbilityFragment::AttachmentConditionalTrigger {
+                    ability: 0,
+                    condition: StatValue::SourceUntapped,
+                }],
+            },
+        ],
+        ..TEMPORARY
+    };
     let gear = Card::from_name("Short Bow").unwrap();
-    for (rules, static_count) in [(&TEMPORARY, 0), (&BOTH, 1)] {
+    for (rules, static_count) in [(&TEMPORARY, 0), (&BOTH, 1), (&TWO_STATIC, 2)] {
         let _fixture = fixture_rules::activate(&[(gear, rules)]);
         let player = Player::P1;
         let mut root = scenario(player);

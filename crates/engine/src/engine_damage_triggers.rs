@@ -407,26 +407,28 @@ impl Game {
         if hits.is_empty() {
             return;
         }
-        let sources = self
-            .indexed_trigger_sources(&self.state.damage_sources)
-            .into_iter()
-            .map(|(source, grant)| (source, grant, None))
-            .chain(
-                self.controlled_player_damage_trigger_sources()
-                    .into_iter()
-                    .chain(self.temporary_player_damage_trigger_sources())
-                    .map(|(source, grant, ability)| (source, Some(grant), Some(ability))),
-            );
+        let mut sources = Vec::new();
+        let query = std::cell::OnceCell::new();
+        for (source, grant) in self.indexed_trigger_sources(&self.state.damage_sources) {
+            let Some(grant) = grant else {
+                sources.push((source, None, None));
+                continue;
+            };
+            let world = query.get_or_init(|| self.characteristic_query());
+            for (index, _) in source.trigger_templates_from(Some(&grant)) {
+                let instances = world.indexed_static_trigger_count(grant, index);
+                sources.extend((0..instances).map(|_| (source.clone(), Some(grant), Some(index))));
+            }
+        }
+        sources.extend(
+            self.controlled_player_damage_trigger_sources()
+                .into_iter()
+                .chain(self.temporary_player_damage_trigger_sources())
+                .map(|(source, grant, ability)| (source, Some(grant), Some(ability))),
+        );
         for (source, grant, exact_ability) in sources {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                if exact_ability.is_some_and(|exact| exact != index)
-                    || (exact_ability.is_none()
-                        && grant.is_some_and(|context| {
-                            !self
-                                .characteristic_query()
-                                .indexed_static_trigger_available(context, index)
-                        }))
-                {
+                if exact_ability.is_some_and(|exact| exact != index) {
                     continue;
                 }
                 let condition = ability.condition.event();

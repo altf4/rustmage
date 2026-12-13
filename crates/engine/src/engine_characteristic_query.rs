@@ -1599,14 +1599,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     }
     /// The indexed attachment/harness observer may only dispatch a slot that
     /// this static fragment actually grants to this recipient (CR 113.2c).
-    pub(super) fn indexed_static_trigger_available(
+    pub(super) fn indexed_static_trigger_count(
         &self,
         grant: AttachmentTriggerView,
         index: usize,
-    ) -> bool {
+    ) -> usize {
         let Ok(slot) = u16::try_from(index) else {
-            return false;
+            return 0;
         };
+        let mut instances = 0;
         let attached = grant.recipient != grant.grantor;
         let groups = grant.granting_card.static_ability_groups();
         for (group_index, group) in groups.iter().enumerate() {
@@ -1642,11 +1643,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                             && key.fragment == Some((group.line, fragment_index))
                     })
                 }) {
-                    return true;
+                    instances += 1;
                 }
             }
         }
-        false
+        instances
     }
     pub(super) fn self_grant_available(&self, source: ObjectRef, timestamp: u64) -> bool {
         self.on_battlefield(source.card)
