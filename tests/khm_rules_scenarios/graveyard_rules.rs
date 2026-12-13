@@ -60,7 +60,7 @@ const GIANT_UPKEEP: CardRules = CardRules {
             condition: TriggerCondition::InZone {
                 zone: TargetZone::Graveyard,
                 event: &TriggerCondition::When {
-                    guard: StepGuard::ControlsPermanentSubtype("Giant"),
+                    guard: StepGuard::ControlsPermanentSubtypeAny(&["Giant"]),
                     event: &OWN_UPKEEP,
                 },
             },

@@ -688,7 +688,8 @@ fn the_sweep_hits_every_planeswalker_once_and_leaves_giant_creatures_alone() {
     let p = Player::P0;
     let mut g = scenario(p);
     let giant = put(&mut g, p, "Hill Giant", Zone::Battlefield);
-    let dinosaur = put(&mut g, p.other(), "Colossal Dreadmaw", Zone::Battlefield);
+    let survivor = put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
+    g.add_counter(survivor, CounterKind::PlusOne, 3);
     let bear = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
     let walker = put(&mut g, p, "Liliana of the Veil", Zone::Battlefield);
     let giant_walker = put(&mut g, p, "Jace, the Perfected Mind", Zone::Battlefield);
@@ -715,7 +716,7 @@ fn the_sweep_hits_every_planeswalker_once_and_leaves_giant_creatures_alone() {
     cast(&mut g, saga, None);
     settle(&mut g);
     assert_eq!(g.object_view(giant).damage, 0);
-    assert_eq!(g.object_view(dinosaur).damage, 4);
+    assert_eq!(g.object_view(survivor).damage, 4);
     assert_eq!(g.object_view(bear).zone, Zone::Graveyard);
     for id in [walker, giant_walker, knight_walker] {
         assert_eq!(g.counter_count(id, CounterKind::Loyalty), 4);

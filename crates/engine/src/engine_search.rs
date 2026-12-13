@@ -194,6 +194,18 @@ impl Game {
                 self.object_search_filter_matches(filter, id)
             }
             SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
+            SearchFilter::InstantOrSorceryNameInOwnGraveyard => {
+                if self.current_kinds(id) & (4 | 8) == 0 {
+                    return false;
+                }
+                let name = self.object_name(id);
+                self.state.objects.iter().enumerate().any(|(index, card)| {
+                    card.zone == Zone::Graveyard
+                        && card.owner == player
+                        && card.is_card()
+                        && crate::card_names::same_name(name, self.object_name(index as CardId))
+                })
+            }
             SearchFilter::SharesSacrificedCreatureTypeAtManaValue(value) => {
                 self.current_kinds(id) & 1 != 0
                     && self.object_mana_value(id) == value

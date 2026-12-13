@@ -694,13 +694,17 @@ impl Game {
         };
         let stats = |id| characteristic_query::CharacteristicQuery::in_world(world).stats(id);
         let (value, minimum, maximum) = match guard {
-            StepGuard::ControlsPermanentSubtype(subtype) => {
+            StepGuard::ControlsPermanentSubtypeAny(subtypes) => {
                 return (0..self.state.objects.len()).any(|id| {
                     let id = id as CardId;
                     let object = world.object(id);
-                    object.zone == Zone::Battlefield
-                        && object.controller == player
-                        && world.subtypes(id).has(world.definition(id), subtype)
+                    object.zone == Zone::Battlefield && object.controller == player && {
+                        let current = world.subtypes(id);
+                        let definition = world.definition(id);
+                        subtypes
+                            .iter()
+                            .any(|subtype| current.has(definition, subtype))
+                    }
                 });
             }
             StepGuard::OpponentCastSpellWithAnyColorThisTurn(colors) => {

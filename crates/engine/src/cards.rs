@@ -1860,6 +1860,7 @@ pub enum SearchFilter {
     NoAbilities,
     HasManaAbility,
     Colorless,
+    InstantOrSorceryNameInOwnGraveyard,
     /// Cards containing at least one requested WUBRG color.
     Colors(u8),
     KindsSharingColors {
@@ -1914,6 +1915,7 @@ impl SearchFilter {
             Self::NoAbilities => !card.has_rules_abilities(),
             Self::HasManaAbility => card.has_printed_mana_ability(),
             Self::Colorless => card.colors() == 0,
+            Self::InstantOrSorceryNameInOwnGraveyard => false,
             Self::KindsSharingColors {
                 kinds: allowed,
                 colors,
@@ -10861,7 +10863,7 @@ pub enum StepGuard {
     FaceDownCreatureEnteredThisTurn,
     OpponentHasMoreCardsInHand,
     OpponentControlsMoreCreatures,
-    ControlsPermanentSubtype(&'static str),
+    ControlsPermanentSubtypeAny(&'static [&'static str]),
     AnyPlayerControlsNoCreatures,
     ControlsGreatestCreaturePower,
     /// A creature this player controls has current power above its current base power.

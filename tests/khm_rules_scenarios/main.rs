@@ -2,6 +2,7 @@
 mod support;
 
 mod alrund;
+mod arcanist;
 mod attachments;
 mod boast;
 mod casting_rules;
@@ -18,10 +19,12 @@ mod graveyard_rules;
 mod green_library;
 mod kardur;
 mod mana_routes;
+mod marshal;
 mod orvar;
 mod permissions;
 mod provoke;
 mod pyre;
+mod raven;
 mod reidane;
 mod saga_effects;
 mod saga_powers;
