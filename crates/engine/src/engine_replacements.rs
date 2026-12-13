@@ -663,6 +663,17 @@ impl TokenBatch {
             .any(|(index, group)| group.amount > 0 && self.group_matches_kinds(index, kinds))
     }
 
+    fn first_group_with_subtype(&self, subtype: &str) -> Option<&TokenGroupView> {
+        self.groups.iter().enumerate().find_map(|(index, group)| {
+            (group.amount > 0
+                && self.recipes.get(index).copied().flatten().map_or_else(
+                    || group.token.has_subtype(subtype),
+                    |recipe| subtypes::token_recipe_has_subtype(recipe, subtype),
+                ))
+            .then_some(group)
+        })
+    }
+
     fn multiply_groups(&mut self, kinds: u16, factor: u32) {
         for index in 0..self.groups.len() {
             if self.group_matches_kinds(index, kinds) {
@@ -3671,6 +3682,9 @@ impl Game {
                     ReplacementSpec::MultiplyTokens { kinds, .. } => b.has_matching_group(kinds),
                     ReplacementSpec::AddToken(_) => true,
                     ReplacementSpec::AddCreatureToken(_) => b.has_matching_group(1),
+                    ReplacementSpec::AddTokenForSubtype { subtype, .. } => {
+                        b.first_group_with_subtype(subtype).is_some()
+                    }
                     ReplacementSpec::ReplaceTokens(_) => true,
                     ReplacementSpec::MayReplaceTokensWithOneOf(choices) => !choices.is_empty(),
                     ReplacementSpec::FirstTokensCopyAttached => {
@@ -3729,9 +3743,14 @@ impl Game {
             ReplacementSpec::MultiplyTokens { kinds, factor } => b.multiply_groups(kinds, factor),
             addition @ (ReplacementSpec::AddToken(token)
             | ReplacementSpec::AddArtifactToken(token)
+            | ReplacementSpec::AddTokenForSubtype { token, .. }
             | ReplacementSpec::AddCreatureToken(token)) => {
                 // The addition inherits the tapped instruction from its qualified creation.
-                let tapped = if matches!(addition, ReplacementSpec::AddCreatureToken(_)) {
+                let tapped = if let ReplacementSpec::AddTokenForSubtype { subtype, .. } = addition {
+                    b.first_group_with_subtype(subtype)
+                        .expect("applicable token subtype")
+                        .tapped
+                } else if matches!(addition, ReplacementSpec::AddCreatureToken(_)) {
                     b.groups
                         .iter()
                         .enumerate()
@@ -4166,6 +4185,8 @@ impl Game {
                                 && token.is_artifact()
                             || matches!(s, ReplacementSpec::AddCreatureToken(_))
                                 && token.is_creature()
+                            || matches!(s, ReplacementSpec::AddTokenForSubtype { subtype, .. }
+                                if token.has_subtype(subtype))
                     })
             })
         {

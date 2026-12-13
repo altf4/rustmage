@@ -1,7 +1,7 @@
 //! D20 tables coupled to paid plays, simultaneous sacrifice, damage, and attachment.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardRules, one};
+use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::rng::Rng;
 use rustmage_core::{cards::*, engine::*};
 
@@ -342,4 +342,194 @@ fn equipment_roll_creates_doubled_goblins_and_only_the_high_result_attaches() {
     reject(&mut g, Action::ChooseOptional { accept: false });
     branch(&mut g, Action::ChooseCreatedToken { object: choices[1] });
     assert_eq!(g.object_view(equipment).attached_to, Some(choices[1]));
+}
+
+const TREASURE: Card = Card::from_catalogue_id(5302);
+const CLUE: Card = Card::from_catalogue_id(5296);
+const EXTRA: ReplacementSpec = ReplacementSpec::AddTokenForSubtype {
+    subtype: "Treasure",
+    token: TREASURE,
+};
+const XORN: CardRules = CardRules {
+    effect: Effect::Creature(3, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(0, EXTRA)],
+    }],
+    extras: &CardExtras {
+        replacement_effects: &[EXTRA],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const MIXED: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::CreateTokenBatch(&[
+            TokenGroupView {
+                token: CLUE,
+                amount: 1,
+                tapped: false,
+            },
+            TokenGroupView {
+                token: TREASURE,
+                amount: 2,
+                tapped: true,
+            },
+        ])],
+    ),
+    ..CardRules::EMPTY
+};
+const NO_TREASURE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::CreateTokenBatch(&[
+            TokenGroupView {
+                token: TREASURE,
+                amount: 0,
+                tapped: false,
+            },
+            TokenGroupView {
+                token: CLUE,
+                amount: 1,
+                tapped: false,
+            },
+        ])],
+    ),
+    ..CardRules::EMPTY
+};
+const COPY_ARTIFACT: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 16,
+            relation: -1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        }),
+        &[Instruction::CreateCopyToken {
+            subject: Subject::Targets,
+            amount: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+fn owned_tokens(g: &Game, player: Player, definition: Card) -> Vec<ObjectView> {
+    g.observe(player.other())
+        .objects
+        .into_iter()
+        .filter(|view| {
+            view.zone == Zone::Battlefield
+                && view.is_token()
+                && view.card == definition
+                && view.controller == player
+        })
+        .collect()
+}
+
+#[test]
+fn treasure_replacement_adds_once_per_event_and_its_order_with_doubling_changes_the_count() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &XORN),
+        (Card::Divination, &MIXED),
+        (opt, &NO_TREASURE),
+    ]);
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+        let xorn = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let first = put(&mut g, p, "Opt", Zone::Hand);
+        cast(&mut g, first, None);
+        settle(&mut g);
+        assert!(owned_tokens(&g, p, TREASURE).is_empty());
+        let empty = owned_tokens(&g, p, CLUE);
+        assert_eq!(empty.len(), 1);
+        let spell = put(&mut g, p, "Divination", Zone::Hand);
+        let mut without = g.clone();
+        without.move_object(xorn, Zone::Exile);
+        cast(&mut without, spell, None);
+        settle(&mut without);
+        assert_eq!(owned_tokens(&without, p, TREASURE).len(), 2);
+        let mut twin = g.clone();
+        put(&mut twin, p, "Hill Giant", Zone::Battlefield);
+        cast(&mut twin, spell, None);
+        passes(&mut twin);
+        let add = Action::ChooseReplacement {
+            source: twin.object_ref(xorn),
+            ability: 0,
+        };
+        branch(&mut twin, add);
+        settle(&mut twin);
+        assert_eq!(owned_tokens(&twin, p, TREASURE).len(), 4);
+        let doubler = put(&mut g, p, "Doubling Season", Zone::Battlefield);
+        cast(&mut g, spell, None);
+        passes(&mut g);
+        for (source, count) in [(xorn, 6), (doubler, 5)] {
+            let mut ordered = g.clone();
+            let chosen = Action::ChooseReplacement {
+                source: ordered.object_ref(source),
+                ability: 0,
+            };
+            branch(&mut ordered, chosen);
+            settle(&mut ordered);
+            let treasure = owned_tokens(&ordered, p, TREASURE);
+            assert_eq!(treasure.len(), count);
+            assert!(treasure.iter().all(|v| v.tapped));
+            assert_eq!(owned_tokens(&ordered, p, CLUE).len(), 3);
+        }
+    }
+}
+
+#[test]
+fn only_copiable_treasure_subtypes_qualify_and_the_extra_is_a_normal_treasure() {
+    use rustmage_core::engine::temporary_copy::{CopyDeadline, CopyOverrides, CopyTypes};
+    let opt = Card::from_name("Opt").unwrap();
+    let buried = Card::from_name("Buried Treasure").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &XORN), (opt, &COPY_ARTIFACT)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let treasure = put(&mut g, p.other(), "Buried Treasure", Zone::Battlefield);
+    let spell = put(&mut g, p, "Opt", Zone::Hand);
+    let mut erased = g.clone();
+    let mut recipe = CopyRecipe::new(buried);
+    recipe.overrides = Some(CopyOverrides {
+        types: Some(CopyTypes {
+            replace: true,
+            ..CopyTypes::default()
+        }),
+        ..CopyOverrides::NONE
+    });
+    erased.apply_temporary_copy(erased.object_ref(treasure), recipe, CopyDeadline::Permanent);
+    assert!(!erased.has_subtype(treasure, "Treasure"));
+    cast(&mut erased, spell, Some(Target::Card(treasure)));
+    settle(&mut erased);
+    assert_eq!(owned_tokens(&erased, p, buried).len(), 1);
+    assert!(owned_tokens(&erased, p, TREASURE).is_empty());
+    cast(&mut g, spell, Some(Target::Card(treasure)));
+    act(&mut g, Action::Pass);
+    branch(&mut g, Action::Pass);
+    assert_eq!(owned_tokens(&g, p, buried).len(), 1);
+    let added = owned_tokens(&g, p, TREASURE);
+    assert_eq!(added.len(), 1);
+    assert!(added[0].copy_recipe.is_none());
+    g.state.players[p.index()].mana = [0; 6];
+    let mut mana = [0; 6];
+    mana[3] = 1;
+    branch(
+        &mut g,
+        Action::ActivateMana {
+            card: added[0].id,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: mana,
+        },
+    );
+    assert_eq!(g.state.players[p.index()].mana, mana);
 }

@@ -893,6 +893,18 @@ fn add_chosen_creature_subtypes<W: super::ability_world::CharacteristicWorld + ?
     }
 }
 
+/// Subtypes of a copy token before any continuous battlefield effects apply.
+pub(super) fn token_recipe_has_subtype(recipe: CopyRecipe, subtype: &str) -> bool {
+    let kinds = recipe.kinds();
+    let mut types = GrantedSubtypes::default();
+    types.apply_copy_subtypes(Some(recipe));
+    types.card_types = Some(kinds);
+    if kinds & CREATURE_OR_KINDRED != 0 && recipe.has_copied_changeling() {
+        types.set_flag(ALL_CREATURE_TYPES, true);
+    }
+    types.has(recipe.definition, subtype)
+}
+
 /// Copy and cast-receipt subtypes, before live layer-four grants.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn initial_subtypes<W: super::ability_world::CharacteristicWorld + ?Sized>(

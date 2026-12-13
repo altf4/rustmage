@@ -9220,6 +9220,11 @@ pub enum ReplacementSpec {
     AddArtifactToken(Card),
     /// Add one token when at least one creature token would be created in this event.
     AddCreatureToken(Card),
+    /// Add one token if a positive group in the proposed creation event has this subtype.
+    AddTokenForSubtype {
+        subtype: &'static str,
+        token: Card,
+    },
 }
 
 impl ReplacementSpec {
