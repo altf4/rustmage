@@ -1,0 +1,226 @@
+//! A resolution-created Aura form keeps the returning physical card's own rules.
+//! Its separately acquired enchant and land-grant abilities are not copiable values.
+use super::ability_order::{
+    GrantedAbilityKey, GrantedAbilityKind, GrantedManaAbility, LayerSixAction, LayerSixEffect,
+    ManaGrantOrigin,
+};
+use super::ability_world::CharacteristicWorld;
+use super::*;
+use crate::cards::LandAuraSpec;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Row {
+    pub object: ObjectRef,
+    pub timestamp: u64,
+    pub definition: Card,
+    pub spec: &'static LandAuraSpec,
+}
+
+pub(super) fn install(
+    roles: &mut roles::RoleState,
+    attachments: &mut Vec<CardId>,
+    object: ObjectRef,
+    timestamp: u64,
+    definition: Card,
+    spec: &'static LandAuraSpec,
+) {
+    debug_assert!(definition.self_granted_activation_template(spec.activation));
+    roles.returned_land_auras.get_or_insert_default().push(Row {
+        object,
+        timestamp,
+        definition,
+        spec,
+    });
+    if !roles
+        .ability_timestamps
+        .iter()
+        .any(|row| row.source == object)
+    {
+        roles.ability_timestamps.push(AbilitySourceTimestampView {
+            source: object,
+            timestamp,
+        });
+    }
+    if !attachments.contains(&object.card) {
+        attachments.push(object.card);
+    }
+}
+pub(super) fn has_rows<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
+    world
+        .roles()
+        .is_some_and(|roles| roles.returned_land_auras.is_some())
+}
+pub(super) fn row<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> Option<Row> {
+    let rows = world.roles()?.returned_land_auras.as_ref()?;
+    let object = world.object(id);
+    (object.zone == Zone::Battlefield)
+        .then(|| {
+            rows.iter()
+                .find(|row| row.object == world.reference(id))
+                .copied()
+        })
+        .flatten()
+}
+impl Row {
+    pub(super) fn effect_timestamp<W: CharacteristicWorld + ?Sized>(self, world: &W) -> u64 {
+        world
+            .roles()
+            .and_then(|roles| {
+                roles
+                    .ability_timestamps
+                    .iter()
+                    .find(|provider| provider.source == self.object)
+            })
+            .map_or(self.timestamp, |provider| {
+                self.timestamp.max(provider.timestamp)
+            })
+    }
+}
+pub(super) fn matches_land<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    spec: &LandAuraSpec,
+    controller: Player,
+    id: CardId,
+) -> bool {
+    world.object(id).controller == controller
+        && world.kinds(id) & 2 != 0
+        && world
+            .subtypes(id)
+            .has(world.definition(id), spec.land_type.name())
+}
+pub(super) fn can_enchant<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    definition: Card,
+    controller: Player,
+    colors: u8,
+    kinds: u16,
+    subtypes: GrantedSubtypes,
+    spec: &LandAuraSpec,
+    target: ObjectRef,
+) -> bool {
+    let id = target.card;
+    world.object(id).zone == Zone::Battlefield
+        && world.reference(id) == target
+        && matches_land(world, spec, controller, id)
+        && !characteristic_query::CharacteristicQuery::in_world(world)
+            .keywords(id)
+            .protects_from_controller(colors, kinds, false)
+        && !world.protected_from_subtype(id, |subtype| subtypes.has(definition, subtype))
+        && !definition.enchants_player()
+        && definition.aura().is_none_or(|printed| {
+            printed.relation != 1 && ability_world::aura_kind_matches(world, definition, id)
+        })
+}
+pub(super) fn enchant_ability_available(game: &Game, id: CardId) -> bool {
+    if let Some(row) = row(game, id) {
+        game.characteristic_query()
+            .self_grant_available(row.object, row.timestamp)
+    } else {
+        game.printed_abilities_available(id)
+    }
+}
+impl entries::EntryMove {
+    pub(super) fn can_enter_attached_to<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        target: ObjectRef,
+        preview: impl FnOnce() -> Option<ObjectView>,
+    ) -> bool {
+        if let Some((_, spec)) = self.land_aura {
+            if world.object(target.card).zone != Zone::Battlefield
+                || world.reference(target.card) != target
+                || !matches_land(world, spec, self.controller, target.card)
+            {
+                return false;
+            }
+            // Protection sees the incoming physical card's prospective qualities,
+            // including battlefield color/type effects and copy replacements.
+            let Some(aura) = preview() else {
+                return false;
+            };
+            aura.kinds & (1 | crate::cards::BATTLE_KIND) == 0
+                && aura.has_subtype("Aura")
+                && can_enchant(
+                    world,
+                    aura.card,
+                    self.controller,
+                    aura.colors,
+                    aura.kinds,
+                    aura.granted_subtypes,
+                    spec,
+                    target,
+                )
+        } else {
+            ability_world::aura_can_enchant(
+                world,
+                self.before.card,
+                self.controller,
+                self.before.colors,
+                || Game::entry_choice_subtypes(self),
+                target,
+            )
+        }
+    }
+}
+
+pub(super) fn append_effects<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    effects: &mut Vec<LayerSixEffect>,
+) {
+    let Some(rows) = world
+        .roles()
+        .and_then(|roles| roles.returned_land_auras.as_ref())
+    else {
+        return;
+    };
+    for row in rows.iter() {
+        let source = row.object;
+        let object = world.object(source.card);
+        if object.zone != Zone::Battlefield || world.reference(source.card) != source {
+            continue;
+        }
+        effects.push(LayerSixEffect {
+            provider: None,
+            started_earlier: true,
+            timestamp: row.timestamp,
+            recipients: vec![source.card],
+            action: LayerSixAction::GrantSelf(row.timestamp),
+        });
+        let Some(land) = object.attached_to else {
+            continue;
+        };
+        if !world.attachment_link(source, land)
+            || world.kinds(source.card) & 1 != 0
+            || !world.is_aura(source.card)
+            || !matches_land(world, row.spec, object.controller, land.card)
+        {
+            continue;
+        }
+        let time = row.effect_timestamp(world);
+        effects.push(LayerSixEffect {
+            provider: None,
+            started_earlier: false,
+            timestamp: time,
+            recipients: vec![land.card],
+            action: LayerSixAction::SelfGrantedMana {
+                acquisition: row.timestamp,
+                mana: GrantedManaAbility {
+                    source,
+                    production: ManaProduction::Fixed(row.spec.mana),
+                    sacrifice: false,
+                    subtype_derived: false,
+                    origin: Some(ManaGrantOrigin::Resolved(time)),
+                },
+                activation: Some(GrantedAbilityKey {
+                    source,
+                    kind: GrantedAbilityKind::ActivatedTemplate(row.spec.activation),
+                    granting_card: row.definition,
+                    grantor_controller: object.controller,
+                    timestamp: time,
+                    fragment: None,
+                }),
+            },
+        });
+    }
+}

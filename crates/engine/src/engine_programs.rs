@@ -8944,7 +8944,7 @@ impl Game {
                 Instruction::ReturnOpponentsBattlefieldGraveyardCardsAsFood => {
                     self.return_opponents_battlefield_graveyard_as_food(&item);
                 }
-                Instruction::ReturnSourceAsEnchantment => {
+                Instruction::ReturnSourceAsEnchantment | Instruction::ReturnSourceAsLandAura(_) => {
                     let returned = item
                         .source_move
                         .as_ref()
@@ -8960,7 +8960,12 @@ impl Game {
                         && !self.state.objects[returned.card as usize].is_token()
                     {
                         let mut movement = self.entry_move(returned.card, Zone::Battlefield, false);
-                        movement.controller = self.state.objects[returned.card as usize].owner;
+                        if let Instruction::ReturnSourceAsLandAura(spec) = instruction {
+                            movement.controller = item.controller;
+                            movement.land_aura = Some((item.trigger_definition(), spec));
+                        } else {
+                            movement.controller = self.state.objects[returned.card as usize].owner;
+                        }
                         movement.enchantment_return = true;
                         self.stage_entries(vec![movement], None);
                     }

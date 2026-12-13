@@ -172,6 +172,7 @@ pub struct GrantedSubtypes {
     added_basic_lands: u8,
     added_cave: bool,
     added_vehicle: bool,
+    added_aura: bool,
     effective_basic_lands: Option<u8>,
     suppress_printed_land: bool,
     suppress_printed_equipment: bool,
@@ -183,6 +184,14 @@ pub struct GrantedSubtypes {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl GrantedSubtypes {
+    pub(super) fn aura_only() -> Self {
+        Self {
+            added_aura: true,
+            added: SUPPRESS_PRINTED,
+            creature_types: Some(&[]),
+            ..Self::default()
+        }
+    }
     pub(super) fn food_only() -> Self {
         Self::only_artifact_subtype(ADDED_FOOD)
     }
@@ -198,6 +207,7 @@ impl GrantedSubtypes {
             added_basic_lands: 0,
             added_cave: false,
             added_vehicle: false,
+            added_aura: false,
             effective_basic_lands: None,
             suppress_printed_land: false,
             suppress_printed_equipment: false,
@@ -224,7 +234,8 @@ impl GrantedSubtypes {
         {
             return false;
         }
-        (self.added_cave && subtype == "Cave")
+        (self.added_aura && subtype == "Aura")
+            || (self.added_cave && subtype == "Cave")
             || (self.added_vehicle && subtype == "Vehicle")
             || self.basic_land.is_some_and(|kind| kind.name() == subtype)
             || (self.added_basic_lands != 0
@@ -435,13 +446,15 @@ impl Serialize for GrantedSubtypes {
             bits: u32,
             cave: bool,
             vehicle: bool,
+            aura: bool,
         }
         impl Serialize for Added {
             fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
                 let mut out = serializer.serialize_seq(Some(
                     self.bits.count_ones() as usize
                         + usize::from(self.cave)
-                        + usize::from(self.vehicle),
+                        + usize::from(self.vehicle)
+                        + usize::from(self.aura),
                 ))?;
                 for (i, subtype) in JOB_TYPES.iter().enumerate() {
                     if self.bits & (1 << i) != 0 {
@@ -464,6 +477,9 @@ impl Serialize for GrantedSubtypes {
                     if self.bits & bit != 0 {
                         out.serialize_element(subtype)?;
                     }
+                }
+                if self.aura {
+                    out.serialize_element("Aura")?;
                 }
                 if self.cave {
                     out.serialize_element("Cave")?;
@@ -495,6 +511,7 @@ impl Serialize for GrantedSubtypes {
                 bits: self.added & ADDED_MASK,
                 cave: self.added_cave,
                 vehicle: self.added_vehicle,
+                aura: self.added_aura,
             },
         )?;
         out.serialize_field("creature_types", &self.creature_types)?;
@@ -1235,6 +1252,9 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                     mask.added_basic_lands |= 1 << kind.index();
                 }
             }
+            characteristic_layers::SubtypeChange::AuraOnly => {
+                mask = GrantedSubtypes::aura_only();
+            }
             characteristic_layers::SubtypeChange::FoodOnly => {
                 mask = GrantedSubtypes::food_only();
             }
@@ -1964,6 +1984,9 @@ impl Game {
     }
 
     fn entry_subtypes(m: &entries::EntryMove, include_return_effect: bool) -> GrantedSubtypes {
+        if m.land_aura.is_some() {
+            return GrantedSubtypes::aura_only();
+        }
         if m.food_return.is_some() {
             return GrantedSubtypes::food_only();
         }

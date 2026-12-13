@@ -806,7 +806,7 @@ impl FundingState<'_> {
                             .filter(|r| {
                                 self.attachment_sources().iter().any(|&id| {
                                     self.object(id).zone == Zone::Battlefield
-                                        && self.object(id).card.aura().is_some()
+                                        && self.is_aura(id)
                                         && self.object(id).attached_to == Some(self.reference(r.id))
                                 })
                             })
@@ -1434,14 +1434,9 @@ impl FundingState<'_> {
         }
     }
     fn aura_candidate(&self, m: &entries::EntryMove, target: ObjectRef) -> bool {
-        ability_world::aura_can_enchant(
-            self,
-            m.before.card,
-            m.controller,
-            m.before.colors,
-            || Game::entry_choice_subtypes(m),
-            target,
-        )
+        m.can_enter_attached_to(self, target, || {
+            self.preview_entry_view(&m.replacement_preview())
+        })
     }
     fn visit_entry_values(
         &self,
@@ -1592,7 +1587,7 @@ impl FundingState<'_> {
         }
         if m.needs_aura_attachment() {
             let mut any = false;
-            if m.before.card.enchants_player() {
+            if m.land_aura.is_none() && m.before.card.enchants_player() {
                 for player in [Player::P0, Player::P1] {
                     if ability_world::player_aura_can_enchant(
                         self,
@@ -2278,6 +2273,16 @@ impl FundingState<'_> {
                     .push(characteristic_layers::enchantment_noncreature_form(
                         source, timestamp,
                     ));
+                if let Some((definition, spec)) = m.land_aura {
+                    returned_land_auras::install(
+                        &mut p.roles,
+                        &mut p.attachment_sources,
+                        source,
+                        timestamp,
+                        definition,
+                        spec,
+                    );
+                }
             }
             if m.food_return.is_some() {
                 let timestamp = p.roles.next_timestamp();

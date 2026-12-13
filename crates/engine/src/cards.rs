@@ -6042,6 +6042,8 @@ pub enum Instruction {
     ReturnSourceAsArtifact,
     /// Return the exact died source under its owner as a noncreature enchantment.
     ReturnSourceAsEnchantment,
+    /// Return the exact card from its death event as a noncopiable land Aura.
+    ReturnSourceAsLandAura(&'static LandAuraSpec),
     /// Return the exact graveyard source and legal targets together, tapped.
     ReturnSourceAndTargetsTapped,
     /// Return this card from your graveyard with the effects of CR 702.84a.
@@ -9309,6 +9311,16 @@ pub struct EnchantedModifier {
 pub struct EquipmentSpec {
     pub stats: Stats,
     pub keywords: Keywords,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LandAuraSpec {
+    pub land_type: BasicLandType,
+    /// Fixed tap-mana production granted to the enchanted land.
+    pub mana: [u32; 6],
+    /// Dormant activated template on the death trigger's immutable definition.
+    pub activation: u16,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

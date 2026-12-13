@@ -952,7 +952,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
 pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
     world: &W,
 ) -> Option<AbilityEvaluation> {
-    (world.has_ability_removal()
+    (world.has_ability_removal() || returned_land_auras::has_rows(world)
         || world.game().state.linked_choices.as_ref().is_some_and(|state| {
             state.links.iter().any(|link| {
                 let id = link.source.card;
@@ -1717,6 +1717,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         timestamp: grant.effect_timestamp.expect("self-granted static effect"),
                         recipients,
                         action: LayerSixAction::SelfGrantedMana {
+                            activation: None,
                             acquisition: grant.timestamp,
                             mana: GrantedManaAbility {
                                 source: grant.recipient,
@@ -1763,6 +1764,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             }
         }
     }
+    returned_land_auras::append_effects(world, &mut effects);
     let mut evaluation = AbilityEvaluation {
         result: apply_layer_six(world, objects, &effects),
         groups,

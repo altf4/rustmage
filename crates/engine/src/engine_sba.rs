@@ -237,7 +237,7 @@ impl Game {
                 // the next SBA sees the unattached Aura and puts it away.
                 if self.is_creature(id) && object.is_attached() {
                     batch.detached.push(self.object_ref(id));
-                } else if !self.printed_abilities_available(id)
+                } else if !returned_land_auras::enchant_ability_available(self, id)
                     || !match (object.attached_to, object.attached_to_player) {
                         (Some(target), None) => self.battlefield_aura_can_enchant(id, target),
                         (None, Some(player)) => ability_world::player_aura_can_enchant(

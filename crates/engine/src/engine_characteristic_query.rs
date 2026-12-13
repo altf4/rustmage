@@ -108,7 +108,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             && self.attachment_sources().iter().any(|&aura| {
                 let object = self.object(aura);
                 object.zone == Zone::Battlefield
-                    && object.card.aura().is_some()
+                    && self.is_aura(aura)
                     && object.attached_to == Some(self.reference(id))
             })
     }

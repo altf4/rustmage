@@ -102,6 +102,7 @@ pub(super) struct EntryMove {
     pub animation: Option<&'static AnimationSpec>,
     /// Source-independent enchantment-only form as it enters.
     pub enchantment_return: bool,
+    pub land_aura: Option<(Card, &'static crate::cards::LandAuraSpec)>,
     pub attacking: Option<CombatDefender>,
     pub sneak_paid: bool,
     pub choose_attacking_defender: bool,
@@ -373,6 +374,9 @@ impl EntryMove {
         }
     }
     pub(super) fn needs_aura_attachment(&self) -> bool {
+        if self.land_aura.is_some() {
+            return self.attachment.is_none() && self.specified_attachment.is_none();
+        }
         !self.artifact_return
             && !self.enchantment_return
             && self.specified_attachment.is_none()
@@ -620,6 +624,7 @@ impl EntryMove {
             artifact_return: false,
             animation: None,
             enchantment_return: false,
+            land_aura: None,
             attacking: None,
             sneak_paid: false,
             choose_attacking_defender: false,
@@ -860,6 +865,18 @@ impl Game {
     }
     pub(super) fn battlefield_aura_can_enchant(&self, aura: CardId, target: ObjectRef) -> bool {
         let object = &self.state.objects[aura as usize];
+        if let Some(row) = returned_land_auras::row(self, aura) {
+            return returned_land_auras::can_enchant(
+                self,
+                object.card,
+                object.controller,
+                ability_world::CharacteristicWorld::colors(self, aura),
+                self.current_kinds(aura),
+                self.granted_subtypes(aura),
+                row.spec,
+                target,
+            );
+        }
         ability_world::aura_can_enchant(
             self,
             object.card,
@@ -1908,7 +1925,7 @@ impl Game {
             }
             if event.moved && event.destination == Zone::Battlefield && movement.enchantment_return
             {
-                enchantment_results.push(event.after);
+                enchantment_results.push((event.after, movement.land_aura));
             }
             if event.moved
                 && event.destination == Zone::Battlefield
@@ -2177,11 +2194,24 @@ impl Game {
                 characteristic_layers::artifact_noncreature_form(recipient, timestamp),
             );
         }
-        for recipient in enchantment_results {
+        for (recipient, land_aura) in enchantment_results {
             let timestamp = self.next_role_timestamp();
-            self.state.roles.get_or_insert_default().animations.push(
-                characteristic_layers::enchantment_noncreature_form(recipient, timestamp),
-            );
+            let roles = self.state.roles.get_or_insert_default();
+            roles
+                .animations
+                .push(characteristic_layers::enchantment_noncreature_form(
+                    recipient, timestamp,
+                ));
+            if let Some((definition, spec)) = land_aura {
+                returned_land_auras::install(
+                    roles,
+                    &mut self.state.attachment_sources,
+                    recipient,
+                    timestamp,
+                    definition,
+                    spec,
+                );
+            }
         }
         // Riot haste exists on arrival and has its own timestamp and exact recipient.
         for recipient in riot_haste {
@@ -2535,17 +2565,18 @@ impl Game {
                     self.state.entry_batch.as_mut().unwrap().next += 1;
                     continue;
                 }
-                let eligible = if movement.before.card.enchants_player() {
-                    [Player::P0, Player::P1]
-                        .into_iter()
-                        .any(|player| self.entry_player_candidate(player))
-                } else {
-                    self.state
-                        .objects
-                        .iter()
-                        .enumerate()
-                        .any(|(id, _)| self.entry_candidate(self.object_ref(id as CardId)))
-                };
+                let eligible =
+                    if movement.land_aura.is_none() && movement.before.card.enchants_player() {
+                        [Player::P0, Player::P1]
+                            .into_iter()
+                            .any(|player| self.entry_player_candidate(player))
+                    } else {
+                        self.state
+                            .objects
+                            .iter()
+                            .enumerate()
+                            .any(|(id, _)| self.entry_candidate(self.object_ref(id as CardId)))
+                    };
                 if eligible {
                     self.state.pending = Pending::AuraEntry { player: owner };
                     return true;
@@ -2724,14 +2755,9 @@ impl Game {
     }
 
     fn aura_entry_can_enchant(&self, movement: &EntryMove, target: ObjectRef) -> bool {
-        ability_world::aura_can_enchant(
-            self,
-            movement.before.card,
-            movement.controller,
-            movement.before.colors,
-            || Self::entry_choice_subtypes(movement),
-            target,
-        )
+        movement.can_enter_attached_to(self, target, || {
+            self.ghost_entry_preview(&movement.replacement_preview())
+        })
     }
 
     /// A resolving optional return cannot choose an impossible entry. Include
@@ -2764,12 +2790,13 @@ impl Game {
     pub(super) fn entry_player_candidate(&self, player: Player) -> bool {
         let batch = self.state.entry_batch.as_ref().unwrap();
         let movement = &batch.moves[batch.choices[batch.next]];
-        ability_world::player_aura_can_enchant(
-            self,
-            movement.before.card,
-            movement.controller,
-            player,
-        )
+        movement.land_aura.is_none()
+            && ability_world::player_aura_can_enchant(
+                self,
+                movement.before.card,
+                movement.controller,
+                player,
+            )
     }
     pub(super) fn visit_entry_attacking_defenders(
         &self,

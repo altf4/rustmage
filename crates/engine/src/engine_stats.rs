@@ -150,6 +150,7 @@ impl Game {
         self.register_hand_size_source(id);
         if self.state.objects[id as usize].card.is_attachment_source()
             || characteristic_layers::has_equipment_form(self, id)
+            || returned_land_auras::row(self, id).is_some()
         {
             self.state.attachment_sources.push(id);
         }

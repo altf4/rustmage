@@ -144,6 +144,7 @@ pub(super) enum LayerSixAction {
     SelfGrantedMana {
         acquisition: u64,
         mana: GrantedManaAbility,
+        activation: Option<GrantedAbilityKey>,
     },
     EquippedCreatureBonus {
         equipment: CardId,
@@ -334,9 +335,9 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 continue;
             }
             let acquired = match effect.action {
-                LayerSixAction::SelfGrantedMana { acquisition, mana } => {
-                    Some((mana.source.card, acquisition))
-                }
+                LayerSixAction::SelfGrantedMana {
+                    acquisition, mana, ..
+                } => Some((mana.source.card, acquisition)),
                 LayerSixAction::SelfGrantedKeywords {
                     source,
                     acquisition,
@@ -509,13 +510,20 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             }
             continue;
         }
-        if let LayerSixAction::SelfGrantedMana { acquisition, mana } = effect.action {
+        if let LayerSixAction::SelfGrantedMana {
+            acquisition,
+            mana,
+            activation,
+        } = effect.action
+        {
             if objects[mana.source.card as usize]
                 .self_grants
                 .contains(&acquisition)
             {
                 for &recipient in &effect.recipients {
-                    objects[recipient as usize].mana.push(mana);
+                    let object = &mut objects[recipient as usize];
+                    object.mana.push(mana);
+                    object.grants.extend(activation);
                 }
             }
             continue;

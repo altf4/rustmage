@@ -461,6 +461,9 @@ pub use library_selection::{EntryTransformChoiceView, LibrarySelectionView};
 #[doc(hidden)]
 #[path = "engine_return_attachment.rs"]
 pub mod return_attachment;
+#[doc(hidden)]
+#[path = "engine_returned_land_auras.rs"]
+mod returned_land_auras;
 pub use return_attachment::EquipmentAttachmentView;
 
 #[doc(hidden)]
@@ -1079,6 +1082,7 @@ define_actions! {
     // One counter for a distributed payment. Keep the existing wire tag.
     ChooseCreatureCounterCost { object: ObjectRef, counter: CounterKind },
     AnnounceAttachedAbility { grantor: ObjectRef, ability: u16 },
+    AnnounceReturnedAuraAbility { grantor: ObjectRef },
     AnnouncePlaneswalkerGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceArtifactFood { source: ObjectRef, grantor: ObjectRef, ability: u16 },
     AnnounceGraveyardGrant { source: ObjectRef, grantor: ObjectRef, ability: u16 },
@@ -9546,6 +9550,9 @@ impl Game {
                 counter_payment,
             } => {
                 self.announce_self_granted_ability(source, grant_timestamp, counter_payment);
+            }
+            Action::AnnounceReturnedAuraAbility { grantor } => {
+                self.announce_returned_aura_ability(grantor)
             }
             Action::AnnounceAttachedAbility { grantor, ability } => {
                 self.announce_attached_ability(grantor, ability)
