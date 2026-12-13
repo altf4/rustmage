@@ -9,6 +9,8 @@ mod dice_and_tokens;
 mod levels;
 #[path = "afr_cards_black_red/public_contract.rs"]
 mod public_contract;
+#[path = "afr_cards_black_red/removal_and_timing.rs"]
+mod removal_and_timing;
 mod support;
 
 fn replay_observed_choice(game: &mut Game, action: Action) {
