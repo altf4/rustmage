@@ -122,8 +122,20 @@ fn entrant_counters_follow_the_controller_at_entry_through_both_control_changes(
     let opt = Card::from_name("Opt").unwrap();
     let _rules = fixture_rules::activate(&[(opt, &STEAL), (Card::Divination, &ENTERED)]);
     for p in [Player::P0, Player::P1] {
-        let mut game = scenario(p);
+        let mut game = scenario(p.other());
         let old = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+        game.state.step = Step::Main2;
+        for _ in 0..32 {
+            if game.state.active == p && game.state.step == Step::Main1 {
+                break;
+            }
+            act(&mut game, Action::Pass);
+        }
+        assert_eq!((game.state.active, game.state.step), (p, Step::Main1));
+        assert_eq!(game.object_view(old).entry_controller_this_turn, None);
+        for player in &mut game.state.players {
+            player.mana = [8; 6];
+        }
         let ours = put(&mut game, p, "Grizzly Bears", Zone::Hand);
         let theirs = put(&mut game, p.other(), "Goblin Piker", Zone::Hand);
         game.move_object(ours, Zone::Battlefield);
