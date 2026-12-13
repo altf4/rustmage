@@ -1463,6 +1463,7 @@ impl Game {
                     | TriggerCondition::SelfOrControlledCreatureTurnedFaceUp
                     | TriggerCondition::YouTurnPermanentFaceUp
                     | TriggerCondition::YouManifestDread
+                    | TriggerCondition::YouForetell
                     | TriggerCondition::CreatureExploresCardYou { .. }
                     | TriggerCondition::SelfExploits
                     | TriggerCondition::ControlledCreatureExploitsNontoken
@@ -8430,6 +8431,11 @@ impl Game {
                             cast.caster == item.controller && cast.cast_during_casters_main_phase
                         })
                     {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    }
+                }
+                Instruction::IfSpellWasForetold { skip } => {
+                    if !item.cast.is_some_and(|cast| cast.was_foretold) {
                         self.state.resolving.as_mut().unwrap().pc += skip;
                     }
                 }

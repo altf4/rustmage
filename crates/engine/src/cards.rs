@@ -674,6 +674,8 @@ impl ColorCount {
 pub enum TargetPredicate {
     /// A physical card with available Adventure characteristics (CR 715.2a).
     HasAdventure,
+    /// The card currently has foretell.
+    HasForetell,
     /// Current rules text contains the disturb ability.
     HasDisturb,
     SourceChosenCreatureType,
@@ -1310,6 +1312,8 @@ pub enum ManaRestriction {
     InstantSorceryOrDisturb,
     /// Cast an instant or sorcery spell, or activate a Class level bar (CR 716.2c).
     InstantSorceryOrClassLevel,
+    ForetellOrInstantSorcery,
+    ForetellOrSpellWithForetell,
     /// Only a spell cast from the caster’s own graveyard.
     CastFromOwnGraveyard,
     /// Only the cost of casting a noncreature spell.
@@ -4078,6 +4082,9 @@ pub enum Instruction {
     },
     /// Test whether the resolving spell was actually cast in its caster's own main phase.
     IfCastDuringYourMainPhase {
+        skip: usize,
+    },
+    IfSpellWasForetold {
         skip: usize,
     },
     IfCastFromNonHand {
@@ -8853,6 +8860,7 @@ pub enum StatValue {
     /// Actual permanent card arrivals in this player's graveyard this turn.
     DescendedThisTurn,
     ControllerHandSize,
+    ControllerForetoldCards,
     /// Permanents with this subtype attached to the evaluating player, under any controller.
     AttachedToPlayerWithSubtype(&'static str),
     OpponentHandSize,
@@ -11407,6 +11415,7 @@ pub enum TriggerCondition {
     YouTurnPermanentFaceUp,
     FaceDownPermanentEntersOrTurnsUpYou,
     YouManifestDread,
+    YouForetell,
     CreatureExploresCardYou {
         land: bool,
     },
@@ -13077,6 +13086,9 @@ impl Card {
     }
     pub fn disturb_cost(self) -> Option<ManaCost> {
         authored::rules(self).and_then(|rules| rules.extras.disturb_cost)
+    }
+    pub(crate) fn foretell_x_symbols(self) -> u8 {
+        authored::rules(self).map_or(0, |rules| rules.extras.foretell_x_symbols)
     }
     pub fn foretell_cost(self) -> Option<ManaCost> {
         authored::rules(self).and_then(|rules| rules.extras.foretell_cost)

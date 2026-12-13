@@ -228,6 +228,7 @@ impl Game {
                             | TriggerCondition::YouTurnPermanentFaceUp
                             | TriggerCondition::FaceDownPermanentEntersOrTurnsUpYou
                             | TriggerCondition::YouManifestDread
+                            | TriggerCondition::YouForetell
                             | TriggerCondition::Eerie
                     )
             }) {

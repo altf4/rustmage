@@ -826,6 +826,8 @@ impl Game {
         if let Some(cast) = &mut copy.cast {
             cast.record_payment([0; 6], 0);
             cast.first_spell_cast_this_game = false;
+            cast.was_foretold = false;
+            cast.foretell_reduction = None;
             cast.cast_during_casters_main_phase = false;
             cast.controlled_subtype_at_cast = false;
             cast.modified_creatures_at_cast = 0;

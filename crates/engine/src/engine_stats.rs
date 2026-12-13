@@ -46,6 +46,7 @@ impl Game {
                     TriggerCondition::AtStep { .. }
                         | TriggerCondition::DayNightChanged
                         | TriggerCondition::DungeonCompleted
+                        | TriggerCondition::YouForetell
                 )
         }) {
             self.state.step_sources.push(id);
@@ -439,6 +440,7 @@ impl Game {
                     TriggerCondition::AtStep { .. }
                         | TriggerCondition::DayNightChanged
                         | TriggerCondition::DungeonCompleted
+                        | TriggerCondition::YouForetell
                         | TriggerCondition::Chapter { .. }
                         | TriggerCondition::OwnUntapStepUntaps
                 )
@@ -551,6 +553,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttachedNonmanaActivationsProhibited
                             | crate::cards::StaticAbilityFragment::AttachedCannotCrewVehicles
                             | crate::cards::StaticAbilityFragment::PlotCostReduction(_)
+                            | crate::cards::StaticAbilityFragment::ForetellAnyTurnWithReduction(_)
+                            | crate::cards::StaticAbilityFragment::HandNonlandsGainForetell { .. }
                             | crate::cards::StaticAbilityFragment::RoomUnlockReduction(_)
                             | crate::cards::StaticAbilityFragment::ExpiringManaBecomesRed
                             | crate::cards::StaticAbilityFragment::ExpiringManaBecomesBlack

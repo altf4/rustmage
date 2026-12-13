@@ -31,6 +31,19 @@ impl Announcement {
         let base_x = match self.item.cast.map(|cast| cast.method) {
             Some(CastMethod::Flashback) if card.flashback_uses_counter_x() => 0,
             Some(CastMethod::Harmonize) => u32::from(card.harmonize_x_symbols()),
+            Some(CastMethod::Foretell) => {
+                if self.item.cast.unwrap().foretell_reduction.is_some() {
+                    // Once X has been chosen the reduced face cost already
+                    // includes it. The initial declaration still needs its domain.
+                    if self.item.x.is_some() {
+                        0
+                    } else {
+                        u32::from(card.x_symbols())
+                    }
+                } else {
+                    u32::from(card.foretell_x_symbols())
+                }
+            }
             Some(CastMethod::Cleave) => {
                 u32::from(card.cleave().expect("printed cleave cost").x_symbols)
             }

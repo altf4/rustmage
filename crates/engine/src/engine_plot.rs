@@ -1,5 +1,16 @@
 //! Plot and foretell are paid special actions with independent later casts.
 use super::*;
+use crate::cards::StaticAbilityFragment;
+use ability_world::CharacteristicWorld;
+
+#[derive(Clone, Copy, Default)]
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) struct ForetellPermissions {
+    any_turn: bool,
+    reduction: u32,
+    pub(super) grant: Option<u32>,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct PlottedCard {
@@ -18,11 +29,22 @@ pub struct PlotPaymentView {
     pub from_library: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub foretell: bool,
+    /// Hand-wide grant at the start of the private choice, including when the
+    /// selected card itself used intrinsic foretell.
+    #[serde(skip)]
+    pub(super) hand_foretell_grant: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub x_symbols: Option<std::num::NonZeroU32>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl PlotPaymentView {
+    pub(super) fn purpose(self) -> mana_lots::Purpose {
+        if self.foretell {
+            mana_lots::Purpose::Foretell
+        } else {
+            mana_lots::Purpose::Other
+        }
+    }
     pub(super) fn goal(self) -> FundingGoal {
         FundingGoal {
             actor: self.controller,
@@ -76,6 +98,9 @@ struct ForetoldCard {
     object: ObjectRef,
     owner: Player,
     foretold_turn: u32,
+    // The exact card's immutable face definitions and this frozen reduction
+    // determine each granted alternative, independently of later providers.
+    granted_reduction: Option<u32>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -135,6 +160,7 @@ impl Game {
             ),
             from_library: false,
             foretell: false,
+            hand_foretell_grant: None,
             x_symbols: None,
         });
     }
@@ -172,6 +198,7 @@ impl Game {
                 cost,
                 from_library: true,
                 foretell: false,
+                hand_foretell_grant: None,
                 x_symbols,
             }) && emit(Action::AnnounceLibraryTopPlot {
                 object,
@@ -218,6 +245,7 @@ impl Game {
             cost,
             from_library: true,
             foretell: false,
+            hand_foretell_grant: None,
             x_symbols,
         });
     }
@@ -265,7 +293,7 @@ impl Game {
 
     pub(super) fn finish_plot(&mut self, payment: Mana) {
         let pending = self.state.plot.as_mut().unwrap().payment.take().unwrap();
-        self.spend_mana(pending.controller, payment);
+        self.spend_mana_for(pending.controller, payment, pending.purpose());
         if pending.foretell {
             self.foretell(pending);
         } else {
@@ -358,17 +386,57 @@ impl Game {
         }
     }
 
-    fn foretell_request(&self, actor: Player, object: ObjectRef) -> PlotPaymentView {
+    pub(super) fn foretell_permissions_in<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        actor: Player,
+    ) -> ForetellPermissions {
+        let mut permissions = ForetellPermissions::default();
+        for &id in world.static_sources() {
+            let source = world.object(id);
+            if source.zone != Zone::Battlefield || source.controller != actor {
+                continue;
+            }
+            for fragment in world
+                .definition(id)
+                .static_ability_groups()
+                .iter()
+                .flat_map(|group| group.fragments)
+            {
+                match *fragment {
+                    StaticAbilityFragment::ForetellAnyTurnWithReduction(amount)
+                        if world.fragment_available(id, |f| matches!(f, StaticAbilityFragment::ForetellAnyTurnWithReduction(n) if *n == amount)) => {
+                        permissions.any_turn = true;
+                        permissions.reduction = permissions.reduction.saturating_add(amount);
+                    }
+                    StaticAbilityFragment::HandNonlandsGainForetell { generic_reduction }
+                        if world.fragment_available(id, |f| matches!(f, StaticAbilityFragment::HandNonlandsGainForetell { generic_reduction: n } if *n == generic_reduction)) => {
+                        // Each provider grants only to a card that lacks foretell.
+                        permissions.grant.get_or_insert(generic_reduction);
+                    }
+                    _ => {}
+                }
+            }
+        }
+        permissions
+    }
+
+    fn foretell_request(
+        &self,
+        actor: Player,
+        object: ObjectRef,
+        permissions: ForetellPermissions,
+    ) -> PlotPaymentView {
         PlotPaymentView {
             object,
             source_card: self.state.objects[object.card as usize].card,
             controller: actor,
             cost: ManaCost {
                 colored: [0; 6],
-                generic: 2,
+                generic: 2u32.saturating_sub(permissions.reduction),
             },
             from_library: false,
             foretell: true,
+            hand_foretell_grant: permissions.grant,
             x_symbols: None,
         }
     }
@@ -377,29 +445,36 @@ impl Game {
         &self,
         actor: Player,
         card: CardId,
+        permissions: ForetellPermissions,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let candidate = &self.state.objects[card as usize];
-        if actor != self.state.active
+        if (actor != self.state.active && !permissions.any_turn)
             || candidate.zone != Zone::Hand
             || candidate.owner != actor
             || !candidate.is_card()
-            || candidate.card.foretell_cost().is_none()
+            || (candidate.card.foretell_cost().is_none()
+                && (candidate.card.is_land() || permissions.grant.is_none()))
         {
             return false;
         }
         let object = self.object_ref(card);
-        self.plot_payment_fundable(self.foretell_request(actor, object))
+        self.plot_payment_fundable(self.foretell_request(actor, object, permissions))
             && emit(Action::AnnounceForetell { object })
     }
 
     pub(super) fn begin_foretell(&mut self, actor: Player, object: ObjectRef) {
-        self.start_plot_payment(self.foretell_request(actor, object));
+        self.start_plot_payment(self.foretell_request(
+            actor,
+            object,
+            Self::foretell_permissions_in(self, actor),
+        ));
     }
 
     fn foretell(&mut self, request: PlotPaymentView) {
         self.obscure_private_hand_selection_matching(request.controller, |card| {
             card.foretell_cost().is_some()
+                || (request.hand_foretell_grant.is_some() && !card.is_land())
         });
         let event = self.move_object_raw(request.object.card, Zone::Exile);
         if event.moved && event.destination == Zone::Exile && event.was_card {
@@ -415,9 +490,50 @@ impl Game {
                     object: event.after,
                     owner: request.controller,
                     foretold_turn: self.state.turn,
+                    granted_reduction: request
+                        .hand_foretell_grant
+                        .filter(|_| request.source_card.foretell_cost().is_none()),
                 });
+            for (source, grant) in self.indexed_trigger_sources(&self.state.step_sources) {
+                if source.controller != request.controller {
+                    continue;
+                }
+                for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                    if ability.condition.event() == TriggerCondition::YouForetell {
+                        self.queue_trigger_from(&source, index, grant.map(Box::new));
+                    }
+                }
+            }
         }
         self.finish_zone_events(std::slice::from_ref(&event), &[]);
+    }
+
+    pub(super) fn foretold_count_in<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        owner: Player,
+    ) -> i128 {
+        self.state.plot.as_ref().map_or(0, |state| {
+            state
+                .foretold
+                .iter()
+                .filter(|card| {
+                    card.owner == owner
+                        && world.reference(card.object.card) == card.object
+                        && world.object(card.object.card).zone == Zone::Exile
+                })
+                .count() as i128
+        })
+    }
+
+    pub(super) fn foretold_reduction(&self, object: ObjectRef) -> Option<u32> {
+        self.state
+            .plot
+            .as_ref()?
+            .foretold
+            .iter()
+            .find(|row| row.object == object)?
+            .granted_reduction
     }
 
     pub(super) fn is_foretold(&self, object: ObjectRef) -> bool {
@@ -478,14 +594,57 @@ impl Game {
         })
     }
 
-    pub(super) fn configure_foretold_cast(item: &mut SpellView, flash_surcharge: bool) {
+    pub(super) fn granted_foretell_costs(
+        definition: Card,
+        reduction: u32,
+        x: Option<u32>,
+    ) -> Option<crate::cards::mana_symbols::PrintedManaCost> {
+        let printed = definition.info().mana_cost;
+        // CardInfo uses the shared title's front and inset mana strings on some Adventures.
+        let mana = printed
+            .split_once(" // ")
+            .map_or(printed, |(front, _)| front);
+        let mut terms = crate::cards::mana_symbols::printed_cost(mana).or_else(|| {
+            // Phyrexian declarations, including life, are handled by the normal
+            // announcement route using the selected face's authored symbols.
+            if !definition.has_phyrexian_spell_cost() {
+                return None;
+            }
+            let (colored, generic) = definition.cost();
+            Some(crate::cards::mana_symbols::PrintedManaCost {
+                options: vec![ManaCost { colored, generic }],
+                x_symbols: u32::from(definition.x_symbols()),
+            })
+        })?;
+        // Only the granted base is reduced. Numerical X is part of that base
+        // (CR 702.1b), while taxes and additional costs are imposed afterwards.
+        let variable = u64::from(terms.x_symbols) * u64::from(x.unwrap_or(0));
+        terms.options.retain_mut(|cost| {
+            let amount = (u64::from(cost.generic) + variable).saturating_sub(u64::from(reduction));
+            let Ok(generic) = u32::try_from(amount) else {
+                return false;
+            };
+            cost.generic = generic;
+            true
+        });
+        Some(terms)
+    }
+
+    pub(super) fn configure_foretold_cast(
+        item: &mut SpellView,
+        flash_surcharge: bool,
+        reduction: Option<u32>,
+    ) {
         let cast = item.cast.as_mut().expect("foretold spell");
         cast.method = CastMethod::Foretell;
+        cast.foretell_reduction = reduction;
         cast.flash_surcharge = flash_surcharge;
         cast.spend_any_mana = false;
         cast.exile_on_graveyard = false;
         cast.stash_origin = false;
-        if item.source.expect("foretold spell source").card.x_symbols() > 0 {
+        let definition = item.source.expect("foretold spell source").card;
+        if reduction.is_none() && definition.foretell_x_symbols() == 0 && definition.x_symbols() > 0
+        {
             item.x = Some(0);
         }
     }

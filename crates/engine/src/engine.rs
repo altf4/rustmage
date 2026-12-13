@@ -2041,6 +2041,12 @@ pub struct CastInfo {
     /// Historical cast fact retained by this packet; copies are never cast.
     #[serde(skip)]
     pub first_spell_cast_this_game: bool,
+    /// This spell was the exact exiled foretold card immediately before it was cast.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub was_foretold: bool,
+    /// Terms granted in hand remain available after their provider leaves.
+    #[serde(skip)]
+    pub(super) foretell_reduction: Option<u32>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cast_during_casters_main_phase: bool,
     /// A non-targeted promise, declared before targets; absent until chosen.
@@ -7477,6 +7483,7 @@ impl Game {
                 } else {
                     self.source_cast_alternatives(actor)
                 };
+                let foretell_permissions = Self::foretell_permissions_in(self, actor);
                 let free_hand_cast = self.free_hand_cast_available(actor);
                 let limited_hand_casts = self.limited_free_hand_permissions(actor);
                 let controlled_activation_grantors = self.controlled_activation_grantors(actor);
@@ -7734,7 +7741,9 @@ impl Game {
                     {
                         return true;
                     }
-                    if obj.zone == Zone::Hand && self.visit_foretell(actor, card, &mut emit) {
+                    if obj.zone == Zone::Hand
+                        && self.visit_foretell(actor, card, foretell_permissions, &mut emit)
+                    {
                         return true;
                     }
                     if sorcery
@@ -10601,9 +10610,10 @@ impl Game {
                 face,
                 flash_surcharge,
             } => {
+                let reduction = self.foretold_reduction(object);
                 let mut item = self.cast_item(actor, object.card, [0; 6]);
                 self.set_cast_face(&mut item, face);
-                Self::configure_foretold_cast(&mut item, flash_surcharge);
+                Self::configure_foretold_cast(&mut item, flash_surcharge, reduction);
                 self.open_payment_announcement(item, Counters::default(), None);
             }
             Action::BeginFaceUp { object, cost } => self.begin_face_up(actor, object, cost, None),

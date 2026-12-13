@@ -1032,11 +1032,22 @@ impl Game {
         if method == CastMethod::Plot && definition.is_land() {
             return false;
         }
-        if method == CastMethod::Foretell
-            && (definition.is_land() || definition.foretell_cost().is_none())
-        {
-            return false;
-        }
+        let foretell_reduction = if method == CastMethod::Foretell {
+            let object = self.object_ref(card);
+            if definition.is_land() || !self.is_foretold(object) {
+                return false;
+            }
+            let reduction = self.foretold_reduction(object);
+            if reduction.map_or_else(
+                || definition.foretell_cost().is_none(),
+                |amount| Self::granted_foretell_costs(definition, amount, None).is_none(),
+            ) {
+                return false;
+            }
+            reduction
+        } else {
+            None
+        };
         if method.is_mayhem()
             && (definition.is_land()
                 || object.owner != actor
@@ -1139,7 +1150,7 @@ impl Game {
             Self::configure_airbend_cast(&mut item, flash_surcharge);
         }
         if method == CastMethod::Foretell {
-            Self::configure_foretold_cast(&mut item, flash_surcharge);
+            Self::configure_foretold_cast(&mut item, flash_surcharge, foretell_reduction);
         }
         if method == CastMethod::LinkedExileWaterbend {
             Self::configure_linked_waterbend_cast(&mut item, flash_surcharge);
@@ -1168,7 +1179,6 @@ impl Game {
                     | CastMethod::LinkedExileWaterbend
                     | CastMethod::Free
                     | CastMethod::Plot
-                    | CastMethod::Foretell
                     | CastMethod::Disturb
                     | CastMethod::Flashback
                     | CastMethod::GrantedZeroFlashback
@@ -1223,7 +1233,13 @@ impl Game {
         );
         let waterbend_x =
             definition.waterbend_additional() == Some(crate::cards::WaterbendAdditional::RequiredX);
-        let scalar_x = flashback_counter_x
+        let foretell_x = method == CastMethod::Foretell
+            && foretell_reduction.map_or_else(
+                || definition.foretell_x_symbols() > 0,
+                |_| definition.x_symbols() > 0,
+            );
+        let scalar_x = foretell_x
+            || flashback_counter_x
             || waterbend_x
             || cleave.is_some_and(|spec| spec.x_symbols > 0)
             || cleave.is_none()
@@ -1295,6 +1311,7 @@ impl Game {
             return false;
         }
         if scalar_x
+            && method != CastMethod::Foretell
             && !flashback_counter_x
             && cleave.is_none()
             && timing.maximum_x().is_none()

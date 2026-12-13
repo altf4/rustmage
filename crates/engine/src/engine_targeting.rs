@@ -306,6 +306,9 @@ impl Announcement {
         // A granted printed-cost ability replaces only the base mana cost.
         // Keep either printed additional payment independently selectable.
         match cast.method {
+            CastMethod::Foretell if cast.foretell_reduction.is_some() => {
+                card.mana_additional_alternative()
+            }
             CastMethod::GrantedFlashback | CastMethod::GrantedHarmonize => {
                 card.mana_additional_alternative()
             }
@@ -325,7 +328,15 @@ impl Announcement {
                 self.origin_alternative_cost
             }
             CastMethod::Disturb => self.item.cast?.physical_card?.disturb_cost(),
-            CastMethod::Foretell => self.item.source?.card.foretell_cost(),
+            CastMethod::Foretell => match c.foretell_reduction {
+                Some(reduction) => {
+                    Game::granted_foretell_costs(self.item.source?.card, reduction, self.item.x)?
+                        .options
+                        .first()
+                        .copied()
+                }
+                None => self.item.source?.card.foretell_cost(),
+            },
             CastMethod::GrantedFixedFlashback(cost) => Some(cost),
             CastMethod::WebSlinging => self.origin_alternative_cost,
             CastMethod::BeamMeUp | CastMethod::BeamMeUpGranted(_) => self.origin_alternative_cost,
@@ -710,7 +721,9 @@ impl Announcement {
         if self.source_mana_alternative().is_some() || self.waterbend_alternative().is_some() {
             return None;
         }
-        match self.item.cast?.method {
+        let cast = self.item.cast?;
+        match cast.method {
+            CastMethod::Foretell if cast.foretell_reduction.is_some() => {}
             CastMethod::Normal
             | CastMethod::GrantedFlashback
             | CastMethod::GraveyardCounterCost
@@ -827,8 +840,18 @@ impl Announcement {
                     )
                 }) =>
             {
-                std::iter::once(self.fixed_alternative_cost().expect("exile cast cost"))
-                    .chain([].iter().copied())
+                // A granted foretell route supplies its expanded payment options
+                // below, including an empty domain when announced X overflows.
+                let cost = if self
+                    .item
+                    .cast
+                    .is_some_and(|cast| cast.foretell_reduction.is_some())
+                {
+                    ManaCost::ZERO
+                } else {
+                    self.fixed_alternative_cost().expect("exile cast cost")
+                };
+                std::iter::once(cost).chain([].iter().copied())
             }
             StackKind::Spell
                 if self.item.cast.is_some_and(|c| {
@@ -882,6 +905,14 @@ impl Announcement {
         let mayhem = self.item.cast.is_some_and(|cast| cast.method.is_mayhem());
         let options = if mayhem {
             self.mayhem_cost_options()
+        } else if let Some(reduction) = self.item.cast.and_then(|c| c.foretell_reduction) {
+            let card = self.item.source.expect("granted foretell source").card;
+            crate::cards::mana_symbols::ManaOptions::Printed(
+                Game::granted_foretell_costs(card, reduction, self.item.x)
+                    .expect("castable foretold face")
+                    .options
+                    .into_iter(),
+            )
         } else if let StackKind::ActivatedAbility { ability } = self.item.kind {
             self.item
                 .source
@@ -978,10 +1009,21 @@ impl Announcement {
             .chain(impending)
             .chain(self.phyrexian_spell().into_iter().flat_map(|card| {
                 let (colored, generic) = card.cost();
-                crate::cards::mana_symbols::phyrexian_payment_options(
-                    ManaCost { colored, generic },
-                    card.phyrexian_spell_symbols(),
-                )
+                let base = if self
+                    .item
+                    .cast
+                    .is_some_and(|cast| cast.foretell_reduction.is_some())
+                {
+                    self.fixed_alternative_cost()
+                } else {
+                    Some(ManaCost { colored, generic })
+                };
+                base.map_or_else(Vec::new, |base| {
+                    crate::cards::mana_symbols::phyrexian_payment_options(
+                        base,
+                        card.phyrexian_spell_symbols(),
+                    )
+                })
                 .into_iter()
                 .skip(1)
                 .map(|(cost, life)| {
@@ -3545,6 +3587,15 @@ impl Game {
                 let object = world.object(id);
                 return match *predicate {
                     TargetPredicate::OtherThanEventPlayer => false,
+                    TargetPredicate::HasForetell => {
+                        world.printed_abilities_available(id)
+                            && object.card.foretell_cost().is_some()
+                            || object.zone == Zone::Hand
+                                && !object.card.is_land()
+                                && Game::foretell_permissions_in(world, object.owner)
+                                    .grant
+                                    .is_some()
+                    }
                     TargetPredicate::HasDisturb => {
                         object.card.disturb_cost().is_some()
                             && world.printed_abilities_available(id)
@@ -4088,6 +4139,7 @@ impl Game {
             self.state.objects[card as usize].card = definition;
         }
         let before = self.object_view(card);
+        let was_foretold = origin == Zone::Exile && self.is_foretold(before.reference);
         let play_links = self.links_before_play(&before);
         let mut event = self.transition_object_under_control(
             before,
@@ -4139,6 +4191,7 @@ impl Game {
                 .play_approvals
                 .push((id, approval, independent_free));
         }
+        item.cast.as_mut().unwrap().was_foretold = was_foretold;
         item.cast.as_mut().unwrap().stash_origin = stash_origin;
         item.cast.as_mut().unwrap().spend_any_mana = modifiers.any_type;
         item.cast.as_mut().unwrap().spend_any_color = modifiers.any_color || foreign_library_color;
@@ -4242,6 +4295,8 @@ impl Game {
                 bottom_on_graveyard: false,
                 caster: actor,
                 first_spell_cast_this_game: false,
+                was_foretold: origin == Zone::Exile && self.is_foretold(object),
+                foretell_reduction: None,
                 cast_during_casters_main_phase: false,
                 gift: None,
                 physical_card: None,

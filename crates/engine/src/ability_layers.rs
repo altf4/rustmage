@@ -1149,6 +1149,12 @@ pub enum StaticAbilityFragment {
     CostReduction(u16, SpellReduction),
     /// Generic reduction for plotting a card from hand.
     PlotCostReduction(u32),
+    /// The controller can foretell during any turn and pays less for the special action.
+    ForetellAnyTurnWithReduction(u32),
+    /// Nonland cards without foretell in this controller's hand gain it.
+    HandNonlandsGainForetell {
+        generic_reduction: u32,
+    },
     RoomUnlockReduction(u32),
     /// Generic reduction for equip activations targeting this exact permanent.
     EquipTargetReduction(u32),

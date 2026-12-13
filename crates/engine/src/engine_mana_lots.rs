@@ -36,6 +36,8 @@ pub enum ManaRestrictionView {
     InstantSorceryOrDisturb,
     /// Cast an instant or sorcery spell, or activate a Class level bar (CR 716.2c).
     InstantSorceryOrClassLevel,
+    ForetellOrInstantSorcery,
+    ForetellOrSpellWithForetell,
     CastFromOwnGraveyard,
     NoncreatureSpell,
     CreatureSpells,
@@ -253,6 +255,12 @@ impl Quality {
                 }
                 ManaRestriction::LandActivation => ManaRestrictionView::LandActivation,
                 ManaRestriction::AbilityActivation => ManaRestrictionView::AbilityActivation,
+                ManaRestriction::ForetellOrInstantSorcery => {
+                    ManaRestrictionView::ForetellOrInstantSorcery
+                }
+                ManaRestriction::ForetellOrSpellWithForetell => {
+                    ManaRestrictionView::ForetellOrSpellWithForetell
+                }
                 ManaRestriction::TurnFaceUp => ManaRestrictionView::TurnFaceUp,
                 ManaRestriction::FaceDownSpellOrTurnCreatureFaceUp => {
                     ManaRestrictionView::FaceDownSpellOrTurnCreatureFaceUp
@@ -453,6 +461,14 @@ impl Quality {
                 Purpose::Activation(facts) => facts.on_battlefield && facts.has_subtype(subtype),
                 _ => false,
             },
+            ManaRestrictionView::ForetellOrInstantSorcery => {
+                matches!(purpose, Purpose::Foretell)
+                    || matches!(purpose, Purpose::Spell(spell) if spell.kinds & (4 | 8) != 0)
+            }
+            ManaRestrictionView::ForetellOrSpellWithForetell => {
+                matches!(purpose, Purpose::Foretell)
+                    || matches!(purpose, Purpose::Spell(spell) if spell.card.foretell_cost().is_some())
+            }
             ManaRestrictionView::InstantSorcery => {
                 matches!(purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0)
             }
@@ -516,6 +532,7 @@ impl Quality {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Purpose {
     Other,
+    Foretell,
     UnlockDoor,
     FaceUp { object: ObjectRef, creature: bool },
     Spell(Source),
@@ -2175,8 +2192,8 @@ impl Game {
                 *payment,
                 self.guided_payment_mana_purpose(&self.state.pending),
             ),
+            Action::PayForetell { payment } => (*payment, Purpose::Foretell),
             Action::PayPlot { payment }
-            | Action::PayForetell { payment }
             | Action::PayResolutionMana { payment }
             | Action::PayAttackCost { payment }
             | Action::PayBlockCost { payment } => (*payment, Purpose::Other),
@@ -2357,6 +2374,9 @@ impl Game {
                 })
             }
             Pending::RoomUnlockPayment { .. } => Purpose::UnlockDoor,
+            Pending::PlotPayment { .. } if self.plot_payment().is_some_and(|p| p.foretell) => {
+                Purpose::Foretell
+            }
             _ => Purpose::Other,
         }
     }

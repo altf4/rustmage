@@ -6680,8 +6680,11 @@ impl Game {
         if a.exile_play_surcharge() > 0
             || a.item
                 .cast
-                .is_some_and(|cast| cast.method == CastMethod::Warp)
+                .is_some_and(|cast| matches!(cast.method, CastMethod::Warp | CastMethod::Foretell))
                 && (a.payment_x_symbols() > 0
+                    || a.item
+                        .cast
+                        .is_some_and(|cast| cast.foretell_reduction.is_some())
                     || a.item
                         .source
                         .is_some_and(|source| source.card.mana_additional_alternative().is_some()))
@@ -6689,7 +6692,10 @@ impl Game {
             let mut proposal = a.clone();
             proposal.cost = Some(cost);
             if let Some(x) = proposal.item.x {
-                let source = proposal.item.source.expect("warp spell source");
+                let source = proposal
+                    .item
+                    .source
+                    .expect("variable alternative cost source");
                 let Some(total) = self.scalar_x_total_with_symbols(
                     proposal.item.controller,
                     source.id,
@@ -8041,7 +8047,7 @@ impl Game {
     pub(super) fn plot_payment_fundable(&self, request: PlotPaymentView) -> bool {
         let goal = request.goal();
         let mut state = FundingState::from_game(self, &goal);
-        state.set_purpose(mana_lots::Purpose::Other);
+        state.set_purpose(request.purpose());
         state.reachable_with_completion(&goal, None, &mut HashSet::new(), &mut |world| {
             request.source_is_current(world) && world.cost_completion()
         })

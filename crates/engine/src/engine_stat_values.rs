@@ -557,6 +557,7 @@ impl Game {
                 }
                 i128::from(sizes.into_iter().any(|size| size <= usize::from(maximum)))
             }
+            StatValue::ControllerForetoldCards => self.foretold_count_in(world, owner),
             StatValue::ControllerHandSize | StatValue::OpponentHandSize => {
                 let player = if value == StatValue::ControllerHandSize {
                     owner
