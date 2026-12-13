@@ -596,6 +596,7 @@ fn an_aura_observes_only_its_own_creatures_departure_to_any_zone() {
         } else {
             if destination == Zone::Hand {
                 let exact = game.object_ref(host);
+                game.state.objects[host as usize].card = Card::Forest;
                 game.set_copy_recipe(exact, CopyRecipe::new(Card::Forest));
                 assert!(!game.object_view(host).is_creature());
                 assert_eq!(game.object_view(observer).attached_to, Some(exact));

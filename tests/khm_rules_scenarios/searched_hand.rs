@@ -33,7 +33,7 @@ fn offer(g: &mut Game, p: Player) {
     );
 }
 fn assert_shuffle(g: &Game, p: Player, order: &[CardId], state: rustmage_core::rng::Rng) {
-    assert_eq!(g.state.players[p.index()].library, order);
+    assert_eq!(g.state.players[p.index()].library.as_slice(), order);
     assert_eq!(g.state.rng, state);
 }
 #[test]
