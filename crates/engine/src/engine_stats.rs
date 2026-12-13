@@ -316,6 +316,7 @@ impl Game {
                     | TriggerCondition::DiscardedKinds { .. }
                     | TriggerCondition::DiscardedSubtypeOrDisturb(_)
                     | TriggerCondition::DiscardedKindsOneOrMore { .. }
+                    | TriggerCondition::DiscardedOneOrMoreExcludingKinds { .. }
             )
         }) {
             register(&mut self.state.discard_sources);

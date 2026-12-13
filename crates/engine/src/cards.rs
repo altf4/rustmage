@@ -2196,6 +2196,10 @@ pub enum EffectChoiceKind {
     ExileCardFromAnyGraveyard,
     /// Choose without targeting, and retain only cards actually moved to exile.
     ExileCardFromAnyGraveyardRemember,
+    /// Select one owned graveyard card of a matching kind. Exile remembers the actual arrival.
+    MoveOwnedGraveyardCard { kinds: u16, to_bottom: bool },
+    /// Choose exactly one eligible arrival from this discard event for an ordinary spell-only cast.
+    ExileDiscardBatchForCast,
     ExileNoncreatureNonlandFromGraveyard {
         owner: Player,
     },
@@ -6192,6 +6196,7 @@ pub enum Instruction {
     CastRememberedDiscardFree,
     /// Discard one card and queue a reflexive ability with its frozen mana value.
     DiscardOneReflexiveManaValue(u16),
+    DiscardOneReflexiveManaValueMatching { kinds: u16, ability: u16 },
     /// Choose this many discards simultaneously. Queue the reflexive ability only
     /// after that many cards actually moved, with their greatest known mana value.
     DiscardExactlyReflexiveManaValue {
@@ -10958,6 +10963,7 @@ pub enum TriggerCondition {
         kinds: u16,
     },
     /// One event for one or more discarded cards with any of the specified kinds.
+    DiscardedOneOrMoreExcludingKinds { relation: CastRelation, excluded: u16 },
     DiscardedKindsOneOrMore {
         relation: CastRelation,
         kinds: u16,

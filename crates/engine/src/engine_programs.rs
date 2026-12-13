@@ -1493,6 +1493,7 @@ impl Game {
                     | TriggerCondition::DiscardedKinds { .. }
                     | TriggerCondition::DiscardedSubtypeOrDisturb(_)
                     | TriggerCondition::DiscardedKindsOneOrMore { .. }
+                    | TriggerCondition::DiscardedOneOrMoreExcludingKinds { .. }
                     | TriggerCondition::ControlledCreatureCombatDamageOwnTurn
                     | TriggerCondition::SourceDealtDamage
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
@@ -15940,6 +15941,7 @@ impl Game {
                         Some(discard_events::DiscardAfter::RememberOne(item.controller));
                 }
                 Instruction::DiscardOneReflexiveManaValue(ability)
+                | Instruction::DiscardOneReflexiveManaValueMatching { ability, .. }
                 | Instruction::DiscardExactlyReflexiveManaValue { ability, .. } => {
                     let amount = match instruction {
                         Instruction::DiscardExactlyReflexiveManaValue { amount, .. } => amount,
@@ -15950,6 +15952,10 @@ impl Game {
                     resolution.discard_after =
                         Some(discard_events::DiscardAfter::ReflexiveManaValue {
                             controller: item.controller,
+                            required_kinds: match instruction {
+                                Instruction::DiscardOneReflexiveManaValueMatching { kinds, .. } => kinds,
+                                _ => 0,
+                            },
                             amount,
                             ability,
                         });

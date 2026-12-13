@@ -32,6 +32,7 @@ pub(super) enum DiscardAfter {
     RememberOne(Player),
     ReflexiveManaValue {
         controller: Player,
+        required_kinds: u16,
         amount: u16,
         ability: u16,
     },
@@ -339,6 +340,9 @@ impl Game {
                     TriggerCondition::DiscardedKindsOneOrMore { relation, kinds } => {
                         (relation, true, kinds)
                     }
+                    TriggerCondition::DiscardedOneOrMoreExcludingKinds { relation, .. } => {
+                        (relation, true, 0)
+                    }
                     _ => continue,
                 };
                 for player in [self.state.active, self.state.active.other()] {
@@ -361,6 +365,12 @@ impl Game {
                             event.moved
                                 && event.before.owner == player
                                 && match condition {
+                                    TriggerCondition::DiscardedOneOrMoreExcludingKinds {
+                                        excluded,
+                                        ..
+                                    } => self
+                                        .discarded_card_kinds(event)
+                                        .is_some_and(|known| known & excluded == 0),
                                     TriggerCondition::DiscardedSubtypeOrDisturb(subtype) => {
                                         self.discarded_card_kinds(event).is_some()
                                             && (event
@@ -443,6 +453,10 @@ impl Game {
                                     instruction,
                                     Instruction::ExileEventGraveyardCard
                                         | Instruction::ExileEventGraveyardCardLinked
+                                        | Instruction::ChooseObjects {
+                                            kind: EffectChoiceKind::ExileDiscardBatchForCast,
+                                            ..
+                                        }
                                 )
                             }) {
                                 let arrivals = group
@@ -489,6 +503,7 @@ impl Game {
             }
             Some(DiscardAfter::ReflexiveManaValue {
                 controller,
+                required_kinds,
                 amount,
                 ability,
             }) => {
@@ -508,6 +523,14 @@ impl Game {
                             && self.discarded_card_kinds(event).is_some()
                     })
                     .collect();
+                if required_kinds != 0
+                    && !known.iter().any(|event| {
+                        self.discarded_card_kinds(event)
+                            .is_some_and(|kinds| kinds & required_kinds != 0)
+                    })
+                {
+                    return;
+                }
                 let (object, mana_value) = known
                     .iter()
                     .map(|event| (event.before.reference, event.before.card.fixed_mana_value()))

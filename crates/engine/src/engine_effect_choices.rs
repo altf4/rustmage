@@ -645,6 +645,29 @@ impl Game {
                     || subtype.is_some_and(|subtype| self.has_subtype(object.card, subtype)))
                 && !choice.selected[player.index()].contains(&object);
         }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+                | EffectChoiceKind::ExileDiscardBatchForCast
+        ) {
+            if o.zone != Zone::Graveyard
+                || o.owner != player
+                || !o.is_card()
+                || self.object_ref(object.card) != object
+                || choice.selected[player.index()].contains(&object)
+            {
+                return false;
+            }
+            return match choice.kind {
+                EffectChoiceKind::MoveOwnedGraveyardCard { kinds, to_bottom } => {
+                    (kinds == 0 || self.current_kinds(object.card) & kinds != 0)
+                        && (to_bottom || !ability_world::CharacteristicWorld::graveyard_exile_prohibited(self, object.card))
+                }
+                _ => self.state.resolving.as_ref().and_then(|r| r.item.event_object.as_ref()).is_some_and(|e| {
+                    matches!(&e.facts, EventObjectFacts::DiscardGraveyardArrivals(arrivals) if arrivals.contains(&object))
+                }) && !ability_world::CharacteristicWorld::graveyard_exile_prohibited(self, object.card),
+            };
+        }
         if choice.kind.payment_kind() == EffectChoiceKind::ExileCardFromAnyGraveyard {
             return o.zone == Zone::Graveyard
                 && o.is_card()
@@ -2220,7 +2243,14 @@ impl Game {
         ) {
             self.state.resolving.as_mut().unwrap().remembered_objects = None;
         }
-        if kind == EffectChoiceKind::ExileCardFromAnyGraveyardRemember {
+        if matches!(
+            kind,
+            EffectChoiceKind::ExileCardFromAnyGraveyardRemember
+                | EffectChoiceKind::MoveOwnedGraveyardCard {
+                    to_bottom: false,
+                    ..
+                }
+        ) {
             self.state.resolving.as_mut().unwrap().milled.clear();
         }
         if kind == EffectChoiceKind::ReturnRememberedCreature {
@@ -3345,6 +3375,54 @@ impl Game {
                 choice.selected[player.index()].first().copied(),
                 player,
             );
+            return false;
+        }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+                | EffectChoiceKind::ExileDiscardBatchForCast
+        ) {
+            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let Some(&object) = choice.selected[player.index()].first() else {
+                return false;
+            };
+            let moved = if matches!(
+                choice.kind,
+                EffectChoiceKind::MoveOwnedGraveyardCard {
+                    to_bottom: true,
+                    ..
+                }
+            ) {
+                self.move_object_to_library_position(object, LibraryDestination::Bottom)
+                    .is_some()
+            } else {
+                let event = self.move_object(object.card, Zone::Exile);
+                let moved = event.moved && event.destination == Zone::Exile;
+                if moved {
+                    if choice.kind == EffectChoiceKind::ExileDiscardBatchForCast {
+                        let expiry = ExilePlayExpiry::Turn(self.state.turn);
+                        if let Some(permission) = self.grant_exile_play_permission_with_expiry(
+                            player,
+                            event.after,
+                            None,
+                            expiry,
+                        ) {
+                            permission.cast_only = true;
+                        }
+                    } else {
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .unwrap()
+                            .milled
+                            .push(event.after);
+                    }
+                }
+                moved
+            };
+            if !moved && let Some(skip) = choice.skip_to {
+                self.state.resolving.as_mut().unwrap().pc = skip;
+            }
             return false;
         }
         if choice.kind == EffectChoiceKind::EquipmentRecipient {

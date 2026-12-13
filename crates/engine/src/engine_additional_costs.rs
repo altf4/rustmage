@@ -1912,6 +1912,8 @@ impl Game {
             | EffectChoiceKind::ReturnTargetPlayersCreatures
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
+            | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+            | EffectChoiceKind::ExileDiscardBatchForCast
             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
             | EffectChoiceKind::GraveyardCreatures { .. }
