@@ -407,6 +407,11 @@ impl Mechanics for KaldheimMechanics {
                     );
                 }
                 if let Some(event) = self.boreal_entries.get(&item.id).copied()
+                    && let Some(grant) = before.cast_entry_counters.iter().find(|row| {
+                        row.spell == event.object
+                            && row.kind == CounterKind::PlusOne
+                            && row.amount > 0
+                    })
                     && before
                         .stack
                         .iter()
@@ -422,7 +427,8 @@ impl Mechanics for KaldheimMechanics {
                     self.note(coverage, SNOW_PAYOFF, json!({
                         "card":"Boreal Outrider", "spell":event.stack_id, "subject":event.object,
                         "entered":item.reference, "snow":event.snow_mana_spent,
-                        "matching_colors":event.snow_colors & event.colors, "plus_one":item.counters.plus_one
+                        "matching_colors":event.snow_colors & event.colors,
+                        "granted_counters":grant.amount, "plus_one":item.counters.plus_one
                     }));
                 }
             }

@@ -8600,21 +8600,26 @@ impl Game {
                 }
                 Instruction::ReturnTargetToHandRememberCopy => {
                     let recipe = self.recipe_for_subject(&item, Subject::Targets);
-                    self.state.resolving.as_mut().unwrap().remembered_copy_recipes =
-                        recipe.map(|recipe| vec![recipe].into());
+                    self.state
+                        .resolving
+                        .as_mut()
+                        .unwrap()
+                        .remembered_copy_recipes = recipe.map(|recipe| vec![recipe].into());
                     self.move_target_batch(&item.targets, Zone::Hand);
                 }
                 Instruction::CopyReturnedTargetToControlledSubtypeUntilEndOfTurn(subtype) => {
                     // A prevented return uses the still-present target's current values.
-                    let recipe = self.recipe_for_subject(&item, Subject::Targets).or_else(|| {
-                        self.state
-                            .resolving
-                            .as_ref()?
-                            .remembered_copy_recipes
-                            .as_ref()?
-                            .first()
-                            .copied()
-                    });
+                    let recipe = self
+                        .recipe_for_subject(&item, Subject::Targets)
+                        .or_else(|| {
+                            self.state
+                                .resolving
+                                .as_ref()?
+                                .remembered_copy_recipes
+                                .as_ref()?
+                                .first()
+                                .copied()
+                        });
                     if let Some(recipe) = recipe {
                         self.copy_to_controlled_subtype(
                             item.controller,
