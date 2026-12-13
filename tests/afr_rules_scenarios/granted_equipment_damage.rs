@@ -374,3 +374,72 @@ fn independent_spell_grants_work_after_their_sources_leave_with_no_printed_damag
         14
     );
 }
+
+#[test]
+fn a_bearers_timed_trigger_does_not_turn_the_equipment_template_into_a_second_grant() {
+    const BEARER: TriggeredAbility = TriggeredAbility {
+        condition: TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::Source,
+            combat_only: true,
+            opponent_only: true,
+            one_or_more: false,
+        }),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::LoseLife(PlayerSet::DamagedPlayer, 1)],
+    };
+    const TEMPORARY: CardRules = CardRules {
+        triggers: &[BEARER],
+        activated: &[
+            ActivatedAbility {
+                targets: EQUIP.targets,
+                program: &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
+                ..GRANT
+            },
+            EQUIP,
+        ],
+        ..GEAR
+    };
+    const BOTH: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::AttachmentTrigger(0)],
+        }],
+        ..TEMPORARY
+    };
+    let gear = Card::from_name("Short Bow").unwrap();
+    for (rules, static_count) in [(&TEMPORARY, 0), (&BOTH, 1)] {
+        let _fixture = fixture_rules::activate(&[(gear, rules)]);
+        let player = Player::P1;
+        let mut root = scenario(player);
+        let bearer = put(&mut root, player, "Grizzly Bears", Zone::Battlefield);
+        let equipment = spawn(&mut root, player, gear, Zone::Battlefield);
+        activate(&mut root, equipment, 1, Some(bearer));
+        for count in 0..=2 {
+            let mut game = root.clone();
+            for _ in 0..count {
+                activate(&mut game, equipment, 0, Some(bearer));
+            }
+            combat(&mut game, &[bearer], None);
+            let stack = game.observe(player).stack;
+            assert_eq!(stack.len(), static_count + count);
+            assert_eq!(
+                stack
+                    .iter()
+                    .filter(|entry| entry.attachment_trigger.as_ref().unwrap().origin.is_some())
+                    .count(),
+                count
+            );
+            assert!(
+                stack
+                    .iter()
+                    .all(|entry| entry.source().unwrap().object == game.object_ref(bearer))
+            );
+            settle(&mut game);
+            assert_eq!(
+                game.state.players[player.other().index()].life,
+                18 - (static_count + count) as i128
+            );
+        }
+    }
+}

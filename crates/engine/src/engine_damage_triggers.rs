@@ -419,7 +419,14 @@ impl Game {
             );
         for (source, grant, exact_ability) in sources {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                if exact_ability.is_some_and(|exact| exact != index) {
+                if exact_ability.is_some_and(|exact| exact != index)
+                    || (exact_ability.is_none()
+                        && grant.is_some_and(|context| {
+                            !self
+                                .characteristic_query()
+                                .indexed_static_trigger_available(context, index)
+                        }))
+                {
                     continue;
                 }
                 let condition = ability.condition.event();

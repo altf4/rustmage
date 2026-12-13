@@ -1597,6 +1597,57 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         grants
     }
+    /// The indexed attachment/harness observer may only dispatch a slot that
+    /// this static fragment actually grants to this recipient (CR 113.2c).
+    pub(super) fn indexed_static_trigger_available(
+        &self,
+        grant: AttachmentTriggerView,
+        index: usize,
+    ) -> bool {
+        let Ok(slot) = u16::try_from(index) else {
+            return false;
+        };
+        let attached = grant.recipient != grant.grantor;
+        let groups = grant.granting_card.static_ability_groups();
+        for (group_index, group) in groups.iter().enumerate() {
+            if !self.continuous_group_available(grant.grantor, group_index, group) {
+                continue;
+            }
+            for (fragment_index, fragment) in group.fragments.iter().enumerate() {
+                let grants_slot = match *fragment {
+                    StaticAbilityFragment::HarnessedTrigger(ability) => {
+                        !attached && ability == slot
+                    }
+                    StaticAbilityFragment::AttachmentTrigger(ability) => {
+                        attached && ability == slot
+                    }
+                    StaticAbilityFragment::AttachmentConditionalTrigger { ability, condition } => {
+                        attached
+                            && ability == slot
+                            && self.world.value(condition, grant.grantor.card) != 0
+                    }
+                    _ => false,
+                };
+                if !grants_slot {
+                    continue;
+                }
+                let fragment_index = u16::try_from(fragment_index).expect("static fragment index");
+                if self.evaluation.as_ref().is_none_or(|evaluation| {
+                    let recipient = &evaluation.result.objects[grant.recipient.card as usize];
+                    recipient.grants.iter().any(|key| {
+                        key.source == grant.grantor
+                            && key.granting_card == grant.granting_card
+                            && key.kind
+                                == ability_order::GrantedAbilityKind::TriggeredTemplate(slot)
+                            && key.fragment == Some((group.line, fragment_index))
+                    })
+                }) {
+                    return true;
+                }
+            }
+        }
+        false
+    }
     pub(super) fn self_grant_available(&self, source: ObjectRef, timestamp: u64) -> bool {
         self.on_battlefield(source.card)
             && self.object_ref(source.card) == source
