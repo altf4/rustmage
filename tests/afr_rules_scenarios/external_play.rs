@@ -772,6 +772,7 @@ fn hostile_mana_payment_restores_the_stolen_class_pile_and_each_proposals_visibi
     main_phase(&mut game, original);
     raise_class(&mut game, original, source.card);
     main_phase(&mut game, caster);
+    game.state.players[caster.index()].mana = [8; 6];
     let theft = put(&mut game, caster, "Confiscate", Zone::Hand);
     cast(&mut game, theft, Some(Target::Card(source.card)));
     settle(&mut game);
