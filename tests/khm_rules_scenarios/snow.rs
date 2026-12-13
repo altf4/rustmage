@@ -11,6 +11,93 @@ const SNOW_FOREST: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const SNOW_LAND_AURA: CardRules = CardRules {
+    effect: Effect::Aura(one(rustmage_core::cards::authored::object(2))),
+    aura: Some(AuraSpec {
+        kinds: 2,
+        relation: -1,
+        bonus: EquipmentSpec {
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+        },
+    }),
+    extras: &CardExtras {
+        snow: true,
+        ..CardExtras::EMPTY
+    },
+    static_groups: &[
+        StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Type,
+            fragments: &[StaticAbilityFragment::AttachedSnow],
+        },
+        StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::AttachmentManaBonus(
+                ManaProduction::any_color(1),
+            )],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn snow_aura_and_enchanted_land_produce_distinct_snow_lots_for_the_lands_controller() {
+    let aura = Card::from_name("Blighted Burgeoning").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &SNOW_LAND_AURA)]);
+    let actor = Player::P0;
+    let opponent = actor.other();
+    let mut game = scenario(actor);
+    let land = put(&mut game, opponent, "Forest", Zone::Battlefield);
+    let enchantment = put(&mut game, actor, aura.name(), Zone::Hand);
+    assert!(!game.object_view(land).snow);
+    cast(&mut game, enchantment, Some(Target::Card(land)));
+    settle(&mut game);
+    assert!(game.object_view(land).snow);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(opponent));
+    game.state.players[opponent.index()].mana = [0; 6];
+    let blue = [0, 1, 0, 0, 0, 0];
+    act(&mut game, Action::TapMana { card: land });
+    reject(
+        &mut game,
+        Action::ChooseMana {
+            production: [0, 0, 0, 0, 0, 1],
+        },
+    );
+    act(&mut game, Action::ChooseMana { production: blue });
+    let observer = game.observe(opponent);
+    assert!(
+        observer
+            .mana_lots
+            .iter()
+            .all(|lot| lot.snow_source && lot.player == opponent)
+    );
+    let produced = game.mana_lots(opponent);
+    assert_eq!(produced.len(), 2);
+    assert!(
+        produced
+            .iter()
+            .any(|lot| lot.quality.producer == Some(game.object_ref(land)))
+    );
+    assert!(produced.iter().any(
+        |lot| lot.quality.producer == Some(game.object_ref(enchantment))
+            && lot.amounts == blue.map(u128::from)
+    ));
+    game.move_object(enchantment, Zone::Graveyard);
+    assert!(!game.object_view(land).snow);
+    assert!(
+        game.observe(opponent)
+            .mana_lots
+            .iter()
+            .all(|lot| lot.snow_source)
+    );
+}
+
 const SNOW_AFFINITY: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,

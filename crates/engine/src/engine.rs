@@ -6796,7 +6796,9 @@ impl Game {
                 {
                     return true;
                 }
-                for row in next_entry_copies::applicable(self, movement, |m| self.ghost_entry_preview(m)) {
+                for row in
+                    next_entry_copies::applicable(self, movement, |m| self.ghost_entry_preview(m))
+                {
                     if emit(Action::ChooseNextEntryCopy { effect: row.effect }) {
                         return true;
                     }

@@ -491,7 +491,9 @@ fn a_manifested_entry_masks_the_copy_until_it_turns_face_up() {
     let cast_manifest = put(&mut g, p, "Divination", Zone::Hand);
     cast(&mut g, cast_manifest, None);
     for _ in 0..8 {
-        if matches!(g.state.pending, Pending::Manifest { .. }) { break; }
+        if matches!(g.state.pending, Pending::Manifest { .. }) {
+            break;
+        }
         act(&mut g, Action::Pass);
     }
     assert!(matches!(g.state.pending, Pending::Manifest { .. }));
