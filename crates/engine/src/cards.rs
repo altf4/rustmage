@@ -6634,6 +6634,8 @@ pub enum Instruction {
         minimum: u64,
     },
     ChooseOutsideGameCard,
+    /// The controller may put a privately chosen owned outside card on their library.
+    ChooseOutsideCardToLibraryTop,
     /// CR 701 learn: discard to draw, reveal an owned outside Lesson, or decline.
     Learn,
     /// One ordinary play this turn of an owned card from outside the game.

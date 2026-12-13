@@ -186,3 +186,142 @@ fn flying_is_checked_at_damage_and_only_the_controller_who_deals_player_damage_t
     assert_eq!(g.state.players[p.index()].life, 19);
     assert_eq!(g.state.players[q.index()].cards_drawn_this_turn, 1);
 }
+
+const OUTSIDE_TOP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ChooseOutsideCardToLibraryTop],
+    ),
+    ..CardRules::EMPTY
+};
+const DRAW: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::Draw(PlayerSet::Controller, 1)],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn outside_game(p: Player, mode: OutsideGameMode, own: Vec<Card>, opponent: Vec<Card>) -> Game {
+    let mut pools = [Vec::new(), Vec::new()];
+    pools[p.index()] = own;
+    pools[p.other().index()] = opponent;
+    let configured = Game::new_with_outside(
+        Config {
+            decks: [vec![Card::Forest; 40], vec![Card::Island; 40]],
+            seed: 47227,
+            starting_player: p,
+            deck_rules: DeckRules::Freeform,
+        },
+        OutsideGameConfig { mode, pools },
+    )
+    .unwrap();
+    let mut g = scenario(p);
+    g.state.outside_game = configured.state.outside_game;
+    g
+}
+fn offer_outside(g: &mut Game, p: Player) {
+    let spell = put(g, p, "Divination", Zone::Hand);
+    cast(g, spell, None);
+    advance(g, |g| {
+        matches!(g.state.pending, Pending::OutsideGameChoice { .. })
+    });
+}
+
+#[test]
+fn a_private_outside_card_displaces_a_known_top_and_is_drawn_normally() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::Divination, &OUTSIDE_TOP), (opt, &DRAW)]);
+    for p in [Player::P0, Player::P1] {
+        let q = p.other();
+        let own = vec![Card::HillGiant, Card::Mountain];
+        let mut g = outside_game(
+            p,
+            OutsideGameMode::CasualCollection,
+            own.clone(),
+            vec![Card::Island, Card::Plains, Card::Swamp],
+        );
+        let previous = put(&mut g, p, "Shivan Dragon", Zone::Library);
+        g.remember_library_top(p, g.object_ref(previous));
+        let exiled = put(&mut g, p, "Grizzly Bears", Zone::Exile);
+        offer_outside(&mut g, p);
+        assert_eq!(g.observe(p).outside_choice.unwrap().pool, Some(own.clone()));
+        assert!(g.observe(q).outside_choice.unwrap().pool.is_none());
+        assert_eq!(
+            g.observe(q).known_library_top[p.index()].unwrap().object,
+            g.object_ref(previous)
+        );
+        reject(&mut g, Action::ChooseOutsideCard { index: 2 });
+        reject(&mut g, Action::ChooseOutsideBasic { card: Card::Forest });
+        let mut declined = g.clone();
+        both(&mut declined, Action::DeclineOutsideCards);
+        assert_eq!(
+            declined.observe(q).known_library_top[p.index()]
+                .unwrap()
+                .object,
+            declined.object_ref(previous)
+        );
+        assert_eq!(
+            declined.observe(p).owned_outside.unwrap()[p.index()],
+            Some(own)
+        );
+
+        let before = g.state.objects.len();
+        both(&mut g, Action::ChooseOutsideCard { index: 1 });
+        assert_eq!(g.state.objects.len(), before + 1);
+        let top = g.observe(p).known_library_top[p.index()].unwrap();
+        assert_eq!(top.card, Card::Mountain);
+        assert_eq!(g.object_view(top.object.card).zone, Zone::Library);
+        assert_eq!(
+            g.observe(p).owned_outside.unwrap()[p.index()],
+            Some(vec![Card::HillGiant])
+        );
+        assert!(g.observe(q).known_library_top[p.index()].is_none());
+        assert!(g.observe(q).zone_reveals.is_empty());
+        assert!(
+            !g.observe(q)
+                .objects
+                .iter()
+                .any(|object| object.id == top.object.card)
+        );
+        assert_eq!(g.object_view(exiled).zone, Zone::Exile);
+        let spell = put(&mut g, p, "Opt", Zone::Hand);
+        cast(&mut g, spell, None);
+        settle(&mut g);
+        assert_eq!(g.object_view(top.object.card).zone, Zone::Hand);
+        assert_eq!(g.state.players[p.index()].library.last(), Some(&previous));
+        assert!(
+            !g.observe(q)
+                .known_hand
+                .contains(&g.object_ref(top.object.card))
+        );
+    }
+}
+
+#[test]
+fn empty_collections_allow_a_private_decline_and_limited_can_choose_an_unrestricted_basic() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &OUTSIDE_TOP)]);
+    let p = Player::P0;
+    for mode in [
+        OutsideGameMode::CasualCollection,
+        OutsideGameMode::LimitedSideboard,
+    ] {
+        let mut g = outside_game(p, mode, vec![], vec![Card::HillGiant]);
+        offer_outside(&mut g, p);
+        assert!(g.observe(p.other()).outside_choice.unwrap().pool.is_none());
+        reject(&mut g, Action::ChooseOutsideCard { index: 0 });
+        if mode == OutsideGameMode::LimitedSideboard {
+            both(&mut g, Action::ChooseOutsideBasic { card: Card::Island });
+            assert_eq!(
+                g.observe(p).known_library_top[p.index()].unwrap().card,
+                Card::Island
+            );
+            assert!(g.observe(p.other()).known_library_top[p.index()].is_none());
+        } else {
+            reject(&mut g, Action::ChooseOutsideBasic { card: Card::Island });
+            let count = g.state.objects.len();
+            both(&mut g, Action::DeclineOutsideCards);
+            assert_eq!(g.state.objects.len(), count);
+        }
+    }
+}

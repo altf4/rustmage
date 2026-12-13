@@ -16437,6 +16437,10 @@ impl Game {
                     self.start_learn(item.controller, item.id);
                     return;
                 }
+                Instruction::ChooseOutsideCardToLibraryTop => {
+                    self.start_outside_top_choice(item.controller);
+                    return;
+                }
                 Instruction::ChooseOutsideGameCard => {
                     self.start_single_outside_choice(item.controller, item.id);
                     return;
