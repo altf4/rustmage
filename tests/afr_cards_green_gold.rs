@@ -16,6 +16,8 @@ mod exact_objects;
 mod interoperability;
 #[path = "afr_cards_green_gold/modes.rs"]
 mod modes;
+#[path = "afr_cards_green_gold/private_zones.rs"]
+mod private_zones;
 #[path = "afr_cards_green_gold/resources.rs"]
 mod resources;
 mod support;
