@@ -3912,6 +3912,8 @@ pub enum Instruction {
     RememberOwnSacrifice,
     RecoverAnotherPermanent,
     ReturnLinkedExileToHand,
+    /// Move the exact still-exiled cohort linked to this ability to its owners’ graveyards.
+    ReturnLinkedExileToGraveyard,
     /// Return the linked cards and record actual hand arrivals for the following instruction.
     ReturnLinkedExileToHandRememberCount,
     /// Return every exact still-exiled permanent card under its owner's control.
@@ -5061,6 +5063,11 @@ pub enum Instruction {
     ExileTargetRememberSpiritCopy,
     /// Create a copy of the creature's frozen pre-departure recipe, with these exceptions.
     CopyCreatureFromDeathEvent(&'static CopyExceptions),
+    /// Exile the exact death arrival and link it to the added trigger on each resulting copy.
+    ExileDeathAndCopyWithLinkedTrigger {
+        exceptions: &'static CopyExceptions,
+        ability: u16,
+    },
     /// Schedule the dying permanent's copy with a fraction of its pre-death counters on entry.
     ScheduleDeathCopyWithCountersAtNextEnd {
         ability: u16,

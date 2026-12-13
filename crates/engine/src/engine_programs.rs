@@ -1995,6 +1995,7 @@ impl Game {
                 matches!(
                     instruction,
                     Instruction::MayPayLifeExileDeathAndCopy { .. }
+                        | Instruction::ExileDeathAndCopyWithLinkedTrigger { .. }
                         | Instruction::CopyCreatureFromDeathEvent(_)
                         | Instruction::ScheduleDeathCopyWithCountersAtNextEnd { .. }
                 )
@@ -6136,6 +6137,9 @@ impl Game {
                 }
                 Instruction::DelayRememberedEntrantsLeaving { ability } => {
                     self.delay_entrants_leaving(&item, ability)
+                }
+                Instruction::ReturnLinkedExileToGraveyard => {
+                    self.return_linked_exile(&item, Zone::Graveyard, false);
                 }
                 Instruction::ReturnLinkedExileToBattlefield => {
                     self.return_linked_exile(&item, Zone::Battlefield, false);
@@ -12139,6 +12143,12 @@ impl Game {
                 }
                 Instruction::CopyCreatureFromDeathEvent(exceptions) => {
                     self.copy_creature_from_death_event(&item, *exceptions);
+                }
+                Instruction::ExileDeathAndCopyWithLinkedTrigger {
+                    exceptions,
+                    ability,
+                } => {
+                    self.exile_death_and_copy_with_linked_trigger(&item, *exceptions, ability);
                 }
                 Instruction::MayPayLifeExileDeathAndCopy { life, .. } => {
                     if self.can_exile_death_copy_cards(&item)
