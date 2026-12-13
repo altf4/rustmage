@@ -78,10 +78,11 @@ fn a_graveyard_replacement_remains_legal_with_battlefield_ability_layers_active(
             .contains(Keywords::HEXPROOF)
     );
     learn_choice(&mut game, p);
+    let foreign_object = game.object_ref(foreign);
     reject(
         &mut game,
         Action::SelectGraveyardReturn {
-            object: game.object_ref(foreign),
+            object: foreign_object,
         },
     );
     let action = Action::SelectGraveyardReturn {
