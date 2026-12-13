@@ -4,7 +4,7 @@
   "oracle_id": "3b577179-10d0-43f1-ac17-9dd2d12c965d",
   "facts_sha256": "f69e0286649936686d618f45a201b714981332f37c4cf63b33e0189fa56a4a86",
   "physical_metadata_sha256": "b3bdd05dfc88fe12d6545e2f9b9eece5ded54a776f198ea08e838c2d712ca122",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LittjaraMirrorlake.java",
   "java_sha256": "64f4d58def513e3815d48ce7404d527040bbb4b8f212208b23a8c1ebe5edaa91",

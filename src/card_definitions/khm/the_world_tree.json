@@ -4,7 +4,7 @@
   "oracle_id": "3437d504-bf62-4c27-b15f-f6330182ff7e",
   "facts_sha256": "a7f65690f2cd46e0557a76c87e9555d4e22037f2deaa8b2743f607580bf8ee99",
   "physical_metadata_sha256": "d869364d7ddffa5d630c7ad2ff778714ee17c15fcef4c4cabc308bdc3d074a0e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheWorldTree.java",
   "java_sha256": "c51f67329e45cb3f61eedbbc1ffc9549eb2b97c03376d6c6b52324cf0805d19e",

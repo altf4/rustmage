@@ -4,7 +4,7 @@
   "oracle_id": "f74107d5-fb4a-464b-9251-42b84d91775d",
   "facts_sha256": "257963f4fbd1128fcdf6f6678d2f04ed8b5790b85bc6434e0142cff995c6436e",
   "physical_metadata_sha256": "8e50eb6eda0dfae57668c27dfd5a3878a33850b19cad5f0721a6ec6e493a19f3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FacelessHaven.java",
   "java_sha256": "2ae0b9ed17097cd59ebbea47165688295f748f8075d872b2ac335f4fafe68bd4",

@@ -4,7 +4,7 @@
   "oracle_id": "38c83332-2d21-450c-ae97-34109b565f59",
   "facts_sha256": "04706ad3e43fdbeeea0b3832d22304ba17aa6fba26db0c8f46cf956772007805",
   "physical_metadata_sha256": "3773f1ebbe5f22b4c34370ee4e991dc1473e51dc233a251a9d934f4e206b6e28",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TyriteSanctum.java",
   "java_sha256": "008ecf1791741e1c6094c7e313e25f1a9d752d07184a845d86f2d5b8319c9ed6",

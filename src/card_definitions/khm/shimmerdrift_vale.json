@@ -4,7 +4,7 @@
   "oracle_id": "2ac34f3e-822d-4fde-99ca-a31c4d9503fd",
   "facts_sha256": "be38b9f3cb44fc977bebea15a48f3592eca9b758eb4c282fdfecb105e85a9e4e",
   "physical_metadata_sha256": "c94fc0d01f49acf5de204375691a817e736a2331865a6f109b7f60f6c4a4cb06",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShimmerdriftVale.java",
   "java_sha256": "49856714e5027d41af5929b4a007416775efe3e3e00a61a44021ab889112a763",
