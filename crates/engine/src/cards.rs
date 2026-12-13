@@ -3539,6 +3539,11 @@ pub enum Instruction {
         maximum: u16,
     },
     EachPlayerSacrificesCreatures(u16),
+    /// Require exactly this many graveyard exiles and skip the failure instructions on payment.
+    ExileGraveyardCardsThenSkip {
+        amount: u16,
+        skip: usize,
+    },
     DestroyCreaturesWithPowerAtLeast(u16),
     DestroyCreaturesWithPowerAtMost(i32),
     SetColors {
@@ -7171,6 +7176,7 @@ pub enum Instruction {
         skip: usize,
     },
     ReturnChosenCreatureTypeFromGraveyard,
+    ReturnUpToChosenCreatureTypeFromGraveyard(u32),
     /// May deploy a matching permanent from hand with haste, then sacrifice it at the next end step.
     PutHandPermanentHasteSacrifice(SearchFilter),
     PutHandCreatureHasteSacrifice {

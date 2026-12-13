@@ -11,6 +11,7 @@ mod departures;
 mod entry_copy;
 mod entry_grants;
 mod foretell;
+mod graveyard_rules;
 mod orvar;
 mod permissions;
 mod reidane;

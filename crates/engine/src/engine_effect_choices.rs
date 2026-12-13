@@ -814,6 +814,10 @@ impl Game {
                 && (o.owner == player || self.graveyard_return_allows_either_owner())
                 && o.is_card()
                 && self.current_kinds(object.card) & kinds != 0
+                && choice
+                    .filter
+                    .subtype
+                    .is_none_or(|subtype| self.has_subtype(object.card, subtype))
                 && self.object_ref(object.card) == object
                 && !selected.contains(&object)
                 && selected.len() < maximum as usize
@@ -1337,6 +1341,38 @@ impl Game {
         )
     }
 
+    pub(super) fn start_mandatory_graveyard_exile(
+        &mut self,
+        item: &SpellView,
+        amount: u16,
+    ) -> bool {
+        let eligible = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(id, card)| {
+                card.zone == Zone::Graveyard
+                    && card.owner == item.controller
+                    && card.is_card()
+                    && !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
+                        self,
+                        *id as CardId,
+                    )
+            })
+            .take(usize::from(amount))
+            .count();
+        eligible == usize::from(amount)
+            && self.start_effect_choice(
+                item,
+                EffectChoiceKind::ExileGraveyard,
+                PlayerSet::Controller,
+                evidence::cost(0).filter,
+                amount,
+                None,
+            )
+    }
+
     pub(super) fn start_effect_choice(
         &mut self,
         item: &SpellView,
@@ -1660,6 +1696,42 @@ impl Game {
         mana_budget: u64,
         optional: bool,
     ) -> bool {
+        self.start_graveyard_return_with_filter(
+            item,
+            kinds,
+            maximum,
+            mana_budget,
+            optional,
+            evidence::cost(0).filter,
+        )
+    }
+
+    pub(super) fn start_chosen_subtype_graveyard_return(
+        &mut self,
+        item: &SpellView,
+        maximum: u32,
+    ) -> bool {
+        let chosen = self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .chosen_creature_type
+            .expect("preceding creature-type choice");
+        let mut filter = evidence::cost(0).filter;
+        filter.subtype = Some(chosen.name());
+        self.start_graveyard_return_with_filter(item, 1, maximum, u64::MAX, true, filter)
+    }
+
+    fn start_graveyard_return_with_filter(
+        &mut self,
+        item: &SpellView,
+        kinds: u16,
+        maximum: u32,
+        mana_budget: u64,
+        optional: bool,
+        filter: SacrificeFilter,
+    ) -> bool {
         if maximum == 0 {
             return false;
         }
@@ -1671,7 +1743,7 @@ impl Game {
                 total_mana_value: mana_budget,
             },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            filter,
             0,
             optional.then_some(0),
             false,
@@ -1897,6 +1969,10 @@ impl Game {
                     && (self.state.objects[r.card as usize].owner == player || either_owner)
                     && self.state.objects[r.card as usize].is_card()
                     && self.current_kinds(r.card) & kinds != 0
+                    && choice
+                        .filter
+                        .subtype
+                        .is_none_or(|subtype| self.has_subtype(r.card, subtype))
             })
             .map(|r| {
                 let mut movement = self.entry_move(r.card, Zone::Battlefield, tapped);

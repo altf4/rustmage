@@ -1,4 +1,5 @@
 //! Typed immutable programs and owned, snapshot-safe execution continuations.
+use super::ability_world::CharacteristicWorld as _;
 use super::*;
 use crate::cards::CapturedSpellModification;
 use crate::cards::{
@@ -11209,6 +11210,12 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::ExileGraveyardCardsThenSkip { amount, skip } => {
+                    if self.start_mandatory_graveyard_exile(&item, amount) {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
+                        return;
+                    }
+                }
                 Instruction::ChooseNumberDestroyPowerAtLeast { minimum, maximum } => {
                     assert!(minimum <= maximum, "empty resolution number range");
                     self.state.pending = Pending::PowerThreshold {
@@ -17052,6 +17059,11 @@ impl Game {
                 }
                 Instruction::ReturnChosenCreatureTypeFromGraveyard => {
                     self.return_resolution_chosen_type(item.controller)
+                }
+                Instruction::ReturnUpToChosenCreatureTypeFromGraveyard(maximum) => {
+                    if self.start_chosen_subtype_graveyard_return(&item, maximum) {
+                        return;
+                    }
                 }
                 Instruction::EnteringPowerDamagePlayers(players) => {
                     self.event_object_power_damage_players(&item, players)

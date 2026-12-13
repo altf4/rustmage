@@ -1,4 +1,5 @@
 //! Exact-object layer-7b effects share the Role timestamp clock (CR613.4/613.7).
+use super::ability_world::CharacteristicWorld as _;
 use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
