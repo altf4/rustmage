@@ -9551,9 +9551,11 @@ impl Game {
                 Instruction::GrantExiledResultCastColor(condition) => {
                     self.grant_remembered_exile_cast_color(item.controller, condition);
                 }
-                Instruction::GrantExiledResultAnyColorPlayTo(beneficiary) => {
+                Instruction::GrantExiledResultAnyColorPlayTo(beneficiary)
+                | Instruction::GrantExiledResultAnyColorCastTo(beneficiary) => {
                     if let Some(player) = self.program_players(beneficiary, &item).next() {
-                        self.grant_exiled_result_any_color_play(player);
+                        self.grant_exiled_result_any_color_play(player,
+                            matches!(instruction, Instruction::GrantExiledResultAnyColorCastTo(_)));
                     }
                 }
                 Instruction::GrantExiledResultCastAfterCastingSpell => {

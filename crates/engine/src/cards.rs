@@ -3791,6 +3791,8 @@ pub enum Instruction {
     /// Allow ordinary plays of the preceding exact exile results through cleanup.
     GrantExiledResultFlexiblePlay,
     GrantExiledResultAnyColorPlayTo(PlayerSet),
+    /// Only spells may be cast. Specific colorless costs still require colorless mana.
+    GrantExiledResultAnyColorCastTo(PlayerSet),
     /// Allow casting the preceding exact exile results until the end of your next turn.
     GrantExiledResultCastUntilEndOfNextTurn,
     /// Allow a single ordinary instant or sorcery cast from the exact remembered
