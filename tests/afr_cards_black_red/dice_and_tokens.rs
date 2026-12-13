@@ -1,20 +1,8 @@
-use crate::{replay_observed_choice, support::*};
+use crate::{replay_observed_choice, support::*, tokens};
 use rustmage_core::{cards::Card, engine::*, rng::Rng};
 
 const GOBLIN: Card = Card::from_catalogue_id(5324);
 const TREASURE: Card = Card::from_catalogue_id(5302);
-
-fn tokens(view: &Observation, player: Player, identity: Card) -> Vec<&ObjectView> {
-    view.objects
-        .iter()
-        .filter(|o| {
-            o.zone == Zone::Battlefield
-                && o.controller == player
-                && o.card == identity
-                && o.token.is_some()
-        })
-        .collect()
-}
 
 #[test]
 fn observers_and_token_batches_use_the_kept_die_in_both_players_views() {

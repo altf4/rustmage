@@ -1,0 +1,133 @@
+use crate::{replay_observed_choice, support::*, tokens};
+use rustmage_core::{
+    cards::{Card, Keywords},
+    engine::*,
+    rng::Rng,
+};
+
+const VETERAN: Card = Card::from_catalogue_id(8550);
+const TALISMAN: Card = Card::from_catalogue_id(8538);
+const TOOLS: Card = Card::from_catalogue_id(8543);
+const VORPAL_SWORD: Card = Card::from_catalogue_id(8544);
+const BOOTS: Card = Card::from_catalogue_id(8553);
+const RAPIER: Card = Card::from_catalogue_id(8560);
+const MORNINGSTAR: Card = Card::from_catalogue_id(8565);
+const PRISONERS: Card = Card::from_catalogue_id(8589);
+
+fn equip(game: &mut Game, source: CardId, recipient: CardId) {
+    choose(
+        game,
+        |a| matches!(a, Action::AnnounceActivate { card, .. } if *card == source),
+    );
+    act(
+        game,
+        Action::ChooseTarget {
+            target: Target::Card(recipient),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    pay(game);
+    settle(game);
+}
+
+#[test]
+fn equipment_grants_follow_the_attached_recipient_and_end_after_targeted_destruction() {
+    let player = Player::P0;
+    for (equipment, power, keyword) in [
+        (BOOTS, 3, Keywords::HASTE),
+        (RAPIER, 4, Keywords::NONE),
+        (MORNINGSTAR, 3, Keywords::TRAMPLE),
+        (TOOLS, 2, Keywords::NONE),
+        (TALISMAN, 2, Keywords::NONE),
+        (VORPAL_SWORD, 4, Keywords::DEATHTOUCH),
+    ] {
+        let mut game = scenario(player);
+        let recipient = spawn(&mut game, player, VETERAN, Zone::Battlefield);
+        let source = spawn(&mut game, player, equipment, Zone::Battlefield);
+        let answer = spawn(&mut game, player.other(), PRISONERS, Zone::Hand);
+        game.state.players[player.index()].mana = [0, 0, 2, 1, 0, 4];
+        assert!(
+            !game
+                .observe(player)
+                .objects
+                .iter()
+                .find(|o| o.id == recipient)
+                .unwrap()
+                .keywords
+                .contains(Keywords::MENACE)
+        );
+        equip(&mut game, source, recipient);
+        let view = game.observe(player.other());
+        let bearer = view.objects.iter().find(|o| o.id == recipient).unwrap();
+        let attached = view.objects.iter().find(|o| o.id == source).unwrap();
+        assert_eq!(attached.attached_to, Some(bearer.reference));
+        assert_eq!(bearer.power, power);
+        assert!(bearer.keywords.contains(Keywords::MENACE));
+        if keyword != Keywords::NONE {
+            assert!(bearer.keywords.contains(keyword));
+        }
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::AnnounceCast { card: answer });
+        replay_observed_choice(&mut game, Action::ChooseMode { mode: 0 });
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(source),
+            },
+        );
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        pay(&mut game);
+        settle(&mut game);
+        let removed = game.observe(player);
+        let bearer = removed.objects.iter().find(|o| o.id == recipient).unwrap();
+        assert_eq!(
+            removed
+                .objects
+                .iter()
+                .find(|o| o.id == source)
+                .unwrap()
+                .zone,
+            Zone::Graveyard
+        );
+        assert_eq!(bearer.power, 2);
+        assert!(!bearer.keywords.contains(Keywords::MENACE));
+        if keyword != Keywords::NONE {
+            assert!(!bearer.keywords.contains(keyword));
+        }
+    }
+}
+
+#[test]
+fn a_goblin_lord_modifies_the_created_goblin_independently_of_whether_equipment_attaches() {
+    const BANDIT_LORD: Card = Card::from_catalogue_id(8567);
+    const GOBLIN: Card = Card::from_catalogue_id(5324);
+    for (seed, attach) in [(7, false), (17, true)] {
+        let player = Player::P1;
+        let mut game = scenario(player);
+        let lord = spawn(&mut game, player, BANDIT_LORD, Zone::Battlefield);
+        let equipment = spawn(&mut game, player, MORNINGSTAR, Zone::Hand);
+        cast(&mut game, equipment, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        game.state.rng = Rng(seed);
+        act(&mut game, Action::Pass);
+        replay_observed_choice(&mut game, Action::Pass);
+        settle(&mut game);
+        let view = game.observe(player.other());
+        let goblins = tokens(&view, player, GOBLIN);
+        assert_eq!(goblins.len(), 1);
+        let goblin = goblins[0];
+        let source = view.objects.iter().find(|o| o.id == equipment).unwrap();
+        assert_eq!(source.attached_to, attach.then_some(goblin.reference));
+        assert_eq!(
+            (goblin.power, goblin.toughness),
+            (if attach { 3 } else { 2 }, 2)
+        );
+        assert_eq!(goblin.keywords.contains(Keywords::TRAMPLE), attach);
+        assert_eq!(view.objects.iter().find(|o| o.id == lord).unwrap().power, 2);
+    }
+}
