@@ -188,3 +188,140 @@ fn owned_legendary_offer_respects_exile_look_permission_ownership_and_proposed_s
     assert_eq!(game.object_view(foretell).zone, Zone::Exile);
     assert!(game.observe(q).objects.iter().all(|o| o.id != foretell));
 }
+
+const TOP_FOUR: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::CastLibraryTopFree(4),
+            Instruction::BottomLookedLibraryRandom,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn finish_and_check_bottom(game: &mut Game, p: Player, remaining: &[CardId], untouched: &[CardId]) {
+    // The offer is still open while its child is announced and committed.
+    let mut bottom = remaining.to_vec();
+    let mut rng = game.state.rng;
+    rng.shuffle(&mut bottom);
+    act(game, Action::FinishResolutionCasts);
+    bottom.extend_from_slice(untouched);
+    assert_eq!(game.state.players[p.index()].library, bottom);
+    assert_eq!(game.state.rng, rng);
+    for viewer in [p, p.other()] {
+        assert!(game.observe(viewer).library_cast_look.is_none());
+    }
+}
+
+#[test]
+fn four_private_library_cards_allow_one_free_spell_then_shuffle_only_the_actual_remainder() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &TOP_FOUR)]);
+    let p = Player::P0;
+    for allow_discard in [false, true] {
+        let mut game = scenario(p);
+        let spare = allow_discard.then(|| put(&mut game, p, "Bear Cub", Zone::Hand));
+        let fifth = put(&mut game, p, "Llanowar Elves", Zone::Library);
+        let untouched = game.state.players[p.index()].library.clone();
+        let dragon = put(&mut game, p, "Shivan Dragon", Zone::Library);
+        let score = put(&mut game, p, "Big Score", Zone::Library);
+        let mdfc = put(
+            &mut game,
+            p,
+            "Shaile, Dean of Radiance // Embrose, Dean of Shadow",
+            Zone::Library,
+        );
+        let land = put(&mut game, p, "Forest", Zone::Library);
+        let source = put(&mut game, p, "Divination", Zone::Hand);
+        spell_offer(&mut game, source);
+        game.state.players[p.index()].mana = [0; 6];
+        let top = [land, mdfc, score, dragon];
+        let own = game.observe(p).library_cast_look.unwrap();
+        assert!(!own.public);
+        assert_eq!(own.cards.iter().map(|o| o.id).collect::<Vec<_>>(), top);
+        let other = game.observe(p.other());
+        assert!(other.library_cast_look.is_none() && other.resolution_free_casts.is_none());
+        assert!(other.objects.iter().all(|o| !top.contains(&o.id)));
+        for id in [fifth, land] {
+            let invalid = proposed(&game, id, CastFace::Normal);
+            reject(&mut game, invalid);
+        }
+        reject(&mut game, Action::PlayLand { card: land });
+        assert!(
+            game.legal_actions()
+                .contains(&proposed(&game, dragon, CastFace::Normal))
+        );
+        let try_score = proposed(&game, score, CastFace::Normal);
+        assert_eq!(game.legal_actions().contains(&try_score), allow_discard);
+        let before = game.snapshot();
+        let mut decline = game.clone();
+        finish_and_check_bottom(&mut decline, p, &top, &untouched);
+        let mut chosen = game.clone();
+        let action = proposed(&game, mdfc, CastFace::Back);
+        let revision = game.revision();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| a == &action)
+            .unwrap();
+        let mut indexed = game.clone();
+        act(&mut chosen, action);
+        indexed.apply_index(p, revision, index).unwrap();
+        assert_eq!(chosen.snapshot(), indexed.snapshot());
+        pay_child(&mut chosen);
+        let cast = chosen.state.stack.last().unwrap().cast.unwrap();
+        assert_eq!(
+            (cast.method, cast.origin, cast.face, cast.payment),
+            (CastMethod::Free, Zone::Library, CastFace::Back, [0; 6])
+        );
+        let wrong = proposed(&chosen, dragon, CastFace::Normal);
+        reject(&mut chosen, wrong);
+        finish_and_check_bottom(&mut chosen, p, &[land, score, dragon], &untouched);
+        settle(&mut chosen);
+        assert_eq!(chosen.object_view(mdfc).zone, Zone::Battlefield);
+        indexed.restore(&before).unwrap();
+        finish_and_check_bottom(&mut indexed, p, &top, &untouched);
+        assert_eq!(indexed.snapshot(), decline.snapshot());
+        if let Some(discard) = spare {
+            let cost = game.object_ref(discard);
+            act(&mut game, try_score);
+            act(&mut game, Action::ChooseAdditionalCost { object: cost });
+            pay_child(&mut game);
+            assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+            finish_and_check_bottom(&mut game, p, &[land, mdfc, dragon], &untouched);
+            settle(&mut game);
+            assert_eq!(game.object_view(score).zone, Zone::Graveyard);
+            assert_eq!(game.object_view(fifth).zone, Zone::Hand);
+            assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 2);
+        } else {
+            reject(&mut game, try_score);
+        }
+    }
+}
+
+#[test]
+fn a_short_all_land_library_is_private_and_every_card_can_remain_uncast() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &TOP_FOUR)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    while game.state.players[p.index()].library.len() > 2 {
+        let id = game.top_library_card(p).unwrap();
+        game.move_object(id, Zone::Hand);
+    }
+    let top: Vec<_> = game.state.players[p.index()]
+        .library
+        .iter()
+        .rev()
+        .copied()
+        .collect();
+    let spell = put(&mut game, p, "Divination", Zone::Hand);
+    spell_offer(&mut game, spell);
+    assert_eq!(game.observe(p).library_cast_look.unwrap().cards.len(), 2);
+    assert!(game.observe(p.other()).library_cast_look.is_none());
+    assert!(
+        game.legal_actions()
+            .iter()
+            .all(|a| matches!(a, Action::FinishResolutionCasts | Action::Concede))
+    );
+    finish_and_check_bottom(&mut game, p, &top, &[]);
+}

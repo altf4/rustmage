@@ -6121,6 +6121,8 @@ pub enum Instruction {
     LookTopMayPutLandOntoBattlefieldElseHand,
     /// Privately look, optionally take a card, then put any remaining lands in tapped and put the rest in the graveyard.
     LookTopOneToHandThenLandsTapped(AmountValue),
+    /// Privately look at this many top cards and offer one spell from among them without paying its mana cost.
+    CastLibraryTopFree(u16),
     CastLibraryTopUpToAttackingPower(u16),
     /// Privately look and cast a qualifying spell face with mana value at most this source's power.
     CastLibraryTopUpToSourcePower {

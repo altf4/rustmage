@@ -10275,10 +10275,17 @@ impl Game {
                     self.cast_library_by_source_power(&item, amount, spell_kinds);
                     return;
                 }
+                Instruction::CastLibraryTopFree(amount) => {
+                    if self.cast_library_top_free(item.controller, u128::from(amount), None) {
+                        return;
+                    }
+                }
                 Instruction::CastLibraryTopBelowManaValue(amount) => {
-                    if self.cast_library_top_below_mana_value(
+                    let amount = self.item_amount(amount, &item);
+                    if self.cast_library_top_free(
                         item.controller,
-                        self.item_amount(amount, &item),
+                        amount,
+                        u64::try_from(amount).ok(),
                     ) {
                         return;
                     }
