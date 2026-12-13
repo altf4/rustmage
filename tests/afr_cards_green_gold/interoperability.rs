@@ -4,9 +4,9 @@ use rustmage_core::{cards::*, engine::*};
 
 // Contiguous physical IDs reserved in the AFR linkage plan. The reprint has
 // its existing identity and is outside this new-card range.
-const PHYSICAL_IDS: std::ops::RangeInclusive<u16> = 8593..=8658;
+pub(super) const PHYSICAL_IDS: std::ops::RangeInclusive<u16> = 8593..=8658;
 
-fn apply_observed(game: &mut Game, view: &Observation, index: usize) {
+pub(super) fn apply_observed(game: &mut Game, view: &Observation, index: usize) {
     let action = view.actions[index].clone();
     let original = game.snapshot();
     let mut raw = game.clone();
@@ -85,7 +85,7 @@ fn starts_cast(action: &Action, object: CardId) -> bool {
         | Action::Cast { card, .. } if *card == object)
 }
 
-fn cast_fixture(player: Player, physical: Card) -> (Game, CardId) {
+pub(super) fn cast_fixture(player: Player, physical: Card) -> (Game, CardId) {
     let mut game = scenario(player);
     put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
     put(
@@ -109,6 +109,29 @@ fn cast_fixture(player: Player, physical: Card) -> (Game, CardId) {
     let object = spawn(&mut game, player, physical, Zone::Hand);
     game.state.players[player.index()].mana = [0; 6];
     (game, object)
+}
+
+pub(super) fn continue_decision(game: &mut Game, view: &Observation) {
+    let next = if view.decision == "priority" {
+        view.actions
+            .iter()
+            .position(|action| *action == Action::Pass)
+            .unwrap()
+    } else {
+        smoke_index_from_observation(view, &view.actions)
+    };
+    apply_observed(game, view, next);
+}
+
+pub(super) fn finish_resolution(game: &mut Game) {
+    for _ in 0..64 {
+        let view = game.observe(game.actor().unwrap());
+        if view.decision == "priority" && view.stack.is_empty() && view.resolving.is_none() {
+            return;
+        }
+        continue_decision(game, &view);
+    }
+    panic!("resolution did not finish");
 }
 
 #[test]
@@ -200,15 +223,7 @@ fn every_hand_spell_checks_funding_and_replays_to_the_same_public_cost_and_desti
                     || other.known_hand.contains(&o.reference)),
                 "{physical:?}"
             );
-            let next = if view.decision == "priority" {
-                view.actions
-                    .iter()
-                    .position(|action| *action == Action::Pass)
-                    .unwrap()
-            } else {
-                smoke_index_from_observation(&view, &view.actions)
-            };
-            apply_observed(&mut game, &view, next);
+            continue_decision(&mut game, &view);
         }
         assert!(committed && settled, "{physical:?} did not finish");
         let expected = if physical.info().type_line.contains("Sorcery") || physical.is_instant() {
