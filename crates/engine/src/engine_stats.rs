@@ -31,6 +31,7 @@ impl Game {
                         | TriggerCondition::EnchantedPlayerCastsChosenName
                         | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
+                        | TriggerCondition::OpponentCastsChosenName
                         | TriggerCondition::ModalSpellCastByYou
                         | TriggerCondition::FaceDilemma(_)
                         | TriggerCondition::FirstSpellKindOrOtherCreatureType { .. }
@@ -454,6 +455,7 @@ impl Game {
                         | TriggerCondition::EnchantedPlayerCastsChosenName
                         | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
+                        | TriggerCondition::OpponentCastsChosenName
                         | TriggerCondition::ModalSpellCastByYou
                         | TriggerCondition::FaceDilemma(_)
                         | TriggerCondition::FirstSpellKindOrOtherCreatureType { .. }

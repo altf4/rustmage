@@ -94,6 +94,13 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                     }
                 }
             }
+            Instruction::SetPermanentGroupBaseStats {
+                power, toughness, ..
+            } => {
+                result.power |= [power, toughness].contains(&Some(ResolvedStatValue::SourcePower));
+                result.toughness |=
+                    [power, toughness].contains(&Some(ResolvedStatValue::SourceToughness));
+            }
             Instruction::SetBaseStatsFromSource { .. }
             | Instruction::AnimateTargetsWithSourceStats(_) => {
                 result.power = true;
@@ -131,6 +138,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                 }
             }
             Instruction::UpToTargets(value)
+            | Instruction::ReduceNextInstantSorceryCostThisTurn(value)
             | Instruction::RememberCount(value)
             | Instruction::DiscoverScaled(value)
             | Instruction::IfAmountAtLeast { value, .. }

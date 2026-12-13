@@ -4268,6 +4268,8 @@ pub enum Instruction {
     SolveSource,
     /// Accumulate a generic discount on the controller's next spell through cleanup.
     ReduceNextSpellCostThisTurn(u32),
+    /// Sample the generic discount now; consume it on the next instant or sorcery cast.
+    ReduceNextInstantSorceryCostThisTurn(AmountValue),
     ReduceArtifactSpellCostsThisTurn(u32),
     ReduceSpellCostsOfKindsThisTurn {
         kinds: u16,
@@ -7276,6 +7278,8 @@ pub enum Instruction {
     GrantCastSpellTrigger(u16),
     /// Bestow a real self-owned static ability, rather than a resolved stat modifier.
     GrantSelfAbility(crate::engine::SelfGrantedAbilityKind),
+    /// Bestow a real self-owned ability on each exact legal target until cleanup.
+    GrantTargetSelfAbilityUntilEndOfTurn(crate::engine::SelfGrantedAbilityKind),
     GrantPermanentSelfAbility(crate::engine::SelfGrantedAbilityKind),
     /// Grant the exact source a triggered template until it changes zones.
     GrantSourcePermanentTrigger(u16),
@@ -7288,6 +7292,11 @@ pub enum Instruction {
     GrantTargetActivationUntilEndOfTurn(u16),
     /// Give each creature currently controlled by the resolving player this hidden activation template until cleanup.
     GrantControlledCreatureActivationUntilEndOfTurn(u16),
+    /// Freeze only controlled creatures with the indicated effective subtype.
+    GrantControlledSubtypeCreatureActivationUntilEndOfTurn {
+        subtype: &'static str,
+        ability: u16,
+    },
     /// Second instruction of Backup, after its ordinary counter placement.
     GrantBackupAbilities(BackupGrants),
     /// Grant keywords only to targets cast for their warp cost.
@@ -7366,6 +7375,11 @@ pub enum Instruction {
     DoublePlayerCreatureStats(PlayerSet),
     GrowPlayerCreatures {
         players: PlayerSet,
+        power: i32,
+        toughness: i32,
+    },
+    /// Freeze controlled creatures other than the exact targets of the selected group.
+    GrowOtherThanTargetedControlledCreatures {
         power: i32,
         toughness: i32,
     },
@@ -8560,6 +8574,8 @@ pub enum ResolvedStatValue {
     EnteringPower,
     /// Signed current power of the exact source, or its departure LKI.
     SourcePower,
+    /// Signed current toughness of the exact source, or its departure LKI.
+    SourceToughness,
     /// Highest signed power among other creatures currently attacking.
     GreatestOtherAttackingCreaturePower,
 }
@@ -10705,6 +10721,7 @@ pub enum TriggerCondition {
     /// An opposing cast or activation whose effective source name matches the
     /// nonland card name chosen as this exact permanent entered.
     OpponentCastsOrActivatesChosenName,
+    OpponentCastsChosenName,
     EnchantedPlayerCastsChosenName,
     EnchantedPlayerCastsNonfirstOrCopiesSpell,
     /// A committed exhaust activation, including mana abilities.

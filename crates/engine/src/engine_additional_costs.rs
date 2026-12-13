@@ -2060,7 +2060,10 @@ impl Game {
                         Instruction::DamageScaled(amount)
                         | Instruction::DamageAllTargetsScaled(amount)
                         | Instruction::DamagePlayersScaled(_, amount)
-                        | Instruction::DrawScaled(_, amount) => {
+                        | Instruction::DrawScaled(_, amount)
+                        | Instruction::GrowScaled { amount, .. }
+                        | Instruction::CreateTokensScaled { amount, .. }
+                        | Instruction::CreateTokensScaledRememberEntrants { amount, .. } => {
                             amount.any_leaf(|leaf| leaf == AmountValue::SacrificeCostPower)
                         }
                         _ => false,

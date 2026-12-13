@@ -1426,6 +1426,7 @@ impl Game {
                     | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                     | TriggerCondition::InstantSorceryCastOrCopied(_)
                     | TriggerCondition::OpponentCastsOrActivatesChosenName
+                    | TriggerCondition::OpponentCastsChosenName
                     | TriggerCondition::ExhaustAbilityActivated
                     | TriggerCondition::DelayedExhaustAbilityActivated
                     | TriggerCondition::DelayedTargetEvent
@@ -3123,7 +3124,6 @@ impl Game {
         self.commit_suspend_cast(stack);
         self.consume_resolution_cast_quota(caster, stack);
         self.consume_next_spell_uncounterable(caster, stack);
-        self.consume_turn_cast_grants(caster, card);
         let first_trigger = self.state.pending_triggers.len();
         let spell_owner = stack.and_then(|i| {
             self.state.stack[i]
@@ -3145,6 +3145,7 @@ impl Game {
             },
             |id| self.current_kinds(id),
         );
+        self.consume_turn_cast_grants(caster, card, cast_kinds);
         let spell_subtypes =
             spell_source.map_or_else(GrantedSubtypes::default, |id| self.granted_subtypes(id));
         let spell_traits = SpellCastTraits {
@@ -3263,6 +3264,7 @@ impl Game {
                 if matches!(
                     condition,
                     TriggerCondition::OpponentCastsOrActivatesChosenName
+                        | TriggerCondition::OpponentCastsChosenName
                         | TriggerCondition::EnchantedPlayerCastsChosenName
                 ) {
                     let spell_name = stack
@@ -9415,6 +9417,12 @@ impl Game {
                 }
                 Instruction::ReduceNextSpellCostThisTurn(amount) => {
                     self.reduce_next_spell_cost(item.controller, amount)
+                }
+                Instruction::ReduceNextInstantSorceryCostThisTurn(value) => {
+                    self.reduce_next_instant_sorcery_cost(
+                        item.controller,
+                        self.item_amount(value, &item),
+                    );
                 }
                 Instruction::ReduceArtifactSpellCostsThisTurn(amount) => {
                     self.grant_artifact_spell_reduction(item.controller, amount)
@@ -16247,6 +16255,21 @@ impl Game {
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
+                Instruction::GrowOtherThanTargetedControlledCreatures { power, toughness } => {
+                    let stats = Stats {
+                        power: i128::from(power),
+                        toughness: i128::from(toughness),
+                    };
+                    for id in self.player_creature_recipients(PlayerSet::Controller, &item) {
+                        if !item
+                            .targets
+                            .iter()
+                            .any(|target| target.object == Some(self.object_ref(id)))
+                        {
+                            self.state.objects[id as usize].growth += stats;
+                        }
+                    }
+                }
                 Instruction::PutOtherControlledCreatureCounters { kind, amount } => {
                     let changes = self
                         .player_creature_recipients(PlayerSet::Controller, &item)
@@ -17080,6 +17103,20 @@ impl Game {
                     self.return_granted_source(&item, counter, role)
                 }
                 Instruction::GrantSelfAbility(kind) => self.grant_self_ability(&item, kind),
+                Instruction::GrantTargetSelfAbilityUntilEndOfTurn(kind) => {
+                    let targets = self.keyword_subjects(&item, Subject::Targets);
+                    let mut timestamp = None;
+                    for id in targets {
+                        let stamp = *timestamp.get_or_insert_with(|| self.next_role_timestamp());
+                        self.grant_recipient_ability(
+                            self.object_ref(id),
+                            item.trigger_definition(),
+                            kind,
+                            stamp,
+                            Some(self.state.turn),
+                        );
+                    }
+                }
                 Instruction::GrantTargetTriggerUntilEndOfTurn(ability) => {
                     let recipients = self.keyword_subjects(&item, Subject::Targets);
                     if !recipients.is_empty() {
@@ -17093,7 +17130,13 @@ impl Game {
                     self.grant_target_activation(&item, ability);
                 }
                 Instruction::GrantControlledCreatureActivationUntilEndOfTurn(ability) => {
-                    self.grant_controlled_creature_activation(&item, ability);
+                    self.grant_controlled_creature_activation(&item, ability, None);
+                }
+                Instruction::GrantControlledSubtypeCreatureActivationUntilEndOfTurn {
+                    subtype,
+                    ability,
+                } => {
+                    self.grant_controlled_creature_activation(&item, ability, Some(subtype));
                 }
                 Instruction::GrantSourceTriggerUntilEndOfTurn(ability) => {
                     if self.on_battlefield(

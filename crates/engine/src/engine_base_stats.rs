@@ -202,23 +202,33 @@ impl Game {
                     no
                 },
             ),
-            ResolvedStatValue::SourcePower => {
+            ResolvedStatValue::SourcePower | ResolvedStatValue::SourceToughness => {
                 let source = item.source?;
-                Some(
-                    if self.on_battlefield(source.object.card)
-                        && self.object_ref(source.object.card) == source.object
-                    {
-                        if self.is_creature(source.object.card) {
-                            self.stats(source.object.card).power
-                        } else {
-                            0
-                        }
-                    } else if source.facts.is_creature() {
-                        source.facts.power
+                let power = value == ResolvedStatValue::SourcePower;
+                if self.on_battlefield(source.object.card)
+                    && self.object_ref(source.object.card) == source.object
+                {
+                    let stats = if self.is_creature(source.object.card) {
+                        self.stats(source.object.card)
                     } else {
-                        0
-                    },
-                )
+                        Stats::default()
+                    };
+                    Some(if power { stats.power } else { stats.toughness })
+                } else {
+                    let departed = item
+                        .source_quantity_lki
+                        .as_ref()
+                        .and_then(|facts| if power { facts.power } else { facts.toughness });
+                    Some(departed.unwrap_or_else(|| {
+                        if !source.facts.is_creature() {
+                            0
+                        } else if power {
+                            source.facts.power
+                        } else {
+                            source.facts.toughness
+                        }
+                    }))
+                }
             }
             ResolvedStatValue::EnteringPower => {
                 let subject = item.entering_object?;
