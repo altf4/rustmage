@@ -3201,9 +3201,9 @@ impl Game {
             },
             |id| self.current_kinds(id),
         );
-        self.consume_turn_cast_grants(caster, card, cast_kinds);
         let spell_subtypes =
             spell_source.map_or_else(GrantedSubtypes::default, |id| self.granted_subtypes(id));
+        self.consume_turn_cast_grants(caster, card, cast_kinds, spell_subtypes);
         let spell_traits = SpellCastTraits {
             source: spell_source,
             kinds: cast_kinds,
@@ -9719,6 +9719,9 @@ impl Game {
                 }
                 Instruction::ReduceNextSpellCostThisTurn(amount) => {
                     self.reduce_next_spell_cost(item.controller, amount)
+                }
+                Instruction::ReduceNextSubtypeSpellCostThisTurn { subtype, amount } => {
+                    self.reduce_next_subtype_spell_cost(item.controller, subtype, amount);
                 }
                 Instruction::ReduceNextInstantSorceryCostThisTurn(value) => {
                     self.reduce_next_instant_sorcery_cost(

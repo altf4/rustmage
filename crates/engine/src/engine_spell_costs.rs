@@ -888,6 +888,7 @@ impl Game {
                         actor,
                         definition,
                         self.spell_face_kinds(self.object_ref(id), definition),
+                        subtypes,
                     )
                     .saturating_add(self.paid_resolution_reduction(actor, id)),
                 ..SpellCostReduction::default()
@@ -1116,7 +1117,7 @@ impl Game {
         // equivalent and impose no artificial reducer-count limit.
         let mut reduction = SpellCostReduction {
             generic: self
-                .turn_spell_reduction(actor, definition, kinds)
+                .turn_spell_reduction(actor, definition, kinds, subtypes)
                 .saturating_add(self.paid_resolution_reduction(actor, id)),
             ..SpellCostReduction::default()
         };

@@ -42,11 +42,19 @@ pub struct KindSpellReductionView {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct NextSubtypeSpellReductionView {
+    pub subtype: &'static str,
+    pub generic: u64,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct PlayerTurnCastGrants {
     ordinary: PlayerCastGrantsView,
     colored: Vec<ColoredSpellReductionView>,
     kinds: Vec<KindSpellReductionView>,
+    next_subtypes: Vec<NextSubtypeSpellReductionView>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -58,6 +66,8 @@ pub(super) fn owned_bytes(rows: &Option<Box<[PlayerTurnCastGrants; 2]>>) -> usiz
                 .map(|row| {
                     row.colored.len() * std::mem::size_of::<ColoredSpellReductionView>()
                         + row.kinds.len() * std::mem::size_of::<KindSpellReductionView>()
+                        + row.next_subtypes.len()
+                            * std::mem::size_of::<NextSubtypeSpellReductionView>()
                 })
                 .sum::<usize>()
     })
@@ -104,6 +114,31 @@ impl Game {
                 discounts[index].generic = discounts[index].generic.saturating_add(generic)
             }
             Err(index) => discounts.insert(index, KindSpellReductionView { kinds, generic }),
+        }
+    }
+    pub(super) fn next_subtype_spell_reductions_view(
+        &self,
+        index: usize,
+    ) -> Vec<NextSubtypeSpellReductionView> {
+        self.state
+            .turn_cast_grants
+            .as_ref()
+            .map_or_else(Vec::new, |rows| rows[index].next_subtypes.clone())
+    }
+    pub(super) fn reduce_next_subtype_spell_cost(
+        &mut self,
+        player: Player,
+        subtype: &'static str,
+        amount: u32,
+    ) {
+        if amount == 0 {
+            return;
+        }
+        let grants = &mut self.player_turn_cast_grants_mut(player).next_subtypes;
+        let generic = u64::from(amount);
+        match grants.binary_search_by_key(&subtype, |row| row.subtype) {
+            Ok(index) => grants[index].generic = grants[index].generic.saturating_add(generic),
+            Err(index) => grants.insert(index, NextSubtypeSpellReductionView { subtype, generic }),
         }
     }
     pub(super) fn grant_next_spell_uncounterable(&mut self, player: Player) {
@@ -267,7 +302,13 @@ impl Game {
             .checked_add(1)
             .capacity("turn free-cast grants exhausted");
     }
-    pub(super) fn turn_spell_reduction(&self, player: Player, card: Card, kinds: u16) -> u64 {
+    pub(super) fn turn_spell_reduction(
+        &self,
+        player: Player,
+        card: Card,
+        kinds: u16,
+        subtypes: GrantedSubtypes,
+    ) -> u64 {
         let Some(rows) = self.state.turn_cast_grants.as_ref() else {
             return 0;
         };
@@ -278,6 +319,11 @@ impl Game {
             0
         };
         let mut generic = artifact.saturating_add(row.ordinary.next_spell_generic_reduction);
+        for grant in &row.next_subtypes {
+            if subtypes.has(card, grant.subtype) {
+                generic = generic.saturating_add(grant.generic);
+            }
+        }
         if kinds & (4 | 8) != 0 {
             generic = generic.saturating_add(row.ordinary.next_instant_sorcery_generic_reduction);
         }
@@ -306,8 +352,17 @@ impl Game {
                 .player_cast_grants_view(player.index())
                 .is_some_and(|row| row.next_red_or_green_creature_free > 0)
     }
-    pub(super) fn consume_turn_cast_grants(&mut self, player: Player, card: Card, kinds: u16) {
+    pub(super) fn consume_turn_cast_grants(
+        &mut self,
+        player: Player,
+        card: Card,
+        kinds: u16,
+        subtypes: GrantedSubtypes,
+    ) {
         if let Some(rows) = self.state.turn_cast_grants.as_mut() {
+            rows[player.index()]
+                .next_subtypes
+                .retain(|grant| !subtypes.has(card, grant.subtype));
             let row = &mut rows[player.index()].ordinary;
             row.next_spell_generic_reduction = 0;
             if kinds & (4 | 8) != 0 {
@@ -323,6 +378,7 @@ impl Game {
                 row.ordinary == PlayerCastGrantsView::default()
                     && row.colored.is_empty()
                     && row.kinds.is_empty()
+                    && row.next_subtypes.is_empty()
             }) {
                 self.state.turn_cast_grants = None;
             }

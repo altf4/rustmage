@@ -4501,6 +4501,11 @@ pub enum Instruction {
     SolveSource,
     /// Accumulate a generic discount on the controller's next spell through cleanup.
     ReduceNextSpellCostThisTurn(u32),
+    /// The next spell with this subtype uses the reduction even if it has no generic cost.
+    ReduceNextSubtypeSpellCostThisTurn {
+        subtype: &'static str,
+        amount: u32,
+    },
     /// Sample the generic discount now; consume it on the next instant or sorcery cast.
     ReduceNextInstantSorceryCostThisTurn(AmountValue),
     ReduceArtifactSpellCostsThisTurn(u32),
