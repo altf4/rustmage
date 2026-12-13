@@ -922,6 +922,8 @@ pub enum StaticAbilityFragment {
     },
     /// Give enchanted Equipment a static ability modifying the creature it equips.
     EnchantedEquipmentGrantsBonus(EquipmentSpec),
+    /// The equipped creature has a static ability granting itself these keywords while untapped.
+    EquippedCreatureGrantsSelfKeywordsWhileUntapped(Keywords),
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,

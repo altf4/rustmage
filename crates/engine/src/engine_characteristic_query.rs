@@ -1772,6 +1772,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         _ => None,
                     },
                     static_rule: match grant.kind {
+                        ability_order::GrantedAbilityKind::UntappedSelfKeywords(keywords) =>
+                            Some(ability_evaluation::GrantedStaticRule::UntappedSelfKeywords(keywords)),
                         ability_order::GrantedAbilityKind::EquippedCreatureBonus => {
                             Some(ability_evaluation::GrantedStaticRule::EquippedCreatureBonus)
                         }

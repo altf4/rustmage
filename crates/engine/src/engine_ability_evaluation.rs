@@ -7,7 +7,7 @@ use super::ability_order::{
 };
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{AbilityLayer, EquipmentSpec, StaticAbilityFragment};
+use crate::cards::{AbilityLayer, StaticAbilityFragment};
 
 /// One live qualifier for actual, full-layer, and projected funding queries.
 pub(super) fn controlled_subtype_keywords<W: CharacteristicWorld + ?Sized>(
@@ -93,26 +93,37 @@ pub(super) fn timestamp<W: CharacteristicWorld + ?Sized>(world: &W, source: Obje
         .expect("layer6 static provider has a shared entry/attachment timestamp")
 }
 
-fn equipped_creature_effect<W: CharacteristicWorld + ?Sized>(
+fn acquired_static_effect<W: CharacteristicWorld + ?Sized>(
     world: &W,
     grant: &LayerSixGrant,
-    bonus: EquipmentSpec,
-) -> Option<(CardId, LayerSixEffect)> {
-    let equipment = world.reference(grant.recipient);
-    let bearer = world.object(equipment.card).attached_to?;
-    if !world.attached(equipment, bearer.card) || world.kinds(bearer.card) & 1 == 0 {
-        return None;
-    }
+    fragment: StaticAbilityFragment,
+) -> Option<(CardId, LayerSixEffect, Option<Stats>)> {
+    let source = world.reference(grant.recipient);
+    let (recipient, keywords, stats) = match fragment {
+        StaticAbilityFragment::EnchantedEquipmentGrantsBonus(bonus) => {
+            let bearer = world.object(source.card).attached_to?;
+            if !world.attached(source, bearer.card) || world.kinds(bearer.card) & 1 == 0 {
+                return None;
+            }
+            (bearer.card, bonus.keywords, Some(bonus.stats))
+        }
+        StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(keywords)
+            if !world.object(source.card).tapped =>
+        {
+            (source.card, keywords, None)
+        }
+        _ => return None,
+    };
     let acquisition = grant.abilities[0];
     // CR 613.7a: the granted static ability uses the later of its source's
     // current timestamp and the timestamp of the granting effect.
-    let equipment_time = world
+    let source_time = world
         .roles()
         .and_then(|roles| {
             roles
                 .ability_timestamps
                 .iter()
-                .find(|row| row.source == equipment)
+                .find(|row| row.source == source)
                 .map(|row| row.timestamp)
         })
         .or_else(|| {
@@ -120,24 +131,25 @@ fn equipped_creature_effect<W: CharacteristicWorld + ?Sized>(
                 .temporary_copy_rows_state()
                 .as_ref()?
                 .iter()
-                .find(|row| row.object == equipment)?
+                .find(|row| row.object == source)?
                 .layers
                 .last()
                 .map(|layer| layer.value.provider_timestamp)
         });
     Some((
-        bearer.card,
+        recipient,
         LayerSixEffect {
             provider: None,
             started_earlier: false,
-            timestamp: equipment_time.unwrap_or(0).max(acquisition.timestamp),
-            recipients: vec![bearer.card],
-            action: LayerSixAction::EquippedCreatureBonus {
-                equipment: equipment.card,
+            timestamp: source_time.unwrap_or(0).max(acquisition.timestamp),
+            recipients: vec![recipient],
+            action: LayerSixAction::AcquiredStaticKeywords {
+                source: source.card,
                 acquisition,
-                keywords: bonus.keywords,
+                keywords,
             },
         },
+        stats,
     ))
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -173,13 +185,31 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
     };
     let activated = |index| key(GrantedAbilityKind::ActivatedTemplate(index));
     let triggered = |index| key(GrantedAbilityKind::TriggeredTemplate(index));
-    if let StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_) = fragment {
-        return (world.attached(source, id) && world.is_equipment(id)).then(|| LayerSixGrant {
+    if matches!(
+        fragment,
+        StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
+            | StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
+    ) {
+        if !world.attached(source, id) {
+            return None;
+        }
+        let ability = match *fragment {
+            StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_) if world.is_equipment(id) => {
+                GrantedAbilityKind::EquippedCreatureBonus
+            }
+            StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(keywords)
+                if world.is_equipment(source.card) && world.kinds(id) & 1 != 0 =>
+            {
+                GrantedAbilityKind::UntappedSelfKeywords(keywords)
+            }
+            _ => return None,
+        };
+        return Some(LayerSixGrant {
             recipient: id,
             toxic: 0,
             requires_toxic: false,
             keywords: Keywords::NONE,
-            abilities: vec![key(GrantedAbilityKind::EquippedCreatureBonus)],
+            abilities: vec![key(ability)],
             mana: Vec::new(),
         });
     }
@@ -1004,6 +1034,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                         fragment,
                         StaticAbilityFragment::SourceEntryModeActivation { .. }
                             | StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
+                        | StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
                             | StaticAbilityFragment::ControlledCreatureCounterRule { .. }
                             | StaticAbilityFragment::SourceMaxSpeedActivation(_)
                             | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
@@ -1280,6 +1311,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::AttachmentKeywords(..)
                         | StaticAbilityFragment::AttachmentConditionalBonus { .. }
                         | StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
+                        | StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
                         | StaticAbilityFragment::AttachmentEntryTurnKeywords(..)
                         | StaticAbilityFragment::AttachmentAttackingKeywords(..)
                         | StaticAbilityFragment::AdditionalTriggers {
@@ -1452,12 +1484,12 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                                     timestamp: time,
                                 },
                             ) {
-                                if let StaticAbilityFragment::EnchantedEquipmentGrantsBonus(bonus) =
-                                    fragment
-                                    && let Some((bearer, effect)) =
-                                        equipped_creature_effect(world, &row, *bonus)
+                                if let Some((recipient, effect, bonus)) =
+                                    acquired_static_effect(world, &row, *fragment)
                                 {
-                                    equipped_bonuses.push((bearer, effects.len(), bonus.stats));
+                                    if let Some(stats) = bonus {
+                                        equipped_bonuses.push((recipient, effects.len(), stats));
+                                    }
                                     effects.push(effect);
                                 }
                                 rows.push(row);
@@ -1855,6 +1887,7 @@ pub enum GrantedStaticRule {
     PlaneswalkerAttackLimit,
     EquippedCreatureDeathMultiplier,
     EquippedCreatureBonus,
+    UntappedSelfKeywords(Keywords),
     LookAtLibraryTop,
     ProtectionFromSubtype(&'static str),
 }

@@ -64,16 +64,15 @@ impl Game {
                         group.fragments.iter().any(|fragment| {
                             matches!(
                                 fragment,
-                                crate::cards::StaticAbilityFragment::EnchantedEquipmentGrantsBonus(
-                                    _
-                                )
+                                crate::cards::StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
+                                    | crate::cards::StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
                             )
                         })
                     })
             })
         {
-            // Equipment with only activated abilities first needs an object timestamp
-            // when an attached Aura gives it a static effect and it is re-equipped.
+            // An otherwise untracked permanent can acquire a timestamped static ability
+            // from an attachment before it receives a new object timestamp.
             self.state
                 .roles
                 .get_or_insert_default()

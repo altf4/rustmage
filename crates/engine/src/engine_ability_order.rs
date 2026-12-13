@@ -12,6 +12,7 @@ pub(super) enum GrantedAbilityKind {
     PlaneswalkerAttackLimit,
     EquippedCreatureDeathMultiplier,
     EquippedCreatureBonus,
+    UntappedSelfKeywords(Keywords),
     LookAtLibraryTop,
     ProtectionFromSubtype(&'static str),
 }
@@ -146,8 +147,8 @@ pub(super) enum LayerSixAction {
         mana: GrantedManaAbility,
         activation: Option<GrantedAbilityKey>,
     },
-    EquippedCreatureBonus {
-        equipment: CardId,
+    AcquiredStaticKeywords {
+        source: CardId,
         acquisition: GrantedAbilityKey,
         keywords: Keywords,
     },
@@ -345,18 +346,18 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 } => Some((source, acquisition)),
                 _ => None,
             };
-            let equipment_grant = match effect.action {
-                LayerSixAction::EquippedCreatureBonus {
-                    equipment,
+            let static_grant = match effect.action {
+                LayerSixAction::AcquiredStaticKeywords {
+                    source,
                     acquisition,
                     ..
-                } => Some((equipment, acquisition)),
+                } => Some((source, acquisition)),
                 _ => None,
             };
             let Some(source) = effect
                 .provider
                 .or_else(|| acquired.map(|(source, _)| source))
-                .or_else(|| equipment_grant.map(|(equipment, _)| equipment))
+                .or_else(|| static_grant.map(|(source, _)| source))
             else {
                 continue;
             };
@@ -369,18 +370,18 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                     && match other.action {
                         LayerSixAction::Remove | LayerSixAction::RemoveAndGrant(_) => true,
                         LayerSixAction::RemovePrintedAndGrant(_) => {
-                            acquired.is_none() && equipment_grant.is_none()
+                            acquired.is_none() && static_grant.is_none()
                         }
                         LayerSixAction::GrantSelf(timestamp) => {
                             acquired.is_some_and(|(_, acquisition)| timestamp == acquisition)
                         }
                         _ => false,
                     };
-                let gains_static_ability = equipment_grant.is_some_and(|(equipment, grant)| {
+                let gains_static_ability = static_grant.is_some_and(|(source, grant)| {
                     other
                         .grants()
                         .iter()
-                        .any(|row| row.recipient == equipment && row.abilities.contains(&grant))
+                        .any(|row| row.recipient == source && row.abilities.contains(&grant))
                 });
                 let donor_dependency = match &effect.action {
                     LayerSixAction::InheritActivations {
@@ -409,13 +410,13 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         let next = next_effect(&pending, &dependencies, &times);
         let effect = &effects[next];
         pending[next] = false;
-        if let LayerSixAction::EquippedCreatureBonus {
-            equipment,
+        if let LayerSixAction::AcquiredStaticKeywords {
+            source,
             acquisition,
             keywords,
         } = effect.action
         {
-            if objects[equipment as usize].grants.contains(&acquisition) {
+            if objects[source as usize].grants.contains(&acquisition) {
                 started[next] = true;
                 for &recipient in &effect.recipients {
                     objects[recipient as usize].grant_keywords(keywords);
@@ -550,7 +551,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 | LayerSixAction::RemoveKeywordsAndGrant { .. }
                 | LayerSixAction::InheritActivations { .. }
                 | LayerSixAction::SelfGrantedMana { .. }
-                | LayerSixAction::EquippedCreatureBonus { .. }
+                | LayerSixAction::AcquiredStaticKeywords { .. }
                 | LayerSixAction::SelfGrantedKeywords { .. } => unreachable!(),
                 LayerSixAction::RemoveSubtypeMana => {
                     object.mana.retain(|ability| !ability.subtype_derived);
