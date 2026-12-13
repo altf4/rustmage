@@ -100,6 +100,44 @@ fn two_different_damage_budgets_survive_serialization_and_respect_the_counter_re
 }
 
 #[test]
+fn dragons_fire_uses_the_chosen_dragons_last_power_after_slip_out_the_back() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let dragon = put(&mut game, p, "Shivan Dragon", Zone::Battlefield);
+    let victim = put(&mut game, p.other(), "Gigantosaurus", Zone::Battlefield);
+    let fire = put(&mut game, p, "Dragon's Fire", Zone::Hand);
+    let slip = put(&mut game, p, "Slip Out the Back", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: fire });
+    act(&mut game, Action::ChooseCastBehold { pay: true });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(victim),
+        },
+    );
+    pay(&mut game);
+    let costs = game.observe(p).cast_costs.unwrap();
+    let clause = costs
+        .clauses
+        .iter()
+        .position(|c| c.clause == CastCostClause::Behold("Dragon"))
+        .unwrap() as u16;
+    act(&mut game, Action::ChooseCastCost { clause });
+    let source = game.object_ref(dragon);
+    replay_observed_choice(&mut game, Action::ChooseBeholdCost { object: source });
+    let mut unchanged = game.clone();
+    settle(&mut unchanged);
+    assert_eq!(unchanged.object_view(victim).damage, 5);
+    cast(&mut game, slip, Some(Target::Card(dragon)));
+    act(&mut game, Action::Pass);
+    replay_observed_choice(&mut game, Action::Pass);
+    assert_eq!(game.object_ref(dragon), source);
+    assert_eq!(game.object_view(dragon).zone, Zone::PhasedOut);
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).damage, 6);
+}
+
+#[test]
 fn the_optional_dragon_reveal_keeps_the_hand_private_until_that_cost_is_paid() {
     const DRAGONS_FIRE: Card = Card::from_catalogue_id(8559);
     const INFERNO: Card = Card::from_catalogue_id(8571);
