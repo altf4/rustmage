@@ -490,15 +490,19 @@ fn exile_through_combat(game: &mut Game, player: Player, attacker: CardId) {
     game.state.step = Step::Attackers;
     act(game, Action::Attack { card: attacker });
     act(game, Action::FinishAttackers);
+    let mut triggered = false;
     for _ in 0..48 {
-        if !game.state.stack.is_empty() {
-            settle(game);
+        triggered |= !game.state.stack.is_empty();
+        if triggered && game.state.stack.is_empty() && game.state.pending == Pending::Priority {
             return;
         }
         choose(game, |action| {
             matches!(
                 action,
-                Action::Pass | Action::FinishBlockers | Action::AssignDamage { .. }
+                Action::Pass
+                    | Action::FinishBlockers
+                    | Action::AssignDamage { .. }
+                    | Action::PutTrigger { .. }
             )
         });
     }
@@ -565,6 +569,150 @@ fn class_level_and_controller_gate_play_while_original_look_and_hidden_markers_p
         assert!(branch.can_view_hideaway(p, object));
         assert!(!branch.can_view_hideaway(p.other(), object));
         reject(&mut branch, announce);
+    }
+}
+
+#[test]
+fn each_rogue_class_has_a_public_exile_pile_with_private_card_identities() {
+    let class = Card::from_name("Stormchaser's Talent").unwrap();
+    let _scope = fixture_rules::activate(&[(class, &ROGUE)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let sources = [0, 1].map(|_| {
+            let id = spawn(&mut game, player, class, Zone::Battlefield);
+            game.object_ref(id)
+        });
+        let attacker = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let hidden = ["Grizzly Bears", "Island"]
+            .map(|name| put(&mut game, player.other(), name, Zone::Library));
+        exile_through_combat(&mut game, player, attacker);
+        let informed = game.observe(player);
+        let public = game.observe(player.other());
+        assert_eq!(informed.face_down_exile_links, public.face_down_exile_links);
+        assert_eq!(public.face_down_exile_links.len(), 2);
+        assert_ne!(
+            public.face_down_exile_links[0].marker,
+            public.face_down_exile_links[1].marker
+        );
+        assert!(public.linked_exile.is_empty());
+        assert!(public.objects.iter().all(|row| !hidden.contains(&row.id)));
+        for source in sources {
+            let pile = public
+                .face_down_exile_links
+                .iter()
+                .find(|row| row.source == source)
+                .unwrap();
+            let link = informed
+                .linked_exile
+                .iter()
+                .find(|row| row.source == source)
+                .unwrap();
+            assert_eq!(pile.owner, player.other());
+            assert!(hidden.contains(&link.exiled.card));
+            assert_eq!(game.face_down_exile_marker(link.exiled), Some(pile.marker));
+        }
+    }
+}
+
+#[test]
+fn a_stolen_class_commits_to_disguise_before_the_new_controller_sees_the_card() {
+    let class = Card::from_name("Stormchaser's Talent").unwrap();
+    let smuggler = Card::from_name("Bubble Smuggler").unwrap();
+    let _scope = fixture_rules::activate(&[(class, &ROGUE)]);
+    for original in [Player::P0, Player::P1] {
+        let actor = original.other();
+        let mut public_actions = None;
+        for hidden in [smuggler, Card::Forest] {
+            let mut game = scenario(original);
+            let class = spawn(&mut game, original, class, Zone::Battlefield);
+            let attacker = put(&mut game, original, "Hill Giant", Zone::Battlefield);
+            let card = spawn(&mut game, actor, hidden, Zone::Library);
+            exile_through_combat(&mut game, original, attacker);
+            main_phase(&mut game, original);
+            raise_class(&mut game, original, class);
+            let source = game.object_ref(class);
+            let object = game.object_ref(card);
+            game.record_control(source, actor, None);
+            main_phase(&mut game, actor);
+            game.state.players[actor.index()].mana = [0, 3, 0, 0, 0, 0];
+            assert!(!game.can_view_hideaway(actor, object));
+            let actions = game.observe(actor).actions;
+            if let Some(previous) = &public_actions {
+                assert_eq!(previous, &actions);
+            }
+            public_actions = Some(actions);
+            let marker = game.face_down_exile_marker(object).unwrap();
+            let disguise = Action::AttemptHiddenLinkedDisguise { source, marker };
+            let normal = Action::AttemptHiddenLinkedPlay { source, marker };
+            let known_method = Action::AnnounceLinkedAlternative {
+                object,
+                source,
+                method: CastMethod::Disguise,
+            };
+            reject(&mut game, known_method.clone());
+            let mut mistimed = game.clone();
+            mistimed.state.step = Step::End;
+            reject(&mut mistimed, disguise.clone());
+            assert!(!mistimed.can_view_hideaway(actor, object));
+            let snapshot = game.snapshot();
+            let mut branch = apply_both(&mut game, actor, disguise);
+            if hidden == smuggler {
+                pay(&mut game);
+                let item = game.state.stack.last().unwrap();
+                assert_eq!(item.cast.unwrap().method, CastMethod::Disguise);
+                assert_eq!(
+                    item.source.unwrap().card,
+                    Card::from_name("@face-down/disguise").unwrap()
+                );
+                assert_eq!(
+                    game.observe(actor).face_down_spells[0].underlying,
+                    Some(smuggler)
+                );
+            } else {
+                assert_eq!(game.state.pending, Pending::Priority);
+                assert_eq!(game.object_view(card).zone, Zone::Exile);
+                assert!(!game.can_view_hideaway(actor, object));
+                assert_eq!(game.face_down_exile_marker(object), Some(marker));
+            }
+            branch.restore(&snapshot).unwrap();
+            act(&mut branch, normal);
+            assert!(branch.can_view_hideaway(actor, object));
+            assert_eq!(
+                branch.state.pending,
+                Pending::RevealedLinkedPlay {
+                    player: actor,
+                    source,
+                    object
+                }
+            );
+            reject(&mut branch, known_method);
+            if hidden == smuggler {
+                act(
+                    &mut branch,
+                    Action::AnnounceLinkedPaid {
+                        source,
+                        object,
+                        face: CastFace::Normal,
+                        flash_surcharge: false,
+                    },
+                );
+                pay(&mut branch);
+                assert_eq!(
+                    branch.state.stack.last().unwrap().source.unwrap().card,
+                    smuggler
+                );
+            } else {
+                act(
+                    &mut branch,
+                    Action::PlayLinkedPaidLand {
+                        source,
+                        object,
+                        face: CastFace::Normal,
+                    },
+                );
+                assert_eq!(branch.object_view(card).zone, Zone::Battlefield);
+            }
+        }
     }
 }
 

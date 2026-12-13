@@ -686,6 +686,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::Keep | Action::FinishOpeningHand => 100,
             Action::BeginOnBattlefield { .. } => 110,
             Action::Mulligan => -100,
+            Action::AttemptHiddenLinkedDisguise { .. } => -2,
             Action::PlayLand { .. }
             | Action::PlayTaxedExileLand { .. }
             | Action::PlayExileAllowanceLand { .. }

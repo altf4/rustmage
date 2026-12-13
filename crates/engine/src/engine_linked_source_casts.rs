@@ -181,9 +181,29 @@ impl Game {
                     || (!self.casting_prohibited_for(player)
                         && !self.nonhand_cast_prohibited(player))
             }) && let Some(marker) = self.face_down_exile_marker(object)
-                && emit(Action::AttemptHiddenLinkedPlay { source, marker })
             {
-                return true;
+                if emit(Action::AttemptHiddenLinkedPlay { source, marker }) {
+                    return true;
+                }
+                // The controller must choose whether to propose a face-down spell
+                // before seeing the card. Only public restrictions may gate this action.
+                if class
+                    && !self.casting_prohibited_for(player)
+                    && !self.nonhand_cast_prohibited(player)
+                    && self
+                        .spell_cast_timing(
+                            player,
+                            Card::from_name("@face-down/disguise")
+                                .expect("disguise spell definition"),
+                            self.linked_play_sorcery_timing(player),
+                            false,
+                            &[],
+                        )
+                        .available()
+                    && emit(Action::AttemptHiddenLinkedDisguise { source, marker })
+                {
+                    return true;
+                }
             }
         }
         false
@@ -256,7 +276,7 @@ impl Game {
             if self.casting_prohibited_for(player) || self.nonhand_cast_prohibited(player) {
                 return false;
             }
-            if self.visit_linked_alternatives(player, object, source, emit) {
+            if self.visit_linked_alternatives(player, object, source, false, emit) {
                 return true;
             }
             let exile_zero = self.exile_zero_providers(player);
@@ -325,6 +345,7 @@ impl Game {
         player: Player,
         source: ObjectRef,
         marker: u64,
+        disguise: bool,
     ) {
         // Each hand/upkeep instruction exiles a single card in its own publicly
         // distinguishable pile (CR 406.4). Before commitment only its opaque marker is offered.
@@ -340,6 +361,22 @@ impl Game {
             })
             .unwrap()
             .exiled;
+        if disguise {
+            // Query the exact permission without publishing the hidden identity.
+            // Unlike a face-up proposal, CR 406.3a leaves this card face down.
+            let permission = self.with_exile_face_up(object, |game| {
+                game.permitted_linked_alternative(player, object, source, CastMethod::Disguise)
+            });
+            if let Some(permission) = permission {
+                self.start_permitted_linked_alternative(
+                    player,
+                    object,
+                    CastMethod::Disguise,
+                    permission,
+                );
+            }
+            return;
+        }
         if self.with_exile_face_up(object, |game| {
             game.visit_revealed_linked_play(player, source, object, &mut |_| true)
         }) {
@@ -591,7 +628,7 @@ impl Game {
                     }
                 }
             }
-            if self.visit_linked_alternatives(player, object, source, emit) {
+            if self.visit_linked_alternatives(player, object, source, true, emit) {
                 return true;
             }
             for face in CastFace::choices(self.state.objects[card as usize].card) {
@@ -753,6 +790,7 @@ impl Game {
         player: Player,
         object: ObjectRef,
         source: ObjectRef,
+        allow_disguise: bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let card = object.card;
@@ -760,36 +798,51 @@ impl Game {
             && self.state.step == Step::Blockers
             && self.has_sneak_cost(player, card))
         .then_some(CastMethod::Sneak);
-        for method in std::iter::once(CastMethod::Disguise).chain(sneak) {
-            let Some(permission) =
-                self.linked_alternative_permission(player, object, source, method)
-            else {
-                continue;
-            };
-            if self.permitted_cast_with_alternative(
-                player,
-                card,
-                method,
-                CastFace::Normal,
-                self.linked_play_sorcery_timing(player),
-                false,
-                None,
-                None,
-                None,
-                false,
-                cast_permissions::OriginAlternative {
-                    linked_exile_paid: Some(permission),
-                    ..Default::default()
-                },
-            ) && emit(Action::AnnounceLinkedAlternative {
-                object,
-                source,
-                method,
-            }) {
+        for method in allow_disguise
+            .then_some(CastMethod::Disguise)
+            .into_iter()
+            .chain(sneak)
+        {
+            if self
+                .permitted_linked_alternative(player, object, source, method)
+                .is_some()
+                && emit(Action::AnnounceLinkedAlternative {
+                    object,
+                    source,
+                    method,
+                })
+            {
                 return true;
             }
         }
         false
+    }
+
+    fn permitted_linked_alternative(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        source: ObjectRef,
+        method: CastMethod,
+    ) -> Option<LinkedExilePaidCast> {
+        let permission = self.linked_alternative_permission(player, object, source, method)?;
+        self.permitted_cast_with_alternative(
+            player,
+            object.card,
+            method,
+            CastFace::Normal,
+            self.linked_play_sorcery_timing(player),
+            false,
+            None,
+            None,
+            None,
+            false,
+            cast_permissions::OriginAlternative {
+                linked_exile_paid: Some(permission),
+                ..Default::default()
+            },
+        )
+        .then_some(permission)
     }
 
     pub(super) fn start_linked_alternative(
@@ -818,6 +871,16 @@ impl Game {
         let permission = self
             .linked_alternative_permission(player, object, source, method)
             .expect("approved linked casting permission");
+        self.start_permitted_linked_alternative(player, object, method, permission);
+    }
+
+    fn start_permitted_linked_alternative(
+        &mut self,
+        player: Player,
+        object: ObjectRef,
+        method: CastMethod,
+        permission: LinkedExilePaidCast,
+    ) {
         let mut item = match method {
             CastMethod::Disguise => {
                 let mut item = self.cast_disguised_item(player, object.card);

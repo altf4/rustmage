@@ -260,9 +260,10 @@ impl Game {
                 .declared_attack_history
                 .as_ref()
                 .is_some_and(|h| {
-                    h.combat_rows()
-                        .iter()
-                        .any(|row| row.view.player == player && row.view.subtypes.contains(wanted))
+                    h.combat_rows().iter().any(|row| {
+                        row.view.player == player
+                            && row.view.granted_subtypes.has(row.view.definition, wanted)
+                    })
                 })
         })
     }

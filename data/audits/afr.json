@@ -3003,7 +3003,7 @@
         "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
       },
       "existing_definition": null,
-      "rules_and_scenarios": "Blue 1/1 Faerie Dragon, flying. Each qualifying natural 20 creates a token. Ignored dice do not create tokens."
+      "rules_and_scenarios": "Blue 1/1 Faerie Dragon with flying. Feywild Trickster creates one whenever its controller rolls one or more dice, including a non-20 result. Rolling additional dice in the same event does not create extra tokens."
     },
     {
       "name": "The Atropal",

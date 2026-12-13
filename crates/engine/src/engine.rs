@@ -1182,6 +1182,7 @@ define_actions! {
     PlayLinkedFreeLand { object: ObjectRef, source: ObjectRef, face: CastFace },
     PlayLinkedPaidLand { object: ObjectRef, source: ObjectRef, face: CastFace },
     AttemptHiddenLinkedPlay { source: ObjectRef, marker: u64 },
+    AttemptHiddenLinkedDisguise { source: ObjectRef, marker: u64 },
     AnnounceLinkedWaterbend { object: ObjectRef, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     AnnounceLinkedExileCounterCost { card: CardId, source: ObjectRef, face: CastFace, flash_surcharge: bool },
     FinishGraveyardSymbolCost,
@@ -4642,7 +4643,7 @@ pub struct ExileLink {
     pub return_zone: Zone,
 }
 
-/// Public pile identity for a face-down card exiled by a linked replacement.
+/// Public pile identity for a face-down card exiled by a linked ability.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct FaceDownExileLinkView {
     pub marker: u64,
@@ -9664,7 +9665,10 @@ impl Game {
                 self.start_taxed_exile_cast(actor, object, face, method, flash_surcharge, surcharge)
             }
             Action::AttemptHiddenLinkedPlay { source, marker } => {
-                self.attempt_hidden_linked_play(actor, source, marker);
+                self.attempt_hidden_linked_play(actor, source, marker, false);
+            }
+            Action::AttemptHiddenLinkedDisguise { source, marker } => {
+                self.attempt_hidden_linked_play(actor, source, marker, true);
             }
             Action::PlayLand { .. }
             | Action::PlayResolutionLandBack { .. }

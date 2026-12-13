@@ -725,7 +725,7 @@ impl Game {
         object: ObjectRef,
         viewers: u8,
         hideaway_source: Option<ObjectRef>,
-    ) {
+    ) -> &mut HiddenExile {
         let data = self.state.linked_choices.get_or_insert_default();
         let hidden = data.hidden.entry(object).or_insert_with(|| {
             data.last_public_exile_marker = data
@@ -740,6 +740,7 @@ impl Game {
             }
         });
         hidden.viewers |= viewers;
+        hidden
     }
     pub(super) fn copy_face_down_exile_knowledge(&mut self, from: ObjectRef, to: ObjectRef) {
         if let Some(hidden) = self
@@ -749,14 +750,7 @@ impl Game {
             .and_then(|data| data.hidden.get(&from))
             .copied()
         {
-            self.record_hidden_exile(to, hidden.viewers, hidden.hideaway_source);
-            self.state
-                .linked_choices
-                .as_mut()
-                .unwrap()
-                .hidden
-                .get_mut(&to)
-                .unwrap()
+            self.record_hidden_exile(to, hidden.viewers, hidden.hideaway_source)
                 .public_source = hidden.public_source;
         }
     }
@@ -794,16 +788,17 @@ impl Game {
         origin: Option<u64>,
         object: ObjectRef,
     ) {
-        self.remember_face_down_exile(object, 0, None);
-        self.state
-            .linked_choices
-            .as_mut()
-            .unwrap()
-            .hidden
-            .get_mut(&object)
-            .unwrap()
-            .public_source = Some(source);
+        self.record_linked_face_down_pile(object, 0, Some(source));
         self.link_exile_to_ability(source, origin, object);
+    }
+    pub(super) fn record_linked_face_down_pile(
+        &mut self,
+        object: ObjectRef,
+        viewers: u8,
+        source: Option<ObjectRef>,
+    ) {
+        self.record_hidden_exile(object, viewers, None)
+            .public_source = source;
     }
     pub(super) fn face_down_exile_links(&self) -> Vec<FaceDownExileLinkView> {
         let mut links: Vec<_> = self

@@ -264,7 +264,11 @@ impl Game {
             for event in &events {
                 if event.was_card && event.moved && event.destination == Zone::Exile {
                     for object in event.objects_after() {
-                        self.remember_face_down_exile(object, viewers, None);
+                        self.record_linked_face_down_pile(
+                            object,
+                            viewers,
+                            item.source.map(|source| source.object),
+                        );
                     }
                 }
             }
