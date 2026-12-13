@@ -3,9 +3,11 @@ use rustmage::{
     Action, Card, CardId, CounterKind, Game, Keywords, ObjectView, Player, Target, Zone,
 };
 
+mod cards_and_life;
 mod learning;
 mod lessons;
 mod mastery_and_copies;
+mod modal_effects;
 
 fn visible(game: &Game, viewer: Player, card: CardId) -> ObjectView {
     game.observe(viewer)
@@ -58,6 +60,19 @@ fn finish_targets(game: &mut Game) {
         act(game, Action::FinishTargets);
     }
     pay(game);
+}
+
+fn finish_if_asked(game: &mut Game) {
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    if game
+        .legal_actions()
+        .iter()
+        .any(|a| matches!(a, Action::PayCosts { .. }))
+    {
+        pay(game);
+    }
 }
 
 fn resolve_triggers(game: &mut Game, viewer: Player) {
