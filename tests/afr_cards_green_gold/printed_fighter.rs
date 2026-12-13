@@ -115,3 +115,57 @@ fn fighter_class_can_require_a_targeted_creature_to_block_each_attacker_if_able(
         }
     }
 }
+
+#[test]
+fn two_fighter_class_attack_triggers_keep_their_respective_attackers() {
+    let player = Player::P0;
+    let mut root = scenario(player);
+    let class = put(&mut root, player, "Fighter Class", Zone::Battlefield);
+    let left = put(&mut root, player, "Grizzly Bears", Zone::Battlefield);
+    let right = put(&mut root, player, "Bear Cub", Zone::Battlefield);
+    let blocker = put(&mut root, player.other(), "Hill Giant", Zone::Battlefield);
+    gain_level(&mut root, class, 0);
+    gain_level(&mut root, class, 1);
+    attackers(&mut root, &[left, right]);
+    let waiting = root.observe(player).waiting_triggers;
+    assert_eq!(waiting.len(), 2);
+    for (chosen, other) in [(left, right), (right, left)] {
+        let mut game = root.clone();
+        let packet = waiting
+            .iter()
+            .find(|p| {
+                p.event_object
+                    .as_ref()
+                    .is_some_and(|e| e.object == game.object_ref(chosen))
+            })
+            .unwrap();
+        take(&mut game, Action::PutTrigger { id: packet.id });
+        take(&mut game, target(blocker));
+        let other_ref = game.object_ref(other);
+        reach(&mut game, |view| {
+            view.actions.contains(&Action::FinishTargets)
+                && view
+                    .announcing
+                    .as_ref()
+                    .and_then(|p| p.event_object.as_ref())
+                    .is_some_and(|e| e.object == other_ref)
+        });
+        take(&mut game, Action::FinishTargets);
+        let must_block = Action::Block {
+            blocker,
+            attacker: chosen,
+        };
+        reach_action(&mut game, must_block.clone());
+        reject(
+            &mut game,
+            Action::Block {
+                blocker,
+                attacker: other,
+            },
+        );
+        reject(&mut game, Action::FinishBlockers);
+        take(&mut game, must_block);
+        take(&mut game, Action::FinishBlockers);
+        assert_eq!(game.observe(player).blocks, [(blocker, chosen)]);
+    }
+}
