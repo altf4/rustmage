@@ -301,7 +301,8 @@ fn combat_damage_ventures_for_the_attacker_controller_including_an_opponents_aur
         act(&mut game, Action::FinishAttackers);
         assert!(game.observe(p).stack.is_empty());
         if name == "Yuan-Ti Malison" {
-            assert!(!game.can_block_pair(blocker, attacker));
+            reach(&mut game, &Action::FinishBlockers);
+            reject(&mut game, Action::Block { blocker, attacker });
         }
         let power = visible(&game, p, attacker).power;
         let life = game.observe(p).players[p.other().index()].life;
