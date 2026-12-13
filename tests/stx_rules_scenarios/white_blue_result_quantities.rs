@@ -158,6 +158,11 @@ fn an_unannounced_x_spell_can_be_funded_only_by_its_alternative_color_split() {
                 generic: 2,
                 colored: [0, 0, 0, 1, 0, 0],
             }],
+            cost_alternative_guard: Some(StepGuard::Expression {
+                value: StatValue::CONTROLLER_LANDS,
+                minimum: Some(1),
+                maximum: None,
+            }),
             ..CardExtras::EMPTY
         },
         ..CardRules::EMPTY
@@ -171,6 +176,9 @@ fn an_unannounced_x_spell_can_be_funded_only_by_its_alternative_color_split() {
     game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 5];
     reject(&mut game, begin.clone());
     game.state.players[p.index()].mana = [0, 0, 0, 1, 0, 4];
+    reject(&mut game, begin.clone());
+    let land = put(&mut game, p, "Forest", Zone::Battlefield);
+    game.state.objects[land as usize].tapped = true;
     act(&mut game, begin);
     reject(&mut game, Action::ChooseX { value: 3 });
     act(&mut game, Action::ChooseX { value: 2 });
