@@ -13,6 +13,13 @@ pub struct DelayedTargetTriggerView {
     pub packet: SpellView,
 }
 impl DelayedTargetTriggerView {
+    pub(super) fn reads_departure_mana_value(&self) -> bool {
+        self.event == DelayedTargetEvent::DiesOnce
+            && self.packet.program().is_some_and(|(_, program)| {
+                program.contains(&Instruction::SearchCreatureBelowDepartureManaValueTapped)
+            })
+    }
+
     fn watches_departure(&self, subject: ObjectRef) -> bool {
         self.subject == subject
             || self.event == DelayedTargetEvent::FirstRememberedEntrantLeaves

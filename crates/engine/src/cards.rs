@@ -6723,6 +6723,8 @@ pub enum Instruction {
     /// with mana value at most the cost's frozen X.
     SearchLibraryAndOrGraveyardToBattlefieldUpToX(SearchFilter),
     SearchUniquelyNamedAuraForSourceAtMostEventManaValue,
+    /// Search for a creature of strictly lesser mana value than the departing event object.
+    SearchCreatureBelowDepartureManaValueTapped,
     /// Reveal one creature with exactly this mana value into hand, deferring shuffle to ShuffleAfterSearches.
     SearchCreatureExactManaValueWithoutShuffle(AmountValue),
     SearchCreatureManaValue {

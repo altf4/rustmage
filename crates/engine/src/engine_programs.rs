@@ -13334,6 +13334,7 @@ impl Game {
                     return;
                 }
                 Instruction::SearchCreatureManaValue { .. }
+                | Instruction::SearchCreatureBelowDepartureManaValueTapped
                 | Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
                 | Instruction::SearchUniquelyNamedAuraForSourceAtMostEventManaValue => {
                     let defer_shuffle = matches!(
@@ -13353,6 +13354,22 @@ impl Game {
                                 crate::SearchDestination::Hand,
                                 true,
                             )
+                        }
+                        Instruction::SearchCreatureBelowDepartureManaValueTapped => {
+                            let bound = item
+                                .event_object
+                                .as_ref()
+                                .and_then(|event| event.target_mana_value(self))
+                                .expect("captured departure mana value");
+                            let filter = match bound.checked_sub(1) {
+                                Some(maximum) => crate::SearchFilter::KindsManaValue {
+                                    kinds: 1,
+                                    minimum: 0,
+                                    maximum,
+                                },
+                                None => crate::SearchFilter::AnyOf(&[]),
+                            };
+                            (filter, crate::SearchDestination::Battlefield, false)
                         }
                         Instruction::SearchCreatureManaValue {
                             maximum,
@@ -13390,7 +13407,8 @@ impl Game {
                                 filter,
                                 maximum: 1,
                                 destination,
-                                tapped: false,
+                                tapped: instruction
+                                    == Instruction::SearchCreatureBelowDepartureManaValueTapped,
                                 reveal,
                             },
                             entry_counters: &[],

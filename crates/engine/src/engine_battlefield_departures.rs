@@ -295,7 +295,15 @@ impl Game {
                 })
             })
             .collect();
-        if sources.is_empty() {
+        let delayed = self
+            .state
+            .delayed_target_events
+            .as_deref()
+            .map_or(&[][..], Vec::as_slice);
+        let delayed_mana = delayed
+            .iter()
+            .any(DelayedTargetTriggerView::reads_departure_mana_value);
+        if sources.is_empty() && !delayed_mana {
             return None;
         }
         let reads_mana_value = sources.iter().any(|observer| {
@@ -315,12 +323,17 @@ impl Game {
         });
         let mut mana_values = Vec::new();
         let mut equipped_creatures = Vec::new();
-        if reads_mana_value || reads_equipment {
+        if reads_mana_value || reads_equipment || delayed_mana {
             for object in departing {
                 if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
                     continue;
                 }
-                if reads_mana_value {
+                if reads_mana_value
+                    || delayed_mana
+                        && delayed
+                            .iter()
+                            .any(|row| row.subject == object && row.reads_departure_mana_value())
+                {
                     mana_values.push((object, self.object_mana_value(object.card)));
                 }
                 if reads_equipment && self.is_creature(object.card) {
@@ -330,6 +343,9 @@ impl Game {
                     }
                 }
             }
+        }
+        if sources.is_empty() && mana_values.is_empty() {
+            return None;
         }
         Some(Arc::new(DepartureObservers {
             sources,
@@ -483,7 +499,9 @@ impl Game {
         if self.capture_token_entry_departure_facts(event, program) {
             return;
         }
-        let facts = if event.destination == Zone::Graveyard
+        let facts = if program.contains(&Instruction::SearchCreatureBelowDepartureManaValueTapped) {
+            EventObjectFacts::DepartureManaValue(event.granted_departure_mana_value)
+        } else if event.destination == Zone::Graveyard
             && event.was_card
             && program.contains(&Instruction::ReturnDepartedPermanentFaceDown)
         {
