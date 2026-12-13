@@ -1299,7 +1299,8 @@ impl Announcement {
             .kind;
         let costs = self.cast_costs.get_or_insert_with(Default::default);
         match kind {
-            EffectChoiceKind::SacrificeForGenericReduction => {
+            EffectChoiceKind::SacrificeForGenericReduction
+            | EffectChoiceKind::SacrificeForGenericReductionBy(_) => {
                 costs.sacrifice_discount_count = Some(count)
             }
             EffectChoiceKind::ExileHandForGenericReduction(_) => {

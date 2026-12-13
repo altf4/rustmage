@@ -2223,6 +2223,8 @@ pub enum EffectChoiceKind {
     SacrificePermanents(u32),
     /// Declare how many permanents to sacrifice. Each reduces the generic spell cost by one.
     SacrificeForGenericReduction,
+    /// Each declared sacrifice reduces this spell's generic cost by the chosen rate.
+    SacrificeForGenericReductionBy(u32),
     /// Declare how many untapped permanents to tap. Each reduces the generic spell cost by one.
     TapForGenericReduction,
     /// Declare how many cards of this color to exile from hand for {2} each.
@@ -2629,6 +2631,7 @@ impl EffectChoiceKind {
     pub(crate) fn generic_reduction_per_card(self) -> Option<u32> {
         match self {
             Self::SacrificeForGenericReduction | Self::TapForGenericReduction => Some(1),
+            Self::SacrificeForGenericReductionBy(amount) => Some(amount),
             Self::ExileHandForGenericReduction(_) => Some(2),
             _ => None,
         }
@@ -2639,7 +2642,9 @@ impl EffectChoiceKind {
             return None;
         }
         match self {
-            Self::SacrificeForGenericReduction => Some(Self::SacrificePermanents(count)),
+            Self::SacrificeForGenericReduction | Self::SacrificeForGenericReductionBy(_) => {
+                Some(Self::SacrificePermanents(count))
+            }
             Self::TapForGenericReduction => Some(Self::TapPermanents(count)),
             Self::ExileHandForGenericReduction(color) => {
                 Some(Self::ExileHandCardsOfColor { color, count })

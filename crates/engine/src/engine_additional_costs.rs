@@ -1863,6 +1863,7 @@ impl Game {
             | EffectChoiceKind::SacrificeDifferentNames(_)
             | EffectChoiceKind::SacrificePermanents(_)
             | EffectChoiceKind::SacrificeForGenericReduction
+            | EffectChoiceKind::SacrificeForGenericReductionBy(_)
             | EffectChoiceKind::TapForGenericReduction
             | EffectChoiceKind::ExileHandForGenericReduction(_)
             | EffectChoiceKind::ExileHandCardsOfColor { .. }
