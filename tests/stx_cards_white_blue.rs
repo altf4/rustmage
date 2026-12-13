@@ -1,0 +1,53 @@
+use crate::support::{act, cast, choose, pay, put, reject, scenario, settle};
+use rustmage::{
+    Action, Card, CardId, CounterKind, Game, Keywords, ObjectView, Player, Target, Zone,
+};
+
+mod lessons;
+
+fn visible(game: &Game, viewer: Player, card: CardId) -> ObjectView {
+    game.observe(viewer)
+        .objects
+        .into_iter()
+        .find(|view| view.id == card)
+        .expect("card visible in this scenario")
+}
+
+fn target(card: CardId) -> Action {
+    Action::ChooseTarget {
+        target: Target::Card(card),
+    }
+}
+
+fn passes(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+fn finish_targets(game: &mut Game) {
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    pay(game);
+}
+
+fn next_main(game: &mut Game, player: Player) {
+    for _ in 0..80 {
+        let observation = game.observe(player);
+        if observation.active == player && observation.step == rustmage::Step::Main1 {
+            return;
+        }
+        choose(game, |action| {
+            matches!(
+                action,
+                Action::Pass
+                    | Action::FinishAttackers
+                    | Action::FinishBlockers
+                    | Action::PutTrigger { .. }
+                    | Action::AssignDamage { .. }
+                    | Action::Discard { .. }
+            )
+        });
+    }
+    panic!("failed to reach the next main phase");
+}
