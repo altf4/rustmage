@@ -19,6 +19,7 @@ mod dungeons;
 mod equipment;
 mod external_play;
 mod green_gold;
+mod hidden_disguise_origins;
 mod payment_combat;
 mod spellbook;
 mod target_budgets;
