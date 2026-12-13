@@ -5641,6 +5641,11 @@ pub enum Instruction {
     ReflexiveSacrificedPower {
         ability: u16,
     },
+    /// As above, doubling the carried amount if the paid creature had this type.
+    ReflexiveSacrificedPowerWithSubtypeBonus {
+        ability: u16,
+        subtype: &'static str,
+    },
     /// Definition-only triggered header whose modes may each be chosen once per source incarnation.
     ModalOnce(&'static [SpellMode]),
     /// Finite, nonrepeating combinations bounded by the packet's captured X.

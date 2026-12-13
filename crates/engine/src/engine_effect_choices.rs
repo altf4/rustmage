@@ -4457,11 +4457,23 @@ impl Game {
                     .unwrap()
                     .program
                     .iter()
-                    .any(|i| matches!(i, Instruction::ReflexiveSacrificedPower { .. }))
-                    .then(|| {
+                    .find_map(|instruction| match instruction {
+                        Instruction::ReflexiveSacrificedPower { .. } => Some(None),
+                        Instruction::ReflexiveSacrificedPowerWithSubtypeBonus {
+                            subtype, ..
+                        } => Some(Some(*subtype)),
+                        _ => None,
+                    })
+                    .map(|bonus| {
                         assert_eq!(sacrifices.len(), 1, "one sacrifice for reflexive power");
                         let id = sacrifices[0].1;
-                        (self.object_ref(id), self.stats(id).power)
+                        let power = self.stats(id).power;
+                        let amount = if bonus.is_some_and(|subtype| self.has_subtype(id, subtype)) {
+                            power.checked_mul(2).capacity("sacrificed power exhausted")
+                        } else {
+                            power
+                        };
+                        (self.object_ref(id), amount)
                     });
                 self.sacrifice_batch(&sacrifices);
                 if remembers_controller_sacrifice {

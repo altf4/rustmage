@@ -7578,7 +7578,8 @@ impl Game {
                         self.queue_reflexive(&item, ability, None);
                     }
                 }
-                Instruction::ReflexiveSacrificedPower { ability } => {
+                Instruction::ReflexiveSacrificedPower { ability }
+                | Instruction::ReflexiveSacrificedPowerWithSubtypeBonus { ability, .. } => {
                     if item.sacrificed_power.is_some() {
                         self.queue_reflexive_objects(
                             &item,

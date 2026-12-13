@@ -264,7 +264,9 @@ impl Game {
         let follows = resolving.program[resolving.pc..].iter().any(|i| {
             matches!(
                 i,
-                Instruction::Reflexive { .. } | Instruction::ReflexiveSacrificedPower { .. }
+                Instruction::Reflexive { .. }
+                    | Instruction::ReflexiveSacrificedPower { .. }
+                    | Instruction::ReflexiveSacrificedPowerWithSubtypeBonus { .. }
             )
         });
         let matches_action = match (action, instruction) {
