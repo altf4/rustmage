@@ -4,6 +4,7 @@ mod support;
 use rustmage_core::{cards::*, engine::*};
 use support::*;
 
+#[path = "khm_cards_green_gold/green_basics.rs"]
 mod green_basics;
 
 fn passes(g: &mut Game) {
@@ -42,6 +43,7 @@ fn creature_tokens(g: &Game, p: Player, definition: u16) -> Vec<ObjectView> {
         .collect()
 }
 
+#[path = "khm_cards_green_gold/saga_cohorts.rs"]
 mod saga_cohorts;
 
 fn chapter(g: &mut Game, saga: CardId) {

@@ -123,7 +123,7 @@ fn boreal_outrider_follows_the_actual_mana_for_the_spell() {
         settle(&mut branch);
         assert_eq!(
             branch.counter_count(elf, CounterKind::PlusOne),
-            spent.into()
+            u64::from(spent)
         );
     }
 }
