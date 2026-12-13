@@ -4,7 +4,7 @@
   "oracle_id": "37420ccd-c6c6-4f15-a696-d8986934afb5",
   "facts_sha256": "df02d8c5ff84645f13f39d7db2d16dbc1c17c01a41a2125b32f9c278aa67d46b",
   "physical_metadata_sha256": "d4bb75d202a2692375b4ba7e36cf02a3411dd6ffba27dd3ad8fa3ab8be5dc374",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GladewalkerRitualist.java",
   "java_sha256": "06b353483c4a28e0bc659d4d4ccb4eba71aa9d541b4d7aa86c4258d04bdf85b2",

@@ -682,3 +682,87 @@ fn giants_grasp_can_enchant_a_kindred_giant_and_keeps_control_only_while_the_aur
     settle(&mut game);
     assert_eq!(game.object_view(prize).controller, q);
 }
+
+#[test]
+fn ritualist_draws_for_a_friendly_entry_copy_with_its_name_even_if_the_copy_leaves() {
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(p);
+    let first = put(&mut game, p, "Gladewalker Ritualist", Zone::Hand);
+    assert!(game.has_subtype(first, "Elf") && game.has_subtype(first, "Giant"));
+    cast(&mut game, first, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, first), (3, 3));
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 0);
+
+    let enemy = put(&mut game, q, "Gladewalker Ritualist", Zone::Battlefield);
+    let blink = put(&mut game, p, "Planar Incision", Zone::Hand);
+    cast(&mut game, blink, Some(Target::Card(enemy)));
+    settle(&mut game);
+    let mascot = put(&mut game, p, "Three Tree Mascot", Zone::Hand);
+    cast(&mut game, mascot, None);
+    settle(&mut game);
+    for player in [p, q] {
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+    }
+
+    let entrant = put(&mut game, p, "Undercover Operative", Zone::Hand);
+    cast(&mut game, entrant, None);
+    passes(&mut game);
+    let mut other_name = game.clone();
+    let object = Some(other_name.object_ref(mascot));
+    act(&mut other_name, Action::ChooseEntryCopy { object });
+    settle(&mut other_name);
+    assert!(other_name.has_subtype(entrant, "Shapeshifter"));
+    assert_eq!(other_name.object_view(entrant).name(), "Three Tree Mascot");
+    assert_eq!(other_name.state.players[p.index()].cards_drawn_this_turn, 0);
+
+    let object = Some(game.object_ref(enemy));
+    both(&mut game, Action::ChooseEntryCopy { object });
+    assert_eq!(game.object_view(entrant).name(), "Gladewalker Ritualist");
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(
+        game.state.stack[0].source.unwrap().object,
+        game.object_ref(first)
+    );
+    let bounce = put(&mut game, p, "Unsummon", Zone::Hand);
+    cast(&mut game, bounce, Some(Target::Card(entrant)));
+    settle(&mut game);
+    assert_eq!(game.object_view(entrant).name(), "Undercover Operative");
+    assert_eq!(game.object_view(entrant).zone, Zone::Hand);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
+    assert_eq!(game.state.players[q.index()].cards_drawn_this_turn, 0);
+}
+
+#[test]
+fn two_ritualists_returned_together_by_haunting_voyage_draw_for_each_other() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let pair = [(); 2].map(|_| put(&mut game, p, "Gladewalker Ritualist", Zone::Graveyard));
+    let voyage = put(&mut game, p, "Haunting Voyage", Zone::Hand);
+    cast(&mut game, voyage, None);
+    passes(&mut game);
+    act(
+        &mut game,
+        Action::ChooseCreatureType {
+            creature_type: CreatureType::from_name("Elf").unwrap(),
+        },
+    );
+    for id in pair {
+        let object = game.object_ref(id);
+        both(&mut game, Action::SelectGraveyardReturn { object });
+    }
+    assert_eq!(game.state.ordering_triggers.len(), 2);
+    for id in pair {
+        assert_eq!(game.object_view(id).zone, Zone::Battlefield);
+        assert!(game.state.ordering_triggers.iter().any(|item| {
+            item.source
+                .is_some_and(|source| source.object == game.object_ref(id))
+        }));
+    }
+    choose(&mut game, |action| {
+        matches!(action, Action::PutTrigger { .. })
+    });
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 2);
+}
