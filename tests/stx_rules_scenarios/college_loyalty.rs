@@ -281,3 +281,59 @@ fn the_activated_recipient_supplies_its_current_or_last_colors_for_a_private_sea
     assert_eq!(g.state.players[p.index()].life, 23);
     assert_eq!(g.object_view(green).zone, Zone::Graveyard);
 }
+
+const TWICE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SourceLoyaltyTwice],
+    }],
+    activated: &[ActivatedAbility {
+        cost: loyalty(1),
+        program: &[],
+        ..ACT
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn borrowed_and_native_loyalty_abilities_share_the_recipients_two_activation_allowance() {
+    let p = Player::P0;
+    let provider = named("Mordenkainen");
+    let _rules = fixture_rules::activate(&[
+        (provider, &PROVIDER),
+        (named("Karn, Living Legacy"), &TWICE),
+    ]);
+    let mut g = scenario(p);
+    let donor = walker(&mut g, p, "Mordenkainen", 4);
+    let recipient = walker(&mut g, p, "Karn, Living Legacy", 5);
+    let add = inherited(&g, recipient, provider, 0);
+    act(&mut g, add.clone());
+    pay(&mut g);
+    settle(&mut g);
+    let own = Action::AnnounceActivate {
+        card: recipient,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    let x = inherited(&g, recipient, provider, 1);
+    assert_eq!(g.counter_count(recipient, CounterKind::Loyalty), 7);
+    for (second, expected) in [(add.clone(), 9), (own.clone(), 8), (x.clone(), 5)] {
+        let mut branch = g.clone();
+        act(&mut branch, second);
+        if branch.source_counter_choice().is_some() {
+            act(&mut branch, Action::ChooseSourceCounterAmount { amount: 2 });
+        }
+        pay(&mut branch);
+        settle(&mut branch);
+        assert_eq!(
+            branch.counter_count(recipient, CounterKind::Loyalty),
+            expected
+        );
+        assert_eq!(branch.counter_count(donor, CounterKind::Loyalty), 4);
+        for denied in [&own, &add, &x] {
+            reject(&mut branch, denied.clone());
+        }
+    }
+}

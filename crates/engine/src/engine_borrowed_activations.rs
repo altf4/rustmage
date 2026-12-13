@@ -960,18 +960,12 @@ impl Game {
         }
         let object = &self.state.objects[card as usize];
         let descriptors = abilities(self, card);
-        let loyalty_used = descriptors
-            .iter()
-            .any(|a| a.rules().cost.loyalty.is_some() && a.used);
         let mut ready_object = object.clone();
         ready_object.used_abilities = 0;
         for descriptor in &descriptors {
             let ability = descriptor.rules();
             let readiness = self.activation_readiness(actor, ability);
             if activations::pure_loyalty_placement_prohibited(self, descriptor.source, &readiness) {
-                continue;
-            }
-            if ability.cost.loyalty.is_some() && loyalty_used {
                 continue;
             }
             if !self.power_up_available(
