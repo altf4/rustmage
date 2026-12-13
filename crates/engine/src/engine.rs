@@ -7887,6 +7887,13 @@ impl Game {
                     if obj.zone == Zone::Hand && self.hand_play_prohibited() {
                         continue;
                     }
+                    if obj.zone == Zone::Hand
+                        && obj.is_card()
+                        && self.can_play_modal_land_back(actor, obj.card)
+                        && emit(Action::PlayLandBack { card })
+                    {
+                        return true;
+                    }
                     if casting_prohibited
                         || (obj.zone != Zone::Hand && self.nonhand_cast_prohibited(actor))
                     {

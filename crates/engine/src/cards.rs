@@ -11093,6 +11093,8 @@ pub enum DepartureSubject {
     EnchantedOrEquipped {
         other: bool,
     },
+    /// The exact permanent the observer was attached to immediately before the event.
+    AttachedToSource,
     SelfOnly,
     /// The source itself with the required counters, or another object that meets every filter.
     SelfOrOtherMatching,

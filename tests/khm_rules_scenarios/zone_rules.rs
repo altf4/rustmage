@@ -3,6 +3,42 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
+#[test]
+fn a_modal_back_land_in_hand_uses_the_land_play_and_ignores_spell_casting_bans() {
+    let rules = fixture_rules::activate(&[]);
+    let island = Card::from_name("Island").unwrap();
+    rules.pair_faces(Card::Forest, island);
+    let p = Player::P0;
+    let mut root = scenario(p);
+    let card = put(&mut root, p, "Forest", Zone::Hand);
+    let second = put(&mut root, p, "Plains", Zone::Hand);
+    let action = Action::PlayLandBack { card };
+    let mut other_turn = root.clone();
+    other_turn.state.active = p.other();
+    reject(&mut other_turn, action.clone());
+
+    for spell_ban in [false, true] {
+        let mut game = root.clone();
+        game.state.casting_prohibited = spell_ban;
+        let saved = game.snapshot();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == action)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(p, indexed.revision(), index).unwrap();
+        act(&mut game, action.clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&saved).unwrap();
+        act(&mut indexed, action.clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        let played = game.object_view(card);
+        assert_eq!((played.card, played.zone), (island, Zone::Battlefield));
+        reject(&mut game, Action::PlayLand { card: second });
+    }
+}
+
 const RUNESTONE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,

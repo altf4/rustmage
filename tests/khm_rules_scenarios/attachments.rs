@@ -520,6 +520,18 @@ const ATTACHMENT_OBSERVER: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+const HOST_DEPARTURE_AURA: CardRules = CardRules {
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            kinds: 1,
+            subject: DepartureSubject::AttachedToSource,
+            ..DepartureRule::ANY
+        }),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..aura(&[])
+};
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
@@ -551,6 +563,65 @@ const TAP: CardRules = CardRules {
     effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Tap]),
     ..CardRules::EMPTY
 };
+
+#[test]
+fn an_aura_observes_only_its_own_creatures_departure_to_any_zone() {
+    let _rules = fixture_rules::activate(&[(card("Witness Protection"), &HOST_DEPARTURE_AURA)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut root = scenario(p);
+    let host = put(&mut root, q, "Grizzly Bears", Zone::Battlefield);
+    let unrelated = put(&mut root, q, "Bear Cub", Zone::Battlefield);
+    let observer = enchant(&mut root, "Witness Protection", host);
+    let reference = root.object_ref(observer);
+    enchant(&mut root, "Pacifism", unrelated);
+
+    let mut detached = root.clone();
+    detached.move_object(observer, Zone::Exile);
+    detached.move_object(host, Zone::Hand);
+    detached.prepare_triggers();
+    settle(&mut detached);
+    assert_eq!(detached.state.players[p.index()].life, 20);
+
+    let mut different_host = root.clone();
+    different_host.move_object(unrelated, Zone::Graveyard);
+    different_host.prepare_triggers();
+    settle(&mut different_host);
+    assert_eq!(different_host.state.players[p.index()].life, 20);
+
+    for destination in [Zone::Graveyard, Zone::Hand, Zone::Exile] {
+        let mut game = root.clone();
+        if destination == Zone::Exile {
+            let departures = game.move_objects_raw(&[observer, host, unrelated], destination);
+            game.finish_zone_events(&departures, &[]);
+        } else {
+            game.move_object(host, destination);
+        }
+        game.prepare_triggers();
+        assert_eq!(game.state.stack.len(), 1);
+        let packet = game.state.stack.last().unwrap();
+        assert_eq!(
+            (packet.source.unwrap().object, packet.controller),
+            (reference, p)
+        );
+        let mut indexed = game.clone();
+        let checkpoint = game.snapshot();
+        let index = indexed
+            .legal_actions()
+            .iter()
+            .position(|a| *a == Action::Pass)
+            .unwrap();
+        indexed.apply_index(p, indexed.revision(), index).unwrap();
+        act(&mut game, Action::Pass);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&checkpoint).unwrap();
+        settle(&mut indexed);
+        settle(&mut game);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.state.players[p.index()].life, 21);
+        assert_eq!(game.state.players[q.index()].life, 20);
+    }
+}
 
 #[test]
 fn power_only_base_effect_preserves_toughness_counters_and_the_bearers_upkeep_choice() {
