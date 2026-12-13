@@ -4,7 +4,7 @@
   "oracle_id": "6e1aa07a-5d9b-4daf-8dc4-c1717360855f",
   "facts_sha256": "531d326bab922a115350c4e78972bec88903588e411fdbae350cdce18e0850ad",
   "physical_metadata_sha256": "42c55b55786ee38c81d65dce46bfb88741fb17d02680ff8c9b118152d6de40e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/ValentinDeanOfTheVein.java",
   "java_sha256": "32737ea5e43b5e007fca97dd449b1546af1bdcce5bd3e38f4f56338d7f421b2b",

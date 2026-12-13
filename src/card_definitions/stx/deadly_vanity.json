@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "c8b905d0cd20d683f59818bde42514c92cd43666be06d2a223f326498dd87165",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SelflessGlyphweaver.java",
   "java_sha256": "ff0fb8393dffe25b6608a46ca4a8ebaa173d70e5b5400a4c470e5a73b8d46659",

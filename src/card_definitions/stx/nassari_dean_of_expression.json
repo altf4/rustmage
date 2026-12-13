@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "8d10eac3a204e0ec777af7ad753371cccba1ef8d3e95a5814da3d8c427dd1cbb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UvildaDeanOfPerfection.java",
   "java_sha256": "9349a62fe06dda13e14d773c332ed462f1005265092c9e52e276d4639d43aeba",

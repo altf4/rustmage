@@ -4,7 +4,7 @@
   "oracle_id": "b0907441-30fe-436a-b29c-585b57eabfc3",
   "facts_sha256": "370510efb3b49b27176082c47631233f773ad2ded1d6c06ad5599c0426d3c1a9",
   "physical_metadata_sha256": "2495496510c1937889645d994987af6167eeb0b1a029c0b622bbbcd72e702e2e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShaileDeanOfRadiance.java",
   "java_sha256": "71ef28bee32975fb7e8faadb52e58004ea5097469204ce36f630f1d8934c857d",

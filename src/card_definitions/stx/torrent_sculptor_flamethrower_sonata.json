@@ -4,7 +4,7 @@
   "oracle_id": "8a9fe2dd-50a7-4010-96ba-df4dec265e16",
   "facts_sha256": "890eb2f20e7c7d86b43ce0410673afa350d938e67285c281fdd60dc8d7fad03d",
   "physical_metadata_sha256": "f19ff6a8506f057e38462598f0c44c894fbe88ffea9a63c22e7c5c1ba789bf1e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TorrentSculptor.java",
   "java_sha256": "c26866e33cf6a8cfce2470e54a9d5066482e8b9c57f11010677435929c1afdf8",
