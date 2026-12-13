@@ -2,6 +2,7 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
+use rustmage_core::rng::Rng;
 use rustmage_core::{cards::*, engine::*};
 
 const OPPONENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
