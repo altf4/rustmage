@@ -198,12 +198,20 @@ impl Game {
                 if self.current_kinds(id) & (4 | 8) == 0 {
                     return false;
                 }
-                let name = self.object_name(id);
+                let candidate = self.state.objects[id as usize].card;
                 self.state.objects.iter().enumerate().any(|(index, card)| {
                     card.zone == Zone::Graveyard
                         && card.owner == player
                         && card.is_card()
-                        && crate::card_names::same_name(name, self.object_name(index as CardId))
+                        && outside_names::different(candidate, card.card).map_or_else(
+                            || {
+                                crate::card_names::same_name(
+                                    self.object_name(id),
+                                    self.object_name(index as CardId),
+                                )
+                            },
+                            |different| !different,
+                        )
                 })
             }
             SearchFilter::SharesSacrificedCreatureTypeAtManaValue(value) => {

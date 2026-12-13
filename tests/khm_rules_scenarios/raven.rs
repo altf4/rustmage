@@ -231,10 +231,11 @@ fn offer_outside(g: &mut Game, p: Player) {
 #[test]
 fn a_private_outside_card_displaces_a_known_top_and_is_drawn_normally() {
     let opt = Card::from_name("Opt").unwrap();
+    let angel = Card::from_name("Serra Angel").unwrap();
     let _rules = fixture_rules::activate(&[(Card::Divination, &OUTSIDE_TOP), (opt, &DRAW)]);
     for p in [Player::P0, Player::P1] {
         let q = p.other();
-        let own = vec![Card::HillGiant, Card::Mountain];
+        let own = vec![angel, Card::Mountain];
         let mut g = outside_game(
             p,
             OutsideGameMode::CasualCollection,
@@ -274,7 +275,7 @@ fn a_private_outside_card_displaces_a_known_top_and_is_drawn_normally() {
         assert_eq!(g.object_view(top.object.card).zone, Zone::Library);
         assert_eq!(
             g.observe(p).owned_outside.unwrap()[p.index()],
-            Some(vec![Card::HillGiant])
+            Some(vec![angel])
         );
         assert!(g.observe(q).known_library_top[p.index()].is_none());
         assert!(g.observe(q).zone_reveals.is_empty());
@@ -301,12 +302,13 @@ fn a_private_outside_card_displaces_a_known_top_and_is_drawn_normally() {
 #[test]
 fn empty_collections_allow_a_private_decline_and_limited_can_choose_an_unrestricted_basic() {
     let _rules = fixture_rules::activate(&[(Card::Divination, &OUTSIDE_TOP)]);
+    let angel = Card::from_name("Serra Angel").unwrap();
     let p = Player::P0;
     for mode in [
         OutsideGameMode::CasualCollection,
         OutsideGameMode::LimitedSideboard,
     ] {
-        let mut g = outside_game(p, mode, vec![], vec![Card::HillGiant]);
+        let mut g = outside_game(p, mode, vec![], vec![angel]);
         offer_outside(&mut g, p);
         assert!(g.observe(p.other()).outside_choice.unwrap().pool.is_none());
         reject(&mut g, Action::ChooseOutsideCard { index: 0 });
