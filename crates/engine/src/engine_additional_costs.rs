@@ -1800,6 +1800,7 @@ impl Game {
             | EffectChoiceKind::CounterDistributionForPlayer { .. }
             | EffectChoiceKind::CountersOnTarget { .. }
             | EffectChoiceKind::RememberedEntrantCounter(_)
+            | EffectChoiceKind::DeployRevealedSearchResult { .. }
             | EffectChoiceKind::RemoveLoreForSourceCounters(_)
             | EffectChoiceKind::EquipmentRecipient
             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. }

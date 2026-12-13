@@ -401,7 +401,7 @@ impl Game {
                     .map(|s| (r.item.controller, &s.revealed))
             })
             .into_iter()
-            .flat_map(|(owner, cards)| {
+            .flat_map(move |(owner, cards)| {
                 cards
                     .iter()
                     .copied()

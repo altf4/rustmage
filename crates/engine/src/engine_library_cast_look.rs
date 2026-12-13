@@ -1,5 +1,6 @@
 //! Private looked-library cast and play offers with exact remainder handling.
 use super::*;
+use crate::cards::LibrarySelectionFilter;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct LibraryCastLook {
