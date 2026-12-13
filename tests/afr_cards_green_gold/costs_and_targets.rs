@@ -3,6 +3,16 @@ use super::observed::*;
 use crate::support::{announce, cast, put, reject, scenario, stats};
 use rustmage_core::{cards::*, engine::*};
 
+fn observed_creature(game: &Game, viewer: Player, id: CardId) -> (i128, i128, i128) {
+    let view = game.observe(viewer);
+    let card = view
+        .objects
+        .iter()
+        .find(|card| card.id == id && card.zone == Zone::Battlefield)
+        .expect("the creature survives on the battlefield");
+    (card.power, card.toughness, card.damage)
+}
+
 #[test]
 fn an_aura_on_the_other_players_land_ventures_for_its_caster_and_grants_mana_to_the_land() {
     let p = Player::P1;
@@ -107,6 +117,7 @@ fn the_mark_prices_the_enemy_target_and_resolves_through_a_counterspell() {
     let mut g = scenario(p);
     let friendly = put(&mut g, p, "Spectral Sailor", Zone::Battlefield);
     let ordinary = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    let two_toughness = put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
     let walker = put(
         &mut g,
         p.other(),
@@ -115,7 +126,7 @@ fn the_mark_prices_the_enemy_target_and_resolves_through_a_counterspell() {
     );
     g.set_counters(walker, Counters::of(CounterKind::Loyalty, 5));
     let mark = staged(&mut g, p, 8608, Zone::Hand);
-    for (enemy, amount) in [(ordinary, 4), (walker, 1)] {
+    for (enemy, amount) in [(ordinary, 4), (two_toughness, 4), (walker, 1)] {
         let mut branch = g.clone();
         branch.state.players[p.index()].mana = [0, 0, 0, 0, 1, 3];
         take(&mut branch, Action::AnnounceCast { card: mark });
@@ -143,11 +154,13 @@ fn the_mark_prices_the_enemy_target_and_resolves_through_a_counterspell() {
         let counter = put(&mut branch, p.other(), "Negate", Zone::Hand);
         cast(&mut branch, counter, Some(Target::Spell(mark)));
         finish_resolution(&mut branch);
-        assert_eq!(stats(&branch, friendly), (2, 2));
+        assert_eq!(observed_creature(&branch, p, friendly), (2, 2, 0));
         if enemy == walker {
             assert_eq!(branch.counter_count(walker, CounterKind::Loyalty), 3);
+        } else if enemy == two_toughness {
+            assert_eq!(branch.object_view(enemy).zone, Zone::Graveyard);
         } else {
-            assert_eq!(branch.object_view(enemy).damage, 2);
+            assert_eq!(observed_creature(&branch, p.other(), enemy), (3, 3, 2));
         }
     }
     for absent in [friendly, ordinary] {
@@ -162,9 +175,9 @@ fn the_mark_prices_the_enemy_target_and_resolves_through_a_counterspell() {
         finish_resolution(&mut branch);
         assert_eq!(branch.object_view(absent).zone, Zone::Hand);
         if absent == ordinary {
-            assert_eq!(stats(&branch, friendly), (2, 2));
+            assert_eq!(observed_creature(&branch, p, friendly), (2, 2, 0));
         } else {
-            assert_eq!(branch.object_view(ordinary).damage, 0);
+            assert_eq!(observed_creature(&branch, p.other(), ordinary), (3, 3, 0));
         }
     }
 }
@@ -286,6 +299,22 @@ fn actual_treasure_units_buff_only_the_dealer_before_the_hunt_deals_damage() {
             apply_observed(&mut g, &view, i);
             assert_eq!(g.object_view(treasure).zone, Zone::Graveyard);
         }
+        let mut threshold = g.clone();
+        let angel = put(&mut threshold, p.other(), "Serra Angel", Zone::Battlefield);
+        announce(
+            &mut threshold,
+            hunt,
+            &[Target::Card(first), Target::Card(angel)],
+        );
+        finish_resolution(&mut threshold);
+        if units == 2 {
+            assert_eq!(threshold.object_view(angel).zone, Zone::Graveyard);
+        } else {
+            assert_eq!(
+                observed_creature(&threshold, p.other(), angel),
+                (4, 4, 2 + i128::from(units))
+            );
+        }
         announce(&mut g, hunt, &[Target::Card(first), Target::Card(enemy)]);
         let receipt = g.observe(p.other()).stack.last().unwrap().cast.unwrap();
         assert_eq!(receipt.treasure_mana_units, u64::from(units));
@@ -297,18 +326,22 @@ fn actual_treasure_units_buff_only_the_dealer_before_the_hunt_deals_damage() {
                 cast(&mut branch, bounce, Some(Target::Card(id)));
             }
             finish_resolution(&mut branch);
+            if let Some(id) = absent {
+                assert_eq!(branch.object_view(id).zone, Zone::Hand);
+            }
             if absent != Some(first) {
-                assert_eq!(stats(&branch, first), (2 + i128::from(units), 2));
+                assert_eq!(
+                    observed_creature(&branch, p, first),
+                    (2 + i128::from(units), 2, 0)
+                );
             }
             if absent != Some(enemy) {
-                assert_eq!(
-                    branch.object_view(enemy).damage,
-                    if absent == Some(first) {
-                        0
-                    } else {
-                        2 + i128::from(units)
-                    }
-                );
+                let damage = if absent == Some(first) {
+                    0
+                } else {
+                    2 + i128::from(units)
+                };
+                assert_eq!(observed_creature(&branch, p.other(), enemy), (5, 5, damage));
             }
         }
     }
