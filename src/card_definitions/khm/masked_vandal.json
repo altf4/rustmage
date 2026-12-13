@@ -4,7 +4,7 @@
   "oracle_id": "210940f1-3c11-4877-bbfc-2429c03f98ee",
   "facts_sha256": "29da27c3ce6061dfe3c5f30be771f2a1c43fef3ce6e3f725a35db97e117b5ea9",
   "physical_metadata_sha256": "2cbaf51b73dbac68d48cd55cd89de0b6cfe9abec8ebccf5eae9063806c95406b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MaskedVandal.java",
   "java_sha256": "892bb2484df9d1dcbf4d6e0a75024ec4699a8b3b9b06b477ad56c5bedda1a412",

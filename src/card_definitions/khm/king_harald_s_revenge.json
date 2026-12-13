@@ -4,7 +4,7 @@
   "oracle_id": "bc781549-7b2b-440b-93ae-69677acdfdad",
   "facts_sha256": "96af76ffecef376453eade2f563b9e6031ea8edad84515d5af8831ac16ce9c02",
   "physical_metadata_sha256": "56cdc74b59dd61a1f2a211aad11aed766398c22549c6886f0704658cc56d8ace",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KingHaraldsRevenge.java",
   "java_sha256": "6d00986dc91682cbd0d9a44904be327f1b451d26409657578c89acf86500a688",

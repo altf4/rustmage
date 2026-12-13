@@ -4,7 +4,7 @@
   "oracle_id": "e0610ab1-88d3-4502-84b7-3a08d0170167",
   "facts_sha256": "be62fd8c99db4762b75247932f8aa2b5201cc2da1f76707181f00b01b7ee2bfc",
   "physical_metadata_sha256": "b94468c1204dd727cba049ea160e837aac604e795705808922c336b51a924c04",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HorizonSeeker.java",
   "java_sha256": "d3f46e135fb6cd12b09712c5ae6479d0e6efbdab28d27d3f7bd559d7cdd7dae8",

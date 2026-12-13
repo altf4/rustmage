@@ -4,7 +4,7 @@
   "oracle_id": "5b1dc298-403d-484d-90dd-e1c9b73e0188",
   "facts_sha256": "1b87a44a9b9d5255f55f5a3666e7d80d81da9c3cde2505ff2cd4e8f3304707a1",
   "physical_metadata_sha256": "52950179f26ec3ffac1edd43b63b337c827d4e2273cb77ecfb5dc6f3323ff364",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RootlessYew.java",
   "java_sha256": "3e9f5b836dcef198f9fae47b3d409fdd16345ac1e08658da8388930cd3acd32b",

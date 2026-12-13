@@ -4,7 +4,7 @@
   "oracle_id": "2013df0b-9e8c-4dbf-87b2-0dec983266fa",
   "facts_sha256": "22a9128ceac1a012710b6225ca1cfe50adbe392fbfca548467408d43b9264410",
   "physical_metadata_sha256": "ac8785df4747d6c2ff8f266d85fd85c060d53b3d5c20b7348c7476ba5009d709",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GlitteringFrost.java",
   "java_sha256": "e659166c91bd3927a8bca7af4abd5e0c0774775e7a5c416f5c6f81121b02e41f",

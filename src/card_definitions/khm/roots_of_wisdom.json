@@ -4,7 +4,7 @@
   "oracle_id": "8f6af612-a4a1-4165-ae4d-ff6353cbaf8d",
   "facts_sha256": "22c27d41bd34929eebcf3aed38da4bd9f1b78cffd66824b2b943068de6745fc8",
   "physical_metadata_sha256": "08697312ae00d346a8aac991ba6ba252ca14bf7dbd1f4d1fa10410a79ad855dc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RootsOfWisdom.java",
   "java_sha256": "0930ba92766135196aef69f26e0da88349f02db9d2ed5c3c8cf6252011cfaa63",

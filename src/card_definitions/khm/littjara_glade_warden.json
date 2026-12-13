@@ -4,7 +4,7 @@
   "oracle_id": "438a0a7a-00bc-4d93-8e69-a8a6084523c5",
   "facts_sha256": "d1299c13c8581f851c1abf5a92316311ded045c6c20ea554b0749b925f4e54cb",
   "physical_metadata_sha256": "04b25cdd3b33a0017440216368876f9cd9b37f030f8db33ca0a6bd81960737fe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LittjaraGladeWarden.java",
   "java_sha256": "be3519f4c78d96bd7f5c9ca4bbf6eee0c0145ac2c9984f41d7fc423e3dbfe93d",

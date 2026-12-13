@@ -4,7 +4,7 @@
   "oracle_id": "a7b45840-505d-4b7d-a084-549be08b0c20",
   "facts_sha256": "2b5fa035c275923a134fdce67a53d9d00c6f38aab7ee9b1e07bab6b398eb7c66",
   "physical_metadata_sha256": "5f3e9fd3c4aa233b7b72b3bb9e93c906af06b5360f92897409140223bd46286d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InSearchOfGreatness.java",
   "java_sha256": "9b94b480341ad0ea83e4aa020a5d48ff39bd769b0191d9cfde836d510f304ab1",

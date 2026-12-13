@@ -4,7 +4,7 @@
   "oracle_id": "7826ce52-2fcc-422e-817e-6040de70f5f1",
   "facts_sha256": "1515986acbbd615f14bfeb492b2bfeec49af465ca86c8733a46aa1bd8b00ef6b",
   "physical_metadata_sha256": "e405f6091ae130ad0a5b1d9c269f055ce6e708446c34a354ac13b82306aac47c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RuneOfMight.java",
   "java_sha256": "7de6291b8400929af943ab0256dc15495c95f1ce245ef055652d240bcecf446f",
