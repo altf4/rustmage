@@ -16984,6 +16984,9 @@ impl Game {
                     power,
                     toughness,
                 } => self.set_base_stats(&item, subject, power, toughness),
+                Instruction::SetTargetCreatureBaseUntilNextTurn { power, toughness } => {
+                    self.set_target_creature_base_until_next_turn(&item, power, toughness);
+                }
                 Instruction::SetBaseStatsPermanent {
                     subject,
                     power,

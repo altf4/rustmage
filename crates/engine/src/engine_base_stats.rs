@@ -407,6 +407,15 @@ impl Game {
             item,
             SourceLinkedEffectKind::RemoveAbilitiesUntilNextTurn,
         );
+        self.set_target_creature_base_until_next_turn(item, power, toughness);
+    }
+
+    pub(super) fn set_target_creature_base_until_next_turn(
+        &mut self,
+        item: &SpellView,
+        power: i128,
+        toughness: i128,
+    ) {
         let creatures = self
             .keyword_subjects(item, Subject::Targets)
             .into_iter()

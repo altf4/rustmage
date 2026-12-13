@@ -71,6 +71,78 @@ const RESTRICTED_MANA: CardRules = CardRules {
 };
 
 #[test]
+fn temporary_base_stats_let_crew_expire_without_removing_the_crew_ability() {
+    const EFFECT: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::Creature),
+            &[Instruction::SetTargetCreatureBaseUntilNextTurn {
+                power: 0,
+                toughness: 2,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &EFFECT)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let vehicle = put(&mut game, p, "Reckoner Bankbuster", Zone::Battlefield);
+    let crew = ["Hill Giant", "Hill Giant", "Hill Giant"]
+        .map(|name| put(&mut game, p, name, Zone::Battlefield));
+    let estimator = spawn(&mut game, p, spell, Zone::Hand);
+    let crew_vehicle = |game: &mut Game, pilot| {
+        act(
+            game,
+            Action::AnnounceActivate {
+                card: vehicle,
+                ability: 1,
+                counter_payment: Counters::default(),
+            },
+        );
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(game);
+        }
+        act(
+            game,
+            Action::ChooseCrewer {
+                object: game.object_ref(pilot),
+            },
+        );
+        act(game, Action::FinishCrew);
+        settle(game);
+    };
+    let next_turn = |game: &mut Game| {
+        let previous = game.state.turn;
+        for _ in 0..40 {
+            if game.state.turn > previous {
+                return;
+            }
+            choose(game, |action| {
+                matches!(
+                    action,
+                    Action::Pass | Action::FinishAttackers | Action::FinishBlockers
+                )
+            });
+        }
+        panic!("the next turn did not begin");
+    };
+    crew_vehicle(&mut game, crew[0]);
+    game.add_counter(vehicle, CounterKind::PlusOne, 1);
+    cast(&mut game, estimator, Some(Target::Card(vehicle)));
+    settle(&mut game);
+    assert_eq!(stats(&game, vehicle), (1, 3));
+    next_turn(&mut game);
+    assert!(!game.is_creature(vehicle));
+    act(&mut game, Action::Pass);
+    crew_vehicle(&mut game, crew[1]);
+    assert_eq!(stats(&game, vehicle), (1, 3));
+    next_turn(&mut game);
+    assert!(!game.is_creature(vehicle));
+    crew_vehicle(&mut game, crew[2]);
+    assert_eq!(stats(&game, vehicle), (5, 5));
+}
+
+#[test]
 fn an_uncapped_mode_can_pay_a_target_tax_with_mana_enabled_by_choosing_x() {
     let definition = Card::from_name("Silver Scrutiny").unwrap();
     let provider = Card::from_name("Prismatic Lens").unwrap();

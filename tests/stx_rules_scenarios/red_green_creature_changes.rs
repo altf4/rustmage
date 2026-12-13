@@ -69,6 +69,64 @@ const LAND: CardRules = CardRules {
 };
 
 #[test]
+fn a_delayed_death_trigger_keeps_the_selected_target_group_and_exact_incarnation() {
+    const TWO_TARGETS: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[
+                TargetSpec::one(TargetRule::creature_you_control()),
+                TargetSpec::one(TargetRule::Object {
+                    zone: TargetZone::Battlefield,
+                    kinds: 1 | 64,
+                    relation: 1,
+                    other: false,
+                    nonland: false,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                }),
+            ]),
+            &[
+                Instruction::SelectGroup(1),
+                Instruction::TriggerWhenTargetDiesThisTurn(0),
+            ],
+        ),
+        triggers: DEATH.triggers,
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Opt").unwrap();
+    let _scope = fixture_rules::activate(&[(spell, &TWO_TARGETS)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let first = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let second = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let source = spawn(&mut game, p, spell, Zone::Hand);
+    announce(
+        &mut game,
+        source,
+        &[Target::Card(first), Target::Card(second)],
+    );
+    settle(&mut game);
+    let saved = game.snapshot();
+
+    let kill = put(&mut game, p, "Murder", Zone::Hand);
+    cast(&mut game, kill, Some(Target::Card(first)));
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 20);
+    let kill = put(&mut game, p, "Murder", Zone::Hand);
+    cast(&mut game, kill, Some(Target::Card(second)));
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 22);
+
+    game.restore(&saved).unwrap();
+    game.move_object(second, Zone::Hand);
+    game.move_object(second, Zone::Battlefield);
+    let kill = put(&mut game, p, "Murder", Zone::Hand);
+    cast(&mut game, kill, Some(Target::Card(second)));
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 20);
+}
+
+#[test]
 fn repeated_doubling_preserves_signed_power_toughness_and_an_independent_x() {
     let x = Card::from_name("Exsanguinate").unwrap();
     let _scope = fixture_rules::activate(&[(x, &GROW)]);

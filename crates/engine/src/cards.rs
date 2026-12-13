@@ -5570,7 +5570,7 @@ pub enum Instruction {
     ManifestDreadWhenTargetDies,
     /// Delay token creation until this exact target dies during the current turn.
     CreateTokenWhenTargetDiesThisTurn(Card),
-    /// Set up the supplied ability for the exact target's next battlefield-to-graveyard move this turn.
+    /// Watch the first target in the selected group for its next death this turn.
     TriggerWhenTargetDiesThisTurn(u16),
     /// Cloak the top card of the selected player's library under your control.
     CloakLibraryTop(PlayerSet),
@@ -7245,6 +7245,11 @@ pub enum Instruction {
         subject: Subject,
         power: Option<i128>,
         toughness: Option<i128>,
+    },
+    /// Change only layer 7b for the targeted creatures until the controller's next turn.
+    SetTargetCreatureBaseUntilNextTurn {
+        power: i128,
+        toughness: i128,
     },
     /// A lasting layer-7b base P/T change on exact object incarnations.
     SetBaseStatsPermanent {
