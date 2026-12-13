@@ -4,7 +4,7 @@
   "oracle_id": "046add85-952f-46ac-974a-463d2a7d3fd4",
   "facts_sha256": "aff03863a4a0ed247dd557cd4f58badcbe3be2a8931321de588dbd7b70e23b49",
   "physical_metadata_sha256": "057f862ee7f0039237d5683627295f4d5a5e8a99d38f06952b89cff966b6d675",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheBookOfExaltedDeeds.java",
   "java_sha256": "f732c2bac4a0f228cd3bd8ce82cdc883ab4d5a01448ca53222d4575819bed74d",

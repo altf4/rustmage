@@ -4,7 +4,7 @@
   "oracle_id": "d22ff377-d282-4a28-9dce-96f25913dc96",
   "facts_sha256": "42fb09999645081cab0ec67102d33302bcdce4ee20bca34105f24f97efacf86d",
   "physical_metadata_sha256": "e51cf06d7b8cb1b9330e1835c6c52f45a3fd9bb4b315d9a38cec2d5c226b103a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GrazilaxxIllithidScholar.java",
   "java_sha256": "f73052c06a00350f8114dc95c10b5025b862e93a1d10fedae9913701c8ec85c6",

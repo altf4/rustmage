@@ -4,7 +4,7 @@
   "oracle_id": "faeee3a7-c66c-48d8-a994-12377d3bb729",
   "facts_sha256": "d411d8d650b6734e34f2468972fc8b8cd56312ce27789a45ab6757d3ba9d64cb",
   "physical_metadata_sha256": "14aa078d1ca9e565aaf3a1a2b19e339b78a507fb088d06876cf661800618c17e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HoardingOgre.java",
   "java_sha256": "13a963a115fd72c7b2f2b3d0f6f53014b18527e689f303460f6d15d9606b86da",

@@ -4,7 +4,7 @@
   "oracle_id": "8d57dadb-c689-4691-b331-aba15daf46ff",
   "facts_sha256": "f9af1d66ee7d520f0355af27a1cf5cabb95e4fffbb2980b747934ff6d8b16e60",
   "physical_metadata_sha256": "743eff22297d1908df267053cd38afd0a22f2b42c56b24c328d1bf6bb7d9a06b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DelinaWildMage.java",
   "java_sha256": "520a803896d1b69794575220a2a650ed73ee4a4c6f7e52cac52f815dd4884313",

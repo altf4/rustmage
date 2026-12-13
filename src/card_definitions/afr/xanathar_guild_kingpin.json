@@ -4,7 +4,7 @@
   "oracle_id": "1a168ba5-8e11-41dd-8f8a-8cb23bbde056",
   "facts_sha256": "b47b5babe75a6ed1b212d64bfe83c9c6995d34a5dbfe3df79f500f5c415e4dca",
   "physical_metadata_sha256": "fc75abe74322aa97b2e563352241cfdd634699777e07bd5e9886f657a8183ab9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/x/XanatharGuildKingpin.java",
   "java_sha256": "e5b2bd45648d5600da9149c50750697e99ad36e8c6d6621ae03cea7357dc070f",

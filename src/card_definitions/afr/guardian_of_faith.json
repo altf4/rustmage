@@ -4,7 +4,7 @@
   "oracle_id": "8e04a5e0-e22c-430b-a39a-c9f38e16ea86",
   "facts_sha256": "39bff871d58cc7e7dd1cf9d4e244012d7f3dd399f9bea911b556f8620e845910",
   "physical_metadata_sha256": "b31571eec52bff41af51b8753d19f697e0931e28dfe7301f0f0618f30b12b826",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GuardianOfFaith.java",
   "java_sha256": "facaaae54ba492441b297b44576c8fd0006bb7bf6245ca9e0441ecc878a471a7",

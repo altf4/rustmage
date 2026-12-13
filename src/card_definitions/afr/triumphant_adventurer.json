@@ -4,7 +4,7 @@
   "oracle_id": "6aac0ae4-d9a7-4c40-a39e-229186c84d74",
   "facts_sha256": "6a8b10c4b82a9132875ce01147de0fbaf127d397a1c6a263e58fbfcbf6393cd4",
   "physical_metadata_sha256": "b1443a4c309765b174e35b18ab774ef06eee78fb7069f4fbbb2b291ec1b40146",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TriumphantAdventurer.java",
   "java_sha256": "35fde949a6d45e344f8172f9c7bfe631e25fa1dafd1facbfa23f74d78104ad42",

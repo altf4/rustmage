@@ -4,7 +4,7 @@
   "oracle_id": "6bbdf771-75d5-4910-bd16-6232e254f7f6",
   "facts_sha256": "0ce1597e370b3c24ffd296a7cc60027007ce7195b29d319012e81ccded87fa08",
   "physical_metadata_sha256": "39b1f78ae904d783fec446a96c93bb79d93127a45d8f7fcd0980c3cc11ac7ea0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RallyManeuver.java",
   "java_sha256": "80897ec2097406be3d4a51eb9eccee6bdb6e31b0e84dd8db0ae9b80b8a50429a",

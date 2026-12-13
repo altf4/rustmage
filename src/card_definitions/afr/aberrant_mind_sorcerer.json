@@ -4,7 +4,7 @@
   "oracle_id": "753ead8c-f3f8-42fe-931d-79f5ee3ece54",
   "facts_sha256": "252996699768bb610235c77ee5755f62e405bf6e28ac7215578e6b799703a862",
   "physical_metadata_sha256": "e82a0e94a1bdb4ff5e5b9b0cb089ce7276cf91eb31c95bba4ca617d7f54505af",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AberrantMindSorcerer.java",
   "java_sha256": "00c64eaf605f508407127a12350210ef1ac3c22d1fdeea6a00deb1a2189132bb",

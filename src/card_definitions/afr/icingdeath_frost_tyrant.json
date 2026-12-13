@@ -4,7 +4,7 @@
   "oracle_id": "1dc2c213-72f6-4112-96a8-bf6ad553c707",
   "facts_sha256": "2a9c39a21c5e994ddef61f42e18b91bc0d3f5201e54b8e98ffd78ffde431d08d",
   "physical_metadata_sha256": "300b2f4bd4e4c13a024b3b5e6a0ff3b0b480e756279fcc73fd7f6023c21fcb91",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IcingdeathFrostTyrant.java",
   "java_sha256": "3f454cd922bfa15a751124ea3909d2adfd9f37fc7ad6304f02b8bb610ced8522",

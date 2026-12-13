@@ -4,7 +4,7 @@
   "oracle_id": "7237d607-2613-4786-96d6-55792c2e02b9",
   "facts_sha256": "9b9888a4fba30cdcd6fbb6327d6bdf60e0dca21373c8d74069c380fdeda8fac9",
   "physical_metadata_sha256": "7fee82d915d752c54eade6e087e4a8c949956d3ae37ad8d8a7a6356f54922685",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DragonsFire.java",
   "java_sha256": "e4a324de85e1521d3fab66e70c144aa98712aa6ff45beaee2deca283ffb1c5fa",

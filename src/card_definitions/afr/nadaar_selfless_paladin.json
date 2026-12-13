@@ -4,7 +4,7 @@
   "oracle_id": "0e3f9345-d986-4d60-a343-45598ab59aff",
   "facts_sha256": "e6e0176a12092469858742e023c851808d147003315a86c4583fa72c5895a02c",
   "physical_metadata_sha256": "d9fbefbaa090ec61548c8ccf4943ad32b9d31bca531eecfae2415a6d14895ecb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NadaarSelflessPaladin.java",
   "java_sha256": "4836fc52e34574a1cc477f4b1320b9543ce45e8bb42d73c5c9bccfc1b7fc1fd4",

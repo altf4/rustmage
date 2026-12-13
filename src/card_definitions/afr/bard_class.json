@@ -4,7 +4,7 @@
   "oracle_id": "5bbc3ad0-4865-43f0-8baf-e7f4af5db656",
   "facts_sha256": "6c92e53b74df7dff0a6808f8596819c1d40fdf0d05a26bb67be1852f8b98edca",
   "physical_metadata_sha256": "71d0224ce74f497e3f3afe6a5a2601990b41489a9a60e7e2d1e01234ff341b6b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BardClass.java",
   "java_sha256": "3fddf7a70a427e1c9ffaea615a893ae26e920bb26d6059d3b929006ee10222eb",

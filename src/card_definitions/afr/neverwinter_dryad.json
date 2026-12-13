@@ -4,7 +4,7 @@
   "oracle_id": "a6e654fb-3567-4b92-ae9b-d064bba7112a",
   "facts_sha256": "d0e210fd55efd19105d4d8ac56ac7fae728acedcc4cac627f71e909ced52b5bb",
   "physical_metadata_sha256": "3cf12faf35f334a9625b21061a5d34b657e33acb636a44865d0a318a6d9f7ee2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NeverwinterDryad.java",
   "java_sha256": "aea15d8b12212ce61dd93f4daf06b308c75ae465e2d85c4fab84779ab3b3364f",

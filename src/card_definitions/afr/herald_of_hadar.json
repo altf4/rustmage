@@ -4,7 +4,7 @@
   "oracle_id": "25ab42a5-ec1a-4510-b957-1d4f14fa10b0",
   "facts_sha256": "e0cf4cbe2a5c9a8bde6b21dbb5b04e608e7c7943d56d1822b3f601f6218397e8",
   "physical_metadata_sha256": "4764c610983efe8957d88eba30ee81d93b2822518bb68382f44644e073621e4e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeraldOfHadar.java",
   "java_sha256": "17fcb87aa02b4526069d44ac8365f9419d537ee489d926437928a72fe3fddab1",

@@ -4,7 +4,7 @@
   "oracle_id": "647e5639-6339-48af-af96-e48729e1cad3",
   "facts_sha256": "d2870670eccd9bc0defabaa20234f1fe5d3f79896fcf32344b76822e1454ce50",
   "physical_metadata_sha256": "7fa443c08787f032768a4a8cecf02df4ee6ffa643b16e2c06df22d20b242aa78",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RayOfEnfeeblement.java",
   "java_sha256": "a47212ec4f12fc596671753c1aebf1b4b82963f838c35b0c9cd126bf25cdd34e",

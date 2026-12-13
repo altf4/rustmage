@@ -4,7 +4,7 @@
   "oracle_id": "9e107382-f683-44ed-ada1-775d3ac79dd0",
   "facts_sha256": "6628ca1c5312a867527e0cf4a875ef67a0fd77d0d3ec4256be6d6765bf475629",
   "physical_metadata_sha256": "05b903c25323a8f9e103138ec62cc3941fcf55f299045de32a1964b10b67c798",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClatteringSkeletons.java",
   "java_sha256": "6f49e4d0c58b671cd3836df64081651d7576075889b0ee2c9d2071a32b903598",

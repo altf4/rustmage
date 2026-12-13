@@ -4,7 +4,7 @@
   "oracle_id": "4d92b3d3-d34b-430f-af6a-db512d204d06",
   "facts_sha256": "ace6d1c4b11ac0d40fe5cd2c2f4f27b993ed56b925eaaf10a240191b5b170c37",
   "physical_metadata_sha256": "4345e28f23162cc300e831d3e4a68cd1ff5bbb86dcb859d0e73bdd0cc0c522ea",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HobgoblinCaptain.java",
   "java_sha256": "bd385a0aa4c1d2ba3db70872dd0d5536ed6fa23171cf158b311000365ec1c8eb",

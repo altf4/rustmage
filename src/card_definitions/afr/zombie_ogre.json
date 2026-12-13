@@ -4,7 +4,7 @@
   "oracle_id": "0898fb77-d304-496c-8f2e-1cfe50cc5507",
   "facts_sha256": "bb6355fcc4f7c85091eb97ff9b904b8987578f7e904524c8f6ca2a5ef7790827",
   "physical_metadata_sha256": "b8d397b035aa1b105115bc266277d342d136527b5f764de6b45dc02e6fb8e4b3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZombieOgre.java",
   "java_sha256": "ac43f4b12dcdd02193f8b31d20087c9c26293b323562e8ccc4c2ee8c0370dfd2",

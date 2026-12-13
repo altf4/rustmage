@@ -4,7 +4,7 @@
   "oracle_id": "02a7d95a-0a45-4aa3-b5b8-01c0b36462d8",
   "facts_sha256": "c25dbc51ad56dc862da3b0cee2eb1abcd52fb0e2689a1dd785ceeff9cfcf5986",
   "physical_metadata_sha256": "12db7dddc5bcf7624b43955de2c749b3c8cf33f9cd490fb9108bf74aa30ca229",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlinkDog.java",
   "java_sha256": "60da0b710cc9e68edfc01945a4e601080f2308867ada33e20ecde1eca53d767f",

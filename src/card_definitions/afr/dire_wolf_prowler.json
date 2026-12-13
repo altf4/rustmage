@@ -4,7 +4,7 @@
   "oracle_id": "d558b465-75c6-450e-b1f2-5843ad67de71",
   "facts_sha256": "1031858dbda952600ed7a7e66593dc812c30dd66ac2313b3a921ff65b5a97ac6",
   "physical_metadata_sha256": "8cfd5b49d02f09c2fc28af6257352f9f9682f4fe48ff334933a32f5e3641fecf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DireWolfProwler.java",
   "java_sha256": "9342be5dbd45785e7faa46f7a07f221af03362c951a8ccf7bf5fc5d7c0a5af30",

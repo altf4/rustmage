@@ -4,7 +4,7 @@
   "oracle_id": "da3b12d1-8867-4063-b50d-3b2f5ce0549f",
   "facts_sha256": "1bf90ebac5dbbb8e4280018ccfe2004ddec4e19906d87222bf58f27793168a7c",
   "physical_metadata_sha256": "0034e70e76142bc551c13ff4e91f87bc2b3bd2ae4e53f334dacea91db4f9fc23",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DancingSword.java",
   "java_sha256": "0de986f43747f3092ef3383b23b573201a19f93dac390cad7c40b47d78c6251a",

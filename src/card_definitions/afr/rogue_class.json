@@ -4,7 +4,7 @@
   "oracle_id": "76f0f39a-ce1b-4935-a6b8-5c4e1a27ab24",
   "facts_sha256": "e04fcad00031302e5caf48e05d161ef70c84145a7e7976b831d1f15705302e80",
   "physical_metadata_sha256": "2c571f6f542f8feb94c6a7f8ba8f01af8275dc7a81d14ee6618e745d18c37869",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RogueClass.java",
   "java_sha256": "c2251f9949705f57a717ed765872ed48e01d134fa9531b2c5dbd75453248fc5c",

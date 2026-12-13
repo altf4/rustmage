@@ -4,7 +4,7 @@
   "oracle_id": "e1e84b14-c521-4eb7-92ed-bde1131e8662",
   "facts_sha256": "55a6794f045d0505f8d290cba8479d3484290c817fe9cc87b0e1d0e24868477d",
   "physical_metadata_sha256": "cc97c8e99f0dd5f40b545ad6761515d31d42f6ffc1f7ef7f4ecc70a0ea43ca0e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CloisterGargoyle.java",
   "java_sha256": "f9d43c94017f26c0bcd178b3c2ac9ceec9d84cd3e6bb81375ec86d0229075271",

@@ -4,7 +4,7 @@
   "oracle_id": "e0945337-1833-4545-a83f-fca673e7f0d0",
   "facts_sha256": "a1cc60314338c6828a45c2181b9f6bd4c4383b28fcb823bc8539303b37e222aa",
   "physical_metadata_sha256": "a20f041b84032fb1abe6c9534511e8443bbeb2e96c353e096cb1ddcd8e665d53",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YouComeToTheGnollCamp.java",
   "java_sha256": "b3e9ce4f95a4dfb756bc91c31b85ddb1daa498d403ebaf909098f6d7d25a8d13",

@@ -4,7 +4,7 @@
   "oracle_id": "bf061d7e-46eb-4037-968c-3cfc5ca94552",
   "facts_sha256": "41bd6282849afab9ab74cc042e17bd22f28e72c133cb7520c903b363b4417386",
   "physical_metadata_sha256": "615fdfeaec58e124c08276c27132012148a4272be1a44c8e8246209508d288f6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GuildThief.java",
   "java_sha256": "05b482264e9dbf6865921130d5ec6f18bdc7108f51a95f9e1cd893d4d93af1ac",

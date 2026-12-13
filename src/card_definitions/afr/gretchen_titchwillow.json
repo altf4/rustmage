@@ -4,7 +4,7 @@
   "oracle_id": "cedeea30-b580-4ea7-bbc3-7358fed8ae61",
   "facts_sha256": "dff8f09e583d0ef056308847217e85aa6b7b45e1fbc134ca418c608a5fbaa40a",
   "physical_metadata_sha256": "fb996d48f89735f5438c3d84753247ac69d6c407d5fe30cfc4006ea91302552c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GretchenTitchwillow.java",
   "java_sha256": "2f05a0ea9dee6bc3087df556b8278e34fb6621dc80e87dab62237e0b872958ed",

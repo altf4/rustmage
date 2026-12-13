@@ -4,7 +4,7 @@
   "oracle_id": "0a5e6223-ca31-4605-9c33-9ce492aaf556",
   "facts_sha256": "6119bfa54cf86f71d4075496a61dd113128128f2757a5e26909c08db6277e254",
   "physical_metadata_sha256": "077c0b1c9eca08d14d1e6e0309cb6a810410d52c9ed86a6ad3d599026ded9c4c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MinimusContainment.java",
   "java_sha256": "f2ba9fed5bd1c425e58de10b414696a2dd1950a864d26110e8ad3e68fcfa799e",

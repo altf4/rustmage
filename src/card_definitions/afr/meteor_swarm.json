@@ -4,7 +4,7 @@
   "oracle_id": "3e7bd846-7295-4590-a419-c97cd2526bc1",
   "facts_sha256": "c0af4168d7ee44b855893c2cc6243b856f3a24ee651bd7fb67439e28c8f73cec",
   "physical_metadata_sha256": "125d9e99e61572bd5f2eab3539c9cd805548e600f07031488dad350f9f08a997",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MeteorSwarm.java",
   "java_sha256": "de9a967d059ec96a845fd90f8fbd0765c32e5b19d5baf198c019a1ee4b5cb78d",

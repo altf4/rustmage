@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 2,
                 },
                 quality: &ManaQuality {
-                    restriction: ManaRestriction::SubtypeSpellOrActivation("Dragon"),
+                    restriction: ManaRestriction::SubtypeSpellOrBattlefieldActivation("Dragon"),
                     spell_bonus: ManaSpellBonus::None,
                     retention: ManaRetention::Step,
                 },

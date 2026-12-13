@@ -4,7 +4,7 @@
   "oracle_id": "9ad61841-9894-41da-bdd8-248c2ce21b00",
   "facts_sha256": "8d83a9ac36eac90c3a70ec4805ce305741fb8bf6867b08ad633aac00fe2f5b4f",
   "physical_metadata_sha256": "a2bf25766d0f8285dc09acd447a73bbf27bf18d72634391315991275c0ba9dd4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SplitTheParty.java",
   "java_sha256": "bf5c8b3efcba2f4ae25542e3cd81616948e81b2ddb339fb8e9be21dfb6b280ce",

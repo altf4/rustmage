@@ -4,7 +4,7 @@
   "oracle_id": "89ed0598-a3ee-4d14-9a35-25e0dd80d9fb",
   "facts_sha256": "5ef5d13702ce12ebb0c860e10e5a7cb5ca0ee285596e0df5581dd9537ab0662c",
   "physical_metadata_sha256": "5d31a0fd9d27f95d570f055174db7015fd482d9916bcc32de06ccf0b4d73e7d5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoonBlessedCleric.java",
   "java_sha256": "fa413bbf3b0efd02ca82024fb162e9034fdbb314158598151282b66f9e8a036d",

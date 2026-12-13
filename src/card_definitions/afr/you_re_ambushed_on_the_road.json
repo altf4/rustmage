@@ -4,7 +4,7 @@
   "oracle_id": "934ef52e-3e97-418a-bbcf-114badbb2c8a",
   "facts_sha256": "20bba99fd3211741b581cfc108e02b95e6a8dffba2cf0a871743d8e72459b9e8",
   "physical_metadata_sha256": "a31172c2ccce1e8791d61df5eb4f9badc779d2390bbd9d9cfa0d3bc418694296",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YoureAmbushedOnTheRoad.java",
   "java_sha256": "7c9840d4a3d05a9a01857c955952f92bcff99eb137d13844846285a9a8191e5b",

@@ -4,7 +4,7 @@
   "oracle_id": "41cdeb52-e90f-44f8-94d2-23aa032c4870",
   "facts_sha256": "87caeaedf21f09793ace01e47bad89b4abc156effcf92394b6cead3dd548eb8e",
   "physical_metadata_sha256": "87445d70462d4853da6f48f2792077880dcd62ff317e4fa34a82b81677f431be",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YouFindTheVillainsLair.java",
   "java_sha256": "76d1d7dd4ab2a99f16c94d762bfdd84212d877d5fceecb7f3e1fc68959714f5b",

@@ -4,7 +4,7 @@
   "oracle_id": "f06cecd4-8447-4351-9dfa-861afb84f1e6",
   "facts_sha256": "73cb5012744b3ce3d02c210ed7327b3e288b16224203eb4d2be5fec3c779af58",
   "physical_metadata_sha256": "ae14b903ece67bbde1b50f903226043adc20001ba0579831a17223e183a6a63a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DjinniWindseer.java",
   "java_sha256": "3a4053db3d7faaab96f1a356bd7b21df963a318cb8d0964007969a58b9a5e416",

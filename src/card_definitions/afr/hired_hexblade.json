@@ -4,7 +4,7 @@
   "oracle_id": "f3a0f155-05d8-465c-b0ef-35aa12e93013",
   "facts_sha256": "de94c29a60be044f74fb7491c66d7f28c9f2d43c28f7b3717561f9365fc41d5c",
   "physical_metadata_sha256": "b713f2efb829d288811ee883657db2c85a793f4682cd5958e84d7c8036850da8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HiredHexblade.java",
   "java_sha256": "285c0b79a35283730fbb71529505cfa585a1358eaf3b901ac187e4603d0407b7",

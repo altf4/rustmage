@@ -4,7 +4,7 @@
   "oracle_id": "faf5c18c-2642-4df3-a21f-3b237527e6a6",
   "facts_sha256": "41f7f4559514688be1a57ab5f455acf75424009903afecb112dd48c90fd5cd55",
   "physical_metadata_sha256": "18437e9857e9f5584f1eb65417c4ed0042d8f875385bd61f1211c16e71e9bd4b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FaridehDevilsChosen.java",
   "java_sha256": "2c01021c17ca4aed06e9d1833cf969e220ef659c5ec9338bce5c7778b77ee460",

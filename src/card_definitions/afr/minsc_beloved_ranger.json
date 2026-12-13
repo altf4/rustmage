@@ -4,7 +4,7 @@
   "oracle_id": "2cd10c6c-f946-457e-9175-92501322f7a5",
   "facts_sha256": "d68c38c1ad091c2bf0d4b6b7400660f6df9aa4f8a947b6d43865eaa7aaaf074c",
   "physical_metadata_sha256": "06a5ea897142a0dbea1e737aa5865d146659dfee8aae113ee62a987fc36aec58",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MinscBelovedRanger.java",
   "java_sha256": "5bc1f5f235db29d6e31913a951e2260c5dd233c452bb6dfae9e9b3940d6ee27f",

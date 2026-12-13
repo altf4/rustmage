@@ -4,7 +4,7 @@
   "oracle_id": "498c10c9-253d-4b15-b48c-1509381b17e8",
   "facts_sha256": "e1395bc00684c8b32516a794fe352a4c33928ebab0ea8b3a7905e5652e61ab8d",
   "physical_metadata_sha256": "b80e691674ca4e2942b31dda8713ab1a072e919e4a13d98010dc53bfc51c94e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnexpectedWindfall.java",
   "java_sha256": "3b0c7c50f54ecee90d411a348db59d3590db1ed6256e00a3b50608db0d571f49",

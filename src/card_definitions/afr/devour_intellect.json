@@ -4,7 +4,7 @@
   "oracle_id": "abf8264e-d020-4939-8092-83469b1a2244",
   "facts_sha256": "8898da4403345b4c986e246b19e3456edd7e599ca8e56a05af2931cdb56631ec",
   "physical_metadata_sha256": "9a8f02df36e213b42a7b1d9fa60b26d15a0df462327e2618103fb1cc9bf90810",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DevourIntellect.java",
   "java_sha256": "a2a1a941af8ed5bd3bb07e466de01eae885768117771173f7923df4482979c20",

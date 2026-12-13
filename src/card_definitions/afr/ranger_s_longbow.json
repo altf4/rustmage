@@ -4,7 +4,7 @@
   "oracle_id": "4b9abe7f-050f-4d0a-bc01-f442164f95de",
   "facts_sha256": "e917815363393ee77ccf9c9400dd373f021722e0ea903b6d0138200cdd29a34e",
   "physical_metadata_sha256": "652561addfdeddfad4dde407cf3a0f58859e84d4e03b788ae0c65491ed6d4915",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RangersLongbow.java",
   "java_sha256": "530e8588098a0b96763dfb4286989efb7ef89162238e76e54fcb782e6fdd837b",

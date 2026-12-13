@@ -4,7 +4,7 @@
   "oracle_id": "77d016e3-f652-4827-b49a-8044f6d2d45b",
   "facts_sha256": "e5c45ffffcbd265c343d36e880813f9b56f961b51377d7470b4765a34c9e977b",
   "physical_metadata_sha256": "68584e28bf7bfdba398d794260866715c80ad9731a2e1ed16edf938af4655da9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YouSeeAPairOfGoblins.java",
   "java_sha256": "aa59970b4181c11b893be71beb4e7fd79ecbceb1ae07e7294408e8ba357da554",

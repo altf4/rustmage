@@ -4,7 +4,7 @@
   "oracle_id": "058062c7-071b-4b14-903d-ae8d2876b37f",
   "facts_sha256": "9bfac22bc7e3d08a7276920f1230c72b1174affe4168a99f83a82bfb54933eea",
   "physical_metadata_sha256": "e0f50925ae71e66cf7647c9167125eceb773590043ba6ccbfedaffe5f63814f0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MinionOfTheMighty.java",
   "java_sha256": "bfb121b64036f0409fd28b8b003826dabec161539f2c982368c3837d6ede0e90",

@@ -4,7 +4,7 @@
   "oracle_id": "61ff247e-a119-4f35-af62-2645d6762bba",
   "facts_sha256": "72a216f71e04b189d8262bb5ed4ecf8b71ee4e9b5edc96102eb39857451570f9",
   "physical_metadata_sha256": "3ff9c4b7ee703d0e12c4a3a42102b493e2e6a33b06722cea2571ff95149bc998",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoblinMorningstar.java",
   "java_sha256": "85cafe3cd211ee69e488e5b8414aa43fc69adc3bbe120f1d9bcd7c019ce23e2f",

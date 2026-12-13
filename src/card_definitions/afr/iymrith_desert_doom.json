@@ -4,7 +4,7 @@
   "oracle_id": "d5efba91-8400-41a3-91c6-cb5e81f07976",
   "facts_sha256": "f6378101835efee8433a43dd0f5600fa402b8fab6834afcf45bcb26311349ae4",
   "physical_metadata_sha256": "b69a97b52cd297ff156cb42f4c082b5c61adf99f3fe2b43988e094759f059e43",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IymrithDesertDoom.java",
   "java_sha256": "c44f1daa657b08eddcf549fabeeccd9add043c611a7a603f6ae634ce86c136c1",

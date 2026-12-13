@@ -4,7 +4,7 @@
   "oracle_id": "27dbe95e-6274-416a-a45b-a2a0a64d5403",
   "facts_sha256": "c3cf13e2d8b44eb0350a18fb0f777b0105f2bf161349202b66ab3bf79dbf62f3",
   "physical_metadata_sha256": "e1ac3ad10a918fcf250df18def47e0de94b384d722afdb34f34e0d660b348091",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EccentricApprentice.java",
   "java_sha256": "1fa8ffb290db262941f89883e43ca83b967026ea2b2d77f7a6b4107d8f46d830",

@@ -4,7 +4,7 @@
   "oracle_id": "04936cc9-c915-4182-b84a-3491d26be548",
   "facts_sha256": "93bf919254c98d8174ba37fcdc06e8162d2a0f6a7cc83d7ef64defa43ed2bd85",
   "physical_metadata_sha256": "09e91ee7dce0dc08a3d7d0c317d2b129490c708f09eb0c1d237fb4733ecd02b8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SepulcherGhoul.java",
   "java_sha256": "eeaac1e613340489ba905f29c4095072cb0062e330934380edae043c69504bb3",

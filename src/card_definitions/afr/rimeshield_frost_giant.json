@@ -4,7 +4,7 @@
   "oracle_id": "ec47cf67-2580-464f-8118-7eabea5be11c",
   "facts_sha256": "2f76ff3bbcfd904c8cb969d4f28330b023e6ec86ff5f54747344eff1e13889fc",
   "physical_metadata_sha256": "bc6c85adee85756b7828db419e53a26ed9518d1f0b8902cb4cbfdd0b4237baef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RimeshieldFrostGiant.java",
   "java_sha256": "7f0fa123f1863d59fbde60d7e1dbe81402e1a8a2f21fb6758a5f44481ae2ac4e",

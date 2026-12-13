@@ -4,7 +4,7 @@
   "oracle_id": "f105960e-6609-4192-afc0-e243013b7cc1",
   "facts_sha256": "51898fa5e0396e70934f35e985dd1970b52a1d2be4aab48be1e7223b42a0f880",
   "physical_metadata_sha256": "4b91bdb3bdcb458acb9770e1b77d651d43935e4dace992503d7043777a7ba138",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VoloGuideToMonsters.java",
   "java_sha256": "0ae043933853448b72ef966abe1e1baa70bbd1dfacb0d5cebf6245f833e00757",

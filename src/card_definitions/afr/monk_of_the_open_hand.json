@@ -4,7 +4,7 @@
   "oracle_id": "2d3998fc-a68a-4923-a456-b3e43ab6decb",
   "facts_sha256": "75ab7cb4d90374279b28850c6452b653f627eb32e4ee3c7ec640e50a5a8ca98b",
   "physical_metadata_sha256": "f08c82dfaa786d3252949c90933e24eff676b1eed726194035da522fb396533d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MonkOfTheOpenHand.java",
   "java_sha256": "e39801e726a42fe545d9ad3e7f09c1ede7958e72fd3cd9a301761d831d06895a",

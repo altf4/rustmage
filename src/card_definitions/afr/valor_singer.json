@@ -4,7 +4,7 @@
   "oracle_id": "3e0d39e2-d99f-4729-899b-c7bcd2b53615",
   "facts_sha256": "a7782667f616fb24a868b086abc8b531bd0c19f828fb3188ca945c885210ce59",
   "physical_metadata_sha256": "062389db825fc4d4d5b9bea4197f0eb1ee0c85ee33e610b5dffa549e3d687349",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/ValorSinger.java",
   "java_sha256": "5af27a6054f196cb8f75a0467e9db0c3c006858ce8538d32ac7be5cacd4dcc2b",

@@ -4,7 +4,7 @@
   "oracle_id": "bc2ea8c8-5360-4256-91c5-d821b5e59c0f",
   "facts_sha256": "24d29f94b57b8c46497306c1f64ea2b32250a165eda57773d8d6108d594eaded",
   "physical_metadata_sha256": "160f45aa528485bf1e73b30f05e15d7599b250e1021d8723cdaeb6292cf3c309",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReapersTalisman.java",
   "java_sha256": "3735257e9cdaf700e6f81a44ca4235c6ef5f706d458d8466824111365b32cd2f",

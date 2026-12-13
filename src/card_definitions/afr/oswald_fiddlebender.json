@@ -4,7 +4,7 @@
   "oracle_id": "dbc9ea19-cf68-41d3-88a8-b5ab8df75c5a",
   "facts_sha256": "ee0addc529db8e060f7c72468ce252402fc90afe03b49ec1d4d22f5fcfa1f09d",
   "physical_metadata_sha256": "42563b7ae5834142c4df2473f415486ee651c21b4739c64b453607b3f00f5f0d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OswaldFiddlebender.java",
   "java_sha256": "b24283775c6f72d3e9ed952706a88e3d32740c077eca5f418f495bc1e0182cca",

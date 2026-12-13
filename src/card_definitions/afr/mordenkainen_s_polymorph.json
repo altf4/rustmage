@@ -4,7 +4,7 @@
   "oracle_id": "5ac8c234-030d-4ba1-bc2f-d05761045278",
   "facts_sha256": "b34d99ef9512d3fcfe0e51091e46844eb26d5086387525a583c346b8bc7294c2",
   "physical_metadata_sha256": "48efbb34c786913e5519a518f4c1652e2a097184e705123d292ea18f934789eb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MordenkainensPolymorph.java",
   "java_sha256": "cd2a0bd1636fc33f50ff5000e47ef13f6d6a7677121ba19f81f6490c06bc2d6a",

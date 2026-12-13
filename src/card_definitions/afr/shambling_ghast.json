@@ -4,7 +4,7 @@
   "oracle_id": "e5e6229a-3422-4afd-9a87-86daa2d31d3a",
   "facts_sha256": "3a9a173dac626017528da7b5bed7c80bf23d048900d154bf7d3b24b15be0a820",
   "physical_metadata_sha256": "8353477f40299e31f91450b877c69f15b0bc4131c5589b18755a63553f335afb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShamblingGhast.java",
   "java_sha256": "938e7d7fe23fe6e30ccf06fc1307ff8216b73d22b064a4084a16c352f90c3883",

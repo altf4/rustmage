@@ -4,7 +4,7 @@
   "oracle_id": "7def9bfe-6a59-4300-8134-fce7508dca38",
   "facts_sha256": "1befa1aac413b1ea4613080431bbe9847ffb1d27672be3ed5f13352f087ae379",
   "physical_metadata_sha256": "6477aedf8c97165f3c11615d4631752369f2ffd45c1302ad9cd9d1ccffdde732",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HuntersMark.java",
   "java_sha256": "2626cdbcaa62d646822aadae4c9dbb23a970358798ab79627a96e1d819d7df71",

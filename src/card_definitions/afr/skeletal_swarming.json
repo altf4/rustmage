@@ -4,7 +4,7 @@
   "oracle_id": "93ab7462-ceef-4bc7-a9fe-8af8ceb78e1c",
   "facts_sha256": "4890301fc21b19769f0a6f5199917af4aab5664ca493c8e1d1e92c915ac7ff7a",
   "physical_metadata_sha256": "6755847b8b885bf1c3e0a89a3bb199541c3dd8498a334d9fd3056a8e95d5b318",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkeletalSwarming.java",
   "java_sha256": "a71f03dbe6ef5b922ed613161bdb7229ba6c3ac108d8b3ae87a7275926eb8aa2",

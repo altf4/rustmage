@@ -4,7 +4,7 @@
   "oracle_id": "6ec2d957-c6d9-469f-8190-8b621c490238",
   "facts_sha256": "a7c811f9fc8303c7d6c536de79d587bd288c9038ec942990399131f6d810c1b1",
   "physical_metadata_sha256": "879d2a0955e38d46f8f54a505ca6fff78cfa045a483165588f4b0470eeb127fa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AirCultElemental.java",
   "java_sha256": "5d906b2a67b347656736b792b72028f5ba3655af3a50a5fec28da0cbd3979529",

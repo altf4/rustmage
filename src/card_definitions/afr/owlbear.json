@@ -4,7 +4,7 @@
   "oracle_id": "0fab815f-bccf-40ef-95e9-ba64b137fb8c",
   "facts_sha256": "c5a73e1f9eda262a5303bcb949ee1d61c5c8a71e4eb6d5cce940d297cbb52e4b",
   "physical_metadata_sha256": "977c278d66683ccba311fcde190fea3b90f7141e4c6a78cb7ab1707129462130",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/Owlbear.java",
   "java_sha256": "ccb78bb3c534d477409ca52d79a11a7c4e83d2d0414496f9031ba221bee70e28",

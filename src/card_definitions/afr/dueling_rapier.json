@@ -4,7 +4,7 @@
   "oracle_id": "7ceec1fd-4af5-40d4-9d17-424e21889d64",
   "facts_sha256": "3a6b8a6b896d6bd7c725573635a81b15dd983235620b727f5380d49675b7a61e",
   "physical_metadata_sha256": "5f50fd82b5cd0469c35845337b5964645a7e3ee6b0083b91d6955aea5a44a2a8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DuelingRapier.java",
   "java_sha256": "761d30770154e3661efc57cdc18ee92503576ffc191a8f89706037f7ae65450e",

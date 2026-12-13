@@ -4,7 +4,7 @@
   "oracle_id": "a352cc67-eae8-4fa5-abba-507821c4cf47",
   "facts_sha256": "7c0c8bbd59fa76ac4403c01d0029be902cfb89d280773cb7e72d52806d4b36b6",
   "physical_metadata_sha256": "6c8840153651759d7602e91c3953eb31a384089797cc3927cde72a70c4122986",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ContactOtherPlane.java",
   "java_sha256": "e52dec7c691e2a9691f8b2ef7f3b63a90507620a63f3576bdc34ab800815f218",

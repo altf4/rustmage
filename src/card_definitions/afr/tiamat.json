@@ -4,7 +4,7 @@
   "oracle_id": "f00e4df1-13fb-4514-8abb-92954068689a",
   "facts_sha256": "ab8b94bc3c30e909c8399b4f0b3d546f4964cf97b42864ce91f44317917ee15f",
   "physical_metadata_sha256": "45a51f65fb9967f15811f75dce9e218f22daecf045970fa2f57a8852396b9659",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/Tiamat.java",
   "java_sha256": "9e7dc824cec8b4650c6c3830e9289d96e0b395c7c9b46daeab22132e5afefd7a",

@@ -4,7 +4,7 @@
   "oracle_id": "04ddb495-e9b0-47bf-b892-c7ae7b87c10c",
   "facts_sha256": "29a8bc23e3128b4a442a44116ef8cc5bfb8612a12f092ebc27c7cf1406e87dfe",
   "physical_metadata_sha256": "c1e76327148d8b9ddb49bce24991e75c2db5c42d7f1304aca495d4949f7e196f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZarielArchdukeOfAvernus.java",
   "java_sha256": "494d17ada89a2c97e4b18744a03cd89f751507994787d67798549c3a323d12c1",

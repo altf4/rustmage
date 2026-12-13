@@ -4,7 +4,7 @@
   "oracle_id": "1c857fa4-e823-494d-9ea4-7eb9e719c9b6",
   "facts_sha256": "779c0559ce8e7600da7ef2b36e71090826cd00c7faa4b52e7f55729e5187fe39",
   "physical_metadata_sha256": "1e5d99fe6a890cb79c326a1e9ba9ef220ff7329f66f64499bae60c1fa3dc6f45",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CircleOfDreamsDruid.java",
   "java_sha256": "9ee665f8be73bd6b331ff33aace868229faa00e85783b84ed135c9aa11dc86eb",

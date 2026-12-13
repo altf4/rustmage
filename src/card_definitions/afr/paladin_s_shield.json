@@ -4,7 +4,7 @@
   "oracle_id": "dc548b03-ef5f-40df-8311-35d4cf26f3c5",
   "facts_sha256": "85b9b51956ce361fb42ea9f3ef4e74bd3ece8e549009f53daa85ce24043ba7dd",
   "physical_metadata_sha256": "4f95468bd408a057a47ba6459ac0c5a1e6a4fd2726243d098cc21c3feeb5eadd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PaladinsShield.java",
   "java_sha256": "044310bbae743259c964b0b07cb39c9418c5f4be36dd1283c2df454362760f3f",

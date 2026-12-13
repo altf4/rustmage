@@ -4,7 +4,7 @@
   "oracle_id": "d60c8cfe-435c-419e-a44b-b47d49d1afef",
   "facts_sha256": "8c8c504c74e25c5798a0511065f4f07180b7449913319464184cc7859750e1b3",
   "physical_metadata_sha256": "f990c3201ee2129961a3b05af0aec09155d185574fe31be4831f82553096bdbe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PrecipitousDrop.java",
   "java_sha256": "494cd6a170ea7b60a216a385c4db8785eacf79388908e316d0490180b721989e",

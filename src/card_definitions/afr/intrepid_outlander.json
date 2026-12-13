@@ -4,7 +4,7 @@
   "oracle_id": "ff8d3532-bf4f-4209-ac01-351ddc9b9423",
   "facts_sha256": "8cff9cd277a0b8fab749b3aa8f0c2e930add28b4d62e9edb3633646827a23a67",
   "physical_metadata_sha256": "fb27c808665f2daafe3825d697e6edf6fc706ec653080ed6d2869bb4eb0f070c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IntrepidOutlander.java",
   "java_sha256": "6934c20e8690b7b534c0e0133f7fadc5dbb235e67ac22ca154dd420099f7cb28",

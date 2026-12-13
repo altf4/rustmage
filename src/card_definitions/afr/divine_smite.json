@@ -4,7 +4,7 @@
   "oracle_id": "3b06b242-caed-4c8f-b5ab-30e86061286e",
   "facts_sha256": "bc544779ce5389af62893d67413bc36fe19b58d0ad76b483170bf490b88a085b",
   "physical_metadata_sha256": "12a4f559b04b9fa70b50f481a1667d410386c4a158d6bfa048dc85af2351813e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DivineSmite.java",
   "java_sha256": "0af16e62b535ec18b599b2dbcce4b5f224ca9d19b28e58588bb93024e3c381ba",

@@ -4,7 +4,7 @@
   "oracle_id": "fcc666bc-6fea-44e0-94bc-462c742db528",
   "facts_sha256": "fc69fa185057c8b35f66c565f366840028001fd824d931d427e7f0e4deb6b3ee",
   "physical_metadata_sha256": "ef25a03eacff57d7ae91f768836f488ddbbec838d9eccda1447f5e4cf07a0d41",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheBookOfVileDarkness.java",
   "java_sha256": "013cfa7c2032c164b6f2fecdab77f1a589bba4392ebf8b08138e4060603448aa",

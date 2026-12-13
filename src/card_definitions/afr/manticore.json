@@ -4,7 +4,7 @@
   "oracle_id": "fe35b55e-52ae-428e-b27e-817ee78b5d8c",
   "facts_sha256": "5f8f97bd804cdd5c7be5c0f39080045abec29cf32a50ca982bc4d0e7434feb75",
   "physical_metadata_sha256": "731ebb65c9ad56fa40aee15de24825ca313a065388ad53181c5ff6c754d5d017",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/Manticore.java",
   "java_sha256": "08d749f164330fca47489f3a560d31d08f859f6640f3d68e112cc88d28493a26",

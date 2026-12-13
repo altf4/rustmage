@@ -4,7 +4,7 @@
   "oracle_id": "4fca09ac-8134-43d9-a84b-686db5e2bf69",
   "facts_sha256": "7b493728e568c96f08cb681f238c9b68fd756a787142e7cc56bce57213a24343",
   "physical_metadata_sha256": "f402f45eb1f7f4c38f7b1fcf8620917784c48c30425f3f2ad8699655f6c36f94",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KalainReclusivePainter.java",
   "java_sha256": "a255733d1df8145c1afeca88cb97da837f9ba4710b6d815cff298129964b50ac",

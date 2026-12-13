@@ -4,7 +4,7 @@
   "oracle_id": "086a911f-9ed4-4260-ae46-58c9333b95f5",
   "facts_sha256": "1b196d94d5a2e4307169e2a196e5165ee1f56724f0c6ca53d52daae80d9cca20",
   "physical_metadata_sha256": "7e451c6dbf0ebeaa16f36ae888651932d90a728e4487b1424d752710b4f39381",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WerewolfPackLeader.java",
   "java_sha256": "553c8f40e859d95c3dbf47f2a7fb081da27b73aca2b2f98b86c9cb991b9e364e",

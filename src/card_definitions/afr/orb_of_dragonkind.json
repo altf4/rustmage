@@ -4,7 +4,7 @@
   "oracle_id": "d9c36ed5-629c-4709-bff5-2f10fcde608a",
   "facts_sha256": "e04bc8cfadef43eb7bfc6c1edc71cc1fecce5fa48e7ca5d7cc4fb4e9ac406e39",
   "physical_metadata_sha256": "b4975627c90099045f990d26bdbc6dcaf9486fc950555d480bc89a13898740eb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OrbOfDragonkind.java",
   "java_sha256": "94bb21a4026331b8cb1982de7e9efaea173cb340180c3049fa521694a9b8765a",

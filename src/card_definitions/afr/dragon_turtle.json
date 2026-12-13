@@ -4,7 +4,7 @@
   "oracle_id": "a3270e64-38d2-49e5-8a1e-a5e81205776b",
   "facts_sha256": "b5baf6a9914a944be171a6766fe29910e8fe7b6cf39a8d86377b4f5f85077b57",
   "physical_metadata_sha256": "5a096627452ba36c4112f0f73267145e48c2dff95806cebb667ff9a9b0c9b66a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DragonTurtle.java",
   "java_sha256": "3b56ec19a79e57d3d8bb0aff61ba9764d71814f6b65ad3a7faf3521d0645a83f",

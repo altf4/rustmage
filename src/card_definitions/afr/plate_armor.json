@@ -4,7 +4,7 @@
   "oracle_id": "36082b5e-760b-4245-af59-00d308470d1a",
   "facts_sha256": "159d404d2c09024f60cad4ecfaa299d8bae040de861023d85abd5d85e26b2d35",
   "physical_metadata_sha256": "dc385966f41bcc4e1205c5ba02b9a1d52ca9fe319f937658b1a29f3017ad5bca",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PlateArmor.java",
   "java_sha256": "0650d5353ff75e057ecafeebf0557b583383dd425383c93dbde7bd457add9434",

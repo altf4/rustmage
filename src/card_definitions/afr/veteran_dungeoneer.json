@@ -4,7 +4,7 @@
   "oracle_id": "1ce7b966-2a10-4250-8c0d-525e73efe2f4",
   "facts_sha256": "68a9f893e4d86f98e5d8b29760f58c039d039b5d2d7e4e2fd992a105d3d45b37",
   "physical_metadata_sha256": "b8c4ec20780a16a5b55ee5f2b8d1c75ef0cea55ae739527e6851fa26740e9b93",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VeteranDungeoneer.java",
   "java_sha256": "21bdb75d5f2eac584b091b623acfcde4e2ebcaf4ff3e3bec11fa719211f31640",

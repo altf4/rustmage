@@ -4,7 +4,7 @@
   "oracle_id": "2df30a75-4957-4eab-8b0b-4c973f00642d",
   "facts_sha256": "964e58b40edb814a534048f56a2b725798f1a293f997477410a5879dec5a577e",
   "physical_metadata_sha256": "c0eb386306f900ecfd3ab80fb6507bca7b054f27daee9296684d2604292e643d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WestgateRegent.java",
   "java_sha256": "86709754d9bb36c29a66161ed4c5777a0c80e1e36f69a1a2625bf105f77a034c",

@@ -4,7 +4,7 @@
   "oracle_id": "27083627-a5d0-4fc6-9e66-fa44803ef080",
   "facts_sha256": "f42899837bfb31baee72b0c63f898ca1b0f1a99a13de69691a067701b513595a",
   "physical_metadata_sha256": "5930b7236ff98ac64b186971fae1cd03677d9ffa1eda9eb9e8e52019341c747f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElturgardRanger.java",
   "java_sha256": "c000c4587843fc880921b99b8c1a653a65b1d0557c236cd605a943eca9b94824",

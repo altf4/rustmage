@@ -103,24 +103,26 @@ Frozen tabletop/MTGO snapshot as of **2026-11-14**.
 
 ## Pioneer tracker
 
-**29 / 68 sets complete · 43%**
+**30 / 68 sets complete · 44%**
 
 `█████████░░░░░░░░░░░`
 
-**7,285 / 15,079 unique Pioneer-legal cards implemented · 48%**
+**7,542 / 15,079 unique Pioneer-legal cards implemented · 50%**
 
 `██████████░░░░░░░░░░`
+
+All 266 Adventures in the Forgotten Realms cards are implemented for Pioneer and Modern, including nine previously supported reprints.
 
 Tabletop snapshot through **2026-10-15**.
 
 ## Modern tracker
 
-**29 / 113 sets complete · 26%**
+**30 / 113 sets complete · 27%**
 
 `█████░░░░░░░░░░░░░░░`
 
-**7,293 / 22,711 unique Modern-legal cards implemented · 32%**
+**7,550 / 22,711 unique Modern-legal cards implemented · 33%**
 
-`██████░░░░░░░░░░░░░░`
+`███████░░░░░░░░░░░░░`
 
 Tabletop snapshot through **2026-10-15**.

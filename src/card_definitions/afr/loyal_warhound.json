@@ -4,7 +4,7 @@
   "oracle_id": "cc6a83c7-e645-4a53-9550-be79b42cd851",
   "facts_sha256": "9382f10f962957266f1417a57de8101503d2f8fe397e7b392f035d052b27cec2",
   "physical_metadata_sha256": "fd751fb04e3a7fbcf18e8879d1f05da73849141d08d9dfdc0054c6b1feb25941",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LoyalWarhound.java",
   "java_sha256": "c61fce6539b37dbb1448f2d473d32332c9761d1ac4d8dd7c4ce98ee5a298fde4",

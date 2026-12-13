@@ -4,7 +4,7 @@
   "oracle_id": "c786a0aa-d86f-42c3-a7ea-5cb6ab72b5ec",
   "facts_sha256": "f5a93421df71a7eebe103fd29397a2505c63de831994b10cb38c7b88ad2bc7c7",
   "physical_metadata_sha256": "b38fa8a58a26302827cf2019c3494bce6f2d889c815529f2487e25024f952755",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TeleportationCircle.java",
   "java_sha256": "18ab4f3de085ff9f6bcec3a7b52555d8145abac622a334cb723877e5b15e7b44",

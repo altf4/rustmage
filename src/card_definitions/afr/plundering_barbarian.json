@@ -4,7 +4,7 @@
   "oracle_id": "da2d27f7-cced-4118-bddc-41712e37e916",
   "facts_sha256": "7812de77728775592fff335371237bfab09fc53291381ea5812cfb4f365d18d6",
   "physical_metadata_sha256": "b1b23b628e60068720626b86830fdcd16a5e36228a8ab5ff5a4757ecf2e8db99",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PlunderingBarbarian.java",
   "java_sha256": "83644aa34599975588be3f0a83928c05349952c7c58e27db56f1ee0b4b8bdae4",

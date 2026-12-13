@@ -4,7 +4,7 @@
   "oracle_id": "3b61b6da-44ed-4766-8134-fca37afd3f2a",
   "facts_sha256": "73060d3e76a0e27298965b285c5792633b025c974ad65751d4362f74d5f70e77",
   "physical_metadata_sha256": "778400b480c44786eb289d050cb309ad50cb2fb4998f3f836690467380301549",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnderdarkBasilisk.java",
   "java_sha256": "41764109b96cc2106b78572f7fed7fe656e31cf3fdf844c18bade6fcb1eb40e0",

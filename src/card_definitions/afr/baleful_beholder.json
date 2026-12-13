@@ -4,7 +4,7 @@
   "oracle_id": "e7645ac4-6e05-426a-a62d-a33b30c33102",
   "facts_sha256": "6705a15be7d6b30e79e189df68b43166ce7f1f6be4205b8e120a92c8ffe8ce96",
   "physical_metadata_sha256": "9153accb426210ebbe2a059160293ed13a6c39454dae2feea60a3232c88a8bed",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BalefulBeholder.java",
   "java_sha256": "3eff76617e87010ce5391a9dbb38b3f6fdddb1cfb7a9cda0bc526d489160b1a7",

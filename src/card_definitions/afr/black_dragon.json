@@ -4,7 +4,7 @@
   "oracle_id": "ad804712-18ba-49d7-9af2-4361edaa6cf8",
   "facts_sha256": "bfa3d6c883b169ec57a51923d1bad4fc061dd4a7ddee5e2315e3ad5ff5e10cda",
   "physical_metadata_sha256": "8a7bc422d5d80ef24eabf22f7bf33f475def755e49d1ee82e66cfc0a3381e33c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlackDragon.java",
   "java_sha256": "1094261f6220932b5c6dba5b1415af4e52083f13cb96ed83cd5aff1d257c80dc",

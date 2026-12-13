@@ -4,7 +4,7 @@
   "oracle_id": "31b4e85d-89fc-4712-8f05-7ec097b1d3b6",
   "facts_sha256": "a5c15d6bff43b40d49d990451e038db4f9e831a013c24d19fcfa11b1e79aa171",
   "physical_metadata_sha256": "229b1a2d6386686ca02092d13eec75bcb28facaf32dfe8a5a8e24c4638ee7999",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AcererakTheArchlich.java",
   "java_sha256": "4812ea5f4443f1ff8bfa7c89c618b488dc4e1d9b0142e4f4e8c33ec06e6a257b",

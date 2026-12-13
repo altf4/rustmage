@@ -4,7 +4,7 @@
   "oracle_id": "a361fdd1-7f97-4aed-8e24-ab2a03387f73",
   "facts_sha256": "495fcf375deca0244be9c3048bcca6fc1fe3436ebd69ba5aafb3bf4f10c448dd",
   "physical_metadata_sha256": "09e0985a6781c384cefad31b03b8c8f9ce0e9d96682da91c6baf26079f949d06",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AdultGoldDragon.java",
   "java_sha256": "a1d8eadb6cff3b6c0ee8828d25bfe427f3d142b96eb0c4a4eb3f40b34a9fd41e",

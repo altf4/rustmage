@@ -4,7 +4,7 @@
   "oracle_id": "88e5300d-8339-41cb-85bf-325909116b61",
   "facts_sha256": "0ad1289c76b06934019768a6fbc924c98b6d95ccf7a5d6b1fd83d66c75e9754e",
   "physical_metadata_sha256": "b1840b4cb64c75697e2927d0ea588e1a236441315710c81a803a2ba036b65d0b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YouHappenOnAGlade.java",
   "java_sha256": "ade17c13059e7ed88ffe5abb186bd482c46d44b850c99d06b3374fc5f0b75f0a",

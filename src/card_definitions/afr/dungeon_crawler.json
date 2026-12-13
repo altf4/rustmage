@@ -4,7 +4,7 @@
   "oracle_id": "26b53524-9ec5-4ec9-a1e2-73e78959481b",
   "facts_sha256": "058038e81d0f9821ebf18a5468517b36c725b032002bf887716e44c06c722183",
   "physical_metadata_sha256": "b04b624693dd19224cf6fb8a7e22564c49ebb1d4af4e93000f2a4fdb48a45d63",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DungeonCrawler.java",
   "java_sha256": "71778c503566ad0804494ba3d0a30b2afc1a945e6cbc6a1ff11187c80d1b2c12",

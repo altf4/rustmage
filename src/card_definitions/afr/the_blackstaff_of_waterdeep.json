@@ -4,7 +4,7 @@
   "oracle_id": "a4faed58-4b1b-4cab-8a12-4fcd20b320ab",
   "facts_sha256": "9c6046079d868bec22adf6bfd66b13171bc81b2cb3d9b43ff087d375d7b02d58",
   "physical_metadata_sha256": "274feda66cc6e642d8ac13c9015baaa247bde7ca53a69a7604be16e7a77c19dc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheBlackstaffOfWaterdeep.java",
   "java_sha256": "f71bc06b427086a43771aa10ea17c567814727dc724747afc256a14bbcfe969b",

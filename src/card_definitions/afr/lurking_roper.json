@@ -4,7 +4,7 @@
   "oracle_id": "61f3e964-6bea-4543-992e-3e36404bf628",
   "facts_sha256": "82f332255cd94edeb826d05e8e22902a9cfc3a4637d82c053477ee3d3559f45f",
   "physical_metadata_sha256": "8bb6fd074a35005c66ecd8686a7c1b69857460ccca43f765a0cbbbe310322b4c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LurkingRoper.java",
   "java_sha256": "11f1b239b3f2ffe6baedb7fd196e673e814822faf5e091d80a4cd9bdcb740d21",

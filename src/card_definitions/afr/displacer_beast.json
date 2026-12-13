@@ -4,7 +4,7 @@
   "oracle_id": "7f24c0b7-1d39-48b6-969f-ee97fdf99305",
   "facts_sha256": "cc1ff996ec9cd40f2ec0034dca48e44fc37645dc2da7da8e9d56eeaa9604aa33",
   "physical_metadata_sha256": "ad21bb77f4cf6db5cf7d46bd40bc78b4e99c6cbd9b13714c8bf1cb71941768ff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DisplacerBeast.java",
   "java_sha256": "ace7da7d4f8baf91700614d10dde1a990a49c8c374620e6280ed294836f914a1",

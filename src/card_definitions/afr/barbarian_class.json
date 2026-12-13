@@ -4,7 +4,7 @@
   "oracle_id": "59faa1b9-17aa-4f2c-a8f8-17ab50392b36",
   "facts_sha256": "073f42b32da5afadf48a98a0e141c0b6a7ba6f8c7afd0204247d13e9b81afebc",
   "physical_metadata_sha256": "4170530e624612df3daf63b4d36e8dcad0ce666f3b18f366bfb3b0f6a18c4955",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BarbarianClass.java",
   "java_sha256": "fc19eb21bdf5986d7f17dd3ca4a913d46b4431daa6e7ac1d0ec1b0b47543583f",

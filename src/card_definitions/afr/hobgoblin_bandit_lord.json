@@ -4,7 +4,7 @@
   "oracle_id": "43fea418-db6f-4953-89d1-6873b2ca41a8",
   "facts_sha256": "f889a1141c65f84bd89a377da7a74eecb12b2021f39b1716e3e1e801edbe6649",
   "physical_metadata_sha256": "c671efe276108d118503afe36bc71ef750f2dc99972f2f967a9a6e9867ff1c91",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HobgoblinBanditLord.java",
   "java_sha256": "5ff1d338e6cb95c94d2b79d961d450ce49a79ab218890574d8db0c89403099fa",

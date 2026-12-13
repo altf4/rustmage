@@ -4,7 +4,7 @@
   "oracle_id": "e352f5b9-6406-4914-bc79-f24608be6bc9",
   "facts_sha256": "2cbab808ae65cc20f93e49a275054036c7751013fc925338ff39ee6b370bdb5b",
   "physical_metadata_sha256": "512391188b7d89be2564498cb5b116f242dd07b605886289d1d835176323d5dd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TashasHideousLaughter.java",
   "java_sha256": "be3d2cf1a6cb196ca37aaeea44c2460edd227d407f085395525aa244b52a93c1",

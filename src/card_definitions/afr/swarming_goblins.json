@@ -4,7 +4,7 @@
   "oracle_id": "6a038dec-2d9c-4422-a0f3-94bf70e55217",
   "facts_sha256": "c2b3bb070c7ef8de7335e3f64fe578fa7257075eb55ad83a81f2c1eba196f27e",
   "physical_metadata_sha256": "bf4ade8b49dd149e5680eff8fab631689f9497d1db559a412412e7b6f7acd5d3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SwarmingGoblins.java",
   "java_sha256": "7a1a273afc58bd9b15665f4152c7d688469a222348cd8d1cd9d7cc674c0c8e43",

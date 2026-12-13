@@ -4,7 +4,7 @@
   "oracle_id": "90569b99-8b63-4d2e-b7de-b578b8adbdcb",
   "facts_sha256": "042a1f9134ebe9058709c3e26da8bedadb3aec4cc3f52b415c5dfa3b02867dd6",
   "physical_metadata_sha256": "ce8262006f76f4ec29989134d8a2e61b2ecf2ff3523c85509236e13330016923",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CircleOfTheMoonDruid.java",
   "java_sha256": "52a18097d510bb4ed61f61b9a4d4b1aff6831130602ca3668979208d9be58574",

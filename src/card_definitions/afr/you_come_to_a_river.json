@@ -4,7 +4,7 @@
   "oracle_id": "9913da11-07f0-494a-8c47-11629dcb5be2",
   "facts_sha256": "f20ed5437a2569a745f670c209e2c38dce0bbffb75ad7d87f8d1ee27c26f08d0",
   "physical_metadata_sha256": "f80c811d670a55045bf1e5e970a06526ac6533d9d6f1761426a29b50f7ede153",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YouComeToARiver.java",
   "java_sha256": "61a6378498b369ade159a07f67c34cf86a67698677352689e782cacb06d8222f",

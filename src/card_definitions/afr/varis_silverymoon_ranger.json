@@ -4,7 +4,7 @@
   "oracle_id": "bd751b25-9ea7-4ce4-b532-48be281c6da9",
   "facts_sha256": "28fc95f5678fed60f01f32746cbe41ff0f60da6726a5cacd7c21562fc39a6ad3",
   "physical_metadata_sha256": "c94fb7cd7956fc0cdfe8b1b0a87ae25caad05f3e0f17f52e61afbafae4701a7e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VarisSilverymoonRanger.java",
   "java_sha256": "5b9ef64a6b190968d8d53d7f692b8880b96e6a7db6466b3d71c1a17b1fd73963",

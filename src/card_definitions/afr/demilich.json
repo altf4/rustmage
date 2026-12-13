@@ -4,7 +4,7 @@
   "oracle_id": "eeb50bfc-8443-482b-bfc1-ea96b37809cd",
   "facts_sha256": "5760b1decc9808d486cf746f968d804195b07bc0582b7620033e56a450cdbe8c",
   "physical_metadata_sha256": "50cd0103c942f74fd52216efc579e9863cb9a1537ce9ef6cc0ce6f1d96146790",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/Demilich.java",
   "java_sha256": "768d1cac0cd93584308b9cfbff37236c7ecff6a4a2e39a80ad7fc784711b73d0",

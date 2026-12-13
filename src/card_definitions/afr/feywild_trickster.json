@@ -4,7 +4,7 @@
   "oracle_id": "b385edc3-c897-48e3-b251-242c77159fa0",
   "facts_sha256": "0dbcf4f58b42584e10ff8ee5508a7a9471a6c5433cecee33247887f48897785b",
   "physical_metadata_sha256": "995b6edb8602005aa743ce458feaeb9e65a6d88d503800a0c47ec85c63a36de2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FeywildTrickster.java",
   "java_sha256": "e2526a1434f3d54664dce2d558b093c17bca5c7c985f488456f65f7a20e7151f",

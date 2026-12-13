@@ -4,7 +4,7 @@
   "oracle_id": "00d11662-9d10-4915-b80c-c1ad54b4e71b",
   "facts_sha256": "193bb149d0f660470b7a154deea45820a6c38187c339199b56f7ad5b343b07cf",
   "physical_metadata_sha256": "5da777567c883635a57596fc647a0eb39a870fd5b5c0a333ad027155497947f6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HalfElfMonk.java",
   "java_sha256": "a10f99a667841af6a31a6d91bdd4482f00a63b9c390d63a2da918c4a9072eaa9",

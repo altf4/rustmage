@@ -4,7 +4,7 @@
   "oracle_id": "1a6fce11-e77c-41f1-9ff7-9a93b18071db",
   "facts_sha256": "1a5946ce2ba0e1933285caf53266d6f83e14f46db3766e438728fd42c1bfdb92",
   "physical_metadata_sha256": "6c42553d6742a5ee296bf9cd0d8887ccd67c48a28c4edef3c76d5ae8fa2b05ea",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EbondeathDracolich.java",
   "java_sha256": "f1c48ee5725296dc2ca93a3b0250cc1262e81559a8d4b01f320b24e0099e139a",

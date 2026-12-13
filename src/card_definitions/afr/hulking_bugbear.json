@@ -4,7 +4,7 @@
   "oracle_id": "c336eb5b-e185-4d4b-b106-3a641ba9aad1",
   "facts_sha256": "23cb2aa85937670986974c1bcf6355203e2f7a5c25879179c791cc829fe760f1",
   "physical_metadata_sha256": "fff20c11916df9e9a0bd7805e7e59385aa48d416b1de70c133adcac269405554",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HulkingBugbear.java",
   "java_sha256": "a61bc48bea02f8e1932e7798d0983caa2958c2ef608cc1fa8ad9c9aeeae86a91",

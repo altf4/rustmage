@@ -4,7 +4,7 @@
   "oracle_id": "64ed5c35-8185-4e68-8028-b7b632ef5828",
   "facts_sha256": "89aad0d4a042131f24b3a95a32b063702392cb5c6151dc7b37911afa5f57177e",
   "physical_metadata_sha256": "a765c5c6517331dbe221e61b5e9b1e6cb7694d29439d103171f3f2da7d6d0d4d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkullportMerchant.java",
   "java_sha256": "39bcdd409c2a196d3bec7c44aac772958c4893720f28f9922aa7bd35b4855edb",

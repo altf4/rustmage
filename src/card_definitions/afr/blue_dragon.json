@@ -4,7 +4,7 @@
   "oracle_id": "1d00e54a-5897-43dc-9c38-a0e2ce6a7433",
   "facts_sha256": "cb3d6135203145ab7815b2ca50ba4583bea6e1cd91ab55dd310482c15b099ffe",
   "physical_metadata_sha256": "b1baf1b49c50379a88765004950b40964684a47a45d4e7906ab67f216f585ec1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlueDragon.java",
   "java_sha256": "611590a37ed811d2e4058ee9c3f09c155c84ad25501cae872d62d5b6fe577e30",

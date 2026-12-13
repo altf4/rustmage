@@ -4,7 +4,7 @@
   "oracle_id": "bc328acc-8521-4581-88c3-99a7cb2c1cdb",
   "facts_sha256": "b6cdb943769f46dfadf1d33229d80a1326fe9f7f2e4eec7d8187be6484fe2e9e",
   "physical_metadata_sha256": "d1bcea0d93ed47adf1d4a2cf6ca5af2cffe3f9fbbe60b62e5d99eb324ff0b35b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/Flumph.java",
   "java_sha256": "a9f74b95e01414356573c8c763360fe5eb26229ac7b8b91caafb09c26b69df50",

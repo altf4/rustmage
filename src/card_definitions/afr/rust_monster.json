@@ -4,7 +4,7 @@
   "oracle_id": "3da90ae6-a8cc-4633-bf49-7413ce91b697",
   "facts_sha256": "f2f46be6f88514980e217cccd6ec7e6627b3d7b75128b761fe9108d7ebcd8a3d",
   "physical_metadata_sha256": "c67e4e89e2e66ba338bf1998e0a3fc7101d9f21ea711a63b0e2ab8d056f5c9ec",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RustMonster.java",
   "java_sha256": "b96878777800d0bf70dd507880f5f361e742400c412c80b2ac055689205e8561",

@@ -4,7 +4,7 @@
   "oracle_id": "8d24e181-74c1-4913-a18a-59378ec7d9e7",
   "facts_sha256": "743ef14cea52e6ba41a686b975cdfa2ecd3549428eaa0ff034ec2b3906e1be7b",
   "physical_metadata_sha256": "822eb9feed057ed9bf7e809ff5a3c89cb89aee7ab995efadb4cdb2891ab22e2d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TruePolymorph.java",
   "java_sha256": "31f1c9288b8b6998bc371c85039209e6c0182344b8936339b7357cc0741156b5",

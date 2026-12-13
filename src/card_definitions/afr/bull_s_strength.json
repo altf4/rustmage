@@ -4,7 +4,7 @@
   "oracle_id": "a5f10b54-10db-4c92-a596-8afea4e470f5",
   "facts_sha256": "9441baa557ca8e6624e306bac20b7c81e7ef3367ee46f75feb4566d9dad7e1fa",
   "physical_metadata_sha256": "bfb4efefd965c940df84e29cf8c6cde5a7f2b884e1b442dae0f45bb779de58ed",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BullsStrength.java",
   "java_sha256": "873fae2ae0788852e4d9e85d040a4b42b8a1ffe7e3af0e7861267642f27dcc00",

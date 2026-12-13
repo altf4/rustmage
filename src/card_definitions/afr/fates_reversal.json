@@ -4,7 +4,7 @@
   "oracle_id": "8cd88e87-6585-437a-bcad-b494fffc0544",
   "facts_sha256": "95e301db5455b8882ecba8441411aa366b1379c3d7e872fe7958c9f59fc6fcb0",
   "physical_metadata_sha256": "ff800d4333f090e84695a8bd3b8f5176e5a07a99ef0e61d7726310321f5d2bb4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FatesReversal.java",
   "java_sha256": "a2c702b2eaf25d192f82b8e397e0f2d379043449d1db882081abaec8fc417fa0",

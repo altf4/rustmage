@@ -4,7 +4,7 @@
   "oracle_id": "3de32046-454b-40be-b522-a3d1d5302b10",
   "facts_sha256": "7cfae2a6507caddfb8c8052f89291b289fbd1eda19b4f0f597cbbb588268d90e",
   "physical_metadata_sha256": "fe03dd297b05ec51680f7bd40cb8d027f6326753a4345ca7ce060cbac99cfda1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RayOfFrost.java",
   "java_sha256": "268ce640246ff7fd30ec59813cd27f2e1d5a1734c9091fbc5af36773aafe0ada",

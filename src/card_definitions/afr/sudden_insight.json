@@ -4,7 +4,7 @@
   "oracle_id": "8e0b605f-2095-4189-8c71-9d1ac93db42e",
   "facts_sha256": "4452160b357ae79f41fa734bb19e82a8d4596e27718aa23d34d2ca9b66057552",
   "physical_metadata_sha256": "e45bff8d5fbabd3066127f4b2599a55c7f455041b754e45f178e606ac5f448b4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SuddenInsight.java",
   "java_sha256": "4b0390a073c6e1365152210872a81808828f81747a416953a8c9ae1d4d4c67f3",

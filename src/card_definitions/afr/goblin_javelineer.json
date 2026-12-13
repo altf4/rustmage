@@ -4,7 +4,7 @@
   "oracle_id": "e35c8206-98d0-44ab-8770-823a5ff7ab72",
   "facts_sha256": "aa240daf27a89b56bc4d03c639a471e13aa149502d6f9006b11cc80c6c51d4f4",
   "physical_metadata_sha256": "dab61db9f61683fd2eb8d6c655f9694ec818bc3c28cf37ed8bcf9ff845f77393",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoblinJavelineer.java",
   "java_sha256": "1a05f182d0d46b9ff09620f010644a3891dff684fc2de186eefb6439b59c0010",

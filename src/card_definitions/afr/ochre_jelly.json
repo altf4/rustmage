@@ -4,7 +4,7 @@
   "oracle_id": "2b757d32-09a3-49cd-ada4-84b5335178ce",
   "facts_sha256": "634a5ca4b51a61d810dba9529b126835c2d858ed04231213f9f672445cc36202",
   "physical_metadata_sha256": "a462cd5fe44ae818dbd1d6beab7565bf8cdeb5c30f06abe9a6f6070674b7a9c5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OchreJelly.java",
   "java_sha256": "ce5a70fbbaaf7cf85070cf9a28068cc97529036a0a725e8d2525d48a7443f7f6",

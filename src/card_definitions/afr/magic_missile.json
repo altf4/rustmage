@@ -4,7 +4,7 @@
   "oracle_id": "e48b8d78-3f8b-4bf8-853a-76c435bc31f0",
   "facts_sha256": "3ef81f1d66430857eece2e6b9976f0560073880e0b4bb72eb4ca291696cf5939",
   "physical_metadata_sha256": "dea7e42c2ced32c17167e50a6f19551f1bb6f4a451ef1c596d58705fada657bc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MagicMissile.java",
   "java_sha256": "bf248e9e38328900e9fef5d4b99d1a978152e295989361ca7bda894f5f7b8b5f",

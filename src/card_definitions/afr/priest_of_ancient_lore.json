@@ -4,7 +4,7 @@
   "oracle_id": "a89b0fd5-84b2-487c-8b03-e78d97276fd3",
   "facts_sha256": "4d5f0c2b7c6ea6cac95a2de092a99d87e92f0d10ffa92ed2399f17d972d202a9",
   "physical_metadata_sha256": "9d4bfb4dd0585d17e26f25a07ca7878a5469078408510de05d8178aeff3f2c0d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PriestOfAncientLore.java",
   "java_sha256": "67613e28b6734544fd413dda5f39921d5590141920e4f290f9d33f80e1881155",

@@ -4,7 +4,7 @@
   "oracle_id": "0fae0474-25ec-474f-8c7f-9e9061835030",
   "facts_sha256": "dcec0302c5d417f59721a65aba66f57e0c26534117c894966fd0f3e6e68026cf",
   "physical_metadata_sha256": "e011ff77218c218ac770edff20156ab3b4677a2fa60de4e6f40172df2814165d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EyesOfTheBeholder.java",
   "java_sha256": "cec36e51a35bda9f6ad90b943f35013732c95d99bbc30511ba4baf235968327b",

@@ -4,7 +4,7 @@
   "oracle_id": "1a304703-6b48-4f3f-bd41-7f10ce0a751c",
   "facts_sha256": "4377c3b06bad431bd2cc52f64a504377359a387020f03c9c5979db1f7b3e83ce",
   "physical_metadata_sha256": "abc14f5862a7cd466f6ec153e5128ddec290435db37c5930555dac16230b2313",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WanderingTroubadour.java",
   "java_sha256": "216cddb089c8ee754c9039e0725dba1e595ffaf66fcb541137c05d872bd48f67",

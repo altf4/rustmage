@@ -4,7 +4,7 @@
   "oracle_id": "7a8edf45-206e-4d0e-bd69-06f1ca70d17c",
   "facts_sha256": "ba105d6402e39e478b59c74667dcf01ea021348a7067cf3a3f641702fc77599e",
   "physical_metadata_sha256": "4838725c2b33b364b13fdb219b976d98baec8822fd5f916b9ee8ac095b68da89",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LolthSpiderQueen.java",
   "java_sha256": "1a735f3a21d0b9630e6a2082ce829c687c7c346bd6ad1f0e789236184288797d",

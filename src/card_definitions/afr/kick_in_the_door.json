@@ -4,7 +4,7 @@
   "oracle_id": "d3278ddb-c198-450d-946e-8547e5c96dd1",
   "facts_sha256": "cc47248f6210ab74d52bc6222e45dab1f0270d41ec18461410021168b885c37d",
   "physical_metadata_sha256": "832afe7bcd36a7a51df52f9d2515d5b23f515aa056c3d72bb627d69d42bb7e74",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KickInTheDoor.java",
   "java_sha256": "69bd4d65c5a9b9786ce22ecd83da5e593b76d274aa92ecd2f6f0095437c72108",

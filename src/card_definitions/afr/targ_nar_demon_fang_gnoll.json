@@ -4,7 +4,7 @@
   "oracle_id": "d53ef172-8c26-4469-94c6-bf7fe4d48dbf",
   "facts_sha256": "56de3a853a1d05bc0c815f0a86d90088fed85f1aa0a4bca33f8f41eab6ad1d0e",
   "physical_metadata_sha256": "22bd68059807d95b320693dd149546057b31715f97937d3e215ef6224447ff10",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TargNarDemonFangGnoll.java",
   "java_sha256": "dbd946fa11d216d2c9f69d58d2a40879a338ed3f73486fe74c97eec6e99e8e3e",

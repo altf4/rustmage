@@ -4,7 +4,7 @@
   "oracle_id": "d0375311-b0ea-4870-bc2c-4894da088dc3",
   "facts_sha256": "62a815ae3c24b75ce8edb65462e92424e42432b569eb7d99857157f59f9611b5",
   "physical_metadata_sha256": "0ef79abfcbf2e2e708fd5e42d38e10d8a1f2b53ac3135b2aca9291cdf3be3d30",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EllywickTumblestrum.java",
   "java_sha256": "15bdceac135bc3ee7d26583daddb8d8719a417f0d17f1bb96d7e006d4c1e7f19",

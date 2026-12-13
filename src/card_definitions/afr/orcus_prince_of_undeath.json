@@ -4,7 +4,7 @@
   "oracle_id": "9d02b5e1-bd29-45ad-b11d-f2cd21c48979",
   "facts_sha256": "5a0c60459b7ffdd1de55c5511855fa116d3b76837e42da3287ad52873d417147",
   "physical_metadata_sha256": "3c3614eeb6a302dab7dc964af249ca2d649fc58020865b633cdbd9feccbb2790",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OrcusPrinceOfUndeath.java",
   "java_sha256": "87850362f4b3705e65338bcf3d8c6045be412bf83de75592e1b41464ffbc0d31",

@@ -4,7 +4,7 @@
   "oracle_id": "da785227-cf8a-4d44-9e7c-fc909ea868f2",
   "facts_sha256": "9e39a05a2a8f05a14d67f31ae43f3a25cdcacf5f907792bd5782331d08895cfb",
   "physical_metadata_sha256": "e76116ecfbdb6d4359b937999221671699f41cf48bcb3caf49d56111cedaeeb2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/ProsperousInnkeeper.java",
   "java_sha256": "1b8fcd6422c5a323a68ebc0c0d8010a71441cca64208c9e42c287fb275fd3a9c",

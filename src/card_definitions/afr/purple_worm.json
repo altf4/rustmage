@@ -4,7 +4,7 @@
   "oracle_id": "179cc807-5150-4513-88b2-73cb05009b7d",
   "facts_sha256": "879b0e1d0ee02055c843476411bce80eeaacff7699b1e215949aab648cd1381a",
   "physical_metadata_sha256": "58693bacb47d562ccd8c6e8fd5744ab298cd81b597c7f8a15095c4a019c9ec5d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PurpleWorm.java",
   "java_sha256": "b991f1e4bd7b1fa9463bd68cb0da3959a8882789eca66e2f611af9f1d151b86c",

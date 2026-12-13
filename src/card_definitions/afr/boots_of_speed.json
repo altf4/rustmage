@@ -4,7 +4,7 @@
   "oracle_id": "6f6601bc-cb12-4054-9027-e4a0ebdae1a3",
   "facts_sha256": "64455cb742b355315656fe8aac85835c31d427c5a4b96261d405b99bf01dd0da",
   "physical_metadata_sha256": "60196ddecd159e8b0dbf29c5f7ec16d77531f6ccb5a25ac841942b41e608beb6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BootsOfSpeed.java",
   "java_sha256": "f9715fa6d1afe819943ba5ef5be275ae801e5b04f70721013244285e3a062b8b",

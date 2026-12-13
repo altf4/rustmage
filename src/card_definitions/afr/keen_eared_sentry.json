@@ -4,7 +4,7 @@
   "oracle_id": "a5575201-0d73-43c4-9290-940bbaefc61b",
   "facts_sha256": "7c79e4a7c28aa1088d53c625ee1ab036b9cbd824bdede1b2aa02c8e856221fe5",
   "physical_metadata_sha256": "823bbf613c2069ed7554572bbdf542d741823939a3db84e7b24af3bfcb7fb89a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KeenEaredSentry.java",
   "java_sha256": "7c293e3f85d1462a2e47b48f93c3e3fbb52138aa9ec7df87f81cd6bf4b0a5af0",

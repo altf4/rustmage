@@ -4,7 +4,7 @@
   "oracle_id": "16201410-86e9-40a7-88a6-c6c2fb2ea6bd",
   "facts_sha256": "84b94993f4ad5fa33e299b0c26f53c478b25528cc53fd719e3167155ff2870ab",
   "physical_metadata_sha256": "592cc325f1cae4de91742db60201ec555aa95a4e63a38b5231482cc16ccf4087",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GloomStalker.java",
   "java_sha256": "9d6ea54f3cd9c4026179d942aabb9386e6c3f5ea5a7abfc88db90727d37a264f",

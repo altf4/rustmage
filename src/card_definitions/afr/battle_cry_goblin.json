@@ -4,7 +4,7 @@
   "oracle_id": "e74c4001-d958-4d2b-b57d-c3601f01580c",
   "facts_sha256": "ca1e17b7ad3822e6a6dfea3e34dd81b72c1f73c4fe4f6ae33207d1f0af52bf46",
   "physical_metadata_sha256": "6b0efcbdbdd18cc082b4090b11a828da35283fb7b074c86985232c5c77d750c1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BattleCryGoblin.java",
   "java_sha256": "64a2d92b704e4f95852d8ee6931247622d1e054fb42cb250f2df7a4da367df23",

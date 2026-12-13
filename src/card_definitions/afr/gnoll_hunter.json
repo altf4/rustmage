@@ -4,7 +4,7 @@
   "oracle_id": "9e445336-8b1e-4642-b8bc-aa460ad79a3f",
   "facts_sha256": "34b5c855e314cc6957cb2d37629cc05276968edacb168c83a999af818e56a447",
   "physical_metadata_sha256": "82bf1314502c466798bf60559f56bdadaccda2a0e3533e233e12d2391803ea6d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GnollHunter.java",
   "java_sha256": "a7a9b38d38ecf6fb01436ef12c26d7130560f5d933c7f9e1523ca3e24be6e3e5",

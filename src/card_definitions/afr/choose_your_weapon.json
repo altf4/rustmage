@@ -4,7 +4,7 @@
   "oracle_id": "a3acb58d-3fb1-4602-8575-d78b716b0ea5",
   "facts_sha256": "82416ae647862d69446f661a04dd0ebb145bcbf0c79afbf956c404a46fdbe71a",
   "physical_metadata_sha256": "9d249ab49e14f6b1104aeb298559d9c504e506670276a38bbfd6625cf6bf055f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChooseYourWeapon.java",
   "java_sha256": "df51e9e609e515a0895cd4fc957b5f24ad01fc35fed07be9fd55f68132837887",

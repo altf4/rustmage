@@ -4,7 +4,7 @@
   "oracle_id": "1a04f70c-288d-4010-a6d5-24e9778b9b45",
   "facts_sha256": "5412b850d61410859a65e5f9b00a00d0e062c556c6e03be011445a5d762f1e88",
   "physical_metadata_sha256": "b579c52eb98434f0f30a7fdab30fdc6a94876bfb35a86b0acdc4ace65e3d567f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HoardRobber.java",
   "java_sha256": "3441da4b60dc1ae2eccb2a6403f13dcb463dbe1c033245fb3e73f971ce79b036",

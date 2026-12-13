@@ -4,7 +4,7 @@
   "oracle_id": "a1c8b833-8c74-4f95-8a47-1dd41ef99361",
   "facts_sha256": "c563c7245da253ee2dd0ff2abc364de1aac51b173ed406539f06fd32d29309e0",
   "physical_metadata_sha256": "d17a94d51b79352c0f883282c0e0b9a4fad3ad1de13329006c872b16fa695711",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DelversTorch.java",
   "java_sha256": "e777c193a21b87818d9b08f4552b4d4102c52c9d56e7081bb58a484a8358d6df",

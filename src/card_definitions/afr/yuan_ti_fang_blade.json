@@ -4,7 +4,7 @@
   "oracle_id": "8ef06396-861d-4599-9976-6e5c04575456",
   "facts_sha256": "5b87e1996ca39aef2905b4c05c42de26b705c537e17dcbb21468d58583dae1ee",
   "physical_metadata_sha256": "151c1cc499626aad3d2ae4b8acc854fb3c958e2ff857a2aeeb639b5da1acd6df",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YuanTiFangBlade.java",
   "java_sha256": "08aeddaf63f29cfb56de29bfd2f4ec1d96aea6ce8072db363cd13de7326ea851",

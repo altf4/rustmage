@@ -4,7 +4,7 @@
   "oracle_id": "ea7de96f-db69-421d-a951-ffaeac140379",
   "facts_sha256": "85bdbbb85337e114cb021762f6a362184e3bf9e8fa4f742458314251e4c6e8dd",
   "physical_metadata_sha256": "7143e909e20bd88e087f9cb2458a3e52500baf28377cb79764cd43bd5bf6c750",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BruenorBattlehammer.java",
   "java_sha256": "0aa9543d20ebf0c75e440fed8e4526646e4787d5e2eaad8b8a72977d9210da9e",

@@ -4,7 +4,7 @@
   "oracle_id": "c2a4c6c7-e5b4-4cc8-91d8-5de8cc95ed00",
   "facts_sha256": "1e95b022d00ef92ff1d5b67a4236c64068200e65a7607d2afdca93350d337fa3",
   "physical_metadata_sha256": "ee36374a800379b54ab13bb0ba76de28cbef4cf7619cf7f338b82aa87e97f05c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GreenDragon.java",
   "java_sha256": "3f71c8a62feeba095e9daa88f79a5aa09100fdb8b408f446faaaebeca9401016",

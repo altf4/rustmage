@@ -4,7 +4,7 @@
   "oracle_id": "0146f430-da82-48d3-a576-c2b05101797f",
   "facts_sha256": "fb53c6f77b9d2b812b7d0337a7d0f5506aad9686586541638e4c20402a83a717",
   "physical_metadata_sha256": "46a068d3885208a4ba06ff7c8e2f7a6423e82cf11a90b52b12297e212e041502",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DawnbringerCleric.java",
   "java_sha256": "9a5a44814f894e2e35d406ed91f883c048e51a7df8d12d770617d2cdea06787f",

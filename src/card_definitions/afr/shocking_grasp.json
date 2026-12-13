@@ -4,7 +4,7 @@
   "oracle_id": "2ebe4c68-87eb-474d-a4c4-0468835b4900",
   "facts_sha256": "3165e6c1f103fe7ff2ab11e0db1118605ee936814e47ea5aa3cc3a09cd0f71c2",
   "physical_metadata_sha256": "371738efa3f851ab7f39ae5671acc7a6fa7792afb2a7b9f134c2dae86faf6bed",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShockingGrasp.java",
   "java_sha256": "004107a99f36908b336002e454e6f0d8568ebc8ed2569105604c03dd1e5c5752",

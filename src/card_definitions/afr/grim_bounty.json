@@ -4,7 +4,7 @@
   "oracle_id": "8060dc97-9868-4846-85f4-0ef70da2b021",
   "facts_sha256": "cd7f73df057253d403e1f8a951c85638fb46663c7b5c3bd41ff2e767a0598555",
   "physical_metadata_sha256": "fde7b6fe273ac643bb74b97162ade3785e5fc3a95a634c14f914559058045546",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GrimBounty.java",
   "java_sha256": "a2a1a9569f3ad754ea6082a276781328df19814e9352d712395f84977df87154",

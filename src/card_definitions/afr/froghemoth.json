@@ -4,7 +4,7 @@
   "oracle_id": "66e66543-1f56-4e62-9183-3804843db101",
   "facts_sha256": "2bd50eca3f33ea96f96ed9762723df1a3a0de7eb60716a822e28e1a3708d1174",
   "physical_metadata_sha256": "ae40ff88a20fa7ae4a9d8105caf268b8c96f4469d5046bdca7a6d0e8a035e8e3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/Froghemoth.java",
   "java_sha256": "e98310041f52f40a65fb9c6e79cf700297bc7b44775ff4abf441040f00a9cdfc",

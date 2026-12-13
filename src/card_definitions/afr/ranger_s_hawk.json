@@ -4,7 +4,7 @@
   "oracle_id": "44924f1e-edc4-481b-93f3-78606d4fd691",
   "facts_sha256": "6b6fb5ab601caf9563202b0a93e5ac73c78af99f6ddd675e1b8aa2ff74dc7824",
   "physical_metadata_sha256": "9b20cc7404911d06658bb21159ad027eb34537f6355de30714cf444b121b2eb4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RangersHawk.java",
   "java_sha256": "1c2de033b0380a70d00095e150bc3adf2b85776d78084fe72d8a9979ca3cd940",

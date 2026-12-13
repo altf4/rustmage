@@ -4,7 +4,7 @@
   "oracle_id": "8a825e4c-4a87-4b8d-84f7-3e50b896d7cb",
   "facts_sha256": "d424cc278b054cc63558f8da6dd69c8b94e4f4373abc13cfb39240d3fd7dc99d",
   "physical_metadata_sha256": "98c7068dcd86b339840e2c3148dd737c1289bb24b7d7798194ef0c18964a1747",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LightfootRogue.java",
   "java_sha256": "0a5201f20b1d537391f9c0f8bfb9955b28405933859fe987799e6879f373e96e",

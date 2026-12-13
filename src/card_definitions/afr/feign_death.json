@@ -4,7 +4,7 @@
   "oracle_id": "f718e507-296b-4f22-842b-5fb91322069b",
   "facts_sha256": "a2adf17c5c4ae5a14b206d4964b458cd92bec531dfe0a679e37932a3448c2db5",
   "physical_metadata_sha256": "cab03c60561c327c8a3bc43db57e3d657f1b1338a576a29df210555c3e20ce16",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FeignDeath.java",
   "java_sha256": "27aee6fb95415e854e8e8a04b0cc82e98620290e63a8bd78899e7b83d12f7519",

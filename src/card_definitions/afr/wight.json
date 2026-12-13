@@ -4,7 +4,7 @@
   "oracle_id": "0a07a676-890f-49a2-9a2d-17d7b1dc6868",
   "facts_sha256": "6b4c1621916281f6589100242b4fc12d73ccef4c1f2c408453db11af44e6731c",
   "physical_metadata_sha256": "c64c18602942e61dcc2e24bff2bee37e153bf087c038ebfc9324916258dc7f2f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/Wight.java",
   "java_sha256": "149a5809f68e0bfc722d16657fbbcf8c3634f3c41b9aa8ff6087693b76005c4c",

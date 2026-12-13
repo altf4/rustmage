@@ -4,7 +4,7 @@
   "oracle_id": "5c615c99-77b7-4bea-9286-1e8d257153fb",
   "facts_sha256": "9c78ad9421e76ff5b0de8206098bce40875d27b488563ec69024e17500828f68",
   "physical_metadata_sha256": "0fbb2ee37e0dbe61cc310583fddc5da628550941a2067f1a02e31d2738a82844",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PowerOfPersuasion.java",
   "java_sha256": "ac7a765130ab1d8566f9f31a50c960bd39f341fe3105af1ef354e23970ad885a",

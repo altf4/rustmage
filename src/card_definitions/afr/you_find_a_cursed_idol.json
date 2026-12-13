@@ -4,7 +4,7 @@
   "oracle_id": "aa7b41ba-08eb-40b8-a8d5-e67dc09c88ba",
   "facts_sha256": "52ed37673040a2753e3d236b016e764c9fa3ceb53c144094a56046cf8b48176e",
   "physical_metadata_sha256": "2462b94d88e4b4550debf0f842f29453a869e74ac5040a5af51bb3b14f5f9624",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YouFindACursedIdol.java",
   "java_sha256": "1cc4e08076ff733483c5b8e5a7182bfe7de07f64c71ceea9000a1158721c11da",

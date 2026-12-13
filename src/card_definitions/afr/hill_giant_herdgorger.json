@@ -4,7 +4,7 @@
   "oracle_id": "05c5752a-6ccb-45ff-bb85-5f89efd5944b",
   "facts_sha256": "f6dfef2094cbfbf9f443d99d95fcf19491cdbca8dbcd3239cf579ba619b5599b",
   "physical_metadata_sha256": "6fb62e000066fe1bdd12e23bfac306f9ed44b37a2cb58325388bed986b9f209d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HillGiantHerdgorger.java",
   "java_sha256": "d6e500b450e73005fe2da8b337cea9022cf7e961f57c19f9db916045d7ee5ea2",

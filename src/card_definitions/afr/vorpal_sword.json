@@ -4,7 +4,7 @@
   "oracle_id": "61bfab3f-d8f0-4ff5-9ddf-3fd605070c8f",
   "facts_sha256": "fbf7c5adfd18a5771f13c990453c33038f49b7f05104de97d4d0500e633b384d",
   "physical_metadata_sha256": "8587366f2593e8ff7dd1a97f5cc95bdbddedc258b0ba7059ddd1ee2558e1d76a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VorpalSword.java",
   "java_sha256": "6e895785667939f83d95e2db3227f3ad7f7d1003650cfcb01a8fa85a02c06b4d",

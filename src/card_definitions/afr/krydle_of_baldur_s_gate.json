@@ -4,7 +4,7 @@
   "oracle_id": "77212081-0b49-4d92-9c5a-1f21e6907fce",
   "facts_sha256": "823a64b03f2a50518d74c59e8eda1efd66e0144658e6b487a79b10a23c7249d9",
   "physical_metadata_sha256": "a934a18d58b940c61e612089a0103d978b2650cd82932f9713f861e8d07213af",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KrydleOfBaldursGate.java",
   "java_sha256": "ee5d86b6a9cbf8c6d854156d4ca540749d87da583f6d1dc866df65f3b79082d5",

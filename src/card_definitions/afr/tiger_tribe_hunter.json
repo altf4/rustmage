@@ -4,7 +4,7 @@
   "oracle_id": "d5b4e9fd-3df6-4d1d-8135-d7c8615b05a7",
   "facts_sha256": "0516f03de687c8a03688b387580cb18e97900205f82da366c29651a02f203c19",
   "physical_metadata_sha256": "dc80409825230bf33e7c36319b708f47ae7c0a701d19c010f975b77cacd2eaca",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TigerTribeHunter.java",
   "java_sha256": "2d73d1d7f93ada2f1d01ea1c068b96bc091c0953a1f1a25a0bed3d2b56384b3d",

@@ -4,7 +4,7 @@
   "oracle_id": "3c2e2e69-cd44-458f-a5b0-8591baa24e65",
   "facts_sha256": "1147176026b0551087e76ad51ef80b438365f69d6ed97920866cb57283f2c091",
   "physical_metadata_sha256": "cc5ab80fbbf9a88789ab98eef17004523ad6375f9353d46c10f73c85be0ad17a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GelatinousCube.java",
   "java_sha256": "aa03c05a620f639fdd10ee92e8c54b2333d7b3ea331727a2eb3e43398e377fd1",

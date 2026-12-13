@@ -4,7 +4,7 @@
   "oracle_id": "813c0654-7e3b-435b-b7a5-148f0c36a4be",
   "facts_sha256": "62a1e4e72f875656318674cbdaa3d432692e4b2b829192a2b51fa19d2eba8aca",
   "physical_metadata_sha256": "7868975838ec7a075b3da388a27be15f22307f2b12bb63e33638b548c9b14e21",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SoulknifeSpy.java",
   "java_sha256": "3aed2f8c1d4b0155538f30b840a2426b1a206ed2c6331e8678d58e29f4169cef",

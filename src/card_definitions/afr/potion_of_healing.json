@@ -4,7 +4,7 @@
   "oracle_id": "11fb3fee-ae84-4bf3-b834-63d3b8987df3",
   "facts_sha256": "6f1728436ff21f32213d05c1452e1ab6799c30bddf326bd396835f77dce8e62e",
   "physical_metadata_sha256": "d5d0652faee737d0dab5e3104238d9662b1bc86d65839e9ca487df331ed7308c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PotionOfHealing.java",
   "java_sha256": "1792746300173a99e57957e12118428a7e8855ffdd7a4bd2cfd7b1892aba5c9a",

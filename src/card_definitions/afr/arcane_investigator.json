@@ -4,7 +4,7 @@
   "oracle_id": "19b229c4-1c21-4c7c-a25e-4e8c1cd4ed4b",
   "facts_sha256": "155c082bdc5a38238ab6c1c313b5cb90d5cdb79f3a345b525b9c74937dcd8360",
   "physical_metadata_sha256": "643f98f0f82b48d388da75bb937be5ac3de51bde6812e16d5598b02379a9cff3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArcaneInvestigator.java",
   "java_sha256": "69b3e690ee9d6587cc65632ad1d400328572c9a85a76ae6e661b3b8a681add60",

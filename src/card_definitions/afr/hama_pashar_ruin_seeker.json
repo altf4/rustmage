@@ -4,7 +4,7 @@
   "oracle_id": "c7371040-160c-4502-b7f9-77b7f54cc020",
   "facts_sha256": "86751493774ac014d2d9c40c21c31c9d31ab07e12539fe1dc41b5d3c978dfd6d",
   "physical_metadata_sha256": "a9107be8584ef78b51af18cfc3d2106ab277a8e76f02c4191ecc329456c4d5f9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HamaPasharRuinSeeker.java",
   "java_sha256": "25f9425542e2b64f974946273c89484ebad051a6448fa5189189c3e66072b181",

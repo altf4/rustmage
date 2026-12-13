@@ -4,7 +4,7 @@
   "oracle_id": "1e4032f6-9741-4845-9325-781c9e489172",
   "facts_sha256": "f934c11605433e4e96843b277623c93c13e28b8c443dc5ad17e76ac733d63c22",
   "physical_metadata_sha256": "d9ed5233d998b50372f9ec4e1f039bebc59c601d90f5f5fa16716d5974a49d7a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AsmodeusTheArchfiend.java",
   "java_sha256": "238844b019ee51b3d9acf5472e132a7259e31b4a104d29162b687f5d3bf7fab2",

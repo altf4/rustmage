@@ -4,7 +4,7 @@
   "oracle_id": "f666a990-bd9c-4160-9770-4758fd40ca92",
   "facts_sha256": "b61299f6b40bbb9c79fbfa9ea2a6d3c533f623a3e045f117e70a0fae70846d09",
   "physical_metadata_sha256": "1eac1ad04aa3a3fe9f0182009a83cc6c924ec84429d81db02e6fa866a3c12d9f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JadedSellSword.java",
   "java_sha256": "78830c4faaa72c24e60a10407e624a8c1661d275ed6d627eb384319aa83accb8",

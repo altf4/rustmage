@@ -4,7 +4,7 @@
   "oracle_id": "4da64806-8a1d-4926-a168-695df43309cf",
   "facts_sha256": "9c632f396b64222072e3aa3ceea30128919aa208c491a77faa830a2d88255a69",
   "physical_metadata_sha256": "bb999e183510fd52a7a8950c37a99000412336f7708cbd2a556db68e32ee5cb2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SilverRaven.java",
   "java_sha256": "02af454d26e41eb41b033d7c3c488ac1ff04a57987fa6adec5909dc5a7e320e3",

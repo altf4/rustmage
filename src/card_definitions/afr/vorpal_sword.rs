@@ -13,7 +13,12 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::AttachedDealtCombatDamageToPlayer),
+        condition: TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::Attached,
+            combat_only: true,
+            opponent_only: false,
+            one_or_more: false,
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::LoseGame(PlayerSet::DamagedPlayer)],
     }],

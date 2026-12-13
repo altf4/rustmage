@@ -4,7 +4,7 @@
   "oracle_id": "860eb9eb-c318-4eae-9b54-088f667115ec",
   "facts_sha256": "49065ed6fecc71d21a2f8d2f5b5baf93e1457656730b0caed5f725697eba449f",
   "physical_metadata_sha256": "307e5736c9c2c33487ce3080f0737f5777612b5b960ff025388d797afc121ba9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FindThePath.java",
   "java_sha256": "1d30722860f462039b8730e55f1696a9f6d1b235d866f3803fea1b6f18043b78",

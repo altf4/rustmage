@@ -4,7 +4,7 @@
   "oracle_id": "a73e1f0a-8895-4eb2-9780-94951a8f227b",
   "facts_sha256": "e36532bcaed40b2bf7d905794d99b28a811a108c78c9cd28e8e17a58abb2e9e7",
   "physical_metadata_sha256": "d10804add98164d41fa859aa1659baf47b04b3ce0b02098ace6733c36d94171c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScionOfStygia.java",
   "java_sha256": "86fb78d46d653538f0a804d6e194588b1b009268eb9558d57360c224b148db82",

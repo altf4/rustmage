@@ -4,7 +4,7 @@
   "oracle_id": "d360ce89-d80d-4be6-be8c-7e7758cd5840",
   "facts_sha256": "1c3753cf6266e0e92dee82c4226922824f2dd01521ed05d4ff5a2b9c191fdb56",
   "physical_metadata_sha256": "3591d0136d67a7a6db24b08c3ec93cd702be32a3778c5c71929c08cd3c1776dc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LoathsomeTroll.java",
   "java_sha256": "9e4731a0a467c1d4dc6aeaa016fe1ad041ec9ea6cd29ae60a9974ec832ffa983",

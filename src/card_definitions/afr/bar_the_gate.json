@@ -4,7 +4,7 @@
   "oracle_id": "11f55ec5-b9a3-4670-8afb-31d29478fb59",
   "facts_sha256": "c5bce9de7e0d917cc0c823dff31ef3100f683faa4e38f7f303d15dcc445bbc48",
   "physical_metadata_sha256": "ffb7299f244132679ad482206ab039bce1fa8badcc857592bb31d210e20015e7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BarTheGate.java",
   "java_sha256": "c59459c9536bdccb1c4dc26ca568f14d8cd7728b89690dde209bc2de06521642",

@@ -4,7 +4,7 @@
   "oracle_id": "2b51bbb3-1514-4a79-861f-b9cec9f0ec1b",
   "facts_sha256": "4245b7b8663c2656b6708cf013333f012041fcf6fa3ce63ce2a46af917e2ca5a",
   "physical_metadata_sha256": "debe3a8b62aab15279e9fd9706a4823413d21742cdbb9f51d3bbbc8f32ec5565",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArmoryVeteran.java",
   "java_sha256": "1973eee81fce202ee489cc16393c9458a64b0ff4c4518d5ceb038633504fce65",

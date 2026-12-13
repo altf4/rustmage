@@ -4,7 +4,7 @@
   "oracle_id": "3db19689-73bb-48b2-a464-63615eb6bba0",
   "facts_sha256": "d797a1d40ed6e13011b68cbee9a479e9116b854f906b80fb858f14f5c31752eb",
   "physical_metadata_sha256": "9d4367bbe73bec8dded542e4cccaf5d2fde827ae58c40829d648ba3e52879e53",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DwarfholdChampion.java",
   "java_sha256": "b2b81ed06d2dbb65f1ad45e77521b8aff29bb819715aea55d30e383ec985a67f",

@@ -4,7 +4,7 @@
   "oracle_id": "af231505-bd2e-4499-9fd5-f761dde2ecef",
   "facts_sha256": "0a53cb3ae141360cd38e766ab546f2bd24163f91f3efd911d0aca2236dc3deaf",
   "physical_metadata_sha256": "5b673f5f1b55e7d5db19e536a3f0fad3fbbd4b4f01ac2b61290cdbd4eec29a8a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DeathPriestOfMyrkul.java",
   "java_sha256": "7e2bfde6389ee65861127ae28f409c41dcad2d75954200688e15b9ea253ca8e2",

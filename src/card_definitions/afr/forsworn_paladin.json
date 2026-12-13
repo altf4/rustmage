@@ -4,7 +4,7 @@
   "oracle_id": "d3564614-4463-4683-83f0-07561ab3431c",
   "facts_sha256": "1fd9e1d2e155cc8c56da9aeafeb02c84aea8c80710c0f9ba0abbb55aa0e18696",
   "physical_metadata_sha256": "e409c8afe31a4b99ee2b05fc907f7809ac39f319a4ed3356d3220bceb3a3b8ac",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/ForswornPaladin.java",
   "java_sha256": "c168c4f7255e6549cc37f1325bfd856dc883434ec571bab807c93ec474cc97d6",

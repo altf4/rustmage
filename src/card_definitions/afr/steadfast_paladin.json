@@ -4,7 +4,7 @@
   "oracle_id": "5e95618c-4f58-4ae9-9e5e-deffd5e210a4",
   "facts_sha256": "21c6091126e6ba420ef24846362be8c25e778ff13dee43b556db298336bc1b36",
   "physical_metadata_sha256": "ad8cf415114c95c37c34bd9f7ac39e45f3cea5a0daa858a9bf8883f356a0f698",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SteadfastPaladin.java",
   "java_sha256": "c8d549346d12c5afcf709368553ee81cd30f8dfefd4b972d3381917ecdade270",

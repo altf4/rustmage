@@ -4,7 +4,7 @@
   "oracle_id": "1e939df0-d421-42b7-b642-88b3555fd8df",
   "facts_sha256": "ec8372dfb241f9f0f60db246188b4c9e3116235628f468a0ed838f08e7f5d19d",
   "physical_metadata_sha256": "b553a546a8eac2266e6b3e36be828167d3bdcae6005fa6a4fbe31c65fee9648c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DrizztDoUrden.java",
   "java_sha256": "e2b8da947ffc955f8c39afefb82c1f3a18f2f367326e2dd466e431d7d6d8bcc4",

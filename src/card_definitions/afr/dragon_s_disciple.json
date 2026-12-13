@@ -4,7 +4,7 @@
   "oracle_id": "3e5d3574-cc92-434a-a210-fcda906391c8",
   "facts_sha256": "b069e30d7a4e0f2e4fbd3a2169a04480c766e762203ccc08033591cefdf01f87",
   "physical_metadata_sha256": "cc5e68c4841d3658e00ffd0b9d39324003d1e129baa033239fb616cf39c9ff5c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DragonsDisciple.java",
   "java_sha256": "6bb18fc24ff503eae6b36707dd20e39d03d202a136be499a572483ca29daf8a6",

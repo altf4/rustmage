@@ -4,7 +4,7 @@
   "oracle_id": "043d8dee-379f-4706-ad47-0bb562717007",
   "facts_sha256": "e6b887f4de74f865f50e256186c5a9d4cecda9cab519fb8b3e9bd423ce3367d1",
   "physical_metadata_sha256": "fbb2e8e0321b59a5edde770d3ae1e7cabd93cf5915923f2e5ac08084cd6d8223",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EarthCultElemental.java",
   "java_sha256": "58fcedba2ded5e634eab9962333026add3d1e4503c87c4bb17c913a979f0c34d",

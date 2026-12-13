@@ -4,7 +4,7 @@
   "oracle_id": "256ab1e2-0c6a-41c1-ba01-021f3c90cfa2",
   "facts_sha256": "1c3cb39d91dc6c5d33e5a56d8b60196ff137113f8d3f9d1af0f493959a0cf3fa",
   "physical_metadata_sha256": "5bba28c8f16a34751880233325506b6a47e88b09b33c0878fe1716da6379daae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrazenDwarf.java",
   "java_sha256": "e6bc81fee6a581c0e4b6939746c8365d984abfdaf529dba8f5bf866ff6f1ace7",

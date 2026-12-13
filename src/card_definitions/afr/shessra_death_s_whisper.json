@@ -4,7 +4,7 @@
   "oracle_id": "fb29737c-2dfa-4139-988b-29dc8b829c08",
   "facts_sha256": "abf71bcc098c55ffebf4c6aabbe2b21101fc8192666c5b2dc2e57035d6340bed",
   "physical_metadata_sha256": "e55670e9bb2fb7d3ce7d98ee7982eac1a7198325e7ecaad58bdf0ade3e81286c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShessraDeathsWhisper.java",
   "java_sha256": "db14568fb6562aea0e023c5c5c1235ca8d4f3f7ef3bdf11e0619a325d348c5ac",

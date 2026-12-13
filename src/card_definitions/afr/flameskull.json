@@ -4,7 +4,7 @@
   "oracle_id": "f3d935cd-d582-464a-a13b-bb84a53da4a1",
   "facts_sha256": "189c4c280227cbb42f85fb4474f957c398216070b1841ad85988a9cbd0e6f738",
   "physical_metadata_sha256": "f3aabd7bf81c8b703f685975a056f12c92ffdb42cf67d591f10d64db8d8c1f20",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/Flameskull.java",
   "java_sha256": "d1184cada3aea77a45a35c06fab32a433c36d138d34d606f68d68b734657aa0e",

@@ -4,7 +4,7 @@
   "oracle_id": "99f4a22a-ba33-43f0-bc58-9df8388706cd",
   "facts_sha256": "704fc0616507c304f7c66c5d8b23fcfc7dea3597ab1a8d0b3d7719de4afa76ad",
   "physical_metadata_sha256": "f56516ebd1f545ffa606bc6b6bbe69c31c07ecdda08aa27a159094c6a660ffa7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WildShape.java",
   "java_sha256": "63e226fe535212f4a5cd9752e2bc6c8d1b047082b223f5a38a6f7cb996fe79ce",

@@ -4,7 +4,7 @@
   "oracle_id": "0bbab99f-2ff6-4d48-b7c1-1ab0500c9422",
   "facts_sha256": "be6f9d52c03b71aa04f37c34926871b01cbb04187d6167e36e4d0757678f491f",
   "physical_metadata_sha256": "3549ebd191fda7978d5b6eaa96d7322bdbe085dca02212e48dd3bab8c40206a0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DemogorgonsClutches.java",
   "java_sha256": "e61e5c4aa1f697aec69e852bdd07282580ba18d60e43523d57f20f5b89950fb5",

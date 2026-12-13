@@ -4,7 +4,7 @@
   "oracle_id": "467c526a-02a7-405d-98de-c632ea83519b",
   "facts_sha256": "1ac8648360b475738da7225b3791f1b524e24de1bc09357cde7385b0bafa096c",
   "physical_metadata_sha256": "05414e54353e4c6d8efa4362752fde5c5a87d87aef8c39c2e728a957dd7099cb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YouFindSomePrisoners.java",
   "java_sha256": "eceed8bddc3651738052085f28352d7edc69dceb28fc3b89cfd8d7a88791e9f6",

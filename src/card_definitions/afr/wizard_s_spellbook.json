@@ -4,7 +4,7 @@
   "oracle_id": "740fe41a-16bb-4c97-a03c-f678f15a0a0c",
   "facts_sha256": "0d5ae3ebf46f477f244c5e81080dc15684016794d55950ea2077cd7c580d3162",
   "physical_metadata_sha256": "873b6641a57d8602a4e4458d2be28997f93b009740731d764983f26d5a2fad93",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WizardsSpellbook.java",
   "java_sha256": "82da8e76ae88a94107076410ad18cac8e0ac658c88e002613f0f878e56434986",

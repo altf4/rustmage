@@ -4,7 +4,7 @@
   "oracle_id": "c735077a-fae8-4c5f-a5bf-35969696460c",
   "facts_sha256": "6b1a500fff46b1a5080ea6acbd2456ce59483aeecd7f72b50bcc385dcacaff2c",
   "physical_metadata_sha256": "628c9a5113ca73764930e3f05c00456ec150d711da90a05c2f0e71af6cb62f22",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YouMeetInATavern.java",
   "java_sha256": "6016b2d1e86ca06c0b4978d5b447862002ccb89790011f50b92ffbdc3a41ef5f",

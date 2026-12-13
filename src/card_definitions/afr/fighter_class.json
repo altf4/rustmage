@@ -4,7 +4,7 @@
   "oracle_id": "8a280ba8-6b7b-46dd-9c2b-6d0027cfff30",
   "facts_sha256": "1132c4f757589d93c74da8f416d7554030c8390c2f0709312be2b4c43bccb4d1",
   "physical_metadata_sha256": "878b2ec26f229a5513dd0475db1a934fe2e58e270ff9d157cd8f3bbf95330419",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FighterClass.java",
   "java_sha256": "472ab1ee05d5d276935cacb4af62c1a8e3c705c1d2cfb6ccb7d81a3d4327ae05",

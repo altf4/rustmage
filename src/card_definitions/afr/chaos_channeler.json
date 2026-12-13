@@ -4,7 +4,7 @@
   "oracle_id": "ea9031de-6169-4b1c-9390-7fdaf876c7cd",
   "facts_sha256": "aea4bb8202201fe6a8c025aecdff62e4c035716f69efc0da0a5dcf23a623edd1",
   "physical_metadata_sha256": "b5c4f595fbe79ddab877c7301980732c903f3e3a8dc25e4c23a6bbec9b533261",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChaosChanneler.java",
   "java_sha256": "432d0e6412aba7a866bec5d07b168d1045e6266b275e940d236db7bba47b34d1",

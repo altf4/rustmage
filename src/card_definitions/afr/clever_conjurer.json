@@ -4,7 +4,7 @@
   "oracle_id": "628e59e2-3665-40dd-ba4f-11ab5824de22",
   "facts_sha256": "d0a5cf274197917198397ac92e2b8283891cd33eb2e0afddc453de863e8d9b26",
   "physical_metadata_sha256": "01e1158e4e6316d4df6d45e2cc6eee69f40aa517718ce54f0d714c0e7a553bba",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CleverConjurer.java",
   "java_sha256": "1efe5c4833e5b711efca6189c66e53254a9c79edc69046e7fd13fc25e3161cf1",

@@ -4,7 +4,7 @@
   "oracle_id": "bb03e682-4525-40d2-8c49-6328f84bd36a",
   "facts_sha256": "6f2b058daf65c7ad3c4a2231990264c6a34478d5972c77e2a8274045529d648e",
   "physical_metadata_sha256": "6a1b7781735b6807ff470002fa9230e5541381f98ffc0e4541a41dc44f294c94",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WhiteDragon.java",
   "java_sha256": "0553490c2faa42323f1745289771b840fbf302ad3e59cf609bc2c1f65100291d",

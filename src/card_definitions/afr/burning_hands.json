@@ -4,7 +4,7 @@
   "oracle_id": "51a0d1c2-ff29-4ac9-84a2-ad4f566fee8d",
   "facts_sha256": "fe2fd1dcb0c3e804d14ffcb171834498e21ac25efd7914cec58a0d3ae4fe05e9",
   "physical_metadata_sha256": "45a1e2fad7d36373ea13bf985df4a5996399d23d827586e81fd5c11cf6489b1b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BurningHands.java",
   "java_sha256": "b5df5f8d46e01989d2e4aa0bd3324c50cde940789e118692a63e955c1e10ffb9",

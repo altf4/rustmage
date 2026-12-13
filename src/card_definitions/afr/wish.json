@@ -4,7 +4,7 @@
   "oracle_id": "2ccbf0ee-c856-4f67-8579-811fe8571a2e",
   "facts_sha256": "4c1de05972886ed6dcce96d16cd0f795b4da0c518b873298f4c25d944b9e8171",
   "physical_metadata_sha256": "c3961c9b8d71b0192111ac37b53d19c239b26e1f6d5b17fdbbe744f6715f9eb5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/Wish.java",
   "java_sha256": "23cf0d798725bb9c5310753318ef1e474ca3a32fb72fae3ac07cc2cc79c5f6cc",

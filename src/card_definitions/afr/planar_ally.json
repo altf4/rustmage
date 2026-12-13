@@ -4,7 +4,7 @@
   "oracle_id": "9ae30bd5-b638-4647-b59d-ffe08e77c182",
   "facts_sha256": "d743bd8222eb5e43c3619e92f2583235663207e51406b61814cff630ea16b240",
   "physical_metadata_sha256": "dc8a494e043a5862cb6c07e6848662bf2c2d4d6745a5f3d7ff05825eaabceeda",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PlanarAlly.java",
   "java_sha256": "926ab635a17c62b00fb812e8a425d2a7d141cbf703be268cf68f626ea7ebd210",

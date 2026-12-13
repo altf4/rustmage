@@ -4,7 +4,7 @@
   "oracle_id": "6fd9ece7-366f-45c7-a8ea-edb4ca637a06",
   "facts_sha256": "8f6620c568b86199c3a6e2a8632338cae4391a285538f26e30d3112e8f7e5c2e",
   "physical_metadata_sha256": "dc7005ef948fd5a056c9b1da7d1ecf83f35d74605f802ebef5d3b700c8a72699",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScaledHerbalist.java",
   "java_sha256": "724e178425e216f7889bc31b72a0fb3cf157fa2b60bb1d03c847370e21bc3714",

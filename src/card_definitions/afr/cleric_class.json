@@ -4,7 +4,7 @@
   "oracle_id": "f0ead7f5-5c82-40fd-8e89-3e3c5d31fbad",
   "facts_sha256": "3331cfd9394198fef6b1ed3091ca3d5ab3a263b94281b3f7679baa88b46952ab",
   "physical_metadata_sha256": "bfd5587429b9f2721080fb86a56c8a99aba4c9ced3a2f7e20ec7cf066dcef219",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClericClass.java",
   "java_sha256": "eca63e3d4284f2122b4097678a3dd2459a77423107c7909250ce8b5977611bd3",

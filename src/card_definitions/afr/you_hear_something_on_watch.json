@@ -4,7 +4,7 @@
   "oracle_id": "55d94c09-b6aa-4af5-923a-b4efc2a245df",
   "facts_sha256": "37a4fcc5528c949e1b5f00ed0fffc85066da686358bd5751313f8b39660a259d",
   "physical_metadata_sha256": "e4f01377608a1dc6ce562914f94c3b6b273440ebd3d0f63a61dca91238c339b9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YouHearSomethingOnWatch.java",
   "java_sha256": "85705b1bd963325d8b9b7027f37ea9f1676a04790d75aa0429eb5c2c7502d4e3",

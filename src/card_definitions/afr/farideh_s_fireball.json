@@ -4,7 +4,7 @@
   "oracle_id": "927d74c4-afe0-4856-9a02-c3fca9535c2f",
   "facts_sha256": "940499d1bc5e3d6af4d99e2908dbe0ec68faef2d2f36bcc3790cb9bb8b5f1f0e",
   "physical_metadata_sha256": "67a8b777af281e63dafb5d138d0faa9a4340d6ef72a725b27bc15a411cc63182",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FaridehsFireball.java",
   "java_sha256": "259ec9858d174d15b6f76a683674dfad5a07255d6c13f8cb150548104f84b7a2",

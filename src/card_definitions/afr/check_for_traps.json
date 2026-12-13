@@ -4,7 +4,7 @@
   "oracle_id": "41b2ea88-b3b9-44f0-8886-7b2f37b22ebf",
   "facts_sha256": "dd807cb6e5eb308b8d7368061f827bcf2e4edb91907573e42f3395e49ed97d30",
   "physical_metadata_sha256": "c94d86efa91e3b8c0f370d1f8924de4ff56e63a38871706b499c1b51084defb5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CheckForTraps.java",
   "java_sha256": "e51df365a7ae42a4ad058580174b80ce7edcde19b0aa96459df71b252ba720ff",

@@ -4,7 +4,7 @@
   "oracle_id": "5e57a8cd-f4f0-40b2-84a0-e002751c0d40",
   "facts_sha256": "20737a61419c317bb9a2a69e36baec277e6cd5d4e6217831745a6264cef67ddf",
   "physical_metadata_sha256": "572b8c9f828f7643714d7a86dcbd423d58d9c46cbe5e3854abe60b5688428da7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PortableHole.java",
   "java_sha256": "e3b1966aac868f262e0effb7e9bb1fc81bfbc28096a050cf2a18c7756943afea",

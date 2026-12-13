@@ -4,7 +4,7 @@
   "oracle_id": "17469f58-286e-4410-b717-5908d24eecdd",
   "facts_sha256": "7381d97be2af9f410f7cc243199644137b05a0a2d9f08f766bf7792706c4fdd5",
   "physical_metadata_sha256": "265dac791d951c892fe595078e0ed1612227d547bebc9df35ee693db65591189",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TrickstersTalisman.java",
   "java_sha256": "947b8a10c3f49613f64f934dd02d16a76ce0c18765fcc1a6993a26643410f9a1",

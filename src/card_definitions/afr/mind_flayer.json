@@ -4,7 +4,7 @@
   "oracle_id": "8dd473c7-afd9-40f1-bb8e-0a00f4687318",
   "facts_sha256": "2432499a22e49493a0b7d4e3703893623accb5b9177ff7b7200f227fc3232999",
   "physical_metadata_sha256": "d17074db11536cf12f01629061d82638ae82876232dba99e48505bb40ba6d1b7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MindFlayer.java",
   "java_sha256": "a8a9c45dc48f4b419a787507e5a9be81eb12226739201c4303ac1922a94ee552",

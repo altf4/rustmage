@@ -4,7 +4,7 @@
   "oracle_id": "da1b633f-82b5-4f3e-884c-58c2fe4fcb0f",
   "facts_sha256": "2b2af3b09dab219202a2749716ba2ef92de502e78cc150a0c4dd1f169c5ad5d7",
   "physical_metadata_sha256": "d90760bf193c101734d5b18c40bea8c6eaa5248f0d8b1c05c417c8133510e996",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/Fly.java",
   "java_sha256": "29104ff9bc3645bda41266002d53e8e6b284b18cf35ec6b802513e3ee1217a41",

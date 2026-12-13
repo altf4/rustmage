@@ -4,7 +4,7 @@
   "oracle_id": "9a17452d-3adb-42ec-99f8-0083740cefa0",
   "facts_sha256": "acc5418bde65e7baa48ad059b62716fcd4e46fdde0b416013f6971701fe23f20",
   "physical_metadata_sha256": "fbe7dbc18e3d96fabf4226cdf181d859f4639d08c4148c1078efe290ea9e99d5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArboreaPegasus.java",
   "java_sha256": "e78946ce76daca43d2df223cdd085b8c4218722e2563d42faee698430239175a",

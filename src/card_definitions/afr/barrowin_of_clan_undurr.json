@@ -4,7 +4,7 @@
   "oracle_id": "c16d5daf-4995-4342-815c-a6b29d594f26",
   "facts_sha256": "9f40ec527c826d4440c2fe3111c5d9affe4ca98f6df4294f9e1fa8a036f9fdf4",
   "physical_metadata_sha256": "97f72c72f2a0aeac1cf73edbb7356dec469f078212a76544da52769702beb7ce",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BarrowinOfClanUndurr.java",
   "java_sha256": "5274ad6c06120dab37e27c46b06ac18a40ccae9ddf7a34aea424f94e61fd6eef",

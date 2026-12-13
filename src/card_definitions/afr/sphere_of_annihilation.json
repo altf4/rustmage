@@ -4,7 +4,7 @@
   "oracle_id": "b96399f9-c0ba-4507-be13-65cf716b7757",
   "facts_sha256": "3ba6c0db546e5c12035b2327c5d17b8edcd9df6aa785ffdcf86e2fca6aeb463d",
   "physical_metadata_sha256": "fa40c69e91360962f5a52fc6dc07450e63c8cdda105ce866df09d97cf629f55a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SphereOfAnnihilation.java",
   "java_sha256": "4c7b252d9489698e57e1f823386c850c98e9f5ed43cd421df3d088f727d25778",
