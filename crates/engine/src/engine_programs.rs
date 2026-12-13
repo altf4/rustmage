@@ -4414,20 +4414,11 @@ impl Game {
                         packet.event_player = Some(actor);
                         packet.refer_objects(cohort);
                     }
-                    TriggerCondition::OpponentAttacksYourPlaneswalkers
-                        if source.controller != actor =>
-                    {
-                        let cohort: Vec<_> = declared
-                            .iter()
-                            .filter(|attack| {
-                                matches!(attack.defender, Some(CombatDefender::Planeswalker(_)))
-                                    && self.attack_threatens_player_or_planeswalker(
-                                        attack,
-                                        source.controller,
-                                    )
-                            })
-                            .map(|attack| self.object_ref(attack.card))
-                            .collect();
+                    TriggerCondition::OpponentAttacksYourPlaneswalkers if source.controller != actor => {
+                        let cohort: Vec<_> = declared.iter().filter(|attack| {
+                            matches!(attack.defender, Some(CombatDefender::Planeswalker(_)))
+                                && self.attack_threatens_player_or_planeswalker(attack, source.controller)
+                        }).map(|attack| self.object_ref(attack.card)).collect();
                         if !cohort.is_empty() && self.queue_attack_trigger(&source, index) {
                             let packet = self.state.pending_triggers.last_mut().unwrap();
                             packet.event_player = Some(actor);
@@ -7168,19 +7159,12 @@ impl Game {
                 Instruction::DoubleTargetPowerTimes(count) => {
                     let times = self.item_amount(count, &item);
                     for id in self.keyword_subjects(&item, Subject::Targets) {
-                        if !self.is_creature(id) {
-                            continue;
-                        }
+                        if !self.is_creature(id) { continue }
                         for _ in 0..times {
                             let power = self.stats(id).power;
-                            if power == 0 {
-                                break;
-                            }
+                            if power == 0 { break }
                             let growth = &mut self.state.objects[id as usize].growth;
-                            growth.power = growth
-                                .power
-                                .checked_add(power)
-                                .capacity("power representation exhausted");
+                            growth.power = growth.power.checked_add(power).capacity("power representation exhausted");
                         }
                     }
                 }
@@ -9575,10 +9559,8 @@ impl Game {
                 Instruction::GrantExiledResultAnyColorPlayTo(beneficiary)
                 | Instruction::GrantExiledResultAnyColorCastTo(beneficiary) => {
                     if let Some(player) = self.program_players(beneficiary, &item).next() {
-                        self.grant_exiled_result_any_color_play(
-                            player,
-                            matches!(instruction, Instruction::GrantExiledResultAnyColorCastTo(_)),
-                        );
+                        self.grant_exiled_result_any_color_play(player,
+                            matches!(instruction, Instruction::GrantExiledResultAnyColorCastTo(_)));
                     }
                 }
                 Instruction::GrantExiledResultCastAfterCastingSpell => {
@@ -14057,12 +14039,7 @@ impl Game {
                         self.state.resolving.as_mut().unwrap().pc += skip;
                     }
                 }
-                Instruction::AnimateSearchResultWithCounters {
-                    spec,
-                    colors,
-                    counter,
-                    amount,
-                } => {
+                Instruction::AnimateSearchResultWithCounters { spec, colors, counter, amount } => {
                     self.animate_search_result_with_counters(&item, spec, colors, counter, amount);
                 }
                 Instruction::UntapSearchResultIfLandsAtLeast(minimum) => {
@@ -16078,9 +16055,7 @@ impl Game {
                         Some(discard_events::DiscardAfter::ReflexiveManaValue {
                             controller: item.controller,
                             required_kinds: match instruction {
-                                Instruction::DiscardOneReflexiveManaValueMatching {
-                                    kinds, ..
-                                } => kinds,
+                                Instruction::DiscardOneReflexiveManaValueMatching { kinds, .. } => kinds,
                                 _ => 0,
                             },
                             amount,
@@ -18556,10 +18531,7 @@ impl Game {
                     );
                 }
                 Instruction::PreventTargetActivationsUntilNextTurn => {
-                    self.resolve_source_linked_effect(
-                        &item,
-                        SourceLinkedEffectKind::PreventActivationsUntilNextTurn,
-                    );
+                    self.resolve_source_linked_effect(&item, SourceLinkedEffectKind::PreventActivationsUntilNextTurn);
                 }
                 Instruction::PreventTargetAttackAndBlockUntilNextTurn => {
                     self.resolve_source_linked_effect(

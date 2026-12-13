@@ -44,6 +44,68 @@ const MODAL_X: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const RESTRICTED_MANA: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        cost: ActivationCost {
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        guard: ActivationGuard::Always,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::Fixed([0, 2, 0, 0, 0, 0]),
+            quality: &ManaQuality {
+                restriction: ManaRestriction::SpellManaValueAtLeast(4),
+                spell_bonus: ManaSpellBonus::None,
+                retention: ManaRetention::Step,
+            },
+        })],
+        cycling: false,
+        exhaust: false,
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn an_uncapped_mode_can_pay_a_target_tax_with_mana_enabled_by_choosing_x() {
+    let definition = Card::from_name("Silver Scrutiny").unwrap();
+    let provider = Card::from_name("Prismatic Lens").unwrap();
+    let _scope = fixture_rules::activate(&[(definition, &MODAL_X), (provider, &RESTRICTED_MANA)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let spell = spawn(&mut game, p, definition, Zone::Hand);
+    let mana = spawn(&mut game, p, provider, Zone::Battlefield);
+    let enemy = put(
+        &mut game,
+        p.other(),
+        "Hinata, Dawn-Crowned",
+        Zone::Battlefield,
+    );
+    game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 3];
+    choose(
+        &mut game,
+        |action| matches!(action, Action::ActivateMana {card, ..} if *card == mana),
+    );
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::ChooseMode { mode: 0 });
+    act(&mut game, Action::ChooseMode { mode: 1 });
+    reject(&mut game, Action::ChooseX { value: 1 });
+    act(&mut game, Action::ChooseX { value: 2 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+}
+
 #[test]
 fn a_mode_before_x_requires_an_affordable_legal_target_for_its_own_x_range() {
     let definition = Card::from_name("Silver Scrutiny").unwrap();

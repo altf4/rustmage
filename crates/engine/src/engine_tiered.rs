@@ -99,9 +99,14 @@ impl Game {
             .source
             .expect("cost announcement has object source")
             .card;
+        let x_limits_targets = mode.targets.chosen_x_mana_ceiling().is_some();
+        let x_changes_target_payment = a.item.kind == StackKind::Spell
+            && a.pay_window
+            && a.payment_x_symbols() > 0
+            && self.announcement_requires_target_payment(a);
         if a.item.kind == StackKind::Spell
             && a.item.x.is_none()
-            && mode.targets.chosen_x_mana_ceiling().is_some()
+            && (x_limits_targets || x_changes_target_payment)
         {
             if !a.pay_window || !a.has_x_cost() {
                 return self
