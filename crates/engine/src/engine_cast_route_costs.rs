@@ -6,9 +6,19 @@ use crate::cards::{CastFilter, StaticAbilityFragment};
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Card {
     pub(super) fn self_graveyard_alternative_mana(self) -> Option<ManaCost> {
+        let extras = crate::cards::authored::rules(self)?.extras;
+        extras
+            .guarded_graveyard_alternative
+            .map(|rule| rule.mana)
+            .or(extras.self_graveyard_alternative_mana)
+    }
+
+    pub(super) fn guarded_graveyard_alternative(
+        self,
+    ) -> Option<crate::cards::GuardedGraveyardAlternative> {
         crate::cards::authored::rules(self)?
             .extras
-            .self_graveyard_alternative_mana
+            .guarded_graveyard_alternative
     }
 
     pub(super) fn self_graveyard_cast_cost(self) -> Option<(u32, AdditionalCost)> {

@@ -3068,6 +3068,16 @@ impl ManaCost {
     };
 }
 
+/// A card can use its own graveyard casting price while the controller's condition holds.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct GuardedGraveyardAlternative {
+    pub mana: ManaCost,
+    pub condition: StatValue,
+    /// Mark only a spell cast through this route for its proposed stack-to-graveyard move.
+    pub exile_on_graveyard: bool,
+}
+
 /// The fixed alternative mana cost, additional life and origin permission for Blitz.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

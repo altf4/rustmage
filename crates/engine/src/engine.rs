@@ -9500,7 +9500,14 @@ impl Game {
             }
             Action::AnnounceGraveyardAdditionalCosts { card } => {
                 let mut item = self.cast_item(actor, card, [0; 6]);
-                item.cast.as_mut().unwrap().method = CastMethod::GraveyardAdditionalCosts;
+                let cast = item.cast.as_mut().unwrap();
+                cast.method = CastMethod::GraveyardAdditionalCosts;
+                if let Some(rule) = self.state.objects[card as usize]
+                    .card
+                    .guarded_graveyard_alternative()
+                {
+                    cast.exile_on_graveyard |= rule.exile_on_graveyard;
+                }
                 self.open_payment_announcement(item, Counters::default(), None);
             }
             Action::AnnounceCounterGraveyard { card } => {

@@ -423,3 +423,119 @@ fn an_opponents_attachment_choice_restores_the_branch_only_exile_cost_when_it_pr
         Some(paid.object_ref(elf))
     );
 }
+
+const BLUE: ManaCost = ManaCost {
+    colored: [0, 1, 0, 0, 0, 0],
+    generic: 0,
+};
+const GRAVE_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    ),
+    extras: &CardExtras {
+        guarded_graveyard_alternative: Some(GuardedGraveyardAlternative {
+            mana: BLUE,
+            condition: StatValue::Count(CountFilter {
+                zone: CountZone::Battlefield,
+                relation: 0,
+                kind: 0,
+                exclude: 0,
+                subtype: Some("Giant"),
+                basic: false,
+                other: false,
+                cards_only: false,
+            }),
+            exile_on_graveyard: true,
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const GRAVE_PERMISSION: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::PlayFromGraveyardDuringOwnTurn],
+    }],
+    ..CardRules::EMPTY
+};
+const RETURN_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        &[Instruction::ReturnSpellToHand],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_noncreature_changeling_enables_the_graveyard_price_and_only_a_graveyard_exit_is_replaced() {
+    let provider = Card::from_name("Doubling Season").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::Divination, &GRAVE_SPELL),
+        (Card::LightningBolt, &RETURN_SPELL),
+        (provider, &GRAVE_PERMISSION),
+    ]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut g = scenario(p);
+    let spell = spawn(&mut g, p, Card::Divination, Zone::Graveyard);
+    let other = spawn(&mut g, q, Card::Divination, Zone::Graveyard);
+    let counter = put(&mut g, q, "Counterspell", Zone::Hand);
+    let bounce = spawn(&mut g, q, Card::LightningBolt, Zone::Hand);
+    let destroy = put(&mut g, q, "Disenchant", Zone::Hand);
+    put(&mut g, q, "Hill Giant", Zone::Battlefield);
+    let route = Action::AnnounceGraveyardAdditionalCosts { card: spell };
+    g.state.players[p.index()].mana = BLUE.colored;
+    reject(&mut g, route.clone());
+    let giant = put(&mut g, p, "Firdoch Core", Zone::Battlefield);
+    assert!(g.has_subtype(giant, "Giant") && !g.object_view(giant).is_creature());
+    reject(
+        &mut g,
+        Action::AnnounceGraveyardAdditionalCosts { card: other },
+    );
+    let mut ordinary = g.clone();
+    spawn(&mut ordinary, p, provider, Zone::Battlefield);
+    ordinary.state.players[p.index()].mana = [0, 1, 0, 0, 0, 2];
+    act(&mut ordinary, Action::AnnounceCast { card: spell });
+    pay(&mut ordinary);
+    assert!(
+        !ordinary
+            .state
+            .stack
+            .last()
+            .unwrap()
+            .cast
+            .unwrap()
+            .exile_on_graveyard
+    );
+    settle(&mut ordinary);
+    assert_eq!(ordinary.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(ordinary.state.players[p.index()].life, 21);
+    replay(&mut g, route);
+    pay(&mut g);
+    let receipt = g.state.stack.last().unwrap().cast.unwrap();
+    assert!(receipt.exile_on_graveyard);
+    assert_eq!(receipt.payment, BLUE.colored);
+    act(&mut g, Action::Pass);
+    let mut returned = g.clone();
+    cast(&mut returned, bounce, Some(Target::Spell(spell)));
+    settle(&mut returned);
+    assert_eq!(returned.object_view(spell).zone, Zone::Hand);
+    let mut resolved = g.clone();
+    settle(&mut resolved);
+    assert_eq!(resolved.state.players[p.index()].life, 21);
+    assert_eq!(resolved.object_view(spell).zone, Zone::Exile);
+    cast(&mut g, destroy, Some(Target::Card(giant)));
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert_eq!(g.object_view(giant).zone, Zone::Graveyard);
+    if g.actor() == Some(p) {
+        act(&mut g, Action::Pass);
+    }
+    cast(&mut g, counter, Some(Target::Spell(spell)));
+    settle(&mut g);
+    assert_eq!(g.object_view(spell).zone, Zone::Exile);
+    assert_eq!(g.state.players[p.index()].life, 20);
+}

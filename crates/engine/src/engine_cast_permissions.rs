@@ -969,7 +969,13 @@ impl Game {
                 || object.owner != actor
                 || !object.is_card()
                 || (intrinsic_alternative.is_none()
-                    && object.card.self_graveyard_cast_cost().is_none()))
+                    && object.card.self_graveyard_cast_cost().is_none())
+                || object
+                    .card
+                    .guarded_graveyard_alternative()
+                    .is_some_and(|rule| {
+                        self.stat_value(rule.condition, self.object_ref(card), actor) == 0
+                    }))
         {
             return false;
         }
