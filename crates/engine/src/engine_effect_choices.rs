@@ -3463,9 +3463,15 @@ impl Game {
             EffectChoiceKind::ControlledAttachmentRecipient(_)
         ) {
             let item = self.state.resolving.as_ref().unwrap().item.clone();
-            return choice.selected[item.controller.index()].first().is_some_and(|&recipient| {
-                self.start_controlled_equipment_selection(&item, recipient, return_attachment::ControlledEquipmentSelection::Any)
-            });
+            return choice.selected[item.controller.index()]
+                .first()
+                .is_some_and(|&recipient| {
+                    self.start_controlled_equipment_selection(
+                        &item,
+                        recipient,
+                        return_attachment::ControlledEquipmentSelection::Any,
+                    )
+                });
         }
         if matches!(
             choice.kind,

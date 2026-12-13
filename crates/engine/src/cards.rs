@@ -6355,7 +6355,10 @@ pub enum Instruction {
         skip: usize,
     },
     /// Optionally attach the legal Aura or Equipment in one target group to another group's permanent.
-    MayMoveAttachmentByGroups { attachment: u16, recipient: u16 },
+    MayMoveAttachmentByGroups {
+        attachment: u16,
+        recipient: u16,
+    },
     /// Attach the exact source Equipment to a creature you control without targeting.
     AttachSourceToControlledCreature,
     AttachSourceReflexive {

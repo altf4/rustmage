@@ -10773,8 +10773,12 @@ impl Game {
                 }
                 Instruction::AttachAnyEquipmentToChosenSubtype(subtype) => {
                     if self.start_effect_choice(
-                        &item, EffectChoiceKind::ControlledAttachmentRecipient(subtype),
-                        PlayerSet::Controller, evidence::cost(0).filter, 1, None,
+                        &item,
+                        EffectChoiceKind::ControlledAttachmentRecipient(subtype),
+                        PlayerSet::Controller,
+                        evidence::cost(0).filter,
+                        1,
+                        None,
                     ) {
                         return;
                     }
@@ -10994,10 +10998,19 @@ impl Game {
                     }
                     self.state.resolving.as_mut().unwrap().pc = skip_to;
                 }
-                Instruction::MayMoveAttachmentByGroups { attachment, recipient } => {
+                Instruction::MayMoveAttachmentByGroups {
+                    attachment,
+                    recipient,
+                } => {
                     let skip_to = resolution.pc;
-                    if self.attachment_move_pair(&item, attachment, recipient).is_some() {
-                        self.state.pending = Pending::EffectOptional { player: item.controller, skip_to };
+                    if self
+                        .attachment_move_pair(&item, attachment, recipient)
+                        .is_some()
+                    {
+                        self.state.pending = Pending::EffectOptional {
+                            player: item.controller,
+                            skip_to,
+                        };
                         return;
                     }
                 }
