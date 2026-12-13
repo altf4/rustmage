@@ -110,6 +110,7 @@ impl ManaOutput {
                 })
             }
             ManaProduction::Combination { .. }
+            | ManaProduction::DistinctColorPair { .. }
             | ManaProduction::SourcePowerSplit { .. }
             | ManaProduction::Split(_)
                 if selected != [0; 6] =>
@@ -297,6 +298,7 @@ impl ManaProduction {
                 | Self::AnyColorChangingSource(_)
                 | Self::ChoiceStat { .. }
                 | Self::Combination { .. }
+                | Self::DistinctColorPair { .. }
                 | Self::SourcePowerSplit { .. }
                 | Self::Split(_)
                 | Self::TapSourcePowerChoice { .. }
@@ -507,6 +509,7 @@ impl Game {
             production.base(),
             ManaProduction::Choice { .. }
                 | ManaProduction::Combination { .. }
+                | ManaProduction::DistinctColorPair { .. }
                 | ManaProduction::AnyColorChangingSource(_)
                 | ManaProduction::LinkedExileCardColor
                 | ManaProduction::TapLegendaryPermanentColor
@@ -593,6 +596,7 @@ impl Game {
                 domain,
                 ManaProduction::Choice { .. }
                     | ManaProduction::Combination { .. }
+                    | ManaProduction::DistinctColorPair { .. }
                     | ManaProduction::Split(_)
             )
         {

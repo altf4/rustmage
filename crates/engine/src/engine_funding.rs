@@ -3221,6 +3221,7 @@ impl<'g> FundingState<'g> {
                                                     recipe.base(),
                                                     ManaProduction::Choice { .. }
                                                         | ManaProduction::Combination { .. }
+                                                        | ManaProduction::DistinctColorPair { .. }
                                                         | ManaProduction::LinkedExileCardColor
                                                 )
                                                 && self.fixed_mana_choice_can_be_late(

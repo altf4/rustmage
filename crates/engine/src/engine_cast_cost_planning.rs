@@ -618,6 +618,7 @@ impl FundingState<'_> {
                 ManaProduction::Fixed(_)
                     | ManaProduction::Choice { .. }
                     | ManaProduction::Combination { .. }
+                    | ManaProduction::DistinctColorPair { .. }
                     | ManaProduction::ColorsAmongControlledPermanents
                     | ManaProduction::TapLegendaryPermanentColor
                     | ManaProduction::MonocoloredPermanentColors

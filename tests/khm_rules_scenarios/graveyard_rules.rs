@@ -175,7 +175,7 @@ fn mandatory_graveyard_exile_is_all_or_nothing_and_failure_draws_after_the_sourc
         assert!(game.move_object(source, Zone::Exile).moved);
         pass_pair(&mut game);
         if enough {
-            let select = |game: &Game, card| Action::ChooseEffectObject {
+            let select = |game: &Game, card| Action::Sacrifice {
                 object: game.object_ref(card),
             };
             let invalid = select(&game, foreign);

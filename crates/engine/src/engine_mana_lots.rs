@@ -59,6 +59,8 @@ pub enum ManaRestrictionView {
     TurnFaceUp,
     FaceDownSpellOrTurnCreatureFaceUp,
     SpellColorCount(ColorCount),
+    SpellKinds(u16),
+    ChosenTypeOrLegendaryCreatureSpell(Option<CreatureType>),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
@@ -299,6 +301,7 @@ impl Quality {
                 }
                 ManaRestriction::NoncreatureSpell => ManaRestrictionView::NoncreatureSpell,
                 ManaRestriction::CreatureSpells => ManaRestrictionView::CreatureSpells,
+                ManaRestriction::SpellKinds(kinds) => ManaRestrictionView::SpellKinds(kinds),
                 ManaRestriction::CreatureSpellSubtype(subtype) => {
                     ManaRestrictionView::CreatureSpell(
                         CreatureType::from_name(subtype).expect("typed creature mana restriction"),
@@ -326,6 +329,13 @@ impl Quality {
                         }
                         _ => ManaRestrictionView::Unavailable,
                     }
+                }
+                ManaRestriction::ChosenTypeOrLegendaryCreatureSpell => {
+                    let chosen_type = match world.entry_value(world.reference(source)) {
+                        Some(EntryChoiceValue::CreatureType(kind)) => Some(kind),
+                        _ => None,
+                    };
+                    ManaRestrictionView::ChosenTypeOrLegendaryCreatureSpell(chosen_type)
                 }
                 ManaRestriction::ChosenCreatureSpellOrActivation => {
                     match world.entry_value(world.reference(source)) {
@@ -491,6 +501,13 @@ impl Quality {
             }
             ManaRestrictionView::CreatureSpells => {
                 matches!(purpose, Purpose::Spell(facts) if facts.kinds & CREATURE_KIND != 0)
+            }
+            ManaRestrictionView::SpellKinds(kinds) => {
+                matches!(purpose, Purpose::Spell(facts) if facts.kinds & kinds != 0)
+            }
+            ManaRestrictionView::ChosenTypeOrLegendaryCreatureSpell(chosen_type) => {
+                matches!(purpose, Purpose::Spell(facts) if facts.kinds & CREATURE_KIND != 0
+                    && (facts.legendary || chosen_type.is_some_and(|kind| facts.has_subtype(kind.name()))))
             }
             ManaRestrictionView::SpellSubtypeAny(subtypes) => {
                 matches!(purpose, Purpose::Spell(facts) if subtypes.iter().any(|subtype| facts.has_subtype(subtype)))

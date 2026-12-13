@@ -1351,6 +1351,8 @@ pub enum ManaRestriction {
     NoncreatureSpell,
     /// Only creature spells, using the face actually cast.
     CreatureSpells,
+    /// Only spells with any of these card types on the face actually cast.
+    SpellKinds(u16),
     /// Only creature spells of this creature type, using the face actually cast.
     CreatureSpellSubtype(&'static str),
     /// Only spells with at least one of these subtypes on the face actually cast.
@@ -1363,6 +1365,8 @@ pub enum ManaRestriction {
     SpellSubtype(&'static str),
     ChosenCreatureSpellOrActivation,
     ChosenCreatureSpell,
+    /// Only creature spells that are legendary or have the type chosen for the source.
+    ChosenTypeOrLegendaryCreatureSpell,
     EquipmentSpellOrEquip,
     CreatureActivation,
     CreatureSpellsOrActivations,
@@ -1465,6 +1469,10 @@ pub enum ManaProduction {
     /// Split an exact small amount among allowed mana colors, including repetitions.
     Combination {
         mask: u8,
+        amount: u32,
+    },
+    /// Add this much mana of each of two different colors.
+    DistinctColorPair {
         amount: u32,
     },
     Choice {
@@ -1577,6 +1585,22 @@ impl ManaProduction {
                 panic!("dynamic mana requires a characteristic world")
             }
             Self::Fixed(mana) => emit(mana),
+            Self::DistinctColorPair { amount } => {
+                if amount == 0 {
+                    return emit([0; 6]);
+                }
+                for first in 0..5 {
+                    for second in first + 1..5 {
+                        let mut mana = [0; 6];
+                        mana[first] = amount;
+                        mana[second] = amount;
+                        if emit(mana) {
+                            return true;
+                        }
+                    }
+                }
+                false
+            }
             Self::Split(split) => split
                 .bounds([u32::MAX; 6])
                 .is_some_and(|(min, max)| (min..=max).any(|amount| emit(split.production(amount)))),

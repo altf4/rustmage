@@ -13333,6 +13333,7 @@ impl Game {
                         }
                         production @ (ManaProduction::Choice { .. }
                         | ManaProduction::Combination { .. }
+                        | ManaProduction::DistinctColorPair { .. }
                         | ManaProduction::Split(_)) => {
                             self.offer_effect_mana(
                                 item.controller,

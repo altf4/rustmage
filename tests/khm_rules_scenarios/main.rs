@@ -1,6 +1,7 @@
 #[path = "../support/mod.rs"]
 mod support;
 
+mod alrund;
 mod attachments;
 mod boast;
 mod casting_rules;
@@ -12,6 +13,7 @@ mod entry_copy;
 mod entry_grants;
 mod foretell;
 mod graveyard_rules;
+mod mana_routes;
 mod orvar;
 mod permissions;
 mod provoke;

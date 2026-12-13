@@ -505,6 +505,9 @@ fn impossible_or_superseded_graveyard_returns_leave_the_exact_physical_card_alon
     // Move it away and back before the trigger resolves. Location alone is insufficient.
     let reset = put(&mut second, p, "Unsummon", Zone::Hand);
     cast(&mut second, reset, Some(Target::Card(body)));
+    let discard = Action::Discard { card: body };
+    reach(&mut second, &discard);
+    act(&mut second, discard);
     settle(&mut second);
     assert_ne!(second.object_ref(body), old);
     assert_eq!(second.object_view(body).zone, Zone::Graveyard);
