@@ -387,6 +387,54 @@ fn pack_tactics_uses_declared_sources_and_signed_total_power_at_attack_time() {
 }
 
 #[test]
+fn pack_tactics_and_turn_counts_work_with_or_without_a_subtype_guard_at_declaration() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &PACK)]);
+    let player = Player::P0;
+    let mut root = scenario(player);
+    let pack = put(&mut root, player, "Grizzly Bears", Zone::Battlefield);
+    let giant = put(&mut root, player, "Hill Giant", Zone::Battlefield);
+    let pirate = put(&mut root, player, "Fanatical Firebrand", Zone::Battlefield);
+    let swashbuckler = put(&mut root, player, "Fearless Swashbuckler", Zone::Hand);
+    reach_attackers(&mut root);
+
+    for present_at_declaration in [false, true] {
+        let mut game = root.clone();
+        if present_at_declaration {
+            game.move_object(swashbuckler, Zone::Battlefield);
+        }
+        declare(&mut game, &[pack, giant, pirate]);
+        if !present_at_declaration {
+            game.move_object(swashbuckler, Zone::Battlefield);
+        }
+        let observer = game.object_ref(swashbuckler);
+        assert_eq!(
+            game.step_guard(
+                StepGuard::DeclaredAttackSubtypesAll(&["Pirate"]),
+                player,
+                observer,
+                false
+            ),
+            present_at_declaration
+        );
+        // Firebrand was a Goblin Pirate, but Swashbuckler only requested Pirate and Vehicle.
+        assert!(!game.step_guard(
+            StepGuard::DeclaredAttackSubtypesAll(&["Pirate", "Goblin"]),
+            player,
+            observer,
+            false
+        ));
+        assert_eq!(game.declared_subtype_attackers(player, "Goblin"), 1);
+        assert_eq!(game.state.stack.len(), 1);
+        assert_eq!(
+            game.state.stack[0].source().unwrap().object,
+            game.object_ref(pack)
+        );
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, 21);
+    }
+}
+
+#[test]
 fn the_same_pack_tactics_creature_can_trigger_again_in_an_extra_combat() {
     const EXTRA: CardRules = CardRules {
         effect: Effect::Spell(

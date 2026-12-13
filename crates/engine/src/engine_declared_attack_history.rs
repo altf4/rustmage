@@ -255,15 +255,16 @@ impl Game {
     }
 
     pub(super) fn declared_attack_subtypes_all(&self, player: Player, subtypes: &[&str]) -> bool {
+        // Combat guards inspect only the subtypes registered at declaration.
+        // Turn-long counts use the full frozen type information separately.
         subtypes.iter().all(|wanted| {
             self.state
                 .declared_attack_history
                 .as_ref()
                 .is_some_and(|h| {
-                    h.combat_rows().iter().any(|row| {
-                        row.view.player == player
-                            && row.view.granted_subtypes.has(row.view.definition, wanted)
-                    })
+                    h.combat_rows()
+                        .iter()
+                        .any(|row| row.view.player == player && row.view.subtypes.contains(wanted))
                 })
         })
     }
