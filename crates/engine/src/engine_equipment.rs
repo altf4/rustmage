@@ -357,15 +357,101 @@ impl Game {
     }
     pub(super) fn complete_optional_source_attachment(&mut self, skip_to: usize) {
         let resolution = self.state.resolving.as_ref().unwrap();
-        let Some(Instruction::MayAttachSource { recipient, .. }) =
-            resolution.program.get(resolution.pc.saturating_sub(1))
-        else {
-            return;
-        };
-        let pair = self.new_source_attachment_pair(&resolution.item, *recipient);
-        if !pair.is_some_and(|(source, recipient)| self.attach_equipment(source, recipient)) {
-            self.state.resolving.as_mut().unwrap().pc = skip_to;
+        match resolution.program.get(resolution.pc.saturating_sub(1)) {
+            Some(Instruction::MayAttachSource { recipient, .. }) => {
+                let pair = self.new_source_attachment_pair(&resolution.item, *recipient);
+                if !pair.is_some_and(|(source, recipient)| self.attach_equipment(source, recipient))
+                {
+                    self.state.resolving.as_mut().unwrap().pc = skip_to;
+                }
+            }
+            Some(Instruction::MayMoveAttachmentByGroups {
+                attachment,
+                recipient,
+            }) => {
+                if let Some((attachment, recipient)) =
+                    self.attachment_move_pair(&resolution.item, *attachment, *recipient)
+                {
+                    if ability_world::CharacteristicWorld::is_aura(self, attachment.card) {
+                        self.reattach_battlefield_aura(attachment, recipient);
+                    } else {
+                        self.attach_equipment(attachment, recipient);
+                    }
+                }
+            }
+            _ => {}
         }
+    }
+
+    pub(super) fn attachment_move_pair(
+        &self,
+        item: &SpellView,
+        attachment: u16,
+        recipient: u16,
+    ) -> Option<(ObjectRef, ObjectRef)> {
+        let target = |group| {
+            item.targets
+                .iter()
+                .find(|bound| bound.group == group && self.same_target_object(**bound))?
+                .object
+        };
+        let source = target(attachment)?;
+        let bearer = target(recipient)?;
+        if source == bearer
+            || !self.on_battlefield(source.card)
+            || self.current_kinds(source.card) & crate::cards::BATTLE_KIND != 0
+            || self.state.objects[source.card as usize].attached_to == Some(bearer)
+        {
+            return None;
+        }
+        let aura = ability_world::CharacteristicWorld::is_aura(self, source.card);
+        let equipment = ability_world::CharacteristicWorld::is_equipment(self, source.card);
+        ((aura || equipment)
+            && (!aura
+                || !self.is_creature(source.card)
+                    && self.battlefield_aura_can_enchant(source.card, bearer))
+            && (!equipment || self.equipment_can_attach(source, bearer)))
+        .then_some((source, bearer))
+    }
+
+    fn reattach_battlefield_aura(&mut self, source: ObjectRef, recipient: ObjectRef) {
+        let watch = self.freeze_control_watch();
+        self.forget_control_attachment(source);
+        self.forget_attachment_origin(source);
+        let aura = &mut self.state.objects[source.card as usize];
+        aura.attached_to = Some(recipient);
+        aura.attached_to_player = None;
+        self.retimestamp_live_static_source(source);
+        self.retimestamp_hand_size_source(source);
+        if self.state.objects[source.card as usize]
+            .card
+            .role()
+            .is_some()
+        {
+            let timestamp = self.static_source_timestamp(source);
+            self.record_role(source, recipient, timestamp);
+        }
+        self.renew_copy_grant_origin(source, false);
+        self.prune_source_bound_copies();
+        self.refresh_controllers_after(Some(watch));
+        self.self_attachment_triggers(source, recipient);
+        let aura = self.object_view(source.card);
+        let observers: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(id, object)| {
+                object.zone == Zone::Battlefield
+                    && object.controller == aura.controller
+                    && self.has_trigger(*id as CardId, |ability| {
+                        ability.condition.event()
+                            == TriggerCondition::ControlledAuraAttachesToOpponentNonland
+                    })
+            })
+            .map(|(id, _)| self.object_view(id as CardId))
+            .collect();
+        self.aura_attachment_triggers(&aura, recipient, &observers);
     }
     pub(super) fn attach_reflexive_subjects(&mut self, item: &SpellView) -> bool {
         let Some(recipient) = item
@@ -505,7 +591,10 @@ impl Game {
         for &(source, recipient, _) in &assignments {
             self.self_attachment_triggers(source, recipient);
         }
-        assignments.into_iter().map(|(source, _, _)| source).collect()
+        assignments
+            .into_iter()
+            .map(|(source, _, _)| source)
+            .collect()
     }
 }
 

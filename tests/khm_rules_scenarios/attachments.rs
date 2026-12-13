@@ -962,3 +962,177 @@ fn choosing_a_controlled_dwarf_is_nontargeted_after_vehicle_animation_and_obeys_
     g.finish_cleanup();
     assert!(!g.is_creature(car) && !g.is_creature(rover));
 }
+
+const ATTACHMENT_TARGET: TargetRule = TargetRule::Filtered {
+    base: &object(0),
+    predicate: &TargetPredicate::AuraOrEquipmentAttachedToControlledCreature,
+};
+const MOVE_ATTACHMENT: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::BeginCombat,
+            relation: CastRelation::Any,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::Groups(&[
+            TargetSpec::one(ATTACHMENT_TARGET),
+            TargetSpec::one(TargetRule::creature_you_control()),
+        ]),
+        program: &[Instruction::MayMoveAttachmentByGroups {
+            attachment: 0,
+            recipient: 1,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+const OBSERVED_AURA: CardRules = CardRules {
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfBecomesAttachedToCreature,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    }],
+    ..RUNE
+};
+
+fn combat_attachment(
+    g: &mut Game,
+    attachment: CardId,
+    creature: CardId,
+    invalid_sources: &[CardId],
+) {
+    g.begin_step(Step::BeginCombat);
+    g.give_priority();
+    let first = Action::ChooseTarget {
+        target: Target::Card(attachment),
+    };
+    for _ in 0..4 {
+        if g.legal_actions().contains(&first) {
+            break;
+        }
+        choose(g, |action| {
+            matches!(action, Action::PutTrigger { .. } | Action::Pass)
+        });
+    }
+    for &invalid in invalid_sources {
+        reject(
+            g,
+            Action::ChooseTarget {
+                target: Target::Card(invalid),
+            },
+        );
+    }
+    act(g, first);
+    act(
+        g,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(g, Action::FinishTargets);
+    }
+    assert_eq!(g.state.stack.last().unwrap().targets.len(), 2);
+}
+fn resolve_pair(g: &mut Game) {
+    act(g, Action::Pass);
+    act(g, Action::Pass);
+}
+
+#[test]
+fn an_opponents_aura_can_move_during_their_combat_only_if_both_targets_and_the_attachment_are_legal()
+ {
+    let _rules = fixture_rules::activate(&[
+        (card("Hill Giant"), &MOVE_ATTACHMENT),
+        (card("Combat Research"), &OBSERVED_AURA),
+    ]);
+    let p = Player::P0;
+    let opp = p.other();
+    let mut g = scenario(opp);
+    put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let old = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let new = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let foreign = put(&mut g, opp, "Bear Cub", Zone::Battlefield);
+    let loose = put(&mut g, opp, "Short Bow", Zone::Battlefield);
+    let wrong = put(&mut g, opp, "Kor Halberd", Zone::Battlefield);
+    equip(&mut g, wrong, foreign);
+    let rune = enchant(&mut g, "Combat Research", old);
+    assert_eq!(g.observe(opp).players[opp.index()].cards_drawn_this_turn, 1);
+    assert_creature(&g, old, (3, 3), true);
+    combat_attachment(&mut g, rune, new, &[loose, wrong, old]);
+    assert_eq!(g.state.stack.last().unwrap().controller, p);
+    let mut changed_host = g.clone();
+    changed_host.change_controller(changed_host.object_ref(old), opp);
+    settle(&mut changed_host);
+    assert_eq!(
+        changed_host.object_view(rune).attached_to,
+        Some(changed_host.object_ref(old))
+    );
+    let mut protected = g.clone();
+    protected.grant_keyword_effects(&[new], protected.object_ref(new), Keywords::PROTECTION_BLUE);
+    settle(&mut protected);
+    assert_creature(&protected, old, (3, 3), true);
+    assert_creature(&protected, new, (2, 2), false);
+    let mut gone = g.clone();
+    gone.move_object(new, Zone::Graveyard);
+    gone.move_object(new, Zone::Battlefield);
+    settle(&mut gone);
+    assert_eq!(
+        gone.object_view(rune).attached_to,
+        Some(gone.object_ref(old))
+    );
+    resolve_pair(&mut g);
+    let mut declined = g.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    settle(&mut declined);
+    assert_eq!(
+        declined.observe(opp).players[opp.index()].cards_drawn_this_turn,
+        1
+    );
+    assert_creature(&declined, old, (3, 3), true);
+    act(&mut g, Action::ChooseOptional { accept: true });
+    settle(&mut g);
+    assert_eq!(g.object_view(rune).controller, opp);
+    assert_eq!(g.object_view(rune).attached_to, Some(g.object_ref(new)));
+    assert_eq!(g.observe(opp).players[opp.index()].cards_drawn_this_turn, 2);
+    assert_creature(&g, old, (2, 2), false);
+    assert_creature(&g, new, (3, 3), true);
+}
+
+#[test]
+fn transferring_a_control_aura_or_an_equipment_releases_the_old_bearer_and_keeps_the_attachment_controller()
+ {
+    let _rules = fixture_rules::activate(&[(card("Hill Giant"), &MOVE_ATTACHMENT)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let stolen = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    let friend = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let aura = enchant(&mut g, "Confiscate", stolen);
+    assert_eq!(g.object_view(stolen).controller, p);
+    let gear = put(&mut g, p.other(), "Kor Halberd", Zone::Battlefield);
+    assert!(g.attach_equipment(g.object_ref(gear), g.object_ref(stolen)));
+    let mut equipment_branch = g.clone();
+    combat_attachment(&mut equipment_branch, gear, friend, &[]);
+    resolve_pair(&mut equipment_branch);
+    act(
+        &mut equipment_branch,
+        Action::ChooseOptional { accept: true },
+    );
+    settle(&mut equipment_branch);
+    assert_eq!(equipment_branch.object_view(gear).controller, p.other());
+    assert_eq!(
+        equipment_branch.object_view(gear).attached_to,
+        Some(equipment_branch.object_ref(friend))
+    );
+    assert_eq!(equipment_branch.object_view(stolen).controller, p);
+    assert_eq!(stats(&equipment_branch, friend), (3, 3));
+    combat_attachment(&mut g, aura, friend, &[]);
+    resolve_pair(&mut g);
+    act(&mut g, Action::ChooseOptional { accept: true });
+    settle(&mut g);
+    assert_eq!(g.object_view(stolen).controller, p.other());
+    assert_eq!(g.object_view(friend).controller, p);
+    assert_eq!(g.object_view(gear).attached_to, Some(g.object_ref(stolen)));
+    assert_eq!(g.object_view(aura).attached_to, Some(g.object_ref(friend)));
+}

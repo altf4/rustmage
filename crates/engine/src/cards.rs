@@ -721,6 +721,8 @@ pub enum TargetPredicate {
     Equipped,
     /// A live Aura, regardless of its controller, is attached to this object.
     Enchanted,
+    /// This Aura or Equipment is attached to a creature the ability's controller controls.
+    AuraOrEquipmentAttachedToControlledCreature,
     /// Exclude a target sharing a rules name with another controlled permanent.
     NoOtherControlledSameName {
         tokens_only: bool,
@@ -6348,6 +6350,8 @@ pub enum Instruction {
         recipient: u16,
         skip: usize,
     },
+    /// Optionally attach the legal Aura or Equipment in one target group to another group's permanent.
+    MayMoveAttachmentByGroups { attachment: u16, recipient: u16 },
     /// Attach the exact source Equipment to a creature you control without targeting.
     AttachSourceToControlledCreature,
     AttachSourceReflexive {

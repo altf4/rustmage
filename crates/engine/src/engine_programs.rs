@@ -5942,6 +5942,7 @@ impl Game {
                     | Instruction::DestroyAllEquipmentAttachedToTarget { .. }
                     | Instruction::AttachTargetEquipmentToEntering
                     | Instruction::MayAttachSource { .. }
+                    | Instruction::MayMoveAttachmentByGroups { .. }
                     | Instruction::RequireTargetsBlocked { .. }
                     | Instruction::ProhibitBlockerPowerAtMost { .. }
                     | Instruction::RestrictBlockerPower { .. }
@@ -10981,6 +10982,13 @@ impl Game {
                         return;
                     }
                     self.state.resolving.as_mut().unwrap().pc = skip_to;
+                }
+                Instruction::MayMoveAttachmentByGroups { attachment, recipient } => {
+                    let skip_to = resolution.pc;
+                    if self.attachment_move_pair(&item, attachment, recipient).is_some() {
+                        self.state.pending = Pending::EffectOptional { player: item.controller, skip_to };
+                        return;
+                    }
                 }
                 Instruction::AttachSourceToControlledCreature => {
                     if self.start_effect_choice(

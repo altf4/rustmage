@@ -3714,6 +3714,14 @@ impl Game {
                     TargetPredicate::NoAbilities => !self.object_has_rules_abilities(id),
                     TargetPredicate::Suspected => world.suspected(id),
                     TargetPredicate::Equipped => world.equipped(id),
+                    TargetPredicate::AuraOrEquipmentAttachedToControlledCreature => {
+                        (world.is_aura(id) || world.is_equipment(id))
+                            && object.attached_to.is_some_and(|bearer| {
+                                world.attachment_link(world.reference(id), bearer)
+                                    && world.kinds(bearer.card) & 1 != 0
+                                    && world.object(bearer.card).controller == controller
+                            })
+                    }
                     TargetPredicate::Enchanted => {
                         let recipient = world.reference(id);
                         object.zone == Zone::Battlefield
