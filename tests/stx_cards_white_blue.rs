@@ -10,6 +10,7 @@ mod learning;
 mod lessons;
 mod mastery_and_copies;
 mod modal_effects;
+mod permissions;
 
 fn visible(game: &Game, viewer: Player, card: CardId) -> ObjectView {
     game.observe(viewer)
