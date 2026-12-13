@@ -113,6 +113,7 @@ struct Template {
     attachment: Option<AttachmentTriggerView>,
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum AbilityFilter {
     All,

@@ -22,6 +22,7 @@ mod red_green_exile_counters;
 mod red_green_outcomes;
 mod red_green_revealed_cast;
 mod reveal_and_damage;
+mod search_partitions;
 mod spell_events;
 mod white_blue_counter_search;
 mod white_blue_entry_trigger_tax;
