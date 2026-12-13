@@ -7409,6 +7409,7 @@ pub enum Instruction {
         counter: Option<(CounterKind, u64)>,
         role: Option<Card>,
     },
+    ReturnGrantedSourceUntapped,
     /// Grant to the exact, non-target creature subjects frozen by a cast event.
     GrantCastCreatureKeywords(Keywords),
     /// Give the exact triggering spell haste until cleanup, including the permanent it becomes.
@@ -8745,6 +8746,7 @@ pub enum SourceCharacteristicFilter {
     Color(ChoiceColor),
     Instant,
     Multicolored,
+    Planeswalker,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -12568,6 +12570,7 @@ impl Keywords {
     );
     /// A resolved blocking restriction, independent of the attacker's abilities.
     pub const ONLY_FLYING_OR_REACH_BLOCKERS: Self = Self(1u64 << 57);
+    pub const HEXPROOF_PLANESWALKERS: Self = Self(1u64 << 58);
     const HEXPROOF_COLOR_SHIFT: u32 = 40;
     /// Hexproof and all supported qualifications, preserving each ability's restriction.
     pub const HEXPROOF_ABILITIES: Self = Self(
@@ -12576,6 +12579,7 @@ impl Keywords {
             | Self::HEXPROOF_OWN_COLORS.0
             | Self::HEXPROOF_INSTANTS.0
             | Self::HEXPROOF_MULTICOLORED.0
+            | Self::HEXPROOF_PLANESWALKERS.0
             | (31u64 << Self::HEXPROOF_COLOR_SHIFT),
     );
     pub const fn hexproof_from_color(color: ChoiceColor) -> Self {

@@ -667,6 +667,7 @@ impl Game {
         item: &SpellView,
         counter: Option<(CounterKind, u64)>,
         role: Option<Card>,
+        tapped: bool,
     ) {
         let moves: Vec<_> = self
             .departed_source_in_graveyard(item)
@@ -680,7 +681,7 @@ impl Game {
                 {
                     return None;
                 }
-                let mut movement = self.granted_return_move(id);
+                let mut movement = self.granted_return_move(id, tapped);
                 movement.effect_counter = counter;
                 movement.role_after = role.map(|token| (token, item.controller));
                 Some(movement)
@@ -696,10 +697,10 @@ impl Game {
         if object.zone != Zone::Graveyard || self.object_ref(expected.card) != expected {
             return None;
         }
-        Some(self.granted_return_move(expected.card))
+        Some(self.granted_return_move(expected.card, true))
     }
-    fn granted_return_move(&self, id: CardId) -> entries::EntryMove {
-        let mut movement = self.entry_move(id, Zone::Battlefield, true);
+    fn granted_return_move(&self, id: CardId, tapped: bool) -> entries::EntryMove {
+        let mut movement = self.entry_move(id, Zone::Battlefield, tapped);
         movement.controller = movement.before.owner;
         movement
     }

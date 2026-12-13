@@ -1,0 +1,195 @@
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::cards::authored::{CardRules, one};
+use rustmage_core::{cards::*, engine::*};
+
+const RUNESTONE: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited,
+            StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+const CAST_GRANTS: CardRules = CardRules {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::OwnTurnGraveyardFlashbackExceptSubtype("Lesson"),
+            StaticAbilityFragment::CastFromLibraryTop(CastFilter::Creature),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+const RETURN_GRANT: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[Instruction::GrantUntilEndTurn { ability: 0 }],
+    ),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ReturnGrantedSourceUntapped],
+    }],
+    ..CardRules::EMPTY
+};
+
+const PLANESWALKER_HEXPROOF: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::QualifiedHexproof(
+            SourceCharacteristicFilter::Planeswalker,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+const TARGETING_PLANESWALKER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    extras: &CardExtras {
+        starting_loyalty: 3,
+        ..CardExtras::EMPTY
+    },
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            loyalty: Some(0),
+            ..ActivationCost::ZERO
+        },
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        targets: one(TargetRule::Creature),
+        program: &[Instruction::Tap],
+        sorcery: true,
+        cycling: false,
+        exhaust: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn planeswalker_hexproof_checks_the_source_and_its_controller() {
+    let walker = Card::from_name("Kaito, Bane of Nightmares").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &PLANESWALKER_HEXPROOF),
+        (walker, &TARGETING_PLANESWALKER),
+    ]);
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    let planeswalker = put(&mut game, actor, walker.name(), Zone::Hand);
+    cast(&mut game, planeswalker, None);
+    settle(&mut game);
+    let opposing = put(&mut game, actor.other(), "Grizzly Bears", Zone::Battlefield);
+    let friendly = put(&mut game, actor, "Grizzly Bears", Zone::Battlefield);
+    let shock = put(&mut game, actor, "Shock", Zone::Hand);
+    let activation = Action::AnnounceActivate {
+        card: planeswalker,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    let target = |card| Action::ChooseTarget {
+        target: Target::Card(card),
+    };
+    act(&mut game, activation);
+    reject(&mut game, target(opposing));
+    act(&mut game, target(friendly));
+    if game
+        .legal_actions()
+        .iter()
+        .any(|action| matches!(action, Action::PayCosts { .. }))
+    {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert!(game.object_view(friendly).tapped);
+    cast(&mut game, shock, Some(Target::Card(opposing)));
+    settle(&mut game);
+    assert_eq!(game.object_view(opposing).zone, Zone::Graveyard);
+}
+
+#[test]
+fn granted_death_trigger_returns_the_exact_creature_untapped_to_its_owner() {
+    let granting_spell = Card::from_name("Feign Death").unwrap();
+    let _rules = fixture_rules::activate(&[(granting_spell, &RETURN_GRANT)]);
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    let creature = put(
+        &mut game,
+        actor.other(),
+        "Llanowar Elves",
+        Zone::Battlefield,
+    );
+    game.record_control(game.object_ref(creature), actor, None);
+    let old = game.object_ref(creature);
+    let grant = put(&mut game, actor, "Feign Death", Zone::Hand);
+    let lethal = put(&mut game, actor, "Shock", Zone::Hand);
+    cast(&mut game, grant, Some(Target::Card(creature)));
+    settle(&mut game);
+    cast(&mut game, lethal, Some(Target::Card(creature)));
+    settle(&mut game);
+    let returned = game.object_view(creature);
+    assert_ne!(returned.reference, old);
+    assert_eq!(returned.zone, Zone::Battlefield);
+    assert_eq!(returned.controller, actor.other());
+    assert!(!returned.tapped);
+    assert_eq!(returned.counters.plus_one, 0);
+}
+
+#[test]
+fn library_and_graveyard_restrictions_allow_direct_lands_and_hand_casts() {
+    let rune = Card::from_name("Goldvein Pick").unwrap();
+    let _rules = fixture_rules::activate(&[(rune, &RUNESTONE), (Card::HillGiant, &CAST_GRANTS)]);
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    put(&mut game, actor, "Hill Giant", Zone::Battlefield);
+    let land = put(&mut game, actor, "Forest", Zone::Graveyard);
+    let grave_spell = put(&mut game, actor, "Opt", Zone::Graveyard);
+    let grave_creature = put(&mut game, actor, "Llanowar Elves", Zone::Graveyard);
+    let library_creature = put(&mut game, actor, "Llanowar Elves", Zone::Library);
+    let hand_creature = put(&mut game, actor, "Llanowar Elves", Zone::Hand);
+    let exile_creature = put(&mut game, actor, "Llanowar Elves", Zone::Exile);
+    let library_cast_available = |game: &Game| {
+        game.legal_actions().iter().any(|action| {
+            matches!(
+                action,
+                Action::AnnounceLibraryTop { object, .. } if object.card == library_creature
+            )
+        })
+    };
+    assert!(library_cast_available(&game));
+    let lock = put(&mut game, actor.other(), "Goldvein Pick", Zone::Battlefield);
+
+    reject(
+        &mut game,
+        Action::AnnounceGrantedFlashback {
+            card: grave_spell,
+            flash_surcharge: false,
+        },
+    );
+    assert!(!library_cast_available(&game));
+    assert!(game.move_object(land, Zone::Battlefield).moved);
+    assert!(!game.move_object(grave_creature, Zone::Battlefield).moved);
+    assert!(!game.move_object(library_creature, Zone::Battlefield).moved);
+    assert!(game.move_object(exile_creature, Zone::Battlefield).moved);
+    cast(&mut game, hand_creature, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(hand_creature).zone, Zone::Battlefield);
+
+    assert!(game.move_object(lock, Zone::Graveyard).moved);
+    assert!(game.move_object(library_creature, Zone::Battlefield).moved);
+    assert!(
+        game.legal_actions()
+            .contains(&Action::AnnounceGrantedFlashback {
+                card: grave_spell,
+                flash_surcharge: false,
+            })
+    );
+}

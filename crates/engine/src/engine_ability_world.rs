@@ -1215,19 +1215,21 @@ pub(super) trait CharacteristicWorld {
             printed || synthetic
         })
     }
-    fn graveyard_entry_prohibited(&self, id: CardId) -> bool {
+    fn direct_entry_prohibited(&self, id: CardId) -> bool {
         let card = self.object(id);
-        if card.zone != Zone::Graveyard
-            || !card.is_card()
-            || self.kinds(id) & crate::cards::PERMANENT_KINDS == 0
-        {
+        if !matches!(card.zone, Zone::Graveyard | Zone::Library) || !card.is_card() {
             return false;
         }
-        let prohibits = |fragment: &StaticAbilityFragment| {
-            matches!(
-                fragment,
-                StaticAbilityFragment::GraveyardPermanentEntryProhibited
-            )
+        let kinds = self.kinds(id);
+        if kinds & crate::cards::PERMANENT_KINDS == 0 {
+            return false;
+        }
+        let prohibits = |fragment: &StaticAbilityFragment| match fragment {
+            StaticAbilityFragment::GraveyardPermanentEntryProhibited => {
+                card.zone == Zone::Graveyard
+            }
+            StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited => kinds & 2 == 0,
+            _ => false,
         };
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         self.static_sources().iter().any(|&source| {

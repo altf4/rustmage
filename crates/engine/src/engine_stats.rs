@@ -539,6 +539,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::SpellCastLimit(_)
                             | crate::cards::StaticAbilityFragment::GraveyardCardsCannotBeTargeted
                             | crate::cards::StaticAbilityFragment::GraveyardPermanentEntryProhibited
+                            | crate::cards::StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited
+                            | crate::cards::StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited
                             | crate::cards::StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
                             | crate::cards::StaticAbilityFragment::ControllerCannotCastPermanentSpells
                             | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }

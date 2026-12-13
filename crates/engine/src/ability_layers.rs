@@ -239,6 +239,9 @@ pub enum StaticAbilityFragment {
     GraveyardCardsCannotBeTargeted,
     /// Permanent cards cannot move directly from any graveyard to the battlefield.
     GraveyardPermanentEntryProhibited,
+    /// Nonland permanent cards from a graveyard or library cannot enter directly.
+    NonlandEntryFromGraveyardOrLibraryProhibited,
+    CastFromGraveyardOrLibraryProhibited,
     /// Noncreature spells may not be cast from either named public zone.
     NoncreatureGraveyardOrExileCastsProhibited,
     /// Replace a controlled permanent's move to a graveyard with no move.

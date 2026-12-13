@@ -331,7 +331,7 @@ impl Game {
             // Layer evaluation has no battlefield group row for a card in a graveyard.
             if has_replacement
                 && self.printed_abilities_available(id)
-                && !ability_world::CharacteristicWorld::graveyard_entry_prohibited(self, id)
+                && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, id)
                 && emit(Action::SelectGraveyardReturn { object: reference })
             {
                 return true;

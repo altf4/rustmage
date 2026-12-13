@@ -396,8 +396,7 @@ impl EntryMove {
         &mut self,
         world: &W,
     ) {
-        if self.destination == Zone::Battlefield && world.graveyard_entry_prohibited(self.before.id)
-        {
+        if self.destination == Zone::Battlefield && world.direct_entry_prohibited(self.before.id) {
             self.skipped = true;
         }
     }

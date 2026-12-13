@@ -17356,7 +17356,10 @@ impl Game {
                     self.grant_temporary_ability(&item, ability)
                 }
                 Instruction::ReturnGrantedSource { counter, role } => {
-                    self.return_granted_source(&item, counter, role)
+                    self.return_granted_source(&item, counter, role, true)
+                }
+                Instruction::ReturnGrantedSourceUntapped => {
+                    self.return_granted_source(&item, None, None, false)
                 }
                 Instruction::GrantSelfAbility(kind) => self.grant_self_ability(&item, kind),
                 Instruction::GrantTargetSelfAbilityUntilEndOfTurn(kind) => {

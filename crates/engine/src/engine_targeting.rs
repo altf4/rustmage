@@ -3092,6 +3092,7 @@ impl Game {
         let monocolored = keywords.contains(Keywords::HEXPROOF_MONOCOLORED);
         let multicolored = keywords.contains(Keywords::HEXPROOF_MULTICOLORED);
         let instants = keywords.contains(Keywords::HEXPROOF_INSTANTS);
+        let planeswalkers = keywords.contains(Keywords::HEXPROOF_PLANESWALKERS);
         let hexproof_colors = keywords.hexproof_colors()
             | if keywords.contains(Keywords::HEXPROOF_OWN_COLORS) {
                 world.colors(id)
@@ -3102,6 +3103,7 @@ impl Game {
             && !monocolored
             && !multicolored
             && !instants
+            && !planeswalkers
             && hexproof_colors == 0
         {
             return false;
@@ -3114,6 +3116,7 @@ impl Game {
         if (monocolored && colors.count_ones() == 1)
             || (multicolored && colors.count_ones() >= 2)
             || (instants && Card::kinds_are_instant(kinds))
+            || (planeswalkers && kinds & 64 != 0)
             || hexproof_colors & colors != 0
         {
             return true;
@@ -3126,6 +3129,7 @@ impl Game {
                 }
                 crate::cards::SourceCharacteristicFilter::Instant => Card::kinds_are_instant(kinds),
                 crate::cards::SourceCharacteristicFilter::Multicolored => colors.count_ones() >= 2,
+                crate::cards::SourceCharacteristicFilter::Planeswalker => kinds & 64 != 0,
             };
             matches
                 && query.continuous_fragment_available(id, |fragment| {

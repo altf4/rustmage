@@ -207,6 +207,9 @@ impl Game {
                             SourceCharacteristicFilter::Multicolored => {
                                 Keywords::HEXPROOF_MULTICOLORED
                             }
+                            SourceCharacteristicFilter::Planeswalker => {
+                                Keywords::HEXPROOF_PLANESWALKERS
+                            }
                         });
                     }
                     StaticAbilityFragment::ProtectionFromSubtype(subtype)

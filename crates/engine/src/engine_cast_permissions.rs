@@ -123,10 +123,20 @@ impl Game {
         {
             return true;
         }
-        let restricted_origin = matches!(
-            self.state.objects[card as usize].zone,
-            Zone::Graveyard | Zone::Exile
-        );
+        let origin = self.state.objects[card as usize].zone;
+        if matches!(origin, Zone::Graveyard | Zone::Library)
+            && self.state.static_sources.iter().any(|&source| {
+                self.active_rule_fragment(source, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited
+                    )
+                })
+            })
+        {
+            return true;
+        }
+        let restricted_origin = matches!(origin, Zone::Graveyard | Zone::Exile);
         if (!restricted_origin && !self.state.noncreature_casting_prohibited)
             || self.spell_face_kinds(self.object_ref(card), definition) & 1 != 0
         {
@@ -356,7 +366,7 @@ impl Game {
             && object.owner == player
             && object.is_card()
             && (kind != GraveyardCastKind::Play
-                || !ability_world::CharacteristicWorld::graveyard_entry_prohibited(self, card))
+                || !ability_world::CharacteristicWorld::direct_entry_prohibited(self, card))
             && ((kind == GraveyardCastKind::Play
                 && object.card.is_land()
                 && object.card.has_mayhem_land()

@@ -619,7 +619,7 @@ impl Game {
             && object.card.is_land()
             && object.is_card()
             && land_origin_available(self, player, object.zone)
-            && !ability_world::CharacteristicWorld::graveyard_entry_prohibited(self, card)
+            && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, card)
             && (object.zone != Zone::Library || is_library_top(self, player, card))
     }
     pub(super) fn can_cast_library_top(&self, player: Player, card: CardId) -> bool {
@@ -2104,10 +2104,7 @@ impl Game {
             }
             let physical = self.state.objects[object.card as usize].card;
             if free.allow_lands
-                && !ability_world::CharacteristicWorld::graveyard_entry_prohibited(
-                    self,
-                    object.card,
-                )
+                && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, object.card)
                 && self.state.active == player
                 && (!self.state.land_played
                     || self
