@@ -1,4 +1,5 @@
 use super::*;
+use rustmage_core::engine::ability_world::CharacteristicWorld;
 
 const ESIKA: &str = "Esika, God of the Tree // The Prismatic Bridge";
 fn own_step(g: &mut Game, step: Step) {
