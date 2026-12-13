@@ -174,16 +174,19 @@ impl Game {
             }
             let definition = object.card;
             let cohort = self.next_role_timestamp();
-            templates.extend(definition.triggers().iter().enumerate().filter_map(
-                |(index, trigger)| {
-                    is_donor_trigger(trigger).then(|| CopiedTriggerTemplate {
+            templates.extend(
+                definition
+                    .triggers()
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, trigger)| is_donor_trigger(trigger))
+                    .map(|(index, _)| CopiedTriggerTemplate {
                         definition,
                         cohort,
                         kind: CopiedTriggerKind::Program,
                         ability: u16::try_from(index).capacity("trigger slot exhausted"),
-                    })
-                },
-            ));
+                    }),
+            );
             if definition.keywords().contains(Keywords::DECAYED) {
                 templates.push(CopiedTriggerTemplate {
                     definition,

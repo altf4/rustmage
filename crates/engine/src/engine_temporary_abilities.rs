@@ -485,12 +485,9 @@ impl Game {
                     .event();
                 match event {
                     TriggerCondition::SelfAttacks
-                    | TriggerCondition::SelfAttacksDefendingPlayer => (),
+                    | TriggerCondition::SelfAttacksDefendingPlayer => {}
                     TriggerCondition::SelfAttacksBattle
-                        if self.is_battle_defender(attack.defender) =>
-                    {
-                        ()
-                    }
+                        if self.is_battle_defender(attack.defender) => {}
                     _ => return None,
                 }
                 Some((grant, self.defending_player_for_attack(attack.defender)))
