@@ -1832,6 +1832,7 @@ impl Game {
             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
             | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
             | EffectChoiceKind::ExileControlledPermanentsRemember
+            | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
             | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer
             | EffectChoiceKind::PhaseOutControlledPermanents { .. }
             | EffectChoiceKind::ColorCounter { .. }

@@ -2075,6 +2075,10 @@ pub enum EffectChoiceKind {
     },
     /// Exile any number of matching controlled permanents in one batch and retain its exact results.
     ExileControlledPermanentsRemember,
+    /// Select any number of qualifying permanents until the exact ability source leaves.
+    ExileControlledUntilSourceLeaves {
+        excluded_subtype: Option<&'static str>,
+    },
     TransformAnyControlledWithSubtypes(&'static [&'static str]),
     CloakFromHand,
     TurnControlledCreatureFaceUp,
@@ -2628,6 +2632,7 @@ impl EffectChoiceKind {
                 | Self::BlinkControlledCreatures
                 | Self::TransformAnyControlledWithSubtypes(_)
                 | Self::ExileControlledPermanentsRemember
+                | Self::ExileControlledUntilSourceLeaves { .. }
                 | Self::ExileFaceUpDisguiseCreatures
                 | Self::DestroyNonbasicLandsForEachPlayer
                 | Self::PhaseOutControlledPermanents { .. }

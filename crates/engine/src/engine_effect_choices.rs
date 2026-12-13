@@ -231,6 +231,13 @@ impl Game {
                 && self.object_ref(object.card) == object
                 && resolution.milled.contains(&object);
         }
+        if let EffectChoiceKind::ExileControlledUntilSourceLeaves {
+            excluded_subtype: Some(subtype),
+        } = choice.kind
+            && self.has_subtype(object.card, subtype)
+        {
+            return false;
+        }
         if let EffectChoiceKind::CopyRememberedExileCastFree { excluded_kinds } = choice.kind {
             return player == self.state.resolving.as_ref().unwrap().item.controller
                 && self.remembered_exile_copy_candidate(object, excluded_kinds);
@@ -1538,11 +1545,22 @@ impl Game {
         let player = resolution.item.controller;
         let mut choice = resolution.choice.take().unwrap();
         let selected = std::mem::take(&mut choice.selected[player.index()]);
-        let ids = selected
+        let linked_source = match choice.kind {
+            EffectChoiceKind::ExileControlledUntilSourceLeaves { .. } => resolution
+                .item
+                .source
+                .map(|source| (source.object, resolution.item.source_ability_origin)),
+            _ => None,
+        };
+        let chosen = selected
             .into_iter()
-            .filter(|&object| self.effect_choice_candidate(&choice, player, object))
-            .map(|object| object.card)
-            .collect::<Vec<_>>();
+            .filter(|&object| self.effect_choice_candidate(&choice, player, object));
+        if let Some((source, origin)) = linked_source {
+            let objects = chosen.collect::<Vec<_>>();
+            self.exile_objects_until_source_leaves_origin(source, &objects, origin);
+            return;
+        }
+        let ids = chosen.map(|object| object.card).collect::<Vec<_>>();
         let events = self.move_objects_raw(&ids, Zone::Exile);
         self.state.resolving.as_mut().unwrap().milled = events
             .iter()
@@ -2249,6 +2267,15 @@ impl Game {
         if kind == EffectChoiceKind::SacrificeAsCost {
             assert_ne!(amount, 0, "nonempty sacrifice payment");
             assert!(optional_skip.is_none(), "mandatory sacrifice payment");
+        }
+        if matches!(
+            kind,
+            EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
+        ) && !item
+            .source
+            .is_some_and(|source| self.has_not_left_battlefield(source.object))
+        {
+            return false;
         }
         if matches!(kind, EffectChoiceKind::SacrificeOrDiscard { .. }) {
             assert_eq!(amount, 1, "one alternative resolution cost");

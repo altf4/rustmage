@@ -7200,6 +7200,7 @@ impl Game {
                             | EffectChoiceKind::BlinkControlledCreatures
                             | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
                             | EffectChoiceKind::ExileControlledPermanentsRemember
+                            | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
                             | EffectChoiceKind::CloakFromHand
                             | EffectChoiceKind::TurnControlledCreatureFaceUp
                             | EffectChoiceKind::TransformPermanent(_)
@@ -11599,7 +11600,8 @@ impl Game {
                     EffectChoiceKind::TransformAnyControlledWithSubtypes(_) => {
                         self.finish_transform_chosen_permanents(actor)
                     }
-                    EffectChoiceKind::ExileControlledPermanentsRemember => {
+                    EffectChoiceKind::ExileControlledPermanentsRemember
+                    | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. } => {
                         self.finish_exile_controlled_permanents();
                     }
                     EffectChoiceKind::ExileFaceUpDisguiseCreatures => {
