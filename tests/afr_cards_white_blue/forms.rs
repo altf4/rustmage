@@ -151,6 +151,8 @@ fn temporary_dragon_form_keeps_double_strike_and_counts_for_the_disciples_entry_
     );
     assert!(changed.keywords.contains(Keywords::DOUBLE_STRIKE));
     assert!(changed.keywords.contains(Keywords::FLYING));
+    assert!(changed.has_subtype("Dragon"));
+    assert!(!changed.has_subtype("Dog"));
     cast(&mut root, disciple, None);
     pass_pair(&mut root);
     assert!(root.legal_actions().contains(&reveal));
@@ -174,6 +176,7 @@ fn temporary_dragon_form_keeps_double_strike_and_counts_for_the_disciples_entry_
     assert_eq!(normal.power, initial.power);
     assert!(!normal.keywords.contains(Keywords::FLYING));
     assert!(normal.keywords.contains(Keywords::DOUBLE_STRIKE));
+    assert!(normal.has_subtype("Dog"));
 }
 
 #[test]

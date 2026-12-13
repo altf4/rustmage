@@ -228,3 +228,37 @@ fn the_book_makes_an_angel_from_actual_life_gain_and_exiles_itself_to_enlighten_
         );
     }
 }
+
+#[test]
+fn attacking_removes_iymriths_ward_and_combat_damage_draws_up_to_three_after_the_first_draw() {
+    let p = Player::P0;
+    for starting in [0usize, 2, 3] {
+        let mut game = scenario(p);
+        let dragon = put(&mut game, p, "Iymrith, Desert Doom", Zone::Battlefield);
+        for _ in 0..starting {
+            put(&mut game, p, "Forest", Zone::Hand);
+        }
+        let island = put(&mut game, p.other(), "Island", Zone::Battlefield);
+        let bounce = put(&mut game, p.other(), "Unsummon", Zone::Hand);
+        attack(&mut game, &[dragon]);
+        assert!(visible(&game, p, dragon).tapped);
+        let mut vulnerable = game.clone();
+        if vulnerable.actor() != Some(p.other()) {
+            act(&mut vulnerable, Action::Pass);
+        }
+        act(&mut vulnerable, Action::TapMana { card: island });
+        cast(&mut vulnerable, bounce, Some(Target::Card(dragon)));
+        assert_eq!(vulnerable.observe(p).stack.len(), 1);
+        settle(&mut vulnerable);
+        assert_eq!(visible(&vulnerable, p, dragon).zone, Zone::Hand);
+        second_main(&mut game, p);
+        let observed = game.observe(p);
+        assert_eq!(observed.players[p.other().index()].life, 15);
+        let final_hand = (starting + 1).max(3);
+        assert_eq!(observed.players[p.index()].hand_count, final_hand);
+        assert_eq!(
+            observed.players[p.index()].cards_drawn_this_turn,
+            (final_hand - starting) as u64
+        );
+    }
+}

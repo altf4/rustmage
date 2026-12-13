@@ -3,6 +3,97 @@ use crate::support::{act, cast, put, reject, scenario, settle};
 use rustmage::{CounterKind, Keywords, Zone};
 
 #[test]
+fn the_afr_sleep_reprint_skips_ordinary_untap_and_allows_the_conjurers_effect_untap() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let target_creature = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let conjurer = put(&mut game, p.other(), "Clever Conjurer", Zone::Battlefield);
+    let aura = put(&mut game, p, "Charmed Sleep", Zone::Hand);
+    assert_eq!(
+        visible(&game, p, aura).card,
+        rustmage::Card::from_catalogue_id(725)
+    );
+    cast(&mut game, aura, Some(Target::Card(target_creature)));
+    settle(&mut game);
+    assert!(visible(&game, p, target_creature).tapped);
+    next_main(&mut game, p.other());
+    assert!(visible(&game, p, target_creature).tapped);
+    act(&mut game, activate(conjurer, 0));
+    act(&mut game, target(target_creature));
+    finish_announcement(&mut game);
+    settle(&mut game);
+    assert!(!visible(&game, p, target_creature).tapped);
+    assert_eq!(
+        visible(&game, p, aura).attached_to,
+        Some(visible(&game, p, target_creature).reference)
+    );
+}
+
+#[test]
+fn ambush_can_temporarily_strengthen_an_opposing_creature() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let enemy = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let spell = put(&mut game, p, "You're Ambushed on the Road", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseMode { mode: 1 });
+    act(&mut game, target(enemy));
+    finish_announcement(&mut game);
+    settle(&mut game);
+    assert_eq!(
+        (
+            visible(&game, p, enemy).power,
+            visible(&game, p, enemy).toughness
+        ),
+        (3, 5)
+    );
+    next_main(&mut game, p.other());
+    assert_eq!(
+        (
+            visible(&game, p, enemy).power,
+            visible(&game, p, enemy).toughness
+        ),
+        (2, 2)
+    );
+}
+
+#[test]
+fn cleric_class_reanimates_before_measuring_toughness_then_targets_for_the_gain_event() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let class = put(&mut game, p, "Cleric Class", Zone::Hand);
+    let dragon = put(&mut game, p, "Shivan Dragon", Zone::Battlefield);
+    let subject = put(&mut game, p, "Dragon's Disciple", Zone::Graveyard);
+    let foreign = put(&mut game, p.other(), "Dragon's Disciple", Zone::Graveyard);
+    cast(&mut game, class, None);
+    settle(&mut game);
+    act(&mut game, activate(class, 0));
+    finish_announcement(&mut game);
+    settle(&mut game);
+    act(&mut game, activate(class, 1));
+    finish_announcement(&mut game);
+    advance_to(&mut game, &target(subject));
+    reject(&mut game, target(foreign));
+    act(&mut game, target(subject));
+    finish_announcement(&mut game);
+    let entry = Action::ChooseEntryBehold { object: None };
+    advance_to(&mut game, &entry);
+    act(&mut game, entry);
+    advance_to(&mut game, &target(dragon));
+    act(&mut game, target(dragon));
+    settle(&mut game);
+    let returned = visible(&game, p, subject);
+    assert_eq!((returned.zone, returned.toughness), (Zone::Battlefield, 4));
+    assert_eq!(returned.counters.get(CounterKind::PlusOne), 1);
+    assert_eq!(game.observe(p).players[p.index()].life, 25);
+    assert_eq!(
+        visible(&game, p, dragon).counters.get(CounterKind::PlusOne),
+        1
+    );
+    assert_eq!(visible(&game, p, foreign).zone, Zone::Graveyard);
+}
+
+#[test]
 fn a_retreat_in_response_prevents_the_grasps_draw_and_its_power_change() {
     let p = Player::P1;
     let mut game = scenario(p);

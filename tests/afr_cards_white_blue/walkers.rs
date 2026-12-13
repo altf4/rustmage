@@ -61,6 +61,7 @@ fn grand_master_searches_the_named_monk_and_turns_into_a_dragon_as_the_fourth_co
         assert!(!game.observe(p).stack.is_empty());
         if paid == 7 {
             assert_eq!((form.kinds, form.power, form.toughness), (1, 7, 7));
+            assert!(form.has_subtype("Dragon") && form.has_subtype("God"));
             assert!(form.keywords.contains(Keywords::FLYING));
             assert!(form.keywords.contains(Keywords::INDESTRUCTIBLE));
         } else {

@@ -132,6 +132,8 @@ fn secret_door_completes_a_dungeon_and_the_party_receives_its_live_bonuses() {
     let gargoyle = put(&mut game, p, "Cloister Gargoyle", Zone::Battlefield);
     let gloom = put(&mut game, p, "Gloom Stalker", Zone::Battlefield);
     let paladin = put(&mut game, p, "Nadaar, Selfless Paladin", Zone::Battlefield);
+    put(&mut game, p, "Eccentric Apprentice", Zone::Battlefield);
+    let knight = put(&mut game, p.other(), "Steadfast Paladin", Zone::Battlefield);
     let door = put(&mut game, p, "Secret Door", Zone::Hand);
     cast(&mut game, door, None);
     settle(&mut game);
@@ -173,6 +175,21 @@ fn secret_door_completes_a_dungeon_and_the_party_receives_its_live_bonuses() {
     );
     assert_eq!(visible(&game, p, paladin).power, 3);
     assert_eq!(visible(&game, p, door).power, 1);
+    advance_to(&mut game, &target(knight));
+    let mut no_bird = game.clone();
+    act(&mut no_bird, Action::FinishTargets);
+    settle(&mut no_bird);
+    assert_eq!(visible(&no_bird, p, knight).power, 2);
+    act(&mut game, target(knight));
+    settle(&mut game);
+    let bird = visible(&game, p, knight);
+    assert_eq!((bird.power, bird.toughness), (1, 1));
+    assert!(bird.has_subtype("Bird"));
+    assert!(!bird.has_subtype("Knight"));
+    assert!(bird.keywords.contains(Keywords::FLYING));
+    assert!(bird.keywords.contains(Keywords::LIFELINK));
+    next_main(&mut game, p.other());
+    assert!(visible(&game, p, knight).has_subtype("Knight"));
 }
 
 #[test]
