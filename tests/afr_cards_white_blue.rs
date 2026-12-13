@@ -4,6 +4,8 @@ mod support;
 
 #[path = "afr_cards_white_blue/payments.rs"]
 mod payments;
+#[path = "afr_cards_white_blue/resolution.rs"]
+mod resolution;
 
 fn visible(game: &Game, player: Player, id: CardId) -> ObjectView {
     game.observe(player)
@@ -43,4 +45,23 @@ fn finish_announcement(game: &mut Game) {
 fn pass_pair(game: &mut Game) {
     support::act(game, Action::Pass);
     support::act(game, Action::Pass);
+}
+
+fn next_main(game: &mut Game, player: Player) {
+    for _ in 0..80 {
+        let view = game.observe(player);
+        if view.active == player && view.step == rustmage::Step::Main1 {
+            return;
+        }
+        support::choose(game, |a| {
+            matches!(
+                a,
+                Action::Pass
+                    | Action::FinishAttackers
+                    | Action::FinishBlockers
+                    | Action::Discard { .. }
+            )
+        });
+    }
+    panic!("failed to reach the next main phase");
 }
