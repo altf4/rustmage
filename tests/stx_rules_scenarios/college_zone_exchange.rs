@@ -85,3 +85,36 @@ fn entire_owned_zones_exchange_simultaneously_including_either_empty_side_withou
         assert_eq!(g.snapshot(), branch.snapshot());
     }
 }
+
+#[test]
+fn a_graveyard_replacement_changes_the_outgoing_hand_destination_while_the_other_half_still_moves()
+{
+    let p = Player::P0;
+    let _rules = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &EXCHANGE)]);
+    let mut g = scenario(p);
+    let old = put(&mut g, p, "Hill Giant", Zone::Graveyard);
+    let incoming = put(&mut g, p, "Llanowar Elves", Zone::Graveyard);
+    let outgoing = put(&mut g, p, "Island", Zone::Hand);
+    let exchange = put(&mut g, p, "Opt", Zone::Hand);
+    let rip = put(&mut g, p, "Rest in Peace", Zone::Hand);
+    cast(&mut g, rip, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert!(g.on_battlefield(rip));
+    assert_eq!(g.state.stack.len(), 1);
+    assert_eq!(g.object_view(old).zone, Zone::Graveyard);
+    cast(&mut g, exchange, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert_eq!(g.object_view(outgoing).zone, Zone::Exile);
+    assert_eq!(g.object_view(exchange).zone, Zone::Exile);
+    for id in [old, incoming] {
+        assert_eq!(g.object_view(id).zone, Zone::Hand);
+    }
+    assert_eq!(g.state.players[p.index()].cards_discarded_this_turn, 0);
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 0);
+    settle(&mut g);
+    for id in [old, incoming] {
+        assert_eq!(g.object_view(id).zone, Zone::Hand);
+    }
+}

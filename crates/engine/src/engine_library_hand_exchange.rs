@@ -78,11 +78,9 @@ impl Game {
         let Some(plans) = self.plan_atomic_zone_cost(&moves) else {
             return;
         };
-        if plans
-            .iter()
-            .zip(&moves)
-            .any(|((_, plan), (_, requested))| plan.prevented || plan.destination != *requested)
-        {
+        // CR 614.6: a replacement can change a legal move’s destination. The
+        // other simultaneous moves still happen in the resulting event.
+        if plans.iter().any(|(_, plan)| plan.prevented) {
             return;
         }
         if let Some(events) = self.commit_atomic_zone_cost(plans) {
