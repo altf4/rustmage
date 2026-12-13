@@ -389,6 +389,9 @@ impl Game {
             .as_deref()
             .filter(|grant| grant.granted);
         let static_origin = grant.and_then(|grant| grant.static_origin);
+        if let Some(origin) = static_origin {
+            self.remember_static_trigger_provider(origin.provider);
+        }
         match condition.trigger_limit() {
             Some(TriggerLimit::Turn) => {
                 let used = TriggerUse {

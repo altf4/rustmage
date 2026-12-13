@@ -1,12 +1,31 @@
 //! Copy acquisition and external grant identity are distinct from static-effect
-//! timestamps. Only a permanent that has participated in a copy allocates a row.
+//! timestamps. Track providers that have copied or dispatched a static grant.
 use super::*;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ProvidedAbility {
+    /// The printed provider still grants its original ability. Its ordinary
+    /// attachment timestamp distinguishes actual changes of bearer.
+    Printed,
+    Suppressed,
+    Acquired(u64),
+}
+
+impl ProvidedAbility {
+    fn origin(self) -> Option<u64> {
+        match self {
+            Self::Acquired(origin) => Some(origin),
+            Self::Printed | Self::Suppressed => None,
+        }
+    }
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct GrantOrigin {
     source: ObjectRef,
-    origin: Option<u64>,
+    ability: ProvidedAbility,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) type Rows = Option<SharedVec<GrantOrigin>>;
@@ -27,34 +46,50 @@ impl Game {
             .as_ref()?
             .iter()
             .find(|row| row.source == source)?
-            .origin
+            .ability
+            .origin()
     }
     pub(super) fn retains_provided_origin(&self, origin: u64) -> bool {
         self.state
             .copy_grant_origins
             .as_ref()
-            .is_some_and(|rows| rows.iter().any(|row| row.origin == Some(origin)))
+            .is_some_and(|rows| rows.iter().any(|row| row.ability.origin() == Some(origin)))
+    }
+    pub(super) fn remember_static_trigger_provider(&mut self, source: ObjectRef) {
+        if self.on_battlefield(source.card) && self.object_ref(source.card) == source {
+            let rows = self.state.copy_grant_origins.get_or_insert_default();
+            if !rows.iter().any(|row| row.source == source) {
+                rows.push(GrantOrigin {
+                    source,
+                    ability: ProvidedAbility::Printed,
+                });
+            }
+        }
     }
     /// New copy, restored printed text, or an actual new attachment grants a
     /// new recipient instance. A pure object timestamp change does not.
     pub(super) fn renew_copy_grant_origin(&mut self, source: ObjectRef, track: bool) {
-        if !track
-            && !self
-                .state
-                .copy_grant_origins
-                .as_ref()
-                .is_some_and(|rows| rows.iter().any(|row| row.source == source))
-        {
+        let previous = self
+            .state
+            .copy_grant_origins
+            .as_ref()
+            .and_then(|rows| rows.iter().find(|row| row.source == source))
+            .map(|row| row.ability);
+        if !track && previous.is_none() {
             return;
         }
-        let origin = self
-            .has_live_program_grant(source)
-            .then(|| self.next_role_timestamp());
+        let ability = if !self.has_live_program_grant(source) {
+            ProvidedAbility::Suppressed
+        } else if !track && previous == Some(ProvidedAbility::Printed) {
+            return;
+        } else {
+            ProvidedAbility::Acquired(self.next_role_timestamp())
+        };
         let rows = self.state.copy_grant_origins.get_or_insert_default();
         if let Some(row) = rows.iter_mut().find(|row| row.source == source) {
-            row.origin = origin;
+            row.ability = ability;
         } else {
-            rows.push(GrantOrigin { source, origin });
+            rows.push(GrantOrigin { source, ability });
         }
     }
     pub(super) fn refresh_copy_grant_availability(&mut self) {
@@ -64,7 +99,14 @@ impl Game {
         };
         let changed: Vec<_> = rows
             .iter()
-            .filter(|row| row.origin.is_some() != self.has_live_program_grant(row.source))
+            .filter(|row| {
+                let object = &self.state.objects[row.source.card as usize];
+                // Phasing a bearer and its Equipment together preserves their
+                // attachment and ability history (CR 702.26d/g/j).
+                !(object.zone == Zone::PhasedOut && object.phased_out_indirectly)
+                    && (row.ability != ProvidedAbility::Suppressed)
+                        != self.has_live_program_grant(row.source)
+            })
             .map(|row| row.source)
             .collect();
         for source in changed {
@@ -101,6 +143,10 @@ pub(super) fn program_grant_active<W: ability_world::CharacteristicWorld + ?Size
         .any(|fragment| {
             if let F::SourceCelebrationCreatureForm { activation, .. } = *fragment {
                 return world.source_activation_template_available(source.card, activation);
+            }
+            if let F::HarnessedTrigger(_) = fragment {
+                return world.harnessed(source.card)
+                    && world.printed_abilities_available(source.card);
             }
             (matches!(fragment, F::SourceEntryModeActivation { mode, .. }
                 if entry_modes::active_mode(world, source) == Some(*mode))
