@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             subject: DepartureSubject::EnchantedOrEquipped { other: true },
             nontoken: true,
-            destinations: &[Zone::Graveyard],
+            destinations: &[crate::engine::Zone::Graveyard],
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,
