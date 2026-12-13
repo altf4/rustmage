@@ -1032,7 +1032,7 @@ impl Game {
         } else {
             face.definition(object.card)
         };
-        let Some(definition) = definition else {
+        let Some(definition) = definition.filter(|definition| !definition.is_land()) else {
             return false;
         };
         if method == CastMethod::GrantedFlashback && definition.info().mana_cost.is_empty() {
@@ -1047,9 +1047,6 @@ impl Game {
         {
             return false;
         }
-        if method == CastMethod::Plot && definition.is_land() {
-            return false;
-        }
         let foretold_face = if method == CastMethod::Foretell {
             let Some(granted) = self.foretold_face_cost(self.object_ref(card), face, definition)
             else {
@@ -1060,8 +1057,7 @@ impl Game {
             None
         };
         if method.is_mayhem()
-            && (definition.is_land()
-                || object.owner != actor
+            && (object.owner != actor
                 || !self.discarded_to_graveyard_this_turn(card)
                 || match method {
                     CastMethod::Mayhem => definition.mayhem_cost_options().is_none(),
@@ -1075,8 +1071,7 @@ impl Game {
             return false;
         }
         if method == CastMethod::GrantedHarmonize
-            && (definition.is_land()
-                || !self.has_graveyard_cast(actor, card, GraveyardCastKind::Harmonize)
+            && (!self.has_graveyard_cast(actor, card, GraveyardCastKind::Harmonize)
                 || crate::cards::mana_symbols::printed_cost(definition.info().mana_cost).is_none())
         {
             return false;

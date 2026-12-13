@@ -13,6 +13,11 @@ fn a_modal_back_land_in_hand_uses_the_land_play_and_ignores_spell_casting_bans()
     let card = put(&mut root, p, "Forest", Zone::Hand);
     let second = put(&mut root, p, "Plains", Zone::Hand);
     let action = Action::PlayLandBack { card };
+    reject(&mut root, Action::AnnounceBack { card });
+    let mut spent_land_play = root.clone();
+    act(&mut spent_land_play, Action::PlayLand { card: second });
+    reject(&mut spent_land_play, action.clone());
+    reject(&mut spent_land_play, Action::AnnounceBack { card });
     let mut other_turn = root.clone();
     other_turn.state.active = p.other();
     reject(&mut other_turn, action.clone());
@@ -40,6 +45,35 @@ fn a_modal_back_land_in_hand_uses_the_land_play_and_ignores_spell_casting_bans()
 }
 
 #[test]
+fn a_free_cast_permission_offers_the_spell_front_and_keeps_the_back_a_land_play() {
+    let rules = fixture_rules::activate(&[]);
+    let island = Card::from_name("Island").unwrap();
+    rules.pair_faces(Card::GrizzlyBears, island);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Omniscience", Zone::Battlefield);
+    let card = put(&mut game, p, "Grizzly Bears", Zone::Hand);
+    let free = |face| Action::AnnounceFree {
+        card,
+        face,
+        flash_surcharge: false,
+    };
+    reject(&mut game, free(CastFace::Back));
+    reject(&mut game, Action::AnnounceBack { card });
+    let mut land_play = game.clone();
+    act(&mut land_play, Action::PlayLandBack { card });
+    assert_eq!(land_play.object_view(card).card, island);
+    assert!(land_play.state.stack.is_empty());
+
+    game.state.players[p.index()].mana = [0; 6];
+    act(&mut game, free(CastFace::Normal));
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(card).card, Card::GrizzlyBears);
+    assert!(game.on_battlefield(card) && !game.state.land_played);
+}
+
+#[test]
 fn static_land_permissions_offer_the_chosen_modal_face_from_the_exact_origin() {
     let rules = fixture_rules::activate(&[]);
     let island = Card::from_name("Island").unwrap();
@@ -56,6 +90,7 @@ fn static_land_permissions_offer_the_chosen_modal_face_from_the_exact_origin() {
         reject(&mut game, action.clone());
         put(&mut game, p, provider, Zone::Battlefield);
         reject(&mut game, Action::PlayLandBack { card: buried });
+        reject(&mut game, Action::AnnounceBack { card });
         assert!(game.legal_actions().contains(&Action::PlayLand { card }));
         if origin == Zone::Graveyard {
             let mut prohibited = game.clone();
