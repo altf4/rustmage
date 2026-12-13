@@ -9345,7 +9345,8 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::ChooseGraveyardReturnWithCounter(_)
+                Instruction::ChooseGraveyardCreatureReturnTapped
+                | Instruction::ChooseGraveyardReturnWithCounter(_)
                 | Instruction::ChooseGraveyardReturnFromEither
                 | Instruction::ChooseGraveyardReturnFromEitherWithDeathTrigger { .. } => {
                     if self.start_graveyard_return_selection(&item, 1, u64::MAX, false) {

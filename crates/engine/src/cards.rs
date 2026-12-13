@@ -5879,6 +5879,8 @@ pub enum Instruction {
     ChooseGraveyardReturnCount(AmountValue),
     /// Optionally put a matching card from your graveyard onto the battlefield.
     MayReturnGraveyardPermanentMatching(&'static SearchFilter),
+    /// If possible, choose one creature card in your graveyard and return it tapped.
+    ChooseGraveyardCreatureReturnTapped,
     /// If possible, choose one creature card within the sampled mana value to return tapped.
     ChooseGraveyardCreatureReturnTappedAtMost(AmountValue),
     /// Return a card of an allowed permanent kind within the sampled mana value.

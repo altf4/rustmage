@@ -2015,7 +2015,10 @@ impl Game {
         };
         let tapped = matches!(
             instruction,
-            Some(Instruction::ChooseGraveyardCreatureReturnTappedAtMost(_))
+            Some(
+                Instruction::ChooseGraveyardCreatureReturnTapped
+                    | Instruction::ChooseGraveyardCreatureReturnTappedAtMost(_)
+            )
         );
         if matches!(
             choice.kind,
