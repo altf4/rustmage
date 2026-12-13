@@ -4,6 +4,7 @@ use rustmage::{
 };
 
 mod cards_and_life;
+mod choices;
 mod combat;
 mod graveyard_costs;
 mod learning;
