@@ -628,7 +628,8 @@ impl Game {
                 Instruction::CopyCapturedSpellModified { .. }
                 | Instruction::FlipCoinForCapturedSpell { .. }
                 | Instruction::MayCopyCastSpellWithKeywords(_)
-                | Instruction::MayCopyCastSpellTargetingSource => Some(1),
+                | Instruction::MayCopyCastSpellTargetingSource
+                | Instruction::CopyOneOtherControlledCastTarget => Some(1),
                 _ => None,
             }) {
                 trigger.copy_event = Some(Box::new(CopyEvent {
@@ -1137,6 +1138,31 @@ impl Game {
             .as_deref()
             .filter(|event| event.amount > 0)?;
         self.copyable_event_template(event)
+    }
+
+    /// A permanent can remain a spell's target even after becoming illegal for that spell.
+    /// Use the spell's latest target declarations, including its final declarations on departure.
+    pub(super) fn is_other_controlled_cast_target(
+        &self,
+        item: &SpellView,
+        object: ObjectRef,
+    ) -> bool {
+        let Some(event) = &item.copy_event else {
+            return false;
+        };
+        let spell = self
+            .state
+            .stack
+            .iter()
+            .find(|spell| spell.id == event.spell.id)
+            .unwrap_or(&event.spell);
+        item.source.is_some_and(|source| source.object != object)
+            && self.on_battlefield(object.card)
+            && self.object_ref(object.card) == object
+            && self.state.objects[object.card as usize].controller == item.controller
+            && spell.targets.iter().any(|bound| {
+                bound.object == Some(object) && bound.target == Target::Card(object.card)
+            })
     }
 
     fn copyable_event_template<'a>(&'a self, event: &'a CopyEvent) -> Option<&'a SpellView> {

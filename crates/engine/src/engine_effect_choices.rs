@@ -245,6 +245,10 @@ impl Game {
                     .any(|target| target == self.state.objects[object.card as usize].controller)
                 && !choice.selected[player.index()].contains(&object);
         }
+        if choice.kind == EffectChoiceKind::CopyOtherControlledCastTarget {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            return item.controller == player && self.is_other_controlled_cast_target(item, object);
+        }
         if let EffectChoiceKind::CopyControlledNonlegendaryPermanent { kinds } = choice.kind {
             let id = object.card;
             return self.on_battlefield(id)
@@ -3346,11 +3350,14 @@ impl Game {
         if matches!(
             choice.kind,
             EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
+                | EffectChoiceKind::CopyOtherControlledCastTarget
         ) {
             let item = self.state.resolving.as_ref().unwrap().item.clone();
             if let Some(&object) = choice.selected[item.controller.index()].first() {
                 let recipe = self.copiable_recipe(object);
-                self.record_optional_ability_use(&item);
+                if choice.kind != EffectChoiceKind::CopyOtherControlledCastTarget {
+                    self.record_optional_ability_use(&item);
+                }
                 self.stage_copy_creation(item.controller, recipe, 1);
             }
             return false;

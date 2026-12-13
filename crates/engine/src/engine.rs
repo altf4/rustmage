@@ -7202,6 +7202,7 @@ impl Game {
                             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
                             | EffectChoiceKind::ExileDiscardBatchForCast
                             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
+                            | EffectChoiceKind::CopyOtherControlledCastTarget
                             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
                             | EffectChoiceKind::CopyRememberedExileCastFree { .. }
                             | EffectChoiceKind::ExcludeExiledCardFromCast { .. }

@@ -2258,6 +2258,8 @@ pub enum EffectChoiceKind {
     },
     /// Optionally choose a creature card captured by an exile-batch trigger.
     CopyExiledTriggerCreature,
+    /// Choose one still-present, other controlled permanent among the causing spell's targets.
+    CopyOtherControlledCastTarget,
     CopyControlledNonlegendaryPermanent {
         kinds: u16,
     },
@@ -4339,6 +4341,8 @@ pub enum Instruction {
     MayCopyCastSpellTargetingSource,
     /// Copy the exact single permanent targeted when the triggering spell was cast.
     CreateCopyOfCastTarget(CopyExceptions),
+    /// Copy one of the triggering spell's current or last targets without targeting it again.
+    CopyOneOtherControlledCastTarget,
     MayBlightCopyAttacking,
     CopyPreparedCastSpell,
     /// Exile legal graveyard targets together, then copy the exiled cards and offer free casts.
@@ -10199,6 +10203,7 @@ pub enum CastTarget {
     OpponentOrCreature,
     PermanentKinds(u16),
     Permanent {
+        /// Zero admits any permanent, including one without a current card type.
         kinds: u16,
         relation: CastRelation,
         other: bool,
@@ -11150,6 +11155,7 @@ pub enum TriggerCondition {
     /// This exact permanent has actually changed to the specified Class level.
     BecomesClassLevel(u8),
     SelfDiscarded,
+    SelfDiscardedByOpponentEffect,
     SelfCycled,
     /// The holder's madness replacement exiled this exact discarded card.
     Madness,

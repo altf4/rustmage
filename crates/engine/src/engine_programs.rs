@@ -1502,6 +1502,7 @@ impl Game {
                     | TriggerCondition::FirstSpellKindOrOtherCreatureType { .. }
                     | TriggerCondition::BecomesClassLevel(_)
                     | TriggerCondition::SelfDiscarded
+                    | TriggerCondition::SelfDiscardedByOpponentEffect
                     | TriggerCondition::Madness
                     | TriggerCondition::SelfCycled
                     | TriggerCondition::Discarded { .. }
@@ -2219,7 +2220,7 @@ impl Game {
         // so those events remain valid there. An explicit origin always wins.
         let destination_event = matches!(
             condition.event(),
-            TriggerCondition::SelfDiscarded | TriggerCondition::SelfCycled
+            TriggerCondition::SelfDiscarded | TriggerCondition::SelfDiscardedByOpponentEffect | TriggerCondition::SelfCycled
         );
         let origin_matches = condition.origin().map_or(
             source.zone != Zone::Graveyard || destination_event,
@@ -2875,7 +2876,7 @@ impl Game {
                         } => {
                             (!other || reference != source.reference)
                                 && relation.matches(source.controller, object.controller)
-                                && self.current_kinds(id) & kinds != 0
+                                && (kinds == 0 || self.current_kinds(id) & kinds != 0)
                         }
                         CastTarget::OpponentOrCreature => {
                             self.is_creature(id) && object.controller != source.controller
@@ -6666,6 +6667,12 @@ impl Game {
                         };
                         return;
                     }
+                }
+                Instruction::CopyOneOtherControlledCastTarget => {
+                    if self.start_effect_choice(
+                        &item, EffectChoiceKind::CopyOtherControlledCastTarget,
+                        PlayerSet::Controller, evidence::cost(0).filter, 1, None,
+                    ) { return; }
                 }
                 Instruction::CreateCopyOfCastTarget(exceptions) => {
                     self.create_event_permanent_copy(&item, exceptions);

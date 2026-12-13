@@ -60,6 +60,7 @@ pub(super) enum DiscardAfter {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct DiscardContext {
+    cause: Option<Player>,
     sources: Vec<ObjectView>,
     cycled: Option<ObjectRef>,
     cycling_x: Option<u32>,
@@ -220,6 +221,7 @@ impl Game {
             .map(|&id| self.object_view(id))
             .collect();
         let context = DiscardContext {
+            cause,
             sources,
             cycled,
             cycling_x,
@@ -264,6 +266,7 @@ impl Game {
     }
     pub(super) fn finish_discard_events(&mut self, events: &[ZoneChange], context: DiscardContext) {
         let DiscardContext {
+            cause,
             sources,
             cycled,
             cycling_x,
@@ -299,6 +302,9 @@ impl Game {
             let source = self.object_view(event.after.card);
             for (index, ability) in source.trigger_templates() {
                 if ability.condition.event() == TriggerCondition::SelfDiscarded
+                    || ability.condition.event() == TriggerCondition::SelfDiscardedByOpponentEffect
+                        && cause == Some(player.other())
+                        && self.discarded_card_kinds(event).is_some()
                     || cycling && ability.condition.event() == TriggerCondition::SelfCycled
                 {
                     let before = self.state.pending_triggers.len();
