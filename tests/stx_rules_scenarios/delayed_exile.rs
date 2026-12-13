@@ -82,7 +82,7 @@ fn free(card: CardId) -> Action {
     }
 }
 fn drain(game: &mut Game) {
-    for _ in 0..60 {
+    for _ in 0..128 {
         if game.state.pending == Pending::Priority
             && game.state.stack.is_empty()
             && game.state.pending_triggers.is_empty()
@@ -186,4 +186,63 @@ fn permanent_spell_ban_applies_to_the_chosen_spell_face_and_allows_land_plays() 
     assert!(removed.legal_actions().contains(&free(bear)));
     game.move_object(source, Zone::Hand);
     assert!(game.legal_actions().contains(&free(bear)));
+}
+
+#[test]
+fn separate_mana_activations_each_exile_and_return_the_whole_library_when_there_is_no_hit() {
+    let codex = Card::from_name("Gilded Lotus").unwrap();
+    let _fixture = fixture_rules::activate(&[
+        (codex, &SOURCE),
+        (Card::Shock, &SCALABLE),
+        (Card::HillGiant, &OBSERVER),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let observer = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    for _ in 0..2 {
+        let source = put(&mut game, p, "Gilded Lotus", Zone::Battlefield);
+        act(&mut game, mana(source));
+    }
+    assert_eq!(game.observe(p).delayed_spell_copies.len(), 2);
+    put(&mut game, p, "Opt", Zone::Library);
+    let original = game.state.players[p.index()].library.clone();
+    let spell = put(&mut game, p, "Shock", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseX { value: 0 });
+    pay(&mut game);
+    drain(&mut game);
+    assert_eq!(
+        game.counter_count(observer, CounterKind::Book),
+        (2 * original.len()) as u64
+    );
+    let mut returned = game.state.players[p.index()].library.clone();
+    let mut expected = original;
+    returned.sort_unstable();
+    expected.sort_unstable();
+    assert_eq!(returned, expected);
+    assert!(game.observe(p).delayed_spell_copies.is_empty());
+    assert!(game.state.exile_permissions.is_empty());
+}
+
+#[test]
+fn a_found_sorcery_becomes_castable_only_when_normal_timing_allows_it() {
+    let codex = Card::from_name("Gilded Lotus").unwrap();
+    let _fixture = fixture_rules::activate(&[(codex, &SOURCE), (Card::Shock, &SCALABLE)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Gilded Lotus", Zone::Battlefield);
+    act(&mut game, mana(source));
+    let hit = put(&mut game, p, "Divination", Zone::Library);
+    let original = put(&mut game, p, "Shock", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: original });
+    act(&mut game, Action::ChooseX { value: 3 });
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.object_view(hit).zone, Zone::Exile);
+    assert!(game.has_exile_free_permission(p, hit));
+    assert_eq!(game.object_view(original).zone, Zone::Stack);
+    reject(&mut game, free(hit));
+    drain(&mut game);
+    assert!(game.legal_actions().contains(&free(hit)));
 }

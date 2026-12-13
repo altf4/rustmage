@@ -506,7 +506,7 @@ impl Game {
         &mut self,
         player: Player,
         amount: u16,
-        filter: CastFilter,
+        filter: crate::cards::CastFilter,
     ) {
         let cards =
             self.random_graveyard_cards(player, usize::from(amount), |card| filter.matches(card));
