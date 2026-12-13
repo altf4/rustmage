@@ -18,7 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayPayControllerLife { amount: 2, skip: 1 },
+                Instruction::MayPayControllerLifeScaled {
+                    amount: AmountValue::Fixed(2),
+                    skip: 1,
+                },
                 Instruction::Draw(PlayerSet::Controller, 1),
             ],
         },

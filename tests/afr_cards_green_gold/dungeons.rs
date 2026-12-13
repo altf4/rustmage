@@ -65,14 +65,14 @@ fn barrowin_checks_dungeon_completion_and_chooses_a_creature_when_its_attack_tri
 
         // The Skeletons' death completes the fourth room while Barrowin's ability waits.
         cast(&mut root, murder, Some(Target::Card(skeletons)));
-        let selected = Action::ChooseEffectObject {
+        let selected = Action::SelectGraveyardReturn {
             object: root.object_ref(bear),
         };
         reach_action(&mut root, selected.clone());
         assert_eq!(root.dungeons_completed(player, None), 1);
         let view = root.observe(player);
         for id in [foreign, skeletons] {
-            assert!(!view.actions.contains(&Action::ChooseEffectObject {
+            assert!(!view.actions.contains(&Action::SelectGraveyardReturn {
                 object: root.object_ref(id)
             }));
         }

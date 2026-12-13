@@ -139,6 +139,7 @@ fn the_end_step_counts_a_death_once_and_the_reward_follows_the_original_incarnat
             );
             let mut stale = game.clone();
             let blink = put(&mut stale, p, "Scrollshift", Zone::Hand);
+            stale.state.players[p.index()].mana = [1, 0, 0, 0, 0, 2];
             cast(&mut stale, blink, Some(Target::Card(creature)));
             finish_resolution(&mut stale);
             assert_ne!(stale.object_ref(creature), game.object_ref(creature));
