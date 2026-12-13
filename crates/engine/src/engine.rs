@@ -12633,7 +12633,12 @@ impl Game {
             card.starting_loyalty(),
             true,
         );
-        self.external_entry_kinds_require_tapped(kinds, controller, card.is_basic_land())
+        self.external_entry_kinds_require_tapped(
+            kinds,
+            controller,
+            card.is_basic_land(),
+            card.is_snow(),
+        )
     }
 
     pub(super) fn external_entry_kinds_require_tapped(
@@ -12641,11 +12646,12 @@ impl Game {
         kinds: u16,
         controller: Player,
         basic: bool,
+        snow: bool,
     ) -> bool {
         self.state
             .static_sources
             .iter()
-            .any(|&id| entry_tap::external_tap_provider(self, id, controller, kinds, basic))
+            .any(|&id| entry_tap::external_tap_provider(self, id, controller, kinds, basic, snow))
     }
 
     fn enters_tapped(&self, id: CardId) -> bool {
@@ -12683,11 +12689,15 @@ impl Game {
                 return true;
             }
         }
-        self.external_entry_kinds_require_tapped(kinds, controller, basic)
-            || (!(kinds & 2 != 0
-                && !basic
-                && subtypes::nonbasic_land_type_setters(self).next().is_some())
-                && self.self_entry_requires_tapped(id, controller))
+        self.external_entry_kinds_require_tapped(
+            kinds,
+            controller,
+            basic,
+            ability_world::CharacteristicWorld::snow(self, id),
+        ) || (!(kinds & 2 != 0
+            && !basic
+            && subtypes::nonbasic_land_type_setters(self).next().is_some())
+            && self.self_entry_requires_tapped(id, controller))
     }
 
     fn self_entry_requires_tapped(&self, id: CardId, controller: Player) -> bool {

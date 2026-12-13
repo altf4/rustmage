@@ -430,6 +430,12 @@ impl EntryMove {
             self.player_attachment = None;
         }
     }
+    pub(super) fn entry_snow(&self, preview: Option<&ObjectView>) -> bool {
+        preview.map_or_else(
+            || self.face_down.is_none() && self.before.card.is_snow(),
+            |view| view.snow,
+        )
+    }
     pub(super) fn intrinsic_entry_tapped(&self) -> EntryTapped {
         self.intrinsic_entry_card()
             .map_or(EntryTapped::Never, Card::entry_tapped)
@@ -1213,12 +1219,13 @@ impl Game {
                 }
             };
             let mut effects = self.entry_tap_effects(movement);
-            let prospective_kinds = if movement.requires_characteristic_preview(self) {
-                self.ghost_entry_preview(&movement.replacement_preview())
-                    .map_or_else(|| movement.entry_kinds(), |view| view.kinds)
-            } else {
-                movement.entry_kinds()
-            };
+            let preview = movement
+                .requires_characteristic_preview(self)
+                .then(|| self.ghost_entry_preview(&movement.replacement_preview()))
+                .flatten();
+            let prospective_kinds = preview
+                .as_ref()
+                .map_or_else(|| movement.entry_kinds(), |view| view.kinds);
             if !entry_tap::controlled_creature_attacking_entry_sources(
                 self,
                 movement.controller,
@@ -1243,14 +1250,10 @@ impl Game {
             if effects.is_empty() {
                 movement.tapped |= intrinsic_tapped
                     || self.external_entry_kinds_require_tapped(
-                        if movement.requires_characteristic_preview(self) {
-                            self.ghost_entry_preview(&movement.replacement_preview())
-                                .map_or_else(|| movement.entry_kinds(), |view| view.kinds)
-                        } else {
-                            movement.entry_kinds()
-                        },
+                        prospective_kinds,
                         movement.controller,
                         movement.before.card.is_basic_land(),
+                        movement.entry_snow(preview.as_ref()),
                     );
             } else {
                 // The incoming event retains instruction-level tapped entry;

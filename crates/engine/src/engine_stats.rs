@@ -599,6 +599,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                             | crate::cards::StaticAbilityFragment::NonbasicLandsEnterTapped
                             | crate::cards::StaticAbilityFragment::OpponentNonbasicLandsEnterTapped
+                            | crate::cards::StaticAbilityFragment::OpponentSnowLandsEnterTapped
                             | crate::cards::StaticAbilityFragment::CreaturesEnterTappedExceptSubtype(_)
                             | crate::cards::StaticAbilityFragment::EnchantedPlayerCreaturesEnterTapped
                             | crate::cards::StaticAbilityFragment::ControlledNonlandAllColors

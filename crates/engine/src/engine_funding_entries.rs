@@ -1107,6 +1107,7 @@ impl FundingState<'_> {
                     m.controller,
                     kinds,
                     m.before.card.is_basic_land(),
+                    m.entry_snow(preview.as_ref()),
                 ) || (subtype_rules
                     && preview.as_ref().is_some_and(|view| {
                         entry_tap::subtype_entry_tap_provider(self, id, Some(view))

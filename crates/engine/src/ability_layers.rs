@@ -533,6 +533,7 @@ pub enum StaticAbilityFragment {
     ControlledNonlandPermanentsAreArtifacts,
     NonbasicLandsEnterTapped,
     OpponentNonbasicLandsEnterTapped,
+    OpponentSnowLandsEnterTapped,
     /// Set all nonbasic land subtypes while the source has the specified counter.
     NonbasicLandTypeWhileCounter {
         kind: BasicLandType,
