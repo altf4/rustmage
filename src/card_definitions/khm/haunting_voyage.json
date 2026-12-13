@@ -4,7 +4,7 @@
   "oracle_id": "334c284e-7bc3-4c18-9f8d-4d846f80008e",
   "facts_sha256": "00863fa608277003f7e39018b10d3c6d6b2a2a8f0e735d23735c01deaf0e8ecf",
   "physical_metadata_sha256": "578a59be7ea1f2356ea36e67bf02c2aa204fc708cc1da5a704fb51eb7d6f49a6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HauntingVoyage.java",
   "java_sha256": "b8f394abc3717b2b5c0cfac683de9f81132e6641e136142ab29429af4048e0e7",

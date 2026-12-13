@@ -4,7 +4,7 @@
   "oracle_id": "162bcc9d-6edf-4b3b-83e6-2c933e2a5967",
   "facts_sha256": "37b2fd55e95f437996b516323a893afc63f3ebc0732796fce0556fbd7c112600",
   "physical_metadata_sha256": "bfa7157953a654e3d92fa68340cca59d080bc0aef0e83f9c5e318b1b64435005",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DemonicGifts.java",
   "java_sha256": "b3cca60151926c0e0e9a688d2ef3e25cef5f0ace73b7dbfe888cd895c8333325",

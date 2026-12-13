@@ -4,7 +4,7 @@
   "oracle_id": "b0bd6135-4257-4f71-bdfe-71fb3f7a36a5",
   "facts_sha256": "4f42deb9f9467e0fa6dcded0a1d17eef8dae63f044531f40e26ab9967ab2829a",
   "physical_metadata_sha256": "b4f3482c295dee0bce1381b6cbb45f82dfe2bdfae833e41d67f62d6afad2155c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReturnUponTheTide.java",
   "java_sha256": "c29e2fb791214d9fbcd4d4cdde5b6566702ea4a786983d9a6def7205c6194736",

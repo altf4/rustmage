@@ -4,7 +4,7 @@
   "oracle_id": "7d22c7ed-2f45-42af-b999-b921f4f4db25",
   "facts_sha256": "f4a2db68e76631375e24b7638ed8b30c494a1832e6e863b75db264c72df439b8",
   "physical_metadata_sha256": "4d21edcf4bbcbc26b62dbc76cc441f4f5f0e00d04d9d7c766da618392fcc00ec",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkullRaid.java",
   "java_sha256": "6e2704ff846b12a01c3558841995baab8647758801ed3f0fc6e8a2cdf1299833",

@@ -4,7 +4,7 @@
   "oracle_id": "0998768a-1632-4da1-8310-352582501c4b",
   "facts_sha256": "99c62953b5bacf0ba6389f67f28015993c3581a338af5aca34f917613860f0ea",
   "physical_metadata_sha256": "2e7dacc7aaa8c00ceefe3e08c427354cca8d715ff704721ae3beb5ec2573e819",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RiseOfTheDreadMarn.java",
   "java_sha256": "3376dc93ad2f82f0bad1603968e1f2014f45037675ae20f9fd1eec3f59126914",

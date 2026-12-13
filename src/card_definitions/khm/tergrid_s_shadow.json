@@ -4,7 +4,7 @@
   "oracle_id": "692260bb-e01c-4550-832a-9611856a6ff0",
   "facts_sha256": "f2b3fde069868d6f3eb55dcf5c4a603eab80e4329248b5540d9d6fa7b9f44bfb",
   "physical_metadata_sha256": "cc1b542fc14ff2603c10d67f602071f522edfaccaee59e9cb950dbbf9e0d291a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TergridsShadow.java",
   "java_sha256": "3ab5664394936201e263ddcd7be618eb2bb0a6e5a7373805b0a5dfda59d1f93c",

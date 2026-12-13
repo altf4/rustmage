@@ -4,7 +4,7 @@
   "oracle_id": "58020778-554c-4af6-8484-0b90f64bc5d9",
   "facts_sha256": "499883f6da291498e37107bc4c157edd672291dcdedae391f6905cd2e7e742ff",
   "physical_metadata_sha256": "4dc890790ff7451f1c7278a6343509c608007c328c79adb4575f9723c9d72ff7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PoisonTheCup.java",
   "java_sha256": "ea6920f9dc1f80f15beb5463865859af22c3efa5684871d4eaebd09c89e67294",

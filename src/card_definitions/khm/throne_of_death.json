@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "f849dfb46a1333c9155935bc1ba02bf36ad77ade350f54be45658601cc202af6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EgonGodOfDeath.java",
   "java_sha256": "9cda792834d0f1dcb3c2d1e669a24d7522df25ac1d7d74f3fe8a27d7342d39da",

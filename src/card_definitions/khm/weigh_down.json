@@ -4,7 +4,7 @@
   "oracle_id": "51f1ceb9-2305-4a4e-b422-7dd7f8deef98",
   "facts_sha256": "011b3f920b51a033d535901ef23c65568fb27c0a9b0c67e43a044205e85ddefa",
   "physical_metadata_sha256": "7a780e6fdf056b6db39ea34ebdf2b2561dfcb45648b27a9646b87bf7ace7fe01",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WeighDown.java",
   "java_sha256": "579a4eb7ed18671508810da30eb6a4b768f36ae4b52bf8678c17da0cad319b62",

@@ -4,7 +4,7 @@
   "oracle_id": "68c90a32-d6ee-4595-8517-5f4cb0e4062d",
   "facts_sha256": "ead6549e3b3f5485b3b27597a59edd4e9d8bdd99b32780f0812d562cf1f854ec",
   "physical_metadata_sha256": "4403e2b17bfaf41429180517ec57bc4611a268ac9bfccd249f190ec066fc0e1e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VaultRobber.java",
   "java_sha256": "0cfe94e81fd302df5eabf9fbdf0f9a1624f59866dd21296b1fb9d7f55350fd50",

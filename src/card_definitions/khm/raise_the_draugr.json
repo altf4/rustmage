@@ -4,7 +4,7 @@
   "oracle_id": "8727284f-e9a6-49ea-9fb8-1076883ceecf",
   "facts_sha256": "6de62653cbec8890abe41c98c3df3facc3bfb8b62c46e86b54deb7c8239432fa",
   "physical_metadata_sha256": "a17e773c9a384cf35bb0ecb89a7c07138a198946799c95cc8c8f2045574794fd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RaiseTheDraugr.java",
   "java_sha256": "403dbbf76f1799e180fa50f1d19c6efb3f26c725d5002716caeeedd5d4853afd",

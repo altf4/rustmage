@@ -6,6 +6,8 @@ mod support;
 mod boast;
 #[path = "khm_cards_black_red/creatures_and_removal.rs"]
 mod creatures_and_removal;
+#[path = "khm_cards_black_red/graveyard.rs"]
+mod graveyard;
 
 use rustmage_core::{cards::*, engine::*};
 use support::*;

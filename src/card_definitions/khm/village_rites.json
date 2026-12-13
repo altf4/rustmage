@@ -4,7 +4,7 @@
   "oracle_id": "365548fb-5acc-4a8a-b20b-26d28b7d029f",
   "facts_sha256": "3357f01590c5c87cbd49bcf1e7b09bca1c67012beeb6901e5f0be773c5b6777c",
   "physical_metadata_sha256": "4ea5c994369b73d5e9bd50972c7b401587fe66cfaef94db393063100f4ac4edc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VillageRites.java",
   "java_sha256": "cf4b4b7c7ea94b7b634eeccecf29e70c09932d0aa37a7ed22f944575a92a5bc1",
