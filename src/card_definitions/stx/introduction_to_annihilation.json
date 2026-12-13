@@ -4,7 +4,7 @@
   "oracle_id": "60e36f86-e284-468e-8073-07f19a3ed65e",
   "facts_sha256": "cbe8ed81174557eca1aaf323d363fa3e7a050bc8223a574daa9b653d85aa1ad1",
   "physical_metadata_sha256": "1cccb0808b9f9e2abff550b8da7f9b1e4689c0338198cf2c2ea9a0cc08f10611",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IntroductionToAnnihilation.java",
   "java_sha256": "1fea9eb41f4e1a98b5c54a0b9c8b51c10d922ac8807ffad3207567cc1f013ee8",

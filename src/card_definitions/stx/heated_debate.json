@@ -4,7 +4,7 @@
   "oracle_id": "06c3e85c-17d8-44e1-a0f8-07ef3f1624cb",
   "facts_sha256": "d6ab5bcf3bb76a18eec11e13fed7802ca6753c0e8f7bd50f0b11901b85834198",
   "physical_metadata_sha256": "e8e2961d1a82052abc7615756ea5b9377de1a882238e5c62921d714ac6ffd0e8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeatedDebate.java",
   "java_sha256": "3cc7490ef2114ecfbc0205d24263e996d9c5540bdd91ea9961426a5244f56144",

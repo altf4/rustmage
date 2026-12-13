@@ -4,7 +4,7 @@
   "oracle_id": "45773715-3f46-4671-b633-bf087e892e26",
   "facts_sha256": "811824bf4ff961823d10f93c79e9ab2fae3f7904fd65b4b992bd5532720dc6a7",
   "physical_metadata_sha256": "eb8d364ae286163d31cb8ffab95f2f098eca71337d226629594496de17e76e9b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LoreholdCampus.java",
   "java_sha256": "73ee58b44ac0f5b7abd9f7582f6aa8fa6d2c927c3a83209a9d2764db97f1f307",

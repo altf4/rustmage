@@ -4,7 +4,7 @@
   "oracle_id": "67a9357c-4713-4e01-a60d-532bf0dd80b6",
   "facts_sha256": "369df859a28b6889e46f108ea2c559941f6b0c5b439b3b057b4f2370fa300acd",
   "physical_metadata_sha256": "0fdba037a8e2288abe54d16e38555e2a81ffc25d3f8128d261306b9579ee9300",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CodieVociferousCodex.java",
   "java_sha256": "e67345db7fafde6ae5a65545ba9165d465ad40712b70ccd675434c3545e186eb",

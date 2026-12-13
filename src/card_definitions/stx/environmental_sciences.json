@@ -4,7 +4,7 @@
   "oracle_id": "2f889671-a1d6-4034-881b-58c93897d707",
   "facts_sha256": "9da877f5c2458a77fd572d67cf1172cc2ecbd5b423c36734e6c3d9029532cb9f",
   "physical_metadata_sha256": "56a0397f0c6a1558d092e19fda2254a4f66ff8aa64252b949085e6468128de75",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EnvironmentalSciences.java",
   "java_sha256": "0d734b118f5e447c281218eecb23b0eafb3d8611d8978fa6103b2460c6419cf9",

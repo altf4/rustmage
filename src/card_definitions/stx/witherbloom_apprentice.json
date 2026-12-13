@@ -4,7 +4,7 @@
   "oracle_id": "696f554d-0485-48a5-9273-3f6fb7d16a5d",
   "facts_sha256": "2508f0a37e12e099c2b60a4f779371c6abbabd0a02d47ba3c65abd03adc768ac",
   "physical_metadata_sha256": "71acebb55df3cf7adae73820592d467c6878f87ca74be0ee7e386210bad72cbd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WitherbloomApprentice.java",
   "java_sha256": "3fddd94b8dfa7b9c5027f5eada42a1653c90d4f7445e5fa7c80e1e8ac90cba01",

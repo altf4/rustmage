@@ -4,7 +4,7 @@
   "oracle_id": "6bc5dfbb-98ec-4ff1-8ba2-e2594c53e6d9",
   "facts_sha256": "76f7c0ac5789f541da657e22753ee8db7c90160125347801edeb34f569d7efc1",
   "physical_metadata_sha256": "df2c32e6e625f18c2554802e3b9a2b34a0bad81dd16dd9dc9139833cdef33d93",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExpandedAnatomy.java",
   "java_sha256": "aafba740779d40047264d92fa48cd1cab11591a23ca1446e5a242b870d2e42d1",

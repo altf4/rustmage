@@ -4,7 +4,7 @@
   "oracle_id": "761ee6f9-b0fa-43c9-8d1f-9591ea18e52d",
   "facts_sha256": "958d4b4248cc68344652cfe3c39de4c6b53bbd836dff68ab4bb5dd3e7a88f1af",
   "physical_metadata_sha256": "af1d23d2b6c68813cb2b9ae06be87ddd2fcd699fef1cb2a51f8cfb5dbb6b4ae7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NecroblossomSnarl.java",
   "java_sha256": "baa9d50b0722e88ca17b591a13d2644430b9828c49561cf309cc3ee4e2746fc9",

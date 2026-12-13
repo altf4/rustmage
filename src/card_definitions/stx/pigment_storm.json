@@ -4,7 +4,7 @@
   "oracle_id": "89abdf4c-ba9d-4602-ae50-cf79c68ea08d",
   "facts_sha256": "51dced7d73596fadae030b40a4885e43b3dc40f775904959263f8aa7848475fd",
   "physical_metadata_sha256": "c147a6b2f22ae1fb1974de6bd427ad3d642a638997dd70e0f5d561719b36f1d4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PigmentStorm.java",
   "java_sha256": "e5da1286c86551479529e01b2a9577b52b330ef35549f5afbad71281e246e41f",

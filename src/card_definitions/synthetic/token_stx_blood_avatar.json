@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "a405ae471aaf36b2139a818f8a9e5ecc62a3bc59d53b7e7b10685cc81e2fa5fa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/BloodAvatarToken.java",
   "java_sha256": "e44d6e13205df9f287bf99428bcbfff25d66ab2ffbee683e80547ffdb5d74a7f",

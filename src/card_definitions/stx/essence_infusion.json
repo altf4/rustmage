@@ -4,7 +4,7 @@
   "oracle_id": "60f412bb-27e9-4883-8862-96eae96dfee3",
   "facts_sha256": "b71f7f55493735dee5e5c6c064881af351aea62754243ae672dcfa8d31e35243",
   "physical_metadata_sha256": "1f5ff05e0d72d7902516931dd0277424701b10f59977cb70a77fe2e94bd9bce2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EssenceInfusion.java",
   "java_sha256": "a0cd364e0aaca270e833500b8c0ddb939daefb7dd8a74695d8a9878cc52af7a1",

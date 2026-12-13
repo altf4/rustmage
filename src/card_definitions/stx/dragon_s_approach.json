@@ -4,7 +4,7 @@
   "oracle_id": "47e191f7-6314-4875-b5ee-57e5daf089c4",
   "facts_sha256": "a2e9ae75c139de5969508b60fcc0d8265eca04b24e3c73f422576725e5a22315",
   "physical_metadata_sha256": "e4459dc9201d4290d40fd857feb5a5bf4f403f99e0c9bf27d62d07aa468c6891",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DragonsApproach.java",
   "java_sha256": "73d16f205531eb39ed09588dbc0a5f3e57cd608eee2d7c19cf53aef4de4c43a4",

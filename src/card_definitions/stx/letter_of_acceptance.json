@@ -4,7 +4,7 @@
   "oracle_id": "e0cb503e-9814-4280-9c29-4eff3379bc24",
   "facts_sha256": "c606753b70c0a724074524b37969d03876a6a881847f3272d47eaa63c5c0de44",
   "physical_metadata_sha256": "bb7bf13aa6a743fc6991843a527fe58b6e055f4048010d951f4c4f8db10d7f26",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LetterOfAcceptance.java",
   "java_sha256": "8358a10b57e4c8054a8a2d40047723ed7cdae64bf9dfaa33bed62df640aa3fa9",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "f6313615aa1233d5754c0f618902b17baa6f45c5f1a7dbfc835628eaecfd1f18",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/PestBlackGreenDiesToken.java",
   "java_sha256": "7f8b742e2d47d51e887a9ad6f64b260358d2584ec489061dca6e820de826353f",

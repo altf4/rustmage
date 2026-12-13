@@ -4,7 +4,7 @@
   "oracle_id": "7137aae6-260d-41de-8b4e-42a8cf752697",
   "facts_sha256": "c1efb3c95824354e148ecb9b9c4cd0d60c2ea12c754ccd67ad740fdce21ccf51",
   "physical_metadata_sha256": "7234ce07ed5c35cacbfdcd116155db2a292366443ed751d01c93bea186745e6d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FrostboilSnarl.java",
   "java_sha256": "dff3639bde8ea9bcd350394fb23b4ec7f80a4d57174175b5701bf851b8b1199a",

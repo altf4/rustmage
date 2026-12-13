@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "8209fbee608bc0141f3b65dbfa427f11d721c7605fe5219c885c5db0a90ecc2f",
+  "catalogue_version": "962856f75328763a31ada6008e5de8eb4dea016886495c8c18527e857c31eef7",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7851,
+  "implemented_total": 7889,
   "token_definitions": 323,
   "emblem_definitions": 30,
   "adventure_definitions": 75,
@@ -62994,40 +62994,40 @@
     {
       "name": "Environmental Sciences",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/environmental_sciences.rs",
       "set": "stx"
     },
     {
       "name": "Expanded Anatomy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/expanded_anatomy.rs",
       "set": "stx"
     },
     {
       "name": "Introduction to Annihilation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/introduction_to_annihilation.rs",
       "set": "stx"
     },
     {
       "name": "Introduction to Prophecy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/introduction_to_prophecy.rs",
       "set": "stx"
     },
     {
       "name": "Mascot Exhibition",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/mascot_exhibition.rs",
       "set": "stx"
     },
@@ -63186,8 +63186,8 @@
     {
       "name": "Reduce to Memory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/reduce_to_memory.rs",
       "set": "stx"
     },
@@ -63378,8 +63378,8 @@
     {
       "name": "Resculpt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/resculpt.rs",
       "set": "stx"
     },
@@ -63522,8 +63522,8 @@
     {
       "name": "Essence Infusion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/essence_infusion.rs",
       "set": "stx"
     },
@@ -63730,24 +63730,24 @@
     {
       "name": "Crackle with Power",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/crackle_with_power.rs",
       "set": "stx"
     },
     {
       "name": "Draconic Intervention",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/draconic_intervention.rs",
       "set": "stx"
     },
     {
       "name": "Dragon's Approach",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/dragon_s_approach.rs",
       "set": "stx"
     },
@@ -63794,16 +63794,16 @@
     {
       "name": "Fuming Effigy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/fuming_effigy.rs",
       "set": "stx"
     },
     {
       "name": "Grinning Ignus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/grinning_ignus.rs",
       "set": "stx"
     },
@@ -63818,8 +63818,8 @@
     {
       "name": "Heated Debate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/heated_debate.rs",
       "set": "stx"
     },
@@ -63858,8 +63858,8 @@
     {
       "name": "Pigment Storm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/pigment_storm.rs",
       "set": "stx"
     },
@@ -63938,8 +63938,8 @@
     {
       "name": "Bayou Groff",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/bayou_groff.rs",
       "set": "stx"
     },
@@ -64930,8 +64930,8 @@
     {
       "name": "Witherbloom Apprentice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/witherbloom_apprentice.rs",
       "set": "stx"
     },
@@ -64946,8 +64946,8 @@
     {
       "name": "Witherbloom Pledgemage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/witherbloom_pledgemage.rs",
       "set": "stx"
     },
@@ -64962,48 +64962,48 @@
     {
       "name": "Biblioplex Assistant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/biblioplex_assistant.rs",
       "set": "stx"
     },
     {
       "name": "Codie, Vociferous Codex",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/codie_vociferous_codex.rs",
       "set": "stx"
     },
     {
       "name": "Cogwork Archivist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/cogwork_archivist.rs",
       "set": "stx"
     },
     {
       "name": "Excavated Wall",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/excavated_wall.rs",
       "set": "stx"
     },
     {
       "name": "Letter of Acceptance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/letter_of_acceptance.rs",
       "set": "stx"
     },
     {
       "name": "Reflective Golem",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/reflective_golem.rs",
       "set": "stx"
     },
@@ -65042,112 +65042,112 @@
     {
       "name": "Access Tunnel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/access_tunnel.rs",
       "set": "stx"
     },
     {
       "name": "Archway Commons",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/archway_commons.rs",
       "set": "stx"
     },
     {
       "name": "The Biblioplex",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/the_biblioplex.rs",
       "set": "stx"
     },
     {
       "name": "Frostboil Snarl",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/frostboil_snarl.rs",
       "set": "stx"
     },
     {
       "name": "Furycalm Snarl",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/furycalm_snarl.rs",
       "set": "stx"
     },
     {
       "name": "Hall of Oracles",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/hall_of_oracles.rs",
       "set": "stx"
     },
     {
       "name": "Lorehold Campus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/lorehold_campus.rs",
       "set": "stx"
     },
     {
       "name": "Necroblossom Snarl",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/necroblossom_snarl.rs",
       "set": "stx"
     },
     {
       "name": "Prismari Campus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/prismari_campus.rs",
       "set": "stx"
     },
     {
       "name": "Quandrix Campus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/quandrix_campus.rs",
       "set": "stx"
     },
     {
       "name": "Shineshadow Snarl",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/shineshadow_snarl.rs",
       "set": "stx"
     },
     {
       "name": "Silverquill Campus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/silverquill_campus.rs",
       "set": "stx"
     },
     {
       "name": "Vineglimmer Snarl",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/vineglimmer_snarl.rs",
       "set": "stx"
     },
     {
       "name": "Witherbloom Campus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/witherbloom_campus.rs",
       "set": "stx"
     }

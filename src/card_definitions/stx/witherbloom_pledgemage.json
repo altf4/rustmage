@@ -4,7 +4,7 @@
   "oracle_id": "f10039ae-2695-4b0a-82b2-82ee79a992c7",
   "facts_sha256": "bc0d56ccdb46fcd00a11b3feec67816ca0c5a982b9b69c649897a791194c980e",
   "physical_metadata_sha256": "e43022295147e36cf0dbbd65db823b566869a439441ee694a093f90a17e1e52b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WitherbloomPledgemage.java",
   "java_sha256": "95901ec1700515750c17ce2dfe4b25015e53246bc52f4f52edbc3f6ab2904d6d",

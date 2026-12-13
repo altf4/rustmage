@@ -4,7 +4,7 @@
   "oracle_id": "c9fc13d6-bd10-47bc-b2b6-7f67a1f3371e",
   "facts_sha256": "eac29d7adacc57cb899d6f1709dc5651a867177aaea0fb9f6aa67debb3605739",
   "physical_metadata_sha256": "0ae5cf03ed4e647ec486ec52fe4df5665e15ae9cfb79695033e7a6dd08ac09cd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShineshadowSnarl.java",
   "java_sha256": "f8eb9dbf6a409b3a46b9123e21eeaa1e078365ed42e3167ff1e6eda2d072a15e",

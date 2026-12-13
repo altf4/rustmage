@@ -4,7 +4,7 @@
   "oracle_id": "3c067dbb-934b-4ebb-a656-8541349a4b2a",
   "facts_sha256": "fc70263c40b6a94668a27e05a6f4cf9629118713cddf034ed2fec70f08b5b64f",
   "physical_metadata_sha256": "95d2337a66f8d1aa43485b799d43f5387b5368ded7cdb9f7c7108829a92fca4b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReflectiveGolem.java",
   "java_sha256": "54c76de42aab29bcb038c89ea088a0c119e79c87367356d49b594be8486ddc91",

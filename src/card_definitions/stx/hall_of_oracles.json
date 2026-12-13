@@ -4,7 +4,7 @@
   "oracle_id": "0bb896ba-e15e-43a9-9120-e674d7ba003c",
   "facts_sha256": "2b7e6bfdc8061009a4e2b25b1810ce6252e1078dce59424acaaa25da31b0de9e",
   "physical_metadata_sha256": "b906bae8df46497ec134ae291227b446c0e687287e6ea5c97d981b74379ac358",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HallOfOracles.java",
   "java_sha256": "1b225f45bc9c8900619cac5bbc8d12b9328fef0047a47f6457d3b2a64d9b1ab0",

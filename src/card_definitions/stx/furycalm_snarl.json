@@ -4,7 +4,7 @@
   "oracle_id": "651dea9c-2375-4e44-8e65-ba8e40f0c0ef",
   "facts_sha256": "10c0a1ced2348f7f2542c379c992ee3c1887a9bbcadf75a67c8c53ccb19df52d",
   "physical_metadata_sha256": "4612c2e02e5dedf07b01596703c75644563460069d0f03642469d4b8f081f304",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FurycalmSnarl.java",
   "java_sha256": "eadb56159465d534f828f216729d587b421c9e50989974a6c25c6e0afc690890",

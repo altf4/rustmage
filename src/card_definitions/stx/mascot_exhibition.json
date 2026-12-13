@@ -4,7 +4,7 @@
   "oracle_id": "a1ea2cba-f184-4a27-9971-3a56b0a0e390",
   "facts_sha256": "3b42d62dbe1bb8e15b66edac2485b1a4ef7b9bad9a4a3507d44ab812a25056d1",
   "physical_metadata_sha256": "62b7542a48724cff0463f55d627e321d598517a645c3340a8bd64a0b450fd93c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MascotExhibition.java",
   "java_sha256": "fc32c6773f89abbdba680149620da59778af537a1747c851efad437c09e6a53d",

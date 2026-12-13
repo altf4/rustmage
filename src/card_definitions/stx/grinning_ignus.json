@@ -4,7 +4,7 @@
   "oracle_id": "eca27964-accc-46cc-8aff-a06183e61e9c",
   "facts_sha256": "1947f73b18975c9cec2c172f518dfed1f710368dabd4ca371333f8878aff4c6b",
   "physical_metadata_sha256": "11896f6933c2665a6b607b291b05d279012f3ddbe19f971eb8cbc2cce4d3a82d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GrinningIgnus.java",
   "java_sha256": "26364c07f317528ec1035246e06433ccbdf3291fbd12c6f96207ce980ed0e6c9",

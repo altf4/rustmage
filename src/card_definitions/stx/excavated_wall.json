@@ -4,7 +4,7 @@
   "oracle_id": "16e48b95-f030-400c-a2b7-c3f3111cc165",
   "facts_sha256": "353a39441450354e4598afaa6ae2c5a736c84d3c6b6484a19f77bfa2cf9bbf04",
   "physical_metadata_sha256": "5416dc9040436968f1b38333c4028b69e12c8037eb4d8d31315bf8f29e51ccb1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExcavatedWall.java",
   "java_sha256": "bb70b98b6b78eba1c255a1c732a65d8333a66128aa0b2183e0f8a40130764f90",

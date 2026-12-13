@@ -4,7 +4,7 @@
   "oracle_id": "172f86b6-9580-4eb2-b7dc-2a44277d978b",
   "facts_sha256": "f4d312384bd7091146a8330332a2b3f075818d029671da0d14a0c23f306e15a3",
   "physical_metadata_sha256": "788de30a9fd5afae34b3fccf3a9e47325a364e3ecc323546ad4548530eb71d68",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/q/QuandrixCampus.java",
   "java_sha256": "f912a8b2ce14c2ab79921dab76301a2d760823e0d3dae164530f4e2010ff03ca",

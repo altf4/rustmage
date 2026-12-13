@@ -4,7 +4,7 @@
   "oracle_id": "3a3a1b35-ae4d-49d5-ae09-5a1693ad53ce",
   "facts_sha256": "ea1d18b3fe1c27b597d0722bd30c6ca9383fbf833a917ddfa922a3b773538985",
   "physical_metadata_sha256": "13e559978315f4058ebfd137848cb45980dcb03e1f234630626cf2ecc78670d0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PrismariCampus.java",
   "java_sha256": "ebd1736159a8aeb62448ae0cee9575e8be31bdc9091c66572f35d115bdd5e09d",

@@ -4,7 +4,7 @@
   "oracle_id": "9ae1fded-2e77-498a-98e7-4a4908447175",
   "facts_sha256": "0f7bec77fdef11abcd6b91ec17d42447c7abe5b15423499061b2a7d4d6ef3284",
   "physical_metadata_sha256": "d20edd42c3339facfdae05a5a447605064ba837af38bd9bcc25dd9c1f3a5ffef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IntroductionToProphecy.java",
   "java_sha256": "e2170351f6bbd212174619e438f399a324bfbdc04e24ada0955a3630d689eaf6",

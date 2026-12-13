@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "d1098024061c7c9642b1f29e631cf5ae94636631f858aecf8d899ea3393a8bcd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/RowanScholarOfSparksEmblem.java",
   "java_sha256": "6d7959430ee4ada69eaba358df127430a5cfb0e75e942386105a6aad6ba078f3",

@@ -4,7 +4,7 @@
   "oracle_id": "3dadb654-6191-4ad3-8315-46f5613fbc01",
   "facts_sha256": "13a583299a101ce5421195a8f0c9801c93f2f7895fdf5c983fd6521c9bf94c10",
   "physical_metadata_sha256": "a2a4705080369e4a594fb225035ab89216e24f79b9e96603b221c0b8cbb97ddf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BiblioplexAssistant.java",
   "java_sha256": "658bc05ef5b944a769fe93d4d90db884e88bff8ad2b2363eda3ef92735d78f88",

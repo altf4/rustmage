@@ -4,7 +4,7 @@
   "oracle_id": "2b65eb80-6fb7-429f-81f2-2fe125eba634",
   "facts_sha256": "51f9f6fe24b232911f70d4dceea37ba692e9e1229131bb39911202761b99072b",
   "physical_metadata_sha256": "a6ae5eddd98e415357061fcd47553f1d13364377613c356bb112c7ddef810458",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SilverquillCampus.java",
   "java_sha256": "e37e529be6ee307fb043b893ef092c383068147d0cde930708a39d50ace1d186",

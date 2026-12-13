@@ -4,7 +4,7 @@
   "oracle_id": "814e321d-16fd-4f7b-a8d8-2b089be76f2c",
   "facts_sha256": "924a915f9167b602b6c8a7eefba23ca979ece2e474399fda8cd71b6d5c0ef952",
   "physical_metadata_sha256": "822aecc04c1bd4ddd291c557d4b7c262f31f8d37f9a7ee0d26f36a21109c9122",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/Resculpt.java",
   "java_sha256": "9180c095c9b02251129039d56956edb43c1398ae7466a9161716d13b76eecf60",

@@ -4,7 +4,7 @@
   "oracle_id": "69c63055-ed44-4b32-b591-f3c6c2f3e7d1",
   "facts_sha256": "2b1d729cdc9adba61f070b52d82e7f2ee889fac0e1f244950b15725be8dc2928",
   "physical_metadata_sha256": "263d7c04ec9ad95394c20ab26689ec75676986503c094e0ca18f69ac82c27c32",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArchwayCommons.java",
   "java_sha256": "a440efdd754b815d4fff25d49c52708edc5070d258ea574b1f5ab133218e364d",

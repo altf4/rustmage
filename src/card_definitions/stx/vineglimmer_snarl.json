@@ -4,7 +4,7 @@
   "oracle_id": "33f52df8-4b44-4422-8b0a-37fead9c894b",
   "facts_sha256": "e3b9813219928969728e495b0423adf29db5f165dd6d0065102489366fb8159e",
   "physical_metadata_sha256": "92c8f690d903fba1988dc8578a31097e4a4705c03e76e8fcf69ba144fe06cd9c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VineglimmerSnarl.java",
   "java_sha256": "a6c6463056a26a8e6482436b36a62be3e5dc67c4900605c4f9e4bfe01fa20278",

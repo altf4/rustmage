@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "24bd6b7977705158e231d9321dd8064c4147d12d94f702655fe0209424485a99",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/LukkaWaywardBonderEmblem.java",
   "java_sha256": "4a43dff5ae7725ce6beb2a7903b671531a68b543c9f19adb54af99bd7b3604e9",

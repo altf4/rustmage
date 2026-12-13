@@ -4,7 +4,7 @@
   "oracle_id": "273f5483-b67e-4dd6-bba8-c0a047fa34d7",
   "facts_sha256": "b9294b39303d5826eae95431ca1ba9a3ee935fe3ec2411147ad6fa465dd28e2b",
   "physical_metadata_sha256": "ecdd3983752c5040c6a4fe9a005ba5cb1490fecb9eca3a7de169e31cb606eb64",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CrackleWithPower.java",
   "java_sha256": "1e52193deebb0f6e6e7cb753a267401e5c5dac6caafbd904a70eb92466752c09",

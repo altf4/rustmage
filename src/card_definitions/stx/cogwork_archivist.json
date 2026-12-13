@@ -4,7 +4,7 @@
   "oracle_id": "60674ef7-f8e2-41e8-bab3-0100cfc9fbe9",
   "facts_sha256": "f98def629f1a7341a8b0196a303d0e8a188bb3b10cb141c00b91e44ef9f67bf7",
   "physical_metadata_sha256": "a601886a9988f2f96d32a550999dd3b3d670d0c5682fdc884cb67aee871e58be",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CogworkArchivist.java",
   "java_sha256": "3099683ed406f331d492f380049363bb7f5d4afb14b59350968a40d9db39fa02",

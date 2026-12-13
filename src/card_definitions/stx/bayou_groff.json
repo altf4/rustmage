@@ -4,7 +4,7 @@
   "oracle_id": "e83b2790-3cec-429c-a65d-6f4c7d025d37",
   "facts_sha256": "b24da0c7ca7c62da79472daf7cf61e615e52fb515b44cbdf3f6bfcbdffa3c64c",
   "physical_metadata_sha256": "a7c94ff3ac899aad68146f5b24c56a39bb800a8318b8c0946be114e74dc04665",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BayouGroff.java",
   "java_sha256": "2a5030a42450ce9e6e56fc1d7d6bcbe2a360d5ccfd5c411e949c955822b83159",

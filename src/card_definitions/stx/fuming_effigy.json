@@ -4,7 +4,7 @@
   "oracle_id": "37d48f9b-0286-4c5b-b549-baccb473aea3",
   "facts_sha256": "7a28c20722f4d3f28f418b0b13d45c0b891049d51900938abce8726c26db9c3e",
   "physical_metadata_sha256": "3479ae957a25ac1bc6f0da4e4084fa55b573865f87972e7647d4032fe7fb1074",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FumingEffigy.java",
   "java_sha256": "997f11986fa28770963df481736f24b29958e77b1fbd5aae778f51346f1c47c4",
