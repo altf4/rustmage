@@ -1,6 +1,7 @@
 #[path = "../support/mod.rs"]
 mod support;
 
+mod absorb_identity;
 mod alrund;
 mod amulet;
 mod arcanist;

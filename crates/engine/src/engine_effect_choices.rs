@@ -3480,14 +3480,14 @@ impl Game {
                 | EffectChoiceKind::HandPermanent { .. }
                 | EffectChoiceKind::HandLand { .. }
         ) {
-            let Some((player, reference)) =
-                [Player::P0, Player::P1].into_iter().find_map(|player| {
-                    choice.selected[player.index()]
-                        .first()
-                        .copied()
-                        .map(|reference| (player, reference))
-                })
-            else {
+            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            let player = match (choice.kind.payment_kind(), &self.state.pending) {
+                (EffectChoiceKind::HandPermanent { .. }, Pending::EffectChoice { player }) => {
+                    *player
+                }
+                _ => controller,
+            };
+            let Some(reference) = choice.selected[player.index()].first().copied() else {
                 if let Some(frame) = self
                     .state
                     .resolving

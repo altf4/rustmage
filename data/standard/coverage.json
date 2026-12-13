@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "a4045f420b549ee12a8237284e7eb50a0eddbc663f2081674b98d845ec78b024",
+  "catalogue_version": "f272e4a1bbadb896e9765adf2e30c9e2777289b2cfddcd40a292f924e40d7e63",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8406,
+  "implemented_total": 8407,
   "token_definitions": 334,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -65778,8 +65778,8 @@
     {
       "name": "Burning-Rune Demon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/burning_rune_demon.rs",
       "set": "khm"
     },
