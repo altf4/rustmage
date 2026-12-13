@@ -5193,6 +5193,7 @@ impl Game {
             }
             StackKind::Spell => {
                 let source = item.source.expect("spell has source");
+                let enters_tapped = !item.is_copy && item.cast.is_some_and(|cast| cast.permission_enters_tapped);
                 match source.card.effect() {
                     Effect::Aura(_) => {
                         if source.card.other_face().is_some() {
@@ -5200,7 +5201,7 @@ impl Game {
                         }
                         self.record_resolved_spell_name(&item);
                         let target = item.targets[0];
-                        let mut movement = self.entry_move(source.id, Zone::Battlefield, false);
+                        let mut movement = self.entry_move(source.id, Zone::Battlefield, enters_tapped);
                         match target.target {
                             Target::Player(player) => movement.player_attachment = Some(player),
                             _ => movement.attachment = target.object,
@@ -5239,7 +5240,7 @@ impl Game {
                             let before = self.chosen_spell_before(&item);
                             let door_colors = before.colors;
                             let mut movement =
-                                entries::EntryMove::from_view(before, Zone::Battlefield, false);
+                                entries::EntryMove::from_view(before, Zone::Battlefield, enters_tapped);
                             movement.project_printed_face(room);
                             movement.before.name = source.card.name();
                             movement.before.colors = door_colors;
@@ -5289,6 +5290,7 @@ impl Game {
                                     )
                                 })
                         }) || item.x.is_some()
+                            || enters_tapped
                             || self.has_cast_entry_counters(source.object)
                             || !source.card.graveyard_cast_entry_counters().is_empty()
                             || !source.card.hand_cast_entry_counters().is_empty()
@@ -5309,7 +5311,7 @@ impl Game {
                             let mut movement = self.entry_move(
                                 source.id,
                                 Zone::Battlefield,
-                                item.cast.is_some_and(|c| c.method == CastMethod::Sneak),
+                                enters_tapped || item.cast.is_some_and(|c| c.method == CastMethod::Sneak),
                             );
                             movement.attacking = item.cast.and_then(|c| c.sneak_defender);
                             movement.sneak_paid =
@@ -17564,6 +17566,7 @@ impl Game {
                     );
                 }
                 Instruction::GrantTargetedGraveyardCastWithExileReplacement
+                | Instruction::GrantTargetedGraveyardPlayTapped
                 | Instruction::GrantTargetedGraveyardCastUnlessOwnCreature { .. } => {
                     let own_creature_target_surcharge = match instruction {
                         Instruction::GrantTargetedGraveyardCastUnlessOwnCreature { increase } => {
@@ -17584,6 +17587,7 @@ impl Game {
                             graveyard_paid_casts::PaidGraveyardGrant::ExactCard {
                                 object: card,
                                 own_creature_target_surcharge,
+                                play_tapped: instruction == Instruction::GrantTargetedGraveyardPlayTapped,
                             },
                         );
                     }

@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardRules, one};
+use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const TRAVELER: CardRules = CardRules {
@@ -357,4 +357,226 @@ fn countering_one_land_trigger_and_reexiling_the_card_cannot_rebind_the_other() 
     assert_eq!(game.state.pending, Pending::Priority);
     assert_eq!(game.counter_count(traveler, CounterKind::Voyage), 0);
     assert_eq!(game.object_view(traveler).zone, Zone::Exile);
+}
+
+const SNOW_GRAVE: TargetRule = TargetRule::Filtered {
+    base: &TargetRule::Object {
+        zone: TargetZone::Graveyard,
+        kinds: 1 | 2 | 16 | 32 | 64 | 128,
+        relation: 0,
+        other: false,
+        nonland: false,
+        tapped: false,
+        min_mana: 0,
+        max_mana: u32::MAX,
+    },
+    predicate: &TargetPredicate::Snow,
+};
+const STAFF: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        cost: ActivationCost {
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: one(SNOW_GRAVE),
+        program: &[Instruction::GrantTargetedGraveyardPlayTapped],
+        cycling: false,
+        exhaust: false,
+        once_per_turn: false,
+        sorcery: false,
+    }],
+    ..CardRules::EMPTY
+};
+const SNOW_CREATURE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    extras: &CardExtras {
+        snow: true,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const SNOW_LAND: CardRules = CardRules {
+    extras: &CardExtras {
+        snow: true,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const INDEPENDENT_CAST: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::GrantCreatureGraveyardCastThisTurn {
+            entry_counter: None,
+            additional_types: &[],
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const INDEPENDENT_LANDS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::PlayLandFromGraveyard],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn activate_staff(game: &mut Game, staff: CardId, physical: CardId, invalid: &[CardId]) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card: staff,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    for &card in invalid {
+        reject(
+            game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    act(
+        game,
+        Action::ChooseTarget {
+            target: Target::Card(physical),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    pay(game);
+}
+
+fn grave_cast(game: &Game, id: CardId, permission: u64) -> Action {
+    Action::AnnounceGraveyardPaid {
+        object: game.object_ref(id),
+        permission,
+        face: CastFace::Normal,
+        method: CastMethod::Normal,
+        flash_surcharge: false,
+    }
+}
+
+#[test]
+fn a_snow_graveyard_cast_keeps_its_mana_cost_and_only_its_chosen_route_enters_tapped() {
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Short Bow").unwrap(), &STAFF),
+        (Card::GrizzlyBears, &SNOW_CREATURE),
+        (Card::from_name("Opt").unwrap(), &INDEPENDENT_CAST),
+    ]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let staff = put(&mut game, p, "Short Bow", Zone::Battlefield);
+    let card = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
+    let foreign = put(&mut game, p.other(), "Grizzly Bears", Zone::Graveyard);
+    let nonsnow = put(&mut game, p, "Hill Giant", Zone::Graveyard);
+    let alternative = put(&mut game, p, "Opt", Zone::Hand);
+    cast(&mut game, alternative, None);
+    settle(&mut game);
+    activate_staff(&mut game, staff, card, &[foreign, nonsnow]);
+    assert!(game.object_view(staff).tapped);
+    game.move_object(staff, Zone::Graveyard);
+    settle(&mut game);
+    let permissions = game.observe(p).paid_graveyard_cast_permissions;
+    assert_eq!(permissions.len(), 2);
+    let tapped = permissions.iter().find(|r| r.play_tapped).unwrap();
+    let ordinary = permissions.iter().find(|r| !r.play_tapped).unwrap();
+    assert_eq!(tapped.exact_card, Some(game.object_ref(card)));
+    for (grant, expected) in [(ordinary.id, false), (tapped.id, true)] {
+        let mut branch = game.clone();
+        let action = grave_cast(&branch, card, grant);
+        branch.state.players[p.index()].mana = [0; 6];
+        reject(&mut branch, action.clone());
+        branch.state.players[p.index()].mana = [0, 0, 0, 0, 2, 0];
+        replay(&mut branch, action);
+        pay(&mut branch);
+        let payment = branch.state.stack.last().unwrap().cast.unwrap();
+        assert_eq!(payment.origin, Zone::Graveyard);
+        assert_eq!(payment.permission_enters_tapped, expected);
+        assert!(!payment.exile_on_graveyard);
+        assert_eq!(payment.payment, [0, 0, 0, 0, 2, 0]);
+        let mut countered = branch.clone();
+        act(&mut countered, Action::Pass);
+        let counter = put(&mut countered, p.other(), "Counterspell", Zone::Hand);
+        cast(&mut countered, counter, Some(Target::Spell(card)));
+        settle(&mut countered);
+        assert_eq!(countered.object_view(card).zone, Zone::Graveyard);
+        settle(&mut branch);
+        assert_eq!(branch.object_view(card).zone, Zone::Battlefield);
+        assert_eq!(branch.object_view(card).tapped, expected);
+    }
+}
+
+#[test]
+fn a_snow_land_play_tracks_timing_quota_exact_incarnation_and_its_independent_untapped_route() {
+    let rules = fixture_rules::activate(&[
+        (Card::from_name("Short Bow").unwrap(), &STAFF),
+        (Card::Forest, &SNOW_LAND),
+        (Card::from_name("Ornithopter").unwrap(), &INDEPENDENT_LANDS),
+        (Card::GrizzlyBears, &SNOW_CREATURE),
+    ]);
+    rules.pair_faces(Card::GrizzlyBears, Card::from_name("Island").unwrap());
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let staff = put(&mut game, p, "Short Bow", Zone::Battlefield);
+    let land = put(&mut game, p, "Forest", Zone::Graveyard);
+    put(&mut game, p, "Ornithopter", Zone::Battlefield);
+    activate_staff(&mut game, staff, land, &[]);
+    settle(&mut game);
+    let grant = game.observe(p).paid_graveyard_cast_permissions[0];
+    let granted = Action::PlayGrantedGraveyardLand {
+        object: game.object_ref(land),
+        permission: grant.id,
+        face: CastFace::Normal,
+    };
+    let mut ordinary = game.clone();
+    replay(&mut ordinary, Action::PlayLand { card: land });
+    assert!(!ordinary.object_view(land).tapped);
+    let mut stale = game.clone();
+    stale.move_object(land, Zone::Hand);
+    stale.move_object(land, Zone::Graveyard);
+    reject(&mut stale, granted.clone());
+    let mut capped = game.clone();
+    let other = put(&mut capped, p, "Mountain", Zone::Hand);
+    replay(&mut capped, Action::PlayLand { card: other });
+    reject(&mut capped, granted.clone());
+    let mut expired = game.clone();
+    let turn = expired.state.turn;
+    expired.begin_step(Step::End);
+    reach(&mut expired, |g| {
+        g.state.turn > turn && g.state.active == p && g.state.step == Step::Main1
+    });
+    assert!(
+        expired
+            .observe(p)
+            .paid_graveyard_cast_permissions
+            .is_empty()
+    );
+    reject(&mut expired, granted.clone());
+    replay(&mut game, granted);
+    assert!(game.object_view(land).tapped);
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    assert!(game.observe(p).paid_graveyard_cast_permissions.is_empty());
+
+    let mut modal = scenario(p);
+    let staff = put(&mut modal, p, "Short Bow", Zone::Battlefield);
+    let front = put(&mut modal, p, "Grizzly Bears", Zone::Graveyard);
+    activate_staff(&mut modal, staff, front, &[]);
+    settle(&mut modal);
+    let grant = modal.observe(p).paid_graveyard_cast_permissions[0];
+    let back = Action::PlayGrantedGraveyardLand {
+        object: modal.object_ref(front),
+        permission: grant.id,
+        face: CastFace::Back,
+    };
+    replay(&mut modal, back);
+    assert_eq!(modal.object_view(front).card.name(), "Island");
+    assert!(modal.object_view(front).tapped);
 }

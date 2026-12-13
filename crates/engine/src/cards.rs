@@ -4461,6 +4461,8 @@ pub enum Instruction {
     GrantGraveyardCast(GraveyardCastKind),
     /// Allow this exact targeted card to be cast this turn, redirecting its spell from graveyard to exile.
     GrantTargetedGraveyardCastWithExileReplacement,
+    /// This turn the targeted graveyard card may be played; a permanent played by this route enters tapped.
+    GrantTargetedGraveyardPlayTapped,
     /// The granted cast costs more unless it targets a creature its caster controls.
     GrantTargetedGraveyardCastUnlessOwnCreature {
         increase: u32,

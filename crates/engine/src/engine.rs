@@ -1065,6 +1065,7 @@ define_actions! {
     PlaySelectedOutsideLand,
     AnnounceExiledCopyGrant { source: ObjectRef },
     AnnounceGraveyardPaid { object: ObjectRef, permission: u64, face: CastFace, method: CastMethod, flash_surcharge: bool },
+    PlayGrantedGraveyardLand { object: ObjectRef, permission: u64, face: CastFace },
     AnnounceJumpStart { object: ObjectRef, face: CastFace, method: CastMethod, flash_surcharge: bool },
     AnnounceGraveyardWithLife {
         object: ObjectRef,
@@ -2052,6 +2053,8 @@ pub struct CastInfo {
     pub color_payment_source: Option<CastColorPaymentSource>,
     /// Exact spell replacement: only a stack-to-graveyard move becomes exile.
     pub exile_on_graveyard: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub permission_enters_tapped: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub bottom_on_graveyard: bool,
     /// Player who cast this exact spell; stack control changes do not alter history.
@@ -7711,6 +7714,10 @@ impl Game {
                             return true;
                         }
                     }
+                    if obj.zone == Zone::Graveyard && obj.owner == actor && sorcery
+                        && self.visit_granted_graveyard_lands(actor, card, &mut emit) {
+                        return true;
+                    }
                     if obj.zone == Zone::Graveyard
                         && !nonhand_casting_prohibited
                         && (obj.owner == actor || opposing_graveyard_casts)
@@ -9908,6 +9915,7 @@ impl Game {
             | Action::PlayLinkedFreeLand { .. }
             | Action::PlayLinkedPaidLand { .. }
             | Action::PlaySourceGraveyardLand { .. }
+            | Action::PlayGrantedGraveyardLand { .. }
             | Action::PlaySelectedOutsideLand
             | Action::PlayTaxedExileLand { .. }
             | Action::PlayExileAllowanceLand { .. }
@@ -9926,13 +9934,18 @@ impl Game {
                     );
                 let land_face = match action {
                     Action::PlayLinkedFreeLand { face, .. }
-                    | Action::PlayLinkedPaidLand { face, .. } => Some(face),
+                    | Action::PlayLinkedPaidLand { face, .. }
+                    | Action::PlayGrantedGraveyardLand { face, .. } => Some(face),
                     Action::PlayLandBack { .. } | Action::PlayResolutionLandBack { .. } => {
                         Some(CastFace::Back)
                     }
                     _ => None,
                 };
                 let (card, tapped) = match action {
+                    Action::PlayGrantedGraveyardLand { object, permission, .. } => {
+                        self.consume_graveyard_land_grant(permission);
+                        (object.card, true)
+                    }
                     Action::PlayLand { card } | Action::PlayGraveyardPermanent { card, .. } => {
                         (card, false)
                     }

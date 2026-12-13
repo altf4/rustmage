@@ -4305,6 +4305,7 @@ impl Game {
                 spend_any_mana: self.exile_cast_modifiers(actor, card).any_type
                     || self.resolution_offer_spends_any_mana(actor, card),
                 exile_on_graveyard: self.exile_cast_modifiers(actor, card).exile_on_graveyard,
+                permission_enters_tapped: false,
                 bottom_on_graveyard: false,
                 caster: actor,
                 first_spell_cast_this_game: false,
