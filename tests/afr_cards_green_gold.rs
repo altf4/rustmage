@@ -24,6 +24,12 @@ mod interoperability;
 mod modes;
 #[path = "afr_cards_green_gold/observed.rs"]
 mod observed;
+#[path = "afr_cards_green_gold/printed_bard_rogue.rs"]
+mod printed_bard_rogue;
+#[path = "afr_cards_green_gold/printed_fighter.rs"]
+mod printed_fighter;
+#[path = "afr_cards_green_gold/printed_ranger_monk.rs"]
+mod printed_ranger_monk;
 #[path = "afr_cards_green_gold/private_zones.rs"]
 mod private_zones;
 #[path = "afr_cards_green_gold/resources.rs"]
