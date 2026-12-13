@@ -173,12 +173,22 @@ impl Game {
         }
     }
 
-    /// Compute the wide pre-reduction generic increase from active sources.
     pub(super) fn spell_generic_tax(&self, actor: Player, card: CardId, definition: Card) -> u64 {
+        self.spell_generic_tax_at_value(actor, card, definition, definition.fixed_mana_value())
+    }
+
+    /// Compute the pre-reduction generic increase on the proposed spell.
+    fn spell_generic_tax_at_value(
+        &self,
+        actor: Player,
+        card: CardId,
+        definition: Card,
+        mana_value: u64,
+    ) -> u64 {
         use crate::cards::StaticAbilityFragment::{
             ChosenCardTypeSpellTax, EnchantedPlayerNamedSpellTax, NoncreatureSpellTax,
             OpponentGraveyardOrExileSpellTax, OpponentNamedSpellTax, OpponentNoncreatureSpellTax,
-            OpponentSpellTaxDuringOwnTurn,
+            OpponentNoncreatureSpellTaxAtManaValue, OpponentSpellTaxDuringOwnTurn,
         };
 
         let object = self.object_ref(card);
@@ -231,6 +241,8 @@ impl Game {
                         {
                             Some(amount)
                         }
+                        OpponentNoncreatureSpellTaxAtManaValue { minimum, generic }
+                            if kinds & 1 == 0 && object.controller != actor && mana_value >= minimum => Some(generic),
                         OpponentGraveyardOrExileSpellTax(amount)
                             if graveyard_or_exile && object.controller != actor =>
                         {
@@ -311,7 +323,7 @@ impl Game {
     ) -> Option<ManaCost> {
         let raw = u64::from(base.generic)
             .checked_add(extra_generic)?
-            .checked_add(self.spell_generic_tax(actor, id, definition))?;
+            .checked_add(self.spell_generic_tax_at_value(actor, id, definition, mana_value))?;
         let mut reduction = self.spell_reduction_with_subtypes(
             actor,
             id,

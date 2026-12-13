@@ -656,6 +656,7 @@ impl FundingState<'_> {
                                 | CostReduction(..)
                                 | TargetCostReduction(..)
                                 | OpponentNoncreatureSpellTax(_)
+                                | OpponentNoncreatureSpellTaxAtManaValue { .. }
                                 | OpponentSpellTaxDuringOwnTurn(_)
                                 | NoncreatureSpellTax(_)
                                 | OpponentNamedSpellTax(_)

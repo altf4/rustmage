@@ -338,6 +338,11 @@ pub enum StaticAbilityFragment {
     AdditionalDrawWithAtMostOneCard,
     /// Increase opponents' noncreature spell costs by generic mana.
     OpponentNoncreatureSpellTax(u32),
+    /// Check the proposed spell face and its declared mana value, including X.
+    OpponentNoncreatureSpellTaxAtManaValue {
+        minimum: u64,
+        generic: u32,
+    },
     /// Increase opposing spell costs during the source controller’s turn.
     OpponentSpellTaxDuringOwnTurn(u32),
     /// Increase the cost of every noncreature spell independently of its controller.
