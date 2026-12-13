@@ -322,12 +322,14 @@ impl Game {
             }
             let reference = self.object_ref(id);
             for (group_index, group) in object.card.static_ability_groups().iter().enumerate() {
-                if group
-                    .fragments
-                    .contains(&StaticAbilityFragment::ReturnFromGraveyardInsteadOfLearn)
-                    && query
-                        .get_or_insert_with(|| self.characteristic_query())
-                        .continuous_group_available(reference, group_index, group)
+                if group.fragments.iter().any(|fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::ReturnFromGraveyardInsteadOfLearn
+                    )
+                }) && query
+                    .get_or_insert_with(|| self.characteristic_query())
+                    .continuous_group_available(reference, group_index, group)
                     && self.printed_abilities_available(id)
                     && !ability_world::CharacteristicWorld::graveyard_entry_prohibited(self, id)
                     && emit(Action::SelectGraveyardReturn { object: reference })

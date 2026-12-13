@@ -2237,8 +2237,9 @@ impl<'g> FundingState<'g> {
                 ability_world::CharacteristicWorld::entered_this_turn(self, self.reference(source))
                     || ability_world::CharacteristicWorld::controls_basic_land(self, actor)
             }
-            ActivationGuard::HandSizeAtLeast(minimum) => {
-                self.game
+            guard @ (ActivationGuard::HandSizeAtLeast(_) | ActivationGuard::HandSizeEither(..)) => {
+                let count = self
+                    .game
                     .state
                     .objects
                     .iter()
@@ -2248,8 +2249,8 @@ impl<'g> FundingState<'g> {
                             ability_world::CharacteristicWorld::object(self, *id as CardId);
                         object.zone == Zone::Hand && object.owner == actor && object.is_card()
                     })
-                    .count()
-                    >= usize::from(minimum)
+                    .count();
+                guard.allows_hand_size(count)
             }
             ActivationGuard::LifeAboveStarting(extra) => {
                 (if actor == self.actor {

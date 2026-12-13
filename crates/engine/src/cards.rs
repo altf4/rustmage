@@ -4516,6 +4516,11 @@ pub enum Instruction {
         kind: CounterKind,
         amount: u16,
     },
+    /// Sample the amount after the complete event that produced these permanents.
+    PutRememberedPermanentCountersScaled {
+        kind: CounterKind,
+        amount: AmountValue,
+    },
     /// Animate the still-live remembered permanents in addition to their current types.
     AnimateRememberedPermanents(AnimationSpec),
     /// Freeze one target blueprint and every other currently controlled creature.
@@ -7521,6 +7526,8 @@ pub enum Instruction {
     PutSourceThirdFromTop,
     /// Put this exact graveyard source below the first card of its owner’s library.
     PutGraveyardSourceSecondFromTop,
+    /// Move this same graveyard incarnation below the first n - 1 library cards.
+    PutGraveyardSourceNthFromTop(u16),
     /// Put the exact live source on the bottom of its owner's library.
     PutSourceOnLibraryBottom,
     ChooseManaValueParityDestroyOthers,
@@ -8276,6 +8283,7 @@ pub enum AmountValue {
     ChosenCostCreaturePower,
     OpponentCreaturesExiledThisTurn,
     ControllerHandDeficit(u16),
+    ControllerLibrarySize,
     /// Current hand size of the spell's surviving targeted player.
     TargetPlayerHandSize,
     /// The nonnegative difference between the specified total and the target's counters.
@@ -11805,6 +11813,7 @@ pub enum ActivationGuard {
     ControlCreatureToughnessAtLeast(u16),
     SourceEnteredOrControlsBasicLand,
     HandSizeAtLeast(u16),
+    HandSizeEither(u16, u16),
     StatAtLeast {
         value: StatValue,
         minimum: u16,
@@ -11817,6 +11826,13 @@ pub enum ActivationGuard {
 }
 
 impl ActivationGuard {
+    pub(crate) fn allows_hand_size(self, count: usize) -> bool {
+        match self {
+            Self::HandSizeAtLeast(minimum) => count >= usize::from(minimum),
+            Self::HandSizeEither(a, b) => count == usize::from(a) || count == usize::from(b),
+            _ => unreachable!("expected a hand-size activation guard"),
+        }
+    }
     pub(crate) fn reveals_secret_creature_type(self) -> bool {
         match self {
             Self::OncePerIncarnation(guard) => guard.reveals_secret_creature_type(),
@@ -11859,6 +11875,7 @@ impl ActivationGuard {
             | Self::ControlCreatureToughnessAtLeast(_)
             | Self::SourceEnteredOrControlsBasicLand
             | Self::HandSizeAtLeast(_)
+            | Self::HandSizeEither(..)
             | Self::StatAtLeast { .. }
             | Self::GraveyardCardsAtLeast { .. }
             | Self::LifeAboveStarting(_) => &[],

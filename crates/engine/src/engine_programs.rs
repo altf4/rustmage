@@ -7149,6 +7149,12 @@ impl Game {
                     Zone::Battlefield,
                     LibraryDestination::NthFromTop(3),
                 ),
+                Instruction::PutGraveyardSourceNthFromTop(n) => self
+                    .put_source_at_library_position(
+                        &item,
+                        Zone::Graveyard,
+                        LibraryDestination::NthFromTop(n),
+                    ),
                 Instruction::PutGraveyardSourceSecondFromTop => self
                     .put_source_at_library_position(
                         &item,
@@ -11739,11 +11745,12 @@ impl Game {
                     }
                 }
                 Instruction::PutRememberedPermanentCounters { kind, amount } => {
-                    let changes = self
-                        .live_remembered_permanents()
-                        .map(|object| (object, Counters::of(kind, u64::from(amount))))
-                        .collect();
-                    self.effect_counters(changes, replacements::ResumeMode::Program);
+                    self.put_remembered_counters(kind, u64::from(amount));
+                }
+                Instruction::PutRememberedPermanentCountersScaled { kind, amount } => {
+                    let count = u64::try_from(self.item_amount(amount, &item))
+                        .capacity("counter amount exhausted");
+                    self.put_remembered_counters(kind, count);
                 }
                 Instruction::AnimateRememberedPermanents(animation) => {
                     let objects: Vec<_> = self.live_remembered_permanents().collect();

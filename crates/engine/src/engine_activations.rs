@@ -414,8 +414,8 @@ impl Game {
                 self.entered_this_turn(self.object_ref(source))
                     || ability_world::CharacteristicWorld::controls_basic_land(self, actor)
             }
-            ActivationGuard::HandSizeAtLeast(minimum) => {
-                self.hand_count(actor) >= usize::from(minimum)
+            guard @ (ActivationGuard::HandSizeAtLeast(_) | ActivationGuard::HandSizeEither(..)) => {
+                guard.allows_hand_size(self.hand_count(actor))
             }
             ActivationGuard::LifeAboveStarting(extra) => {
                 self.state.players[actor.index()].life >= STARTING_LIFE + i128::from(extra)
