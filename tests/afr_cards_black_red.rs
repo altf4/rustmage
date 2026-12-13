@@ -1,38 +1,23 @@
-use rustmage as _;
+use crate::support;
 use rustmage_core::{
     cards::Card,
     engine::{Action, Error, Game, ObjectView, Observation, Player, Zone},
 };
 
-#[path = "afr_cards_black_red/black_payments.rs"]
 mod black_payments;
-#[path = "afr_cards_black_red/combat.rs"]
 mod combat;
-#[path = "afr_cards_black_red/costs.rs"]
 mod costs;
-#[path = "afr_cards_black_red/dice_and_tokens.rs"]
 mod dice_and_tokens;
-#[path = "afr_cards_black_red/dungeon_entries.rs"]
 mod dungeon_entries;
-#[path = "afr_cards_black_red/equipment.rs"]
 mod equipment;
-#[path = "afr_cards_black_red/levels.rs"]
 mod levels;
-#[path = "afr_cards_black_red/linked_zones.rs"]
 mod linked_zones;
-#[path = "afr_cards_black_red/modal_creatures.rs"]
 mod modal_creatures;
-#[path = "afr_cards_black_red/pack_combat.rs"]
 mod pack_combat;
-#[path = "afr_cards_black_red/planeswalkers.rs"]
 mod planeswalkers;
-#[path = "afr_cards_black_red/public_contract.rs"]
 mod public_contract;
-#[path = "afr_cards_black_red/red_spells.rs"]
 mod red_spells;
-#[path = "afr_cards_black_red/removal_and_timing.rs"]
 mod removal_and_timing;
-mod support;
 
 fn tokens(view: &Observation, player: Player, identity: Card) -> Vec<&ObjectView> {
     view.objects

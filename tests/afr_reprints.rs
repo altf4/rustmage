@@ -1,7 +1,5 @@
 use crate::support::*;
-use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
-mod support;
 
 fn pass_pair(g: &mut Game) {
     act(g, Action::Pass);

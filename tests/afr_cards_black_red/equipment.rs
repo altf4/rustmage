@@ -1,4 +1,4 @@
-use crate::{replay_observed_choice, support::*, tokens};
+use super::{replay_observed_choice, support::*, tokens};
 use rustmage_core::{
     cards::{Card, Counters, Keywords},
     engine::*,
@@ -16,7 +16,7 @@ const PRISONERS: Card = Card::from_catalogue_id(8589);
 
 #[test]
 fn vorpal_sword_grants_the_game_loss_only_after_the_eight_mana_ability_resolves() {
-    use crate::{combat::declare, pass_pair};
+    use super::{combat::declare, pass_pair};
     for player in [Player::P0, Player::P1] {
         let mut root = scenario(player);
         let sword = spawn(&mut root, player, VORPAL_SWORD, Zone::Battlefield);
@@ -184,7 +184,7 @@ fn a_goblin_lord_modifies_the_created_goblin_independently_of_whether_equipment_
 
 #[test]
 fn attacking_alone_drains_the_defender_for_the_equipment_controller() {
-    use crate::{combat::declare, order_triggers};
+    use super::{combat::declare, order_triggers};
     for attacking in [Player::P0, Player::P1] {
         let defending = attacking.other();
         let mut root = scenario(attacking);

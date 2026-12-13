@@ -1,4 +1,4 @@
-use crate::{dungeon_entries::reach_dungeon_choice, pass_pair, replay_observed_choice, support::*};
+use super::{dungeon_entries::reach_dungeon_choice, pass_pair, replay_observed_choice, support::*};
 use rustmage_core::{
     cards::{Card, CounterKind, Counters},
     engine::*,

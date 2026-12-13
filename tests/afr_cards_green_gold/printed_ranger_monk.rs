@@ -1,5 +1,5 @@
-use crate::interoperability::{finish_resolution, take};
-use crate::observed::{attackers, pass_pair, reach, staged, target, tokens};
+use super::interoperability::{finish_resolution, take};
+use super::observed::{attackers, pass_pair, reach, staged, target, tokens};
 use crate::support::{cast, put, reject, scenario};
 use rustmage_core::{cards::*, engine::*};
 

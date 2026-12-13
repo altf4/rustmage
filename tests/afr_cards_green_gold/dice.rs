@@ -1,4 +1,4 @@
-use crate::interoperability::{apply_observed, continue_decision, finish_resolution};
+use super::interoperability::{apply_observed, continue_decision, finish_resolution};
 use crate::support::{scenario, spawn};
 use rustmage_core::rng::Rng;
 use rustmage_core::{cards::*, engine::*};

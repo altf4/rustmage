@@ -1,26 +1,15 @@
+use crate::support;
 use rustmage::{Action, CardId, Counters, Game, ObjectView, Player, Target};
 
-mod support;
-
-#[path = "afr_cards_white_blue/artifacts.rs"]
 mod artifacts;
-#[path = "afr_cards_white_blue/combat.rs"]
 mod combat;
-#[path = "afr_cards_white_blue/dice.rs"]
 mod dice;
-#[path = "afr_cards_white_blue/dungeons.rs"]
 mod dungeons;
-#[path = "afr_cards_white_blue/forms.rs"]
 mod forms;
-#[path = "afr_cards_white_blue/libraries.rs"]
 mod libraries;
-#[path = "afr_cards_white_blue/modes.rs"]
 mod modes;
-#[path = "afr_cards_white_blue/payments.rs"]
 mod payments;
-#[path = "afr_cards_white_blue/resolution.rs"]
 mod resolution;
-#[path = "afr_cards_white_blue/walkers.rs"]
 mod walkers;
 
 fn visible(game: &Game, player: Player, id: CardId) -> ObjectView {

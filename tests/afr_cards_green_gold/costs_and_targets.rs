@@ -1,5 +1,5 @@
-use crate::interoperability::{apply_observed, finish_resolution, take};
-use crate::observed::*;
+use super::interoperability::{apply_observed, finish_resolution, take};
+use super::observed::*;
 use crate::support::{announce, cast, put, reject, scenario, stats};
 use rustmage_core::{cards::*, engine::*};
 

@@ -1,4 +1,4 @@
-use crate::{replay_observed_choice, support::*, tokens};
+use super::{replay_observed_choice, support::*, tokens};
 use rustmage_core::{
     cards::{Card, CounterKind, Counters, Keywords},
     engine::*,

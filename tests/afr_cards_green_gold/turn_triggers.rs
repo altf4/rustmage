@@ -1,6 +1,6 @@
-use crate::costs_and_targets::check_ward;
-use crate::interoperability::{finish_resolution, take};
-use crate::observed::*;
+use super::costs_and_targets::check_ward;
+use super::interoperability::{finish_resolution, take};
+use super::observed::*;
 use crate::support::{cast, put, reject, scenario, stats};
 use rustmage_core::{cards::*, engine::*};
 

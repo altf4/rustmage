@@ -1,4 +1,4 @@
-use crate::interoperability::{apply_observed, cast_fixture, continue_decision, finish_resolution};
+use super::interoperability::{apply_observed, cast_fixture, continue_decision, finish_resolution};
 use rustmage_core::{cards::*, engine::*};
 
 #[test]

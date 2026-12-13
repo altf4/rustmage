@@ -1,4 +1,4 @@
-use crate::interoperability::{PHYSICAL_IDS, apply_observed, continue_decision, finish_resolution};
+use super::interoperability::{PHYSICAL_IDS, apply_observed, continue_decision, finish_resolution};
 use crate::support::{cast, put, scenario, spawn};
 use rustmage_core::{cards::*, engine::*};
 
@@ -19,8 +19,8 @@ fn level(game: &Game, viewer: Player, card: CardId) -> u8 {
 
 #[test]
 fn sorcerer_class_loots_then_funds_its_own_levels_and_makes_each_spell_deal_damage() {
-    use crate::interoperability::take;
-    use crate::observed::{pay, reach_action};
+    use super::interoperability::take;
+    use super::observed::{pay, reach_action};
     use crate::support::reject;
     for player in [Player::P0, Player::P1] {
         let mut game = scenario(player);

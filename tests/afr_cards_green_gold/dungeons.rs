@@ -1,4 +1,4 @@
-use crate::interoperability::{continue_decision, finish_resolution, take as choose};
+use super::interoperability::{continue_decision, finish_resolution, take as choose};
 use crate::support::{cast, put, scenario, spawn};
 use rustmage_core::{cards::*, engine::*};
 
@@ -16,7 +16,7 @@ fn await_dungeon(game: &mut Game) {
 
 #[test]
 fn barrowin_checks_dungeon_completion_and_chooses_a_creature_when_its_attack_trigger_resolves() {
-    use crate::observed::{pass_pair, reach_action};
+    use super::observed::{pass_pair, reach_action};
     for player in [Player::P0, Player::P1] {
         let mut root = scenario(player);
         let land = put(&mut root, player, "Forest", Zone::Battlefield);
