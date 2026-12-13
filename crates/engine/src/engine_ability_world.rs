@@ -1649,7 +1649,7 @@ pub(super) trait CharacteristicWorld {
     ) -> bool {
         use ability_order::SubtypeProtection;
         let creature = std::cell::OnceCell::new();
-        let mut matches = |rule| match rule {
+        let mut matches_source_rule = |rule| match rule {
             SubtypeProtection::Any(subtype) => source_has_subtype(subtype),
             SubtypeProtection::Creature(subtype) => {
                 source_has_subtype(subtype) && *creature.get_or_init(&source_is_creature)
@@ -1665,7 +1665,7 @@ pub(super) trait CharacteristicWorld {
                     .fragments
                     .iter()
                     .filter_map(SubtypeProtection::from_fragment)
-                    .any(&mut matches);
+                    .any(&mut matches_source_rule);
                 matches_source
                     && query
                         .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
@@ -1676,10 +1676,19 @@ pub(super) trait CharacteristicWorld {
                 // or attached provider could have granted a protection instance.
                 let attached = self.static_sources().iter().copied().any(|id| {
                     let object = self.object(id);
-                    object.zone == Zone::Battlefield && object.attached_to == Some(self.reference(target))
-                        && self.definition(id).static_ability_groups().iter()
+                    object.zone == Zone::Battlefield
+                        && object.attached_to == Some(self.reference(target))
+                        && self
+                            .definition(id)
+                            .static_ability_groups()
+                            .iter()
                             .flat_map(|group| group.fragments)
-                            .any(|fragment| matches!(fragment, StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) if source_has_subtype(subtype)))
+                            .any(|fragment| match fragment {
+                                StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) => {
+                                    matches_source_rule(SubtypeProtection::Any(subtype))
+                                }
+                                _ => false,
+                            })
                 });
                 let linked = self.game().state.linked_choices.as_ref().is_some_and(|state| {
                     state.links.iter().any(|link| {
@@ -1696,7 +1705,7 @@ pub(super) trait CharacteristicWorld {
                 (attached || linked)
                     && query
                         .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
-                        .granted_subtype_protection(target, matches)
+                        .granted_subtype_protection(target, matches_source_rule)
             }
     }
     fn fragment_available(
