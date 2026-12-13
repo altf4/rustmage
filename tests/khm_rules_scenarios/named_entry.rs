@@ -108,3 +108,27 @@ fn only_a_friendly_creature_with_an_interchangeable_rules_name_triggers() {
         );
     }
 }
+
+#[test]
+fn two_simultaneous_matching_entrants_each_trigger_for_the_other() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BEAR_OBSERVER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let first = game.state.objects.len() as CardId;
+    game.stage_copy_creation(p, CopyRecipe::new(Card::GrizzlyBears), 2);
+    assert!(!game.advance_entries());
+    game.prepare_triggers();
+    assert_eq!(game.state.ordering_triggers.len(), 2);
+    for id in [first, first + 1] {
+        let source = game.object_ref(id);
+        assert!(game.state.ordering_triggers.iter().any(|item| {
+            item.source
+                .is_some_and(|identity| identity.object == source)
+        }));
+    }
+    choose(&mut game, |action| {
+        matches!(action, Action::PutTrigger { .. })
+    });
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 2);
+}
