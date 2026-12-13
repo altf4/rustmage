@@ -27,6 +27,7 @@ struct KaldheimMechanics {
     seen: BTreeSet<&'static str>,
     graven_payments: BTreeMap<u64, u64>,
     boreal_entries: BTreeMap<CardId, CastPaymentEvent>,
+    valki_activations: BTreeSet<(u32, ObjectRef)>,
 }
 
 fn object(view: &Observation, id: CardId) -> Option<&ObjectView> {
@@ -38,6 +39,17 @@ fn has_boast(name: &str) -> bool {
         name,
         "Dragonkin Berserker" | "Draugr Recruiter" | "Eradicator Valkyrie"
     )
+}
+
+fn valki_activation(view: &Observation, action: &Action) -> Option<ObjectRef> {
+    let (card, ability) = match action {
+        Action::Activate { card, ability, .. }
+        | Action::BeginActivate { card, ability, .. }
+        | Action::AnnounceActivate { card, ability, .. } => (*card, *ability),
+        _ => return None,
+    };
+    let source = object(view, card)?;
+    (ability == 0 && source.name == "Valki, God of Lies").then_some(source.reference)
 }
 
 fn battlefield(view: &Observation, reference: ObjectRef) -> Option<&ObjectView> {
@@ -223,7 +235,24 @@ impl Mechanics for KaldheimMechanics {
                 return Some(index);
             }
         }
-        None
+        let can_use = |action: &Action| {
+            valki_activation(before, action).is_none_or(|source| {
+                !self.valki_activations.contains(&(before.turn, source))
+                    && before.exile_links.iter().any(|link| link.source == source)
+            })
+        };
+        if actions.iter().all(can_use) {
+            return None;
+        }
+        // Valki can legally announce X = 0 repeatedly with no matching card.
+        // Exercise a linked copy once per Valki per turn and allow priority to advance.
+        let (indexes, options): (Vec<_>, Vec<_>) = actions
+            .iter()
+            .enumerate()
+            .filter(|(_, action)| can_use(action))
+            .map(|(index, action)| (index, action.clone()))
+            .unzip();
+        Some(indexes[policy::smoke_index_from_observation(before, &options)])
     }
 
     fn record(
@@ -233,6 +262,9 @@ impl Mechanics for KaldheimMechanics {
         after: &Observation,
         action: &Action,
     ) {
+        if let Some(source) = valki_activation(before, action) {
+            self.valki_activations.insert((before.turn, source));
+        }
         for view in [before, after] {
             assert!(view.foretold_cards.iter().all(|marker| {
                 marker.object.is_some() == (view.outcome.is_some() || marker.owner == view.viewer)
