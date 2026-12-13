@@ -1614,15 +1614,19 @@ impl Game {
 
     pub(super) fn exact_x_target_group(&self, item: &SpellView) -> Option<(u16, usize)> {
         let (_, program) = item.program()?;
-        let group = program.iter().find_map(|instruction| match instruction {
-            Instruction::TargetsExactlyX => Some(0),
-            Instruction::TargetGroupExactlyX(group) => Some(*group),
-            _ => None,
-        })?;
+        let group = Self::exact_x_group_in(program)?;
         Some((
             group,
             usize::try_from(item.x.unwrap_or(0)).expect("X fits target capacity"),
         ))
+    }
+
+    fn exact_x_group_in(program: &[Instruction]) -> Option<u16> {
+        program.iter().find_map(|instruction| match instruction {
+            Instruction::TargetsExactlyX => Some(0),
+            Instruction::TargetGroupExactlyX(group) => Some(*group),
+            _ => None,
+        })
     }
 
     pub(super) fn exact_x_targets(&self, item: &SpellView, group: u16) -> Option<usize> {
@@ -2589,34 +2593,13 @@ impl Game {
     }
 
     pub(super) fn choose_mode(&mut self, mode: u16) {
-        if matches!(
-            self.state
-                .announcing
-                .as_ref()
-                .unwrap()
-                .item
-                .mode_count_and_limit(usize::from(mode)),
-            Some((0, _))
-        ) {
+        let item = &self.state.announcing.as_ref().unwrap().item;
+        if matches!(item.mode_count_and_limit(usize::from(mode)), Some((0, _))) {
             // CR700.2b/603.3c: choosing no modes removes the triggered ability.
             assert!(self.state.announcing.take().unwrap().trigger);
             self.continue_trigger_order();
             return;
         }
-        let plan = self
-            .state
-            .announcing
-            .as_ref()
-            .unwrap()
-            .item
-            .modes()
-            .unwrap()[usize::from(mode)]
-        .targets;
-        self.declare_mode(mode, plan);
-    }
-
-    pub(super) fn declare_mode(&mut self, mode: u16, plan: TargetPlan) {
-        let item = &self.state.announcing.as_ref().unwrap().item;
         let faces_dilemma = !item.is_copy
             && match item.kind {
                 StackKind::Spell => item
@@ -2639,12 +2622,48 @@ impl Game {
         // Its chosen mode is now fixed, including on copies. A new reflexive or
         // delayed ability created on resolution has its own modal bound.
         announcement.item.modal_choice_limit = None;
-        announcement.plan = plan;
         announcement.group = 0;
+        // A trigger may already carry the entering spell's X. Bind the selected
+        // mode's target count and restrictions before offering its first target.
+        let plan = self.target_spec(&self.state.announcing.as_ref().unwrap().item);
+        self.state.announcing.as_mut().unwrap().plan = plan;
         if faces_dilemma {
             self.face_dilemma(dilemma_player);
         }
         self.continue_announcement_choices(false);
+    }
+
+    pub(super) fn mode_targets_available(
+        &self,
+        item: &SpellView,
+        index: usize,
+        mode: &SpellMode,
+    ) -> bool {
+        // A spell or activation may still have to announce X after its mode.
+        // A triggered ability has no such declaration; an absent X is zero.
+        if item.x.is_none() && !matches!(item.kind, StackKind::TriggeredAbility { .. })
+            || mode.targets == TargetPlan::NONE
+        {
+            return self.item_targets_available(item, mode.targets);
+        }
+        let needs_bound_rule = mode.targets.single().is_some_and(|spec| {
+            spec.min > 0
+                && matches!(
+                    spec.rule,
+                    TargetRule::Grouped {
+                        constraint: TargetGroupConstraint::TotalManaValueAtMostX,
+                        ..
+                    } | TargetRule::ManaValueAtMost { maximum: None, .. }
+                        | TargetRule::ManaValueExactly { value: None, .. }
+                        | TargetRule::ManaValueLessThanX { x: None, .. }
+                )
+        });
+        if !needs_bound_rule && Self::exact_x_group_in(mode.program).is_none() {
+            return self.item_targets_available(item, mode.targets);
+        }
+        let mut selected = item.clone();
+        selected.mode = Some(u16::try_from(index).expect("mode index"));
+        self.item_targets_available(&selected, self.target_spec(&selected))
     }
 
     /// CR 700.17: one event for the choice, even when the chosen mode packet
@@ -4213,7 +4232,7 @@ impl Game {
                 .any(|(index, mode)| {
                     self.item_mode_eligible(&item, index)
                         && self.modal_choice_unused(&item, index)
-                        && self.item_targets_available(&item, mode.targets)
+                        && self.mode_targets_available(&item, index, mode)
                 })
         {
             assert!(trigger, "validated modal spell");
