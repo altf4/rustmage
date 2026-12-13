@@ -4,6 +4,7 @@ use rustmage_core::{cards::*, engine::*};
 mod graveyard;
 mod ordinary_spells;
 mod payments_tokens;
+mod private_choices;
 
 fn begin_cast(g: &mut Game, card: CardId, mode: Option<u16>, x: Option<u32>, targets: &[Target]) {
     act(g, Action::AnnounceCast { card });
