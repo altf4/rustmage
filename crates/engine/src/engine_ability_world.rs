@@ -1956,7 +1956,9 @@ pub(super) trait CharacteristicWorld {
                 own && self.kinds(id) & kinds != 0
             }
             StaticAbilityFragment::ConditionalControlledPermanentTapMana {
-                kinds, condition, ..
+                kinds,
+                condition,
+                ..
             } => own && self.kinds(id) & kinds != 0 && self.value(condition, source.card) != 0,
             StaticAbilityFragment::SourceConditionalTapMana { condition, .. } => {
                 source.card == id && self.value(condition, id) != 0
