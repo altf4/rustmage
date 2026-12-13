@@ -168,13 +168,13 @@ def main(argv=None):
     # Windows CI run 43775947252 took 4828s to link 872 targets and 1131s
     # for clippy. Allow runner variation while keeping every phase bounded.
     native_compile_timeout = 6000 if windows else 3300 if sys.platform == 'darwin' else 2100
-    # Linux test-artifact run 48963374049 passed 8,840 cases before exhausting
-    # 900s. Its remaining games projected a total near 1,110s. The 180s
-    # per-case deadline is independent of these aggregate execution budgets.
+    # On Linux test-artifact run 49134841581, common targets ran 37% slower
+    # than on the previous runner. The complete suite projected about 1,550s.
+    # The 180s per-case deadline is independent of the aggregate budget.
     native_suite_timeout = 900
-    if windows:
+    if windows or (sys.platform == 'linux' and args.test_artifacts):
         native_suite_timeout = 1800
-    elif sys.platform == 'darwin' or (sys.platform == 'linux' and args.test_artifacts):
+    elif sys.platform == 'darwin':
         native_suite_timeout = 1200
     commands = [
         ('source pins', [sys.executable, 'scripts/check_sources.py'], 45),
