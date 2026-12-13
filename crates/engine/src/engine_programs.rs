@@ -9386,6 +9386,25 @@ impl Game {
                         .capacity("damage amount exhausted");
                     self.damage_battlefield_group(&item, filters, None, amount, None, None);
                 }
+                Instruction::DamageBattlefieldExceptSubtypeScaled {
+                    filters,
+                    excluded_subtype,
+                    amount,
+                } => {
+                    let amount = i128::try_from(self.item_amount(amount, &item))
+                        .capacity("damage amount exhausted");
+                    self.damage_battlefield_group(
+                        &item,
+                        filters,
+                        None,
+                        amount,
+                        Some(excluded_subtype),
+                        None,
+                    );
+                }
+                Instruction::DamageTargetExcessToController(amount) => {
+                    self.damage_target_excess_to_controller(&item, amount);
+                }
                 Instruction::DamageBattlefieldAndTargets {
                     filters,
                     players,

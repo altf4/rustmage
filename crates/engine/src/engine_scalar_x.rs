@@ -893,6 +893,11 @@ impl Game {
                     .sacrificed_mana_value
                     .expect("paid sacrifice cost during this resolution"),
             ),
+            AmountValue::ExiledCostManaValue => item
+                .event_object
+                .as_ref()
+                .and_then(|event| event.facts.departure_mana_value())
+                .map_or(0, u128::from),
             AmountValue::SacrificeCostManaValueWithBonus(bonus) => item
                 .sacrificed_mana_value
                 .as_deref()

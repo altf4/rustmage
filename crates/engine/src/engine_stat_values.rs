@@ -1400,6 +1400,7 @@ impl Game {
             | AmountValue::ReflexiveSacrificedPower
             | AmountValue::SacrificeCostPower
             | AmountValue::SacrificeCostManaValueWithBonus(_)
+            | AmountValue::ExiledCostManaValue
             | AmountValue::ResolutionSacrificedManaValue
             | AmountValue::TappedCostCreaturePower
             | AmountValue::ChosenCostCreaturePower

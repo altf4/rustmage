@@ -2178,6 +2178,8 @@ pub enum EffectChoiceKind {
     /// Sacrifice one controlled permanent of greatest mana value among matching kinds.
     SacrificeGreatestManaValue,
     ExileGraveyard,
+    /// Exile one graveyard card as a cost and retain its mana value on the spell or ability.
+    ExileGraveyardRememberManaValue,
     /// Optionally exile any positive number of your creature cards as one resolution cost.
     ExileGraveyardCreaturesReflexive {
         ability: u16,
@@ -2713,7 +2715,9 @@ impl EffectChoiceKind {
                 Self::ExileGraveyardCards(bound.map_or(1, |x| x.get()))
             }
             Self::ExileControlledForLinkedReturn => Self::ExileControlled,
-            Self::ExileGraveyardLinked => Self::ExileGraveyard,
+            Self::ExileGraveyardLinked | Self::ExileGraveyardRememberManaValue => {
+                Self::ExileGraveyard
+            }
             Self::ExileCardFromAnyGraveyardRemember
             | Self::ExileNoncreatureNonlandFromGraveyard { .. } => Self::ExileCardFromAnyGraveyard,
             Self::SacrificeAsCost
@@ -5845,6 +5849,13 @@ pub enum Instruction {
         players: Option<PlayerSet>,
         amount: i32,
     },
+    DamageBattlefieldExceptSubtypeScaled {
+        filters: &'static [BattlefieldFilter],
+        excluded_subtype: &'static str,
+        amount: AmountValue,
+    },
+    /// Split the original damage event at lethal before applying prevention or other replacements.
+    DamageTargetExcessToController(u16),
     DrawMoved,
     GainLifeMoved,
     CreateEmblem(Card),
@@ -8579,6 +8590,7 @@ pub enum AmountValue {
     /// Current power frozen immediately before paying a sacrifice additional cost.
     SacrificeCostPower,
     SacrificeCostManaValueWithBonus(u16),
+    ExiledCostManaValue,
     /// Frozen at the beginning of resolution, before target destruction.
     TargetCreaturePower,
     /// Nonnegative current power of the same entering creature, or zero after it leaves.

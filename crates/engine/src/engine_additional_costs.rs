@@ -1836,6 +1836,7 @@ impl Game {
             | EffectChoiceKind::ExileControlledForLinkedReturn
             | EffectChoiceKind::ExileControlledLinked
             | EffectChoiceKind::ExileGraveyardLinked
+            | EffectChoiceKind::ExileGraveyardRememberManaValue
             | EffectChoiceKind::ExileGrantingAttachment
             | EffectChoiceKind::GraveyardTargetForHand
             | EffectChoiceKind::ReturnRememberedCreature
@@ -1960,7 +1961,23 @@ impl Game {
                         subtype_lki: None,
                     });
                 }
+                let exiled_mana_value = (spec.kind
+                    == EffectChoiceKind::ExileGraveyardRememberManaValue)
+                    .then(|| self.object_mana_value(object.card));
                 let event = self.move_object_as_exile_cost(object.card, a.item.controller);
+                if let Some(mana_value) = exiled_mana_value
+                    && event.was_card
+                    && event.moved
+                    && event.destination == Zone::Exile
+                {
+                    a.item.set_event_object(EventObjectView {
+                        object: event.after,
+                        facts: EventObjectFacts::DepartureManaValue(mana_value),
+                        semantic_objects: None,
+                        conniver_creature: None,
+                        subtype_lki: None,
+                    });
+                }
                 if spec.kind == EffectChoiceKind::ExileGraveyard
                     && event.was_card
                     && event.moved
