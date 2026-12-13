@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "7040d3e46e6333b9bbc59bc71fcaa7f1e56bc6f945a924f69a80122e55102cf4",
+  "catalogue_version": "3109900bdda53341442dd9fbe82fbaaf895435b94aee36da851061d84576e7fb",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8198,
+  "implemented_total": 8237,
   "token_definitions": 334,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -65362,8 +65362,8 @@
     {
       "name": "Search for Glory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/search_for_glory.rs",
       "set": "khm"
     },
@@ -65482,8 +65482,8 @@
     {
       "name": "Ascendant Spirit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/ascendant_spirit.rs",
       "set": "khm"
     },
@@ -65498,8 +65498,8 @@
     {
       "name": "Avalanche Caller",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/avalanche_caller.rs",
       "set": "khm"
     },
@@ -65514,8 +65514,8 @@
     {
       "name": "Berg Strider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/berg_strider.rs",
       "set": "khm"
     },
@@ -65578,16 +65578,16 @@
     {
       "name": "Frost Augur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/frost_augur.rs",
       "set": "khm"
     },
     {
       "name": "Frostpeak Yeti",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/frostpeak_yeti.rs",
       "set": "khm"
     },
@@ -65618,24 +65618,24 @@
     {
       "name": "Graven Lore",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/graven_lore.rs",
       "set": "khm"
     },
     {
       "name": "Icebind Pillar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/icebind_pillar.rs",
       "set": "khm"
     },
     {
       "name": "Icebreaker Kraken",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/icebreaker_kraken.rs",
       "set": "khm"
     },
@@ -65650,8 +65650,8 @@
     {
       "name": "Karfell Harbinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/karfell_harbinger.rs",
       "set": "khm"
     },
@@ -65698,8 +65698,8 @@
     {
       "name": "Pilfering Hawk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/pilfering_hawk.rs",
       "set": "khm"
     },
@@ -65762,8 +65762,8 @@
     {
       "name": "Blood on the Snow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/blood_on_the_snow.rs",
       "set": "khm"
     },
@@ -65802,8 +65802,8 @@
     {
       "name": "Demonic Gifts",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/demonic_gifts.rs",
       "set": "khm"
     },
@@ -65842,8 +65842,8 @@
     {
       "name": "Dread Rider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/dread_rider.rs",
       "set": "khm"
     },
@@ -65866,8 +65866,8 @@
     {
       "name": "Egon, God of Death // Throne of Death",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/egon_god_of_death_throne_of_death.rs",
       "set": "khm"
     },
@@ -65914,8 +65914,8 @@
     {
       "name": "Haunting Voyage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/haunting_voyage.rs",
       "set": "khm"
     },
@@ -65954,8 +65954,8 @@
     {
       "name": "Poison the Cup",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/poison_the_cup.rs",
       "set": "khm"
     },
@@ -65970,24 +65970,24 @@
     {
       "name": "Raise the Draugr",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/raise_the_draugr.rs",
       "set": "khm"
     },
     {
       "name": "Return Upon the Tide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/return_upon_the_tide.rs",
       "set": "khm"
     },
     {
       "name": "Rise of the Dread Marn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/rise_of_the_dread_marn.rs",
       "set": "khm"
     },
@@ -66018,8 +66018,8 @@
     {
       "name": "Skull Raid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/skull_raid.rs",
       "set": "khm"
     },
@@ -66034,8 +66034,8 @@
     {
       "name": "Tergrid's Shadow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/tergrid_s_shadow.rs",
       "set": "khm"
     },
@@ -66066,16 +66066,16 @@
     {
       "name": "Village Rites",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/village_rites.rs",
       "set": "khm"
     },
     {
       "name": "Weigh Down",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/weigh_down.rs",
       "set": "khm"
     },
@@ -66378,8 +66378,8 @@
     {
       "name": "Vault Robber",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/vault_robber.rs",
       "set": "khm"
     },
@@ -67058,16 +67058,16 @@
     {
       "name": "Alpine Meadow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/alpine_meadow.rs",
       "set": "khm"
     },
     {
       "name": "Arctic Treeline",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/arctic_treeline.rs",
       "set": "khm"
     },
@@ -67082,16 +67082,16 @@
     {
       "name": "Barkchannel Pathway // Tidechannel Pathway",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/barkchannel_pathway_tidechannel_pathway.rs",
       "set": "khm"
     },
     {
       "name": "Blightstep Pathway // Searstep Pathway",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/blightstep_pathway_searstep_pathway.rs",
       "set": "khm"
     },
@@ -67106,8 +67106,8 @@
     {
       "name": "Darkbore Pathway // Slitherbore Pathway",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/darkbore_pathway_slitherbore_pathway.rs",
       "set": "khm"
     },
@@ -67130,8 +67130,8 @@
     {
       "name": "Glacial Floodplain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/glacial_floodplain.rs",
       "set": "khm"
     },
@@ -67154,24 +67154,24 @@
     {
       "name": "Hengegate Pathway // Mistgate Pathway",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/hengegate_pathway_mistgate_pathway.rs",
       "set": "khm"
     },
     {
       "name": "Highland Forest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/highland_forest.rs",
       "set": "khm"
     },
     {
       "name": "Ice Tunnel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/ice_tunnel.rs",
       "set": "khm"
     },
@@ -67202,8 +67202,8 @@
     {
       "name": "Rimewood Falls",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/rimewood_falls.rs",
       "set": "khm"
     },
@@ -67226,16 +67226,16 @@
     {
       "name": "Snowfield Sinkhole",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/snowfield_sinkhole.rs",
       "set": "khm"
     },
     {
       "name": "Sulfurous Mire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/sulfurous_mire.rs",
       "set": "khm"
     },
@@ -67258,16 +67258,16 @@
     {
       "name": "Volatile Fjord",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/volatile_fjord.rs",
       "set": "khm"
     },
     {
       "name": "Woodland Chasm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/woodland_chasm.rs",
       "set": "khm"
     },
