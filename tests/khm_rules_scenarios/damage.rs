@@ -322,6 +322,11 @@ fn toralf_excludes_each_exact_recipient_and_chains_a_new_amount_from_his_own_dam
         // An opponent can cause Toralf's trigger by damaging their own creature.
         hit(&mut g, p.other(), "Opt", first);
         assert_eq!(g.object_view(first).damage, 5);
+        for player in [p, p.other()] {
+            assert!(g.legal_actions().contains(&Action::ChooseTarget {
+                target: Target::Player(player)
+            }));
+        }
         reject(
             &mut g,
             Action::ChooseTarget {

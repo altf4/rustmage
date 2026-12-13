@@ -3381,15 +3381,24 @@ impl Game {
                 );
             }
             TargetRule::OtherThanEventObject { base, excluded } => {
-                let target_ref = match target {
-                    Target::Card(id) if lookup(id).is_some() => world.reference(id),
-                    _ => return false,
+                let Some(excluded) = excluded else {
+                    return false;
                 };
-                let distinct = excluded.is_some_and(|object| {
-                    target_ref != object
+                let target_ref = match target {
+                    Target::Card(id) | Target::Spell(id) => {
+                        if lookup(id).is_none() {
+                            return false;
+                        }
+                        Some(world.reference(id))
+                    }
+                    Target::Player(_) => None,
+                    Target::Stack(_) => self.bind_target(target).object,
+                };
+                let distinct = target_ref.is_none_or(|target_ref| {
+                    target_ref != excluded
                         && qualification
                             .and_then(|q| q.event_object)
-                            .filter(|event| event.object == object)
+                            .filter(|event| event.object == excluded)
                             .is_none_or(|event| {
                                 !event.graveyard_objects().any(|card| card == target_ref)
                             })
