@@ -25,6 +25,8 @@ mod red_green_discard_groups;
 mod red_green_exile_countdown;
 mod red_green_exile_counters;
 mod red_green_outcomes;
+mod red_green_payment_triggers;
+mod red_green_private_resolution;
 mod red_green_revealed_cast;
 mod reveal_and_damage;
 mod search_partitions;
