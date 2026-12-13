@@ -4497,6 +4497,8 @@ pub enum Instruction {
     AnimateRememberedPermanents(AnimationSpec),
     /// Freeze one target blueprint and every other currently controlled creature.
     CopyTargetToOtherControlledCreatures,
+    /// Freeze the same cohort, removing legendary as part of each copiable blueprint.
+    CopyTargetToOtherControlledCreaturesNonlegendary,
     /// One permanent copy effect over the frozen controlled nonland cohort.
     CopyControlledNonlandsFromTarget,
     /// Freeze one target Equipment, then copy it onto each controlled Equipment token until cleanup.
@@ -7650,6 +7652,12 @@ pub enum Instruction {
     },
     /// Place counters on matching permanents other than this exact source incarnation.
     PutOtherPermanentGroupCounters {
+        filters: &'static [BattlefieldFilter],
+        kind: CounterKind,
+        amount: u32,
+    },
+    /// Place counters on currently matching permanents that entered under this controller this turn.
+    PutGroupCountersOnControllerEntrants {
         filters: &'static [BattlefieldFilter],
         kind: CounterKind,
         amount: u32,

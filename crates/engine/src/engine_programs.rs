@@ -6973,10 +6973,21 @@ impl Game {
                     self.stage_copy_recipes(item.controller, recipes, 1, true);
                 }
                 Instruction::CopyControlledNonlandsFromTarget => {
-                    self.copy_target_to_controlled_cohort(&item, true);
+                    self.copy_target_to_controlled_cohort(
+                        &item,
+                        temporary_copy::ControlledCopyCohort::Nonlands,
+                    );
                 }
-                Instruction::CopyTargetToOtherControlledCreatures => {
-                    self.copy_target_to_other_controlled_creatures(&item);
+                Instruction::CopyTargetToOtherControlledCreatures
+                | Instruction::CopyTargetToOtherControlledCreaturesNonlegendary => {
+                    let nonlegendary = matches!(
+                        instruction,
+                        Instruction::CopyTargetToOtherControlledCreaturesNonlegendary
+                    );
+                    self.copy_target_to_controlled_cohort(
+                        &item,
+                        temporary_copy::ControlledCopyCohort::OtherCreatures { nonlegendary },
+                    );
                 }
                 Instruction::CopyControlledEquipmentTokensFromTargetUntilEndOfTurn => {
                     self.copy_controlled_equipment_tokens_from_target(&item);
@@ -17656,6 +17667,11 @@ impl Game {
                     filters,
                     kind,
                     amount,
+                }
+                | Instruction::PutGroupCountersOnControllerEntrants {
+                    filters,
+                    kind,
+                    amount,
                 } => {
                     let excluded = match instruction {
                         Instruction::PutOtherPermanentGroupCounters { .. } => {
@@ -17663,10 +17679,20 @@ impl Game {
                         }
                         _ => None,
                     };
+                    let controller_at_entry = matches!(
+                        instruction,
+                        Instruction::PutGroupCountersOnControllerEntrants { .. }
+                    );
                     let changes = self
                         .battlefield_group(&item, filters)
                         .into_iter()
-                        .filter(|&id| Some(self.object_ref(id)) != excluded)
+                        .filter(|&id| {
+                            let object = self.object_ref(id);
+                            Some(object) != excluded
+                                && (!controller_at_entry
+                                    || self.entry_controller_this_turn(object)
+                                        == Some(item.controller))
+                        })
                         .map(|id| (self.object_ref(id), Counters::of(kind, u64::from(amount))))
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);

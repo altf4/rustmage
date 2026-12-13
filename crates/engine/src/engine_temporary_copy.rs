@@ -4,6 +4,13 @@ use super::*;
 use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ControlledCopyCohort {
+    Nonlands,
+    OtherCreatures { nonlegendary: bool },
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct CopyTypes {
     pub replace: bool,
@@ -334,9 +341,6 @@ impl Game {
         };
         self.apply_temporary_copy(recipient, recipe, deadline);
     }
-    pub(super) fn copy_target_to_other_controlled_creatures(&mut self, item: &SpellView) {
-        self.copy_target_to_controlled_cohort(item, false);
-    }
     pub(super) fn copy_controlled_equipment_tokens_from_target(&mut self, item: &SpellView) {
         let Some(blueprint) = item.targets.iter().find_map(|bound| {
             bound.object.filter(|reference| {
@@ -365,7 +369,11 @@ impl Game {
             .collect();
         self.apply_temporary_copy_cohort(recipients, recipe, |_| CopyDeadline::EndOfTurn);
     }
-    pub(super) fn copy_target_to_controlled_cohort(&mut self, item: &SpellView, nonlands: bool) {
+    pub(super) fn copy_target_to_controlled_cohort(
+        &mut self,
+        item: &SpellView,
+        cohort: ControlledCopyCohort,
+    ) {
         let Some(blueprint) = item.targets.iter().find_map(|bound| {
             bound.object.filter(|reference| {
                 self.same_target_object(*bound) && self.on_battlefield(reference.card)
@@ -373,7 +381,11 @@ impl Game {
         }) else {
             return;
         };
-        let recipe = self.copiable_recipe(blueprint);
+        let mut recipe = self.copiable_recipe(blueprint);
+        if let ControlledCopyCohort::OtherCreatures { nonlegendary: true } = cohort {
+            recipe.overrides.get_or_insert(CopyOverrides::NONE).legendary = Some(false);
+        }
+        let nonlands = cohort == ControlledCopyCohort::Nonlands;
         // Both the recipe and recipients precede any copy/provider changes.
         let recipients = self
             .state
