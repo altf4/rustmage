@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "ed3cfe6f903c3bed2148ce7c1ce2dd9bb010ce47487929c76ad7b58d0cb0cc80",
+  "catalogue_version": "b8f1d646f39453dbed034f53933571fc329b496a657d4c44fc95beab409c9382",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8282,
+  "implemented_total": 8321,
   "token_definitions": 334,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -65530,8 +65530,8 @@
     {
       "name": "Brinebarrow Intruder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/brinebarrow_intruder.rs",
       "set": "khm"
     },
@@ -65546,16 +65546,16 @@
     {
       "name": "Cosmos Charger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/cosmos_charger.rs",
       "set": "khm"
     },
     {
       "name": "Cyclone Summoner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/cyclone_summoner.rs",
       "set": "khm"
     },
@@ -65594,8 +65594,8 @@
     {
       "name": "Frostpyre Arcanist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/frostpyre_arcanist.rs",
       "set": "khm"
     },
@@ -65610,8 +65610,8 @@
     {
       "name": "Glimpse the Cosmos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/glimpse_the_cosmos.rs",
       "set": "khm"
     },
@@ -65642,8 +65642,8 @@
     {
       "name": "Inga Rune-Eyes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/inga_rune_eyes.rs",
       "set": "khm"
     },
@@ -65658,8 +65658,8 @@
     {
       "name": "Littjara Kinseekers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/littjara_kinseekers.rs",
       "set": "khm"
     },
@@ -65674,24 +65674,24 @@
     {
       "name": "Mistwalker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/mistwalker.rs",
       "set": "khm"
     },
     {
       "name": "Mystic Reflection",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/mystic_reflection.rs",
       "set": "khm"
     },
     {
       "name": "Orvar, the All-Form",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/orvar_the_all_form.rs",
       "set": "khm"
     },
@@ -65714,16 +65714,16 @@
     {
       "name": "Reflections of Littjara",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/reflections_of_littjara.rs",
       "set": "khm"
     },
     {
       "name": "Run Ashore",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/run_ashore.rs",
       "set": "khm"
     },
@@ -65746,16 +65746,16 @@
     {
       "name": "Strategic Planning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/strategic_planning.rs",
       "set": "khm"
     },
     {
       "name": "Undersea Invader",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/undersea_invader.rs",
       "set": "khm"
     },
@@ -65818,8 +65818,8 @@
     {
       "name": "Draugr Necromancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/draugr_necromancer.rs",
       "set": "khm"
     },
@@ -65850,8 +65850,8 @@
     {
       "name": "Dream Devourer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/dream_devourer.rs",
       "set": "khm"
     },
@@ -65906,8 +65906,8 @@
     {
       "name": "Hailstorm Valkyrie",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/hailstorm_valkyrie.rs",
       "set": "khm"
     },
@@ -65930,16 +65930,16 @@
     {
       "name": "Jarl of the Forsaken",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/jarl_of_the_forsaken.rs",
       "set": "khm"
     },
     {
       "name": "Karfell Kennel-Master",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/karfell_kennel_master.rs",
       "set": "khm"
     },
@@ -65962,8 +65962,8 @@
     {
       "name": "Priest of the Haunted Edge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/priest_of_the_haunted_edge.rs",
       "set": "khm"
     },
@@ -66010,8 +66010,8 @@
     {
       "name": "Skemfar Shadowsage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/skemfar_shadowsage.rs",
       "set": "khm"
     },
@@ -66026,8 +66026,8 @@
     {
       "name": "Tergrid, God of Fright // Tergrid's Lantern",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/tergrid_god_of_fright_tergrid_s_lantern.rs",
       "set": "khm"
     },
@@ -66042,8 +66042,8 @@
     {
       "name": "Valki, God of Lies // Tibalt, Cosmic Impostor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/valki_god_of_lies_tibalt_cosmic_impostor.rs",
       "set": "khm"
     },
@@ -66098,8 +66098,8 @@
     {
       "name": "Basalt Ravager",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/basalt_ravager.rs",
       "set": "khm"
     },
@@ -66234,8 +66234,8 @@
     {
       "name": "Goldspan Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/goldspan_dragon.rs",
       "set": "khm"
     },
@@ -66258,8 +66258,8 @@
     {
       "name": "Magda, Brazen Outlaw",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/magda_brazen_outlaw.rs",
       "set": "khm"
     },
@@ -66394,16 +66394,16 @@
     {
       "name": "Battle Mammoth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/battle_mammoth.rs",
       "set": "khm"
     },
     {
       "name": "Blessing of Frost",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/blessing_of_frost.rs",
       "set": "khm"
     },
@@ -66450,8 +66450,8 @@
     {
       "name": "Esika, God of the Tree // The Prismatic Bridge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/esika_god_of_the_tree_the_prismatic_bridge.rs",
       "set": "khm"
     },
@@ -66578,8 +66578,8 @@
     {
       "name": "Old-Growth Troll",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/old_growth_troll.rs",
       "set": "khm"
     },
@@ -66682,16 +66682,16 @@
     {
       "name": "Vorinclex, Monstrous Raider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/vorinclex_monstrous_raider.rs",
       "set": "khm"
     },
     {
       "name": "Aegar, the Freezing Flame",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/aegar_the_freezing_flame.rs",
       "set": "khm"
     },
@@ -66810,8 +66810,8 @@
     {
       "name": "Kardur, Doomscourge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/kardur_doomscourge.rs",
       "set": "khm"
     },
@@ -66842,8 +66842,8 @@
     {
       "name": "Koll, the Forgemaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/koll_the_forgemaster.rs",
       "set": "khm"
     },
@@ -66858,16 +66858,16 @@
     {
       "name": "Maja, Bretagard Protector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/maja_bretagard_protector.rs",
       "set": "khm"
     },
     {
       "name": "Moritte of the Frost",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/moritte_of_the_frost.rs",
       "set": "khm"
     },
@@ -66906,8 +66906,8 @@
     {
       "name": "Sarulf, Realm Eater",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/sarulf_realm_eater.rs",
       "set": "khm"
     },
@@ -66946,8 +66946,8 @@
     {
       "name": "Vega, the Watcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/vega_the_watcher.rs",
       "set": "khm"
     },
@@ -66978,8 +66978,8 @@
     {
       "name": "Cosmos Elixir",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/cosmos_elixir.rs",
       "set": "khm"
     },
