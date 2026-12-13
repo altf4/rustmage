@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "02d97765607255488883eba5b98b75cffbd41cf89eae10ae09ab558d448a03c1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/dungeons/DungeonOfTheMadMageDungeon.java",
   "java_sha256": "92c8b1bdabe8769cbeee081f48fb35d83158452177a4237164664ace7b2bbdab",

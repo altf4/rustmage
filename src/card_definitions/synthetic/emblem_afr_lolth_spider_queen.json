@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "78a6dec6a067247eb3d9ed1d83c22e070b7b3c0d2067d0cdbf416efc153a8e7a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/LolthSpiderQueenEmblem.java",
   "java_sha256": "522ed89ec5202720822b98b221624d18e7ebec08a24026d0e5611a4653cba1ee",

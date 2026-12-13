@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "c0a444a862adec265b247d70ebec94b93b5a82b4c1b686575b490bcca7b8812d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/VecnaToken.java",
   "java_sha256": "0580de1b3b11b8df55233f6b63b730b510f15c25f672cdfb000a8de362207520",

@@ -4,7 +4,7 @@
   "oracle_id": "169a26d2-7bc9-4403-9c92-98d4bd5ca4f3",
   "facts_sha256": "0f00ef5a9e6a72ab439b4742b78b04275dcc63d16333d7ad68ea22bbf16b1fe6",
   "physical_metadata_sha256": "30ff189646b3a4cebc3a327bea7f1f97786cd8ea4f4bc779c15d661372dfc669",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TempleOfTheDragonQueen.java",
   "java_sha256": "fb3f6dfb927baed97fb39e4cc583fdca169c805adf38e13a93184d1038a65feb",

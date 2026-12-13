@@ -4,7 +4,7 @@
   "oracle_id": "91df4cf5-d7ec-4fcd-87ed-e075ef6ceba9",
   "facts_sha256": "7a4ce1782f6437ed0988de345454550d8545e9fea02107489054de074ed280ba",
   "physical_metadata_sha256": "7d18301076c499a07f453b2f4b83d8540d0837fce5ea808a01f3d439b0257442",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheDeckOfManyThings.java",
   "java_sha256": "806c948088dbcf058889ec5483ccc2b0bfe7ebcc03743bcba85485ef635bc4f8",

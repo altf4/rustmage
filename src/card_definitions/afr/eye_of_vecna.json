@@ -4,7 +4,7 @@
   "oracle_id": "371a7bbf-5890-46d8-ae57-f020c103b465",
   "facts_sha256": "addd826fdd65bea4477f0789cb24c4265985f4e3228a2b097b317dc0203d0113",
   "physical_metadata_sha256": "9dde9056c8d0881adf1697b08abfa4a3fc317efb4c7a1effb7ea81046463da50",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EyeOfVecna.java",
   "java_sha256": "1dc9cb25406f23cba10b719e9b9274d7865d0d78ac466f438ae60d6c49d8e147",

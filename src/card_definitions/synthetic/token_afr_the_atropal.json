@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "b653c89c629fe55675d37083b18f831e119efba02700007f5810d0a5e4dbe6e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/TheAtropalToken.java",
   "java_sha256": "6b53dee37258d55728905ee5c041300b0fb5d869418b565fea17baf1f235a9bb",

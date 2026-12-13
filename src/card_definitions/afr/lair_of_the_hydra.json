@@ -4,7 +4,7 @@
   "oracle_id": "126e9140-2c05-4c00-8b01-5653456c736a",
   "facts_sha256": "2ab2048f983c70bf773a33773849af6cc1cfde1a8b03c08572c64614cb9dbe46",
   "physical_metadata_sha256": "af16d896d8aa4580f065ef03af87fb5a40ba310d5879b5b40efe9da807191cbb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LairOfTheHydra.java",
   "java_sha256": "95a544485f76d3cad4b980669dc67b251f1ff79a59e3df902623ebd5f4f0f9d2",

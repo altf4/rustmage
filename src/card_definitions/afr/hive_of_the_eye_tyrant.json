@@ -4,7 +4,7 @@
   "oracle_id": "d17163d4-dd43-4de6-b7cf-576448160b7f",
   "facts_sha256": "79c0c7e808412d8f855f22d109b1a8a360c60dc0a03a29e046326c2f6d0c7173",
   "physical_metadata_sha256": "c5780bf5fd0136aaaa6e3e12ea279a6b38a6932c214b32b436b59747d3e4f896",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HiveOfTheEyeTyrant.java",
   "java_sha256": "b7954db5b850887a8a5d5d590eca8e661e62aa518356e9ce042e4d8976241280",

@@ -4,7 +4,7 @@
   "oracle_id": "63c04040-e109-494e-baa6-c639a6c9a996",
   "facts_sha256": "2edf9b787173d269ceac1d28a1188257b660704cb8b670136637142b37730978",
   "physical_metadata_sha256": "c6b0883f2ff50eb848dedd68ad415b798f1c7f2ca25a8714b2b790f1d0fb052c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BagOfHolding.java",
   "java_sha256": "33b2008f577b824ee838fe64703055631603222312c320ba93db401768165493",

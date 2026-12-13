@@ -4,7 +4,7 @@
   "oracle_id": "3df26058-c58d-4869-ae32-922d28c3aca2",
   "facts_sha256": "78c058dfff3212db83de92f6cd1ec7e6668384cb447a05df9428a1d759086015",
   "physical_metadata_sha256": "222c1e30fe7e169d879c942ea9aafb2646e77158351fb6a8110a3fa623d1a376",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TreasureChest.java",
   "java_sha256": "764951c2954985377b35c6edf6a244b74802ca09ec99881c3187888b82329f10",

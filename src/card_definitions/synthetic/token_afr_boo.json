@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "4223f9130d32a129f18ec4c425dde1e06aab5f1e5afea00a037ef0593c56e798",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/BooToken.java",
   "java_sha256": "5892a4d2225242f7eddd8fbef138f073dcf486e83070dbc6b1b5a4c9dff624f0",

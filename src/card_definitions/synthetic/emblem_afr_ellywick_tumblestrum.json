@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "19fd58702eca2f3bb122a6d27eb7ca8786495bee81d1c0f970eb5722f17b0d67",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/EllywickTumblestrumEmblem.java",
   "java_sha256": "4a1c277a75bc6a67639ef1668dfba9a00439cc60f0530d051efdb4284ec48b85",

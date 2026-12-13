@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "aa10e1aaafb4c5f2b3acde7bb6b7703a3ab1c417e9d9c3a346204af42460472b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/GuenhwyvarToken.java",
   "java_sha256": "58aa288e310228febfb0f17f2e1ee923b3afa52556f7dfa58ddb677a5a1f61d5",

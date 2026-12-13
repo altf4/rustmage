@@ -4,7 +4,7 @@
   "oracle_id": "d895df97-e7e7-4f15-a79b-0ce8f1a252d3",
   "facts_sha256": "dc596e5406468103ad734baf89776d5b1e2cd280afba428dd3ed03893c28509d",
   "physical_metadata_sha256": "89c990a25107f532926cbec887c3eeb668852803d0488bdad171089bdb634c81",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpareDagger.java",
   "java_sha256": "84c892016e48396fe29d0528353b187b58f542b7bbc123c6ba3bf3409ae6e9fa",

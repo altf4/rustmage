@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "4aff3a19c093ae942cda2f4c66457fd052244284a7cc3b7a880363764bbe74ff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/IcingdeathFrostTongueToken.java",
   "java_sha256": "de23a3afc704e5610176080cfaa941eef12152b7424bc772218ff3b530028b6a",

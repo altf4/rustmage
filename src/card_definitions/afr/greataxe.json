@@ -4,7 +4,7 @@
   "oracle_id": "843f3373-b8ef-416c-9163-aa1aa6b4a51d",
   "facts_sha256": "2139b1d2965974f81831339339dba559b44373196fbd9d9ba2bbedbe97ab48bf",
   "physical_metadata_sha256": "38185d8e03fda238ec55acde35076f07e76f819b28fb78ec94015ea76e0fa08d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/Greataxe.java",
   "java_sha256": "e3240d51313279e0703d79d113151274e8b50b60f69c0bf2b4b8f65b2d8fd205",

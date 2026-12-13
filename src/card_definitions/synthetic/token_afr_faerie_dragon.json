@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "06b108ce5b52a463121dc98b99e73ea0ab4e7de39ae123f0cfb21e14fe62436e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/FaerieDragonToken.java",
   "java_sha256": "d43f1f80c1d022cc5a62343ae61cf0c51c65167c9448fc83d7a4ae4daed535dc",

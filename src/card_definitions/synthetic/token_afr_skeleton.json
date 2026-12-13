@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "6be23b378ad91941ea07e396006015a1a55b04f4b7483e38b7f4f8fbd83c3867",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/SkeletonToken.java",
   "java_sha256": "d5e277c5ecb1f9d59b4771a04f5e1a5be5529379d22af525d5a2ae70e8d50fa9",

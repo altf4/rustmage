@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "f54cf9ee27c9724be7feac2e3e62971c21ec8eb0f1fc468496a950158efb8666",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/DogIllusionToken.java",
   "java_sha256": "6bb926f238fce3a0e73a33e3a65706d95000fd3c82a198becb0b595ccb9e6a0c",

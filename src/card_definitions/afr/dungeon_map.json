@@ -4,7 +4,7 @@
   "oracle_id": "20f1bba5-d398-4d6e-a76a-75e29df42aec",
   "facts_sha256": "3174b247d206ebb348d9aed0a64666e573de61df05573231ea5fd0d49e3cd7c6",
   "physical_metadata_sha256": "0fae34500964a690299163ba337e1e9f6a8e7952d3b98e15ebf12bd7fa939f10",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DungeonMap.java",
   "java_sha256": "7c8effb2919b0f5df456ac38df0cea79eba7ebc1876d3dc6409d5d7219a6d079",

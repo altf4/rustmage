@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "1b528f5f92f0111ea43308ee6a0252ae7e6b47d113885cd57fd5b98ae3753855",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/dungeons/TombOfAnnihilationDungeon.java",
   "java_sha256": "4f8698afc979f25466a36d8f92f26c0340820ac2056a9571155b95930c52c1ed",

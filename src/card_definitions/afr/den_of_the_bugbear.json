@@ -4,7 +4,7 @@
   "oracle_id": "f451b8f0-1ff5-4e8d-9f30-9352d83ed687",
   "facts_sha256": "e153ba9b1c24626b9af82cdbd73ece44f0e6e8de3896122a1ec644142c710646",
   "physical_metadata_sha256": "d53376b50760caaaf97372ca01333ec4f43b2f5791575ed2abc467752b65e17f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DenOfTheBugbear.java",
   "java_sha256": "665afdf16d83248492b152e5f54c14a320d86008e1f3661ac17f48a849ef5825",

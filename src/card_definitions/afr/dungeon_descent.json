@@ -4,7 +4,7 @@
   "oracle_id": "f086a63c-0c62-4674-bd27-82e7aed12b1a",
   "facts_sha256": "aaac3670102745554939ad25266d5f4ed01e8e54f9afa56d796e14a083c342d5",
   "physical_metadata_sha256": "f2c091ed40eaf6b8b80cf5c212fdf558bd341d552170056589c4719ad47afcb5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DungeonDescent.java",
   "java_sha256": "ccd5e1b52504d8786cc9a5ce15903b5228d9a96bd3d3941b8a95536255f6d280",

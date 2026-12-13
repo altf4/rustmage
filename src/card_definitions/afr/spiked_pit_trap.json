@@ -4,7 +4,7 @@
   "oracle_id": "a0aa1aa1-f011-4c65-9886-95521947beef",
   "facts_sha256": "123109fda789bb6a63582e7110c7180870334954bb3792febb56d247045a0439",
   "physical_metadata_sha256": "3d01005629eae60f316a73b1e6b2ed80aa081e91a6e0a00f32f28be40ddfedbc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpikedPitTrap.java",
   "java_sha256": "ee0a22ba21bdc854dfe17fb6b6ff590eafaf90166a5e2be512a7674623159057",

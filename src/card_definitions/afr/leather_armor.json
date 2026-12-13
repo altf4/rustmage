@@ -4,7 +4,7 @@
   "oracle_id": "7a6ce270-c261-422f-845f-11c22602a274",
   "facts_sha256": "f551f4162a58a3bfd4cdad5f6a541e8f91d5762bead2ed03dcba5d18e53beeea",
   "physical_metadata_sha256": "0cceb4c32cb7573098840bf43286b48930ffecec265a2ad457399e8ca46f6e97",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LeatherArmor.java",
   "java_sha256": "e962b7148a07c22ad6b03e0772fedde5c88f6cbb5377e1a9e24bf8bd1a661652",

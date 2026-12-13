@@ -4,7 +4,7 @@
   "oracle_id": "1e4146d2-cfa0-4f5e-9761-3c83519b90c3",
   "facts_sha256": "7ac895dcb3cb8854a42fc5f69aa4b14cfdd5589a184a19f09d3e4650b4433d4b",
   "physical_metadata_sha256": "b401f12d6d2f55145771a30e2ecc9061b6c419f50a5763c95593ce1ba9bcbcd3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CaveOfTheFrostDragon.java",
   "java_sha256": "90c2db40a9ae0e1896a3b49393211b6f6799cd618dd58e3e21952cca9738bd46",

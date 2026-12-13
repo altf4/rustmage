@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "df456702e21a06fefa06045bb1ebbc69c39915b77ec73759b75a3ec87286c72e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/dungeons/LostMineOfPhandelverDungeon.java",
   "java_sha256": "666cceba4f43c4ade8d1d77d0816a44941878d5575691cf6b84a1a41e1a6a7a6",

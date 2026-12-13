@@ -4,7 +4,7 @@
   "oracle_id": "43990801-ed4a-49ff-a96e-03faa302214f",
   "facts_sha256": "841ad20f4ad8549c46fc4fea9524e309ef10e6b16e4bfdfa1a772d4393f491c3",
   "physical_metadata_sha256": "831647ee9eafe76abc283ca93e586aa86abc12852e62919e0842aa2c20ed7e58",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IronGolem.java",
   "java_sha256": "c7d625977774a1862a6696d8d51a2d6d30ab8e57adc1666e8bfb12e49f37a8e1",

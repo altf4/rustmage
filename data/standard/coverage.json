@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "6eae0bbe1da49f86d506c6ae2ff50e906ec6ee6178808d4725cbbf211aa5e103",
+  "catalogue_version": "4e886d42d9539c456501318191876fb43642f10e713417f5a8f4d3a5ec05fb7a",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7594,
+  "implemented_total": 7615,
   "token_definitions": 319,
   "emblem_definitions": 28,
   "adventure_definitions": 75,
@@ -62826,168 +62826,168 @@
     {
       "name": "Bag of Holding",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/bag_of_holding.rs",
       "set": "afr"
     },
     {
       "name": "The Deck of Many Things",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/the_deck_of_many_things.rs",
       "set": "afr"
     },
     {
       "name": "Dungeon Map",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/dungeon_map.rs",
       "set": "afr"
     },
     {
       "name": "Eye of Vecna",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/eye_of_vecna.rs",
       "set": "afr"
     },
     {
       "name": "Fifty Feet of Rope",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/fifty_feet_of_rope.rs",
       "set": "afr"
     },
     {
       "name": "Greataxe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/greataxe.rs",
       "set": "afr"
     },
     {
       "name": "Hand of Vecna",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/hand_of_vecna.rs",
       "set": "afr"
     },
     {
       "name": "Iron Golem",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/iron_golem.rs",
       "set": "afr"
     },
     {
       "name": "Leather Armor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/leather_armor.rs",
       "set": "afr"
     },
     {
       "name": "Mimic",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/mimic.rs",
       "set": "afr"
     },
     {
       "name": "Spare Dagger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/spare_dagger.rs",
       "set": "afr"
     },
     {
       "name": "Spiked Pit Trap",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/spiked_pit_trap.rs",
       "set": "afr"
     },
     {
       "name": "Treasure Chest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/treasure_chest.rs",
       "set": "afr"
     },
     {
       "name": "Cave of the Frost Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/cave_of_the_frost_dragon.rs",
       "set": "afr"
     },
     {
       "name": "Den of the Bugbear",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/den_of_the_bugbear.rs",
       "set": "afr"
     },
     {
       "name": "Dungeon Descent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/dungeon_descent.rs",
       "set": "afr"
     },
     {
       "name": "Hall of Storm Giants",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/hall_of_storm_giants.rs",
       "set": "afr"
     },
     {
       "name": "Hive of the Eye Tyrant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/hive_of_the_eye_tyrant.rs",
       "set": "afr"
     },
     {
       "name": "Lair of the Hydra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/lair_of_the_hydra.rs",
       "set": "afr"
     },
     {
       "name": "Temple of the Dragon Queen",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/temple_of_the_dragon_queen.rs",
       "set": "afr"
     },
     {
       "name": "Treasure Vault",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/treasure_vault.rs",
       "set": "afr"
     }

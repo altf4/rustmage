@@ -4,7 +4,7 @@
   "oracle_id": "3c43efd6-b1a8-452c-ae20-9a936c3340ab",
   "facts_sha256": "9c6b2142f3b737472ffc95d0d993303292d23ea11f6e47f8a0ee46b8d99016a7",
   "physical_metadata_sha256": "cc6b180f52ffa364c4dbe5f8ec0ee01e7b33955fc6da43923c60589bc4a1b87d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TreasureVault.java",
   "java_sha256": "024aee977d54bb0a2941f8fcd4c3f418cadff305aeb4b56d08f17b870a337abf",

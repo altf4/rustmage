@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "6ae57900e08ee740cfc5fd52a9694f5b55b50bef6a85ad6d4f289d140c649634",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/MordenkainenEmblem.java",
   "java_sha256": "d25d8545a2c521f159531ac39b54a26da7153df77c19c274bfc20780626c7bf0",

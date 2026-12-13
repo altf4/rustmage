@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "bb764a32ebe26653efd85cc523de3263ae6fdf0895fad99fe05896e5979e1b77",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/ZarielArchdukeOfAvernusEmblem.java",
   "java_sha256": "c12a3eb6551d30ecdef41f42effa5ed8b09e2447d0e80b491297745873bdd112",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "2753d0799f7bf1a224ada50b7760c1056ce6ca770a1d4c6052c1cc0c6247e525",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/LolthSpiderToken.java",
   "java_sha256": "342778c77c9b33998d0aa29615b77f9d29d44a5af310d3ff8541371afedd983e",

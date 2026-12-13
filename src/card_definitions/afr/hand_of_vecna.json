@@ -4,7 +4,7 @@
   "oracle_id": "3b7f0dd3-5b4c-4ac0-a43a-ddc62a44663e",
   "facts_sha256": "b5dbc3b1f39848da2ec1030c1b38edbf11515724303f9e5bdabb8d16e2bb1dfc",
   "physical_metadata_sha256": "c29c4139d32cb3f007468887cded5fb15455b6f51c7b8571bbbccd11cc7785d9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HandOfVecna.java",
   "java_sha256": "a76483e60126c6550a46f18dbd12c7088e2e698ba443da9d4bec20dd308a692e",
