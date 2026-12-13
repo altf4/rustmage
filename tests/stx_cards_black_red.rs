@@ -1,6 +1,7 @@
 use crate::support::*;
 use rustmage_core::{cards::*, engine::*};
 
+mod classroom;
 mod red_payments;
 
 fn identity(id: u16) -> Card {
@@ -10,6 +11,25 @@ fn identity(id: u16) -> Card {
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);
+}
+
+fn activation(card: CardId, ability: u16) -> Action {
+    Action::AnnounceActivate {
+        card,
+        ability,
+        counter_payment: Counters::default(),
+    }
+}
+
+fn active_tokens(game: &Game, player: Player, card: Card) -> Vec<CardId> {
+    game.observe(player)
+        .objects
+        .iter()
+        .filter(|o| {
+            o.zone == Zone::Battlefield && o.controller == player && o.is_token() && o.card == card
+        })
+        .map(|o| o.id)
+        .collect()
 }
 
 fn finish_targets(game: &mut Game) {
