@@ -21,6 +21,84 @@ fn select(game: &mut Game, card: CardId) {
 }
 
 #[test]
+fn the_player_controlling_both_choices_sees_both_private_looks_before_committing_either() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &REVEAL)]);
+    let active = Player::P0;
+    let controller = active.other();
+    let mut game = scenario(active);
+    let first = [
+        Card::Mountain,
+        Card::Island,
+        Card::Shock,
+        Card::Forest,
+        Card::GrizzlyBears,
+    ]
+    .map(|card| spawn(&mut game, active, card, Zone::Library));
+    let second = [
+        Card::Island,
+        Card::Shock,
+        Card::Swamp,
+        Card::GoblinPiker,
+        Card::Plains,
+    ]
+    .map(|card| spawn(&mut game, controller, card, Zone::Library));
+    game.schedule_player_control(active, controller, false);
+    game.begin_player_control_turn();
+    let spell = spawn(&mut game, active, Card::Divination, Zone::Hand);
+    cast(&mut game, spell, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let root = game.snapshot();
+    for (owner, choosing, other) in [(active, first, second), (controller, second, first)] {
+        assert_eq!(game.actor(), Some(controller));
+        let view = game.observe(controller).library_selection.unwrap();
+        assert_eq!(
+            view.other_private_look
+                .iter()
+                .map(|o| o.id)
+                .collect::<Vec<_>>(),
+            other.into_iter().rev().collect::<Vec<_>>()
+        );
+        assert_eq!(
+            view.remaining.iter().map(|o| o.id).collect::<Vec<_>>(),
+            choosing.into_iter().rev().collect::<Vec<_>>()
+        );
+        assert!(view.candidates.iter().all(|r| choosing.contains(&r.card)));
+        let observed = game.observe(active);
+        assert!(observed.actions.is_empty());
+        let own = observed.library_selection.unwrap();
+        assert!(own.other_private_look.is_empty());
+        assert!(
+            own.remaining
+                .iter()
+                .chain(&own.selected)
+                .all(|o| o.owner == active)
+        );
+        reject(&mut game, Action::SelectLibrary { card: other[0] });
+        if owner == active {
+            select(&mut game, first[2]);
+            assert!(game.observe(controller).revealed_library_batch.is_empty());
+        } else {
+            assert_eq!(
+                game.observe(controller).revealed_library_batch[0].id,
+                first[2]
+            );
+            select(&mut game, second[4]);
+        }
+        act(&mut game, Action::FinishLibrarySelection);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(first[2]).zone, Zone::Hand);
+    assert_eq!(game.object_view(second[4]).zone, Zone::Hand);
+    game.restore(&root).unwrap();
+    act(&mut game, Action::FinishLibrarySelection);
+    act(&mut game, Action::FinishLibrarySelection);
+    settle(&mut game);
+    assert_eq!(game.object_view(first[2]).zone, Zone::Library);
+    assert_eq!(game.object_view(second[4]).zone, Zone::Library);
+}
+
+#[test]
 fn private_looks_are_simultaneous_and_earlier_reveals_are_public_before_either_hand_changes() {
     let opt = Card::from_name("Opt").unwrap();
     let _rules = fixture_rules::activate(&[(opt, &REVEAL)]);

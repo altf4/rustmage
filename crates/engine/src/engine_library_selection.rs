@@ -145,6 +145,10 @@ pub struct LibrarySelectionView {
     /// Each player privately sees their own cards while selection proceeds in turn order.
     #[serde(skip_serializing_if = "is_false")]
     pub simultaneous_look: bool,
+    /// Other owner's simultaneous look, in library order, when the viewer can see both.
+    /// Candidate actions still belong exclusively to the pending selection.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub other_private_look: Vec<ObjectView>,
     pub destination: &'static str,
     pub remainder: &'static str,
 }
@@ -2071,6 +2075,26 @@ impl Game {
             reveal: f.spec.reveal,
             public: f.public,
             simultaneous_look: f.completion == LibrarySelectionCompletion::RevealHandsInTurnOrder,
+            other_private_look: current
+                .other_reveal
+                .as_deref()
+                .filter(|other| {
+                    self.shares_information(viewer, current.owner)
+                        && self.shares_information(viewer, other.owner)
+                })
+                .into_iter()
+                .flat_map(|other| {
+                    self.state.players[other.owner.index()]
+                        .library
+                        .iter()
+                        .rev()
+                        .filter(|&&id| {
+                            let exact = self.object_ref(id);
+                            other.remaining.contains(&exact) || other.selected.contains(&exact)
+                        })
+                        .map(|&id| self.object_view(id))
+                })
+                .collect(),
             destination: match f.destination {
                 _ if f
                     .alternating
