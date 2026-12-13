@@ -290,7 +290,20 @@ fn the_life_gain_happens_before_the_optional_two_card_discard_and_three_draws() 
             finish(&mut declined);
             assert_eq!(declined.state.players[p.index()].cards_drawn_this_turn, 0);
             checked(&mut g, Action::Discard { card: hand[0] });
-            reject(&mut g, Action::DeclineEffectPayment);
+            assert_eq!(g.object_view(hand[0]).zone, Zone::Hand);
+            reject(&mut g, Action::Discard { card: hand[0] });
+            let mut partial = g.clone();
+            checked(&mut partial, Action::DeclineEffectPayment);
+            finish(&mut partial);
+            assert_eq!(
+                partial.state.players[p.index()].cards_discarded_this_turn,
+                0
+            );
+            assert_eq!(partial.state.players[p.index()].cards_drawn_this_turn, 0);
+            assert!(
+                hand.iter()
+                    .all(|&id| partial.object_view(id).zone == Zone::Hand)
+            );
             checked(&mut g, Action::Discard { card: hand[1] });
         }
         finish(&mut g);

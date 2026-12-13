@@ -46,10 +46,12 @@ fn the_current_attackers_power_sets_the_private_seven_card_free_cast_ceiling() {
         "Grizzly Bears",
     ]
     .map(|n| put(&mut g, p, n, Zone::Library));
+    let forest = put(&mut g, p, "Forest", Zone::Battlefield);
     attack(&mut g, dragon);
     assert!(!g.object_view(dragon).tapped);
     let mut large = g.clone();
     let buff = put(&mut large, p, "Giant Growth", Zone::Hand);
+    checked(&mut large, Action::TapMana { card: forest });
     begin_cast(&mut large, buff, None, None, &[Target::Card(dragon)]);
     reach(&mut large, |g| g.observe(p).library_cast_look.is_some());
     assert!(
@@ -119,9 +121,10 @@ fn doubling_entry_counters_and_the_optional_attack_form_apply_to_other_friendly_
     );
     next_main(&mut g);
     next_main(&mut g);
-    g.state.players[p.index()].mana = [4; 6];
+    let forest = put(&mut g, p, "Forest", Zone::Battlefield);
     attack(&mut g, dragon);
     let buff = put(&mut g, p, "Giant Growth", Zone::Hand);
+    checked(&mut g, Action::TapMana { card: forest });
     begin_cast(&mut g, buff, None, None, &[Target::Card(dragon)]);
     reach(&mut g, |g| {
         g.legal_actions()

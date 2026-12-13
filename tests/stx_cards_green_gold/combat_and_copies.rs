@@ -317,8 +317,10 @@ fn an_attack_cost_reduction_uses_the_muses_own_power_at_resolution_and_only_the_
     let p = Player::P1;
     let mut g = scenario(p);
     let muse = put(&mut g, p, "Maelstrom Muse", Zone::Battlefield);
+    let forest = put(&mut g, p, "Forest", Zone::Battlefield);
     declare(&mut g, &[muse]);
     let grow = put(&mut g, p, "Giant Growth", Zone::Hand);
+    checked(&mut g, Action::TapMana { card: forest });
     begin_cast(&mut g, grow, None, None, &[Target::Card(muse)]);
     finish(&mut g);
     let reduction = |g: &Game| {
