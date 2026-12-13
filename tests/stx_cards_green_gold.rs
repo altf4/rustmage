@@ -1,6 +1,7 @@
 use crate::support::{act, choose, pay};
 use rustmage_core::{cards::*, engine::*};
 
+mod graveyard;
 mod ordinary_spells;
 mod payments_tokens;
 
