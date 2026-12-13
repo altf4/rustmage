@@ -86,6 +86,9 @@ impl Game {
         player: Player,
     ) -> bool {
         match subject {
+            DamageSubject::CreatureToController => {
+                dealer.facts.is_creature() && player == source.controller
+            }
             DamageSubject::AnySources | DamageSubject::AnyNoncombatSources => true,
             DamageSubject::ControlledNoncombatSources => dealer.controller == source.controller,
             DamageSubject::ControlledSubtypes(subtypes) => {

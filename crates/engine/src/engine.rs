@@ -9815,6 +9815,7 @@ impl Game {
                     EntryTapped::PayLife(_)
                         | EntryTapped::UnlessBehold(_)
                         | EntryTapped::UnlessRevealOrControlSubtype(_)
+                        | EntryTapped::UnlessRevealEitherSubtype(..)
                 ) || self.state.objects[card as usize]
                     .card
                     .entry_choice()
@@ -12397,6 +12398,7 @@ impl Game {
                             EntryTapped::PayLife(_)
                                 | EntryTapped::UnlessBehold(_)
                                 | EntryTapped::UnlessRevealOrControlSubtype(_)
+                                | EntryTapped::UnlessRevealEitherSubtype(..)
                         ),
                     "choice-bearing entry must be staged"
                 );
@@ -12544,7 +12546,8 @@ impl Game {
             EntryTapped::Never
             | EntryTapped::PayLife(_)
             | EntryTapped::UnlessBehold(_)
-            | EntryTapped::UnlessRevealOrControlSubtype(_) => false,
+            | EntryTapped::UnlessRevealOrControlSubtype(_)
+            | EntryTapped::UnlessRevealEitherSubtype(..) => false,
             EntryTapped::UnlessPlainsOrIsland => {
                 !self.state.objects.iter().enumerate().any(|(id, o)| {
                     o.zone == Zone::Battlefield
@@ -12636,6 +12639,7 @@ impl Game {
                     EntryTapped::PayLife(_)
                         | EntryTapped::UnlessBehold(_)
                         | EntryTapped::UnlessRevealOrControlSubtype(_)
+                        | EntryTapped::UnlessRevealEitherSubtype(..)
                 ),
             "choice-bearing entry must be staged"
         );

@@ -9,6 +9,7 @@ pub enum EntryTapKind {
     PayLife(u32),
     Behold(&'static str),
     RevealOrControl(&'static str),
+    RevealEitherSubtype(&'static str, &'static str),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -44,6 +45,7 @@ pub struct EntryTapView {
 pub(super) enum EntryReveal {
     Behold(&'static str),
     RevealOrControl(&'static str),
+    RevealEitherSubtype(&'static str, &'static str),
     CounterIfRevealOrControl(&'static str, CounterKind),
 }
 
@@ -62,7 +64,9 @@ impl EntryReveal {
                     movement.counters.add(kind, 1);
                 }
             }
-            Self::Behold(_) | Self::RevealOrControl(_) => movement.tapped |= !satisfied,
+            Self::Behold(_) | Self::RevealOrControl(_) | Self::RevealEitherSubtype(..) => {
+                movement.tapped |= !satisfied;
+            }
         }
     }
     pub(super) fn options<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -73,6 +77,26 @@ impl EntryReveal {
     ) -> (Vec<ObjectRef>, bool) {
         let subtype = match self {
             Self::Behold(s) | Self::RevealOrControl(s) | Self::CounterIfRevealOrControl(s, _) => s,
+            Self::RevealEitherSubtype(a, b) => {
+                // All incoming cards are still in their original zones during this choice.
+                let options = (0..world.game().state.objects.len())
+                    .filter_map(|index| {
+                        let id = index as CardId;
+                        let object = world.object(id);
+                        if object.zone != Zone::Hand
+                            || object.owner != movement.controller
+                            || !object.is_card()
+                        {
+                            return None;
+                        }
+                        let types = world.subtypes(id);
+                        let definition = world.definition(id);
+                        (types.has(definition, a) || types.has(definition, b))
+                            .then(|| world.reference(id))
+                    })
+                    .collect();
+                return (options, false);
+            }
         };
         let entering = moves
             .iter()
@@ -102,6 +126,9 @@ pub(super) fn reveal_effect(rule: EntryTapped) -> Option<EntryTapKind> {
     match rule {
         EntryTapped::UnlessBehold(s) => Some(EntryTapKind::Behold(s)),
         EntryTapped::UnlessRevealOrControlSubtype(s) => Some(EntryTapKind::RevealOrControl(s)),
+        EntryTapped::UnlessRevealEitherSubtype(a, b) => {
+            Some(EntryTapKind::RevealEitherSubtype(a, b))
+        }
         _ => None,
     }
 }
@@ -301,7 +328,9 @@ impl Game {
             && effects.is_empty()
             && !matches!(
                 movement.intrinsic_entry_tapped(),
-                EntryTapped::UnlessBehold(_) | EntryTapped::UnlessRevealOrControlSubtype(_)
+                EntryTapped::UnlessBehold(_)
+                    | EntryTapped::UnlessRevealOrControlSubtype(_)
+                    | EntryTapped::UnlessRevealEitherSubtype(..)
             )
         {
             return effects;
@@ -404,6 +433,9 @@ impl Game {
             EntryTapKind::Behold(s) => event.reveal = Some(EntryReveal::Behold(s)),
             EntryTapKind::RevealOrControl(s) => {
                 event.reveal = Some(EntryReveal::RevealOrControl(s))
+            }
+            EntryTapKind::RevealEitherSubtype(a, b) => {
+                event.reveal = Some(EntryReveal::RevealEitherSubtype(a, b))
             }
         }
     }

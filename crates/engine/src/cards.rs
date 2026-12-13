@@ -10475,6 +10475,8 @@ pub enum DamageQualification {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DamageSubject {
+    /// A creature dealing damage to this trigger source's controller.
+    CreatureToController,
     /// Damage from any source, combat or noncombat.
     AnySources,
     AnyNoncombatSources,
@@ -12452,6 +12454,8 @@ pub enum EntryTapped {
     UnlessBehold(&'static str),
     /// Reveal a card of this subtype or already control a permanent of that subtype.
     UnlessRevealOrControlSubtype(&'static str),
+    /// Reveal a hand card with either subtype as this enters, or it enters tapped.
+    UnlessRevealEitherSubtype(&'static str, &'static str),
     ChosenXAtMost(u32),
 }
 

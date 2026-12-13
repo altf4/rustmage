@@ -1004,7 +1004,8 @@ impl FundingState<'_> {
             EntryTapped::Never
             | EntryTapped::PayLife(_)
             | EntryTapped::UnlessBehold(_)
-            | EntryTapped::UnlessRevealOrControlSubtype(_) => false,
+            | EntryTapped::UnlessRevealOrControlSubtype(_)
+            | EntryTapped::UnlessRevealEitherSubtype(..) => false,
             EntryTapped::Always => true,
             EntryTapped::ChosenXAtMost(n) => m.x <= n,
             EntryTapped::OpponentsTurn => owner != self.active,
@@ -1314,6 +1315,9 @@ impl FundingState<'_> {
                 }
                 entry_tap::EntryTapKind::RevealOrControl(s) => {
                     events[at].reveal = Some(entry_tap::EntryReveal::RevealOrControl(s))
+                }
+                entry_tap::EntryTapKind::RevealEitherSubtype(a, b) => {
+                    events[at].reveal = Some(entry_tap::EntryReveal::RevealEitherSubtype(a, b))
                 }
             }
             if self.visit_entry_taps(next, events, at, actual, emit) {
@@ -2983,6 +2987,9 @@ impl Game {
                     }
                     entry_tap::EntryTapKind::RevealOrControl(s) => {
                         event.reveal = Some(entry_tap::EntryReveal::RevealOrControl(s))
+                    }
+                    entry_tap::EntryTapKind::RevealEitherSubtype(a, b) => {
+                        event.reveal = Some(entry_tap::EntryReveal::RevealEitherSubtype(a, b))
                     }
                 }
             }
