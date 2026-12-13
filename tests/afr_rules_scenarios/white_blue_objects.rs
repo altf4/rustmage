@@ -734,6 +734,86 @@ fn an_old_aura_trigger_rechecks_its_last_recipients_current_color_after_a_blink(
 }
 
 #[test]
+fn directly_phased_aura_checks_its_final_host_and_that_permanents_current_color() {
+    let model = Card::from_name("Charmed Sleep").unwrap();
+    let _rules = fixture_rules::activate(&[(model, &RED_AURA)]);
+    let p = Player::P1;
+    let mut root = scenario(p);
+    let dragon = put(&mut root, p, "Shivan Dragon", Zone::Battlefield);
+    let giant = put(&mut root, p, "Hill Giant", Zone::Battlefield);
+    let blue = put(&mut root, p, "Faerie Vandal", Zone::Battlefield);
+    let aura = spawn(&mut root, p, model, Zone::Hand);
+    let adversary = put(&mut root, p, "Spectral Adversary", Zone::Hand);
+    let copy = put(&mut root, p, "Fleeting Reflection", Zone::Hand);
+    cast(&mut root, aura, Some(Target::Card(dragon)));
+    pass_pair(&mut root);
+    let source = root.object_ref(aura);
+    let original = root.object_ref(dragon);
+    assert_eq!(
+        root.state.stack.last().unwrap().source_attachment,
+        Some(original)
+    );
+
+    for (host, change_color, should_tap) in [
+        (dragon, false, true),
+        (dragon, true, false),
+        (giant, false, true),
+        (blue, false, false),
+    ] {
+        let mut game = root.clone();
+        let host_ref = game.object_ref(host);
+        if host != dragon {
+            // Set up a legal reattachment of the same Aura with its first trigger pending.
+            assert!(game.battlefield_aura_can_enchant(aura, host_ref));
+            game.commit_equipment_attachment(source, host_ref, true);
+        }
+        cast(&mut game, adversary, None);
+        pass_pair(&mut game);
+        pass_pair(&mut game);
+        act(&mut game, Action::ChooseX { value: 1 });
+        choose(&mut game, |a| matches!(a, Action::PayResolutionMana { .. }));
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(aura),
+            },
+        );
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        pass_pair(&mut game);
+        assert_eq!(game.object_ref(aura), source);
+        assert_eq!(game.object_view(aura).zone, Zone::PhasedOut);
+        assert_eq!(game.object_view(aura).attached_to, Some(host_ref));
+        assert_eq!(game.object_view(host).zone, Zone::Battlefield);
+        assert_eq!(game.state.stack.len(), 1);
+        if change_color {
+            announce(&mut game, copy, &[Target::Card(host), Target::Card(blue)]);
+            pass_pair(&mut game);
+            assert_eq!(game.object_view(host).colors, game.object_view(blue).colors);
+        }
+        let checkpoint = game.snapshot();
+        let mut indexed = root.clone();
+        indexed.restore(&checkpoint).unwrap();
+        for _ in 0..2 {
+            let pass = indexed
+                .legal_actions()
+                .iter()
+                .position(|a| *a == Action::Pass)
+                .unwrap();
+            indexed
+                .apply_index(indexed.actor().unwrap(), indexed.revision(), pass)
+                .unwrap();
+            act(&mut game, Action::Pass);
+        }
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        for id in [dragon, giant, blue] {
+            assert_eq!(game.object_view(id).tapped, id == host && should_tap);
+        }
+    }
+}
+
+#[test]
 fn attached_color_is_live_for_removing_abilities_and_is_rechecked_for_the_entry_tap() {
     let aura = Card::from_name("Charmed Sleep").unwrap();
     let _rules = fixture_rules::activate(&[(aura, &RED_AURA)]);
