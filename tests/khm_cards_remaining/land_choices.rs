@@ -21,6 +21,45 @@ fn select(game: &mut Game, card: CardId) {
 }
 
 #[test]
+fn karfell_pays_and_sacrifices_before_milling_then_returns_a_newly_milled_creature_tapped() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let port = put(&mut game, p, "Port of Karfell", Zone::Hand);
+    act(&mut game, Action::PlayLand { card: port });
+    assert!(game.object_view(port).tapped);
+    reject(&mut game, ability(port, 1));
+
+    game.state.objects[port as usize].tapped = false;
+    let mut mana_branch = game.clone();
+    mana_branch.state.players[p.index()].mana = [0; 6];
+    land_mana_for(&mut mana_branch, port, 1, false);
+
+    let creature = put(&mut game, p, "Hill Giant", Zone::Library);
+    let foreign = put(&mut game, p.other(), "Grizzly Bears", Zone::Graveyard);
+    game.state.step = Step::BeginCombat;
+    game.state.players[p.index()].mana = [0, 1, 2, 0, 0, 2];
+    reject(&mut game, ability(port, 1));
+    game.state.players[p.index()].mana[5] += 1;
+    act(&mut game, ability(port, 1));
+    pay(&mut game);
+    assert!(game.state.stack.last().unwrap().targets.is_empty());
+    assert_eq!(game.object_view(port).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(creature).zone, Zone::Library);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.players[p.index()].library.len(), 5);
+    assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+    reject(&mut game, Action::DeclineEffectPayment);
+    let object = game.object_ref(foreign);
+    reject(&mut game, Action::SelectGraveyardReturn { object });
+    let object = game.object_ref(creature);
+    act(&mut game, Action::SelectGraveyardReturn { object });
+    settle(&mut game);
+    assert!(game.on_battlefield(creature) && game.object_view(creature).tapped);
+    assert_ne!(game.object_ref(creature), object);
+}
+
+#[test]
 fn faceless_haven_requires_snow_mana_and_reverts_at_cleanup() {
     let p = Player::P1;
     let mut game = scenario(p);

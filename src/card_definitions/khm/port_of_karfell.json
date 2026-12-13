@@ -4,7 +4,7 @@
   "oracle_id": "f500a8a4-6135-448c-9116-bd2695a72229",
   "facts_sha256": "b0e4934e668a8ef363bc5984781ed75c1317650096e1564b7a64dd5002c68f38",
   "physical_metadata_sha256": "4337bdc4260785848a49505abfbc97a61fd436c6ad0dfc91aed2086bd534dd0a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PortOfKarfell.java",
   "java_sha256": "8a52545e7ad6566b15627c3c96e185cb352e27076f2528628d61c7a333a69d04",
