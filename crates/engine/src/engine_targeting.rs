@@ -2188,9 +2188,9 @@ impl Game {
             });
         }
         if let TargetGroupConstraint::OtherThanGroup(first) = constraint {
-            return chosen
-                .iter()
-                .all(|bound| bound.group != first || bound.target != target);
+            return chosen.iter().all(|bound| {
+                bound.group != first || bound.target != target || !self.same_target_object(*bound)
+            });
         }
         let Target::Card(id) = target else {
             return false;
