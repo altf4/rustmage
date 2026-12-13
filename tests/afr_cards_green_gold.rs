@@ -16,6 +16,8 @@ mod dungeons;
 mod entries;
 #[path = "afr_cards_green_gold/exact_objects.rs"]
 mod exact_objects;
+#[path = "afr_cards_green_gold/graveyard_outcomes.rs"]
+mod graveyard_outcomes;
 #[path = "afr_cards_green_gold/interoperability.rs"]
 mod interoperability;
 #[path = "afr_cards_green_gold/modes.rs"]
