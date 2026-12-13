@@ -904,7 +904,10 @@ impl Game {
                 | ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { ability }
                     if opposing_creature
                         && (!before.is_token()
-                            || matches!(rule, ZoneReplacementRule::ExileOpposingCreatureDeath { .. })) =>
+                            || matches!(
+                                rule,
+                                ZoneReplacementRule::ExileOpposingCreatureDeath { .. }
+                            )) =>
                 {
                     reflexive_exiles.push((ability, self.object_view(id)));
                     continue;

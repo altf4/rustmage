@@ -443,9 +443,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         stats += bonus;
                     }
                     let group_bonus = match *fragment {
-                        StaticAbilityFragment::CreatureGroupTapStateBonus { filters, tapped, untapped } => {
-                            Some((filters, if self.object(id).tapped { tapped } else { untapped }, None))
-                        }
+                        StaticAbilityFragment::CreatureGroupTapStateBonus {
+                            filters,
+                            tapped,
+                            untapped,
+                        } => Some((
+                            filters,
+                            if self.object(id).tapped {
+                                tapped
+                            } else {
+                                untapped
+                            },
+                            None,
+                        )),
                         StaticAbilityFragment::CreatureGroupBonus { filters, stats } => {
                             Some((filters, stats, None))
                         }

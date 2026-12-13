@@ -383,7 +383,10 @@ impl Game {
         };
         let mut recipe = self.copiable_recipe(blueprint);
         if let ControlledCopyCohort::OtherCreatures { nonlegendary: true } = cohort {
-            recipe.overrides.get_or_insert(CopyOverrides::NONE).legendary = Some(false);
+            recipe
+                .overrides
+                .get_or_insert(CopyOverrides::NONE)
+                .legendary = Some(false);
         }
         let nonlands = cohort == ControlledCopyCohort::Nonlands;
         // Both the recipe and recipients precede any copy/provider changes.

@@ -223,9 +223,11 @@ impl Game {
         };
         let source = self.program_damage_source(item);
         let amount = i128::from(amount);
-        let creature_damage = amount.min(
-            self.excess_damage_threshold(target.card, source.keywords.contains(Keywords::DEATHTOUCH)),
-        );
+        let creature_damage =
+            amount.min(self.excess_damage_threshold(
+                target.card,
+                source.keywords.contains(Keywords::DEATHTOUCH),
+            ));
         let event = |target, amount| DamageEvent {
             source,
             target,

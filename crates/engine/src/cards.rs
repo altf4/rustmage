@@ -12406,7 +12406,9 @@ pub enum ZoneReplacementRule {
         ability: u16,
     },
     /// A separate trigger only for a nontoken creature actually exiled by this provider.
-    ExileOpposingNontokenCreatureDeath { ability: u16 },
+    ExileOpposingNontokenCreatureDeath {
+        ability: u16,
+    },
     ExileOpposingCreatureDeathPlain,
     /// Track creatures actually exiled by this replacement and its exact source.
     ExileOpposingCreatureDeathLinked,
