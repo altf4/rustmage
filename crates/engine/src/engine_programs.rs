@@ -2231,7 +2231,9 @@ impl Game {
         // so those events remain valid there. An explicit origin always wins.
         let destination_event = matches!(
             condition.event(),
-            TriggerCondition::SelfDiscarded | TriggerCondition::SelfDiscardedByOpponentEffect | TriggerCondition::SelfCycled
+            TriggerCondition::SelfDiscarded
+                | TriggerCondition::SelfDiscardedByOpponentEffect
+                | TriggerCondition::SelfCycled
         );
         let origin_matches = condition.origin().map_or(
             source.zone != Zone::Graveyard || destination_event,
@@ -6681,9 +6683,15 @@ impl Game {
                 }
                 Instruction::CopyOneOtherControlledCastTarget => {
                     if self.start_effect_choice(
-                        &item, EffectChoiceKind::CopyOtherControlledCastTarget,
-                        PlayerSet::Controller, evidence::cost(0).filter, 1, None,
-                    ) { return; }
+                        &item,
+                        EffectChoiceKind::CopyOtherControlledCastTarget,
+                        PlayerSet::Controller,
+                        evidence::cost(0).filter,
+                        1,
+                        None,
+                    ) {
+                        return;
+                    }
                 }
                 Instruction::CreateCopyOfCastTarget(exceptions) => {
                     self.create_event_permanent_copy(&item, exceptions);

@@ -3368,7 +3368,9 @@ impl<'g> FundingState<'g> {
         }
     }
     fn freeze_projected_entry_copy_model(&mut self, id: CardId) {
-        if next_entry_copies::rows(self).is_empty() { return; }
+        if next_entry_copies::rows(self).is_empty() {
+            return;
+        }
         let object = self.reference(id);
         if self.object(id).zone == Zone::Battlefield && next_entry_copies::watches(self, object) {
             let recipe = entry_copies::blueprint_in_world(self, id);
