@@ -69,7 +69,8 @@ class OracleFactsTests(_FactsFixture):
         normal = dict(name='Archived Fixture', layout='normal', oracle_text_sha256='a'*64)
         faces = [dict(name='Archived Front', oracle_text_sha256='b'*64),
                  dict(name='Archived Back', oracle_text_sha256='c'*64)]
-        for card in [normal, *[dict(name='Archived Front // Archived Back', layout=layout,
+        for card in [normal, dict(normal, layout='saga'),
+                     *[dict(name='Archived Front // Archived Back', layout=layout,
                                     card_faces=faces) for layout in ('transform', 'modal_dfc')]]:
             with self.subTest(layout=card['layout']):
                 facts, standard_ids = self.load_supplemental_body_fixture(card)

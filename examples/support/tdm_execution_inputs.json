@@ -387,7 +387,7 @@
     "data/outside-card-names.tsv": "bf6819117886456baf6a7f51d72b946cb7f3473df674b99b9b20cde2d7dab19e",
     "data/sets/tdm.json": "33f623432f83fa678b7ca5e08868c1511b54bff807d7a65fbb45624ebfec8cf9",
     "data/standard/cards.json": "184072a6e1f934f975274010fa819b50c8a1faabe9bb0b22ce340941eca7b732",
-    "data/supplemental/card-oracle-facts.json": "05535b1c1bb35d82139ddfc2431e9f19ed44dc30e296012d876605f18c593373",
+    "data/supplemental/card-oracle-facts.json": "eaca362c1f6fdc54445730b8048fdac1ccfa9187da6b0955116f1bdd5d4060eb",
     "examples/support/tdm_game_decks.json": "2daf20c80bb409b7f241680b990b39a1177101dd45e35eaa48fffc913d5fb12e",
     "examples/tdm_games.rs": "d5ad8e7893c4ff6b5c938fa97d806e78723f085895ba3c5a20fc5a3c5f0a07f4",
     "rust-toolchain.toml": "495c69d1db93f25f53e3d0d2d40d812313366cc368de317871c2ace6c6ffafa4",
