@@ -473,6 +473,90 @@ pub(super) const TREASURE_AURA: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+
+#[test]
+fn nonland_aura_enters_without_targeting_and_falls_off_an_artifact_that_becomes_a_land() {
+    let card = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &TREASURE_AURA)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let forest = put(&mut game, p, "Forest", Zone::Battlefield);
+    let artifact_land = put(
+        &mut game,
+        p.other(),
+        "Scene of the Crime",
+        Zone::Battlefield,
+    );
+    let grave_aura = spawn(&mut game, p, card, Zone::Graveyard);
+    let restoration = put(&mut game, p, "Brilliant Restoration", Zone::Hand);
+
+    let mut lands_only = game.clone();
+    cast(&mut lands_only, restoration, None);
+    settle(&mut lands_only);
+    assert_eq!(lands_only.object_view(grave_aura).zone, Zone::Graveyard);
+
+    let protected = put(
+        &mut game,
+        p.other(),
+        "Sphinx of the Final Word",
+        Zone::Battlefield,
+    );
+    let boots = put(&mut game, p, "Swiftfoot Boots", Zone::Battlefield);
+    let toph = put(&mut game, p, "Toph, the First Metalbender", Zone::Hand);
+    let mut casting = game.clone();
+    let hand_aura = spawn(&mut casting, p, card, Zone::Hand);
+    act(&mut casting, Action::AnnounceCast { card: hand_aura });
+    for id in [forest, artifact_land, protected] {
+        reject(
+            &mut casting,
+            Action::ChooseTarget {
+                target: Target::Card(id),
+            },
+        );
+    }
+    assert!(casting.legal_actions().contains(&Action::ChooseTarget {
+        target: Target::Card(boots)
+    }));
+
+    cast(&mut game, restoration, None);
+    pass_pair(&mut game);
+    for id in [forest, artifact_land] {
+        let object = game.object_ref(id);
+        reject(&mut game, Action::ChooseAuraAttachment { object });
+    }
+    let saved = game.snapshot();
+    let mut indexed = game.clone();
+    let attach = Action::ChooseAuraAttachment {
+        object: game.object_ref(protected),
+    };
+    let index = indexed
+        .legal_actions()
+        .iter()
+        .position(|a| a == &attach)
+        .unwrap();
+    act(&mut game, attach);
+    indexed.apply_index(p, indexed.revision(), index).unwrap();
+    settle(&mut game);
+    settle(&mut indexed);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(
+        game.object_view(grave_aura).attached_to,
+        Some(game.object_ref(protected))
+    );
+
+    indexed.restore(&saved).unwrap();
+    let object = indexed.object_ref(boots);
+    act(&mut indexed, Action::ChooseAuraAttachment { object });
+    settle(&mut indexed);
+    assert!(indexed.has_subtype(boots, "Treasure"));
+    cast(&mut indexed, toph, None);
+    settle(&mut indexed);
+    assert_eq!(indexed.object_view(boots).kinds, 16 | 2);
+    assert_eq!(indexed.object_view(grave_aura).zone, Zone::Graveyard);
+    assert!(indexed.has_subtype(boots, "Equipment"));
+    assert!(!indexed.has_subtype(boots, "Treasure"));
+}
+
 #[test]
 fn treasure_aura_keeps_color_and_counters_and_funds_an_actual_spell_by_sacrificing_the_host() {
     let aura = Card::from_name("Pacifism").unwrap();
