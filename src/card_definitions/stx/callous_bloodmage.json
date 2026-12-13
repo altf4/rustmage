@@ -4,7 +4,7 @@
   "oracle_id": "96c12c12-140a-462d-bff0-0554d192b1f4",
   "facts_sha256": "243772e56e32ccca3647389e2ae2653d234274f5088dbda082c476f8e9810954",
   "physical_metadata_sha256": "afc6de88736796259dba9e186b14ace343b9c654b5a3226be6a690462b141d4b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CallousBloodmage.java",
   "java_sha256": "a4ee2062a6c81f089208cc094e2995c0a5bbc622a45dd6737537a256d1644291",

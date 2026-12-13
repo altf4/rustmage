@@ -4,7 +4,7 @@
   "oracle_id": "d56afdf6-51e0-4151-a86c-4c4827a50a0e",
   "facts_sha256": "a4193409b2137c157fcca1b4fa3a54273fda257458aef891f8b64bf86c6ab2da",
   "physical_metadata_sha256": "f5075b96275452dc760ab3bfa2e8b63dfbef605c7ae0178bfe209eb7c6a74ad2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UmbralJuke.java",
   "java_sha256": "3df41c5f65f9a2da72d0e2844a05fc45da9cb086612231eee564e894fea5cea3",

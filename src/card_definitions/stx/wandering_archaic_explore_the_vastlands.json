@@ -4,7 +4,7 @@
   "oracle_id": "6556c4c0-b10d-4208-821b-0c0a49abd188",
   "facts_sha256": "06d393068713989be99cffe216055b9736f57a3cff1a4b458d2a02f9bb4d78d7",
   "physical_metadata_sha256": "2d851a9f07596f3b61468ba7cb89c1a76858a76d0344166059d4d6c0172b9bf3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WanderingArchaic.java",
   "java_sha256": "37687f7cccccf93757d4f550641d22985db3a6d4cd2fc7ad2b72cbd122fe0b23",

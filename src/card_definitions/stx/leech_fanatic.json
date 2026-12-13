@@ -4,7 +4,7 @@
   "oracle_id": "17bcd92b-1826-4a36-9048-49e5e65a12fd",
   "facts_sha256": "e765e0d0c6ba62cbf944737d4dce5d4197aa8c764196ae07301bbcd89aa634e3",
   "physical_metadata_sha256": "0f3a667670e337fe4a2fb7cf8284c476e28783781020cd5a1126f3dcc3bb6cd6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LeechFanatic.java",
   "java_sha256": "6343c6cd9df3d9533369007c3c358e6338c576fca9ce09f95c9e77437b0fab5e",

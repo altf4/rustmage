@@ -4,7 +4,7 @@
   "oracle_id": "f67084bb-07f8-420a-ad6e-9ab9842d3ee6",
   "facts_sha256": "e0af6761aaa0cffdb2d5cce1b5cb295e6b2c5f131048416cae8bfd446c636fae",
   "physical_metadata_sha256": "6ba372fc617f6f7948e13b728dca8e851ef85a2c92beda9f858501079e40e1a9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PilgrimOfTheAges.java",
   "java_sha256": "02187ba0fe96723e82df11042206833fd142dbeba9d37179f75b5c150c6e2df3",

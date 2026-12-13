@@ -4,7 +4,7 @@
   "oracle_id": "5cf9002d-6c04-420b-8c3b-0a17f674bb09",
   "facts_sha256": "eef1f4ba007639508022cd191353978abf01f7fd2f4d18206048e374db7b29b5",
   "physical_metadata_sha256": "e3e0239c323d85ba7b8039f080e4510bdc552866f600cf12e3c5ccb5d143b577",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PillardropRescuer.java",
   "java_sha256": "cda76009eaee79f05574ecb9aa9a1e6151f226940e9c85e1c891b3e95d6a3ab1",

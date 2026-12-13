@@ -4,7 +4,7 @@
   "oracle_id": "8c4d7cbc-9cfc-4f0a-8844-e458ab806056",
   "facts_sha256": "4221733dec762c9d06d63a76fa1ad6ec97289b02f79ecb74e45c5f8f3c3c1175",
   "physical_metadata_sha256": "096d9786704088a0ee6bd1731aa7beddc8d3ef1746a533ffa6c8e082eb34ebb2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EliteSpellbinder.java",
   "java_sha256": "01d5bf7333bb59b9b9f368678e7bfec91917de3047be9702ae855b0518856834",

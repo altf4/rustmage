@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "1069efba612177111f656beb3b3640e14fb0feae2e0475211f02dcf37a4ce5ec",
+  "catalogue_version": "6c311ac0faed6e3e87496a701083b3db47207d535f8abc9bf6d71dbf3fe6b326",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7960,
+  "implemented_total": 8011,
   "token_definitions": 323,
   "emblem_definitions": 30,
   "adventure_definitions": 75,
@@ -63034,16 +63034,16 @@
     {
       "name": "Wandering Archaic // Explore the Vastlands",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/wandering_archaic_explore_the_vastlands.rs",
       "set": "stx"
     },
     {
       "name": "Academic Probation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/academic_probation.rs",
       "set": "stx"
     },
@@ -63082,16 +63082,16 @@
     {
       "name": "Defend the Campus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/defend_the_campus.rs",
       "set": "stx"
     },
     {
       "name": "Detention Vortex",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/detention_vortex.rs",
       "set": "stx"
     },
@@ -63106,8 +63106,8 @@
     {
       "name": "Dueling Coach",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/dueling_coach.rs",
       "set": "stx"
     },
@@ -63122,16 +63122,16 @@
     {
       "name": "Elite Spellbinder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/elite_spellbinder.rs",
       "set": "stx"
     },
     {
       "name": "Expel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/expel.rs",
       "set": "stx"
     },
@@ -63154,24 +63154,24 @@
     {
       "name": "Mavinda, Students' Advocate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/mavinda_students_advocate.rs",
       "set": "stx"
     },
     {
       "name": "Pilgrim of the Ages",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/pilgrim_of_the_ages.rs",
       "set": "stx"
     },
     {
       "name": "Pillardrop Rescuer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/pillardrop_rescuer.rs",
       "set": "stx"
     },
@@ -63194,64 +63194,64 @@
     {
       "name": "Secret Rendezvous",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/secret_rendezvous.rs",
       "set": "stx"
     },
     {
       "name": "Semester's End",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/semester_s_end.rs",
       "set": "stx"
     },
     {
       "name": "Show of Confidence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/show_of_confidence.rs",
       "set": "stx"
     },
     {
       "name": "Sparring Regimen",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/sparring_regimen.rs",
       "set": "stx"
     },
     {
       "name": "Star Pupil",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/star_pupil.rs",
       "set": "stx"
     },
     {
       "name": "Stonebinder's Familiar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/stonebinder_s_familiar.rs",
       "set": "stx"
     },
     {
       "name": "Stonerise Spirit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/stonerise_spirit.rs",
       "set": "stx"
     },
     {
       "name": "Strict Proctor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/strict_proctor.rs",
       "set": "stx"
     },
@@ -63266,8 +63266,8 @@
     {
       "name": "Thunderous Orator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/thunderous_orator.rs",
       "set": "stx"
     },
@@ -63290,8 +63290,8 @@
     {
       "name": "Bury in Books",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/bury_in_books.rs",
       "set": "stx"
     },
@@ -63330,32 +63330,32 @@
     {
       "name": "Kelpie Guide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/kelpie_guide.rs",
       "set": "stx"
     },
     {
       "name": "Mentor's Guidance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/mentor_s_guidance.rs",
       "set": "stx"
     },
     {
       "name": "Mercurial Transformation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/mercurial_transformation.rs",
       "set": "stx"
     },
     {
       "name": "Multiple Choice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/multiple_choice.rs",
       "set": "stx"
     },
@@ -63370,8 +63370,8 @@
     {
       "name": "Reject",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/reject.rs",
       "set": "stx"
     },
@@ -63386,72 +63386,72 @@
     {
       "name": "Serpentine Curve",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/serpentine_curve.rs",
       "set": "stx"
     },
     {
       "name": "Snow Day",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/snow_day.rs",
       "set": "stx"
     },
     {
       "name": "Solve the Equation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/solve_the_equation.rs",
       "set": "stx"
     },
     {
       "name": "Soothsayer Adept",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/soothsayer_adept.rs",
       "set": "stx"
     },
     {
       "name": "Symmetry Sage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/symmetry_sage.rs",
       "set": "stx"
     },
     {
       "name": "Teachings of the Archaics",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/teachings_of_the_archaics.rs",
       "set": "stx"
     },
     {
       "name": "Tempted by the Oriq",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/tempted_by_the_oriq.rs",
       "set": "stx"
     },
     {
       "name": "Test of Talents",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/test_of_talents.rs",
       "set": "stx"
     },
     {
       "name": "Vortex Runner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/vortex_runner.rs",
       "set": "stx"
     },
@@ -63466,8 +63466,8 @@
     {
       "name": "Wormhole Serpent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/wormhole_serpent.rs",
       "set": "stx"
     },
@@ -63490,24 +63490,24 @@
     {
       "name": "Brackish Trudge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/brackish_trudge.rs",
       "set": "stx"
     },
     {
       "name": "Callous Bloodmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/callous_bloodmage.rs",
       "set": "stx"
     },
     {
       "name": "Confront the Past",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/confront_the_past.rs",
       "set": "stx"
     },
@@ -63538,8 +63538,8 @@
     {
       "name": "Flunk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/flunk.rs",
       "set": "stx"
     },
@@ -63570,48 +63570,48 @@
     {
       "name": "Leech Fanatic",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/leech_fanatic.rs",
       "set": "stx"
     },
     {
       "name": "Mage Hunter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/mage_hunter.rs",
       "set": "stx"
     },
     {
       "name": "Mage Hunters' Onslaught",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/mage_hunters_onslaught.rs",
       "set": "stx"
     },
     {
       "name": "Necrotic Fumes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/necrotic_fumes.rs",
       "set": "stx"
     },
     {
       "name": "Novice Dissector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/novice_dissector.rs",
       "set": "stx"
     },
     {
       "name": "Oriq Loremage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/oriq_loremage.rs",
       "set": "stx"
     },
@@ -63634,24 +63634,24 @@
     {
       "name": "Professor Onyx",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/professor_onyx.rs",
       "set": "stx"
     },
     {
       "name": "Professor's Warning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/professor_s_warning.rs",
       "set": "stx"
     },
     {
       "name": "Promising Duskmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/promising_duskmage.rs",
       "set": "stx"
     },
@@ -63674,24 +63674,24 @@
     {
       "name": "Tenured Inkcaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/tenured_inkcaster.rs",
       "set": "stx"
     },
     {
       "name": "Umbral Juke",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/umbral_juke.rs",
       "set": "stx"
     },
     {
       "name": "Unwilling Ingredient",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/unwilling_ingredient.rs",
       "set": "stx"
     },

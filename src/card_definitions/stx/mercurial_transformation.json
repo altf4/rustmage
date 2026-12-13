@@ -4,7 +4,7 @@
   "oracle_id": "c7efe6c6-3da1-47a6-a8ad-30c36502a7ab",
   "facts_sha256": "b5c895f5d22eca5f879dcde5380ba4db4fe95663365b70a36cc6d98374f6a2f2",
   "physical_metadata_sha256": "cd787bbc361825b502df4811995c6776f464dd3e600dfa51da07fd379c7bc464",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MercurialTransformation.java",
   "java_sha256": "93522cb19c8dbcc4afa0fffc12a52dcd68179f240bf8dc61e68c6eaca5103ae8",

@@ -4,7 +4,7 @@
   "oracle_id": "1c248187-0be3-4a03-a817-14f68f638ae7",
   "facts_sha256": "8c5c6dcb7cea26a8f868d8fe28ee1483e7ea0a87909290ccaf0444c29e741311",
   "physical_metadata_sha256": "a8dbd5165a29388d370191b17473a079ba1d9729b7bb7b92987f738aaef8f03f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MavindaStudentsAdvocate.java",
   "java_sha256": "6eb82b8da5c6ef510fbcae2b1f322a43c5782f9e79aba4f1cf7111254a71b764",

@@ -4,7 +4,7 @@
   "oracle_id": "37fd3a9d-74fe-4180-805a-b865e7228a77",
   "facts_sha256": "fb09e5f9e54c47ea6ed1c5bc8cb557fabf25c7c0bd9b010699a72d596de4657e",
   "physical_metadata_sha256": "a717ef24d2d7f72f4905123d8f38969c5034ec6779ed8118225a17173c70aad0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StarPupil.java",
   "java_sha256": "58a8f340bbc2c1df3ca487ba755856ca99b14123f306486faf2d5e71aa83a4d2",

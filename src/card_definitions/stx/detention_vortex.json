@@ -4,7 +4,7 @@
   "oracle_id": "5383a1c1-662f-46fe-a0e5-0f38efe1a37a",
   "facts_sha256": "2875132c98a31add3a78fd6d88a75c51e39d31afa833de4b475fe4c417a49182",
   "physical_metadata_sha256": "ec685ad0ecb89e9498e392bd6bf6f36915ac337ec05cfa16c60a27d1ba317bfd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DetentionVortex.java",
   "java_sha256": "6b1c15f3cc938edc6181fd0aa76e4a4bfd2f9b80ec392a299bc9412a679f0ef6",

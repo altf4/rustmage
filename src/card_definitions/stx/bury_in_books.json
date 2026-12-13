@@ -4,7 +4,7 @@
   "oracle_id": "d5e67016-1740-42f8-8be2-9eb9d4adb142",
   "facts_sha256": "92ba7971a266c08f48a7613b557ec3511b4136078ea04d38b4bd2855d9a40ce8",
   "physical_metadata_sha256": "cf4625a12b3ad6760d69f35b2d506e1af6c2b221af33d553504708f716014413",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BuryInBooks.java",
   "java_sha256": "3167f3e62167e98656a16ad088c9cf12abe843e3b5912041f0cf4376c99b9b0b",

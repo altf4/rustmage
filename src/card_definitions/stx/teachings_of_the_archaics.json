@@ -4,7 +4,7 @@
   "oracle_id": "6ac3abba-cf55-4d97-a253-bce45972b050",
   "facts_sha256": "842181adc3c35cfc163d562cb5c94a62119bb21f510ed6438c9c78e9374dd1c2",
   "physical_metadata_sha256": "bf48b59e224cb9a177c8378aa36cb1a2e07dff9c1783a48f19bffe79eea23d33",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TeachingsOfTheArchaics.java",
   "java_sha256": "92ec7cfedde82ce93e8ef820ed7d5d716363e5d05ec382a7c989fa53a960f1e5",

@@ -4,7 +4,7 @@
   "oracle_id": "d808262d-43ca-46f8-ab8b-b584773f9c58",
   "facts_sha256": "46f5306a9c2beaf9b8916e7bbc615dece5180c57a3737eb063277b6da4435fbe",
   "physical_metadata_sha256": "f10abda02589868651da210c0df41c2700752c09f11338dbd3cbefec132e1df6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TestOfTalents.java",
   "java_sha256": "c1ea0d054bb5340cace80bc148b6562340de925b1a2bf309ce9698570cb9635e",

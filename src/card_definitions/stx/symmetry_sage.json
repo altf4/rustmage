@@ -4,7 +4,7 @@
   "oracle_id": "16cb916d-bb19-42ec-9a01-969e9d067b40",
   "facts_sha256": "0ebc42cef845475caee0f3368c7047fac77fa9af5a5892bb698ee226da330846",
   "physical_metadata_sha256": "d50b9e28c122ac88749da320a87f79221326ff6f9913351b33a4ba7ea4e29898",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SymmetrySage.java",
   "java_sha256": "c1cd7c98f69af9c545da86c9ccee0bbbefd9872d71536bd7ff7d5b64f59205be",

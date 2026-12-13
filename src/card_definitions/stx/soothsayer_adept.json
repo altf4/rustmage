@@ -4,7 +4,7 @@
   "oracle_id": "29723d39-aaca-48fd-ba4a-14931e4483e9",
   "facts_sha256": "5a3c3f6fe2b65be46d9dcd6c81c8e241457e8033fb9d966324fafd5d77f62673",
   "physical_metadata_sha256": "1a92982abcee98962a8ad7f9b99f02d5e9700da341ad63742cf662bb4a329117",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SoothsayerAdept.java",
   "java_sha256": "953f28c9de1ca6b5f0f9bf6b31b2bd1058cc14bacc5cdaf884942abff8ada942",

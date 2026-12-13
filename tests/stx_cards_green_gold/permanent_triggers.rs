@@ -1,5 +1,5 @@
 use super::*;
-use crate::support::{put, reject, scenario, stats};
+use crate::support::{put, reject, scenario};
 fn aim(g: &mut Game, id: CardId) {
     checked(
         g,

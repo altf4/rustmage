@@ -4,7 +4,7 @@
   "oracle_id": "784108b9-dc85-4344-8c71-d527c4f850c0",
   "facts_sha256": "56596d17526128392bc6371016d739b66106674079c6299a6fae1cda1ebce92c",
   "physical_metadata_sha256": "c4453ba5f292256a70276eecd82f054421808c75936ddfcb0fb4eb96c7d5feea",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NecroticFumes.java",
   "java_sha256": "3b4d7fa55c653f17eacc03defa0f5530c2a3f907f3afa7b6d7380974726bd6a1",

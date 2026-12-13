@@ -4,7 +4,7 @@
   "oracle_id": "7716ad72-9e96-4915-bc1e-e12b4d0f6f9c",
   "facts_sha256": "0fe31e8b86c4c7aa676b57a8e7ff4eaa77000f2425f5581b0a46cb4c4bf765ea",
   "physical_metadata_sha256": "60f59ea6ca93633939a7a1ba9630da39a35b72cde9d3fedaa5e18cfbeea8b458",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThunderousOrator.java",
   "java_sha256": "f3ed0cb5d25dd62702e734f472cef16fc176e4118dde130dcddd763135f40162",

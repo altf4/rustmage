@@ -4,7 +4,7 @@
   "oracle_id": "6eb21aca-116e-427b-9e75-8adaee0cc62a",
   "facts_sha256": "1078160701c78a093663bf6db18b55f2f3115e794ebc57ad1cc08accd062ed4a",
   "physical_metadata_sha256": "a096769415fd38df51fb22ddc0d2f86bfc302f7351de519f6ed1e22a133a89b5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WormholeSerpent.java",
   "java_sha256": "a77f96a6a424628f72e931cef4edcb77e12a4855a72fecb5447f26bca989b369",

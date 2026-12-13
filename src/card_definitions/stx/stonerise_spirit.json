@@ -4,7 +4,7 @@
   "oracle_id": "9fbab5bc-c651-46dc-89b6-0bcfeadb3891",
   "facts_sha256": "7f40de880dbd468e682bc28fa99b334d91a422cbd5d914801d0ef1b590a34aac",
   "physical_metadata_sha256": "91fd59b7e27f122e370a882f5ae0a6215cc6e919e5d044c0e76f1c373a4c33d9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StoneriseSpirit.java",
   "java_sha256": "ef9676e98484ba50261aa8f2d0bc08e48a3fb056ff53a59c300275cc9ed722cf",

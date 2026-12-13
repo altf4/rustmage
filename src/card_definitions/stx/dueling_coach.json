@@ -4,7 +4,7 @@
   "oracle_id": "aae4dd38-3b35-4c92-a0d4-5d37cfd93df8",
   "facts_sha256": "09afefabeb5fa71777214751ff0e8899b34efc2888c1a9b5c6b15d9d3240dd83",
   "physical_metadata_sha256": "e6d5e4f334ec779eae064f98924751e166a4c3529cf8312486376c86218d3cdd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DuelingCoach.java",
   "java_sha256": "b028eb89e198c58e2a06152bad13aad16dc9f819f051b083be369d1bde048e9f",

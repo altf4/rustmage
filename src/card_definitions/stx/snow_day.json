@@ -4,7 +4,7 @@
   "oracle_id": "057729d0-f7ed-465b-91aa-fb2c6d6612b2",
   "facts_sha256": "95a8978dd9ba3d514d61da99c5a3108c57387cc58cf00b762927feb9c6741275",
   "physical_metadata_sha256": "3f671f357b328f011ec5c07cf2932cab9160635d1bd9a89e83ef671ada7b9c4b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SnowDay.java",
   "java_sha256": "81930773c040c3c128c68f6aa29d776dbb6c5f8092696279c2dfc37901bf95ec",

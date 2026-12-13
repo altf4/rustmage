@@ -4,7 +4,7 @@
   "oracle_id": "9df2e909-ed13-456a-9636-7398732009a9",
   "facts_sha256": "6359262752d31e8763bca6a32941eef26aead5c24f32f953d2e00f495840529d",
   "physical_metadata_sha256": "67f9ab5ab0c6b5bbe789904bb9227db763f45433a8ad3c30da2ffa22068cca02",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/ProfessorOnyx.java",
   "java_sha256": "60427a24c9f41616efa8e569cd4e5e965a5241644389850ec1ce7198abe3b7b5",

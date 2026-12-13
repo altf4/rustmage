@@ -4,7 +4,7 @@
   "oracle_id": "a92c1ffe-88b0-467c-883c-6ca3564a39e3",
   "facts_sha256": "d427374b2fd4251fb6e4dfe5a4a0833d1272067a615343be8ac2122038a9e3f6",
   "physical_metadata_sha256": "f1c2c1284ae0afcde329960855112b5d51a881a6e776ac1ec0af00d5a420c52f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ConfrontThePast.java",
   "java_sha256": "a71428f873b40acc4dd1f93844a6defa0ef5f6fe2a63d3f01ff34728b24cc9ef",

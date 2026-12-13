@@ -4,7 +4,7 @@
   "oracle_id": "e07ed462-17b8-46ec-8a3f-3f5c89f4bf78",
   "facts_sha256": "084d032184be58e7229e6bfad1ea729f3e59f1ac651b8e4f7ad4bf4a05578dec",
   "physical_metadata_sha256": "c932704ed4eeb432e64fdd28296700f21305a93180431b86eddcf3e973988291",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SerpentineCurve.java",
   "java_sha256": "37e3a54219486cc357b89714d2f9652dfcbe8eecea27ca6a4000eecddd2cf3b8",

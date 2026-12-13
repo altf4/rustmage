@@ -4,7 +4,7 @@
   "oracle_id": "22195e0e-a426-48d6-b100-480c7e2bd5cc",
   "facts_sha256": "542983695403b64e3648b2af08529882f1cb72c888d89a709a77dc073bd46cc8",
   "physical_metadata_sha256": "56c24381a5f36c3cf053aa0edaf8c390099caed4445edf7b9fb99d9af459804f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MageHuntersOnslaught.java",
   "java_sha256": "669887d158985ee1aff3b95c23bf6056a148d6af5243032aee8664b24694e628",

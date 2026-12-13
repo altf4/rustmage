@@ -4,7 +4,7 @@
   "oracle_id": "44958014-7e30-4e70-9aef-b148843f9c45",
   "facts_sha256": "a481158f867e7b88690cc4185c49cb3227146dec68b1c64c83b789650a557f33",
   "physical_metadata_sha256": "c65fdf2222e1d11ad87c4335b7d2c319479a7fba8b533b80d2cb200e0ac47cd2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PromisingDuskmage.java",
   "java_sha256": "5a1d58f3c74815a88dc3f1d2f61d01b1a90f1820587f0aa188b6f1771a4fd7f7",

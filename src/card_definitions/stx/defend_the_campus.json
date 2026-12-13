@@ -4,7 +4,7 @@
   "oracle_id": "274c2781-f40a-49b4-a039-669739beaab6",
   "facts_sha256": "f7b1f815f9f067dfd1632a9dbbc4df521b2aa2df9721834b361c899ddf3d0a57",
   "physical_metadata_sha256": "e63c9ae849bacf6fa304fcac2bbfd74da4e88b7f62b15529a549fa5f6b0d4a9d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DefendTheCampus.java",
   "java_sha256": "caf9b901db042402e0e4ce58c4781a4d158da5f975938f639c2050f35ebdbb29",

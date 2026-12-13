@@ -4,7 +4,7 @@
   "oracle_id": "40d483fb-0dc7-413e-87f9-8d7cb7883fca",
   "facts_sha256": "d640a35d33e59d19adf62dd7b733d52cf3108720b1817fda924798fd475f3522",
   "physical_metadata_sha256": "96df3fe21c31a497c3f2771a37f4a6f33f7c654a9f55a3501dbb35e944125987",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnwillingIngredient.java",
   "java_sha256": "6b179983afb7bf369f6d0127938e9a7cbeacba566864f09c6aba0e797e6c0737",

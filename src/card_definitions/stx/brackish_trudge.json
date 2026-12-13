@@ -4,7 +4,7 @@
   "oracle_id": "c775d3ef-2184-4425-8c8e-2bbc49687f76",
   "facts_sha256": "f71e2b0a1781f33eb0b06360af75cc7477dd2e7af2bd4af79af3ee61e57795c6",
   "physical_metadata_sha256": "c724981b59ac7858b6cdabbaac7a688ff1e269ef949d387d9396b98b0f0a0034",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrackishTrudge.java",
   "java_sha256": "8e6363cbcdf0f02d671bae0317fadfe514cf6414d08735ad2b3662e182cdbf9f",

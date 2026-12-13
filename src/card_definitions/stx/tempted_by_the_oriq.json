@@ -4,7 +4,7 @@
   "oracle_id": "304450b0-bde6-4d69-bcaf-fb9b9bae2e4b",
   "facts_sha256": "5861c7a186cb5cc3f764ded1228003593f789711818623b0058c64555856b163",
   "physical_metadata_sha256": "d1ec4b05de40844f1e7459e50c6ef61e8cf5212dcc23a1921f37bb2774d4fc40",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TemptedByTheOriq.java",
   "java_sha256": "083e0cf94503c481dd6a1cbf034f766bd74703e7f4ff4f54ee87470dc802e12a",

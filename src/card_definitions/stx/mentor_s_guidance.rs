@@ -1,1 +1,86 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::Scry(1),
+            Instruction::Draw(PlayerSet::Controller, 1),
+        ],
+    ),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfCast,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::Stat(StatValue::CountUnion(&[
+                    CountFilter {
+                        zone: CountZone::Battlefield,
+                        relation: 0,
+                        kind: 64,
+                        exclude: 0,
+                        subtype: None,
+                        basic: false,
+                        other: false,
+                        cards_only: false,
+                    },
+                    CountFilter {
+                        zone: CountZone::Battlefield,
+                        relation: 0,
+                        kind: 1,
+                        exclude: 0,
+                        subtype: Some("Cleric"),
+                        basic: false,
+                        other: false,
+                        cards_only: false,
+                    },
+                    CountFilter {
+                        zone: CountZone::Battlefield,
+                        relation: 0,
+                        kind: 1,
+                        exclude: 0,
+                        subtype: Some("Druid"),
+                        basic: false,
+                        other: false,
+                        cards_only: false,
+                    },
+                    CountFilter {
+                        zone: CountZone::Battlefield,
+                        relation: 0,
+                        kind: 1,
+                        exclude: 0,
+                        subtype: Some("Shaman"),
+                        basic: false,
+                        other: false,
+                        cards_only: false,
+                    },
+                    CountFilter {
+                        zone: CountZone::Battlefield,
+                        relation: 0,
+                        kind: 1,
+                        exclude: 0,
+                        subtype: Some("Warlock"),
+                        basic: false,
+                        other: false,
+                        cards_only: false,
+                    },
+                    CountFilter {
+                        zone: CountZone::Battlefield,
+                        relation: 0,
+                        kind: 1,
+                        exclude: 0,
+                        subtype: Some("Wizard"),
+                        basic: false,
+                        other: false,
+                        cards_only: false,
+                    },
+                ])),
+                minimum: 1,
+                skip: 1,
+            },
+            Instruction::CopyCapturedSpell {
+                count: SpellCopyCount::One,
+                retarget: false,
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};

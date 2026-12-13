@@ -4,7 +4,7 @@
   "oracle_id": "3aeba3c2-5517-4870-8802-29b0fa70ffae",
   "facts_sha256": "309ea22d380befdddf0c815fce927caf541a49a504ab1b1a938fa7a5d482b41e",
   "physical_metadata_sha256": "9ca5039162e00a3f0cb0ea3fc45f6b7997eb65121b84f7d35abe32d34959a988",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SemestersEnd.java",
   "java_sha256": "8b8fa566409028f1f78a5d064f3cf7a6968820c9d16493ab2943ea00a76eda33",

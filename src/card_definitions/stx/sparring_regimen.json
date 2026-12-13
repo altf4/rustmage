@@ -4,7 +4,7 @@
   "oracle_id": "2aac3575-4a06-452c-bb0f-68dc34086226",
   "facts_sha256": "c54fbb0fbf99d2a71242f2d596daefc94545b492fb09d5eed6989e1e1a267692",
   "physical_metadata_sha256": "26c925d5cfee7c33cca80e74de1fc990abd63dd81e298b164a0349fbb05b98e1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SparringRegimen.java",
   "java_sha256": "e1ef0ecf547abba66342fcbf8185db795119b68bb2112ddc72a5470becb511e3",
