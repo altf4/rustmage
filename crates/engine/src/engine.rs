@@ -7175,6 +7175,7 @@ impl Game {
                             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
                             | EffectChoiceKind::ReturnGraveyardToHand { .. }
                             | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
+                            | EffectChoiceKind::ReturnGraveyardToHandAsCost(_)
                             | EffectChoiceKind::CountersOnTarget { .. }
                             | EffectChoiceKind::CounterDistribution { .. }
                             | EffectChoiceKind::CounterDistributionForPlayer { .. }

@@ -2563,6 +2563,8 @@ pub enum EffectChoiceKind {
         subtype: &'static str,
     },
     ReturnGraveyardToHandMatching(SearchFilter),
+    /// Count each payable return as a resolution cost, even when its destination is replaced.
+    ReturnGraveyardToHandAsCost(SearchFilter),
     /// The chosen player returns a matching card from the ability controller’s graveyard.
     /// Save its mana value for the rest of this resolution.
     ReturnControllerGraveyardToHandRememberManaValue(SearchFilter),
@@ -2842,6 +2844,7 @@ impl EffectChoiceKind {
             Self::ReturnGraveyardToHandOrSubtype { kinds, .. }
             | Self::ReturnUpToGraveyardToHand { kinds } => Self::ReturnGraveyardToHand { kinds },
             Self::ReturnGraveyardToHandMatching(_)
+            | Self::ReturnGraveyardToHandAsCost(_)
             | Self::ReturnControllerGraveyardToHandRememberManaValue(_) => {
                 Self::ReturnGraveyardToHand { kinds: 0 }
             }

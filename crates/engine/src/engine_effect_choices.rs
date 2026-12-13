@@ -631,6 +631,7 @@ impl Game {
                 });
         }
         if let EffectChoiceKind::ReturnGraveyardToHandMatching(filter)
+        | EffectChoiceKind::ReturnGraveyardToHandAsCost(filter)
         | EffectChoiceKind::ReturnControllerGraveyardToHandRememberManaValue(filter) =
             choice.kind
         {
@@ -645,6 +646,10 @@ impl Game {
                 && o.is_card()
                 && self.object_ref(object.card) == object
                 && self.card_search_filter_matches(filter, owner, object.card)
+                && (!matches!(
+                    choice.kind,
+                    EffectChoiceKind::ReturnGraveyardToHandAsCost(_)
+                ) || !self.zone_move_prevented(object, Zone::Hand))
                 && !choice.selected[player.index()].contains(&object);
         }
         let graveyard_filter = match choice.kind {
@@ -2518,6 +2523,7 @@ impl Game {
                 | EffectChoiceKind::ReturnCombatDamageContributor
                 | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
                 | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
+                | EffectChoiceKind::ReturnGraveyardToHandAsCost(_)
                 | EffectChoiceKind::ReturnControllerGraveyardToHandRememberManaValue(_)
                 | EffectChoiceKind::TapAnyUntappedPermanents
                 | EffectChoiceKind::BottomHandRememberCount
@@ -2735,7 +2741,9 @@ impl Game {
             }
             if matches!(
                 kind,
-                EffectChoiceKind::SacrificeAsCost | EffectChoiceKind::SacrificeCreatureCost { .. }
+                EffectChoiceKind::SacrificeAsCost
+                    | EffectChoiceKind::SacrificeCreatureCost { .. }
+                    | EffectChoiceKind::ReturnGraveyardToHandAsCost(_)
             ) && optional_skip.is_none()
                 && available < amount as usize
             {
@@ -4444,7 +4452,11 @@ impl Game {
         }
         if !ids.is_empty() {
             let events = self.move_objects_raw(&ids, Zone::Hand);
-            if choice.kind == EffectChoiceKind::ReturnCombatDamageContributor {
+            if matches!(
+                choice.kind,
+                EffectChoiceKind::ReturnCombatDamageContributor
+                    | EffectChoiceKind::ReturnGraveyardToHandAsCost(_)
+            ) {
                 // The chosen return is a resolution cost (CR 118.11–12).
                 // A replacement can modify the move without undoing its payment.
                 self.state.resolving.as_mut().unwrap().moved_count = Some(ids.len() as u64);

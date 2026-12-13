@@ -106,3 +106,187 @@ fn death_search_accepts_either_stat_and_all_zone_cdas_and_reveals_only_the_found
         assert_ne!(game.state.rng, rng);
     }
 }
+
+const MILL_AND_RECOVER: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::ReturnGraveyardToHandAsCost(SearchFilter::AnyOf(&[
+                    SearchFilter::Subtype("Elf"),
+                    SearchFilter::Land,
+                ])),
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter {
+                    kinds: 0,
+                    subtype: None,
+                    keywords: Keywords::NONE,
+                    source_only: false,
+                    other: false,
+                    nonland: false,
+                    tokens: None,
+                    artifact_enchantment_or_token: false,
+                },
+                amount: 1,
+                optional_skip: None,
+            },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::MovedCountShortfall(1),
+                minimum: 1,
+                skip: 1,
+            },
+            Instruction::Draw(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn start_recovery(game: &mut Game, player: Player) {
+    let spell = put(game, player, "Divination", Zone::Hand);
+    cast(game, spell, None);
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+#[test]
+fn recovery_must_choose_one_old_or_new_owned_elf_or_land_including_a_kindred_instant() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &MILL_AND_RECOVER)]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let old = put(&mut game, player, "Island", Zone::Graveyard);
+    let enemy = put(&mut game, player.other(), "Forest", Zone::Graveyard);
+    let fourth = put(&mut game, player, "Shivan Dragon", Zone::Library);
+    let creature = put(&mut game, player, "Llanowar Elves", Zone::Library);
+    let kindred = put(&mut game, player, "Nameless Inversion", Zone::Library);
+    let wrong = put(&mut game, player, "Murder", Zone::Library);
+    start_recovery(&mut game, player);
+    assert!(matches!(game.state.pending, Pending::EffectChoice { .. }));
+    assert_eq!(
+        game.state.players[player.index()].library.last(),
+        Some(&fourth)
+    );
+    for card in [creature, kindred, wrong] {
+        assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+    }
+    for card in [wrong, enemy] {
+        let object = game.object_ref(card);
+        reject(&mut game, Action::SelectGraveyardReturn { object });
+    }
+    for action in [
+        Action::DeclineEffectPayment,
+        Action::ChooseOptional { accept: false },
+        Action::FinishGraveyardReturn,
+        Action::FinishEffectChoice,
+    ] {
+        reject(&mut game, action);
+    }
+    for card in [old, creature, kindred] {
+        let mut branch = game.clone();
+        apply_both(
+            &mut branch,
+            Action::SelectGraveyardReturn {
+                object: game.object_ref(card),
+            },
+        );
+        for candidate in [old, creature, kindred] {
+            assert_eq!(
+                branch.object_view(candidate).zone,
+                if candidate == card {
+                    Zone::Hand
+                } else {
+                    Zone::Graveyard
+                }
+            );
+        }
+        assert_eq!(
+            branch.state.players[player.index()].cards_drawn_this_turn,
+            0
+        );
+        assert_eq!(branch.object_view(fourth).zone, Zone::Library);
+    }
+}
+
+#[test]
+fn an_empty_eligible_graveyard_draws_the_fourth_card_even_if_milled_lands_went_to_exile() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &MILL_AND_RECOVER)]);
+    for (player, replaces_mill) in [(Player::P0, false), (Player::P1, true)] {
+        let mut game = scenario(player);
+        let fourth = put(&mut game, player, "Shivan Dragon", Zone::Library);
+        put(&mut game, player.other(), "Forest", Zone::Graveyard);
+        let names = if replaces_mill {
+            put(
+                &mut game,
+                player.other(),
+                "Leyline of the Void",
+                Zone::Battlefield,
+            );
+            ["Island", "Nameless Inversion", "Llanowar Elves"]
+        } else {
+            ["Murder", "Bear Cub", "Shock"]
+        };
+        let top = names.map(|name| put(&mut game, player, name, Zone::Library));
+        start_recovery(&mut game, player);
+        settle(&mut game);
+        for card in top {
+            assert_eq!(
+                game.object_view(card).zone,
+                if replaces_mill {
+                    Zone::Exile
+                } else {
+                    Zone::Graveyard
+                }
+            );
+        }
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+        assert_eq!(game.object_view(fourth).zone, Zone::Hand);
+        assert!(
+            !game
+                .observe(player.other())
+                .objects
+                .iter()
+                .any(|object| object.id == fourth)
+        );
+    }
+}
+
+#[test]
+fn a_replaced_return_pays_the_cost_but_a_prohibited_return_cannot_be_chosen() {
+    struct ClearZoneRules;
+    impl Drop for ClearZoneRules {
+        fn drop(&mut self) {
+            zone_replacements::TEST_EXILE_INSTEAD_OF_HAND.with(|slot| slot.set(None));
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|slot| slot.set(None));
+        }
+    }
+
+    let _rules = fixture_rules::activate(&[(Card::Divination, &MILL_AND_RECOVER)]);
+    let player = Player::P0;
+    for blocked in [false, true] {
+        let _reset = ClearZoneRules;
+        let mut game = scenario(player);
+        let land = put(&mut game, player, "Island", Zone::Graveyard);
+        let object = game.object_ref(land);
+        let fourth = put(&mut game, player, "Shivan Dragon", Zone::Library);
+        for _ in 0..3 {
+            put(&mut game, player, "Bear Cub", Zone::Library);
+        }
+        if blocked {
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|slot| slot.set(Some(object)));
+        } else {
+            zone_replacements::TEST_EXILE_INSTEAD_OF_HAND.with(|slot| slot.set(Some(object)));
+        }
+        start_recovery(&mut game, player);
+        if blocked {
+            assert_eq!(game.object_view(land).reference, object);
+            assert_eq!(game.object_view(land).zone, Zone::Graveyard);
+            assert_eq!(game.object_view(fourth).zone, Zone::Hand);
+            assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+        } else {
+            apply_both(&mut game, Action::SelectGraveyardReturn { object });
+            assert_eq!(game.object_view(land).zone, Zone::Exile);
+            assert_eq!(game.object_view(fourth).zone, Zone::Library);
+            assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+        }
+    }
+}

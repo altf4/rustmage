@@ -1971,6 +1971,7 @@ impl Game {
             | EffectChoiceKind::ReturnGraveyardToHand { .. }
             | EffectChoiceKind::ReturnGraveyardToHandOrSubtype { .. }
             | EffectChoiceKind::ReturnGraveyardToHandMatching(_)
+            | EffectChoiceKind::ReturnGraveyardToHandAsCost(_)
             | EffectChoiceKind::ReturnControllerGraveyardToHandRememberManaValue(_)
             | EffectChoiceKind::DamageAmongTargetGroup { .. }
             | EffectChoiceKind::SacrificeAmongTargetGroup(_)
