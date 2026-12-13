@@ -4218,6 +4218,10 @@ pub enum Instruction {
     },
     /// Copy the actual triggering spell its chosen X times.
     CopyCastSpellChosenX,
+    /// Count this ability controller's other instant and sorcery casts when it resolves.
+    CopyCastSpellForOtherInstantsSorceriesThisTurn,
+    /// Copy the triggering spell once per object actually sacrificed to its ranged cost.
+    CopyCastSpellForRangedSacrifices,
     MayCopyCastSpellWithKeywords(Keywords),
     /// Optionally copy the captured spell with every target set to this ability's source.
     MayCopyCastSpellTargetingSource,
@@ -10649,6 +10653,8 @@ pub enum TriggerCondition {
     InstantSorceryCastOrCopied(CastRelation),
     /// The physical source spell itself was cast; stack copies never dispatch it.
     SelfCast,
+    /// The printed ranged sacrifice cost of this spell actually sacrificed one or more objects.
+    SelfCastAfterRangedSacrifice,
     /// The source was cast as a spell or was declared as an attacker.
     SelfCastOrAttacks,
     /// The controller actually activates an ability of a creature permanent.

@@ -185,6 +185,9 @@ impl Game {
                 if captures_power {
                     a.item.sacrificed_power = Some(Box::new(total_power));
                 }
+                if let Some(cast) = &mut a.item.cast {
+                    cast.ranged_sacrifices = paid.count;
+                }
                 paid
             }
             EffectChoiceKind::ExileGraveyardRange { .. }

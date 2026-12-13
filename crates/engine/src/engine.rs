@@ -2024,6 +2024,9 @@ pub struct CastInfo {
     /// The intrinsic fixed alternative chosen during casting, before cost modifiers.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub printed_mana_alternative: Option<ManaCost>,
+    /// Actual sacrifices for the spell's printed ranged cost, independent of other payments.
+    #[serde(skip_serializing_if = "mana_lots::is_zero")]
+    pub ranged_sacrifices: u64,
     /// Exact provider of the color-only spending permission for this spell.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub color_payment_source: Option<CastColorPaymentSource>,

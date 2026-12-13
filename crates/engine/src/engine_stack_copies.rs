@@ -595,6 +595,15 @@ impl Game {
                 Instruction::CopyCastSpell { prior_spells: true } if instant_or_sorcery => {
                     Some(prior)
                 }
+                Instruction::CopyCastSpellForOtherInstantsSorceriesThisTurn
+                    if instant_or_sorcery =>
+                {
+                    // The spell must be captured even when nobody has cast another spell yet.
+                    Some(prior)
+                }
+                Instruction::CopyCastSpellForRangedSacrifices => {
+                    spell.cast.map(|cast| cast.ranged_sacrifices)
+                }
                 Instruction::CopyCastSpellChosenX if instant_or_sorcery => {
                     Some(u64::from(spell.x.unwrap_or(0)))
                 }
@@ -1104,7 +1113,14 @@ impl Game {
         &'a self,
         item: &'a SpellView,
     ) -> Option<&'a SpellView> {
-        let event = item.copy_event.as_ref().filter(|event| event.amount > 0)?;
+        let event = item
+            .copy_event
+            .as_deref()
+            .filter(|event| event.amount > 0)?;
+        self.copyable_event_template(event)
+    }
+
+    fn copyable_event_template<'a>(&'a self, event: &'a CopyEvent) -> Option<&'a SpellView> {
         let template = self
             .state
             .stack
@@ -1125,17 +1141,51 @@ impl Game {
         retarget: bool,
         modification: CapturedSpellModification,
     ) -> bool {
-        let Some(template) = self.captured_copy_template(item).cloned() else {
+        let Some(event) = item.copy_event.as_deref() else {
             return false;
         };
-        let event = item.copy_event.as_ref().unwrap();
-        let mut copy = self.allocate_spell_copy(&template, item.controller);
+        self.copy_event_amount(event, event.amount, item.controller, retarget, modification)
+    }
+
+    pub(super) fn copy_for_other_instants_sorceries(&mut self, item: &SpellView) -> bool {
+        let Some(event) = item.copy_event.as_deref() else {
+            return false;
+        };
+        let casts = self.state.players[item.controller.index()].instant_sorcery_cast_this_turn;
+        let own_original = event
+            .spell
+            .cast
+            .is_some_and(|cast| cast.caster == item.controller);
+        self.copy_event_amount(
+            event,
+            casts.saturating_sub(u64::from(own_original)),
+            item.controller,
+            true,
+            CapturedSpellModification::None,
+        )
+    }
+
+    fn copy_event_amount(
+        &mut self,
+        event: &CopyEvent,
+        amount: u64,
+        controller: Player,
+        retarget: bool,
+        modification: CapturedSpellModification,
+    ) -> bool {
+        if amount == 0 {
+            return false;
+        }
+        let Some(template) = self.copyable_event_template(event).cloned() else {
+            return false;
+        };
+        let mut copy = self.allocate_spell_copy(&template, controller);
         let copy_source = copy.source.expect("allocated spell copy has a source");
         let keywords = match modification {
             CapturedSpellModification::Nonlegendary
             | CapturedSpellModification::NonlegendaryWithStartingLoyalty(_)
             | CapturedSpellModification::AddType(_) => {
-                debug_assert_eq!(event.amount, 1);
+                debug_assert_eq!(amount, 1);
                 let mut recipe = copy
                     .source_copy_recipe
                     .as_deref()
@@ -1161,7 +1211,7 @@ impl Game {
                 Keywords::NONE
             }
             CapturedSpellModification::PermanentHaste => {
-                debug_assert_eq!(event.amount, 1);
+                debug_assert_eq!(amount, 1);
                 if PermanentType::ALL
                     .into_iter()
                     .any(|kind| copy_source.card.kind_mask() & kind.mask() != 0)
@@ -1193,7 +1243,7 @@ impl Game {
             .retarget = Some(Retarget {
             item: copy,
             template,
-            remaining: event.amount - 1,
+            remaining: amount - 1,
             victim: None,
             keywords,
         });

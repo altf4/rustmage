@@ -1656,6 +1656,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureFirstTapOwnTurn
                     | TriggerCondition::OpponentCreatureTappedByYou { .. }
                     | TriggerCondition::SelfCast
+                    | TriggerCondition::SelfCastAfterRangedSacrifice
                     | TriggerCondition::SelfCastOrAttacks
                     | TriggerCondition::SpellCast { .. }
                     | TriggerCondition::SpellCastOrLandPlayed
@@ -3526,13 +3527,15 @@ impl Game {
             let item = &self.state.stack[index];
             if !item.is_copy {
                 let chosen_x = item.x;
+                let sacrificed = item.cast.is_some_and(|cast| cast.ranged_sacrifices > 0);
                 let source = self.object_view(item.source.expect("cast spell has source").id);
                 for (ability, trigger) in source.trigger_templates() {
-                    if matches!(
-                        trigger.condition.event(),
-                        TriggerCondition::SelfCast | TriggerCondition::SelfCastOrAttacks
-                    ) && self.queue_trigger(&source, ability)
-                    {
+                    let matched = match trigger.condition.event() {
+                        TriggerCondition::SelfCast | TriggerCondition::SelfCastOrAttacks => true,
+                        TriggerCondition::SelfCastAfterRangedSacrifice => sacrificed,
+                        _ => false,
+                    };
+                    if matched && self.queue_trigger(&source, ability) {
                         let pending = self.state.pending_triggers.last_mut().unwrap();
                         pending.cast_event = cast_event.map(Box::new);
                         pending.x = chosen_x;
@@ -6504,8 +6507,14 @@ impl Game {
                 }
                 Instruction::CopyCastSpell { .. }
                 | Instruction::CopyCastSpellChosenX
+                | Instruction::CopyCastSpellForRangedSacrifices
                 | Instruction::CopyStormSpell => {
                     if self.copy_captured_spell(&item) {
+                        return;
+                    }
+                }
+                Instruction::CopyCastSpellForOtherInstantsSorceriesThisTurn => {
+                    if self.copy_for_other_instants_sorceries(&item) {
                         return;
                     }
                 }
