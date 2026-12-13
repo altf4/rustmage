@@ -1373,6 +1373,7 @@ impl Game {
             | AmountValue::ModifiedCreaturesAtCast
             | AmountValue::CastCardTypeCount
             | AmountValue::CastSpellManaValue
+            | AmountValue::CastOrCopySpellManaValue
             | AmountValue::OtherSpellsCastThisTurn
             | AmountValue::NoncreatureSpellsCastByCastingPlayer
             | AmountValue::CaveManaSpent

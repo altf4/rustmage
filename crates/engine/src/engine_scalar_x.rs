@@ -818,6 +818,13 @@ impl Game {
                 .cast_event
                 .as_ref()
                 .map_or(0, |e| u128::from(e.mana_value)),
+            AmountValue::CastOrCopySpellManaValue => match item.event_object.as_deref() {
+                Some(EventObjectView {
+                    facts: EventObjectFacts::InstantSorcerySpell { mana_value, .. },
+                    ..
+                }) => u128::from(*mana_value),
+                _ => 0,
+            },
             AmountValue::OtherSpellsCastThisTurn => {
                 let own_cast =
                     !item.is_copy && item.cast.is_some_and(|cast| cast.caster == item.controller);

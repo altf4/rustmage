@@ -1509,19 +1509,62 @@ impl Game {
             });
         }
     }
+    pub(super) fn queue_instant_sorcery_trigger(
+        &mut self,
+        observer: &ObjectView,
+        ability: usize,
+        grant: Option<AttachmentTriggerView>,
+        position: usize,
+    ) {
+        if !self.queue_trigger_from(observer, ability, grant.map(Box::new)) {
+            return;
+        }
+        let spell = &self.state.stack[position];
+        let source = spell.source.expect("committed spell has an object");
+        let packet = self.state.pending_triggers.last_mut().unwrap();
+        packet.event_player = Some(spell.controller);
+        packet.related_stack = Some(StackLink {
+            id: spell.id,
+            controller: spell.controller,
+        });
+        packet.x = spell.x;
+        packet.set_event_object(EventObjectView {
+            object: source.object,
+            facts: EventObjectFacts::InstantSorcerySpell {
+                card: source.card,
+                mana_value: spell.mana_value(),
+            },
+            semantic_objects: None,
+            conniver_creature: None,
+            subtype_lki: None,
+        });
+    }
+
     fn push_targeted_stack_copy(&mut self, mut copy: SpellView) {
         self.capture_transform_stack_serial(&mut copy);
         self.acquire_stack_target_set(&copy, &[]);
         let copied_by = (copy.kind == StackKind::Spell).then_some(copy.controller);
+        let position = self.state.stack.len();
         self.state.stack.push(copy);
-        if let Some(player) = copied_by {
-            for (source, grant) in self.indexed_trigger_sources(&self.state.cast_sources) {
-                if source.attached_to_player != Some(player) {
-                    continue;
-                }
+        if let Some(player) = copied_by
+            && !self.state.cast_sources.is_empty()
+        {
+            let copy = &self.state.stack[position];
+            let kinds = self.current_kinds(copy.source.expect("copied spell has an object").id);
+            for (source, grant, exact_ability) in self.spell_trigger_sources(player, true) {
                 for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                    if ability.condition.event()
-                        == TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
+                    if exact_ability.is_some_and(|exact| index != exact) {
+                        continue;
+                    }
+                    if let TriggerCondition::InstantSorceryCastOrCopied(relation) =
+                        ability.condition.event()
+                        && kinds & (4 | 8) != 0
+                        && relation.matches(source.controller, player)
+                    {
+                        self.queue_instant_sorcery_trigger(&source, index, grant, position);
+                    } else if source.attached_to_player == Some(player)
+                        && ability.condition.event()
+                            == TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                         && self.queue_trigger_from(&source, index, grant.map(Box::new))
                     {
                         self.state.pending_triggers.last_mut().unwrap().event_player = Some(player);

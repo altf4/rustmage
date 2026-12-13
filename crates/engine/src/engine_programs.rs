@@ -1424,6 +1424,7 @@ impl Game {
                     | TriggerCondition::ManaAbilityResolved
                     | TriggerCondition::EnchantedPlayerCastsChosenName
                     | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
+                    | TriggerCondition::InstantSorceryCastOrCopied(_)
                     | TriggerCondition::OpponentCastsOrActivatesChosenName
                     | TriggerCondition::ExhaustAbilityActivated
                     | TriggerCondition::DelayedExhaustAbilityActivated
@@ -3220,22 +3221,21 @@ impl Game {
                 .capacity("creature spell count exhausted");
         }
         let cast_event = stack.and_then(|i| self.state.stack[i].actual_cast_event());
-        let indexed = self.indexed_trigger_sources(&self.state.cast_sources);
-        let controlled = self.controlled_cast_trigger_sources(caster);
-        let sources = indexed
-            .into_iter()
-            .map(|(source, grant)| (source, grant, None))
-            .chain(
-                controlled
-                    .into_iter()
-                    .map(|(source, grant, ability)| (source, Some(grant), Some(ability))),
-            );
-        for (source, grant, exact_ability) in sources {
+        for (source, grant, exact_ability) in self.spell_trigger_sources(caster, false) {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 if exact_ability.is_some_and(|exact| index != exact) {
                     continue;
                 }
                 let condition = ability.condition.event();
+                if let TriggerCondition::InstantSorceryCastOrCopied(relation) = condition {
+                    if cast_kinds & (4 | 8) != 0
+                        && relation.matches(source.controller, caster)
+                        && let Some(position) = stack
+                    {
+                        self.queue_instant_sorcery_trigger(&source, index, grant, position);
+                    }
+                    continue;
+                }
                 if let TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(relation) =
                     condition
                 {

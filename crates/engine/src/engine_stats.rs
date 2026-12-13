@@ -24,6 +24,7 @@ impl Game {
                 && matches!(
                     ability.condition.event(),
                     TriggerCondition::SpellCast { .. }
+                        | TriggerCondition::InstantSorceryCastOrCopied(_)
                         | TriggerCondition::SpellCastOrLandPlayed
                         | TriggerCondition::SpellCastOrLandPlayedBy(_)
                         | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
@@ -445,6 +446,7 @@ impl Game {
                     ability.condition.event(),
                     TriggerCondition::SpellCast { .. }
                         | TriggerCondition::SpellCastUsingSourceMana(_)
+                        | TriggerCondition::InstantSorceryCastOrCopied(_)
                         | TriggerCondition::SpellCastOrLandPlayed
                         | TriggerCondition::SpellCastOrLandPlayedBy(_)
                         | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)

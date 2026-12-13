@@ -325,6 +325,10 @@ name = "snc_rules_scenarios"
 path = "tests/snc_rules_scenarios/main.rs"
 
 [[test]]
+name = "stx_rules_scenarios"
+path = "tests/stx_rules_scenarios/main.rs"
+
+[[test]]
 name = "tdm_card_scenarios"
 path = "tests/suite_tdm_card_scenarios.rs"
 

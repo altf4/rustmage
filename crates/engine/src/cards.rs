@@ -8295,6 +8295,8 @@ pub enum AmountValue {
     ColorsSpent,
     SpellColors,
     CastSpellManaValue,
+    /// Mana value of the actual instant or sorcery that caused a cast-or-copy trigger.
+    CastOrCopySpellManaValue,
     OtherSpellsCastThisTurn,
     NoncreatureSpellsCastByCastingPlayer,
     /// Actual mana from Cave sources paid for this cast, including additional mana.
@@ -9410,11 +9412,14 @@ pub enum CounterKind {
     Enlightened,
     Void,
     Harmony,
+    Book,
+    Study,
+    Refine,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 81] = [
+    pub const ALL: [Self; 84] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -9496,6 +9501,9 @@ impl CounterKind {
         Self::Enlightened,
         Self::Void,
         Self::Harmony,
+        Self::Book,
+        Self::Study,
+        Self::Refine,
     ];
     pub(crate) const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
@@ -9580,6 +9588,9 @@ impl CounterKind {
                 | Self::Enlightened
                 | Self::Void
                 | Self::Harmony
+                | Self::Book
+                | Self::Study
+                | Self::Refine
         )
     }
 }
@@ -10601,6 +10612,8 @@ pub enum TriggerCondition {
     OpponentTargetsControlledCreature,
     /// A completed cast used at least one mana unit from this exact permanent.
     SpellCastUsingSourceMana(CastFilter),
+    /// Each completed instant or sorcery cast or each new copy put onto the stack.
+    InstantSorceryCastOrCopied(CastRelation),
     /// The physical source spell itself was cast; stack copies never dispatch it.
     SelfCast,
     /// The source was cast as a spell or was declared as an attacker.
