@@ -337,6 +337,9 @@ impl Game {
                 same || self.entry_predicate_matches(*other, source, entered)
             }
             EntryPredicate::Kinds(kinds) => entered.kinds & kinds != 0,
+            EntryPredicate::CreatureNamed(name) => {
+                entered.is_creature() && crate::card_names::same_name(entered.name(), name)
+            }
             EntryPredicate::CreatureWithKeyword(keyword) => {
                 entered.is_creature() && entered.keywords.contains(keyword)
             }

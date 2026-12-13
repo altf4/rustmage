@@ -11027,6 +11027,8 @@ pub enum DamageHistorySource {
 pub enum EntryPredicate {
     SourceOr(&'static EntryPredicate),
     Kinds(u16),
+    /// The actual entrant is a creature with this effective rules name.
+    CreatureNamed(&'static str),
     CreatureWithKeyword(Keywords),
     CreatureWithCounter(CounterKind),
     NonbasicLand,
