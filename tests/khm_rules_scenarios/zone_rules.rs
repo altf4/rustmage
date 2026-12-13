@@ -157,11 +157,9 @@ fn library_and_graveyard_restrictions_allow_direct_lands_and_hand_casts() {
     let hand_creature = put(&mut game, actor, "Llanowar Elves", Zone::Hand);
     let exile_creature = put(&mut game, actor, "Llanowar Elves", Zone::Exile);
     let library_cast_available = |game: &Game| {
-        game.legal_actions().iter().any(|action| {
-            matches!(
-                action,
-                Action::AnnounceLibraryTop { object, .. } if object.card == library_creature
-            )
+        game.legal_actions().iter().any(|action| match action {
+            Action::AnnounceCast { card } | Action::Cast { card, .. } => *card == library_creature,
+            _ => false,
         })
     };
     assert!(library_cast_available(&game));
