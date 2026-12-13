@@ -4,7 +4,7 @@
   "oracle_id": "eba73313-5ec5-4004-8040-658861b71a8f",
   "facts_sha256": "22e243d754632abf7f495c86753825c532aa10b8a782f4d55d901315baa1b236",
   "physical_metadata_sha256": "0e6cc0e60c72e27f20b8ae188315c61abf5e5dad24b28d662dc403c694f62555",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrinebarrowIntruder.java",
   "java_sha256": "97422569e906a7d25d739166b0ccaeaf57718b0e292a421d9beba56c88832cd3",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "89960a74-9e17-4e30-874a-4286dd4c917d",
     "set": "khm",

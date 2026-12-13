@@ -4,7 +4,7 @@
   "oracle_id": "27065d34-b22a-47af-aea2-980f47bafcea",
   "facts_sha256": "8d7a0e8f3415a3fc0beffb3cff72cf5a31a9cd44a38fb41a72596991f25cc488",
   "physical_metadata_sha256": "2b03d8d386c8880157a35af72d22b81e2e56df66ba7b9c1ad53f3e3706ff224b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GlimpseTheCosmos.java",
   "java_sha256": "30451f1e2151118818e91d12a302828feaf022f3d16860388823b78e217a72b0",
@@ -166,7 +166,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "dc96ebe8-f4b3-4788-a6f5-2a50b6c0d935",
     "set": "khm",

@@ -4,7 +4,7 @@
   "oracle_id": "2088e791-9ce5-4e97-a4ce-f51adaa3f42b",
   "facts_sha256": "21cdd1b1652674069828302fd99832b3583134585478e392e4408dfad1541970",
   "physical_metadata_sha256": "317dd1f2506e0ae2cd402687541d8bcb7bbba06ffbbf67f3d9b761f8b64a8e67",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CycloneSummoner.java",
   "java_sha256": "c2b8e3197ffc2e74a608e85ba060cc6d456d8368f4582b0675a5720572ed4b26",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "b2d40071-cadf-48de-a8ed-d55adbfab632",
     "set": "khm",

@@ -4,6 +4,8 @@ mod support;
 
 #[path = "khm_cards_white_blue/attachments.rs"]
 mod attachments;
+#[path = "khm_cards_white_blue/blue_spells.rs"]
+mod blue_spells;
 
 #[path = "khm_cards_white_blue/combat.rs"]
 mod combat;

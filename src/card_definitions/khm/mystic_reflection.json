@@ -4,7 +4,7 @@
   "oracle_id": "491dc110-b459-412e-8a0b-45e5744ee8d1",
   "facts_sha256": "d4acab3e43ef38831df99d62b37214e901b7b778a085441e1de3a04e9883d20a",
   "physical_metadata_sha256": "16ae4f1c8f6c11f3d6af9039699d567f79b81ebb2ab68893f08c2b391591c895",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MysticReflection.java",
   "java_sha256": "0d5b8722642b0c07d2e247fa81cb03aa0639a52ba6f092250dfadb485096c65a",
@@ -306,7 +306,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "f7b877e2-60eb-46cd-acd7-8555b9e7e993",
     "set": "khm",

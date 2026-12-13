@@ -4,7 +4,7 @@
   "oracle_id": "9b3bcd57-bf3f-4d72-810a-fdb5c8ea1551",
   "facts_sha256": "7fb8fe581165eb818d285b68144312c3f656d07f9b543b0466235b907b7167c2",
   "physical_metadata_sha256": "e0e596920619a61ab108f2c7435f59cee349ee71ff93bb3080c2128fe6e5a39c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RunAshore.java",
   "java_sha256": "65eb1090e5ef34bc25c5d202bcae720ba0903a1902f3683e81f605b9a38555fe",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "7eed5a2d-d7a4-4f64-a96b-04c5d4206c5a",
     "set": "khm",

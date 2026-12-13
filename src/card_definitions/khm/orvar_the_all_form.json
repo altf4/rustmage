@@ -4,7 +4,7 @@
   "oracle_id": "276c4643-13ad-43bf-840b-08c025ebc065",
   "facts_sha256": "d1840c1082caebfe9b5e02191539053a066d548f7ed29b59e5472caf0fa37771",
   "physical_metadata_sha256": "c9f972f8b07110ed958dc52dd3a755991cc9bd97ae649e951592e9fff789b1ea",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OrvarTheAllForm.java",
   "java_sha256": "683ce1e14bc251b5339decc0ba6458305cd1c629ce2acbf9d0e13a0cafbc1cf3",
@@ -556,7 +556,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "7f36775e-9e48-49cc-a771-d58481712edc",
     "set": "khm",

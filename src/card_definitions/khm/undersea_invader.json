@@ -4,7 +4,7 @@
   "oracle_id": "ff12dfee-7140-44bd-a62e-5f8ab98e93c6",
   "facts_sha256": "2b325aff6f2e98e2426fdf46b88ef5da81c1b89e93732e00dc9b504ede900308",
   "physical_metadata_sha256": "8ec705336a9a953a1489e707da4285acda7a2c0ebae054b0b3602c297141a297",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnderseaInvader.java",
   "java_sha256": "7da231dbc67f49ce9c7026d3e91aa6f0cd78539f136cd7e831d64ed69fe577cd",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "550c745b-64e8-4d20-9cf0-024248ddbd57",
     "set": "khm",

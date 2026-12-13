@@ -65,6 +65,8 @@ fn printed_foretell_prices_require_the_later_turn_and_commit_the_specified_mana(
         ("Augury Raven", [0, 1, 0, 0, 0, 1], false),
         ("Behold the Multiverse", [0, 1, 0, 0, 0, 1], false),
         ("Depart the Realm", [0, 1, 0, 0, 0, 0], true),
+        ("Cosmos Charger", [0, 1, 0, 0, 0, 2], false),
+        ("Mystic Reflection", [0, 1, 0, 0, 0, 0], true),
         ("Ravenform", [0, 1, 0, 0, 0, 0], true),
         ("Saw It Coming", [0, 1, 0, 0, 0, 1], true),
     ] {

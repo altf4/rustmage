@@ -4,7 +4,7 @@
   "oracle_id": "ceb302df-d67e-4e5d-aca0-f53bcdea658d",
   "facts_sha256": "9af9bba2e017bf502b3f52ea2ad3ee1b21ac0f7a21aa96222eab9e70a496807d",
   "physical_metadata_sha256": "a1367fce213f96aeec1181c36f34df2693353f467aefb8f4a7a5dce1f14d355b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/Mistwalker.java",
   "java_sha256": "0f16bdbd102f06fa73335d1ce7bd141b6fbba56b8c5874e612c189cd614baea0",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "92f64b49-327c-473b-a492-f020a322aed7",
     "set": "khm",

@@ -4,7 +4,7 @@
   "oracle_id": "67ff2880-1998-48e9-88c7-2aa012697401",
   "facts_sha256": "04c6b3312089905d34d41c2f80c6bcf5199a365987e74ffebfbb7b4e9bfabb81",
   "physical_metadata_sha256": "915e4de79c84c07a464bae09f434ba42cad344baf9b9093e0884b82add4f5860",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LittjaraKinseekers.java",
   "java_sha256": "e309754cce76ab8d7d4d1d0bd1c74211db01813d0b178a0a5b4bdf482940f9c7",
@@ -296,7 +296,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "c119f836-0707-49e2-b6d4-25f849d054a4",
     "set": "khm",

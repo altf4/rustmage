@@ -4,7 +4,7 @@
   "oracle_id": "02b5acf3-47cb-4d39-9307-e02656f1879b",
   "facts_sha256": "ff4570d3e1367b06e38c7635fb3a36fea241ff60ed28b59d986669b89f60b10e",
   "physical_metadata_sha256": "9a6afb3e204e2b54dc4f6863ed99ffd6ea39a9f26b4dc6a572a841a37abeb0c0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StrategicPlanning.java",
   "java_sha256": "61c8a4165dd1cf46540aa876628729175be334c2bbc6fcb551935f005d48e62a",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "29306305-cb71-4fef-bf86-f5deb4e7e561",
     "set": "khm",

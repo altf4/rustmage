@@ -4,7 +4,7 @@
   "oracle_id": "603e518c-8f12-432c-ae03-790db5be77bf",
   "facts_sha256": "633851e9b377abb920427ad7fc0e50c277a08bbf463cdf86f071473dca93da8a",
   "physical_metadata_sha256": "56e24789c874e7c0ee3f31e28a7cb6408f3a1caf50fdaa17eef9b6f2cf1e293a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CosmosCharger.java",
   "java_sha256": "624a5aacd899812d1bda1c4cf8cf474f7f844a2724fbe0e11ae3346689205c15",
@@ -286,7 +286,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "4ec318c6-b718-436f-b9e8-e0c6154e5010",
     "set": "khm",

@@ -4,7 +4,7 @@
   "oracle_id": "c3fdfb94-2d10-4743-864c-a59fdd57d8b7",
   "facts_sha256": "222c042a58fbc0e70a2ea623fe8cf7f597645588475015707e845119ae43d258",
   "physical_metadata_sha256": "4fa42755094c9c14ec773d0a33f082d37b0a045731e3675100f0de1061caa8a8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReflectionsOfLittjara.java",
   "java_sha256": "966f1f95a5aa66b6d29846eb0457ca7b46f236ec0fa254a9a0a5c77dce70af58",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "eadee447-ce9a-4dea-a074-bfd04197548e",
     "set": "khm",

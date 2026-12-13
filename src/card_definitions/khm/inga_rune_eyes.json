@@ -4,7 +4,7 @@
   "oracle_id": "78afa295-c9f4-4a81-9f7b-5746a3cf6b31",
   "facts_sha256": "1c4d637dc52036a9752dc84fa4beb529fe3e44ec456df92d7afd02edfdad5f3c",
   "physical_metadata_sha256": "9ad8c11800ab6c2e850f83db58eebc9993c37891bd6368339a2d370ac01f0499",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IngaRuneEyes.java",
   "java_sha256": "ddee7e08835009adca0d4bd34779493e7ab7c0237cbde7324e65341fd572ef8a",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "62a6f095-5beb-42a8-af8f-d40eef27150e",
     "set": "khm",
