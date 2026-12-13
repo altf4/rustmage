@@ -4,7 +4,7 @@
   "oracle_id": "e7e65cc5-9ceb-43b6-acde-ae492b71daf6",
   "facts_sha256": "6e36ff771233bd8bec625b0d605b3070e876e2c5f82f7937c15a2fb5871b4e95",
   "physical_metadata_sha256": "2ced41cd73d93b537cd1c49a963297fd6c4a3f71dedd20144bb99235c2624711",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GnottvoldRecluse.java",
   "java_sha256": "f2310c488855321270201e3fac95d083eb04184bb71dfd670ece953e593bc697",

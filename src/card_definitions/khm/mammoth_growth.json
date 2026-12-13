@@ -4,7 +4,7 @@
   "oracle_id": "bd433a27-1f3f-4d69-8b7e-97239fdf165b",
   "facts_sha256": "8ad358ede997f149a0e2b165a29023e560556cb07dcee26f1abf1c16d9a7682a",
   "physical_metadata_sha256": "b410a4dc4ce654cc705bf675f7b5c925694fb5e57c0bf100559dcee568c99029",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MammothGrowth.java",
   "java_sha256": "c51addd3535acef915ffac316b68e438e3d61e4fecceb0f027615cba31750fc9",

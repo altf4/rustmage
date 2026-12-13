@@ -4,7 +4,7 @@
   "oracle_id": "3583ec24-4f26-45ea-8fb4-a45bdd7bfc79",
   "facts_sha256": "7ee6596f91daebf27062a7867d8413bad2d93ea8d3d87e97541d3a79de3ff12b",
   "physical_metadata_sha256": "7ed096661e9d8a2bf2c3d1c291f7effec9693cf8a41b30c4d94f399f0e0d0f82",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RavenousLindwurm.java",
   "java_sha256": "1340436e195b0169aaa9c3ddfecaf5361ee411a93bab8c65293dea5517384eac",

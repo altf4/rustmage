@@ -4,7 +4,7 @@
   "oracle_id": "0d3d0da2-73fe-4f8a-b13c-23981eb7e2ee",
   "facts_sha256": "d89c70db47e889254aa15016fa99dfce40c39440b5ab2402e4cb1915802cbaf0",
   "physical_metadata_sha256": "5ee9ca85f4e22b6584d1a351b038be26db1b16cde672ebad25b6de269c755b13",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GrizzledOutrider.java",
   "java_sha256": "e2db635178b4834550eaf0e1463b4f155da2bc9ea5d8b8d56325ddfa4606f768",

@@ -4,7 +4,7 @@
   "oracle_id": "73109353-51fa-43a1-93e0-b74536f372a5",
   "facts_sha256": "d953d955f80a502422b11b7e0040f757cc8cfb4475ae81e45d5cdbb461f331d4",
   "physical_metadata_sha256": "036538782f442dd447a5865b1821b0b42e0dfdce7a0044fa59b5122f7caa99e6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SculptorOfWinter.java",
   "java_sha256": "9bd93e322dd64adb47ca6636c538a56d3f801b1c532d3260cfc3ca4ed2d858f5",

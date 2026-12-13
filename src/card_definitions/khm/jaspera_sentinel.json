@@ -4,7 +4,7 @@
   "oracle_id": "e2f98813-4f39-4135-b05b-407e9eb797f6",
   "facts_sha256": "e576033f8668a308da372e00133e9c3a1cd8c1f0e4e8504144646f6e00a1b766",
   "physical_metadata_sha256": "76228da029c1371de12b1bbfa7add4f5e35ff817f6d5458665e825a192b68055",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JasperaSentinel.java",
   "java_sha256": "bf006b79bdd246da95ce4860288bf9d98258942b997488ee0b2fb8ba19456f39",

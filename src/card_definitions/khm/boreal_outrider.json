@@ -4,7 +4,7 @@
   "oracle_id": "19ef24b7-25f5-4ae2-b892-3e15ed62d299",
   "facts_sha256": "4ad0a051067419cd2aeb4777560b951f17e96a42249cab784b8e8a350be9b498",
   "physical_metadata_sha256": "a63a839a0ba49014c232612c78431aee7a6bf770763ea5d7c67a4486fffa833d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BorealOutrider.java",
   "java_sha256": "28ca8bda9cb33b34b0353e5f46ce422f3c0c50a0c8c1a1faad2c1fef236054a9",

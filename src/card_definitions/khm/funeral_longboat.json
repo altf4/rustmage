@@ -4,7 +4,7 @@
   "oracle_id": "a994de7b-0128-4f03-922f-c8cd80cb5852",
   "facts_sha256": "9830386f0d1e04a4024c4e55c03531a2ed255e7ac7f46141fd26710179b0f584",
   "physical_metadata_sha256": "57ed530856bfc637f4052e2af058bf08812da3969ada0df8337882c819e7488c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FuneralLongboat.java",
   "java_sha256": "019d30c7a2842bf4e1de272d3e1389cf0d1e0b481e8e90cebbad443533ca8170",

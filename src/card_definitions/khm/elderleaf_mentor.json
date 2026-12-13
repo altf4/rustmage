@@ -4,7 +4,7 @@
   "oracle_id": "3795fc31-2369-47d0-b9c9-120f44b8f114",
   "facts_sha256": "9068929c648cceba891b1db3b67df5fd707f57f39b647daa80bc19cdb9b8725b",
   "physical_metadata_sha256": "4d90f6108b1432c02edf7ddbf11c545a2d7b5d17c82be16715efcbca01ed4507",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElderleafMentor.java",
   "java_sha256": "bc47fdfb35e3a57d2202156cb13209b6f149383782c3f9282a07d91f349b6324",

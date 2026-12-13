@@ -4,7 +4,7 @@
   "oracle_id": "03a3f54e-9289-4d99-beab-bfa0988a050e",
   "facts_sha256": "7736ee50ad21cf06ea562919af5121eab008641547d1e7c38b2fac2c9005a5ee",
   "physical_metadata_sha256": "23022ebca4494dfdd882251896188494ea45ed1c248a595c1536140816c4d013",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GuardianGladewalker.java",
   "java_sha256": "7045a13e3e07e3ed5f7133c9a3021051957993edf0a1565e67dc1dda180f4dc0",

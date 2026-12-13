@@ -4,7 +4,7 @@
   "oracle_id": "f32caf11-abc1-4cae-a311-10210176ea3a",
   "facts_sha256": "e9736f6fa8673e56bb07a63e5638b6b9e1872ff823335f805a3cd159ccc5840a",
   "physical_metadata_sha256": "862db9a6ae492109ee8e67cd01652c21462b5fd16d9fe26441bcf87dc44e0e5e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SarulfsPackmate.java",
   "java_sha256": "4f9931ce03bf0647b38ed1ad4f8a593a3bef7739ecf02e2ad730cf5575fb3122",
