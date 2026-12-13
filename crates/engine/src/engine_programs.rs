@@ -1637,6 +1637,7 @@ impl Game {
                     | TriggerCondition::ControlledSubtypeAttacksAny(_)
                     | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
+                    | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
@@ -4004,6 +4005,7 @@ impl Game {
                 enum AttackRequirement {
                     Any,
                     OtherToxic,
+                    EqualPowerToughness,
                     Keyword(Keywords),
                     Counter(CounterKind),
                     Subtype {
@@ -4020,6 +4022,9 @@ impl Game {
                     }
                     TriggerCondition::OtherControlledToxicCreatureAttacks => {
                         Some(AttackRequirement::OtherToxic)
+                    }
+                    TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness => {
+                        Some(AttackRequirement::EqualPowerToughness)
                     }
                     TriggerCondition::ControlledCreatureAttacksWithKeyword(keyword) => {
                         Some(AttackRequirement::Keyword(keyword))
@@ -4046,6 +4051,10 @@ impl Game {
                                     && self.state.objects[attacker.card as usize].controller
                                         == source.controller
                                     && self.characteristic_query().toxic_value(attacker.card) != 0
+                            }
+                            AttackRequirement::EqualPowerToughness => {
+                                let stats = self.stats(attacker.card);
+                                stats.power == stats.toughness
                             }
                             AttackRequirement::Keyword(keyword) => {
                                 keyword == Keywords::NONE
@@ -4080,6 +4089,7 @@ impl Game {
                                 condition,
                                 TriggerCondition::ControlledSubtypeAttacksAny(_)
                                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
+                                    | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                                     | TriggerCondition::OtherControlledToxicCreatureAttacks
                             ) {
                                 trigger.entering_object = Some(object);
@@ -7115,6 +7125,18 @@ impl Game {
                     self.forget_library_top(item.controller);
                     self.shuffle_library_cards(item.controller);
                 }
+                Instruction::DoubleTargetPowerTimes(count) => {
+                    let times = self.item_amount(count, &item);
+                    for id in self.keyword_subjects(&item, Subject::Targets) {
+                        if !self.is_creature(id) { continue }
+                        for _ in 0..times {
+                            let power = self.stats(id).power;
+                            if power == 0 { break }
+                            let growth = &mut self.state.objects[id as usize].growth;
+                            growth.power = growth.power.checked_add(power).capacity("power representation exhausted");
+                        }
+                    }
+                }
                 Instruction::DoubleTargetPower
                 | Instruction::DoubleSourcePower
                 | Instruction::DoublePowerAndToughness(_) => {
@@ -7525,6 +7547,9 @@ impl Game {
                         .map(|object| (object, Counters::of(kind, amount)))
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
+                }
+                Instruction::TriggerWhenTargetDiesThisTurn(ability) => {
+                    self.register_target_death(&item, StackKind::TriggeredAbility { ability });
                 }
                 Instruction::ManifestDreadWhenTargetDies => {
                     self.register_target_death(&item, StackKind::DelayedManifestDread)
@@ -13955,6 +13980,9 @@ impl Game {
                     if item.cast.is_some_and(|cast| cast.beheld == Some(true)) != beheld {
                         self.state.resolving.as_mut().unwrap().pc += skip;
                     }
+                }
+                Instruction::AnimateSearchResultWithCounters { spec, colors, counter, amount } => {
+                    self.animate_search_result_with_counters(&item, spec, colors, counter, amount);
                 }
                 Instruction::UntapSearchResultIfLandsAtLeast(minimum) => {
                     let lands = self

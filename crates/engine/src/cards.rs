@@ -5552,6 +5552,8 @@ pub enum Instruction {
     ManifestDreadWhenTargetDies,
     /// Delay token creation until this exact target dies during the current turn.
     CreateTokenWhenTargetDiesThisTurn(Card),
+    /// Set up the supplied ability for the exact target's next battlefield-to-graveyard move this turn.
+    TriggerWhenTargetDiesThisTurn(u16),
     /// Cloak the top card of the selected player's library under your control.
     CloakLibraryTop(PlayerSet),
     /// Shuffle the exact face-down exile receipts from the preceding choice, then cloak them.
@@ -6877,6 +6879,13 @@ pub enum Instruction {
     },
     /// Untap the searched permanent if its controller controls enough lands.
     UntapSearchResultIfLandsAtLeast(u32),
+    /// Animate the exact land which entered through the captured search, then put counters on that object.
+    AnimateSearchResultWithCounters {
+        spec: AnimationSpec,
+        colors: u8,
+        counter: CounterKind,
+        amount: AmountValue,
+    },
     SearchTargetController(SearchSpec),
     /// A frozen target-controller search whose battlefield results enter with all counters.
     SearchTargetControllerWithEntryCounters {
@@ -7668,6 +7677,8 @@ pub enum Instruction {
         cards_group: u16,
     },
     DoubleTargetPower,
+    /// Each doubling uses the signed power after all preceding doublings.
+    DoubleTargetPowerTimes(AmountValue),
     DoubleSourcePower,
     /// CR 701.10b. Sample both signed characteristics before applying the bonus.
     DoublePowerAndToughness(Subject),
@@ -11424,6 +11435,7 @@ pub enum TriggerCondition {
     ControlledSuspectedCreaturesAttack,
     /// One event for each declared attacker with the live keyword.
     ControlledCreatureAttacksWithKeyword(Keywords),
+    ControlledCreatureAttacksWithEqualPowerToughness,
     /// Once per declaration with a qualifying attacker, retaining the cohort.
     ControlledCreatureWithKeywordAttackDeclaration(Keywords),
     /// One event for each declared attacker carrying at least one counter of this kind.

@@ -121,6 +121,7 @@ impl Game {
             | TriggerCondition::CreatureAttacksYou { .. }
             | TriggerCondition::ControlledCreatureAttacksOrBlocks
             | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
+            | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
             | TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
             | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
             | TriggerCondition::ControlledSubtypeAttacks { .. }
