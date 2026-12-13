@@ -12718,11 +12718,17 @@ impl Game {
                 }
                 Instruction::RemoveUpToTargetCounters(_)
                 | Instruction::RemoveAnyTargetCounters
-                | Instruction::RemoveTargetCountersEqualToReflexiveValue => {
+                | Instruction::RemoveTargetCountersEqualToReflexiveValue
+                | Instruction::RemoveTargetCountersForCount(_) => {
                     let maximum = match instruction {
                         Instruction::RemoveUpToTargetCounters(maximum) => Some(u64::from(maximum)),
                         Instruction::RemoveTargetCountersEqualToReflexiveValue => {
                             Some(u64::from(item.reflexive_target_limit.unwrap_or(0)))
+                        }
+                        Instruction::RemoveTargetCountersForCount(filter) => {
+                            let count = self
+                                .item_amount(AmountValue::Stat(StatValue::Count(filter)), &item);
+                            Some(u64::try_from(count).expect("matching object count fits u64"))
                         }
                         _ => None,
                     };
@@ -12741,9 +12747,11 @@ impl Game {
                         && maximum != Some(0)
                         && (maximum.is_none() || self.counter_amounts(target.card).total() != 0)
                     {
-                        let minimum = if instruction
-                            == Instruction::RemoveTargetCountersEqualToReflexiveValue
-                        {
+                        let minimum = if matches!(
+                            instruction,
+                            Instruction::RemoveTargetCountersEqualToReflexiveValue
+                                | Instruction::RemoveTargetCountersForCount(_)
+                        ) {
                             self.counter_amounts(target.card)
                                 .total()
                                 .min(u128::from(maximum.unwrap()))
@@ -12758,7 +12766,14 @@ impl Game {
                             .target_counter_removal = Some(Box::new(TargetCounterRemovalView {
                             target,
                             minimum,
-                            maximum,
+                            maximum: if matches!(
+                                instruction,
+                                Instruction::RemoveTargetCountersForCount(_)
+                            ) {
+                                Some(minimum)
+                            } else {
+                                maximum
+                            },
                             selected: Counters::default(),
                         }));
                         self.state.pending = Pending::TargetCounterRemoval {

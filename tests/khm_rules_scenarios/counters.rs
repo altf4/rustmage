@@ -413,3 +413,180 @@ fn a_counterless_or_departed_source_cannot_offer_or_pay_sarulfs_cost() {
         assert!(branch.state.stack.is_empty());
     }
 }
+
+const ELVES: CountFilter = CountFilter {
+    zone: CountZone::Battlefield,
+    relation: 0,
+    kind: 0,
+    exclude: 0,
+    subtype: Some("Elf"),
+    basic: false,
+    other: false,
+    cards_only: false,
+};
+const ANY_PERMANENT: TargetRule = TargetRule::Object {
+    zone: TargetZone::Battlefield,
+    kinds: 0,
+    relation: -1,
+    other: false,
+    nonland: false,
+    tapped: false,
+    min_mana: 0,
+    max_mana: u32::MAX,
+};
+const OPPOSING_CREATURE: TargetRule = TargetRule::Object {
+    kinds: 1,
+    relation: 1,
+    zone: TargetZone::Battlefield,
+    other: false,
+    nonland: false,
+    tapped: false,
+    min_mana: 0,
+    max_mana: u32::MAX,
+};
+const STRIKER: CardRules = CardRules {
+    effect: Effect::Creature(4, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Modal(&[
+            SpellMode {
+                text: "Remove counters",
+                targets: one(ANY_PERMANENT),
+                program: &[Instruction::RemoveTargetCountersForCount(ELVES)],
+            },
+            SpellMode {
+                text: "Reduce power and toughness",
+                targets: one(OPPOSING_CREATURE),
+                program: &[Instruction::GrowScaled {
+                    subject: Subject::Targets,
+                    amount: AmountValue::Stat(StatValue::Count(ELVES)),
+                    power: -1,
+                    toughness: -1,
+                }],
+            },
+        ])],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn thornmantle_counts_current_elves_at_resolution_and_demands_all_available_counters_up_to_that_count()
+ {
+    let p = Player::P1;
+    let _rules = fixture_rules::activate(&[(Card::LlanowarElves, &STRIKER)]);
+    let mut game = scenario(p);
+    let companion = spawn(&mut game, p, identity("Dwynen's Elite"), Zone::Battlefield);
+    spawn(&mut game, p, identity("Dwynen's Elite"), Zone::Battlefield);
+    spawn(
+        &mut game,
+        p.other(),
+        identity("Dwynen's Elite"),
+        Zone::Battlefield,
+    );
+    let victim = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    game.add_counter(victim, CounterKind::PlusOne, 3);
+    game.add_counter(victim, CounterKind::Shield, 1);
+    let removal = put(&mut game, p.other(), "Murder", Zone::Hand);
+    let source = spawn(&mut game, p, Card::LlanowarElves, Zone::Hand);
+    cast(&mut game, source, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let checkpoint = game.snapshot();
+    for mode in 0..2 {
+        game.restore(&checkpoint).unwrap();
+        act(&mut game, Action::ChooseMode { mode });
+        if mode == 1 {
+            reject(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(source),
+                },
+            );
+        }
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(victim),
+            },
+        );
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        priority(&mut game, p.other());
+        cast(&mut game, removal, Some(Target::Card(companion)));
+        if mode == 1 {
+            settle(&mut game);
+            assert_eq!(stats(&game, victim), (4, 4));
+            continue;
+        }
+        for _ in 0..12 {
+            if game.counter_removal_domain().is_some() {
+                break;
+            }
+            act(&mut game, Action::Pass);
+        }
+        let domain = game.counter_removal_domain().unwrap();
+        assert_eq!((domain.minimum, domain.maximum), (2, Some(2)));
+        assert_eq!(domain.recipient, game.object_ref(victim));
+        reject(
+            &mut game,
+            Action::ChooseCounterRemoval {
+                counters: Counters::of(CounterKind::PlusOne, 1),
+            },
+        );
+        reject(
+            &mut game,
+            Action::ChooseCounterRemoval {
+                counters: Counters::of(CounterKind::PlusOne, 3),
+            },
+        );
+        reject(
+            &mut game,
+            Action::ChooseCounterRemoval {
+                counters: Counters::of(CounterKind::Shield, 2),
+            },
+        );
+        let mut selected = Counters::of(CounterKind::PlusOne, 1);
+        selected.add(CounterKind::Shield, 1);
+        let action = Action::ChooseCounterRemoval { counters: selected };
+        let v = game.observe(p);
+        let ix = v.actions.iter().position(|a| a == &action).unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(p, v.revision, ix).unwrap();
+        act(&mut game, action);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        settle(&mut game);
+        assert_eq!(game.counter_count(victim, CounterKind::PlusOne), 2);
+        assert_eq!(game.counter_count(victim, CounterKind::Shield), 0);
+    }
+    game.restore(&checkpoint).unwrap();
+    let sparse = put(&mut game, p, "Spare Dagger", Zone::Battlefield);
+    game.add_counter(sparse, CounterKind::Charge, 1);
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(sparse),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    for _ in 0..6 {
+        if game.counter_removal_domain().is_some() {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    let domain = game.counter_removal_domain().unwrap();
+    assert_eq!((domain.minimum, domain.maximum), (1, Some(1)));
+    act(
+        &mut game,
+        Action::ChooseCounterRemoval {
+            counters: Counters::of(CounterKind::Charge, 1),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.counter_count(sparse, CounterKind::Charge), 0);
+}

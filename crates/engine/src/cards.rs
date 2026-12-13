@@ -8068,6 +8068,8 @@ pub enum Instruction {
     /// Choose and remove up to this many counters from one targeted permanent.
     /// Remove exactly the stored reflexive value, or all of this permanent’s counters if it has fewer.
     RemoveTargetCountersEqualToReflexiveValue,
+    /// Remove one counter per matching card or permanent, choosing the kinds on the target.
+    RemoveTargetCountersForCount(CountFilter),
     RemoveUpToTargetCounters(u16),
     RemoveAnyTargetCounters,
     /// Optional non-targeted source-counter removal; an actual removal queues the named reflexive trigger.
