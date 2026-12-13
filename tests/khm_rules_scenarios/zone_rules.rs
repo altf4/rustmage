@@ -16,6 +16,7 @@ const RUNESTONE: CardRules = CardRules {
 };
 
 const CAST_GRANTS: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
@@ -163,15 +164,14 @@ fn library_and_graveyard_restrictions_allow_direct_lands_and_hand_casts() {
         })
     };
     assert!(library_cast_available(&game));
+    let flashback = Action::AnnounceGrantedFlashback {
+        card: grave_spell,
+        flash_surcharge: false,
+    };
+    assert!(game.legal_actions().contains(&flashback));
     let lock = put(&mut game, actor.other(), "Goldvein Pick", Zone::Battlefield);
 
-    reject(
-        &mut game,
-        Action::AnnounceGrantedFlashback {
-            card: grave_spell,
-            flash_surcharge: false,
-        },
-    );
+    reject(&mut game, flashback.clone());
     assert!(!library_cast_available(&game));
     assert!(game.move_object(land, Zone::Battlefield).moved);
     assert!(!game.move_object(grave_creature, Zone::Battlefield).moved);
@@ -183,11 +183,5 @@ fn library_and_graveyard_restrictions_allow_direct_lands_and_hand_casts() {
 
     assert!(game.move_object(lock, Zone::Graveyard).moved);
     assert!(game.move_object(library_creature, Zone::Battlefield).moved);
-    assert!(
-        game.legal_actions()
-            .contains(&Action::AnnounceGrantedFlashback {
-                card: grave_spell,
-                flash_surcharge: false,
-            })
-    );
+    assert!(game.legal_actions().contains(&flashback));
 }
