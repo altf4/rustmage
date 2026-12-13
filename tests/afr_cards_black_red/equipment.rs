@@ -14,6 +14,56 @@ const RAPIER: Card = Card::from_catalogue_id(8560);
 const MORNINGSTAR: Card = Card::from_catalogue_id(8565);
 const PRISONERS: Card = Card::from_catalogue_id(8589);
 
+#[test]
+fn vorpal_sword_grants_the_game_loss_only_after_the_eight_mana_ability_resolves() {
+    use crate::{combat::declare, pass_pair};
+    for player in [Player::P0, Player::P1] {
+        let mut root = scenario(player);
+        let sword = spawn(&mut root, player, VORPAL_SWORD, Zone::Battlefield);
+        let bearer = put(&mut root, player, "Grizzly Bears", Zone::Battlefield);
+        let answer = put(&mut root, player, "Disenchant", Zone::Hand);
+        root.state.players[player.index()].mana = [0, 0, 2, 0, 0, 0];
+        equip(&mut root, sword, bearer);
+        let ability = Action::AnnounceActivate {
+            card: sword,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        root.state.players[player.index()].mana = [0, 0, 2, 0, 0, 6];
+        reject(&mut root, ability.clone());
+        root.state.players[player.index()].mana = [0, 0, 3, 0, 0, 5];
+        for granted in [false, true] {
+            let mut game = root.clone();
+            if granted {
+                act(&mut game, ability.clone());
+                pay(&mut game);
+                settle(&mut game);
+                assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+            }
+            declare(&mut game, &[bearer]);
+            pass_pair(&mut game);
+            act(&mut game, Action::FinishBlockers);
+            pass_pair(&mut game);
+            let view = game.observe(player);
+            assert_eq!(view.players[player.other().index()].life, 16);
+            assert_eq!(view.stack.len(), usize::from(granted));
+            assert!(game.outcome().is_none());
+            if granted {
+                let packet = &view.stack[0];
+                assert_eq!(packet.source().unwrap().object, game.object_ref(sword));
+                assert_eq!(packet.damage_event.unwrap().player, player.other());
+                game.state.players[player.index()].mana = [1, 0, 0, 0, 0, 1];
+                cast(&mut game, answer, Some(Target::Card(sword)));
+                pass_pair(&mut game);
+                assert_eq!(game.object_view(sword).zone, Zone::Graveyard);
+                act(&mut game, Action::Pass);
+                replay_observed_choice(&mut game, Action::Pass);
+                assert_eq!(game.outcome(), Some(Outcome::Winner(player)));
+            }
+        }
+    }
+}
+
 fn equip(game: &mut Game, source: CardId, recipient: CardId) {
     choose(
         game,
