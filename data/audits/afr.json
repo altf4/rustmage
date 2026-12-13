@@ -1376,7 +1376,7 @@
       "oracle_text_sha256": "fcb3e8de7d7ac024bd4f87247d3cf7eea52005a32f7c07e7a53e1ef2839d914a",
       "response_sha256": "7254029c103a4749995d69eabbbedf9f7999ee2e0fd9f3d6f0e8f0b6fa8da0f7",
       "existing_definition": null,
-      "rules_and_scenarios": "Equip BB, bearer +2/+0 and deathtouch. 5BBB grants the Equipment an actual EOT trigger when its current equipped creature deals combat damage to a player, that player loses. Reuse `GrantSourceTriggerUntilEndOfTurn`, `AttachedDealtCombatDamageToPlayer`, and loss effect; test transferred Equipment, loss/protection against losing, prevented damage, repeat activation and normal expiry."
+      "rules_and_scenarios": "Equip BB, bearer +2/+0 and deathtouch. 5BBB grants the Equipment an actual EOT trigger when its current equipped creature deals combat damage to a player, that player loses. Use `GrantSourceTriggerUntilEndOfTurn` with an attached-dealer `PlayerDamaged` event that records the damaged player; test transferred Equipment, loss/protection against losing, prevented damage, repeat activation and normal expiry."
     },
     {
       "oracle_id": "766c2c67-d1ee-44ff-b9bb-355361646ef1",
@@ -1464,7 +1464,7 @@
       "oracle_text_sha256": "2be7f56b52d6938b296cf399199cf34d7541f6688f36f453c3ebfb4e87e5c35b",
       "response_sha256": "7254029c103a4749995d69eabbbedf9f7999ee2e0fd9f3d6f0e8f0b6fa8da0f7",
       "existing_definition": null,
-      "rules_and_scenarios": "1R gives current controlled Goblins +1/+0 and haste this turn. Pack tactics self-attack creates one tapped and attacking red 1/1 Goblin with chosen defender. Token isn't declared for this or other attack triggers and doesn't receive earlier pump. Exercise total power 5/6, static attack modifiers, and a second combat."
+      "rules_and_scenarios": "1R gives current controlled Goblin permanents +1/+0 and haste this turn, including a Kindred artifact animated later. Pack tactics self-attack creates one tapped and attacking red 1/1 Goblin with chosen defender. Token isn't declared for this or other attack triggers and doesn't receive earlier pump. Exercise total power 5/6, static attack modifiers, and a second combat."
     },
     {
       "oracle_id": "6f6601bc-cb12-4054-9027-e4a0ebdae1a3",
@@ -1739,7 +1739,7 @@
       "oracle_text_sha256": "dae3c5e64081790d1c6ee37ffeb898d03d50077a17c8d5abb4197991302503fe",
       "response_sha256": "7254029c103a4749995d69eabbbedf9f7999ee2e0fd9f3d6f0e8f0b6fa8da0f7",
       "existing_definition": null,
-      "rules_and_scenarios": "1 and tap for any combination of two colored mana restricted to casting Dragon spells or activating abilities of Dragons. Use `ManaProduction::Combination` + `ManaRestriction::SubtypeSpellOrActivation`, spell face and activation source in any zone. R, tap and sacrifice privately look at top 7, optionally reveal any Dragon card and put in hand, rest bottom random order. Test two different colors/same color, non-Dragon denial and rollback, decline, short library and deterministic replay."
+      "rules_and_scenarios": "1 and tap for any combination of two colored mana restricted to casting Dragon spells or activating abilities of Dragons. Use `ManaProduction::Combination` with `ManaRestriction::SubtypeSpellOrBattlefieldActivation`. Check the spell face or the current Dragon permanent activating an ability. A Dragon card in a graveyard cannot pay its renew ability with this mana. R, tap and sacrifice privately look at top 7, optionally reveal any Dragon card and put in hand, rest bottom random order. Test two different colors/same color, non-Dragon denial and rollback, decline, short library and deterministic replay."
     },
     {
       "oracle_id": "da2d27f7-cced-4118-bddc-41712e37e916",

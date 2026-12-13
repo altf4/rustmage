@@ -220,3 +220,64 @@ fn sacrificing_the_orb_exposes_its_seven_cards_to_its_controller_and_only_the_ch
     );
     assert!(visible.objects.iter().all(|o| !ordinary.contains(&o.id)));
 }
+
+#[test]
+fn orb_mana_can_cast_dragon_spells_or_fund_dragon_permanents_but_cannot_pay_renew() {
+    for player in [Player::P0, Player::P1] {
+        let mut base = scenario(player);
+        let orb = put(&mut base, player, "Orb of Dragonkind", Zone::Battlefield);
+        let living = put(&mut base, player, "Shivan Dragon", Zone::Battlefield);
+        let dead = put(&mut base, player, "Kheru Goldkeeper", Zone::Graveyard);
+        let spell = put(&mut base, player, "Shivan Dragon", Zone::Hand);
+        let shock = put(&mut base, player, "Shock", Zone::Hand);
+        base.state.players[player.index()].mana = [0, 1, 1, 0, 1, 2];
+        for production in [[0, 0, 0, 2, 0, 0], [0, 0, 0, 1, 1, 0]] {
+            let mut game = base.clone();
+            replay_observed_choice(
+                &mut game,
+                Action::ActivateMana {
+                    card: orb,
+                    ability: 0,
+                    payment: [0, 0, 0, 0, 0, 1],
+                    counter_payment: Counters::default(),
+                    production,
+                },
+            );
+            let view = game.observe(player.other());
+            assert!(game.object_view(orb).tapped);
+            assert!(view.mana_lots.iter().any(|lot| lot.amounts == production
+                && lot.producer == Some(game.object_ref(orb))
+                && lot.restriction
+                    == ManaRestrictionView::SubtypeSpellOrBattlefieldActivation("Dragon")));
+            reject(
+                &mut game,
+                Action::AnnounceActivate {
+                    card: dead,
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                },
+            );
+            reject(&mut game, Action::AnnounceCast { card: shock });
+            let mut fire = game.clone();
+            act(
+                &mut fire,
+                Action::AnnounceActivate {
+                    card: living,
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                },
+            );
+            pay(&mut fire);
+            settle(&mut fire);
+            assert_eq!(fire.object_view(living).power, 6);
+            if production[3] == 2 {
+                cast(&mut game, spell, None);
+                settle(&mut game);
+                assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
+                assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+            } else {
+                reject(&mut game, Action::AnnounceCast { card: spell });
+            }
+        }
+    }
+}
