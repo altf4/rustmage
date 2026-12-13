@@ -1,3 +1,4 @@
+use rustmage_core::rng::Rng;
 use crate::support::*;
 use rustmage_core::{cards::*, engine::*};
 
