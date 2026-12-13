@@ -22,6 +22,8 @@ mod levels;
 mod linked_zones;
 #[path = "afr_cards_black_red/modal_creatures.rs"]
 mod modal_creatures;
+#[path = "afr_cards_black_red/pack_combat.rs"]
+mod pack_combat;
 #[path = "afr_cards_black_red/public_contract.rs"]
 mod public_contract;
 #[path = "afr_cards_black_red/red_spells.rs"]
