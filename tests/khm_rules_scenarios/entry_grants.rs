@@ -511,7 +511,12 @@ fn impossible_or_superseded_graveyard_returns_leave_the_exact_physical_card_alon
 }
 #[test]
 fn a_different_physical_copy_keeps_its_own_face_and_the_granted_abilities_are_not_copiable() {
+    const PROTECTED_FROM_GREEN: CardRules = CardRules {
+        keywords: Keywords::PROTECTION_GREEN,
+        ..INACCESSIBLE_FOREST
+    };
     let _rules = fixture_rules::activate(&[
+        (Card::Forest, &PROTECTED_FROM_GREEN),
         (Card::from_name("Grizzly Bears").unwrap(), &TROLL),
         (Card::Divination, &COPY_CHANGE),
         (Card::from_name("Pacifism").unwrap(), &BLANK_PERMANENT),
@@ -532,6 +537,15 @@ fn a_different_physical_copy_keeps_its_own_face_and_the_granted_abilities_are_no
     let returned = g.object_view(copy);
     assert_eq!(returned.card, Card::from_name("Serra Angel").unwrap());
     assert_eq!(returned.kinds, 32);
+    assert_eq!(
+        returned.colors,
+        Card::from_name("Serra Angel").unwrap().colors()
+    );
+    assert!(g.legal_actions().contains(&land_mana(&g, copy, forest)));
+    let mut green = g.clone();
+    destroy_creature(&mut green, body);
+    settle(&mut green);
+    assert_eq!(green.object_view(body).zone, Zone::Graveyard);
     assert!(returned.keywords.contains(Keywords::FLYING) && returned.has_subtype("Aura"));
     assert!(!returned.has_subtype("Angel") && !returned.keywords.contains(Keywords::TRAMPLE));
     let spell = put(&mut g, p, "Divination", Zone::Hand);
