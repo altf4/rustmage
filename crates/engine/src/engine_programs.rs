@@ -17049,7 +17049,9 @@ impl Game {
                                 && o.controller == item.controller
                                 && match instruction {
                                     Instruction::UntapControlledTokens => o.is_token(),
-                                    _ => ability_world::CharacteristicWorld::snow(self, id as CardId),
+                                    _ => {
+                                        ability_world::CharacteristicWorld::snow(self, id as CardId)
+                                    }
                                 })
                             .then_some(id as CardId)
                         })

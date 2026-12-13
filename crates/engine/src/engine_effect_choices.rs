@@ -3480,9 +3480,14 @@ impl Game {
                 | EffectChoiceKind::HandPermanent { .. }
                 | EffectChoiceKind::HandLand { .. }
         ) {
-            let Some((player, reference)) = [Player::P0, Player::P1].into_iter().find_map(|player| {
-                choice.selected[player.index()].first().copied().map(|reference| (player, reference))
-            }) else {
+            let Some((player, reference)) =
+                [Player::P0, Player::P1].into_iter().find_map(|player| {
+                    choice.selected[player.index()]
+                        .first()
+                        .copied()
+                        .map(|reference| (player, reference))
+                })
+            else {
                 if let Some(frame) = self
                     .state
                     .resolving

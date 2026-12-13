@@ -15313,7 +15313,10 @@ impl Game {
                 .map_or_else(Vec::new, |s| s.free_cast_approvals.clone()),
             face_down_exile_counters: self.face_down_exile_counters(viewer),
             face_down_exile_links: self.face_down_exile_links(),
-            entry_emblems: s.linked_choices.as_ref().map_or_else(Vec::new, |c| c.entry_emblems.clone()),
+            entry_emblems: s
+                .linked_choices
+                .as_ref()
+                .map_or_else(Vec::new, |c| c.entry_emblems.clone()),
             linked_exile: s.linked_choices.as_ref().map_or_else(Vec::new, |c| {
                 c.links
                     .iter()
@@ -15345,7 +15348,9 @@ impl Game {
                 .roles
                 .as_ref()
                 .and_then(|roles| roles.prohibited_opponent_cast_values.clone()),
-            prohibited_opponent_cast_names: s.roles.as_ref()
+            prohibited_opponent_cast_names: s
+                .roles
+                .as_ref()
                 .and_then(|roles| roles.prohibited_opponent_cast_names.as_ref())
                 .map_or_else(Vec::new, |names| names.to_vec()),
             prohibit_opponent_nonhand_casts: s.roles.as_ref().and_then(|roles| {
@@ -16270,7 +16275,11 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.token_doublers.clone()),
-            creature_damage_redirections: s.roles.as_ref().and_then(|roles| roles.creature_damage_redirections.as_ref()).map_or_else(Vec::new, |rows| rows.to_vec()),
+            creature_damage_redirections: s
+                .roles
+                .as_ref()
+                .and_then(|roles| roles.creature_damage_redirections.as_ref())
+                .map_or_else(Vec::new, |rows| rows.to_vec()),
             damage_doublers: s
                 .roles
                 .as_ref()
@@ -16540,7 +16549,10 @@ impl Game {
                     }
                     sequence
                 }),
-            revealed_search_cards: self.revealed_search_cards().map(|r| query.object_view(r.card)).collect(),
+            revealed_search_cards: self
+                .revealed_search_cards()
+                .map(|r| query.object_view(r.card))
+                .collect(),
             search_choice: if owns_choice && matches!(s.pending, Pending::EffectSearch { .. }) {
                 s.resolving
                     .as_ref()
@@ -16556,7 +16568,8 @@ impl Game {
                         destination: choice.spec.destination,
                         tapped: choice.spec.tapped,
                         reveal: choice.spec.reveal,
-                        cards: choice.searchable_cards(self, choice_player)
+                        cards: choice
+                            .searchable_cards(self, choice_player)
                             .filter(|&id| s.objects[id as usize].is_card())
                             .map(|id| query.object_view(id))
                             .collect(),
@@ -16591,23 +16604,30 @@ impl Game {
                         let player = self.semantic_actor()?;
                         let candidates: Vec<_> = cohort
                             .iter()
-                            .filter(|&&object| choice.exact_revealed_card(self, player.other(), object))
+                            .filter(|&&object| {
+                                choice.exact_revealed_card(self, player.other(), object)
+                            })
                             .map(|object| query.object_view(object.card))
                             .collect();
                         let shuffle = match choice.spec.destination {
                             crate::SearchDestination::OpponentChosenShuffleRestHand { shuffle }
-                            | crate::SearchDestination::OpponentChosenShuffleRestBattlefield { shuffle } => Some(shuffle),
+                            | crate::SearchDestination::OpponentChosenShuffleRestBattlefield {
+                                shuffle,
+                            } => Some(shuffle),
                             crate::SearchDestination::OpponentChosenHandRestGraveyard => None,
                             _ => return None,
                         };
                         let graveyard_count = shuffle.is_none().then(|| {
-                            u16::try_from(candidates.len().saturating_sub(1)).capacity("search distribution count exhausted")
+                            u16::try_from(candidates.len().saturating_sub(1))
+                                .capacity("search distribution count exhausted")
                         });
-                        let hand_count = shuffle.is_none().then_some(u16::from(!candidates.is_empty()));
+                        let hand_count = shuffle
+                            .is_none()
+                            .then_some(u16::from(!candidates.is_empty()));
                         let battlefield_count = match choice.spec.destination {
-                            crate::SearchDestination::OpponentChosenShuffleRestBattlefield { shuffle } => {
-                                cohort.len().saturating_sub(usize::from(shuffle)) as u16
-                            }
+                            crate::SearchDestination::OpponentChosenShuffleRestBattlefield {
+                                shuffle,
+                            } => cohort.len().saturating_sub(usize::from(shuffle)) as u16,
                             _ => 0,
                         };
                         return Some(SearchDistributionView {
