@@ -84,7 +84,10 @@ fn remembered_private_tops_belong_to_the_players_who_witnessed_the_look() {
         let bury = spawn(&mut game, caster, Card::Shock, Zone::Hand);
         cast(&mut game, bury, Some(Target::Card(bear)));
         settle(&mut game);
-        assert_eq!(game.state.players[owner.index()].library, [bear, forest]);
+        assert_eq!(
+            game.state.players[owner.index()].library.as_slice(),
+            [bear, forest]
+        );
         assert_eq!(known(&game, owner), Some(top));
         assert_eq!(known(&game, other), controlled_when_looking.then_some(top));
         let before_move = game.snapshot();
