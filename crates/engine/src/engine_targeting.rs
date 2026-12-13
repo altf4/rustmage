@@ -5305,6 +5305,13 @@ impl Game {
         id: CardId,
     ) -> bool {
         match filter {
+            crate::SearchFilter::CreaturePowerOrToughnessAtLeast(minimum) => {
+                if self.current_kinds(id) & 1 == 0 {
+                    return false;
+                }
+                let stats = self.stats(id);
+                stats.power.max(stats.toughness) >= i128::from(minimum)
+            }
             crate::SearchFilter::NoAbilities => !self.object_has_rules_abilities(id),
             crate::SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
             crate::SearchFilter::Subtype(subtype) => self.has_subtype(id, subtype),

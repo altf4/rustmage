@@ -1844,6 +1844,8 @@ impl LibrarySelectionEffect {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum SearchFilter {
+    /// Either statistic of a creature card in the relevant zone can meet the threshold.
+    CreaturePowerOrToughnessAtLeast(i32),
     Any,
     Snow,
     HasDisturb,
@@ -1956,6 +1958,11 @@ impl SearchFilter {
             Self::BasicLand => kinds() & 2 != 0 && card.is_basic_land(),
             Self::Land => kinds() & 2 != 0,
             Self::Creature => kinds() & 1 != 0,
+            Self::CreaturePowerOrToughnessAtLeast(minimum) => {
+                kinds() & 1 != 0
+                    && matches!(card.effect(), Effect::Creature(power, toughness)
+                    if power.max(toughness) >= minimum)
+            }
             Self::CreatureColorCount(count) => {
                 kinds() & 1 != 0 && card.colors().count_ones() == u32::from(count)
             }

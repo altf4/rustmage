@@ -190,6 +190,9 @@ impl Game {
     ) -> bool {
         use crate::cards::SearchFilter;
         match filter {
+            SearchFilter::CreaturePowerOrToughnessAtLeast(_) => {
+                self.object_search_filter_matches(filter, id)
+            }
             SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
             SearchFilter::SharesSacrificedCreatureTypeAtManaValue(value) => {
                 self.current_kinds(id) & 1 != 0
