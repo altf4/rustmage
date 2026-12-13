@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "384f3d128994efdd23dd3822a840a1d67988fae4ba461296be0113cd5ca63286",
+  "catalogue_version": "1069efba612177111f656beb3b3640e14fb0feae2e0475211f02dcf37a4ce5ec",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7944,
+  "implemented_total": 7960,
   "token_definitions": 323,
   "emblem_definitions": 30,
   "adventure_definitions": 75,
@@ -63098,8 +63098,8 @@
     {
       "name": "Devastating Mastery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/devastating_mastery.rs",
       "set": "stx"
     },
@@ -63138,8 +63138,8 @@
     {
       "name": "Guiding Voice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/guiding_voice.rs",
       "set": "stx"
     },
@@ -63258,8 +63258,8 @@
     {
       "name": "Study Break",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/study_break.rs",
       "set": "stx"
     },
@@ -63274,8 +63274,8 @@
     {
       "name": "Arcane Subtraction",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/arcane_subtraction.rs",
       "set": "stx"
     },
@@ -63298,8 +63298,8 @@
     {
       "name": "Divide by Zero",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/divide_by_zero.rs",
       "set": "stx"
     },
@@ -63322,8 +63322,8 @@
     {
       "name": "Ingenious Mastery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/ingenious_mastery.rs",
       "set": "stx"
     },
@@ -63482,8 +63482,8 @@
     {
       "name": "Baleful Mastery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/baleful_mastery.rs",
       "set": "stx"
     },
@@ -63618,16 +63618,16 @@
     {
       "name": "Plumb the Forbidden",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/plumb_the_forbidden.rs",
       "set": "stx"
     },
     {
       "name": "Poet's Quill",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/poet_s_quill.rs",
       "set": "stx"
     },
@@ -63698,8 +63698,8 @@
     {
       "name": "Academic Dispute",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/academic_dispute.rs",
       "set": "stx"
     },
@@ -63762,8 +63762,8 @@
     {
       "name": "Enthusiastic Study",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/enthusiastic_study.rs",
       "set": "stx"
     },
@@ -63778,16 +63778,16 @@
     {
       "name": "Fervent Mastery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/fervent_mastery.rs",
       "set": "stx"
     },
     {
       "name": "First Day of Class",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/first_day_of_class.rs",
       "set": "stx"
     },
@@ -63826,8 +63826,8 @@
     {
       "name": "Igneous Inspiration",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/igneous_inspiration.rs",
       "set": "stx"
     },
@@ -63874,8 +63874,8 @@
     {
       "name": "Retriever Phoenix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/retriever_phoenix.rs",
       "set": "stx"
     },
@@ -64138,8 +64138,8 @@
     {
       "name": "Verdant Mastery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/verdant_mastery.rs",
       "set": "stx"
     },

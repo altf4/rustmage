@@ -4,7 +4,7 @@
   "oracle_id": "e0b5c772-e029-4b8d-be67-b1584700e377",
   "facts_sha256": "fe4f86cddcdb901803e00ba8fbbef286a848f6a3ed93358a27fa738044c649ff",
   "physical_metadata_sha256": "4735eaaaead71f738bc95b31a173b739931446aa894c7b74eaf96351d46044c3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FirstDayOfClass.java",
   "java_sha256": "d22eb22d1755bdab876e4142ffc10cdfee8535caf42343387384cac8a4f715da",

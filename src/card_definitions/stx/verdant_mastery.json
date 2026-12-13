@@ -4,7 +4,7 @@
   "oracle_id": "b392fabc-51f2-4ae4-b21c-1c662e4c6953",
   "facts_sha256": "a7bc82090ea8ed753e02fb5abe3e0e3f68f1ca634fe1901c08744ab4014555ab",
   "physical_metadata_sha256": "ac886a13f50649f4ad78e3a63948a87aa979ff2f8a16c2926d108fcfdfa9b567",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VerdantMastery.java",
   "java_sha256": "52cb7415f6844ac712ffceba25e95680c7cb55a79755d249b27188559212f088",

@@ -4,7 +4,7 @@
   "oracle_id": "07bfb7d2-f171-4ce1-876a-f9fb5c7cd11a",
   "facts_sha256": "57b1a45ecea7d2f3132d507f6c4942300ac165e57d6d451b955d12d39d7e35ce",
   "physical_metadata_sha256": "064d35f4388c6adc8322c4c7bd471833096b48c212c0647f860669bce99655e8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DevastatingMastery.java",
   "java_sha256": "a7a3365fa3dcc98801d00b5dba94558ed26f20bce79f6598947d8823248f865b",

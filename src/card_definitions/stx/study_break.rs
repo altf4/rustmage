@@ -1,1 +1,11 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec {
+            rule: TargetRule::Creature,
+            min: 0,
+            max: 2,
+        }),
+        &[Instruction::Tap, Instruction::Learn],
+    ),
+    ..CardRules::EMPTY
+};

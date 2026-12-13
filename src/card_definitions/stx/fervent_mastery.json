@@ -4,7 +4,7 @@
   "oracle_id": "cae6d903-3fd6-422d-b21b-92201b78fa1b",
   "facts_sha256": "9ad7b0d696e1311da1b889ec33ee0232fe500d77e29b02dcf5cd4b8faaa7e6b4",
   "physical_metadata_sha256": "fe5263956381c05f9db315e1c2192f93514c2f4447deacbaa0d5bd45be233829",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FerventMastery.java",
   "java_sha256": "b809ffa8ccff4e7a006e1ca08de6c15176f475b54488a48f730b8fc56b58a07f",

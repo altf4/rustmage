@@ -4,7 +4,7 @@
   "oracle_id": "b22de128-6dad-4e15-a547-1c9ca08df5ff",
   "facts_sha256": "a88ef16920b986cf1469ef844794396ebe7a2880c7e338c139bc629217c1fa79",
   "physical_metadata_sha256": "2ca24af289710707c3b177640a055989fa30fa3c3a57a826cefc4cb7c162ddcb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AcademicDispute.java",
   "java_sha256": "f4e9972bf62faf7bc03fdcef8aec1aa8c060a16ea73ffdc75a492067fa69cbf2",

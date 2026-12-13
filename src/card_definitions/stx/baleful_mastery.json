@@ -4,7 +4,7 @@
   "oracle_id": "adfcdadd-ddda-477b-8e72-0cae2430fb63",
   "facts_sha256": "cb193c469568bea9891ca9f066d90588198eb6a9f3a990f0825da8f2aad65219",
   "physical_metadata_sha256": "550b45557b14b8faea21dc3836e4ace6e6136df22e1fba44967a3f198e99861d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BalefulMastery.java",
   "java_sha256": "8c610027e6cfa93f057c6566a4115db11ba06949104c3e3c527cd23521ed2899",

@@ -4,7 +4,7 @@
   "oracle_id": "4b5806fa-430f-4b78-b874-63d01a8a9de5",
   "facts_sha256": "a72928db71790edbe4066d2ef9f1eb19eceb24cd67b734c7b9e680a02bb86878",
   "physical_metadata_sha256": "9adec4bb3c9785ca2a28c0e0d0946f9a81f935c59a92e2dd6b0bc62635352ef8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArcaneSubtraction.java",
   "java_sha256": "4c67cc5ebc6cfb5b219b23315c55fedac70219371fe155c09bb51a8282a6be54",

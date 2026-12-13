@@ -4,7 +4,7 @@
   "oracle_id": "b099fc54-cdbc-46cb-b4e4-7c2ca77b115b",
   "facts_sha256": "f3c2df9e18024b30a3eb6d912cced34729dfd7e5a940747cbf688ff4e065b17e",
   "physical_metadata_sha256": "543f9ec4184ef6e148b11bcd2921f514fe4e86086fd18f463cb764142e90164e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PlumbTheForbidden.java",
   "java_sha256": "89e6bbebd30ea5140d5b8cdfcd053cdc2ed450f98f401162011142afd0e32384",

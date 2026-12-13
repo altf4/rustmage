@@ -4,7 +4,7 @@
   "oracle_id": "279e573d-b7a3-4e62-a708-3ec992d97972",
   "facts_sha256": "d018f517cc73ea822a27b14fa87a8582b4173b03ef613cab63d1283ab8586e77",
   "physical_metadata_sha256": "14a1c6c666545a8a19e49b6ceb6558dd915aee11a678e2077ebe243b61d245cc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RetrieverPhoenix.java",
   "java_sha256": "9dabeb6f4b7a0c1efc95f18422ae9a64fd221fc26703a0d3905b61d7b1090ddb",

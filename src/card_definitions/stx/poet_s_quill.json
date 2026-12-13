@@ -4,7 +4,7 @@
   "oracle_id": "f474d421-5fd0-4d76-95cb-4824a2381a29",
   "facts_sha256": "fd0ca2a907595edfe7cb17cd13b890b4f5dae7ef1effe55091a7e5ba1ff64225",
   "physical_metadata_sha256": "4401a2357aab764970aeecdab3fb93ff2599d92d7835ee61df37612a75e0406a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PoetsQuill.java",
   "java_sha256": "1a74e89ef3ce33091fe81a0f29f154dcb1d125c05ceda5c67e2a8d9b690a9fa6",

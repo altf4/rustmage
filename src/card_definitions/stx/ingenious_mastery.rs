@@ -1,1 +1,39 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+const ALTERNATIVE: ManaCost = ManaCost {
+    generic: 2,
+    colored: [0, 1, 0, 0, 0, 0],
+};
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::IfPrintedManaAlternative {
+                cost: ALTERNATIVE,
+                paid: true,
+                skip: 4,
+            },
+            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::CreateTokensFor {
+                players: PlayerSet::Opponent,
+                token: Card::from_catalogue_id(5302),
+                amount: 2,
+                tapped: false,
+            },
+            Instruction::ScryForPlayer {
+                player: PlayerSet::Opponent,
+                amount: 2,
+            },
+            Instruction::Skip(1),
+            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ChosenX),
+        ],
+    ),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SelfAlternativeManaCost(ALTERNATIVE)],
+    }],
+    extras: &CardExtras {
+        x_symbols: 1,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
