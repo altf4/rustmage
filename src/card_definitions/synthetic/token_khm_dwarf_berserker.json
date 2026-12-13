@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "8a84d48f0da60baf6d9c8133f3f9d0607f6c53b715c2283bf09c739f9ed8abee",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/DwarfBerserkerToken.java",
   "java_sha256": "d8d3b26463328c2a8e249c9a3b9858e2c9918374ae3d0a5a928fb726d96b8a77",

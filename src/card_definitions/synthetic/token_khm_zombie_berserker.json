@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "638fc08fe050f71773ee79c44b06c46db626c6eb9950d95d09aa365b6616379f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/ZombieBerserkerToken.java",
   "java_sha256": "801f2f992ffc70fb4906f94b828e262df1880d3adde525a538216898778234eb",

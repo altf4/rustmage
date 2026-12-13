@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "78c372fe502ce12ed6d2f355a21955e78ce38e3ddec3226e65ca395767dfc75e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/DemonBerserkerToken.java",
   "java_sha256": "efa6e4ae627ba17f345a4fdb83ae6ae56562596b45f5f2bfac2b998139254211",

@@ -2342,9 +2342,9 @@
         "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
         "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java"
       ],
-      "obligations": "Revitalize {1}{W} — Instant. Gain two life, then draw one.",
+      "obligations": "Revitalize {1}{W} — Instant. Gain three life, then draw one.",
       "support_and_gaps": "GainLife and Draw in order. Reuse draw and life replacement paths.",
-      "scenarios": "At 18 life with one known card atop library, resolving produces 20 life and that card in hand. If life gain is prohibited still draw the card."
+      "scenarios": "At 18 life with one known card atop library, resolving produces 21 life and that card in hand. If life gain is prohibited still draw the card."
     },
     {
       "oracle_id": "891d2690-7144-4f87-b6ef-96f2469780a9",

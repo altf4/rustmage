@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "90b55388799979e73babba8888e952be5b7ecd0d595cb4b5426fa7433973d0ed",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/KayaTheInexorableEmblem.java",
   "java_sha256": "a9f84432d9f75974da6c7a9fa729e7e29e0707b2e6493271d6bd7297eb7f6237",

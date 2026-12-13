@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "f704e3a4b04c1771faf5d105b4afb52cd933b1b959e1be18efd3ddcdd4e464a7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/ShapeshifterBlueToken.java",
   "java_sha256": "a8d3a7a0b972a1ceba1d5b36da00c6de9b29995d69239c63b01461ac57e733a1",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "aec7305348fc3db83199209cf647d0e16f59dbd8212746c024857d934799f1a9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/GiantWizardToken.java",
   "java_sha256": "e79ed853d30f5e04d2112ab9a2e26622d64bbeeb35d88bf582282a39d15ec6fd",

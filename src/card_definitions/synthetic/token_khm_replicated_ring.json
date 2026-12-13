@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "f88857d51b0a5f070cc5df468b44733182c5c3fd8e10d20acbf37e012fbee75a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/ReplicatedRingToken.java",
   "java_sha256": "473e13e26881026247d497edf48d947c0f2f1bb6dc4f0cd26aeb5794fa69b413",

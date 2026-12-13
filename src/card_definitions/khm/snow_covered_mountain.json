@@ -4,7 +4,7 @@
   "oracle_id": "ca9f660b-e07d-4f42-a46e-abd0ca72510c",
   "facts_sha256": "1d4ae7df21c16ed8fb5de89dce87b18abd37bbd30859fa9aa6e23a0dfdc2109b",
   "physical_metadata_sha256": "4373c72196b11ae110a4922fe19652d7f7b231b03f7f3abb4dcd68efa3dd039a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SnowCoveredMountain.java",
   "java_sha256": "0e0177bb8f8d92c1f74965f468b0f754051fabfe5f6061e1b2346490608327ed",

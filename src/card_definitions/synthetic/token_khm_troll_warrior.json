@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "5d878a995ae5f2a1e010bbdcf9d4eec5d580a6405349330f65e58532bc97ccee",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/TrollWarriorToken.java",
   "java_sha256": "654eccda45c3f267865aeea78bc3ac87141b4c7197251c44bd8165673e85f93d",

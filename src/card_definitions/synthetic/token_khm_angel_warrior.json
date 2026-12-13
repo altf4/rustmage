@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "ecb29e54356133e75b451326e3743aced5eed907e0bc4ff40a3eb83890a9e78b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/AngelWarriorVigilanceToken.java",
   "java_sha256": "fa37bfc6a5a00e69f242d27ac9f9473a1f07a10e51f1458dc2b716b341fa3f14",

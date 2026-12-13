@@ -4,7 +4,7 @@
   "oracle_id": "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0",
   "facts_sha256": "93efc02cb8fa39a3b0d14cdb0acc5d15dc1c7deddd62da6d2167357ed36d4943",
   "physical_metadata_sha256": "94017bdf2b1269b34ac53a8d20e2a3822097d20a22bde4a4fbba6f19987ffabe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SnowCoveredIsland.java",
   "java_sha256": "1998a6865b93d8d53ba3bc2c6f7d022d305dfd6b6c8671b91bea24d162dbf7cd",

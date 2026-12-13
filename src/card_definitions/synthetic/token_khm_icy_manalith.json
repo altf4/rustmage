@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "4666d4892de95113e1219973694beed8e1004584564dd85d15fe1ecf89ccf1fd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/IcyManalithToken.java",
   "java_sha256": "95c06442e1b0597653d02ab2bd42032ed28c16d94aea3d57df967e8b001d4a1d",

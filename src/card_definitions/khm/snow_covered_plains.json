@@ -4,7 +4,7 @@
   "oracle_id": "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45",
   "facts_sha256": "aa591d7e5db67f4371dc29d4b5762120436e71529b2ee8341da217a73c7bd2d3",
   "physical_metadata_sha256": "266567283e219f1bc9a0edf3eedfb3b8901ee2224030a64f7e350378a9a3d3b9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SnowCoveredPlains.java",
   "java_sha256": "2f76ed3c602901fd6f9871e83d8fd8eb7a3fa18f2f6a22b2b08e652729aadbfa",

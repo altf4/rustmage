@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "ee670a775dedf453c8235bc436c13c485e994026570735ad20b7ad3b25e76cc0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/TyvarKellEmblem.java",
   "java_sha256": "f3d670af3e3d1d9ac3074ea2ac8295c48061fe84144e2a935fc5e8baebd64d63",

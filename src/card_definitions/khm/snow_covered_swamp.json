@@ -4,7 +4,7 @@
   "oracle_id": "d8239a86-7184-4005-ba1e-2dddcd756c47",
   "facts_sha256": "c9841d7f73286b4b4c284aa804ca3dcdd42e65af58057ffbfd74f73beacd1b0f",
   "physical_metadata_sha256": "341764385cdc1ced570ee10ebee0055e3074459ab157d8bc3967147d77e67982",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SnowCoveredSwamp.java",
   "java_sha256": "890f662e878a7ffa4152410dcbadbf3c185fdcbcd4972152bce642ffb70d3af2",

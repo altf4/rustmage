@@ -4,7 +4,7 @@
   "oracle_id": "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d",
   "facts_sha256": "bf29ae637fdd80aaf3f2c09b07c636cd39638a5b8fa54a1500b5f1bea537ef6e",
   "physical_metadata_sha256": "150115c083f7df7d4dd879ed49e1539514835e5c493ee9f0afc9e92e5fa333ef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SnowCoveredForest.java",
   "java_sha256": "7d7dd48ee23e840716e94742273d939c0025170afb60ad4cb700979b740bf400",

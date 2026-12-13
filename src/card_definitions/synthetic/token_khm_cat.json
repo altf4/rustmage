@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "e00e114eeeccf5826beb5aa40c46f890b1950111bf26b389087e4d1445f5f6ab",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/GreenCat2Token.java",
   "java_sha256": "259ece82fe3be19e8467aedc9476ae0a4221acba8c8730de9cf6e97dcc5490a5",
