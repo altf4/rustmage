@@ -6,6 +6,8 @@ mod classes;
 mod combat;
 #[path = "afr_cards_green_gold/combat_outcomes.rs"]
 mod combat_outcomes;
+#[path = "afr_cards_green_gold/costs_and_targets.rs"]
+mod costs_and_targets;
 #[path = "afr_cards_green_gold/dice.rs"]
 mod dice;
 #[path = "afr_cards_green_gold/dungeons.rs"]
