@@ -10580,8 +10580,13 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::LookTargetHand => {
-                    if self.start_private_hand_look(&item) {
+                Instruction::LookTargetHand | Instruction::LookEventPlayerHand => {
+                    let players = if matches!(instruction, Instruction::LookEventPlayerHand) {
+                        PlayerSet::EventPlayer
+                    } else {
+                        PlayerSet::Targeted
+                    };
+                    if self.start_private_hand_look(&item, players) {
                         return;
                     }
                 }

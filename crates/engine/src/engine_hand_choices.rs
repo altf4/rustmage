@@ -282,8 +282,8 @@ impl Game {
         });
         true
     }
-    pub(super) fn start_private_hand_look(&mut self, item: &SpellView) -> bool {
-        let Some(victim) = self.program_players(PlayerSet::Targeted, item).next() else {
+    pub(super) fn start_private_hand_look(&mut self, item: &SpellView, players: PlayerSet) -> bool {
+        let Some(victim) = self.program_players(players, item).next() else {
             return false;
         };
         self.set_hand_interaction(HandInteraction {

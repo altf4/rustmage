@@ -3478,6 +3478,8 @@ pub enum TurnCallbackEvent {
     ControlledNontokenCreatureDeath,
     OpponentCreatureDealtDamage,
     ControlledCreatureCombatDamagePlayerOrPlaneswalker,
+    /// Once per damaged player and simultaneous batch of controlled creatures with these keywords.
+    ControlledCreatureCombatDamagePlayerCohort(Keywords),
     NamedCreatureCombatDamagePlayer(crate::CardName),
     ControlledCreatureCombatDamagePlayer(crate::engine::Player),
 }
@@ -6371,6 +6373,8 @@ pub enum Instruction {
     LookTargetHandMayDiscardThenDraw,
     /// Privately inspect the targeted player's hand, then continue the program.
     LookTargetHand,
+    /// Privately inspect the hand of the player recorded by this event.
+    LookEventPlayerHand,
     /// Privately inspect the targeted player's hand and optionally discard one nonland.
     LookTargetHandMayDiscardNonland,
     /// Reveal the target's hand. Choose a nonland to discard, or optionally
