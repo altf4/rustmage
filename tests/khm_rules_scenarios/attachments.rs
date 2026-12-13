@@ -523,7 +523,6 @@ const ATTACHMENT_OBSERVER: CardRules = CardRules {
 const HOST_DEPARTURE_AURA: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::ANY
         }),
@@ -595,6 +594,12 @@ fn an_aura_observes_only_its_own_creatures_departure_to_any_zone() {
             let departures = game.move_objects_raw(&[observer, host, unrelated], destination);
             game.finish_zone_events(&departures, &[]);
         } else {
+            if destination == Zone::Hand {
+                let exact = game.object_ref(host);
+                game.set_copy_recipe(exact, CopyRecipe::new(Card::Forest));
+                assert!(!game.object_view(host).is_creature());
+                assert_eq!(game.object_view(observer).attached_to, Some(exact));
+            }
             game.move_object(host, destination);
         }
         game.prepare_triggers();

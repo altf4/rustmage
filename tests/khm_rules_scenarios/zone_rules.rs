@@ -39,6 +39,49 @@ fn a_modal_back_land_in_hand_uses_the_land_play_and_ignores_spell_casting_bans()
     }
 }
 
+#[test]
+fn static_land_permissions_offer_the_chosen_modal_face_from_the_exact_origin() {
+    let rules = fixture_rules::activate(&[]);
+    let island = Card::from_name("Island").unwrap();
+    rules.pair_faces(Card::Forest, island);
+    let p = Player::P0;
+    for (provider, origin) in [
+        ("Glarb, Calamity's Augur", Zone::Library),
+        ("Conduit of Worlds", Zone::Graveyard),
+    ] {
+        let mut game = scenario(p);
+        let buried = put(&mut game, p, "Forest", Zone::Library);
+        let card = put(&mut game, p, "Forest", origin);
+        let action = Action::PlayLandBack { card };
+        reject(&mut game, action.clone());
+        put(&mut game, p, provider, Zone::Battlefield);
+        reject(&mut game, Action::PlayLandBack { card: buried });
+        assert!(game.legal_actions().contains(&Action::PlayLand { card }));
+        if origin == Zone::Graveyard {
+            let mut prohibited = game.clone();
+            put(
+                &mut prohibited,
+                p.other(),
+                "Soulless Jailer",
+                Zone::Battlefield,
+            );
+            reject(&mut prohibited, action.clone());
+        }
+        let mut indexed = game.clone();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == action)
+            .unwrap();
+        indexed.apply_index(p, indexed.revision(), index).unwrap();
+        act(&mut game, action);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.object_view(card).card, island);
+        assert_eq!(game.object_view(card).zone, Zone::Battlefield);
+        assert!(game.state.land_played);
+    }
+}
+
 const RUNESTONE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,

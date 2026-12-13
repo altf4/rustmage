@@ -635,12 +635,22 @@ impl Game {
         })
     }
     pub(super) fn can_play_static_land(&self, player: Player, card: CardId) -> bool {
+        self.can_play_static_land_face(player, card, self.state.objects[card as usize].card)
+    }
+    pub(super) fn can_play_static_land_face(
+        &self,
+        player: Player,
+        card: CardId,
+        definition: Card,
+    ) -> bool {
+        if !definition.is_land() {
+            return false;
+        }
         let object = &self.state.objects[card as usize];
         if foreign_library_top(self, player, card) {
-            return object.card.is_land();
+            return true;
         }
         object.owner == player
-            && object.card.is_land()
             && object.is_card()
             && land_origin_available(self, player, object.zone)
             && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, card)

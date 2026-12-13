@@ -7756,12 +7756,16 @@ impl Game {
                         return true;
                     }
                     let mut plotted = false;
-                    if (obj.zone == Zone::Exile || obj.zone == Zone::Library)
+                    if matches!(obj.zone, Zone::Exile | Zone::Library | Zone::Graveyard)
                         && self.can_play_modal_land_back(actor, obj.card)
-                        && (cast_origins::foreign_library_top(self, actor, card)
-                            || obj.zone == Zone::Exile
-                                && !self.exiled_face_down(self.object_ref(card))
-                                && self.can_play_exiled_land_independently(actor, card))
+                        && if obj.zone == Zone::Exile {
+                            !self.exiled_face_down(self.object_ref(card))
+                                && self.can_play_exiled_land_independently(actor, card)
+                        } else {
+                            obj.card.back_face().is_some_and(|back| {
+                                self.can_play_static_land_face(actor, card, back)
+                            })
+                        }
                         && emit(Action::PlayLandBack { card })
                     {
                         return true;
