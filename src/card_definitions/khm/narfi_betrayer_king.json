@@ -4,7 +4,7 @@
   "oracle_id": "18beb8eb-6f67-482f-9a7d-282f1e7ecbc1",
   "facts_sha256": "3939d30a0f8ecfdc84dfc1ec25b7603af4e1825f8aca3f2e7a6bbb6be5ccc721",
   "physical_metadata_sha256": "75e5d8d63a09803b758d0e82d390b2ae01ea8ca90717ffa0d1b69887ace68950",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NarfiBetrayerKing.java",
   "java_sha256": "25a7b0f85ab37e0fb62b06c9c0b2e782563a3c1a768c762044ff0bf110f0f6f5",

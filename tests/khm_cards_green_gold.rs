@@ -86,3 +86,6 @@ mod green_choices;
 
 #[path = "khm_cards_green_gold/legends.rs"]
 mod legends;
+
+#[path = "khm_cards_green_gold/cohorts.rs"]
+mod cohorts;

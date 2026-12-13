@@ -4,7 +4,7 @@
   "oracle_id": "51d6d164-6e5f-4be3-8f09-433e0b8d4c6b",
   "facts_sha256": "3453c5575c731cd3dd94d2c9291927c38376566a105ca8b5eb3cc6d9f6099ab7",
   "physical_metadata_sha256": "f6c0e5f94742b17de658201756292c55df46a9622ee60dc3aeab18702c336a93",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodlinePretender.java",
   "java_sha256": "0d9d79955bcd0bcb04196d8a8c80937cf15c88dcf69c1884ab653ff603b86de8",

@@ -4,7 +4,7 @@
   "oracle_id": "bda83ef4-e345-495d-878c-4da171f997ba",
   "facts_sha256": "2ca2104fa470622d7a8021008f80e641a3975a3357eaf3988923b41722b6989a",
   "physical_metadata_sha256": "032a5169a4251787279213b5ce4696906d5bfb24ebff78a293a6600eb37b1152",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElvishWarmaster.java",
   "java_sha256": "a1bbd033f6792eddf848c8c4c4f5e0fc12ff55771e4dd26a64da38ea43cbe7b3",

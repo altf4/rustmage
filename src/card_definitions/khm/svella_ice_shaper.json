@@ -4,7 +4,7 @@
   "oracle_id": "7fd8a508-335c-4d5a-9916-23bf26dfff38",
   "facts_sha256": "767d9b5a370337999b3453ea820aec08b83459a397fa791fa8137da7838b87d0",
   "physical_metadata_sha256": "a2838401ce0c4cc7fb9f025e310fded111829b22adf9767ec16f12926b86c1d2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SvellaIceShaper.java",
   "java_sha256": "05882b08060a335230b3b6985b02596f0ae15ba6541697749620a5147e47960a",

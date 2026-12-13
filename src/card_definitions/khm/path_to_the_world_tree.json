@@ -4,7 +4,7 @@
   "oracle_id": "a933f443-dd53-4805-8446-72693a27cb56",
   "facts_sha256": "bb8a8f2ee8ccc881be4f79f51e43b1f177e0ec2571a796423f0c7b2292046151",
   "physical_metadata_sha256": "14fae7f2d05bfa8e55c8a0e5f54be34cc71e5c9822cac1b6af92692617887bd8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PathToTheWorldTree.java",
   "java_sha256": "85d148defc2130ba041ee255511ac4e1354f223d24aba09f0500707a060b0f4a",

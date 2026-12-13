@@ -4,7 +4,7 @@
   "oracle_id": "0089b07c-7f47-4a9a-9fb7-cc38ec9d7bcd",
   "facts_sha256": "f9e6193281b0852ffa14662fbebcb97c26e5da96f72d6b3a400ca25445878249",
   "physical_metadata_sha256": "0ccc016d62669b9749b9b4dcd6f61de9629e4c1eca038192e716fbd92ed255ca",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HaraldKingOfSkemfar.java",
   "java_sha256": "e4723db094d82d8a4bfe965b9059495c9f6a7d102d2b0ce94872a9460fdd63f0",

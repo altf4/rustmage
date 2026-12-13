@@ -4,7 +4,7 @@
   "oracle_id": "4cdf524a-1a99-4143-823b-d3c5c867c580",
   "facts_sha256": "5e4a6c2d66c8b171f059d201c1c3b4210130abcf93f0f04f352b02edd2fb9791",
   "physical_metadata_sha256": "6f0f46cc6056c32f6dc553f02a6741afd579c3f41347f95ad301a85f07b00b67",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ColossalPlow.java",
   "java_sha256": "4767bfaabbfa526670312fe197e640f3149f496076272a2647bd5f9fb75afea7",

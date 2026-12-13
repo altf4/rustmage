@@ -4,7 +4,7 @@
   "oracle_id": "7d5dcf8c-ecda-49ae-980c-c8c9016252d9",
   "facts_sha256": "2cdbaad75f3d3d4970e2b59b58039706adca28a9bf44751c7dbfda1efcb62806",
   "physical_metadata_sha256": "59b6f8a4f00c83c007b2691b18bc0c55f7ab57cd90b01732be0f96016b42a339",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FirjaJudgeOfValor.java",
   "java_sha256": "9643a5c124ca99088115ec61ac2425eba883f28df47be3117262dec360ff61fa",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "a29fdaafd970ac91643360fe8fb8e4fad0c5cb6944a9207c5d5b903733b4beb1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KolvoriGodOfKinship.java",
   "java_sha256": "ea5b0b691578f045ed287c93b2c112b7be381f8b15cecabc8ff5333b8703fee5",

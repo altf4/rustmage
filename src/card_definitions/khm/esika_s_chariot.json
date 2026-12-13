@@ -4,7 +4,7 @@
   "oracle_id": "8e7b079d-9ede-421c-bd2b-f9a5126a8e6f",
   "facts_sha256": "58477c7b566724aeff553c0326d5c0ccc50ff2423b76e0ddbe0191fb134b041d",
   "physical_metadata_sha256": "4e77a9bb6126d7f5bc91e36e7e4e6ed4c41a8ade5d1b0fd89717841e6fcc5dfc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EsikasChariot.java",
   "java_sha256": "59f537a76b59f7f1166d52cce9c6927828c4c087a5a0b7ab95cccf2fbff54df5",
