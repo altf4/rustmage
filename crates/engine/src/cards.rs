@@ -239,7 +239,8 @@ impl CopyExceptions {
                 .checked_add(other.construct_bonuses)
                 .capacity("copiable Construct bonuses exhausted"),
             add_soldier_subtype: self.add_soldier_subtype || other.add_soldier_subtype,
-            remove_legendary: other.remove_legendary || self.remove_legendary && !other.add_legendary,
+            remove_legendary: other.remove_legendary
+                || self.remove_legendary && !other.add_legendary,
             add_legendary: other.add_legendary || self.add_legendary && !other.remove_legendary,
             add_snow: self.add_snow || other.add_snow,
             shapeshifter_rogue: self.shapeshifter_rogue || other.shapeshifter_rogue,
@@ -6245,7 +6246,9 @@ pub enum Instruction {
     RevealTargetHandSubsetDiscard(AmountValue),
     RevealTargetHandExileUntilSourceLeaves,
     /// Reveal the opponent's hand, then exile a matching card until this exact source leaves.
-    RevealOpponentHandExileUntilSourceLeaves { kinds: u16 },
+    RevealOpponentHandExileUntilSourceLeaves {
+        kinds: u16,
+    },
     RevealTargetHandExileLinked,
     /// Reveal the full target hand, then optionally link one nonland exile.
     RevealTargetHandMayExileLinked,
@@ -14142,11 +14145,13 @@ impl Card {
     pub(crate) fn behold_cast(self) -> Option<BeholdCastSpec> {
         let extras = authored::rules(self)?.extras;
         extras.behold_cast.or_else(|| {
-            extras.reveal_hand_subtype_or_pay.map(|cost| BeholdCastSpec {
-                subtype: cost.subtype,
-                decline_generic: cost.fallback_generic,
-                grants_flash: false,
-            })
+            extras
+                .reveal_hand_subtype_or_pay
+                .map(|cost| BeholdCastSpec {
+                    subtype: cost.subtype,
+                    decline_generic: cost.fallback_generic,
+                    grants_flash: false,
+                })
         })
     }
     /// Timing permission is an as-though effect, not a granted Flash keyword.
