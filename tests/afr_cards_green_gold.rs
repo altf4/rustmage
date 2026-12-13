@@ -2,6 +2,8 @@ use rustmage as _;
 
 #[path = "afr_cards_green_gold/classes.rs"]
 mod classes;
+#[path = "afr_cards_green_gold/combat.rs"]
+mod combat;
 #[path = "afr_cards_green_gold/dice.rs"]
 mod dice;
 #[path = "afr_cards_green_gold/dungeons.rs"]
