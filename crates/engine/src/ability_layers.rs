@@ -411,6 +411,8 @@ pub enum StaticAbilityFragment {
     /// Nonland cards on top of this controller's library may be plotted, including for their mana cost.
     PlotFromLibraryTop,
     CastCreatureFromLibraryTop,
+    /// Creature spells matching the live choice on this exact provider.
+    CastCreatureOfChosenTypeFromLibraryTop,
     /// An ordinary cast from the current top, using the chosen spell face.
     CastFromLibraryTop(CastFilter),
     CastFromLibraryTopIf {

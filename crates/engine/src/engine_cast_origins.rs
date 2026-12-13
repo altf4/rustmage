@@ -27,6 +27,7 @@ impl Card {
                         | StaticAbilityFragment::LookAtLibraryTop
                         | StaticAbilityFragment::LookAtLibraryTopIf(_)
                         | StaticAbilityFragment::CastCreatureFromLibraryTop
+                        | StaticAbilityFragment::CastCreatureOfChosenTypeFromLibraryTop
                         | StaticAbilityFragment::CastFromLibraryTop(_)
                         | StaticAbilityFragment::CastFromLibraryTopIf { .. }
                         | StaticAbilityFragment::CastFromLibraryTopByRemovingCreatureCounter
@@ -251,6 +252,13 @@ pub(super) fn ordinary_library_spell_permission<W: ability_world::Characteristic
         && (world.game().state.players[player.index()].library_top_play
             || has_fragment_from(world, Some(player), |id, fragment| match fragment {
                 StaticAbilityFragment::CastCreatureFromLibraryTop => definition.is_creature(),
+                StaticAbilityFragment::CastCreatureOfChosenTypeFromLibraryTop => {
+                    definition.is_creature()
+                        && matches!(
+                            world.entry_value(world.reference(id)), Some(EntryChoiceValue::CreatureType(chosen))
+                                if subtypes.has(definition, chosen.name())
+                        )
+                }
                 f @ (StaticAbilityFragment::CastFromLibraryTop(filter)
                 | StaticAbilityFragment::CastFromLibraryTopIf { filter, .. }) => {
                     library_cast_guard(world, player, id, f)

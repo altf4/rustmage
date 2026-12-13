@@ -539,3 +539,112 @@ fn a_noncreature_changeling_enables_the_graveyard_price_and_only_a_graveyard_exi
     assert_eq!(g.object_view(spell).zone, Zone::Exile);
     assert_eq!(g.state.players[p.index()].life, 20);
 }
+
+const CHOSEN_TOP: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    extras: &CardExtras {
+        entry_choice: Some(EntryChoiceKind::CreatureType),
+        ..CardExtras::EMPTY
+    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::LookAtLibraryTop,
+            StaticAbilityFragment::CastCreatureOfChosenTypeFromLibraryTop,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+fn choose_type(g: &mut Game, player: Player, name: &str) -> CardId {
+    let source = spawn(g, player, Card::GrizzlyBears, Zone::Hand);
+    cast(g, source, None);
+    act(g, Action::Pass);
+    act(g, Action::Pass);
+    act(
+        g,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::CreatureType(CreatureType::from_name(name).unwrap()),
+        },
+    );
+    settle(g);
+    source
+}
+fn visible_top(g: &Game, viewer: Player, owner: Player) -> Option<ObjectRef> {
+    g.observe(viewer).known_library_top[owner.index()].map(|top| top.object)
+}
+
+#[test]
+fn matching_library_creatures_use_the_actual_face_and_each_providers_own_live_choice() {
+    let rules = fixture_rules::activate(&[(Card::GrizzlyBears, &CHOSEN_TOP)]);
+    let front = Card::from_name("Stormchaser Drake").unwrap();
+    rules.pair_faces(front, Card::HillGiant);
+    let p = Player::P1;
+    let q = p.other();
+    let mut g = scenario(p);
+    let bear = choose_type(&mut g, p, "Bear");
+    let giant = choose_type(&mut g, p, "Giant");
+    let next = put(&mut g, p, "Bear Cub", Zone::Library);
+    let modal = spawn(&mut g, p, front, Zone::Library);
+    assert_eq!(visible_top(&g, p, p), Some(g.object_ref(modal)));
+    assert_eq!(visible_top(&g, q, p), None);
+    reject(&mut g, Action::AnnounceCast { card: modal });
+    reject(&mut g, Action::AnnounceCast { card: next });
+    let mut blank = g.clone();
+    let suppress = put(&mut blank, p, "Witness Protection", Zone::Hand);
+    cast(&mut blank, suppress, Some(Target::Card(giant)));
+    settle(&mut blank);
+    reject(&mut blank, Action::AnnounceBack { card: modal });
+    assert_eq!(visible_top(&blank, p, p), Some(blank.object_ref(modal)));
+    let suppress_bear = put(&mut blank, p, "Witness Protection", Zone::Hand);
+    cast(&mut blank, suppress_bear, Some(Target::Card(bear)));
+    settle(&mut blank);
+    assert!(!blank.can_look_library_top(p));
+    let draw = put(&mut blank, p, "Divination", Zone::Hand);
+    cast(&mut blank, draw, None);
+    settle(&mut blank);
+    assert_eq!(visible_top(&blank, p, p), None);
+    g.state.players[p.index()].mana = [0, 0, 0, 1, 0, 2];
+    reject(&mut g, Action::AnnounceBack { card: modal });
+    g.state.players[p.index()].mana = [0, 0, 0, 1, 0, 3];
+    replay(&mut g, Action::AnnounceBack { card: modal });
+    assert_ne!(visible_top(&g, p, p), Some(g.object_ref(next)));
+    assert_eq!(visible_top(&g, q, p), None);
+    pay(&mut g);
+    let receipt = g.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(
+        (receipt.face, receipt.origin, receipt.payment),
+        (CastFace::Back, Zone::Library, [0, 0, 0, 1, 0, 3])
+    );
+    assert_eq!(visible_top(&g, p, p), Some(g.object_ref(next)));
+    settle(&mut g);
+    assert_eq!(g.object_view(modal).card, Card::HillGiant);
+}
+
+#[test]
+fn a_matching_creature_type_on_a_kindred_artifact_or_land_does_not_grant_a_play() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &CHOSEN_TOP)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    choose_type(&mut g, p, "Giant");
+    for name in ["Firdoch Core", "Forest", "Bear Cub", "Chomping Changeling"] {
+        let mut branch = g.clone();
+        let top = put(&mut branch, p, name, Zone::Library);
+        assert_eq!(visible_top(&branch, p, p), Some(branch.object_ref(top)));
+        assert_eq!(visible_top(&branch, p.other(), p), None);
+        if name == "Chomping Changeling" {
+            replay(&mut branch, Action::AnnounceCast { card: top });
+            pay(&mut branch);
+            assert_eq!(
+                branch.state.stack.last().unwrap().cast.unwrap().origin,
+                Zone::Library
+            );
+        } else {
+            if name == "Firdoch Core" {
+                assert!(branch.has_subtype(top, "Giant"));
+            }
+            reject(&mut branch, Action::AnnounceCast { card: top });
+            reject(&mut branch, Action::PlayLand { card: top });
+        }
+    }
+}
