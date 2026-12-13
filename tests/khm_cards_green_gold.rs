@@ -95,3 +95,6 @@ mod late_sagas;
 
 #[path = "khm_cards_green_gold/planeswalkers_and_koma.rs"]
 mod planeswalkers_and_koma;
+
+#[path = "khm_cards_green_gold/snow_legends.rs"]
+mod snow_legends;
