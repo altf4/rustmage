@@ -1591,6 +1591,8 @@ pub enum LibraryRemainder {
     /// After the hand pick from the looked group of up to three, put one
     /// remaining card into the graveyard and the last on the bottom.
     OneToGraveyardThenLastToBottom,
+    /// Divide up to three looked cards among hand, bottom and face-up playable exile.
+    OneToBottomThenExileLastToPlay,
     OptionalGraveyard,
     OptionalBottom,
     /// Leave every unselected looked card in its existing position.
@@ -1711,6 +1713,7 @@ pub enum LibraryPickDestination {
     Exile,
     Hand,
     Battlefield,
+    Bottom,
     Top,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

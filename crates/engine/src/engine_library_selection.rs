@@ -472,7 +472,11 @@ impl Game {
                 .position(|&id| self.current_kinds(id) & kinds != 0)
                 .map_or(usize::MAX, |at| at + 1),
         };
-        if spec.remainder == LibraryRemainder::OneToGraveyardThenLastToBottom {
+        if matches!(
+            spec.remainder,
+            LibraryRemainder::OneToGraveyardThenLastToBottom
+                | LibraryRemainder::OneToBottomThenExileLastToPlay
+        ) {
             assert!(limit <= 3);
             assert_eq!(effect.destination, LibraryPickDestination::Hand);
             assert_eq!(spec.count, LibrarySelectionCount::Fixed(1));
@@ -634,7 +638,10 @@ impl Game {
             }
         };
         let maximum = requested.min(eligible.len());
-        let minimum = if spec.optional {
+        let minimum = if spec.optional
+            || (spec.remainder == LibraryRemainder::OneToBottomThenExileLastToPlay
+                && remaining.len() < 3)
+        {
             0
         } else if matches!(spec.count, LibrarySelectionCount::DistinctCardTypes(_)) {
             maximum.min(1)
@@ -991,6 +998,9 @@ impl Game {
         {
             return self.continue_library_graveyard_then_bottom(chooser);
         }
+        if f.spec.remainder == LibraryRemainder::OneToBottomThenExileLastToPlay {
+            return self.continue_hand_bottom_exile(chooser);
+        }
         if f.top_land == Some(TopLandStage::HandThenLands) {
             let owner = f.owner;
             self.continue_top_hand_then_lands(owner);
@@ -1156,6 +1166,59 @@ impl Game {
         } else {
             self.state.pending = Pending::EffectLibrarySelection { player: chooser };
             true
+        }
+    }
+
+    fn continue_hand_bottom_exile(&mut self, chooser: Player) -> bool {
+        let mut frame = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .selection
+            .take()
+            .unwrap();
+        frame
+            .remaining
+            .retain(|&card| exact_library_card(&self.state.objects, frame.owner, card));
+        match frame.destination {
+            LibraryPickDestination::Hand => {
+                self.library_selected_to_hand(&frame);
+                frame
+                    .remaining
+                    .retain(|&card| exact_library_card(&self.state.objects, frame.owner, card));
+                if frame.remaining.is_empty() {
+                    return false;
+                }
+                frame.selected.clear();
+                frame.destination = LibraryPickDestination::Bottom;
+                frame.eligible.clone_from(&frame.remaining);
+                // With two cards left, both available destinations must receive a card.
+                frame.minimum = usize::from(frame.remaining.len() == 2);
+                self.state.resolving.as_mut().unwrap().selection = Some(frame);
+                self.state.pending = Pending::EffectLibrarySelection { player: chooser };
+                true
+            }
+            LibraryPickDestination::Bottom => {
+                self.bottom_selected_library_cards(frame.owner, &frame.selected);
+                debug_assert!(frame.remaining.len() <= 1);
+                frame.selected = std::mem::take(&mut frame.remaining);
+                frame.destination = LibraryPickDestination::ExilePlayThisTurn;
+                frame.spec.remainder = LibraryRemainder::Keep;
+                self.state.resolving.as_mut().unwrap().selection = Some(frame);
+                self.commit_library_selection();
+                false
+            }
+            _ => unreachable!("hand/bottom/exile continuation requires the first or second stage"),
+        }
+    }
+
+    fn bottom_selected_library_cards(&mut self, owner: Player, cards: &[ObjectRef]) {
+        let previous = self.top_library_card(owner);
+        self.place_library_bottom(owner, cards);
+        if self.top_library_card(owner) != previous {
+            self.forget_library_top(owner);
+            self.library_top_changed(owner);
         }
     }
 
@@ -1402,6 +1465,9 @@ impl Game {
                 self.commit_plotted_move(event);
             }
         }
+        if f.destination == LibraryPickDestination::Bottom {
+            self.bottom_selected_library_cards(owner, &f.selected);
+        }
         if f.destination == LibraryPickDestination::Top {
             let library = &mut self.state.players[owner.index()].library;
             library.retain(|id| !ids.contains(id));
@@ -1528,6 +1594,9 @@ impl Game {
             }));
         }
         match f.spec.remainder {
+            LibraryRemainder::OneToBottomThenExileLastToPlay => {
+                unreachable!("handled by staged choices")
+            }
             LibraryRemainder::OneToGraveyardThenLastToBottom => {
                 if !f.remaining.is_empty() {
                     self.place_library_bottom(owner, &f.remaining);
@@ -1873,6 +1942,7 @@ impl Game {
                 LibraryPickDestination::BattlefieldTappedAttacking => {
                     "battlefield_tapped_attacking"
                 }
+                LibraryPickDestination::Bottom => "bottom",
                 LibraryPickDestination::Top => "top",
                 LibraryPickDestination::Hideaway => "hideaway",
                 LibraryPickDestination::Exile => "exile",
@@ -1886,6 +1956,9 @@ impl Game {
             remainder: match f.spec.remainder {
                 LibraryRemainder::OneToGraveyardThenLastToBottom => {
                     "one_to_graveyard_then_last_to_bottom"
+                }
+                LibraryRemainder::OneToBottomThenExileLastToPlay => {
+                    "one_to_bottom_then_exile_last_to_play"
                 }
                 LibraryRemainder::Keep => "keep",
                 LibraryRemainder::OptionalGraveyard => "optional_graveyard",
