@@ -738,6 +738,196 @@ fn a_stolen_class_commits_to_disguise_before_the_new_controller_sees_the_card() 
 }
 
 #[test]
+fn hostile_mana_payment_restores_the_stolen_class_pile_and_each_proposals_visibility() {
+    let original = Player::P1;
+    let caster = original.other();
+    let class = Card::from_name("Stormchaser's Talent").unwrap();
+    let treasure_aura = Card::from_name("Pacifism").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (class, &ROGUE),
+        (treasure_aura, &super::white_blue_objects::TREASURE_AURA),
+    ]);
+    let mut game = scenario(original);
+    for _ in 0..2 {
+        spawn(&mut game, original, class, Zone::Battlefield);
+    }
+    let attacker = put(&mut game, original, "Hill Giant", Zone::Battlefield);
+    let witness = put(&mut game, original, "Witness Protection", Zone::Hand);
+    cast(&mut game, witness, Some(Target::Card(attacker)));
+    settle(&mut game);
+    let physical = Card::from_name("Sanguine Savior").unwrap();
+    let savior = spawn(&mut game, caster, physical, Zone::Library);
+    exile_through_combat(&mut game, original, attacker);
+    let hidden = game.object_ref(savior);
+    let marker = game.face_down_exile_marker(hidden).unwrap();
+    let piles = game.observe(caster).face_down_exile_links;
+    assert_eq!(piles.len(), 2);
+    let source = piles
+        .iter()
+        .find(|pile| pile.marker == marker)
+        .unwrap()
+        .source;
+    let other_pile = *piles.iter().find(|pile| pile.marker != marker).unwrap();
+    let sibling = game.linked_exile_for_origin(other_pile.source, None)[0];
+    main_phase(&mut game, original);
+    raise_class(&mut game, original, source.card);
+    main_phase(&mut game, caster);
+    let theft = put(&mut game, caster, "Confiscate", Zone::Hand);
+    cast(&mut game, theft, Some(Target::Card(source.card)));
+    settle(&mut game);
+    assert_eq!(game.object_view(source.card).controller, caster);
+    assert!(!game.can_view_hideaway(caster, hidden));
+
+    let prison = put(&mut game, caster, "Banishing Light", Zone::Hand);
+    cast(&mut game, prison, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(witness),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(witness).zone, Zone::Exile);
+    let grant = spawn(&mut game, caster, treasure_aura, Zone::Hand);
+    cast(&mut game, grant, Some(Target::Card(prison)));
+    settle(&mut game);
+    let elf = put(&mut game, caster, "Llanowar Elves", Zone::Battlefield);
+    let floating = [0, 1, 0, 0, 0, 0];
+    game.state.players[caster.index()].mana = floating;
+    let disguise = Action::AttemptHiddenLinkedDisguise { source, marker };
+    let sacrifice = Action::TapGrantedMana {
+        card: prison,
+        grantor: game.object_ref(grant),
+        production: floating,
+    };
+    let silence_elf = Action::ChooseAuraAttachment {
+        object: game.object_ref(elf),
+    };
+    let face_up = Action::AnnounceLinkedPaid {
+        object: hidden,
+        source,
+        face: CastFace::Normal,
+        flash_surcharge: false,
+    };
+    for face_down in [true, false] {
+        let mut attempt = game.clone();
+        if face_down {
+            apply_both(&mut attempt, caster, disguise.clone());
+            assert_eq!(
+                attempt.observe(caster).face_down_spells[0].underlying,
+                Some(physical)
+            );
+        } else {
+            apply_both(
+                &mut attempt,
+                caster,
+                Action::AttemptHiddenLinkedPlay { source, marker },
+            );
+            assert_eq!(
+                attempt.state.pending,
+                Pending::RevealedLinkedPlay {
+                    player: caster,
+                    source,
+                    object: hidden
+                }
+            );
+            apply_both(&mut attempt, caster, face_up.clone());
+        }
+        assert_eq!(attempt.observe(caster).face_down_exile_links, [other_pile]);
+        act(&mut attempt, sacrifice.clone());
+        assert_eq!(attempt.actor(), Some(original));
+        apply_both(&mut attempt, original, silence_elf.clone());
+        assert_eq!(
+            attempt.state.pending,
+            Pending::ManaRollback { player: caster }
+        );
+        let receipt = attempt.observe(caster).mana_rollback.unwrap();
+        assert!(receipt.can_keep && receipt.can_reverse);
+        assert!(attempt.observe(original).mana_rollback.is_none());
+
+        let saved = attempt.snapshot();
+        for keep in [true, false] {
+            let mut answer = attempt.clone();
+            answer.restore(&saved).unwrap();
+            apply_both(&mut answer, caster, Action::ChooseManaRollback { keep });
+            assert_eq!(answer.state.pending, Pending::Priority);
+            assert_eq!(answer.actor(), Some(caster));
+            assert!(answer.state.stack.is_empty());
+            assert!(answer.observe(caster).face_down_spells.is_empty());
+            assert_eq!(answer.object_ref(savior), hidden);
+            assert_eq!(answer.object_view(savior).zone, Zone::Exile);
+            assert_eq!(answer.linked_exile_for_origin(source, None), [hidden]);
+            assert_eq!(
+                answer.linked_exile_for_origin(other_pile.source, None),
+                [sibling]
+            );
+            for viewer in [original, caster] {
+                let view = answer.observe(viewer);
+                assert_eq!(view.face_down_exile_links, piles);
+                assert_eq!(
+                    view.objects
+                        .iter()
+                        .any(|object| object.reference == hidden && object.card == physical),
+                    viewer == original || !face_down
+                );
+                assert_eq!(
+                    view.objects
+                        .iter()
+                        .any(|object| object.reference == sibling),
+                    viewer == original
+                );
+            }
+            if keep {
+                assert_eq!(
+                    answer.state.players[caster.index()].mana,
+                    [0, 2, 0, 0, 0, 0]
+                );
+                assert_eq!(answer.object_view(prison).zone, Zone::Graveyard);
+                assert_eq!(
+                    answer.object_view(witness).attached_to,
+                    Some(answer.object_ref(elf))
+                );
+            } else {
+                assert_eq!(answer.state.players[caster.index()].mana, floating);
+                assert!(answer.on_battlefield(prison));
+                assert_eq!(answer.object_view(witness).zone, Zone::Exile);
+                // Retrying after tapping the Elf first can fund the spell despite the same foreign choice.
+                act(
+                    &mut answer,
+                    if face_down {
+                        disguise.clone()
+                    } else {
+                        face_up.clone()
+                    },
+                );
+                act(&mut answer, Action::TapMana { card: elf });
+                act(&mut answer, sacrifice.clone());
+                assert_eq!(answer.actor(), Some(original));
+                act(&mut answer, silence_elf.clone());
+                pay(&mut answer);
+                settle(&mut answer);
+                if face_down {
+                    assert_eq!(
+                        answer.observe(caster).face_down_permanents[0].underlying,
+                        Some(physical)
+                    );
+                } else {
+                    assert!(answer.on_battlefield(savior));
+                    assert_eq!(answer.object_view(savior).card, physical);
+                }
+                assert_eq!(answer.observe(caster).face_down_exile_links, [other_pile]);
+                assert!(answer.linked_exile_for_origin(source, None).is_empty());
+            }
+        }
+    }
+}
+
+#[test]
 fn conditional_exile_cast_uses_the_current_turn_and_exact_incarnation_without_authorizing_lands() {
     let _scope = fixture_rules::activate(&[(Card::Divination, &MONK)]);
     let player = Player::P0;

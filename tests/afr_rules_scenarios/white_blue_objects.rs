@@ -449,7 +449,7 @@ const ANY_NONLAND: TargetRule = TargetRule::Object {
     min_mana: 0,
     max_mana: u32::MAX,
 };
-const TREASURE_AURA: CardRules = CardRules {
+pub(super) const TREASURE_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(ANY_NONLAND))),
     aura: Some(AuraSpec {
         kinds: 0,
