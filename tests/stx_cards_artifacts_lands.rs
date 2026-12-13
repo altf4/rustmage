@@ -1,6 +1,7 @@
 use crate::support::{act, cast, choose, pay, put, reject, scenario, stats};
 use rustmage_core::{cards::*, engine::*};
 mod lands;
+mod multicolor;
 
 fn checked(g: &mut Game, a: Action) {
     let p = g.actor().unwrap();
