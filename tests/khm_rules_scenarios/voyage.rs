@@ -170,13 +170,17 @@ fn each_vehicle_combat_hit_grants_only_land_faces_and_only_at_ordinary_land_timi
     game.move_object(stale, Zone::Exile);
     assert_ne!(old, game.object_ref(stale));
     reach(&mut game, |g| {
-        g.state.step == Step::Main2 && g.state.pending == Pending::Priority
+        g.state.step == Step::Main2 && g.state.pending == Pending::Priority && g.actor() == Some(p)
     });
     game.state.players[p.index()].mana = [8; 6];
     for card in [spell, modal] {
         reject(&mut game, Action::AnnounceExile { card });
     }
     reject(&mut game, Action::PlayLand { card: stale });
+    assert!(
+        game.legal_actions()
+            .contains(&Action::PlayLandBack { card: modal })
+    );
     replay(&mut game, Action::PlayLand { card: land });
     assert_eq!(game.object_view(land).controller, p);
     reject(&mut game, Action::PlayLandBack { card: modal });
@@ -186,6 +190,7 @@ fn each_vehicle_combat_hit_grants_only_land_faces_and_only_at_ordinary_land_timi
             && g.state.active == p
             && g.state.step == Step::Main1
             && g.state.pending == Pending::Priority
+            && g.actor() == Some(p)
     });
     replay(&mut game, Action::PlayLandBack { card: modal });
     assert_eq!(game.object_view(modal).zone, Zone::Battlefield);
@@ -193,6 +198,7 @@ fn each_vehicle_combat_hit_grants_only_land_faces_and_only_at_ordinary_land_timi
     assert_ne!(game.object_view(modal).kinds & 2, 0);
 }
 
+#[track_caller]
 fn replay(game: &mut Game, action: Action) {
     let saved = game.snapshot();
     let mut indexed = game.clone();
@@ -200,7 +206,14 @@ fn replay(game: &mut Game, action: Action) {
         .legal_actions()
         .iter()
         .position(|candidate| *candidate == action)
-        .unwrap();
+        .unwrap_or_else(|| {
+            panic!(
+                "missing {action:?} for {:?} in {:?}: {:?}",
+                game.actor(),
+                game.state.pending,
+                game.legal_actions()
+            )
+        });
     indexed
         .apply_index(game.actor().unwrap(), indexed.revision(), index)
         .unwrap();

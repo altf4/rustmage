@@ -267,13 +267,12 @@ fn a_targeted_copy_uses_its_own_controller_and_bottoms_every_exile_when_no_card_
     assert!(copy.is_copy);
     assert_eq!(copy.controller, copier);
     let copied_id = copy.id;
-    let copy_object = copy.source.unwrap().id;
     let untouched = game.state.players[p.index()].library.clone();
     let same = put(&mut game, copier, "Grizzly Bears", Zone::Library);
     let mut remainder = game.state.players[copier.index()].library.clone();
     remainder.reverse();
     let top = put(&mut game, copier, "Island", Zone::Library);
-    respond(&mut game, p, Target::Spell(copy_object));
+    respond(&mut game, p, Target::Stack(copied_id));
     let mut expected = random_mill(1);
     game.state.rng = expected;
     expected.below(3);
@@ -502,8 +501,8 @@ fn each_chapter_grants_the_live_cards_until_cleanup_and_can_resolve_after_its_sa
     if game.actor() != Some(p.other()) {
         act(&mut game, Action::Pass);
     }
-    let destroy = put(&mut game, p.other(), "Naturalize", Zone::Hand);
-    game.state.players[p.other().index()].mana = [0, 0, 0, 0, 2, 0];
+    let destroy = put(&mut game, p.other(), "Disenchant", Zone::Hand);
+    game.state.players[p.other().index()].mana = [2, 0, 0, 0, 0, 0];
     cast(&mut game, destroy, Some(Target::Card(source)));
     resolve_one(&mut game);
     assert_eq!(game.object_view(source).zone, Zone::Graveyard);
