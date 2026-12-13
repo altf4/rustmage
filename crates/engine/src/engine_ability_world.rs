@@ -1219,6 +1219,11 @@ pub(super) trait CharacteristicWorld {
             printed || synthetic
         })
     }
+    /// CR 304.4 and 307.4 use the face and characteristics that would enter.
+    /// A manifest or a modal land can therefore enter with a different face.
+    fn battlefield_entry_prohibited(&self, id: CardId, entering_kinds: u16) -> bool {
+        entering_kinds & (4 | 8) != 0 || self.direct_entry_prohibited(id)
+    }
     fn direct_entry_prohibited(&self, id: CardId) -> bool {
         let card = self.object(id);
         if !matches!(card.zone, Zone::Graveyard | Zone::Library) || !card.is_card() {

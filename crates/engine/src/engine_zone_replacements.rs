@@ -1150,7 +1150,7 @@ impl Game {
         if (requested == Zone::Exile && self.graveyard_exile_prohibited(before.id))
             || (requested == Zone::Battlefield
                 && !rules.prevalidated_entry
-                && self.direct_entry_prohibited(before.id))
+                && self.battlefield_entry_prohibited(before.id, before.kinds))
         {
             return Plan {
                 completion: None,
