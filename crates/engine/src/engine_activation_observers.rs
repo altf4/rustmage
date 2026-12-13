@@ -12,6 +12,7 @@ impl Game {
                     | TriggerCondition::ManaAbilityResolved
                     | TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer
                     | TriggerCondition::NinjutsuActivated
+                    | TriggerCondition::BoastActivatedBy(_)
                     | TriggerCondition::NonmanaAbilityActivated
                     | TriggerCondition::NonmanaAbilityActivatedBy(_)
                     | TriggerCondition::OpponentCastsOrActivatesChosenName
@@ -286,6 +287,11 @@ impl Game {
                         TriggerCondition::NinjutsuActivated => {
                             own && identity.card.activation(ability_index).is_ninjutsu()
                         }
+                        TriggerCondition::BoastActivatedBy(relation) => {
+                            relation.matches(source.controller, item.controller)
+                                && identity.card.activation(ability_index).guard
+                                    == ActivationGuard::Boast
+                        }
                         TriggerCondition::NonmanaAbilityActivated => own,
                         TriggerCondition::NonmanaAbilityActivatedBy(relation) => {
                             relation.matches(source.controller, item.controller)
@@ -305,7 +311,11 @@ impl Game {
                     };
                     if qualifies && self.queue_trigger(&source, index) {
                         let trigger = self.state.pending_triggers.last_mut().unwrap();
-                        if matches!(event, TriggerCondition::NonmanaAbilityActivatedBy(_)) {
+                        if matches!(
+                            event,
+                            TriggerCondition::NonmanaAbilityActivatedBy(_)
+                                | TriggerCondition::BoastActivatedBy(_)
+                        ) {
                             trigger.event_player = Some(item.controller);
                         }
                         trigger.copy_event = Some(Box::new(CopyEvent {

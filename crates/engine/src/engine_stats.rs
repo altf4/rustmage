@@ -492,6 +492,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NinjutsuActivationReduction(_) | crate::cards::StaticAbilityFragment::OtherControlledExhaustGenericReduction(_)
                             | crate::cards::StaticAbilityFragment::ArtifactTokenActivationReduction(_)
                             | crate::cards::StaticAbilityFragment::ControlledActivationReduction { .. }
+                            | crate::cards::StaticAbilityFragment::BoastTwiceOnOwnTurn
+                            | crate::cards::StaticAbilityFragment::BoastReductionPerControlledSubtype(_)
                             | crate::cards::StaticAbilityFragment::EquipmentAbilityTargetReduction(_)
                             | crate::cards::StaticAbilityFragment::OtherEquipActivationReduction(_)
                             | crate::cards::StaticAbilityFragment::EquipActivationReductionIf { .. }

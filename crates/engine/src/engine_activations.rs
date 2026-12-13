@@ -399,7 +399,7 @@ impl Game {
                 .is_some()
             }
             ActivationGuard::Always => true,
-            ActivationGuard::SourceAttackedThisTurn => self
+            ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => self
                 .state
                 .attacked_this_turn
                 .contains(&self.object_ref(source)),
@@ -558,6 +558,13 @@ impl Game {
                         self, card,
                     )))
             && self.activation_guard_available(ability.guard, card, actor)
+            && self.printed_boast_available(
+                actor,
+                self.object_ref(card),
+                self.state.objects[card as usize].card,
+                index as u16,
+                ability,
+            )
             && self.power_up_available(
                 self.object_ref(card),
                 self.state.objects[card as usize].card,

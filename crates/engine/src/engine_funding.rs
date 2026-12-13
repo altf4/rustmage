@@ -1545,6 +1545,7 @@ impl<'g> FundingState<'g> {
                                     fragment,
                                     StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
                                         | StaticAbilityFragment::ControlledActivationReduction { .. }
+                                        | StaticAbilityFragment::BoastReductionPerControlledSubtype(_)
                                         | StaticAbilityFragment::OtherEquipActivationReduction(_)
                                         | StaticAbilityFragment::EquipActivationReductionIf { .. }
                                         | StaticAbilityFragment::ControlledCreatureKindBonus { .. }
@@ -2279,7 +2280,7 @@ impl<'g> FundingState<'g> {
                     )
                     .is_some()
             }
-            ActivationGuard::SourceAttackedThisTurn => self
+            ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => self
                 .game
                 .state
                 .attacked_this_turn

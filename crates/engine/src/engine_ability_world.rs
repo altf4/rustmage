@@ -423,8 +423,13 @@ pub(super) trait CharacteristicWorld {
                             .unwrap_or(u32::MAX)
                     }),
             );
-        self.controlled_activation_discounts(actor, source)
-            .with_ordinary(u64::from(ordinary))
+        let mut discounts = self
+            .controlled_activation_discounts(actor, source)
+            .with_ordinary(u64::from(ordinary));
+        if definition.activation(ability).guard == ActivationGuard::Boast {
+            discounts = discounts.with_ordinary(boast::generic_discount(self, actor));
+        }
+        discounts
     }
     fn equip_activation_reduction(&self, actor: Player, source: CardId) -> u32 {
         let query = std::cell::OnceCell::new();

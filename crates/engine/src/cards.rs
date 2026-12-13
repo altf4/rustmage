@@ -10887,6 +10887,8 @@ pub enum TriggerCondition {
     AbilityActivatedTargetingCreatureOrPlayer,
     /// The controller completed a ninjutsu activation from hand.
     NinjutsuActivated,
+    /// A boast ability completed activation, by the indicated player.
+    BoastActivatedBy(CastRelation),
     /// The controller activated a nonmana ability.
     NonmanaAbilityActivated,
     /// Each completed nonmana activation by the specified player, in any legal origin.
@@ -12045,6 +12047,8 @@ pub enum ActivationGuard {
     OpponentNoncombatDamageThisTurn,
     OpponentWasDealtLegendaryCombatDamageThisTurn,
     SourceAttackedThisTurn,
+    /// The bearer's declared attack and this ability's activation quota.
+    Boast,
     Always,
     OwnTurn,
     /// Both starting restrictions must already hold before announcement.
@@ -12109,6 +12113,7 @@ impl ActivationGuard {
             | Self::SourceSolved
             | Self::RevealChosenSecretCreatureType
             | Self::SourceAttackedThisTurn
+            | Self::Boast
             | Self::CastInstantSorceryThisTurn
             | Self::ScriedOrSurveilledThisTurn
             | Self::ControlledNonSkeletonCreatureDiedThisTurn

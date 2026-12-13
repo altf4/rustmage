@@ -795,6 +795,9 @@ pub(super) struct EntryTurnFact {
 #[path = "engine_ability_resolutions.rs"]
 pub mod ability_resolutions;
 #[doc(hidden)]
+#[path = "engine_boast.rs"]
+pub mod boast;
+#[doc(hidden)]
 #[path = "engine_big_core.rs"]
 pub mod big_core;
 #[doc(hidden)]

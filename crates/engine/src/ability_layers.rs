@@ -175,6 +175,10 @@ pub enum StaticAbilityFragment {
     ReuseExhaustBeforeFirstActivationOwnTurn,
     /// Generic reduction for exhaust abilities of other controlled permanents.
     OtherControlledExhaustGenericReduction(u32),
+    /// This controller’s creatures may use each boast twice during their own turn.
+    BoastTwiceOnOwnTurn,
+    /// Reduce the generic cost of each boast its controller activates for each matching permanent.
+    BoastReductionPerControlledSubtype(&'static str),
     /// Reduce the generic portion of ninjutsu abilities activated by this controller.
     NinjutsuActivationReduction(u32),
     ArtifactTokenActivationReduction(u32),

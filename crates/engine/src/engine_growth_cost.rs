@@ -58,6 +58,7 @@ impl Game {
             if activations::pure_loyalty_placement_prohibited(self, source, &readiness)
                 || (ability.cost.sacrifice && CharacteristicWorld::sacrifice_prohibited(self, card))
                 || !self.activation_guard_available(ability.guard, card, actor)
+                || !self.printed_boast_available(actor, source, object.card, index, ability)
                 || !Self::object_activation_available_with_kinds(
                     self,
                     card,
@@ -152,6 +153,7 @@ impl Game {
         for &provider in grantors {
             let giver = &self.state.objects[provider as usize];
             let grantor = self.object_ref(provider);
+            let mut offered_boasts = Vec::new();
             for fragment in giver
                 .card
                 .static_ability_groups()
@@ -281,6 +283,9 @@ impl Game {
                     _ => continue,
                 };
                 let ability = giver.card.activation(index);
+                if ability.guard == ActivationGuard::Boast && offered_boasts.contains(&index) {
+                    continue;
+                }
                 if CharacteristicWorld::activation_prohibited(self, actor, card)
                     || self.named_activation_prohibited(card)
                     || (ability.mana_production().is_none()
@@ -304,6 +309,7 @@ impl Game {
                     || (ability.cost.sacrifice
                         && CharacteristicWorld::sacrifice_prohibited(self, card))
                     || !recipient.grant_available(grantor, giver.card, index, None)
+                    || !self.granted_boast_available(actor, source, grantor, giver.card, index)
                     || !self.activation_guard_available(ability.guard, card, actor)
                     || !Self::object_activation_available_with_kinds(
                         self,
@@ -343,6 +349,9 @@ impl Game {
                 {
                     continue;
                 }
+                if ability.guard == ActivationGuard::Boast {
+                    offered_boasts.push(index);
+                }
                 if emit(action) {
                     return true;
                 }
@@ -365,17 +374,7 @@ impl Game {
             object.owner
         };
         let mut item = self.activation_item(actor, source.card, ability);
-        item.set_source_definition(giver);
-        item.source_ability_origin = self.copied_grant_origin(grantor);
-        item.attachment_trigger = Some(Box::new(AttachmentTriggerView {
-            grantor,
-            granting_card: giver,
-            recipient: source,
-            defender: None,
-            static_origin: None,
-            granted: true,
-            origin: item.source_ability_origin,
-        }));
+        self.bind_static_activation(&mut item, source, grantor, giver, ability);
         self.open_payment_announcement(item, Counters::default(), None);
     }
     pub(super) fn evolve_source(
@@ -477,6 +476,13 @@ impl Game {
                 recipient.card,
             ) || !giver.card.grants_activation(index as u16)
                 || !source.grant_available(grantor, giver.card, index as u16, None)
+                || !self.granted_boast_available(
+                    actor,
+                    recipient,
+                    grantor,
+                    giver.card,
+                    index as u16,
+                )
                 || (ability.mana_production().is_none()
                     && (self.nonmana_actions_prohibited()
                         || self.named_activation_prohibited(recipient.card)
@@ -547,17 +553,7 @@ impl Game {
     ) -> SpellView {
         let giver = self.state.objects[grantor.card as usize].card;
         let mut item = self.activation_packet(actor, recipient.card, ability);
-        item.set_source_definition(giver);
-        item.source_ability_origin = self.copied_grant_origin(grantor);
-        item.attachment_trigger = Some(Box::new(AttachmentTriggerView {
-            grantor,
-            granting_card: giver,
-            recipient,
-            defender: None,
-            static_origin: None,
-            granted: true,
-            origin: item.source_ability_origin,
-        }));
+        self.bind_static_activation(&mut item, recipient, grantor, giver, ability);
         item
     }
     pub(super) fn attached_untap_triggers(&mut self, untapped: &[ObjectRef]) {
