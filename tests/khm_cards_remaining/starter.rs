@@ -766,3 +766,103 @@ fn two_ritualists_returned_together_by_haunting_voyage_draw_for_each_other() {
     settle(&mut game);
     assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 2);
 }
+
+#[test]
+fn absorb_identity_on_an_opponents_turn_copies_the_operatives_angel_without_its_growth_or_shield() {
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(q);
+    let angel = put(&mut game, q, "Serra Angel", Zone::Battlefield);
+    let operative = put(&mut game, q, "Undercover Operative", Zone::Hand);
+    let ritualist = put(&mut game, p, "Gladewalker Ritualist", Zone::Battlefield);
+    let mascot = put(&mut game, p, "Three Tree Mascot", Zone::Battlefield);
+    let rival = put(&mut game, q, "Three Tree Mascot", Zone::Battlefield);
+    game.add_counter(ritualist, CounterKind::PlusOne, 1);
+    cast(&mut game, operative, None);
+    passes(&mut game);
+    let object = Some(game.object_ref(angel));
+    act(&mut game, Action::ChooseEntryCopy { object });
+    settle(&mut game);
+    let growth = put(&mut game, q, "Giant Growth", Zone::Hand);
+    cast(&mut game, growth, Some(Target::Card(operative)));
+    settle(&mut game);
+    assert_eq!(stats(&game, operative), (7, 7));
+    assert_eq!(game.counter_count(operative, CounterKind::Shield), 1);
+
+    let absorb = put(&mut game, p, "Absorb Identity", Zone::Hand);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(p));
+    game.state.players[p.index()].mana = [0, 1, 0, 0, 0, 1];
+    cast(&mut game, absorb, Some(Target::Card(operative)));
+    assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    passes(&mut game);
+    assert_eq!(game.actor(), Some(p));
+    assert_eq!(game.object_view(operative).zone, Zone::Hand);
+    assert_eq!(game.object_view(operative).name(), "Undercover Operative");
+    let mut decline = game.clone();
+    both(&mut decline, Action::ChooseOptional { accept: false });
+    settle(&mut decline);
+    assert_eq!(
+        decline.object_view(ritualist).name(),
+        "Gladewalker Ritualist"
+    );
+    assert_eq!(decline.object_view(mascot).name(), "Three Tree Mascot");
+    assert_eq!(decline.object_view(operative).zone, Zone::Hand);
+
+    both(&mut game, Action::ChooseOptional { accept: true });
+    settle(&mut game);
+    for id in [ritualist, mascot] {
+        let view = game.object_view(id);
+        assert_eq!(view.name(), "Serra Angel");
+        assert!(
+            view.keywords
+                .contains(Keywords::FLYING.union(Keywords::VIGILANCE))
+        );
+        assert_eq!(game.counter_count(id, CounterKind::Shield), 0);
+    }
+    assert_eq!(stats(&game, ritualist), (5, 5));
+    assert_eq!(stats(&game, mascot), (4, 4));
+    assert_eq!(game.object_view(rival).name(), "Three Tree Mascot");
+    game.begin_step(Step::End);
+    assert_eq!(game.object_view(mascot).name(), "Serra Angel");
+    game.finish_cleanup();
+    assert_eq!(game.object_view(ritualist).name(), "Gladewalker Ritualist");
+    assert_eq!(game.object_view(mascot).name(), "Three Tree Mascot");
+    assert_eq!(stats(&game, ritualist), (4, 4));
+}
+
+#[test]
+fn returning_your_ritualist_copies_it_onto_the_remaining_shapeshifter_and_blinking_it_stops_the_spell()
+ {
+    let p = Player::P1;
+    let q = p.other();
+    let mut game = scenario(p);
+    let ritualist = put(&mut game, p, "Gladewalker Ritualist", Zone::Battlefield);
+    let mascot = put(&mut game, p, "Three Tree Mascot", Zone::Battlefield);
+    let absorb = put(&mut game, p, "Absorb Identity", Zone::Hand);
+    let old = game.object_ref(ritualist);
+    cast(&mut game, absorb, Some(Target::Card(ritualist)));
+    let mut blinked = game.clone();
+    let blink = put(&mut blinked, q, "Planar Incision", Zone::Hand);
+    act(&mut blinked, Action::Pass);
+    cast(&mut blinked, blink, Some(Target::Card(ritualist)));
+    settle(&mut blinked);
+    assert_ne!(blinked.object_ref(ritualist), old);
+    assert_eq!(blinked.object_view(ritualist).zone, Zone::Battlefield);
+    assert_eq!(blinked.object_view(mascot).name(), "Three Tree Mascot");
+    assert_eq!(blinked.object_view(absorb).zone, Zone::Graveyard);
+    assert_eq!(blinked.state.players[p.index()].cards_drawn_this_turn, 0);
+
+    passes(&mut game);
+    assert_eq!(game.object_view(ritualist).zone, Zone::Hand);
+    both(&mut game, Action::ChooseOptional { accept: true });
+    settle(&mut game);
+    assert_eq!(game.object_view(mascot).name(), "Gladewalker Ritualist");
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 0);
+    cast(&mut game, ritualist, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
+    game.finish_cleanup();
+    assert_eq!(game.object_view(mascot).name(), "Three Tree Mascot");
+    assert_eq!(game.object_view(ritualist).name(), "Gladewalker Ritualist");
+}
