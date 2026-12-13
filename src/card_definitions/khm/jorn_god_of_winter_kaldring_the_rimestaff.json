@@ -4,7 +4,7 @@
   "oracle_id": "bd43b485-e42e-4c20-adcb-799b0ce18a59",
   "facts_sha256": "8538b5b2476234f1c794d3574a9da1effdd406f98bf99d395847850a20245755",
   "physical_metadata_sha256": "16580aa1ee9e274ea25048b3325ee5c48a7f28f2db8dfebc11ab3c1e6ffe9e85",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JornGodOfWinter.java",
   "java_sha256": "b06bd9365f69a101cfff61dcfbc6930a7a12dadb0eb61e3a1ac8030a3723d6a1",

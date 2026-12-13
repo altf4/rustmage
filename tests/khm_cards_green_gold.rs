@@ -98,3 +98,6 @@ mod planeswalkers_and_koma;
 
 #[path = "khm_cards_green_gold/snow_legends.rs"]
 mod snow_legends;
+
+#[path = "khm_cards_green_gold/tribal_snow_and_sagas.rs"]
+mod tribal_snow_and_sagas;

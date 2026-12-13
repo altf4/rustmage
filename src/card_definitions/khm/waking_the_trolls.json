@@ -4,7 +4,7 @@
   "oracle_id": "c8cdabc4-e147-491b-9c44-96e57f6ec3b4",
   "facts_sha256": "034b6bc644d01502ab3fbb0fd8c83d53c9c92ed794026d0fd7b80626f009c9ca",
   "physical_metadata_sha256": "6fa93f688b5d4fb11bc7506bf8e2d1e691be714766b6696638b951ea296bc263",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WakingTheTrolls.java",
   "java_sha256": "0cf0bd07d86f08f87c5c5a1f1a545d287c11ed891df8fcb87718b43124a4ae79",

@@ -4,7 +4,7 @@
   "oracle_id": "9b2cdbed-c733-409b-b0e4-2c8960c25111",
   "facts_sha256": "944f546ac81bbdd0c5a59a429756223219cfad55437c43b37e602c76dbc84dd9",
   "physical_metadata_sha256": "c3fa48d7663cd9073045f69bcfa2096f1fde3c0b4575350db30a96eed130ccc8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MaskwoodNexus.java",
   "java_sha256": "0d02d42e56246b5939625a71763d7e0d944170425b370103f801398badd86617",

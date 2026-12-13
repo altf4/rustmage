@@ -4,7 +4,7 @@
   "oracle_id": "ff3bc67b-f435-4bb7-9c21-8d24d8808c1a",
   "facts_sha256": "1b7e07ec2f662c23167b28ae442d00e8078efc96ae5372e38fd806ea7645f7fa",
   "physical_metadata_sha256": "815fec0283d94e4fe83ee30dd59b5869434253aaed86dbf96172b1833a6ecbbb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpiritOfTheAldergard.java",
   "java_sha256": "4b6d377f67b05b8963becae458a17bcd7a74957012b9ebaa6f41f2a9e7e5606f",

@@ -4,7 +4,7 @@
   "oracle_id": "6ca1d5ca-cc97-4783-9c0a-f47097f35ba8",
   "facts_sha256": "714796fe362de1436750fcdbd72a05aa5444c4b3a9f4c511c421997500a735ce",
   "physical_metadata_sha256": "7930d7054459a517c97e453bc5a503a95999589f05ae1850d9bbf5fdb28eec29",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KardursViciousReturn.java",
   "java_sha256": "94f4554c69d07e9995b36041d2058a88d1704df9a8e101c07c4a118118ae2173",
