@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "20b253272a29889ca2ff0feba274c8155063295b2a0df6482decdf88afed9714",
+  "catalogue_version": "6498e45c23feccb9facd7ce3ba63b7fc8c9be64a4c7385d59415c4722fe429cc",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8360,
+  "implemented_total": 8369,
   "token_definitions": 334,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -66746,8 +66746,8 @@
     {
       "name": "The Bloodsky Massacre",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/the_bloodsky_massacre.rs",
       "set": "khm"
     },
@@ -66770,16 +66770,16 @@
     {
       "name": "Firja's Retribution",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/firja_s_retribution.rs",
       "set": "khm"
     },
     {
       "name": "Forging the Tyrite Sword",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/forging_the_tyrite_sword.rs",
       "set": "khm"
     },
@@ -66834,8 +66834,8 @@
     {
       "name": "King Narfi's Betrayal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/king_narfi_s_betrayal.rs",
       "set": "khm"
     },
@@ -66890,16 +66890,16 @@
     {
       "name": "Niko Defies Destiny",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/niko_defies_destiny.rs",
       "set": "khm"
     },
     {
       "name": "The Raven's Warning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/the_raven_s_warning.rs",
       "set": "khm"
     },
@@ -66914,8 +66914,8 @@
     {
       "name": "Showdown of the Skalds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/showdown_of_the_skalds.rs",
       "set": "khm"
     },
@@ -66930,16 +66930,16 @@
     {
       "name": "The Three Seasons",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/the_three_seasons.rs",
       "set": "khm"
     },
     {
       "name": "The Trickster-God's Heist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/the_trickster_god_s_heist.rs",
       "set": "khm"
     },
