@@ -5214,7 +5214,7 @@ impl Game {
                     Effect::Spell(..) | Effect::Modal(_) => {
                         item.program().expect("selected spell program").1
                     }
-                    Effect::Land | Effect::Emblem | Effect::Unsupported => {
+                    Effect::Land | Effect::Emblem | Effect::Dungeon | Effect::Unsupported => {
                         unreachable!("unsupported spell admitted")
                     }
                 }

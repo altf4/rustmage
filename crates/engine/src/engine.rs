@@ -5322,7 +5322,7 @@ impl Game {
             for &card in pool {
                 if card.is_token()
                     || card.is_emblem()
-                    || !card.dungeon_rooms().is_empty()
+                    || card.is_dungeon()
                     || card.inset_parent().is_some()
                     || card.room_parent().is_some()
                     || card.split_parent().is_some()
@@ -5404,7 +5404,7 @@ impl Game {
             for &card in deck {
                 if card.is_token()
                     || card.is_emblem()
-                    || !card.dungeon_rooms().is_empty()
+                    || card.is_dungeon()
                     || card.inset_parent().is_some()
                     || card.room_parent().is_some()
                     || card.split_parent().is_some()
@@ -5423,7 +5423,7 @@ impl Game {
                             "Room door definitions cannot be submitted in decks"
                         } else if card.split_parent().is_some() {
                             "split half definitions cannot be submitted in decks"
-                        } else if !card.dungeon_rooms().is_empty() {
+                        } else if card.is_dungeon() {
                             "dungeons cannot be submitted in decks"
                         } else if card.is_emblem() {
                             "emblems cannot be submitted in decks"

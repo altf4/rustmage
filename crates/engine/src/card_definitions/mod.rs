@@ -44,6 +44,10 @@ impl CardRules {
     };
     pub const fn checked_effect(&self) -> Effect {
         let rooms = self.extras.dungeon_rooms;
+        assert!(
+            matches!(self.effect, Effect::Dungeon) != rooms.is_empty(),
+            "only a dungeon has a room graph, and every dungeon needs one"
+        );
         if !rooms.is_empty() {
             assert!(
                 rooms.len() == self.triggers.len(),

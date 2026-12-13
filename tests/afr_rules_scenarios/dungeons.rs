@@ -16,6 +16,7 @@ const fn room(targets: TargetPlan, program: &'static [Instruction]) -> Triggered
 }
 
 const FORK_RULES: CardRules = CardRules {
+    effect: Effect::Dungeon,
     extras: &CardExtras {
         dungeon_rooms: &[
             DungeonRoom {
@@ -50,6 +51,7 @@ const FORK_RULES: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const SINGLE_RULES: CardRules = CardRules {
+    effect: Effect::Dungeon,
     extras: &CardExtras {
         dungeon_rooms: &[DungeonRoom {
             name: "Door",
@@ -114,6 +116,34 @@ const DUNGEON_RULES: &[(Card, &CardRules)] = &[
     (Card::Swamp, &LIMIT),
     (Card::GoblinPiker, &WATCHER),
 ];
+
+#[test]
+fn a_complete_dungeon_is_a_command_card_excluded_from_decks_and_sideboards() {
+    const CHECKED: Effect = FORK_RULES.checked_effect();
+    assert_eq!(CHECKED, Effect::Dungeon);
+    let _rules = fixture_rules::activate(DUNGEON_RULES);
+    assert!(FORK.is_dungeon());
+    let base = Config {
+        decks: [vec![Card::Forest; 60], vec![Card::Forest; 60]],
+        seed: 1,
+        starting_player: Player::P0,
+        deck_rules: DeckRules::Constructed,
+    };
+    let mut main_deck = base.clone();
+    main_deck.decks[1][0] = FORK;
+    assert!(
+        matches!(Game::new(main_deck), Err(Error::InvalidDeck(message))
+        if message == "dungeons cannot be submitted in decks")
+    );
+    let sideboard = OutsideGameConfig {
+        mode: OutsideGameMode::ConstructedSideboard,
+        pools: [vec![FORK], vec![]],
+    };
+    assert!(
+        matches!(Game::new_with_outside(base, sideboard), Err(Error::InvalidDeck(message))
+        if message == "outside-game pool requires supported physical front cards")
+    );
+}
 
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
@@ -315,6 +345,7 @@ mod room_effects {
 
     const fn chamber(triggers: &'static [TriggeredAbility]) -> CardRules {
         CardRules {
+            effect: Effect::Dungeon,
             extras: &CardExtras {
                 dungeon_rooms: &[DungeonRoom {
                     name: "Chamber",

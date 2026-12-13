@@ -360,6 +360,7 @@ pub enum Effect {
     Land,
     Permanent,
     Emblem,
+    Dungeon,
     Aura(TargetPlan),
     Unsupported,
 }
@@ -12584,6 +12585,9 @@ impl Card {
     }
     pub(crate) fn as_transform_effect(self) -> Option<AsTransformEffect> {
         authored::rules(self).and_then(|rules| rules.extras.as_transform)
+    }
+    pub fn is_dungeon(self) -> bool {
+        matches!(self.effect(), Effect::Dungeon)
     }
     pub fn dungeon_rooms(self) -> &'static [DungeonRoom] {
         authored::rules(self).map_or(&[], |rules| rules.extras.dungeon_rooms)

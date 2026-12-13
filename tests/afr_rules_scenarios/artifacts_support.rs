@@ -219,6 +219,7 @@ fn the_reveal_is_optional_even_with_a_dragon_and_the_chosen_color_lasts_for_one_
 }
 
 const DUNGEON: CardRules = CardRules {
+    effect: Effect::Dungeon,
     extras: &CardExtras {
         dungeon_rooms: &[DungeonRoom {
             name: "Entrance",
