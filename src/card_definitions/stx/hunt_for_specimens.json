@@ -4,7 +4,7 @@
   "oracle_id": "53f1bcff-55fb-4d38-b108-dcbed623f488",
   "facts_sha256": "289de49ebf4ae35c12c0424b66570d92a80672320a39632ff97b902024287d6f",
   "physical_metadata_sha256": "0cf57c9b0ac213744f0c1b63db706810c183280eb9b94f271fc226d27437df50",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HuntForSpecimens.java",
   "java_sha256": "7d5fb1eb8b0ed041009796ba0541db3e8474b9d0bdbc73baf763a8457675a562",

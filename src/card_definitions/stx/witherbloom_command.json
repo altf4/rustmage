@@ -4,7 +4,7 @@
   "oracle_id": "7cc81fb3-495c-47cd-8c56-96197d87e9e0",
   "facts_sha256": "9c74d43f86c6412dc4270f5c3b0e8cb8ff5321e7437d640074b541b500eab32c",
   "physical_metadata_sha256": "52147c432f75ee207b9d1f7d4593ec02bfbe57198046429a2aa0acc4ebaa0cda",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WitherbloomCommand.java",
   "java_sha256": "f119f4ceead70cd1c86943cf6a2a7428210f4fca35c20ea6352fe81d28a693cb",

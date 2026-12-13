@@ -4,7 +4,7 @@
   "oracle_id": "6a7a5e93-fea8-4aa0-a2b1-73d466220cfb",
   "facts_sha256": "6e6b07fbccbc54f4a2fea8a8d33843a39caddb5d332266e18977c72627c725aa",
   "physical_metadata_sha256": "f1a8faa3c71da0106a825dead0fce2614d05fe73d608c93470121561617aed07",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/Eyetwitch.java",
   "java_sha256": "84b8daccae3e8c84be8e917c2c97f3eb7a754373f4b9d64f0129947af3c39f7c",

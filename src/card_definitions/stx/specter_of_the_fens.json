@@ -4,7 +4,7 @@
   "oracle_id": "048925e1-3bd6-4caa-90b9-e75e890032a5",
   "facts_sha256": "9b73f06c78b1e47c692baff9bd520f2d20db3f6e6c12de597b7b8958a9d1a427",
   "physical_metadata_sha256": "890c353d506eed887b9ae6ef8bd93db4ae3992abf703bac14e49c84407df56ad",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpecterOfTheFens.java",
   "java_sha256": "a6dab9460a2b159b4f1b981379e06faed3f0ac9b74faae7be75ac14bc97a354e",

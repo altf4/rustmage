@@ -4,7 +4,7 @@
   "oracle_id": "ce690421-db1d-4177-a2db-338f29aab623",
   "facts_sha256": "ed5a3f49b40317ff24da07acc317bb2392140719ba8ad94d658af5724e42c0b9",
   "physical_metadata_sha256": "779adec3084c56d2bd796b2eadf1ea0f9a290ad7b36de683a496a696945327e4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FractalSummoning.java",
   "java_sha256": "59629f88a035bcd6b95055721425958750adca337472e1049e552f15ac309017",

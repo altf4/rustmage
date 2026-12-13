@@ -4,7 +4,7 @@
   "oracle_id": "25dce517-ac0a-4577-89ed-04296c7c4069",
   "facts_sha256": "efdd6c8a3ef0f326fb2e0cb5ac4423d0f83a8476bfcdd0c5d17c32be18d1d35a",
   "physical_metadata_sha256": "3423f6661fcd957235a12b1bae489066254dbce999f720c966f51208f236a6eb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SedgemoorWitch.java",
   "java_sha256": "19ab9dd08c59a35ae7e750d36f7b78e2e6901f28eb0ffa9d42288435e25cf086",

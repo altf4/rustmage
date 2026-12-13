@@ -4,7 +4,7 @@
   "oracle_id": "1b59665f-23c7-4df9-8e71-f9b1a419063b",
   "facts_sha256": "02b7b1ad768f242dcd12bc0073d7ea1adeb183d4bbc0ddda53df989635cdc462",
   "physical_metadata_sha256": "497933098ebb3f2595a8ce9ab6f92bcbcc6b820f71ffbeb3086a0a3db386eb64",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CombatProfessor.java",
   "java_sha256": "b27df4275a1d01f45b9218bb98c60fc3735ce679aae69be9788d4adaea98db5d",

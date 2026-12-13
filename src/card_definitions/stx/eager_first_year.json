@@ -4,7 +4,7 @@
   "oracle_id": "74788d52-dad7-4c10-8567-a2c86ed90a67",
   "facts_sha256": "b6b986786badbcb3fa1dd60ecb1acfa0bf838292f049b76849a273ff47b50483",
   "physical_metadata_sha256": "a7b40a5e082ce8ec09560b3d7abff2ac9ecf640b22344006163fb2306d300129",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EagerFirstYear.java",
   "java_sha256": "a509df305cb1ce63164ce52af68e8bc3c9dfa8b9fd990ed941a7902677c312df",

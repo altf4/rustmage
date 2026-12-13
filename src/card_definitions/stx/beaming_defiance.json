@@ -4,7 +4,7 @@
   "oracle_id": "f88eeb04-4b8e-4c76-a8c6-90887b94d518",
   "facts_sha256": "e1101bf3bf90aa68474c15504750a3877e5f7b44eb85e320a5b9fd122cc6dde7",
   "physical_metadata_sha256": "72a8abb25035795f40cbe188a225b24889a906dd49672d09df33960e7b978f13",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BeamingDefiance.java",
   "java_sha256": "04b0500950e889b86112a5550718aff02ac42b6eea39fa565010ec5a0467d3c7",

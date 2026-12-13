@@ -4,7 +4,7 @@
   "oracle_id": "736026b2-84d4-4452-ae0d-5d1b0af0a400",
   "facts_sha256": "f1c172e92e8234a8ae2b6612db62296980da4bfcbc7dc0cb54ebf6ba7177ffa2",
   "physical_metadata_sha256": "81f9ccebaeeec5b8a56680d6024a5f6f49b8734adc74504ae69acf8fbbb2c1e0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WaterfallAerialist.java",
   "java_sha256": "5b3c862923ebde563786b709b0f2b65b9a618501bff43f0370a977e8232dd02e",

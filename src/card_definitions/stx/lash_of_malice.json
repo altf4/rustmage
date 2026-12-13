@@ -4,7 +4,7 @@
   "oracle_id": "fc3d2a9c-08a5-4aea-9fb8-42466b9152a2",
   "facts_sha256": "ef96ff852e18c4dee89f0ff18ab9d09cb76a9f1d6233fd119c3a6b994bd4b216",
   "physical_metadata_sha256": "a2511620e21bcb4e3505303073950b8ecfe157ae004e620876a9c56eec5a2da7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LashOfMalice.java",
   "java_sha256": "13e233e20cad04def51e860a35e87c07aacd02ff6e65a39aecd2f57e331e1d00",

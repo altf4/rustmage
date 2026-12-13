@@ -4,7 +4,7 @@
   "oracle_id": "8305d576-21d8-4ce7-8eda-a7cd9793aca5",
   "facts_sha256": "2209cd0f25e7f12e8c983d06d3bd9aa10faadd9562bbd1089d0c1fbe2dad2980",
   "physical_metadata_sha256": "ae9cbaa664fd9a7f64927aadd26aabb6c80666b43ef1755e29efa40dd6b67246",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArchmageEmeritus.java",
   "java_sha256": "b0fa8ecd2273bfcbc0111803553a0ab7fdef6a33be6b26846a8e0d581efb84b1",

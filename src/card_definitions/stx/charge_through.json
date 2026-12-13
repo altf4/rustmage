@@ -4,7 +4,7 @@
   "oracle_id": "7e24b4da-9728-43a0-8af4-f513a3e1104b",
   "facts_sha256": "aa3c5102abef510585e7e479b66e25346cdcbebfaf3a023f08cacd128950da24",
   "physical_metadata_sha256": "f4e361548647e8212690b135ea55110e4c0c712fa36c5d4d45dd63ddaded92a7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChargeThrough.java",
   "java_sha256": "042fc4d263a881c7a6291edc86323cabf4591404b8957778aff6115d22d33286",

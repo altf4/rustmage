@@ -4,7 +4,7 @@
   "oracle_id": "77a1958e-ee24-4305-9dad-da8372803be8",
   "facts_sha256": "77a055c6b91f60466e315e50a346364c455f661d67befd983ff5bd6773d9d9db",
   "physical_metadata_sha256": "27b2cddad88d7cdfdc2592b33397f4fbdb0b0817ef146d643c4224133b5fcd28",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CrushingDisappointment.java",
   "java_sha256": "4e36ca3718c572063560fb33413976ccfe496a81adebbbfddd58691844241034",

@@ -4,7 +4,7 @@
   "oracle_id": "eb9b0655-3ca3-4d12-8665-54ef0c2c4de2",
   "facts_sha256": "952e9104a786b5946c7de42befdf6cb2720ce4235a2ac91096b5c7976cf1318e",
   "physical_metadata_sha256": "3a4f5d41db3788293e1f2bccd20df46bf4375d022b36e3c13e4d0dac64dcd0e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RelicSloth.java",
   "java_sha256": "e72c86a921c2e7fbcd7275ef8bf13e04bb2b484f1081b010d1f52f410e3a3ff3",

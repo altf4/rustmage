@@ -4,7 +4,7 @@
   "oracle_id": "dda9ac6c-1ab2-4f77-b499-f03d587163d8",
   "facts_sha256": "7adab610bbb02eceb7f439941319275ea16fa44c4117ac4d6453507b0ce02784",
   "physical_metadata_sha256": "d605b62386a8a9ec2083e76b0fe10547b4203687b79dd8fd7c803ae7f114301a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PopQuiz.java",
   "java_sha256": "4a67a4a5a00b694ef6bd636c347d732005bb2846248f8ee13dab428a4a963d5b",

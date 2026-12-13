@@ -4,7 +4,7 @@
   "oracle_id": "29423b70-7cb7-4617-898c-78a38eb233ad",
   "facts_sha256": "7ec93355fe73e4190ccd2f02b13570323c169110b4f452b833bcc57ebdee6879",
   "physical_metadata_sha256": "b3c2b18ff9d2f694eb82a648bddbe58b638751920771adf8220eecb9e0d4c41b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FieldTrip.java",
   "java_sha256": "c2f8881f5aa4d88e3749df0eda076098bbee9231215923c58e1507897251872d",

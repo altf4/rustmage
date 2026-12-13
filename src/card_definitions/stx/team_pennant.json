@@ -4,7 +4,7 @@
   "oracle_id": "0fa51915-7c0b-4018-802a-90fd431f0036",
   "facts_sha256": "1ee2938f4d28207b7f810bb3c668fe909a5cf61d079af83f9812af44885419af",
   "physical_metadata_sha256": "fdb75a59efd0f5a58edd7ea2559c69e6eb63c8be7d60dd03c07717fc0372adc6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TeamPennant.java",
   "java_sha256": "a9a8f3769d6578d86af3296b458d4a90d4d44f17997a4906d73112c3eb15bdf8",

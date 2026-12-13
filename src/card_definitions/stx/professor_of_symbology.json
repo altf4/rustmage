@@ -4,7 +4,7 @@
   "oracle_id": "1a8ae444-6237-4591-97ab-f43e181b2f4f",
   "facts_sha256": "358296f1adcafc825268c7102a190d19c6e96091791d1a37f6ec1d4dee12a386",
   "physical_metadata_sha256": "36083ac0c8070e104b96fbeda96f758bf39e3b7880b6322e6bc09bc20fb1a7cc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/ProfessorOfSymbology.java",
   "java_sha256": "7e9932dfdfe8d3578b06401f083452b96a6a679e80ddcc3bce78c5bdfa5e7a1b",

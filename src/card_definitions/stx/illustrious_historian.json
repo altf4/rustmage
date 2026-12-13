@@ -4,7 +4,7 @@
   "oracle_id": "5a131407-c217-48fc-aa15-9e3392445768",
   "facts_sha256": "19b6682794506247b5adb1027c4e45d8178f9d71572df45925a8c692a1d767ae",
   "physical_metadata_sha256": "f6da4529414e52af0ae687c6a597cd25bed4394574392e304277b4870db2ec35",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IllustriousHistorian.java",
   "java_sha256": "11086f771bd51f9ba403982ad55df73bd4d0b4923400fc65344fbe6a0a52870f",

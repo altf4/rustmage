@@ -4,7 +4,7 @@
   "oracle_id": "14079b33-cf68-4d16-962c-5c40518c4163",
   "facts_sha256": "4bb998928f6e9d82c463ade2f21e7c7ff2b06bd7f51b5d097901729f0ab3088b",
   "physical_metadata_sha256": "f4faf7b4b6101ec8394cd154d219f09288b26fc62558973b7bc0d50b4f697c5b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LeoninLightscribe.java",
   "java_sha256": "5eb9a1b01ee325ac9fc61413ae1beb2aa71e17b0f8b540bf8861cc304dbc902b",

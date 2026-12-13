@@ -4,7 +4,7 @@
   "oracle_id": "607425ac-9e90-4c9e-88bf-72f8a76cce97",
   "facts_sha256": "d9f4e19d795ad03e2cae235844457bd02ff6b06091ea01d91bdceaa12ed196c2",
   "physical_metadata_sha256": "114eaed019438721c558acf408227db26a6fafd3a305d3e3908b10cc3f82807c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BigPlay.java",
   "java_sha256": "8b4950481a3982cd4688e25d5c0642a02f4a70152481b5f040eac6a0e0dbacd8",

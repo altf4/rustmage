@@ -4,7 +4,7 @@
   "oracle_id": "a4825093-ea29-47d9-b52c-1c7735f1909e",
   "facts_sha256": "8a5dbb563c6963237a3c488201612c1261565bcfb02d03202adfe66d37506296",
   "physical_metadata_sha256": "7a4c3ff72c84510a5b3304805c659124e6a754f705b49237d0cdbed196a9a49f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpiritSummoning.java",
   "java_sha256": "4705e29432b850ec4b10d70cd2981a63bb79d4e0603c9aad5281ae56d83868aa",

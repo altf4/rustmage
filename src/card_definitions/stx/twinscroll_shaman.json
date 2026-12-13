@@ -4,7 +4,7 @@
   "oracle_id": "a2f867cd-410d-4524-8660-38ad142f6b1f",
   "facts_sha256": "771a16eae06277b9d090748c32cb1732f9af9f1b4f34da8e54a79411f9ab02fc",
   "physical_metadata_sha256": "b37bc2900cfab481aee8172be779497ad8ba42a234a710979470a35fa258d952",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TwinscrollShaman.java",
   "java_sha256": "175040fe94bb5b94edc8379ae1be5ee012d14ca6db2842e595748d6c225ac16c",

@@ -4,7 +4,7 @@
   "oracle_id": "912c5e71-554c-4e31-8831-018760752eb1",
   "facts_sha256": "30a36a2cd5d8532c60adf8d65045434ce6f96572a01db3262ed623ca70d15d01",
   "physical_metadata_sha256": "1249482758649fe57a6d0fc374a005765c4f578aa9862e3226c98dabefe2a129",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpellSatchel.java",
   "java_sha256": "243a7f22d879cc185525ae7c04aaebcbacbe3b6088dcdf75767927828362d84d",

@@ -4,7 +4,7 @@
   "oracle_id": "a22b8220-b41d-4b58-aa68-2c65ce37c517",
   "facts_sha256": "c415742d9ccd94ed064210208b841fbecd48d50f612ade55aa5201a42005e9b8",
   "physical_metadata_sha256": "d6d5ee94187be3f950e8ab63fb3ea2da0866394edc3833ad83476f24dea89b12",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/ProfessorOfZoomancy.java",
   "java_sha256": "f6e6261e4c6ebc5d3ff40c99ceb510853e1ceafc882a8199dbcd5f34aa9b2a93",

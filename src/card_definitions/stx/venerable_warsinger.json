@@ -4,7 +4,7 @@
   "oracle_id": "e286d1aa-bb74-4568-98b5-a693ac7a369d",
   "facts_sha256": "74125ba0a31156d636687da4b1c69fd828d63a1337fea33249c216bfc00e6395",
   "physical_metadata_sha256": "145ab30db12b979e42adcb0d3b02523a4a568b0654fb604b5b964208d351db2c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VenerableWarsinger.java",
   "java_sha256": "6cc24fb0f47acd0becaf618a3de28ffb827056a8c3b1f40a6e6a06d176a761df",

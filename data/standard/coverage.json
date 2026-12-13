@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "962856f75328763a31ada6008e5de8eb4dea016886495c8c18527e857c31eef7",
+  "catalogue_version": "384f3d128994efdd23dd3822a840a1d67988fae4ba461296be0113cd5ca63286",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7889,
+  "implemented_total": 7944,
   "token_definitions": 323,
   "emblem_definitions": 30,
   "adventure_definitions": 75,
@@ -63050,32 +63050,32 @@
     {
       "name": "Ageless Guardian",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/ageless_guardian.rs",
       "set": "stx"
     },
     {
       "name": "Beaming Defiance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/beaming_defiance.rs",
       "set": "stx"
     },
     {
       "name": "Clever Lumimancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/clever_lumimancer.rs",
       "set": "stx"
     },
     {
       "name": "Combat Professor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/combat_professor.rs",
       "set": "stx"
     },
@@ -63114,8 +63114,8 @@
     {
       "name": "Eager First-Year",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/eager_first_year.rs",
       "set": "stx"
     },
@@ -63146,8 +63146,8 @@
     {
       "name": "Leonin Lightscribe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/leonin_lightscribe.rs",
       "set": "stx"
     },
@@ -63178,8 +63178,8 @@
     {
       "name": "Professor of Symbology",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/professor_of_symbology.rs",
       "set": "stx"
     },
@@ -63282,8 +63282,8 @@
     {
       "name": "Archmage Emeritus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/archmage_emeritus.rs",
       "set": "stx"
     },
@@ -63306,16 +63306,16 @@
     {
       "name": "Dream Strix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/dream_strix.rs",
       "set": "stx"
     },
     {
       "name": "Frost Trickster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/frost_trickster.rs",
       "set": "stx"
     },
@@ -63362,8 +63362,8 @@
     {
       "name": "Pop Quiz",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/pop_quiz.rs",
       "set": "stx"
     },
@@ -63458,8 +63458,8 @@
     {
       "name": "Waterfall Aerialist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/waterfall_aerialist.rs",
       "set": "stx"
     },
@@ -63474,8 +63474,8 @@
     {
       "name": "Arrogant Poet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/arrogant_poet.rs",
       "set": "stx"
     },
@@ -63514,8 +63514,8 @@
     {
       "name": "Crushing Disappointment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/crushing_disappointment.rs",
       "set": "stx"
     },
@@ -63530,8 +63530,8 @@
     {
       "name": "Eyetwitch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/eyetwitch.rs",
       "set": "stx"
     },
@@ -63546,24 +63546,24 @@
     {
       "name": "Go Blank",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/go_blank.rs",
       "set": "stx"
     },
     {
       "name": "Hunt for Specimens",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/hunt_for_specimens.rs",
       "set": "stx"
     },
     {
       "name": "Lash of Malice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/lash_of_malice.rs",
       "set": "stx"
     },
@@ -63658,16 +63658,16 @@
     {
       "name": "Sedgemoor Witch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/sedgemoor_witch.rs",
       "set": "stx"
     },
     {
       "name": "Specter of the Fens",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/specter_of_the_fens.rs",
       "set": "stx"
     },
@@ -63810,8 +63810,8 @@
     {
       "name": "Hall Monitor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/hall_monitor.rs",
       "set": "stx"
     },
@@ -63842,8 +63842,8 @@
     {
       "name": "Illustrious Historian",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/illustrious_historian.rs",
       "set": "stx"
     },
@@ -63914,8 +63914,8 @@
     {
       "name": "Twinscroll Shaman",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/twinscroll_shaman.rs",
       "set": "stx"
     },
@@ -63946,8 +63946,8 @@
     {
       "name": "Big Play",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/big_play.rs",
       "set": "stx"
     },
@@ -63962,8 +63962,8 @@
     {
       "name": "Charge Through",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/charge_through.rs",
       "set": "stx"
     },
@@ -63986,8 +63986,8 @@
     {
       "name": "Dragonsguard Elite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/dragonsguard_elite.rs",
       "set": "stx"
     },
@@ -64018,8 +64018,8 @@
     {
       "name": "Field Trip",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/field_trip.rs",
       "set": "stx"
     },
@@ -64034,8 +64034,8 @@
     {
       "name": "Gnarled Professor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/gnarled_professor.rs",
       "set": "stx"
     },
@@ -64050,8 +64050,8 @@
     {
       "name": "Karok Wrangler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/karok_wrangler.rs",
       "set": "stx"
     },
@@ -64090,8 +64090,8 @@
     {
       "name": "Professor of Zoomancy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/professor_of_zoomancy.rs",
       "set": "stx"
     },
@@ -64114,16 +64114,16 @@
     {
       "name": "Spined Karok",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/spined_karok.rs",
       "set": "stx"
     },
     {
       "name": "Springmane Cervin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/springmane_cervin.rs",
       "set": "stx"
     },
@@ -64330,8 +64330,8 @@
     {
       "name": "Cram Session",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/cram_session.rs",
       "set": "stx"
     },
@@ -64418,16 +64418,16 @@
     {
       "name": "Elemental Masterpiece",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/elemental_masterpiece.rs",
       "set": "stx"
     },
     {
       "name": "Elemental Summoning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/elemental_summoning.rs",
       "set": "stx"
     },
@@ -64458,8 +64458,8 @@
     {
       "name": "Fractal Summoning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/fractal_summoning.rs",
       "set": "stx"
     },
@@ -64522,8 +64522,8 @@
     {
       "name": "Inkling Summoning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/inkling_summoning.rs",
       "set": "stx"
     },
@@ -64570,8 +64570,8 @@
     {
       "name": "Lorehold Pledgemage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/lorehold_pledgemage.rs",
       "set": "stx"
     },
@@ -64602,8 +64602,8 @@
     {
       "name": "Manifestation Sage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/manifestation_sage.rs",
       "set": "stx"
     },
@@ -64626,8 +64626,8 @@
     {
       "name": "Needlethorn Drake",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/needlethorn_drake.rs",
       "set": "stx"
     },
@@ -64650,8 +64650,8 @@
     {
       "name": "Pest Summoning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/pest_summoning.rs",
       "set": "stx"
     },
@@ -64666,8 +64666,8 @@
     {
       "name": "Prismari Apprentice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/prismari_apprentice.rs",
       "set": "stx"
     },
@@ -64682,16 +64682,16 @@
     {
       "name": "Prismari Pledgemage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/prismari_pledgemage.rs",
       "set": "stx"
     },
     {
       "name": "Quandrix Apprentice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/quandrix_apprentice.rs",
       "set": "stx"
     },
@@ -64714,8 +64714,8 @@
     {
       "name": "Quandrix Pledgemage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/quandrix_pledgemage.rs",
       "set": "stx"
     },
@@ -64746,8 +64746,8 @@
     {
       "name": "Relic Sloth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/relic_sloth.rs",
       "set": "stx"
     },
@@ -64810,8 +64810,8 @@
     {
       "name": "Silverquill Apprentice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/silverquill_apprentice.rs",
       "set": "stx"
     },
@@ -64850,8 +64850,8 @@
     {
       "name": "Spirit Summoning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/spirit_summoning.rs",
       "set": "stx"
     },
@@ -64922,8 +64922,8 @@
     {
       "name": "Venerable Warsinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/venerable_warsinger.rs",
       "set": "stx"
     },
@@ -64938,8 +64938,8 @@
     {
       "name": "Witherbloom Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/witherbloom_command.rs",
       "set": "stx"
     },
@@ -64954,8 +64954,8 @@
     {
       "name": "Zimone, Quandrix Prodigy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/zimone_quandrix_prodigy.rs",
       "set": "stx"
     },
@@ -65010,32 +65010,32 @@
     {
       "name": "Spell Satchel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/spell_satchel.rs",
       "set": "stx"
     },
     {
       "name": "Strixhaven Stadium",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/strixhaven_stadium.rs",
       "set": "stx"
     },
     {
       "name": "Team Pennant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/team_pennant.rs",
       "set": "stx"
     },
     {
       "name": "Zephyr Boots",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/zephyr_boots.rs",
       "set": "stx"
     },

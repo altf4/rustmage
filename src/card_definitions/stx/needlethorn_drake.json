@@ -4,7 +4,7 @@
   "oracle_id": "6edacc06-9523-4ccf-a4c2-2ac4af386b8a",
   "facts_sha256": "81446fd7b3062e6eaa479488ec1cb80d8786b6ffaf26406b96fe322076db93e7",
   "physical_metadata_sha256": "a3223dfae5738e80cdbca36f66e63091af328a541e1230dcdd6e6e3c7295cad7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NeedlethornDrake.java",
   "java_sha256": "c753e9d2d542206b44efcda37ff8617be3b1044ca1d8dfcd082fa05cfbd56ed6",

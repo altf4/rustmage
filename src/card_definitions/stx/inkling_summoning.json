@@ -4,7 +4,7 @@
   "oracle_id": "999a9310-d145-4c1a-8518-9d96602ca672",
   "facts_sha256": "b24f39d6a7c878715ae9d1570c2b6cd4a52c6d6b09b986abd69b5b058b88afd4",
   "physical_metadata_sha256": "3e9145761b64838ba6440d806b22123f4d66a628b7685d85e7f40a2fb9b8d5ae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InklingSummoning.java",
   "java_sha256": "9385b83ef926de1af211de60ce86d70672d3f3057c7c419832b24d309eed8ad2",

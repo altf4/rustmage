@@ -4,7 +4,7 @@
   "oracle_id": "2ed0c6fc-b8b4-47da-a04b-1d995bdeecb0",
   "facts_sha256": "3faccee93e53ef24c83a447dac0bd0aee6340b09ad7d90b108dea5b6243ca6bb",
   "physical_metadata_sha256": "6d8c927564729a7427aed99322de8d0e597a13725989c8e9a64b841888dcb481",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StrixhavenStadium.java",
   "java_sha256": "36340b0c948baf8ad20366d249178181fa8bd5fc31ba8011a3b54c9c5a7152f5",

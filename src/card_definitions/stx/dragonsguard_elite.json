@@ -4,7 +4,7 @@
   "oracle_id": "9bc966b3-1b6e-4bea-ab1d-321bc03d2bc7",
   "facts_sha256": "00215e6f33cb3d741899bce2976509379f211f7d8e8fef7d781f866a0d868f6a",
   "physical_metadata_sha256": "ea09767ef496e9ee7b6f54c839269e34069502b5243c24a2866c6656bd6ce0b6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DragonsguardElite.java",
   "java_sha256": "b9400ddc33cd932aad32cc3371b7ab4c7cd83f75843bd6cf6d3bf71740468490",

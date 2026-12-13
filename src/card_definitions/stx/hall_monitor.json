@@ -4,7 +4,7 @@
   "oracle_id": "937a04c2-41be-4ff3-8992-6628a9ee9792",
   "facts_sha256": "5569b1de94314dc353efb2d2830f913bf75173cd14124e0a3cd3eb5561c1e442",
   "physical_metadata_sha256": "fe93ef23ed6b4337df1fbe6705a950d27805555072dc16173adb761f8834ef8a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HallMonitor.java",
   "java_sha256": "6f81bb2d72e7b4f4a41b1f949e03530c8bed32ecd5cc453908581b0f97fea88d",

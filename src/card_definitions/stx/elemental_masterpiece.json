@@ -4,7 +4,7 @@
   "oracle_id": "e9f5f87d-a485-4e69-9beb-49a51230bd53",
   "facts_sha256": "7451c8a5d327c332432bf96a8096f483d401d356eb72eb68114949e89f3079c8",
   "physical_metadata_sha256": "562294c69ce370d342cf57d63054c1982528c4ef5de5ae679695d806f60eadd6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElementalMasterpiece.java",
   "java_sha256": "8e12cc7f85e0897ccc4f94ba455dd07d259be5e513f77455d4e87ac36c580faf",

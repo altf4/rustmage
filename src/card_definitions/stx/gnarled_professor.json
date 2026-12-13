@@ -4,7 +4,7 @@
   "oracle_id": "e66083f0-62a9-4ff7-8bb0-3eafc6d2e95d",
   "facts_sha256": "834994b0266d135e8787150ede78c114b39673a2caef8c4bec8aacddfde0abde",
   "physical_metadata_sha256": "5bf87f6bf286332e17d82da26212cdcfce346e782d9c0bec9de1cec5979825b5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GnarledProfessor.java",
   "java_sha256": "bdcf9c8c27ce613f63fa9781d9d69842f9bed478cf3fd485decf4a26b297108e",

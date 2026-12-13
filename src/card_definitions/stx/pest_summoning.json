@@ -4,7 +4,7 @@
   "oracle_id": "f6e0cb77-4115-4948-8e1e-fdb774b1b254",
   "facts_sha256": "1885880ad44757b1c802d7c564bf9e02bee82517150a764c7a84925520602ec6",
   "physical_metadata_sha256": "07b5901f25c2e4c871561a733255f12f7e960577630d53e7eea9c1c81f2a6ea8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PestSummoning.java",
   "java_sha256": "f4e30776bac343335ec9ab7c4e7036032190473854b3e9d5f7e72c60185f58e2",

@@ -4,7 +4,7 @@
   "oracle_id": "4e964f31-c764-4af5-8c27-a46fd721fab4",
   "facts_sha256": "874ddbf41887128efd4622eccb85f1e02a1f14b0ab472708cba4e4cf3c910aeb",
   "physical_metadata_sha256": "0390de19b889b159d04fbfbaae5d905e5537d7a3ff1b456eed219c0481adad91",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpringmaneCervin.java",
   "java_sha256": "052d62ab6b5b77a91ca60d2941bc56aa78cfe9ce4f605582088818747e212f16",

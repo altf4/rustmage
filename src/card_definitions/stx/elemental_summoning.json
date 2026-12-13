@@ -4,7 +4,7 @@
   "oracle_id": "f9e668f9-21af-4fd8-9a37-6505ab2234e3",
   "facts_sha256": "daabcf77f6fb315780cbd4653472ad3979898c0f93dedd917fb97a52ad2392c5",
   "physical_metadata_sha256": "6f358828ad217ebadaca5b2dc3628794c1717516cdb8ae98c8b20c6fe708c6bc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElementalSummoning.java",
   "java_sha256": "f21cca27f45ca0d6e25a2adf6cbc81f974f509e47a833aab1a11d2bbc3ac5fbd",

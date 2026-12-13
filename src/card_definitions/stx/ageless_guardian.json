@@ -4,7 +4,7 @@
   "oracle_id": "468658bc-19d8-464a-ab8e-d36281680273",
   "facts_sha256": "89b42c1e1d9f27e815e88513424ab7f68c4f24e1d16b3e57a93b976c7c28c650",
   "physical_metadata_sha256": "a0b17f86795148bfde7b9c3c1e98d8f252cdbc2dfa04d5520a0b499167433e45",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AgelessGuardian.java",
   "java_sha256": "03a0c55a0fbb269e248a1748c6ef0e647350a4d9a3d83535bcfba9520cea95c9",

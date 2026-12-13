@@ -4,7 +4,7 @@
   "oracle_id": "0b2e9571-0c28-4a8f-9ba7-0147b40290a7",
   "facts_sha256": "d1ed5a6e84760a0bad729b49e8fc03bd8f56ff48ef48dbc23d13970cccc4cc8c",
   "physical_metadata_sha256": "3eabca5a87e64ba812810748e59c44c22b54016125b422d87557e86ed1db667d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArrogantPoet.java",
   "java_sha256": "71b6a5d17fd2119bbc8bc0c19f717635f0a015910a1e697fc93dfb7fe28ebc3e",

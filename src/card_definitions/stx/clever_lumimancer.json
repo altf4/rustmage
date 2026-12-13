@@ -4,7 +4,7 @@
   "oracle_id": "901eb916-f318-4a30-a43e-8e7f9eef358b",
   "facts_sha256": "eee9aff9e3bd4ea36955c7f9ddcc3a11d64079ad835b37d72977faa85f26d489",
   "physical_metadata_sha256": "a1234bfe82d8db6763665473b297d2314217c4be94b3a345631a86ec7a5a7eae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CleverLumimancer.java",
   "java_sha256": "6f18b5c7e9958ecee12633c228c2b2da4783f772afd14b4d933ecf51cc67c4f7",

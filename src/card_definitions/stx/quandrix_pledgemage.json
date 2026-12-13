@@ -4,7 +4,7 @@
   "oracle_id": "8a39809e-219e-4f59-a233-ea28d05c30ef",
   "facts_sha256": "20e6b22a134d27405778dc9511465a7ed29bbbb5d42aa8a8ca12fae58d23410e",
   "physical_metadata_sha256": "1fc62eb7256c3192cca5480f22a120aa965371d550bd2a22bf4343c117a642bb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/q/QuandrixPledgemage.java",
   "java_sha256": "cb7363f6c98effdc4d9f4c3ff0a2550c7e4f83f16868e0086894a00e9fe6face",

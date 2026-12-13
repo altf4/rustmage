@@ -4,7 +4,7 @@
   "oracle_id": "bfd6a73e-d126-4afe-99db-98cf716a1772",
   "facts_sha256": "fdca639adc7d150c8116904a006bf7dd087e8c61693d7d0411b2a95b32b3bba4",
   "physical_metadata_sha256": "326badb8e60a29dfe5ab1aaff5da2673677c56c6f53458e80c9c2fa32b1d2514",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DreamStrix.java",
   "java_sha256": "a328bd876f0cd7a573893dc817d001fc62470b88fb7d35ab7852fc4a51616eec",

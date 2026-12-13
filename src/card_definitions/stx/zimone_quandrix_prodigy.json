@@ -4,7 +4,7 @@
   "oracle_id": "ee2ef1e0-6803-4eb5-8664-605438c67505",
   "facts_sha256": "504af400a74862ac71987861052f30b6d1ae486e023bb8697a8a024a31558dd8",
   "physical_metadata_sha256": "ff309ee8e75bcf70da12f446057b705e96171d26f988872c2d969d408d2deca8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZimoneQuandrixProdigy.java",
   "java_sha256": "82855dcc43d5e7b01bfa37854ac21468c3af70cd35b202d0245c25e809ac57be",

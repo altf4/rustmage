@@ -4,7 +4,7 @@
   "oracle_id": "031f629f-7a9a-4143-9f5d-434ed1c23b7f",
   "facts_sha256": "8f329584e37df84f75d099c6ed9e05af81b9928330bbbbdb5f97fe1d24411dc3",
   "physical_metadata_sha256": "ee3dc222891de275347bc27d082640f7c851b3b6179dd81a123b59467f70efb2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KarokWrangler.java",
   "java_sha256": "40931ba01fe1fb5298945ad7b6ca02f639ee8a9f910f44ad5c39680606ee3e58",
