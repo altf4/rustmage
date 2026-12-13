@@ -147,6 +147,7 @@ impl Card {
                             | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
                             | StaticAbilityFragment::ControlledTappedKeywords { .. } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
                             | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
+                            | StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
                             | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                             | StaticAbilityFragment::SourceMaxSpeedActivation(..)
                             | StaticAbilityFragment::SourceEntryModeActivation { .. }
@@ -211,6 +212,7 @@ impl Card {
                             | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                             | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
                             | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
+                            | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
                             | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                             | StaticAbilityFragment::CounterKeyword(..)
                             | StaticAbilityFragment::CounterKeywordOther(..)

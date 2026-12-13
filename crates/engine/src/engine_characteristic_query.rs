@@ -1145,6 +1145,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         {
                             keywords = keywords.union(grant)
                         }
+                        StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(grant)
+                            if self.world.other_controlled_legendary_creature(self.object_ref(source), id) => {
+                                keywords = keywords.union(grant);
+                            }
                         StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords {
                             condition,
                             keywords: grant,

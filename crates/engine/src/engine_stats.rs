@@ -591,6 +591,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
+                        | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
                         | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                             | crate::cards::StaticAbilityFragment::ChosenBasicLandType
                             | crate::cards::StaticAbilityFragment::ChosenBasicLandTypeInAddition
@@ -731,6 +732,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledTappedKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
+                            | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
                             | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | crate::cards::StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }

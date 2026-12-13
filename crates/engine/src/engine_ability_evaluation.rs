@@ -336,6 +336,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
         | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
         | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
+        | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
         | StaticAbilityFragment::OtherControlledPermanentTapMana(_) => {
             let production = world.static_tap_mana(source, id, *fragment)?;
             return Some(LayerSixGrant {
@@ -755,6 +756,12 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 || world.kinds(id) & 1 == 0
                 || (other && id == source.card)
             {
+                return None;
+            }
+            keywords
+        }
+        StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(keywords) => {
+            if !world.other_controlled_legendary_creature(source, id) {
                 return None;
             }
             keywords
@@ -1315,6 +1322,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                         | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
                         | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
+                        | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
                         | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                         | StaticAbilityFragment::CounterKeyword(..)
                         | StaticAbilityFragment::CounterKeywordOther(..)
@@ -1331,6 +1339,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
                         | StaticAbilityFragment::ControlledTappedKeywords { .. } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
                         | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
+                        | StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
                         | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                         | StaticAbilityFragment::ChosenPlaneswalkerHexproof
                         | StaticAbilityFragment::ControlledPlaneswalkerActivation(..)

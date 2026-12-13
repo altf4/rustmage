@@ -1546,19 +1546,22 @@ pub(super) trait CharacteristicWorld {
             _ => None,
         }
     }
+    fn other_controlled_legendary_creature(&self, source: ObjectRef, id: CardId) -> bool {
+        let target = self.object(id);
+        target.zone == Zone::Battlefield
+            && target.controller == self.object(source.card).controller
+            && self.reference(id) != source
+            && self.kinds(id) & 1 != 0
+            && self.legendary(id)
+    }
     fn other_tapped_legendary_creature_applies(
         &self,
         source: ObjectRef,
         id: CardId,
         condition: StatValue,
     ) -> bool {
-        let target = self.object(id);
-        target.zone == Zone::Battlefield
-            && target.controller == self.object(source.card).controller
-            && self.reference(id) != source
-            && target.tapped
-            && self.kinds(id) & 1 != 0
-            && self.legendary(id)
+        self.object(id).tapped
+            && self.other_controlled_legendary_creature(source, id)
             && self.value(condition, source.card) != 0
     }
     fn death_baron_applies(&self, source: ObjectRef, id: CardId) -> bool {
@@ -1940,6 +1943,7 @@ pub(super) trait CharacteristicWorld {
         use crate::cards::{LandManaRecipients, StaticAbilityFragment};
         let production = match fragment {
             StaticAbilityFragment::LandMana { production, .. }
+            | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(production)
             | StaticAbilityFragment::OtherControlledPermanentTapMana(production)
             | StaticAbilityFragment::ControlledPermanentTapMana { production, .. }
             | StaticAbilityFragment::ConditionalControlledPermanentTapMana { production, .. }
@@ -1972,6 +1976,9 @@ pub(super) trait CharacteristicWorld {
                 qualifies && self.kinds(id) & 2 != 0
             }
             StaticAbilityFragment::OtherControlledPermanentTapMana(_) => own && id != source.card,
+            StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_) => {
+                self.other_controlled_legendary_creature(source, id)
+            }
             StaticAbilityFragment::ControlledPermanentTapMana { kinds, .. } => {
                 own && self.kinds(id) & kinds != 0
             }

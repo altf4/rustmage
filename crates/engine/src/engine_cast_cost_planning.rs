@@ -685,6 +685,7 @@ impl FundingState<'_> {
                                 AttachmentMana(production)
                                 | AttachmentManaBonus(production)
                                 | LandMana { production, .. }
+                                | OtherControlledLegendaryCreatureTapMana(production)
                                 | OtherControlledPermanentTapMana(production) => {
                                     !read_only_output(production)
                                 }
@@ -1947,6 +1948,7 @@ impl FundingState<'_> {
                                 | crate::cards::StaticAbilityFragment::ControlledTokenTapMana { .. }
                                 | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                                 | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
+                        | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
                         | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                                 | crate::cards::StaticAbilityFragment::NoMaximumHandSize
                                 | crate::cards::StaticAbilityFragment::MaximumHandSize(_)

@@ -642,6 +642,7 @@ pub enum StaticAbilityFragment {
         other: bool,
         keywords: Keywords,
     },
+    OtherControlledLegendaryCreatureKeywords(Keywords),
     /// Live grant to other tapped legendary creatures while the provider qualifies.
     ControlledOtherTappedLegendaryCreatureKeywords {
         condition: StatValue,
@@ -1021,6 +1022,7 @@ pub enum StaticAbilityFragment {
     },
     /// Grant a tap mana ability to each other permanent its controller controls.
     OtherControlledPermanentTapMana(ManaProduction),
+    OtherControlledLegendaryCreatureTapMana(ManaProduction),
     /// Grant a tap mana ability to controlled permanents of the indicated card types.
     ControlledPermanentTapMana {
         kinds: u16,
