@@ -336,6 +336,12 @@ fn a_bonders_discard_distinguishes_types_and_reanimation_keeps_haste_through_the
         pay_activation(&mut branch);
         assert_eq!(branch.counter_count(lukka, CounterKind::Loyalty), 6);
         pass_pair(&mut branch);
+        branch_choice(
+            &mut branch,
+            Action::ChooseOptional {
+                accept: discarded.is_some(),
+            },
+        );
         if let Some(card) = discarded {
             assert!(
                 !branch
@@ -344,9 +350,9 @@ fn a_bonders_discard_distinguishes_types_and_reanimation_keeps_haste_through_the
                     .iter()
                     .any(|v| v.id == card)
             );
-            choose_discard(&mut branch, card);
-        } else {
-            act(&mut branch, Action::DeclineEffectPayment);
+            reject(&mut branch, Action::ChooseOptional { accept: false });
+            branch_choice(&mut branch, Action::Discard { card });
+            assert_eq!(branch.object_view(card).zone, Zone::Graveyard);
         }
         settle(&mut branch);
         assert_eq!(branch.state.players[p.index()].cards_drawn_this_turn, drawn);
