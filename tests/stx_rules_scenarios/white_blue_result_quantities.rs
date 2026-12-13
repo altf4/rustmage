@@ -99,6 +99,65 @@ fn a_mode_before_x_requires_an_affordable_legal_target_for_its_own_x_range() {
     assert_eq!(game.object_view(buried).zone, Zone::Hand);
 }
 
+#[test]
+fn a_target_tax_preserves_the_funded_modes_x_domain_and_free_casts_use_zero() {
+    let definition = Card::from_name("Silver Scrutiny").unwrap();
+    let _scope = fixture_rules::activate(&[(definition, &MODAL_X)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let spell = spawn(&mut game, p, definition, Zone::Hand);
+    let buried = put(&mut game, p, "Hill Giant", Zone::Graveyard);
+    let recover = Action::ChooseMode { mode: 0 };
+    let destroy = Action::ChooseMode { mode: 1 };
+    let free = Action::AnnounceFree {
+        card: spell,
+        face: CastFace::Normal,
+        flash_surcharge: false,
+    };
+    put(&mut game, p, "Omniscience", Zone::Battlefield);
+    reject(&mut game, free.clone());
+    let before = game.snapshot();
+
+    put(
+        &mut game,
+        p.other(),
+        "Hinata, Dawn-Crowned",
+        Zone::Battlefield,
+    );
+    game.state.players[p.index()].mana = [0, 2, 0, 0, 0, 5];
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, recover.clone());
+    reject(&mut game, Action::ChooseX { value: 3 });
+    act(&mut game, Action::ChooseX { value: 4 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(buried),
+        },
+    );
+    pay(&mut game);
+    assert_eq!(game.state.stack.last().unwrap().cast.unwrap().payment[5], 5);
+    settle(&mut game);
+    assert_eq!(game.object_view(buried).zone, Zone::Hand);
+
+    game.restore(&before).unwrap();
+    let enemy = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    act(&mut game, free);
+    reject(&mut game, recover);
+    act(&mut game, destroy);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+}
+
 const HAND: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,

@@ -111,17 +111,14 @@ impl Game {
             proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
             proposal.plan = mode.targets;
             let source = a.item.source.expect("modal spell source");
-            if self
+            return !self
                 .scalar_x_intervals_with_announcement(
                     a.item.controller,
                     source.id,
                     card,
                     Some(&proposal),
                 )
-                .is_empty()
-            {
-                return false;
-            }
+                .is_empty();
         }
         if a.pay_window
             && a.item.kind == StackKind::Spell
