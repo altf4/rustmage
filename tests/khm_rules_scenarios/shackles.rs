@@ -271,6 +271,9 @@ fn independent_grants_each_trigger_once_per_damage_event_and_expire_at_cleanup()
     assert_eq!(game.object_view(first).zone, Zone::Graveyard);
     assert_eq!(game.object_view(second).zone, Zone::Graveyard);
     damage(&mut game, p, victim);
+    assert_eq!(game.state.pending, Pending::OrderTriggers { player: p });
+    assert_eq!(game.state.ordering_triggers.len(), 2);
+    choose(&mut game, |a| matches!(a, Action::PutTrigger { .. }));
     assert!(game.state.stack.is_empty());
     assert_eq!(game.state.pending, Pending::Priority);
 }
