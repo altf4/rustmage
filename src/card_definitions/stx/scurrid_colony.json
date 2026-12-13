@@ -4,7 +4,7 @@
   "oracle_id": "7dd68fd9-f5a7-49ee-aa36-93d646254335",
   "facts_sha256": "21bf8aa9b55b18873adfbc652e3d2805959877bd14706760ff8b3d55e5cfaddd",
   "physical_metadata_sha256": "f22215a03122a40c282a47ff3c00b00b2b7b8181a21a8092c44a8cd9c0a076d4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScurridColony.java",
   "java_sha256": "2669f4cf50ded4bc905f4023b9865c3ba2e6130e41db22e07d27f86c4b1319bc",

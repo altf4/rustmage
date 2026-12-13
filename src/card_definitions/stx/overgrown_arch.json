@@ -4,7 +4,7 @@
   "oracle_id": "802f8bcd-9219-48cd-a4c5-d9ea9ef60c9e",
   "facts_sha256": "0b143f6e98f320d437b7f4147db2c2e963f3fd6e5a95fd373d7d56cf9b167c28",
   "physical_metadata_sha256": "bc25ef918b6ca821156867f0fbcb75567e5b601c0c70d8a7ba415177f63188cf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OvergrownArch.java",
   "java_sha256": "e9b9753a66e803df11d46a6dfec6402aa6c8256da09ba538c0d113f36bae1ef9",

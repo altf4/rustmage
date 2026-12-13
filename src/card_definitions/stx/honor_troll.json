@@ -4,7 +4,7 @@
   "oracle_id": "98c059ed-d749-4f66-bda1-6352976198f0",
   "facts_sha256": "c8cbd1e834ccb56796f5d8252fc0802b971b2e0c1f26cfa7a12e98cfc76e1240",
   "physical_metadata_sha256": "836565cfd6b884f824e97800887db4e6ff7765ef59284f1c30228353feb4adc1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HonorTroll.java",
   "java_sha256": "8a05563b6deb8c9d1787935680d17f0d3037784e3697302f8ecefdfd9c0dbc45",

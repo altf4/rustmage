@@ -4,7 +4,7 @@
   "oracle_id": "043dd2e5-21e4-49b9-90b2-831e587b2238",
   "facts_sha256": "4e559f48a0f85a317cff33a90aa4837cdc0cd104f2e0e3417249dbf250a1d2af",
   "physical_metadata_sha256": "b696fcd0953226145f50c165caf90f5b42f4cf3058c0593d9c7232f804c9a950",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ContainmentBreach.java",
   "java_sha256": "16d9b1a2df63170ff5147b33227383a446824f549d00bb255325180c70a4866d",

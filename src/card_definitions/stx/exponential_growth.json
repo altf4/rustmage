@@ -4,7 +4,7 @@
   "oracle_id": "18616f70-e30c-4ff7-b62a-55939a96ca1b",
   "facts_sha256": "8331dc1bd3c7b5ca96dff09a056d6448c77379b5ce3ad471051d826267df4392",
   "physical_metadata_sha256": "b44da9048efbb0e5d7630277255b0f645fecf887903ba895da0cfe74089d820b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExponentialGrowth.java",
   "java_sha256": "fc8778f59d1372a3f72daafe08d11f5669c242200a519cd69074bfd6f6bc5a0b",

@@ -4,7 +4,7 @@
   "oracle_id": "10ea73c8-7cf8-4a48-a0cc-072bb541880f",
   "facts_sha256": "7b46f52b9093c7a8f4790d6a2c0e34f134f57c814814a2608d2d5c532bd0d67d",
   "physical_metadata_sha256": "7acd7218282a2c640e66011fa285a8f77d572dba52f11bfbc1dc205e86a8cbff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodAgeGeneral.java",
   "java_sha256": "3cf218549471297cd64149f8f724d1ff084f3b1e35aea8a524c4d8f8c4f134f9",

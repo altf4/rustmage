@@ -4,7 +4,7 @@
   "oracle_id": "ffce416c-90c6-43ed-9019-e5a32accad6d",
   "facts_sha256": "3c7325a97247bfd3055146bb23bacbf8621adc0d6467b4ecf35e5d2cb4f512ca",
   "physical_metadata_sha256": "10823b7890fe2770aab24248d5e7c88565ccc15c0e6378d09bf0fbcc2ed39f8f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MasterSymmetrist.java",
   "java_sha256": "cc8d852cabd08c686da224aecf33a7541283142dc9bc9d25ec00e0eb8ab115af",

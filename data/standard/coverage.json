@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "6c311ac0faed6e3e87496a701083b3db47207d535f8abc9bf6d71dbf3fe6b326",
+  "catalogue_version": "d77fa801126d65b258d344ffee1b2f33c314b688dc1d74d2b605e14ae95ed718",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8011,
+  "implemented_total": 8088,
   "token_definitions": 323,
   "emblem_definitions": 30,
   "adventure_definitions": 75,
@@ -63706,24 +63706,24 @@
     {
       "name": "Ardent Dustspeaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/ardent_dustspeaker.rs",
       "set": "stx"
     },
     {
       "name": "Blood Age General",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/blood_age_general.rs",
       "set": "stx"
     },
     {
       "name": "Conspiracy Theorist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/conspiracy_theorist.rs",
       "set": "stx"
     },
@@ -63754,8 +63754,8 @@
     {
       "name": "Efreet Flamepainter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/efreet_flamepainter.rs",
       "set": "stx"
     },
@@ -63770,8 +63770,8 @@
     {
       "name": "Explosive Welcome",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/explosive_welcome.rs",
       "set": "stx"
     },
@@ -63834,8 +63834,8 @@
     {
       "name": "Illuminate History",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/illuminate_history.rs",
       "set": "stx"
     },
@@ -63850,8 +63850,8 @@
     {
       "name": "Mascot Interception",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/mascot_interception.rs",
       "set": "stx"
     },
@@ -63866,8 +63866,8 @@
     {
       "name": "Pillardrop Warden",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/pillardrop_warden.rs",
       "set": "stx"
     },
@@ -63882,32 +63882,32 @@
     {
       "name": "Start from Scratch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/start_from_scratch.rs",
       "set": "stx"
     },
     {
       "name": "Storm-Kiln Artist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/storm_kiln_artist.rs",
       "set": "stx"
     },
     {
       "name": "Sudden Breakthrough",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/sudden_breakthrough.rs",
       "set": "stx"
     },
     {
       "name": "Tome Shredder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/tome_shredder.rs",
       "set": "stx"
     },
@@ -63922,16 +63922,16 @@
     {
       "name": "Accomplished Alchemist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/accomplished_alchemist.rs",
       "set": "stx"
     },
     {
       "name": "Basic Conjuration",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/basic_conjuration.rs",
       "set": "stx"
     },
@@ -63954,8 +63954,8 @@
     {
       "name": "Bookwurm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/bookwurm.rs",
       "set": "stx"
     },
@@ -63970,16 +63970,16 @@
     {
       "name": "Containment Breach",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/containment_breach.rs",
       "set": "stx"
     },
     {
       "name": "Devouring Tendrils",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/devouring_tendrils.rs",
       "set": "stx"
     },
@@ -63994,24 +63994,24 @@
     {
       "name": "Ecological Appreciation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/ecological_appreciation.rs",
       "set": "stx"
     },
     {
       "name": "Emergent Sequence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/emergent_sequence.rs",
       "set": "stx"
     },
     {
       "name": "Exponential Growth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/exponential_growth.rs",
       "set": "stx"
     },
@@ -64026,8 +64026,8 @@
     {
       "name": "Fortifying Draught",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/fortifying_draught.rs",
       "set": "stx"
     },
@@ -64042,8 +64042,8 @@
     {
       "name": "Honor Troll",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/honor_troll.rs",
       "set": "stx"
     },
@@ -64058,32 +64058,32 @@
     {
       "name": "Leyline Invocation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/leyline_invocation.rs",
       "set": "stx"
     },
     {
       "name": "Mage Duel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/mage_duel.rs",
       "set": "stx"
     },
     {
       "name": "Master Symmetrist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/master_symmetrist.rs",
       "set": "stx"
     },
     {
       "name": "Overgrown Arch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/overgrown_arch.rs",
       "set": "stx"
     },
@@ -64098,16 +64098,16 @@
     {
       "name": "Reckless Amplimancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/reckless_amplimancer.rs",
       "set": "stx"
     },
     {
       "name": "Scurrid Colony",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/scurrid_colony.rs",
       "set": "stx"
     },
@@ -64130,8 +64130,8 @@
     {
       "name": "Tangletrap",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/tangletrap.rs",
       "set": "stx"
     },
@@ -64266,8 +64266,8 @@
     {
       "name": "Aether Helix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/aether_helix.rs",
       "set": "stx"
     },
@@ -64282,8 +64282,8 @@
     {
       "name": "Biomathematician",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/biomathematician.rs",
       "set": "stx"
     },
@@ -64298,24 +64298,24 @@
     {
       "name": "Blood Researcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/blood_researcher.rs",
       "set": "stx"
     },
     {
       "name": "Blot Out the Sky",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/blot_out_the_sky.rs",
       "set": "stx"
     },
     {
       "name": "Body of Research",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/body_of_research.rs",
       "set": "stx"
     },
@@ -64394,8 +64394,8 @@
     {
       "name": "Double Major",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/double_major.rs",
       "set": "stx"
     },
@@ -64434,24 +64434,24 @@
     {
       "name": "Eureka Moment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/eureka_moment.rs",
       "set": "stx"
     },
     {
       "name": "Exhilarating Elocution",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/exhilarating_elocution.rs",
       "set": "stx"
     },
     {
       "name": "Expressive Iteration",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/expressive_iteration.rs",
       "set": "stx"
     },
@@ -64466,8 +64466,8 @@
     {
       "name": "Fracture",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/fracture.rs",
       "set": "stx"
     },
@@ -64482,16 +64482,16 @@
     {
       "name": "Golden Ratio",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/golden_ratio.rs",
       "set": "stx"
     },
     {
       "name": "Harness Infinity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/harness_infinity.rs",
       "set": "stx"
     },
@@ -64514,8 +64514,8 @@
     {
       "name": "Infuse with Vitality",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/infuse_with_vitality.rs",
       "set": "stx"
     },
@@ -64538,8 +64538,8 @@
     {
       "name": "Killian, Ink Duelist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/killian_ink_duelist.rs",
       "set": "stx"
     },
@@ -64562,8 +64562,8 @@
     {
       "name": "Lorehold Excavation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/lorehold_excavation.rs",
       "set": "stx"
     },
@@ -64578,24 +64578,24 @@
     {
       "name": "Maelstrom Muse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/maelstrom_muse.rs",
       "set": "stx"
     },
     {
       "name": "Magma Opus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/magma_opus.rs",
       "set": "stx"
     },
     {
       "name": "Make Your Mark",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/make_your_mark.rs",
       "set": "stx"
     },
@@ -64610,16 +64610,16 @@
     {
       "name": "Moldering Karok",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/moldering_karok.rs",
       "set": "stx"
     },
     {
       "name": "Mortality Spear",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/mortality_spear.rs",
       "set": "stx"
     },
@@ -64634,16 +64634,16 @@
     {
       "name": "Oggyar Battle-Seer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/oggyar_battle_seer.rs",
       "set": "stx"
     },
     {
       "name": "Owlin Shieldmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/owlin_shieldmage.rs",
       "set": "stx"
     },
@@ -64658,8 +64658,8 @@
     {
       "name": "Practical Research",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/practical_research.rs",
       "set": "stx"
     },
@@ -64674,8 +64674,8 @@
     {
       "name": "Prismari Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/prismari_command.rs",
       "set": "stx"
     },
@@ -64698,16 +64698,16 @@
     {
       "name": "Quandrix Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/quandrix_command.rs",
       "set": "stx"
     },
     {
       "name": "Quandrix Cultivator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/quandrix_cultivator.rs",
       "set": "stx"
     },
@@ -64722,24 +64722,24 @@
     {
       "name": "Quintorius, Field Historian",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/quintorius_field_historian.rs",
       "set": "stx"
     },
     {
       "name": "Radiant Scrollwielder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/radiant_scrollwielder.rs",
       "set": "stx"
     },
     {
       "name": "Reconstruct History",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/reconstruct_history.rs",
       "set": "stx"
     },
@@ -64754,56 +64754,56 @@
     {
       "name": "Returned Pastcaller",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/returned_pastcaller.rs",
       "set": "stx"
     },
     {
       "name": "Rip Apart",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/rip_apart.rs",
       "set": "stx"
     },
     {
       "name": "Rise of Extus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/rise_of_extus.rs",
       "set": "stx"
     },
     {
       "name": "Rootha, Mercurial Artist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/rootha_mercurial_artist.rs",
       "set": "stx"
     },
     {
       "name": "Rushed Rebirth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/rushed_rebirth.rs",
       "set": "stx"
     },
     {
       "name": "Shadewing Laureate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/shadewing_laureate.rs",
       "set": "stx"
     },
     {
       "name": "Shadrix Silverquill",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/shadrix_silverquill.rs",
       "set": "stx"
     },
@@ -64818,32 +64818,32 @@
     {
       "name": "Silverquill Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/silverquill_command.rs",
       "set": "stx"
     },
     {
       "name": "Silverquill Pledgemage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/silverquill_pledgemage.rs",
       "set": "stx"
     },
     {
       "name": "Silverquill Silencer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/silverquill_silencer.rs",
       "set": "stx"
     },
     {
       "name": "Spectacle Mage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/spectacle_mage.rs",
       "set": "stx"
     },
@@ -64858,64 +64858,64 @@
     {
       "name": "Spiteful Squad",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/spiteful_squad.rs",
       "set": "stx"
     },
     {
       "name": "Square Up",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/square_up.rs",
       "set": "stx"
     },
     {
       "name": "Stonebound Mentor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/stonebound_mentor.rs",
       "set": "stx"
     },
     {
       "name": "Tanazir Quandrix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/tanazir_quandrix.rs",
       "set": "stx"
     },
     {
       "name": "Tend the Pests",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/tend_the_pests.rs",
       "set": "stx"
     },
     {
       "name": "Thrilling Discovery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/thrilling_discovery.rs",
       "set": "stx"
     },
     {
       "name": "Vanishing Verse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/vanishing_verse.rs",
       "set": "stx"
     },
     {
       "name": "Velomachus Lorehold",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/velomachus_lorehold.rs",
       "set": "stx"
     },

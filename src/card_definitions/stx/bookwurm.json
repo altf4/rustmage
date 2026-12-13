@@ -4,7 +4,7 @@
   "oracle_id": "ce77fff1-32f8-4a55-9124-b1dafe95840d",
   "facts_sha256": "22fac0db498f3149574faa16233266eebebfe676cc721157a85961e48a05c07f",
   "physical_metadata_sha256": "fc86c2e0d53f8c7fe1b1e7eca20d4df968f4bdf551221a0cadcef51a0f5836e6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/Bookwurm.java",
   "java_sha256": "0d9dc798550216c12de49b56412ce29d23d61c0410ce3890bbdf6119e33b762a",

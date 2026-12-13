@@ -4,7 +4,7 @@
   "oracle_id": "fb5e8b8c-bad2-45bb-abb4-2ed454525749",
   "facts_sha256": "948608281900f65d88421532a0fd85a08b42cac517d60c1362a31a263c42f473",
   "physical_metadata_sha256": "49695e22cae57fdd4f2c5b549fe030d92d64be7511aa8e02689a8ef454bef952",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EfreetFlamepainter.java",
   "java_sha256": "48b1b826c7afe8ada1e891081288fcc5fd924eb6dc7fce1e6b96d90ef8e87af2",

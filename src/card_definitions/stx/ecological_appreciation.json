@@ -4,7 +4,7 @@
   "oracle_id": "0635ab65-fc1a-4e43-9e11-3a1ad3093830",
   "facts_sha256": "de5c6263df0123d94de7089deb78ea13f9d59e917eca4e00ef321d2c822de588",
   "physical_metadata_sha256": "7e93c2ff03eed2e6d196ac25d2c79aded6857699170813ceed7d0155dd21cfee",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EcologicalAppreciation.java",
   "java_sha256": "3687858baf87e3dd58097e513f64d7404501754606ddefb5b1260b0c8c7da92f",

@@ -4,7 +4,7 @@
   "oracle_id": "c0112586-3826-452e-9e44-7e6edd197f78",
   "facts_sha256": "4245d9e073d9b981f35915e9257d4abb03ce9045ec20c72cb4acd2339543c279",
   "physical_metadata_sha256": "d4bec01995e2f4b55580aa393a692bf964274504eefe86877a6e350b16c4c7ab",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DevouringTendrils.java",
   "java_sha256": "78b41d4af846f97ce26f6551154d197fdcb1175203724153ddde373f3ff10563",

@@ -4,7 +4,7 @@
   "oracle_id": "6ee2a7ba-a676-4d05-b214-7db52e41afe7",
   "facts_sha256": "7d4e9f3f4771153f0eaf19ef6587452a89666e1411a5d4482c9c3becbdb43b8d",
   "physical_metadata_sha256": "1246be971bffa7e5b6a8a0608090685181fb3fdd625c7578d770c157fcedf665",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PillardropWarden.java",
   "java_sha256": "7036682d3930a0bfd2dc9ca8a952ba9e71fd9aac1ffd64d64273228e7c460b4f",

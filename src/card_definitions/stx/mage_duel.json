@@ -4,7 +4,7 @@
   "oracle_id": "763882f9-a7ad-4fb1-bdf4-c9a158d4b68e",
   "facts_sha256": "fe361e90a2930bc83ba9506d4d9113d217b74a8e51df89e6606a65eb73a5b518",
   "physical_metadata_sha256": "2460b7bfc556a03c8dd69dc572a0cac8c844bca48d5d72f4436724aee43095f1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MageDuel.java",
   "java_sha256": "657fabc74b427c2116ca84fe5c2b359b5770cc44f65dff41dbe6aa41e395c6b5",

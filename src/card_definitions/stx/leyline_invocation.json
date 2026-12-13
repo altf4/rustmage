@@ -4,7 +4,7 @@
   "oracle_id": "9f2e713f-c7d5-4c91-9934-9e36888244fd",
   "facts_sha256": "2a2b73025401684b0867aba16bfc38e4bb0c8c96c2f6c498de420812d47a36eb",
   "physical_metadata_sha256": "0315913d82012d056ff1c1a45cb031b4a82a4338460e8393785c122a8e6905db",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LeylineInvocation.java",
   "java_sha256": "1f967616ffb7ec8716ded4884a30041af7dd255d01a7e7480cfecc67765cb3c3",

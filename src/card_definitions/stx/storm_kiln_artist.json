@@ -4,7 +4,7 @@
   "oracle_id": "a145ff8c-5812-4bcb-bd16-9839dc25121d",
   "facts_sha256": "2f03528d35b7e39ba3da4cebdc316c6d4a4719255ae60ee9cbcc7d50a9afd670",
   "physical_metadata_sha256": "3eeb6f3f658159df955dbb04a3b5fb8262adefb200745d8451a43856d0f3d333",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StormKilnArtist.java",
   "java_sha256": "554beb7fe9a70e72f8f85d4138529adb58c1ee76718ec42527422118e501939f",

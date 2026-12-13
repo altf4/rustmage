@@ -4,7 +4,7 @@
   "oracle_id": "370974e7-d242-4f24-a031-cba71c935306",
   "facts_sha256": "31e658800c92a1ee633cdd6647b5a1c8ffe5e1acc00bc8f0619f0e86382aa0e5",
   "physical_metadata_sha256": "eca0e16a7843f102be267c786230a7928aae22c3a9a1cfac0a108defe16ae0d4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArdentDustspeaker.java",
   "java_sha256": "1459e0457344adf723e390d157b3db75281620140c02437160e5622c42846e38",

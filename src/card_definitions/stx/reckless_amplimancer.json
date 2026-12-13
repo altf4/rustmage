@@ -4,7 +4,7 @@
   "oracle_id": "1c264f6e-caa7-44cb-8719-86212292679c",
   "facts_sha256": "a28fd74799b05201b80766d0229f8aa03419a149f6ebde7e311e56d4df9d48ae",
   "physical_metadata_sha256": "f8691a41d98ae85d12fceb636ce45cd5dacddfbe25d3824a37804ee203c0d313",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RecklessAmplimancer.java",
   "java_sha256": "222c7988e339ba12057b936fe0348306f7ed5ec17c95eda8b470be9737296fd4",

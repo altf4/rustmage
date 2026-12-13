@@ -4,7 +4,7 @@
   "oracle_id": "75effdde-0427-4e5a-bd6d-c3118f301520",
   "facts_sha256": "13bd868b7634ff2f0c663e2e0dbc9c44d1ad109b491b7d406218903196caf660",
   "physical_metadata_sha256": "fb17218b749c3398119ccb59c3299294b3f783cef3d5bf5c1fb39205a5f9fb55",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/Tangletrap.java",
   "java_sha256": "7a578cffbe032915e991be41b053d648d2b9b519ba20a3ab42813d46b204b4e4",

@@ -4,7 +4,7 @@
   "oracle_id": "b145952b-52e3-4a66-b47e-f08a489f9443",
   "facts_sha256": "517be571bb253e2cef1ff6008ce750f1881b49a21383ee98a0596df2a23a155a",
   "physical_metadata_sha256": "5f88062851252ce3d46252cfc18448e4f23bdaf4f20776e76d011eaf45fc2323",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TomeShredder.java",
   "java_sha256": "6660274b28518b27ae0cf65c7cf4d59eb0fd918bf5be470ebb4ece5b65cc5049",

@@ -4,7 +4,7 @@
   "oracle_id": "fa81e7ff-0f2c-40df-9169-c0a22f00cd76",
   "facts_sha256": "83d9cc520bf52b8f28c371e7c8b048ba4f3defdfdbcc834ac66dccaddd61fa72",
   "physical_metadata_sha256": "8181a82e1bc1d2e329453fca1521b850dbcb9bdcdca6045600a6b44a0662bc79",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ConspiracyTheorist.java",
   "java_sha256": "b738de97947f390eba904fa157a70aabad2215913f05f145e38ddc5abcd812be",

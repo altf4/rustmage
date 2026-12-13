@@ -4,7 +4,7 @@
   "oracle_id": "a34c78c6-ffbc-4461-a66d-1253a7aa963b",
   "facts_sha256": "b9466b0ebbeff6c18cda7ea0deeacf50996559856f534872aa6357d2bbf83fdd",
   "physical_metadata_sha256": "0e3a23b5c817f567738c7ea9a2039febf37f7c08470e08c4ef88e5f9417ffdc3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FortifyingDraught.java",
   "java_sha256": "7b7a8589ad5c8c6e38530394b2f6c2862efcc8b5dbda247d75b763d508d9a819",

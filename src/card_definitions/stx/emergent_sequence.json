@@ -4,7 +4,7 @@
   "oracle_id": "dc859ce2-a267-481f-80d5-2cc38935baa0",
   "facts_sha256": "6ca5afd7def9ee394f872e867e24da2f29e734750fe3a85055b5e29062b24f7f",
   "physical_metadata_sha256": "3d7f499bb7a251d698ed4dd5bef05c4d716a080f17bef662348473e85d3d99b2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EmergentSequence.java",
   "java_sha256": "5e1b6ceeebe1c580accef41881b637430385848a31bb1029af271ed124fbe545",
