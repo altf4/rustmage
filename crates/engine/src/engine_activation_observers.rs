@@ -13,6 +13,7 @@ impl Game {
                     | TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer
                     | TriggerCondition::NinjutsuActivated
                     | TriggerCondition::NonmanaAbilityActivated
+                    | TriggerCondition::NonmanaAbilityActivatedBy(_)
                     | TriggerCondition::OpponentCastsOrActivatesChosenName
                     | TriggerCondition::ExhaustAbilityActivated
                     | TriggerCondition::LoyaltyAbilityActivated
@@ -274,20 +275,22 @@ impl Game {
                 .as_ref()
                 .unwrap()
                 .iter()
-                .filter(|&&id| {
-                    self.on_battlefield(id)
-                        && self.state.objects[id as usize].controller == item.controller
-                })
+                .filter(|&&id| self.on_battlefield(id))
                 .map(|&id| self.object_view(id))
                 .collect();
             for source in observers {
+                let own = source.controller == item.controller;
                 for (index, ability) in source.trigger_templates() {
-                    let qualifies = match ability.condition.event() {
+                    let event = ability.condition.event();
+                    let qualifies = match event {
                         TriggerCondition::NinjutsuActivated => {
-                            identity.card.activation(ability_index).is_ninjutsu()
+                            own && identity.card.activation(ability_index).is_ninjutsu()
                         }
-                        TriggerCondition::NonmanaAbilityActivated => true,
-                        TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer => {
+                        TriggerCondition::NonmanaAbilityActivated => own,
+                        TriggerCondition::NonmanaAbilityActivatedBy(relation) => {
+                            relation.matches(source.controller, item.controller)
+                        }
+                        TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer if own => {
                             item.targets.iter().any(|bound| match bound.target {
                                 Target::Player(_) => true,
                                 Target::Card(id) => {
@@ -301,11 +304,14 @@ impl Game {
                         _ => false,
                     };
                     if qualifies && self.queue_trigger(&source, index) {
-                        self.state.pending_triggers.last_mut().unwrap().copy_event =
-                            Some(Box::new(CopyEvent {
-                                spell: item.clone(),
-                                amount: 1,
-                            }));
+                        let trigger = self.state.pending_triggers.last_mut().unwrap();
+                        if matches!(event, TriggerCondition::NonmanaAbilityActivatedBy(_)) {
+                            trigger.event_player = Some(item.controller);
+                        }
+                        trigger.copy_event = Some(Box::new(CopyEvent {
+                            spell: item.clone(),
+                            amount: 1,
+                        }));
                     }
                 }
             }

@@ -1745,6 +1745,7 @@ struct PlayerState {
     token_creation_attempted_this_turn: bool,
     mountain_mana_bonus: u32,
     jace_loyalty_anytime: bool,
+    planeswalker_loyalty_prohibited: bool,
     library_top_life_play: bool,
     library_top_play: bool,
     opposing_library_top_play: bool,
@@ -4430,6 +4431,8 @@ pub struct PlayerView {
     pub mountain_mana_bonus: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jace_loyalty_anytime: Option<bool>,
+    #[serde(skip_serializing_if = "is_false")]
+    pub planeswalker_loyalty_prohibited: bool,
     pub turns_to_skip: u64,
     /// Actual turns begun, capped at four (four means four or more).
     pub turns_started: u8,
@@ -5500,6 +5503,7 @@ impl Game {
             token_creation_attempted_this_turn: false,
             mountain_mana_bonus: 0,
             jace_loyalty_anytime: false,
+            planeswalker_loyalty_prohibited: false,
             library_top_life_play: false,
             library_top_play: false,
             opposing_library_top_play: false,
@@ -14138,6 +14142,7 @@ impl Game {
             player.poison_counters_prohibited_until_cleanup = false;
             player.mountain_mana_bonus = 0;
             player.jace_loyalty_anytime = false;
+            player.planeswalker_loyalty_prohibited = false;
             player.library_top_life_play = false;
             player.library_top_play = false;
             player.opposing_library_top_play = false;
@@ -15651,6 +15656,7 @@ impl Game {
                 mountain_mana_bonus: (s.players[i].mountain_mana_bonus > 0)
                     .then_some(s.players[i].mountain_mana_bonus),
                 jace_loyalty_anytime: s.players[i].jace_loyalty_anytime.then_some(true),
+                planeswalker_loyalty_prohibited: s.players[i].planeswalker_loyalty_prohibited,
                 extra_land_plays_remaining: s.players[i].extra_land_plays_remaining,
                 no_maximum_hand_size: self.no_maximum_hand_size(if i == 0 {
                     Player::P0

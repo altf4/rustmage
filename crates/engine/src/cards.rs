@@ -4632,6 +4632,8 @@ pub enum Instruction {
     GiveGift,
     ReturnSpellToHand,
     ProhibitCastingThisTurn,
+    ProhibitPlayersCastingThisTurn(PlayerSet),
+    ProhibitPlaneswalkerLoyaltyThisTurn(PlayerSet),
     /// All players are barred from casting noncreature spells through cleanup.
     ProhibitNoncreatureCastingThisTurn,
     /// The resolving controller cannot cast any more spells until cleanup.
@@ -10748,6 +10750,8 @@ pub enum TriggerCondition {
     NinjutsuActivated,
     /// The controller activated a nonmana ability.
     NonmanaAbilityActivated,
+    /// Each completed nonmana activation by the specified player, in any legal origin.
+    NonmanaAbilityActivatedBy(CastRelation),
     /// An opposing cast or activation whose effective source name matches the
     /// nonland card name chosen as this exact permanent entered.
     OpponentCastsOrActivatesChosenName,

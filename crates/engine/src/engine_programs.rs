@@ -1422,6 +1422,7 @@ impl Game {
                     | TriggerCondition::AbilityActivatedTargetingCreatureOrPlayer
                     | TriggerCondition::NinjutsuActivated
                     | TriggerCondition::NonmanaAbilityActivated
+                    | TriggerCondition::NonmanaAbilityActivatedBy(_)
                     | TriggerCondition::ManaAbilityResolved
                     | TriggerCondition::EnchantedPlayerCastsChosenName
                     | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
@@ -6615,6 +6616,16 @@ impl Game {
                     }
                 }
                 Instruction::ProhibitCastingThisTurn => self.state.casting_prohibited = true,
+                Instruction::ProhibitPlayersCastingThisTurn(players)
+                | Instruction::ProhibitPlaneswalkerLoyaltyThisTurn(players) => {
+                    for player in self.program_players(players, &item).collect::<Vec<_>>() {
+                        if matches!(instruction, Instruction::ProhibitPlayersCastingThisTurn(_)) {
+                            self.state.player_casting_prohibited[player.index()] = true;
+                        } else {
+                            self.state.players[player.index()].planeswalker_loyalty_prohibited = true;
+                        }
+                    }
+                }
                 Instruction::ProhibitNoncreatureCastingThisTurn => {
                     self.state.noncreature_casting_prohibited = true;
                 }
