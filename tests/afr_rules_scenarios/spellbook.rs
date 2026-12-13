@@ -413,6 +413,119 @@ fn pass_pair(g: &mut Game) {
     act(g, Action::Pass);
     act(g, Action::Pass);
 }
+
+#[test]
+fn a_polymorph_copy_can_keep_the_old_drake_and_choose_its_new_incarnation_as_another_target() {
+    fn reach_copy_choice(game: &mut Game) {
+        for _ in 0..16 {
+            if game.observe(game.actor().unwrap()).retarget.is_some() {
+                return;
+            }
+            choose(game, |a| {
+                matches!(a, Action::Pass | Action::PutTrigger { .. })
+            });
+        }
+        panic!("Teach by Example never offered the copy's targets");
+    }
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let drake = put(&mut game, p, "Stormchaser Drake", Zone::Battlefield);
+    let giant = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let teacher = put(&mut game, p, "Teach by Example", Zone::Hand);
+    let spell = put(&mut game, p, "True Polymorph", Zone::Hand);
+    let blink = put(&mut game, p, "Scrollshift", Zone::Hand);
+    let original = game.object_ref(drake);
+    cast(&mut game, teacher, None);
+    settle(&mut game);
+    announce(
+        &mut game,
+        spell,
+        &[Target::Card(drake), Target::Card(giant)],
+    );
+    while game
+        .legal_actions()
+        .iter()
+        .any(|a| matches!(a, Action::PutTrigger { .. }))
+    {
+        choose(&mut game, |a| matches!(a, Action::PutTrigger { .. }));
+    }
+    let new_model = |id| Action::SetStackTarget {
+        index: 1,
+        target: Target::Card(id),
+    };
+    let mut still_here = game.clone();
+    reach_copy_choice(&mut still_here);
+    act(&mut still_here, new_model(drake));
+    reject(&mut still_here, Action::FinishStackTargets);
+    act(&mut still_here, new_model(bear));
+    act(&mut still_here, Action::FinishStackTargets);
+    // The Drake's trigger is above the copy that now makes the live recipient a Bear.
+    pass_pair(&mut still_here);
+    pass_pair(&mut still_here);
+    assert_eq!(still_here.object_view(drake).name, "Grizzly Bears");
+    settle(&mut still_here);
+    assert_eq!(still_here.object_view(drake).name, "Hill Giant");
+
+    cast(&mut game, blink, Some(Target::Card(drake)));
+    reach_copy_choice(&mut game);
+    let returned = game.object_ref(drake);
+    assert_ne!(returned, original);
+    let before = game.observe(p).retarget.unwrap();
+    assert_eq!(before.original[0].object, Some(original));
+    assert_eq!(before.original[1].object, Some(game.object_ref(giant)));
+    act(&mut game, new_model(drake));
+    let edited = game.observe(p).retarget.unwrap();
+    assert_eq!(edited.item.targets[0], before.original[0]);
+    assert_eq!(edited.item.targets[1].object, Some(returned));
+
+    let saved = game.snapshot();
+    let draws = game.observe(p).players[p.index()].cards_drawn_this_turn;
+    let finish = Action::FinishStackTargets;
+    let mut indexed = game.clone();
+    let slot = game
+        .legal_actions()
+        .iter()
+        .position(|a| a == &finish)
+        .expect("the kept stale target and the returned permanent are distinct legal choices");
+    act(&mut game, finish);
+    indexed.restore(&saved).unwrap();
+    indexed.apply_index(p, indexed.revision(), slot).unwrap();
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    let public = game.observe(p.other());
+    let copy = public.stack.iter().find(|item| item.is_copy).unwrap();
+    assert_eq!(copy.targets[0].object, Some(original));
+    assert_eq!(copy.targets[1].object, Some(returned));
+    assert_eq!(
+        public.stack.last().unwrap().source().unwrap().object,
+        returned
+    );
+    assert_eq!(
+        public
+            .stack
+            .iter()
+            .filter(|item| {
+                item.source()
+                    .is_some_and(|source| source.object == returned)
+            })
+            .count(),
+        1
+    );
+    pass_pair(&mut game);
+    assert_eq!(
+        game.observe(p.other()).players[p.index()].cards_drawn_this_turn,
+        draws + 1
+    );
+    settle(&mut game);
+    let surviving = game.object_view(drake);
+    assert_eq!(
+        (surviving.reference, surviving.name),
+        (returned, "Stormchaser Drake")
+    );
+    assert!(surviving.temporary_copy.is_none());
+    assert_eq!(game.object_view(giant).name, "Hill Giant");
+}
+
 #[test]
 fn combat_trigger_copies_the_bearers_last_copiable_values_only_after_its_controller_pays() {
     let equipment = Card::from_name("Short Bow").unwrap();
