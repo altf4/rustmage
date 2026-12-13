@@ -1,5 +1,5 @@
-use rustmage_core::rng::Rng;
 use crate::support::*;
+use rustmage_core::rng::Rng;
 use rustmage_core::{cards::*, engine::*};
 
 fn activate(g: &mut Game, id: CardId, slot: u16, target: Option<CardId>) {
@@ -355,7 +355,7 @@ fn eye_bag_pit_and_chest_resolve_their_printed_resource_changes() {
         assert_eq!(g.object_view(foe).damage, 5);
         assert_eq!(g.controlled_token_ids(p).count(), treasures);
     }
-    for (seed, life, hand, treasures) in [(7, 20, 0, 5), (4, 23, 3, 0)] {
+    for (seed, life, hand, treasures) in [(29, 17, 0, 0), (7, 20, 0, 5), (4, 23, 3, 0)] {
         let mut g = scenario(p);
         let chest = put(&mut g, p, "Treasure Chest", Zone::Battlefield);
         g.state.rng = Rng(seed);
@@ -368,6 +368,61 @@ fn eye_bag_pit_and_chest_resolve_their_printed_resource_changes() {
                 g.controlled_token_ids(p).count()
             ),
             (life, hand, treasures)
+        );
+    }
+}
+
+#[test]
+fn hand_of_vecna_can_equip_for_hand_size_in_life_or_two_generic_mana() {
+    for player in [Player::P0, Player::P1] {
+        let mut g = scenario(player);
+        let hand = put(&mut g, player, "Hand of Vecna", Zone::Battlefield);
+        let bearer = put(&mut g, player, "Grizzly Bears", Zone::Battlefield);
+        let enemy = put(&mut g, player.other(), "Grizzly Bears", Zone::Battlefield);
+        for name in ["Plains", "Island", "Forest"] {
+            put(&mut g, player, name, Zone::Hand);
+        }
+        g.state.players[player.index()].mana = [0, 0, 0, 0, 0, 2];
+        for (ability, expected_life, expected_mana) in [(0, 17, 2), (1, 20, 0)] {
+            let mut branch = g.clone();
+            act(
+                &mut branch,
+                Action::AnnounceActivate {
+                    card: hand,
+                    ability,
+                    counter_payment: Counters::default(),
+                },
+            );
+            reject(
+                &mut branch,
+                Action::ChooseTarget {
+                    target: Target::Card(enemy),
+                },
+            );
+            act(
+                &mut branch,
+                Action::ChooseTarget {
+                    target: Target::Card(bearer),
+                },
+            );
+            pay(&mut branch);
+            assert_eq!(branch.state.players[player.index()].life, expected_life);
+            assert_eq!(branch.state.players[player.index()].mana[5], expected_mana);
+            assert_eq!(branch.object_view(hand).attached_to, None);
+            settle(&mut branch);
+            assert_eq!(
+                branch.object_view(hand).attached_to,
+                Some(branch.object_ref(bearer))
+            );
+        }
+        g.state.players[player.index()].life = 2;
+        reject(
+            &mut g,
+            Action::AnnounceActivate {
+                card: hand,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
         );
     }
 }
