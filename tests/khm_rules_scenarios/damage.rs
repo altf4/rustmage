@@ -79,6 +79,55 @@ const INDESTRUCTIBLE_TWO: CardRules = CardRules {
     keywords: Keywords::INDESTRUCTIBLE,
     ..CardRules::EMPTY
 };
+const ALL_CREATURES: BattlefieldFilter = BattlefieldFilter {
+    kinds: 1,
+    relation: -1,
+    nonland: false,
+    tapped: None,
+    without: Keywords::NONE,
+    subtype: None,
+    max_mana: u32::MAX,
+};
+const GROUP: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[Instruction::PermanentsDealPowerDamage {
+            filters: &[BattlefieldFilter {
+                relation: 0,
+                ..ALL_CREATURES
+            }],
+            exclude_source: false,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const SWEEP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::DamageBattlefield {
+            filters: &[BattlefieldFilter {
+                kinds: 1 | 64,
+                ..ALL_CREATURES
+            }],
+            players: None,
+            amount: 5,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const MORTAL_AEGAR: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    ..AEGAR
+};
+const GIANT_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::Damage(2)]),
+    keywords: Keywords::CHANGELING,
+    ..CardRules::EMPTY
+};
+const STATIC_BEARER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    ..BEARER
+};
 
 fn named(name: &str) -> Card {
     Card::from_name(name).unwrap()
@@ -103,6 +152,158 @@ fn hit(g: &mut Game, controller: Player, name: &str, target: CardId) {
     let spell = put(g, controller, name, Zone::Hand);
     cast(g, spell, Some(Target::Card(target)));
     pass_pair(g);
+}
+
+#[test]
+fn a_kindred_giant_spell_doubles_and_a_giant_made_to_deal_damage_is_the_actual_dealer() {
+    let _rules = fixture_rules::activate(&[
+        (named("Short Bow"), &STATIC_BEARER),
+        (named("Crib Swap"), &GIANT_SPELL),
+        (named("Opt"), &GROUP),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p, "Short Bow", Zone::Battlefield);
+    let giant = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let bear = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let target = put(&mut g, p.other(), "Gigantosaurus", Zone::Battlefield);
+    let spell = put(&mut g, p, "Crib Swap", Zone::Hand);
+    cast(&mut g, spell, Some(Target::Player(p.other())));
+    settle(&mut g);
+    assert_eq!(g.state.players[p.other().index()].life, 16);
+    hit(&mut g, p, "Opt", target);
+    assert_eq!(g.object_view(target).damage, 8);
+    let view = g.observe(p);
+    for (source, amount) in [(giant, 6), (bear, 2)] {
+        let row = view
+            .permanent_damage_history
+            .iter()
+            .find(|row| row.recipient == g.object_ref(target) && row.source == g.object_ref(source))
+            .unwrap();
+        assert_eq!(row.amount, amount);
+        assert_eq!(row.spell_controllers, 0);
+    }
+}
+
+#[test]
+fn simultaneous_sources_share_a_lethal_threshold_including_deathtouch_and_credit_only_actual_dealers()
+ {
+    let _rules = fixture_rules::activate(&[(named("Short Bow"), &AEGAR), (named("Opt"), &GROUP)]);
+    let p = Player::P1;
+    for (contributor, victim, deathtouch, draws) in [
+        ("Hill Giant", "Serra Angel", false, 1),
+        ("Hill Giant", "Gigantosaurus", false, 0),
+        ("Hill Giant", "Gigantosaurus", true, 1),
+        ("Grizzly Bears", "Gigantosaurus", true, 0),
+    ] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Short Bow", Zone::Battlefield);
+        let bear = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        put(&mut g, p, contributor, Zone::Battlefield);
+        let target = put(&mut g, p.other(), victim, Zone::Battlefield);
+        if deathtouch {
+            g.grant_keyword_effects(&[bear], g.object_ref(bear), Keywords::DEATHTOUCH);
+        }
+        hit(&mut g, p, "Opt", target);
+        assert_eq!(g.state.stack.len(), draws);
+        if draws == 1 {
+            let amount = if deathtouch { 4 } else { 1 };
+            assert_eq!(
+                g.state.stack[0].event_object.as_ref().unwrap().facts,
+                EventObjectFacts::ExcessDamage { amount }
+            );
+        }
+        settle(&mut g);
+        assert_eq!(
+            g.state.players[p.index()].cards_drawn_this_turn,
+            draws as u64
+        );
+    }
+}
+
+#[test]
+fn one_spell_damaging_two_opposing_recipients_draws_twice_even_when_the_observer_dies() {
+    let _rules = fixture_rules::activate(&[
+        (named("Ghitu Lavarunner"), &MORTAL_AEGAR),
+        (named("Pyroclasm"), &SWEEP),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let observer = put(&mut g, p, "Ghitu Lavarunner", Zone::Battlefield);
+    let bear = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    let walker = put(&mut g, p.other(), "Jace Reawakened", Zone::Battlefield);
+    g.set_counters(walker, Counters::of(CounterKind::Loyalty, 2));
+    let spell = put(&mut g, p, "Pyroclasm", Zone::Hand);
+    cast(&mut g, spell, None);
+    pass_pair(&mut g);
+    for card in [observer, bear, walker] {
+        assert_eq!(g.object_view(card).zone, Zone::Graveyard);
+    }
+    for _ in 0..8 {
+        if g.state.stack.len() == 2 {
+            break;
+        }
+        choose(&mut g, |a| matches!(a, Action::PutTrigger { .. }));
+    }
+    let mut receipts: Vec<_> = g
+        .state
+        .stack
+        .iter()
+        .map(|item| {
+            let event = item.event_object.as_ref().unwrap();
+            assert_eq!(event.facts, EventObjectFacts::ExcessDamage { amount: 3 });
+            event.object.card
+        })
+        .collect();
+    receipts.sort();
+    assert_eq!(receipts, [bear, walker]);
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 2);
+}
+
+#[test]
+fn combat_excess_triggers_the_historical_observer_and_leaves_toralfs_noncombat_ability_idle() {
+    let _rules = fixture_rules::activate(&[
+        (named("Short Bow"), &AEGAR),
+        (named("Grizzly Bears"), &TORALF),
+        (named("Hill Giant"), &DEALER),
+    ]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let observer = put(&mut g, p, "Short Bow", Zone::Battlefield);
+    put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let giant = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let blocker = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    pass_pair(&mut g);
+    pass_pair(&mut g);
+    act(&mut g, Action::Attack { card: giant });
+    act(&mut g, Action::FinishAttackers);
+    pass_pair(&mut g);
+    act(
+        &mut g,
+        Action::Block {
+            blocker,
+            attacker: giant,
+        },
+    );
+    act(&mut g, Action::FinishBlockers);
+    pass_pair(&mut g);
+    replay(
+        &mut g,
+        Action::AssignDamage {
+            target: Target::Card(blocker),
+            amount: 5,
+        },
+    );
+    assert_eq!(g.state.stack.len(), 1);
+    assert_eq!(g.state.stack[0].source.unwrap().id, observer);
+    assert_eq!(
+        g.state.stack[0].event_object.as_ref().unwrap().facts,
+        EventObjectFacts::ExcessDamage { amount: 3 }
+    );
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 1);
+    assert_eq!(g.state.players[p.other().index()].life, 20);
 }
 
 #[test]
@@ -236,6 +437,22 @@ fn aegar_can_enter_after_a_qualifying_hit_and_checks_its_controller_and_recipien
         assert_eq!(row.giant_controllers != 0, name == "Hill Giant");
         assert_eq!(row.wizard_controllers != 0, name == "Ghitu Lavarunner");
         put(&mut g, p, "Short Bow", Zone::Battlefield);
+        let mut next_turn = g.clone();
+        next_turn.finish_cleanup();
+        assert!(
+            next_turn
+                .observe(p.other())
+                .permanent_damage_history
+                .is_empty()
+        );
+        next_turn.state.players[p.other().index()].mana = [0, 1, 0, 0, 0, 0];
+        let before = next_turn.state.players[p.index()].cards_drawn_this_turn;
+        hit(&mut next_turn, p.other(), "Opt", target);
+        settle(&mut next_turn);
+        assert_eq!(
+            next_turn.state.players[p.index()].cards_drawn_this_turn,
+            before
+        );
         let mut blink = g.clone();
         blink.move_object(target, Zone::Hand);
         blink.move_object(target, Zone::Battlefield);

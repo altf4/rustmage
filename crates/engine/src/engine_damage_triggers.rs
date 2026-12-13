@@ -599,6 +599,20 @@ impl Game {
                         noncombat_only,
                         damage_history,
                     } => {
+                        // A sweeper may damage many recipients simultaneously. Read
+                        // the turn's history once for this observer and source filter.
+                        let qualified = (!damage_history.is_empty()).then(|| {
+                            self.state
+                                .permanent_damage_history
+                                .as_ref()
+                                .into_iter()
+                                .flat_map(|rows| rows.iter())
+                                .filter(|row| {
+                                    row.view.has_contributor(source.controller, damage_history)
+                                })
+                                .map(|row| row.view.recipient)
+                                .collect::<std::collections::BTreeSet<_>>()
+                        });
                         for &(hit, controller) in &permanents {
                             let amount = if noncombat_only {
                                 hit.noncombat
@@ -608,18 +622,9 @@ impl Game {
                             if amount == 0 || !relation.matches(source.controller, controller) {
                                 continue;
                             }
-                            if !damage_history.is_empty()
-                                && !self.state.permanent_damage_history.as_ref().is_some_and(
-                                    |rows| {
-                                        rows.iter().any(|row| {
-                                            row.view.recipient == hit.object
-                                                && row.view.has_contributor(
-                                                    source.controller,
-                                                    damage_history,
-                                                )
-                                        })
-                                    },
-                                )
+                            if qualified
+                                .as_ref()
+                                .is_some_and(|objects| !objects.contains(&hit.object))
                             {
                                 continue;
                             }
