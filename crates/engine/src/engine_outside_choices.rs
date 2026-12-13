@@ -664,7 +664,7 @@ impl Game {
     /// Prepare the next live provider decision. No card is consumed here; a
     /// suspended continuation owns both candidate and already-applied keys.
     /// Resolving-effect self replacements are prepared before battlefield
-    /// providers; generic outside-entry observers remain unimplemented.
+    /// providers. Commit-time observers see only the actual destination.
     pub(super) fn prepare_outside_entry_providers(&mut self) -> bool {
         let Some(event) = self
             .state
@@ -1062,9 +1062,7 @@ impl Game {
         );
         self.advance_outside_entry();
     }
-    /// Apply bookkeeping supported by the actual admission destination. This
-    /// is not a zone-change dispatcher; generic exile-trigger semantics for an
-    /// outside admission remain unresolved.
+    /// A successful admission has a destination and a new object, with no prior game zone.
     fn record_outside_admission(&mut self, outcome: OutsideAdmissionOutcome) {
         match outcome {
             OutsideAdmissionOutcome::Prevented { owner, card } => {
@@ -1094,6 +1092,7 @@ impl Game {
                     OutsideAdmissionDestination::Exile => {
                         debug_assert_eq!(admitted.zone, Zone::Exile);
                         self.state.cards_exiled_this_turn = true;
+                        self.queue_card_exile_triggers();
                     }
                 }
             }

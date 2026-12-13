@@ -165,3 +165,100 @@ fn the_controller_of_another_players_turn_can_rummage_or_return_one_phoenix() {
         1
     );
 }
+
+#[test]
+fn replacing_a_revealed_lessons_admission_preserves_knowledge_and_triggers_only_for_actual_exile() {
+    const PREVENT: ReplacementSpec = ReplacementSpec::OutsideEntry {
+        relation: CastRelation::You,
+        from: OutsideEntryEffectDestination::Hand,
+        to: OutsideEntryEffectDestination::Prevent,
+    };
+    const EXILE: ReplacementSpec = ReplacementSpec::OutsideEntry {
+        relation: CastRelation::You,
+        from: OutsideEntryEffectDestination::Hand,
+        to: OutsideEntryEffectDestination::Exile,
+    };
+    const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::Replacement(0, PREVENT),
+            StaticAbilityFragment::Replacement(1, EXILE),
+        ],
+    }];
+    const PROVIDER: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        static_groups: GROUPS,
+        extras: &CardExtras {
+            replacement_effects: &[PREVENT, EXILE],
+            static_ability_groups: GROUPS,
+            ..CardExtras::EMPTY
+        },
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::CardsPutIntoExile,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::Book,
+                amount: 1,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _fixture =
+        fixture_rules::activate(&[(Card::Divination, &LEARN), (Card::HillGiant, &PROVIDER)]);
+    let p = Player::P0;
+    let lesson = Card::from_name("Airbending Lesson").unwrap();
+    let mut game = sideboard(p, vec![Card::Shock, lesson]);
+    let provider = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let source = game.object_ref(provider);
+    learn_choice(&mut game, p);
+    act(&mut game, Action::ChooseOutsideCard { index: 1 });
+    let root = game.snapshot();
+    let view = game.observe(p.other());
+    assert_eq!(view.outside_entry_replacement.unwrap().card, lesson);
+    assert_eq!(view.known_outside.unwrap()[p.index()], vec![lesson]);
+    for ability in [0, 1] {
+        game.restore(&root).unwrap();
+        act(
+            &mut game,
+            Action::ChooseOutsideEntryReplacement { source, ability },
+        );
+        settle(&mut game);
+        let public = game.observe(p.other());
+        assert_eq!(
+            game.counter_count(provider, CounterKind::Book),
+            u64::from(ability)
+        );
+        assert_eq!(
+            public.sideboard_counts.unwrap()[p.index()],
+            if ability == 1 { 1 } else { 2 }
+        );
+        assert_eq!(public.known_outside.is_some(), ability == 0);
+        assert_eq!(
+            public
+                .objects
+                .iter()
+                .any(|o| o.zone == Zone::Exile && o.card == lesson),
+            ability == 1
+        );
+    }
+}
+
+#[test]
+fn a_graveyard_entry_prohibition_removes_only_the_phoenix_choice() {
+    let _fixture =
+        fixture_rules::activate(&[(Card::Divination, &LEARN), (Card::HillGiant, &RECURRING)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p.other(), "Soulless Jailer", Zone::Battlefield);
+    let phoenix = put(&mut game, p, "Hill Giant", Zone::Graveyard);
+    let card = put(&mut game, p, "Mountain", Zone::Hand);
+    learn_choice(&mut game, p);
+    let object = game.object_ref(phoenix);
+    reject(&mut game, Action::SelectGraveyardReturn { object });
+    assert!(game.legal_actions().contains(&Action::Discard { card }));
+    act(&mut game, Action::DeclineOutsideCards);
+    assert_eq!(game.object_view(phoenix).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(card).zone, Zone::Hand);
+}
