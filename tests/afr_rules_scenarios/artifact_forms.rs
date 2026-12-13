@@ -110,8 +110,9 @@ fn a_dying_bearer_offers_the_exact_equipment_a_permanent_form_and_its_own_ward()
 
         act(&mut g, Action::ChooseOptional { accept: true });
         settle(&mut g);
-        g.finish_cleanup();
-        let view = g.object_view(sword);
+        let mut next_turn = g.clone();
+        next_turn.finish_cleanup();
+        let view = next_turn.object_view(sword);
         assert_eq!((view.kinds, view.power, view.toughness), (17, 2, 1));
         assert!(view.has_subtype("Construct") && view.keywords.contains(Keywords::FLYING));
         assert!(!view.has_subtype("Equipment"));

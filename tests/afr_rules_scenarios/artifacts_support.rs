@@ -207,6 +207,7 @@ fn the_reveal_is_optional_even_with_a_dragon_and_the_chosen_color_lasts_for_one_
         game.move_object(land, Zone::Exile);
         let movement = game.entry_move(land, Zone::Battlefield, true);
         game.stage_entries(vec![movement], None);
+        assert!(game.advance_entries());
         act(&mut game, Action::ChooseEntryBehold { object: None });
         act(&mut game, entry_color(ChoiceColor::Green));
         assert_ne!(game.object_ref(land), original);
@@ -452,7 +453,7 @@ fn each_attack_grant_creates_a_tapped_goblin_with_an_independent_defender_and_no
     ];
     for defender in defenders {
         pass_pair(&mut game);
-        act(&mut game, Action::ChooseEntryAttackingDefender { defender });
+        act(&mut game, Action::ChooseMobilizeDefender { defender });
     }
     let mut tokens = game.state.attackers.iter().filter(|a| a.card != land);
     for defender in defenders {

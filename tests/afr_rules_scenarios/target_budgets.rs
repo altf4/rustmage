@@ -134,3 +134,65 @@ fn the_x_target_count_and_total_value_are_both_enforced_after_binding() {
     assert_eq!(game.object_view(two).zone, Zone::Hand);
     assert_eq!(game.object_view(one).zone, Zone::Graveyard);
 }
+
+const DIVIDE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec {
+            rule: TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 1 | 64,
+                relation: -1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            },
+            min: 0,
+            max: usize::MAX,
+        }),
+        &[
+            Instruction::TargetsExactlyX,
+            Instruction::DamageDivided { total: 8 },
+        ],
+    ),
+    extras: &X,
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn fixed_damage_can_have_zero_targets_and_each_positive_x_recipient_needs_a_positive_share() {
+    let _fixture = fixture_rules::activate(&[(Card::Shock, &DIVIDE)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0, 0, 0, 3, 0, 12];
+    let spell = put(&mut g, p, "Shock", Zone::Hand);
+    let creatures: Vec<_> = (0..10)
+        .map(|_| put(&mut g, p.other(), "Hill Giant", Zone::Battlefield))
+        .collect();
+    act(&mut g, Action::AnnounceCast { card: spell });
+    reject(&mut g, Action::ChooseX { value: 9 });
+    assert!(g.legal_actions().contains(&Action::ChooseX { value: 8 }));
+    let mut empty = g.clone();
+    act(&mut empty, Action::ChooseX { value: 0 });
+    if empty.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut empty, Action::FinishTargets);
+    }
+    pay(&mut empty);
+    settle(&mut empty);
+    assert_eq!(empty.object_view(spell).zone, Zone::Graveyard);
+    assert!(creatures.iter().all(|c| empty.object_view(*c).damage == 0));
+
+    act(&mut g, Action::ChooseX { value: 2 });
+    act(&mut g, select(creatures[0]));
+    reject(&mut g, Action::FinishTargets);
+    reject(&mut g, select(creatures[0]));
+    act(&mut g, select(creatures[1]));
+    reject(&mut g, Action::AllocateTargetAmount { amount: 8 });
+    act(&mut g, Action::AllocateTargetAmount { amount: 7 });
+    act(&mut g, Action::AllocateTargetAmount { amount: 1 });
+    pay(&mut g);
+    g.move_object(creatures[0], Zone::Hand);
+    settle(&mut g);
+    assert_eq!(g.object_view(creatures[1]).damage, 1);
+}

@@ -1472,7 +1472,12 @@ impl Game {
         {
             if program.contains(&Instruction::TargetsExactlyX) {
                 assert_eq!(spec.min, 0, "exact X has an explicit dynamic minimum");
-                spec.max = usize::try_from(item.x.unwrap_or(0)).expect("X fits target capacity");
+                let required =
+                    usize::try_from(item.x.unwrap_or(0)).expect("X fits target capacity");
+                spec.max = spec.max.min(required);
+                if let Some(total) = item.division_total() {
+                    spec.max = spec.max.min(usize::try_from(total).unwrap_or(usize::MAX));
+                }
             } else if let Some(Instruction::UpToTargets(value)) = program.first() {
                 assert_eq!(spec.min, 0, "optional bound requires zero minimum");
                 spec.max = usize::try_from(self.item_amount(*value, item)).unwrap_or(usize::MAX);
@@ -1630,6 +1635,13 @@ impl Game {
         let Some((group, required)) = self.exact_x_target_group(&a.item) else {
             return true;
         };
+        let spec = self
+            .target_spec(&a.item)
+            .group(group)
+            .expect("exact X group exists");
+        if required > spec.max {
+            return false;
+        }
         let extra = extra.filter(|_| a.group == group);
         let count = a
             .item
@@ -1641,10 +1653,6 @@ impl Game {
         if count >= required || a.group > group || a.group == group && finished {
             return count == required;
         }
-        let spec = self
-            .target_spec(&a.item)
-            .group(group)
-            .expect("exact X group exists");
         self.has_remaining_x_targets(&a.item, spec.rule, group, extra, required - count)
     }
 
@@ -1823,8 +1831,15 @@ impl Game {
         if let Some((group, required)) = self.exact_x_target_group(item) {
             let spec = plan.group(group).expect("exact X group exists");
             let chosen = item.targets.iter().filter(|b| b.group == group).count();
-            if required > chosen
-                && !self.has_remaining_x_targets(item, spec.rule, group, None, required - chosen)
+            if required > spec.max
+                || (required > chosen
+                    && !self.has_remaining_x_targets(
+                        item,
+                        spec.rule,
+                        group,
+                        None,
+                        required - chosen,
+                    ))
             {
                 return false;
             }
