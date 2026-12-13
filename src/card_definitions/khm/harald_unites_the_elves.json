@@ -4,7 +4,7 @@
   "oracle_id": "d0cc7e79-69dc-4f9d-9eed-1848f8ddb1be",
   "facts_sha256": "3443d664dd1977e6b9465fbd36d3cf42cce7f8b69955002322671a63dfb5eb7f",
   "physical_metadata_sha256": "d873fe8ca6a40412c491ee5addb587cfbe2f75dd01b9849289fd8a637a1fb4d3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HaraldUnitesTheElves.java",
   "java_sha256": "d00d7683693125bcd91cfa35ff42a30eac049657cb70d6631efb1a2d88656bcf",

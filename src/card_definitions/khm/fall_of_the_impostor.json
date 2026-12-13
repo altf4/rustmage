@@ -4,7 +4,7 @@
   "oracle_id": "54deeeef-be90-4975-9213-8355ddf3ce0c",
   "facts_sha256": "98302b1a8214d99b2aee73d9e7752a0c0b7cbbbb73c22c40b8b6fe015defb610",
   "physical_metadata_sha256": "567d0ecb228f97992a6192dcc50ef3c672396e2a93ec8882a16d449e9b0ab511",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FallOfTheImpostor.java",
   "java_sha256": "8648eabfb0f49138241cc2e7e5a02d44f7fdc34fa19c7bbd6b573e9893359173",

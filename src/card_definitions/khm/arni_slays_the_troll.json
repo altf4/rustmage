@@ -4,7 +4,7 @@
   "oracle_id": "7cb47a7e-fe60-45a2-9c07-bd5c6ddca82d",
   "facts_sha256": "e0548f721cdf562e2edcb76eac84277d66cbc4803d020898a07f21921c6aa4b7",
   "physical_metadata_sha256": "fbc4417aa503c45a0ccf285722f21cba72ff89df8a624233a942d17a58f2a586",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArniSlaysTheTroll.java",
   "java_sha256": "aca646f4f676ffbf8d97116e89291b711acaf587659820ed7676d8a9196a654f",

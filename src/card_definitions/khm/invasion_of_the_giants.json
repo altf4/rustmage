@@ -4,7 +4,7 @@
   "oracle_id": "807e35c0-8ea1-44a5-abac-51fd516aad03",
   "facts_sha256": "6f350a61b77bd036a5721b348efaa028fdf6bd251a8353c70f921a8264ed346b",
   "physical_metadata_sha256": "f363228335707b0a0511d04095b8822b926deef7fb7048ef755c815cb8c00457",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InvasionOfTheGiants.java",
   "java_sha256": "6c1556758f530e3d89476c926afdf33acb37a62dfdf642fb126337be359843c6",

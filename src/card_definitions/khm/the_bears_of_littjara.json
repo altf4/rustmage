@@ -4,7 +4,7 @@
   "oracle_id": "697f3fd9-1577-4f69-bdf8-db1f673d3505",
   "facts_sha256": "c989fe7ea3b57c78ae7702a78a1184c61f999865abc60441d84471f6837d5b0f",
   "physical_metadata_sha256": "1550dca5094d67787709064edb6cd647d4691896975e0b022ca39a34bcf0ba8f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheBearsOfLittjara.java",
   "java_sha256": "064947513875c1114e370bff7fb43ea1cf53461e1f22a41856183c4178402046",

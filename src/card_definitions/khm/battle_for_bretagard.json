@@ -4,7 +4,7 @@
   "oracle_id": "8294539d-7982-4ec9-8392-99eed78542f5",
   "facts_sha256": "4059102aaad60ce62237f54877ebefc04e051afbf3d205813b192ab6e5ae44d8",
   "physical_metadata_sha256": "3d8f381354c4316b1496224ef967e0eb223400db70423c5b775486c15eab7a04",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BattleForBretagard.java",
   "java_sha256": "21cc271b9d6fdd66d0bec5bd8544cb3edf2ae5b656159930e1ad406827f5893c",

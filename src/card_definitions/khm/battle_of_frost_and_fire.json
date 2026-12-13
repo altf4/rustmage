@@ -4,7 +4,7 @@
   "oracle_id": "5a7b89a6-d42d-4fd4-8754-d9c3e3df2118",
   "facts_sha256": "400773fc6679b77c8377072e6269143bf49fd65d15cb170934c6d5a58e4e5b56",
   "physical_metadata_sha256": "ddd14e12831f3916b223202ade30920824991dd4019c61fbfa8edbccc4de688c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BattleOfFrostAndFire.java",
   "java_sha256": "c2e2c3a381cb86014b311798a304552772bad6be660172e2457fad66e7f0808b",

@@ -41,3 +41,40 @@ fn creature_tokens(g: &Game, p: Player, definition: u16) -> Vec<ObjectView> {
         })
         .collect()
 }
+
+mod saga_cohorts;
+
+fn chapter(g: &mut Game, saga: CardId) {
+    let lore = g.counter_count(saga, CounterKind::Lore);
+    g.begin_step(Step::Main1);
+    assert_eq!(g.counter_count(saga, CounterKind::Lore), lore + 1);
+    g.prepare_triggers();
+}
+fn effect_object(g: &Game, id: CardId) -> Action {
+    Action::ChooseEffectObject {
+        object: g.object_ref(id),
+    }
+}
+fn reach(g: &mut Game, action: &Action) {
+    for _ in 0..40 {
+        if g.legal_actions().contains(action) {
+            return;
+        }
+        choose(g, |a| matches!(a, Action::Pass | Action::PutTrigger { .. }));
+    }
+    panic!("missing {action:?} while {:?}", g.state.pending);
+}
+fn scry(g: &mut Game, p: Player, count: usize) {
+    let cards = g.observe(p).library_choice.unwrap().remaining;
+    assert_eq!(cards.len(), count);
+    assert!(g.observe(p.other()).library_choice.is_none());
+    for c in cards {
+        act(
+            g,
+            Action::ArrangeLibrary {
+                card: c.id,
+                destination: LibraryDestination::Top,
+            },
+        );
+    }
+}

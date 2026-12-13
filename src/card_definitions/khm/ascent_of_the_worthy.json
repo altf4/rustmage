@@ -4,7 +4,7 @@
   "oracle_id": "d748bad4-dd4c-4553-9fcc-e462260f6ff3",
   "facts_sha256": "50b8af60af2624b3e93348446a6479897efce282613c6889f22943119bc0f338",
   "physical_metadata_sha256": "4f834a032a202dfa51e724967ef7e296c9a942301ce0a14d07e99bc39df52b82",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AscentOfTheWorthy.java",
   "java_sha256": "74a226100e188f78b3175bed8836b5755a8fc1eb5eaf6aaa617e2c059f529fd1",

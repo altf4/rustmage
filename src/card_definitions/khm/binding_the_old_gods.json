@@ -4,7 +4,7 @@
   "oracle_id": "4050e5b3-07c2-461c-9852-a2c081c0198d",
   "facts_sha256": "c46db85f8dc606659312310f6d75cf0a4f8dd37919fed43a4030b09b184e5fcc",
   "physical_metadata_sha256": "afaec57eadf447743e5e8a5d48b0925b4f4186adb2bed6973fb748e265dfadd9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BindingTheOldGods.java",
   "java_sha256": "273c25a8c20729981a212f9a0f857cecbcd9f2ff8fc4e8dbd217a8c7ef3412aa",
