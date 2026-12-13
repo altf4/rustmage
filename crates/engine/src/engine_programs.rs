@@ -6025,6 +6025,9 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::CounterSpellThenSearchItsController => {
+                    self.counter_then_search_spell_controller(&item);
+                }
                 Instruction::ExileTargetAndSearchItsController
                 | Instruction::ExileGraveTargetAndRememberSameNameSearch => {
                     self.exile_then_search_same_name(

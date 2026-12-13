@@ -4459,6 +4459,25 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
+    pub(super) fn counter_then_search_spell_controller(&mut self, item: &SpellView) {
+        let Some(victim) = item
+            .targets
+            .first()
+            .and_then(|bound| self.bound_stack_item(bound))
+        else {
+            return;
+        };
+        if victim.kind != StackKind::Spell {
+            return;
+        }
+        let id = victim.id;
+        let controller = victim.controller;
+        let name = self.object_name(victim.source.expect("spell object").id);
+        self.state.resolving.as_mut().unwrap().exile_name_search =
+            Some(Box::new((controller, name, false)));
+        self.counter_stack_item(id, false);
+    }
+
     pub(super) fn resume_exile_name_search(&mut self) -> bool {
         let resolution = self.state.resolving.as_mut().unwrap();
         let Some(search) = resolution.exile_name_search.take() else {

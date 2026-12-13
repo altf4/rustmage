@@ -3703,6 +3703,9 @@ pub enum Instruction {
     },
     /// Exile the exact target, then search its controller's zones by its prior rules name.
     ExileTargetAndSearchItsController,
+    /// Counter the target spell, then search its controller's zones using its stack name.
+    /// The player draws for the cards actually exiled from their hand.
+    CounterSpellThenSearchItsController,
     /// Exile an opponent's graveyard target, then optionally exile other cards with that name.
     ExileGraveTargetAndRememberSameNameSearch,
     /// Share a single play, with any color of mana, until the controller loses the source.
