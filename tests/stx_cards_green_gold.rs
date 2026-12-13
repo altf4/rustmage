@@ -79,7 +79,16 @@ fn factory(g: &Game, p: Player, id: u16) -> Vec<ObjectView> {
 fn checked(g: &mut Game, a: Action) {
     let actor = g.actor().unwrap();
     let view = g.observe(actor);
-    let index = view.actions.iter().position(|v| v == &a).unwrap();
+    let index = view
+        .actions
+        .iter()
+        .position(|v| v == &a)
+        .unwrap_or_else(|| {
+            panic!(
+                "missing {a:?} at {:?}, available {:?}",
+                g.state.pending, view.actions
+            )
+        });
     let saved = g.snapshot();
     let mut indexed = g.clone();
     indexed.apply_index(actor, view.revision, index).unwrap();

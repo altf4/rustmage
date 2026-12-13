@@ -91,6 +91,7 @@ fn doubling_entry_counters_and_the_optional_attack_form_apply_to_other_friendly_
     let mut g = scenario(p);
     let ally = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
     g.add_counter(ally, CounterKind::PlusOne, 2);
+    g.add_counter(ally, CounterKind::Charge, 3);
     let enemy = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
     let dragon = put(&mut g, p, "Tanazir Quandrix", Zone::Hand);
     begin_cast(&mut g, dragon, None, None, &[]);
@@ -111,6 +112,7 @@ fn doubling_entry_counters_and_the_optional_attack_form_apply_to_other_friendly_
     );
     finish(&mut g);
     assert_eq!(g.counter_count(ally, CounterKind::PlusOne), 4);
+    assert_eq!(g.counter_count(ally, CounterKind::Charge), 3);
     assert!(
         g.keywords(dragon)
             .contains(Keywords::FLYING.union(Keywords::TRAMPLE))
