@@ -15,7 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1))],
+        program: &[Instruction::Mill(
+            PlayerSet::Controller,
+            MillAmount::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };
