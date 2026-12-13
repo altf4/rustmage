@@ -4,7 +4,7 @@
   "oracle_id": "691ba449-40e1-4976-8dab-9b1741ea37b8",
   "facts_sha256": "6565c54bf6fa7558971fc22bbb1e659c4ca47a850e1e20e426423dc03bbd701c",
   "physical_metadata_sha256": "b30d345b16050eead1a246f090145510ae7e1fc9a8a2beac65a8062d0602fe9d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PyreOfHeroes.java",
   "java_sha256": "810a5d249c26d55890628742e7dc3d22e34ef6f34190a73735a321afab2196c9",

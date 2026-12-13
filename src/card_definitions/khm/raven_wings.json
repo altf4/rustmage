@@ -4,7 +4,7 @@
   "oracle_id": "2d668f67-7cde-447a-8eb3-35c0c5c5ab69",
   "facts_sha256": "86f38865561d6a3353ea67a461b253a982808ecf0ff8788f4dd7bd426f167c11",
   "physical_metadata_sha256": "c26a17578abf7720e159c9d08a5a141886713b3d7bf2dfd739928a4ccc01fb52",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RavenWings.java",
   "java_sha256": "d816d8e68f669564243b3ada7e5d6e4aebc132caa0b3c6bd7130908c25ad3b0d",

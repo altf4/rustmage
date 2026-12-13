@@ -4,6 +4,9 @@ use rustmage_core::{cards::*, engine::*};
 mod support;
 use support::*;
 
+#[path = "khm_cards_remaining/artifacts.rs"]
+mod artifacts;
+
 #[test]
 fn every_snow_covered_basic_enters_untapped_and_produces_its_subtypes_snow_mana() {
     let p = Player::P0;

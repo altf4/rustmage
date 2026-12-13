@@ -4,7 +4,7 @@
   "oracle_id": "1ff00f5b-4bf9-4724-8bb5-6b9a9eb0ec7f",
   "facts_sha256": "3a90f9a76127fda1d58cf4a395b8ca69a64b9ff94f352b7c11b06e3632e1a156",
   "physical_metadata_sha256": "ec22fcf0b8cd59a1f0c1560ee2853592b279559aa9bf2ff19b747b590a178b6d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReplicatingRing.java",
   "java_sha256": "4793b5bfce95be7ba3b8c0230cd73d624699eca580e4c4d532badb6c36d61af6",

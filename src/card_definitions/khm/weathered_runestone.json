@@ -4,7 +4,7 @@
   "oracle_id": "4386ae4e-560a-4251-942c-0f84ba7448fa",
   "facts_sha256": "8feef63940dc7f06b7e2bd6b099968235def6e789bc8a11b2a7f1298f8586375",
   "physical_metadata_sha256": "784623045bf7335c1b32d637490eaa7d659fdc13feba4b90c1f405a5204e4e5b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WeatheredRunestone.java",
   "java_sha256": "2709167be1a88fa80f680157c7018857e108ea4b141d3a778d343b04dedd31d1",

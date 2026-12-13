@@ -4,7 +4,7 @@
   "oracle_id": "9ef2a604-4053-4ce0-bc08-43d9cc0b15cc",
   "facts_sha256": "17102a388875d2605bdfec74bd74ed8eeb4962538129a5666f3ce94d34ca9486",
   "physical_metadata_sha256": "ebe016cc1373fe2fa973463548eee544b2e551ced2ecb55b2c1599b3aff6b8ba",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScornEffigy.java",
   "java_sha256": "ee9e8c3c00a9cd9d02d09ea98c7638769c13f08bcce8e4310b9722701853e269",

@@ -4,7 +4,7 @@
   "oracle_id": "bce30fd0-ed1e-495d-9149-6a4c81c45c7b",
   "facts_sha256": "9935ea11474354b56aff2afc85d1525f8ac88f8fb6edf3cc94f4718e395f0071",
   "physical_metadata_sha256": "1992a5101ac515ef15b5c68447afac6e31a676580e35bfa537f4e39ba0c7e7e3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AxgardArmory.java",
   "java_sha256": "f4ec6ddef85e469342e294673a6574d3b36d92814bfede507728c215e5768fe9",

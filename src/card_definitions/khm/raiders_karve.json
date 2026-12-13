@@ -4,7 +4,7 @@
   "oracle_id": "1e9b3c9e-07ae-4de5-8607-93773825f655",
   "facts_sha256": "bcdea5519360c5256bece400d7a1af24a4bc3d037d35418204649438c13a2617",
   "physical_metadata_sha256": "a16f717ba3445dd45b6acbe0b0fc2a037a270bae0c7557cc6b8a996ba3fe6d25",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RaidersKarve.java",
   "java_sha256": "d8330cd02fa33af681455e12a9c72adb64dee89cb316c92f9ef3ed2b1d860ad4",
