@@ -100,6 +100,7 @@ fn egon_requires_two_exiles_and_its_other_face_mills_and_can_spend_the_milled_cr
     settle(&mut g);
     let top = put(&mut g, p, "Grizzly Bears", Zone::Library);
     g.begin_step(Step::Upkeep);
+    g.prepare_triggers();
     settle(&mut g);
     assert_eq!(g.object_view(top).zone, Zone::Graveyard);
     g.state.players[p.index()].mana = [0, 0, 1, 0, 0, 2];

@@ -74,6 +74,7 @@ fn elderfang_and_dogged_pursuit_affect_only_the_other_players_hand_and_life() {
     assert_eq!(g.object_view(first).zone, Zone::Hand);
     assert_eq!(g.object_view(second).zone, Zone::Graveyard);
     g.begin_step(Step::End);
+    g.prepare_triggers();
     settle(&mut g);
     assert_eq!(g.state.players[p.index()].life, 21);
     assert_eq!(g.state.players[p.other().index()].life, 19);
