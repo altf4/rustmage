@@ -13,6 +13,7 @@ mod college_zone_exchange;
 mod delayed_exile;
 mod entry_damage;
 mod learn;
+mod payment_compositions;
 mod quantities;
 mod red_green_activation_limits;
 mod red_green_cohorts;
