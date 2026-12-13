@@ -457,3 +457,31 @@ fn end_of_first_combat_emblem_untaps_its_exact_target_and_schedules_only_one_ext
         assert!(game.state.stack.is_empty());
     }
 }
+
+#[test]
+fn command_zone_keyword_grants_apply_with_and_without_an_active_removal_effect() {
+    let granted = Keywords::VIGILANCE
+        .union(Keywords::TRAMPLE)
+        .union(Keywords::INDESTRUCTIBLE);
+    for p in [Player::P0, Player::P1] {
+        let mut game = scenario(p);
+        let own = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+        let other = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+        let saved = game.snapshot();
+        game.create_emblem(p, Card::from_catalogue_id(5338)); // Vivien Reid
+        assert!(game.object_view(own).keywords.contains(granted));
+        assert!(!game.object_view(other).keywords.contains(granted));
+        assert_eq!(stats(&game, own), (4, 4));
+        let aura = put(&mut game, p, "Witness Protection", Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(other)));
+        settle(&mut game);
+        assert!(game.object_view(own).keywords.contains(granted));
+        assert!(!game.object_view(other).keywords.contains(granted));
+        game.move_object(aura, Zone::Graveyard);
+        assert!(game.object_view(own).keywords.contains(granted));
+        game.change_controller(game.object_ref(own), p.other());
+        assert!(!game.object_view(own).keywords.contains(granted));
+        game.restore(&saved).unwrap();
+        assert!(!game.object_view(own).keywords.contains(granted));
+    }
+}

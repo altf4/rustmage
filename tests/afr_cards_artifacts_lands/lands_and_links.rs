@@ -303,7 +303,7 @@ fn reactivation_replaces_the_positive_x_base_and_preserves_land_mana_until_clean
             assert!(
                 g.legal_actions()
                     .iter()
-                    .any(|a| matches!(a, Action::TapMana { card, .. } if *card == land))
+                    .any(|a| matches!(a, Action::ActivateMana { card, ability: 0, .. } if *card == land))
             );
         }
         g.finish_cleanup();

@@ -251,7 +251,7 @@ fn rope_checks_the_wall_restriction_normal_untap_and_sorcery_venture() {
     let p = Player::P1;
     let mut g = scenario(p);
     let rope = put(&mut g, p, "Fifty Feet of Rope", Zone::Battlefield);
-    let wall = put(&mut g, p.other(), "Wall of Runes", Zone::Battlefield);
+    let wall = put(&mut g, p.other(), "Academy Wall", Zone::Battlefield);
     let nonwall = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
     act(
         &mut g,
@@ -347,7 +347,7 @@ fn eye_bag_pit_and_chest_resolve_their_printed_resource_changes() {
         g.state.step = Step::End;
         cast(&mut g, trap, None);
         settle(&mut g);
-        let foe = put(&mut g, p.other(), "Colossal Dreadmaw", Zone::Battlefield);
+        let foe = put(&mut g, p.other(), "Gigantosaurus", Zone::Battlefield);
         activate(&mut g, trap, 0, Some(foe));
         assert_eq!(g.object_view(trap).zone, Zone::Graveyard);
         g.state.rng = Rng(seed);

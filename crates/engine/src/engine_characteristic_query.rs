@@ -1006,7 +1006,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let attacking = self.state.attackers.iter().any(|a| a.card == id);
         for source in CharacteristicWorld::static_source_candidates(self) {
             let object = self.object(source);
-            if object.zone != Zone::Battlefield {
+            if object.zone != Zone::Battlefield
+                && !(object.zone == Zone::Command && object.card.is_emblem())
+            {
                 continue;
             }
             if self.is_creature(id) && target.controller == object.controller {

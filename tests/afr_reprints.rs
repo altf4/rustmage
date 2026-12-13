@@ -84,7 +84,7 @@ fn each_basic_taps_for_its_color_and_the_creature_reprints_apply_their_actual_ef
         assert_eq!(stats(&g, vampire), (2, 3));
         assert_eq!(g.state.players[p.index()].life, 22);
         assert_eq!(g.state.players[p.other().index()].life, 18);
-        let flyer = put(&mut g, p.other(), "Air Elemental", Zone::Battlefield);
+        let flyer = put(&mut g, p.other(), "Healer's Hawk", Zone::Battlefield);
         let plummet = put(&mut g, p, "Plummet", Zone::Hand);
         act(&mut g, Action::AnnounceCast { card: plummet });
         reject(
