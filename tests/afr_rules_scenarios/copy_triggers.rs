@@ -526,6 +526,17 @@ fn inherited_attack_trigger_uses_the_pirate_and_vehicle_types_at_declaration() {
             panic!("expected one inherited trigger")
         };
         assert_eq!(trigger.source().unwrap().object, token.reference);
+        let history = combat
+            .observe(player.other())
+            .declared_attack_history
+            .unwrap();
+        for (id, subtype) in [(pirate, "Pirate"), (vehicle, "Vehicle")] {
+            let row = history
+                .iter()
+                .find(|row| row.object == combat.object_ref(id))
+                .unwrap();
+            assert!(row.subtypes.contains(&subtype));
+        }
 
         // Change the Pirate into a noncreature in response. The inherited guard
         // still uses the characteristics recorded for the declaration.

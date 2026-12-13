@@ -9,7 +9,7 @@ pub(super) const ACQUIRED_TRIGGER_INDEX: usize = u16::MAX as usize + 1;
 pub(super) const COPIED_TRIGGER_INDEX: usize = 2 * ACQUIRED_TRIGGER_INDEX;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn trigger_templates(
+pub(super) fn trigger_templates(
     printed: Card,
     acquired: Option<Card>,
     copied: Option<CopiedTriggersView>,

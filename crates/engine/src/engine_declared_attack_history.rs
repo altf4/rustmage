@@ -108,15 +108,15 @@ impl Game {
             .enumerate()
             .filter(|(_, o)| o.zone == Zone::Battlefield)
         {
-            for ability in object.card.triggers() {
+            let id = id as CardId;
+            let acquired =
+                borrowed_activations::chosen_trigger_donor(self, id).map(|grant| grant.definition);
+            for (_, ability) in granted_abilities::trigger_templates(
+                object.card,
+                acquired,
+                copied_triggers::templates(self, id),
+            ) {
                 collect(ability.condition, &mut queried);
-            }
-            if let Some(grant) = borrowed_activations::chosen_trigger_donor(self, id as CardId) {
-                for ability in grant.definition.triggers() {
-                    if !ability.condition.is_granted() {
-                        collect(ability.condition, &mut queried);
-                    }
-                }
             }
         }
         for grant in self
