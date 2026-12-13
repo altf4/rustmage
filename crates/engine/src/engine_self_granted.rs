@@ -150,7 +150,12 @@ impl Game {
         }
     }
 
-    pub(super) fn grant_controlled_creature_activation(&mut self, item: &SpellView, ability: u16) {
+    pub(super) fn grant_controlled_creature_activation(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+        subtype: Option<&str>,
+    ) {
         // CR611.2c: lock in the complete group before changing any abilities.
         let world = self.characteristic_query();
         let recipients: Vec<_> = self
@@ -162,8 +167,10 @@ impl Game {
                 let id = index as CardId;
                 (object.zone == Zone::Battlefield
                     && object.controller == item.controller
-                    && world.kinds(id) & 1 != 0)
-                    .then(|| self.object_ref(id))
+                    && world.kinds(id) & 1 != 0
+                    && subtype
+                        .is_none_or(|kind| world.subtypes(id).has(world.definition(id), kind)))
+                .then(|| self.object_ref(id))
             })
             .collect();
         if recipients.is_empty() {

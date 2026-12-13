@@ -602,6 +602,7 @@ impl Game {
             siege_transformed: false,
             spell_kinds: 0,
             paid: owned_paid.then_some(cast_origins::ResolutionPaidCast {
+                generic_reduction: 0,
                 kinds: u8::MAX,
                 exile_instants_sorceries: false,
                 bottom_on_graveyard: false,

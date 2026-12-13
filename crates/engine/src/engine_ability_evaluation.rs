@@ -1288,32 +1288,41 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 .then(|| {
                     origin.fragments.iter().find_map(|fragment| match fragment {
                         StaticAbilityFragment::InheritControlledCreatureActivations => {
-                            Some((inherited_activations::donors(world, id, false), false, false))
+                            Some((inherited_activations::donors(world, id, false), vec![id], false, inherited_activations::AbilityFilter::All))
                         }
                         StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor => {
-                            Some((inherited_activations::donors(world, id, true), true, false))
+                            Some((inherited_activations::donors(world, id, true), vec![id], true, inherited_activations::AbilityFilter::All))
                         }
                         StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor => {
                             let Some(EntryChoiceValue::Object(donor)) = world.entry_value(source) else { return None };
                             (world.object(donor.card).zone == Zone::Battlefield && world.reference(donor.card) == donor)
-                                .then(|| (vec![donor.card], true, true))
+                                .then(|| (vec![donor.card], vec![id], true, inherited_activations::AbilityFilter::Nonloyalty))
+                        }
+                        StaticAbilityFragment::GrantOtherPlaneswalkersSourceLoyaltyAbilities => {
+                            let recipients = (0..game.state.objects.len()).map(|i|i as CardId).filter(|&other| {
+                                other != id && world.object(other).zone == Zone::Battlefield
+                                    && world.object(other).controller == world.object(id).controller
+                                    && world.kinds(other) & 64 != 0
+                            }).collect();
+                            Some((vec![id], recipients, false, inherited_activations::AbilityFilter::Loyalty))
                         }
                         _ => None,
                     })
                 })
                 .flatten();
-            let inherited = if let Some((donors, spend_any_color, exclude_loyalty)) = inheritance {
+            let inherited = if let Some((donors, recipients, spend_any_color, filter)) = inheritance
+            {
                 let index = effects.len();
                 effects.push(LayerSixEffect {
                     provider: Some(id),
                     started_earlier: origin.first_layer < AbilityLayer::Ability,
                     timestamp: timestamp(world, source),
-                    recipients: vec![id],
+                    recipients,
                     action: LayerSixAction::InheritActivations {
                         line: origin.line,
                         donors,
                         spend_any_color,
-                        exclude_loyalty,
+                        filter,
                     },
                 });
                 Some(index)

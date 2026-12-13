@@ -386,7 +386,7 @@ impl Game {
     pub(super) fn target_becomes_bound(&mut self, item: &SpellView, bound: BoundTarget) {
         self.controlled_ability_target_acquired(item, bound);
         self.backup_target_acquired(item, bound);
-        self.controlled_creature_target_acquired(item, bound);
+        self.controlled_target_acquired(item, bound);
         let Target::Card(id) = bound.target else {
             return;
         };
@@ -668,6 +668,19 @@ impl Game {
             // The triggering payer is fixed even if the stack item leaves or changes
             // controller before this payment is offered (CR 118.12a).
             CounterSubject::Related => Some(item.related_stack.expect("ward stack association")),
+            CounterSubject::RelatedAbilityController => {
+                let related = item.related_stack?;
+                Some(
+                    self.state
+                        .stack
+                        .iter()
+                        .find(|ability| ability.id == related.id)
+                        .map_or(related, |ability| StackLink {
+                            id: ability.id,
+                            controller: ability.controller,
+                        }),
+                )
+            }
             CounterSubject::Targets => item.targets.iter().find_map(|target| {
                 self.bound_stack_item(target).map(|s| StackLink {
                     id: s.id,

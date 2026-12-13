@@ -1,0 +1,70 @@
+{
+  "name": "Teachings of the Archaics",
+  "catalogue_id": 8751,
+  "oracle_id": "6ac3abba-cf55-4d97-a253-bce45972b050",
+  "facts_sha256": "842181adc3c35cfc163d562cb5c94a62119bb21f510ed6438c9c78e9374dd1c2",
+  "physical_metadata_sha256": "bf48b59e224cb9a177c8378aa36cb1a2e07dff9c1783a48f19bffe79eea23d33",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TeachingsOfTheArchaics.java",
+  "java_sha256": "92ec7cfedde82ce93e8ef820ed7d5d716363e5d05ec382a7c989fa53a960f1e5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/OneShotEffect.java",
+      "sha256": "9a6cf80e7a4e1469175b851daa10548a861b53cf7bb3b6d4658c983b82d63863"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Outcome.java",
+      "sha256": "446463d279d521fafddd4f006b5a12e3636fdbed97d7c6bce1b4b5aeab375ae2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/Game.java",
+      "sha256": "00346aa13d1605eb083c8f7687dbc04a64aa1cd3a7c3ea0e9252038ba10d0a6d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/players/Player.java",
+      "sha256": "81ab7eab7d469f6a29fb0a469b295a1971f495b98a095f377aac52f2d27eb31f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "967148b1-2bb6-4bc0-95e6-c45fcf99afd2",
+    "set": "stx",
+    "collector_number": "57",
+    "uri": "https://scryfall.com/card/stx/57/teachings-of-the-archaics?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/967148b1-2bb6-4bc0-95e6-c45fcf99afd2",
+    "type_line": "Sorcery — Lesson",
+    "oracle_text_sha256": "32547d7f06227b2ac89b42c7e57882e388e3d27a371a925f3456852f118fa2b3",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

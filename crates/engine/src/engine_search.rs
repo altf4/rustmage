@@ -5,10 +5,12 @@ use crate::SearchDestination;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SearchResult {
+    pub revealed: Box<[ObjectRef]>,
     pub origin: Option<ObjectRef>,
     /// Mana value before the first selected library card moves.
     pub found_mana_value: Option<u64>,
     pub found_legendary: bool,
+    pub found_kinds: u16,
     pub entered: Option<ObjectRef>,
     pub entered_controller: Option<Player>,
     pub exiled: Option<ObjectRef>,
@@ -23,6 +25,7 @@ pub(super) struct SearchResult {
 impl SearchResult {
     pub(super) fn owned_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
+            + self.revealed.len() * std::mem::size_of::<ObjectRef>()
             + self.blink_companions.len()
                 * std::mem::size_of::<(ObjectRef, Option<(ObjectRef, Player)>)>()
     }
@@ -36,6 +39,7 @@ pub(super) struct SearchChoice {
     pub entry_counters: &'static [(CounterKind, u64)],
     pub minimum: u64,
     pub different_names: bool,
+    pub include_graveyard: bool,
     pub distinct_colors: u8,
     pub distinct_powers: bool,
     pub paired_qualities: Option<&'static [crate::SearchFilter; 2]>,
@@ -48,6 +52,46 @@ pub(super) struct SearchChoice {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SearchChoice {
+    pub(super) fn searchable_cards<'a>(
+        &self,
+        game: &'a Game,
+        player: Player,
+    ) -> impl Iterator<Item = CardId> + 'a {
+        let graveyard = self.include_graveyard.then(|| {
+            game.state
+                .objects
+                .iter()
+                .enumerate()
+                .filter_map(move |(i, o)| {
+                    (o.owner == player && o.zone == Zone::Graveyard && o.is_card())
+                        .then_some(i as CardId)
+                })
+        });
+        game.state.players[player.index()]
+            .library
+            .iter()
+            .copied()
+            .chain(graveyard.into_iter().flatten())
+    }
+    pub(super) fn exact_revealed_card(
+        &self,
+        game: &Game,
+        player: Player,
+        object: ObjectRef,
+    ) -> bool {
+        game.exact_search_shuffle_card(player, object)
+            || (self.include_graveyard
+                && game
+                    .state
+                    .objects
+                    .get(object.card as usize)
+                    .is_some_and(|o| {
+                        o.owner == player
+                            && o.zone == Zone::Graveyard
+                            && o.is_card()
+                            && game.object_ref(object.card) == object
+                    }))
+    }
     pub(super) fn destinations(
         &self,
         game: &Game,
@@ -146,6 +190,9 @@ impl Game {
     ) -> bool {
         use crate::cards::SearchFilter;
         match filter {
+            SearchFilter::KindsSharingColors { kinds, colors } => {
+                self.current_kinds(id) & kinds != 0 && self.object_view(id).colors & colors != 0
+            }
             SearchFilter::BasicLandWithoutControlledLandType => {
                 let card = self.state.objects[id as usize].card;
                 card.is_basic_land()
@@ -203,7 +250,7 @@ impl Game {
             .as_mut()
             .unwrap();
         choice.selected.push(card);
-        // Selections remain private and in the library until FinishSearch. Even
+        // Selections remain private and in their original zones until FinishSearch. Even
         // a maximum-sized selection has an explicit commit boundary for replay.
     }
 
@@ -215,7 +262,8 @@ impl Game {
             SearchDestination::BattlefieldAndOpponentChosenGraveyard { graveyard } => {
                 (chooser.other(), graveyard)
             }
-            SearchDestination::OpponentChosenShuffleRestHand { shuffle } => {
+            SearchDestination::OpponentChosenShuffleRestHand { shuffle }
+            | SearchDestination::OpponentChosenShuffleRestBattlefield { shuffle } => {
                 (chooser.other(), shuffle)
             }
             _ => unreachable!("validated split-search action"),
@@ -245,7 +293,8 @@ impl Game {
             return;
         }
         match choice.spec.destination {
-            SearchDestination::OpponentChosenShuffleRestHand { shuffle } => {
+            SearchDestination::OpponentChosenShuffleRestHand { shuffle }
+            | SearchDestination::OpponentChosenShuffleRestBattlefield { shuffle } => {
                 self.reveal_shuffle_search(player, shuffle);
                 return;
             }
@@ -304,7 +353,7 @@ impl Game {
             .collect();
         for object in &cohort {
             let card = self.state.objects[object.card as usize].card;
-            self.record_zone_reveal(card, player, Zone::Library);
+            self.record_zone_reveal(card, player, self.state.objects[object.card as usize].zone);
         }
         let choice = self
             .state
@@ -342,33 +391,102 @@ impl Game {
             })
     }
 
+    pub(super) fn revealed_search_cards(&self) -> impl Iterator<Item = ObjectRef> + '_ {
+        self.state
+            .resolving
+            .as_ref()
+            .and_then(|r| {
+                r.search_result
+                    .as_ref()
+                    .map(|s| (r.item.controller, &s.revealed))
+            })
+            .into_iter()
+            .flat_map(move |(owner, cards)| {
+                cards
+                    .iter()
+                    .copied()
+                    .filter(move |&r| self.exact_search_shuffle_card(owner, r))
+            })
+    }
+    pub(super) fn put_remaining_revealed_search_in_hand(&mut self) {
+        let moves = self
+            .revealed_search_cards()
+            .map(|object| {
+                let mut movement = self.entry_move(object.card, Zone::Hand, false);
+                movement.reveal_hand = true;
+                movement.public_origin = true;
+                movement
+            })
+            .collect();
+        if let Some(result) = self
+            .state
+            .resolving
+            .as_mut()
+            .and_then(|r| r.search_result.as_mut())
+        {
+            result.revealed = Box::default();
+        }
+        self.stage_entries(moves, None);
+    }
     fn commit_shuffle_search(&mut self, player: Player, choice: &SearchChoice) {
         let assigned = choice
             .distributed
             .as_ref()
             .expect("assigned shuffle results");
-        let hand: Vec<_> = choice
+        let enters = matches!(
+            choice.spec.destination,
+            SearchDestination::OpponentChosenShuffleRestBattlefield { .. }
+        );
+        let cohort = choice
             .shuffle_cohort
             .as_ref()
-            .expect("revealed search cohort")
+            .expect("revealed search cohort");
+        let to_library: Vec<_> = cohort
             .iter()
             .copied()
             .filter(|object| {
-                self.exact_search_shuffle_card(player, *object) && !assigned.contains(&object.card)
+                choice.exact_revealed_card(self, player, *object)
+                    && assigned.contains(&object.card)
+                    && self.state.objects[object.card as usize].zone == Zone::Graveyard
+            })
+            .map(|r| r.card)
+            .collect();
+        if !to_library.is_empty() {
+            let events = self.move_objects_raw(&to_library, Zone::Library);
+            self.finish_zone_events(&events, &[]);
+        }
+        let remaining: Vec<_> = cohort
+            .iter()
+            .copied()
+            .filter(|object| {
+                choice.exact_revealed_card(self, player, *object)
+                    && !assigned.contains(&object.card)
             })
             .map(|object| object.card)
             .collect();
-        // The found cards destined for hand are withheld from randomization
-        // while their zone and identity remain intact up to the following move.
-        if self.library_card_count(player).saturating_sub(hand.len()) > 1 {
+        // Found cards going elsewhere retain their identity through the shuffle.
+        let held = remaining
+            .iter()
+            .copied()
+            .filter(|&id| self.state.objects[id as usize].zone == Zone::Library)
+            .collect::<Vec<_>>();
+        if self.library_card_count(player).saturating_sub(held.len()) > 1 {
             self.forget_library_top(player);
         }
-        self.shuffle_library_except(player, &hand);
-        if !hand.is_empty() {
-            let moves = hand
+        self.shuffle_library_except(player, &held);
+        if !remaining.is_empty() {
+            let moves = remaining
                 .into_iter()
                 .map(|id| {
-                    let mut movement = self.entry_move(id, Zone::Hand, false);
+                    let mut movement = self.entry_move(
+                        id,
+                        if enters {
+                            Zone::Battlefield
+                        } else {
+                            Zone::Hand
+                        },
+                        enters && choice.spec.tapped,
+                    );
                     movement.public_origin = true;
                     movement.reveal_hand = true;
                     movement
@@ -474,6 +592,7 @@ impl Game {
                     self.object_ref(id),
                     self.object_mana_value(id),
                     ability_world::CharacteristicWorld::legendary(self, id),
+                    self.current_kinds(id),
                 ))
             });
         if choice.defer_shuffle {
@@ -491,15 +610,17 @@ impl Game {
             .search_result
             .as_mut()
         {
-            frame.origin = found.map(|(object, _, _)| object);
-            frame.found_mana_value = found.map(|(_, value, _)| value);
-            frame.found_legendary = found.is_some_and(|(_, _, legendary)| legendary);
+            frame.origin = found.map(|(object, ..)| object);
+            frame.found_mana_value = found.map(|(_, value, ..)| value);
+            frame.found_legendary = found.is_some_and(|(_, _, legendary, _)| legendary);
+            frame.found_kinds = found.map_or(0, |(_, _, _, kinds)| kinds);
             frame.exiled = None;
             frame.closed = false;
         }
         if matches!(
             choice.spec.destination,
             SearchDestination::OpponentChosenShuffleRestHand { .. }
+                | SearchDestination::OpponentChosenShuffleRestBattlefield { .. }
         ) {
             self.commit_shuffle_search(player, &choice);
             return;
@@ -558,11 +679,32 @@ impl Game {
             SearchDestination::BattlefieldAndOpponentChosenGraveyard { graveyard }
                 if graveyard != 0 && choice.selected.len() > usize::from(graveyard)
         );
-        if choice.spec.reveal && !already_revealed {
+        if (choice.spec.reveal || choice.spec.destination == SearchDestination::RememberRevealed)
+            && !already_revealed
+        {
             for &id in &choice.selected {
                 let card = self.state.objects[id as usize].card;
                 self.record_zone_reveal(card, player, Zone::Library);
             }
+        }
+        if choice.spec.destination == SearchDestination::RememberRevealed {
+            let found = choice
+                .selected
+                .iter()
+                .map(|&card| self.object_ref(card))
+                .collect();
+            self.state
+                .resolving
+                .as_mut()
+                .unwrap()
+                .search_result
+                .get_or_insert_default()
+                .revealed = found;
+            if !choice.defer_shuffle {
+                self.shuffle_library_cards(player);
+            }
+            self.run_program();
+            return;
         }
         let moves = choice
             .selected
@@ -570,7 +712,9 @@ impl Game {
             .map(|&id| {
                 let destination = match choice.spec.destination {
                     SearchDestination::Top
-                    | SearchDestination::OpponentChosenShuffleRestHand { .. } => {
+                    | SearchDestination::OpponentChosenShuffleRestHand { .. }
+                    | SearchDestination::OpponentChosenShuffleRestBattlefield { .. }
+                    | SearchDestination::RememberRevealed => {
                         unreachable!("custom search committed before entry moves")
                     }
                     SearchDestination::HandOrGraveyard
@@ -883,6 +1027,7 @@ impl Game {
                 entry_counters: &[],
                 minimum: 0,
                 different_names: false,
+                include_graveyard: false,
                 distinct_colors: 0,
                 distinct_powers: false,
                 paired_qualities: None,

@@ -359,11 +359,13 @@ impl Game {
             | Action::AnnounceForetold { object, .. }
             | Action::AnnounceLinkedAlternative { object, .. }
             | Action::CastExiledDuringResolution { object, .. }
+            | Action::CastRevealedDuringResolution { object, .. }
             | Action::CastFreeDuringResolution { object, .. }
             | Action::AnnounceBlitz { object }
             | Action::AnnounceTaxedExile { object, .. }
             | Action::AnnounceExileForZero { object, .. }
             | Action::AnnounceCastWithManaAlternative { object, .. }
+            | Action::AnnouncePrintedManaAlternative { object, .. }
             | Action::AnnounceCastWithTreasureAlternative { object, .. }
             | Action::AnnounceCastWithEvidenceAlternative { object, .. }
             | Action::AnnounceLinkedPaid { object, .. }

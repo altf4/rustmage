@@ -84,10 +84,42 @@ impl Game {
         card: CardId,
         definition: Card,
     ) -> bool {
+        if let Some(names) = self
+            .state
+            .roles
+            .as_ref()
+            .and_then(|roles| roles.prohibited_opponent_cast_names.as_ref())
+            && !definition.name().is_empty()
+        {
+            let proposed = self
+                .copy_recipe(self.object_ref(card))
+                .and_then(|recipe| recipe.overrides?.name)
+                .unwrap_or_else(|| definition.name());
+            if names
+                .iter()
+                .any(|(controller, name)| *controller != actor && name.matches(proposed))
+            {
+                return true;
+            }
+        }
         let prohibited = self.prohibited_cast_values(actor);
         if !prohibited.is_empty()
             && definition.x_symbols() == 0
             && prohibited.contains(&definition.fixed_mana_value())
+        {
+            return true;
+        }
+        if self.state.static_sources.iter().any(|&source| {
+            self.state.objects[source as usize].controller == actor
+                && self.active_rule_fragment(source, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::ControllerCannotCastPermanentSpells
+                    )
+                })
+        }) && self.spell_face_kinds_for(actor, self.object_ref(card), definition)
+            & crate::cards::PERMANENT_KINDS
+            != 0
         {
             return true;
         }
@@ -1215,13 +1247,21 @@ impl Game {
         let available = |plan| {
             self.cast_definition_targets_available(plan, actor, self.object_ref(card), definition)
         };
+        let fixed_x = item.x.unwrap_or(0);
+        let mode_plan = |plan: TargetPlan| {
+            if chooses_scalar_x {
+                plan
+            } else {
+                plan.bind_chosen_x_mana_ceiling(fixed_x)
+            }
+        };
         let teamwork = definition.teamwork().is_some();
         let kicker_changes_targets = definition.kicked_targets().is_some();
         let bargain_changes_targets = definition.bargain_targets().is_some();
         if !teamwork && !kicker_changes_targets && !bargain_changes_targets {
             let targets_available = match definition.effect() {
                 Effect::Modal(modes) => modes.iter().enumerate().any(|(index, mode)| {
-                    self.item_mode_eligible(&item, index) && available(mode.targets)
+                    self.item_mode_eligible(&item, index) && available(mode_plan(mode.targets))
                 }),
                 Effect::Spell(plan, _) | Effect::Aura(plan)
                     if chooses_scalar_x && plan.chosen_x_mana_ceiling().is_some() =>
@@ -1396,16 +1436,15 @@ impl Game {
         };
         if let Some(modes) = a.item.modes() {
             return modes.iter().enumerate().any(|(index, mode)| {
+                let plan = mode_plan(mode.targets);
                 if !self.item_mode_eligible(&a.item, index)
-                    || !kicker_changes_targets
-                        && !bargain_changes_targets
-                        && !available(mode.targets)
+                    || !kicker_changes_targets && !bargain_changes_targets && !available(plan)
                 {
                     return false;
                 }
                 let mut choice = a.clone();
                 choice.item.mode = Some(u16::try_from(index).expect("mode index"));
-                choice.plan = mode.targets;
+                choice.plan = plan;
                 fundable(&choice)
             });
         }

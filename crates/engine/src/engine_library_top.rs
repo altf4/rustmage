@@ -435,6 +435,16 @@ impl Game {
         viewer: Player,
         object: ObjectRef,
     ) {
+        // Remember who witnessed this look, even after control of a turn changes.
+        let mask = (1 << viewer.index()) | (1 << self.decision_controller(viewer).index());
+        self.remember_library_top_witnesses(owner, object, mask);
+    }
+    pub(super) fn remember_library_top_witnesses(
+        &mut self,
+        owner: Player,
+        object: ObjectRef,
+        mask: u8,
+    ) {
         assert_eq!(self.top_library_card(owner), Some(object.card));
         assert_eq!(self.object_ref(object.card), object);
         let tops = self
@@ -443,7 +453,6 @@ impl Game {
             .get_or_insert_default()
             .private_known_top
             .get_or_insert_with(|| Box::new([None; 2]));
-        let mask = 1 << viewer.index();
         if let Some((prior, viewers)) = &mut tops[owner.index()]
             && *prior == object
         {
@@ -459,7 +468,7 @@ impl Game {
             .as_ref()?
             .private_known_top
             .as_ref()?[owner.index()]?;
-        (mask & self.information_mask(viewer) != 0
+        (mask & (1 << viewer.index()) != 0
             && self.top_library_card(owner) == Some(object.card)
             && self.object_ref(object.card) == object
             && self.state.objects[object.card as usize].zone == Zone::Library)
@@ -707,6 +716,29 @@ impl Game {
         }
         true
     }
+    pub(super) fn reveal_top_land_or_cast(&mut self, item: &SpellView, cost: ManaCost) -> bool {
+        let Some(reveal) = self.reveal_top_for(item) else {
+            return false;
+        };
+        let object = reveal.revealed.object;
+        self.record_zone_reveal(reveal.revealed.card, item.controller, Zone::Library);
+        self.state.library_top.get_or_insert_default().reveal = Some(reveal);
+        if self.current_kinds(object.card) & 2 != 0 {
+            let mut movement = self.entry_move(object.card, Zone::Battlefield, false);
+            movement.controller = item.controller;
+            movement.public_origin = true;
+            self.stage_entries(vec![movement], None);
+            return false;
+        }
+        self.offer_exact_free_cast(item.controller, object, Zone::Library, None);
+        self.state
+            .resolution_free_casts
+            .as_mut()
+            .unwrap()
+            .alternative_cost = Some(cost);
+        true
+    }
+
     pub(super) fn reveal_top_transform_source_if(
         &mut self,
         item: &SpellView,

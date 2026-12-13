@@ -1,0 +1,55 @@
+{
+  "name": "Introduction to Prophecy",
+  "catalogue_id": 8699,
+  "oracle_id": "9ae1fded-2e77-498a-98e7-4a4908447175",
+  "facts_sha256": "0f7bec77fdef11abcd6b91ec17d42447c7abe5b15423499061b2a7d4d6ef3284",
+  "physical_metadata_sha256": "d20edd42c3339facfdae05a5a447605064ba837af38bd9bcc25dd9c1f3a5ffef",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IntroductionToProphecy.java",
+  "java_sha256": "e2170351f6bbd212174619e438f399a324bfbdc04e24ada0955a3630d689eaf6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "7820923e-bad2-4d6a-92b3-97b9737d2ca9",
+    "set": "stx",
+    "collector_number": "4",
+    "uri": "https://scryfall.com/card/stx/4/introduction-to-prophecy?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7820923e-bad2-4d6a-92b3-97b9737d2ca9",
+    "type_line": "Sorcery — Lesson",
+    "oracle_text_sha256": "99e8a5125a55289e674cc1878a461d8a3c30a23fa0aa6524d602c870c1b17c1a",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

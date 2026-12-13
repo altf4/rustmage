@@ -89,7 +89,8 @@ impl Game {
             }
             [
                 Instruction::AddMana(_),
-                Instruction::CopyNextInstantSorcery { ability },
+                Instruction::CopyNextInstantSorcery { ability }
+                | Instruction::CopyNextSpell { ability },
             ] => {
                 self.register_delayed_stack_trigger(item, *ability);
             }

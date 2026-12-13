@@ -100,6 +100,8 @@ impl Game {
         self.counter_amounts(id).get(kind)
     }
     pub(super) fn set_counters(&mut self, id: CardId, counters: Counters) {
+        let finished_countdowns =
+            self.exile_countdowns_reaching_zero(self.object_ref(id), &counters);
         let before_time = self.counter_count(id, CounterKind::Time);
         let before_defense = self.counter_count(id, CounterKind::Defense);
         let before = self.counter_amounts(id).keyword_amounts();
@@ -131,6 +133,9 @@ impl Game {
                 .unwrap()
                 .forget_blighted_land(object);
             self.refresh_copy_grant_availability();
+        }
+        for grant in finished_countdowns {
+            self.queue_exile_counter_cast(grant);
         }
         if before_time > 0 && self.counter_count(id, CounterKind::Time) == 0 {
             self.queue_suspend_cast(object);

@@ -656,6 +656,7 @@ impl FundingState<'_> {
                                 | SpellCastLimit(_)
                                 | SpellCastLimitExceptCreatureType { .. }
                                 | SpellCostPerTarget { .. }
+                                | ControlledSpellsTargetingCreatureReduction(_)
                                 | ChosenCardTypeSpellTax(_)
                                 | AdditionalTriggers { .. }
                                 | AttachedChosenColor
@@ -1038,6 +1039,12 @@ impl FundingState<'_> {
                             ) => zone_replacements::opponent_graveyard_card_matches(
                                 rule, p.controller, o.owner, o.controller, o.zone, o.is_card(),
                             ),
+                            Some(ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { .. }) => {
+                                o.zone == Zone::Battlefield
+                                    && kinds & 1 != 0
+                                    && p.controller != o.controller
+                                    && !o.is_token()
+                            }
                             Some(
                                 ZoneReplacementRule::ExileOpposingCreatureDeath { .. }
                                 | ZoneReplacementRule::ExileOpposingCreatureDeathLinked
@@ -2768,7 +2775,7 @@ impl Game {
         world.reachable(&goal, &mut HashSet::new())
     }
     pub(in crate::engine) fn teamwork_proposal_fundable(&self, a: &Announcement) -> bool {
-        if self.cast_requires_target_payment(a.item.controller, a.item.source.unwrap().card) {
+        if self.announcement_requires_target_payment(a) {
             return a
                 .cost_options()
                 .any(|cost| self.announcement_cost_fundable(a, cost));

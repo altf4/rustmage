@@ -582,6 +582,8 @@ impl Announcement {
             | StackKind::DecayedAttack
             | StackKind::SuspendTick
             | StackKind::SuspendCast
+            | StackKind::ExileCounterTick { .. }
+            | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
@@ -860,6 +862,8 @@ impl Announcement {
             | StackKind::DecayedAttack
             | StackKind::SuspendTick
             | StackKind::SuspendCast
+            | StackKind::ExileCounterTick { .. }
+            | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
@@ -1295,7 +1299,8 @@ impl Announcement {
             .kind;
         let costs = self.cast_costs.get_or_insert_with(Default::default);
         match kind {
-            EffectChoiceKind::SacrificeForGenericReduction => {
+            EffectChoiceKind::SacrificeForGenericReduction
+            | EffectChoiceKind::SacrificeForGenericReductionBy(_) => {
                 costs.sacrifice_discount_count = Some(count)
             }
             EffectChoiceKind::ExileHandForGenericReduction(_) => {
@@ -1394,6 +1399,8 @@ impl Announcement {
                 | StackKind::DecayedAttack
                 | StackKind::SuspendTick
                 | StackKind::SuspendCast
+                | StackKind::ExileCounterTick { .. }
+                | StackKind::ExileCounterCast { .. }
                 | StackKind::ReboundCast
                 | StackKind::CopyEndStepSacrifice
                 | StackKind::CopyEndStepConditionalSacrifice
@@ -2732,6 +2739,18 @@ impl Game {
     ) -> bool {
         // A spell or activation may still have to announce X after its mode.
         // A triggered ability has no such declaration; an absent X is zero.
+        if item.kind == StackKind::Spell
+            && item.x.is_none()
+            && mode.targets.chosen_x_mana_ceiling().is_some()
+        {
+            let source = item.source.expect("modal spell source");
+            return self.cast_definition_targets_available(
+                mode.targets,
+                item.controller,
+                source.object,
+                source.card,
+            );
+        }
         if item.x.is_none() && !matches!(item.kind, StackKind::TriggeredAbility { .. })
             || mode.targets == TargetPlan::NONE
         {
@@ -4231,6 +4250,8 @@ impl Game {
                 treasure_mana_spent: false,
                 treasure_mana_units: 0,
                 treasure_mana_only: false,
+                printed_mana_alternative: None,
+                ranged_sacrifices: 0,
                 controlled_subtype_at_cast: false,
                 modified_creatures_at_cast: 0,
                 origin,
@@ -4696,7 +4717,17 @@ impl Game {
                 });
                 let extra =
                     Self::announcement_optional_reduction(announcement).saturating_add(discount);
-                let total = if announcement.payment_x_symbols() > 0
+                let total = if announcement.own_creature_target_surcharge() > 0 {
+                    self.target_proposal_total(
+                        announcement,
+                        base,
+                        announcement.plan,
+                        None,
+                        true,
+                        extra,
+                    )
+                    .expect("validated graveyard cast surcharge")
+                } else if announcement.payment_x_symbols() > 0
                     || announcement
                         .item
                         .source

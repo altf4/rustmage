@@ -1,0 +1,55 @@
+{
+  "name": "Go Blank",
+  "catalogue_id": 8766,
+  "oracle_id": "60186579-285b-4034-a782-431f79df5b07",
+  "facts_sha256": "0d5d94af92b2467bc4381986dfeb92dcab916f0f8356f24c732669175fba3df5",
+  "physical_metadata_sha256": "c3e2f45ef80ead9110d0bde3c72dfa6ba952a6e0ffe5024d8721fca820fbe0b7",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GoBlank.java",
+  "java_sha256": "d69273ec08495c4074027b03583d4a85d41fbec58a0da4988e263c6496cc0217",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileGraveyardAllTargetPlayerEffect.java",
+      "sha256": "00ecb735d7d17545879bbf4ebbee27d1c5ae7d835ed3e6ca6f0bf4fe127afee1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "846e8657-7435-44c6-a997-b8b156d0cd2c",
+    "set": "stx",
+    "collector_number": "72",
+    "uri": "https://scryfall.com/card/stx/72/go-blank?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/846e8657-7435-44c6-a997-b8b156d0cd2c",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "8e520ed9d9b87ed394a5b2ec958131a8795b9af9490606ba001ca4bc1b5340cf",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

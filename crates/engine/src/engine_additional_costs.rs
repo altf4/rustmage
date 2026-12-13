@@ -1800,6 +1800,7 @@ impl Game {
             | EffectChoiceKind::CounterDistributionForPlayer { .. }
             | EffectChoiceKind::CountersOnTarget { .. }
             | EffectChoiceKind::RememberedEntrantCounter(_)
+            | EffectChoiceKind::DeployRevealedSearchResult { .. }
             | EffectChoiceKind::RemoveLoreForSourceCounters(_)
             | EffectChoiceKind::EquipmentRecipient
             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. }
@@ -1835,6 +1836,7 @@ impl Game {
             | EffectChoiceKind::ExileControlledForLinkedReturn
             | EffectChoiceKind::ExileControlledLinked
             | EffectChoiceKind::ExileGraveyardLinked
+            | EffectChoiceKind::ExileGraveyardRememberManaValue
             | EffectChoiceKind::ExileGrantingAttachment
             | EffectChoiceKind::GraveyardTargetForHand
             | EffectChoiceKind::ReturnRememberedCreature
@@ -1863,6 +1865,7 @@ impl Game {
             | EffectChoiceKind::SacrificeDifferentNames(_)
             | EffectChoiceKind::SacrificePermanents(_)
             | EffectChoiceKind::SacrificeForGenericReduction
+            | EffectChoiceKind::SacrificeForGenericReductionBy(_)
             | EffectChoiceKind::TapForGenericReduction
             | EffectChoiceKind::ExileHandForGenericReduction(_)
             | EffectChoiceKind::ExileHandCardsOfColor { .. }
@@ -1911,6 +1914,9 @@ impl Game {
             | EffectChoiceKind::ReturnTargetPlayersCreatures
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
+            | EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+            | EffectChoiceKind::ExileDiscardBatchForCast
+            | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
             | EffectChoiceKind::GraveyardCreatures { .. }
             | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
@@ -1955,7 +1961,23 @@ impl Game {
                         subtype_lki: None,
                     });
                 }
+                let exiled_mana_value = (spec.kind
+                    == EffectChoiceKind::ExileGraveyardRememberManaValue)
+                    .then(|| self.object_mana_value(object.card));
                 let event = self.move_object_as_exile_cost(object.card, a.item.controller);
+                if let Some(mana_value) = exiled_mana_value
+                    && event.was_card
+                    && event.moved
+                    && event.destination == Zone::Exile
+                {
+                    a.item.set_event_object(EventObjectView {
+                        object: event.after,
+                        facts: EventObjectFacts::DepartureManaValue(mana_value),
+                        semantic_objects: None,
+                        conniver_creature: None,
+                        subtype_lki: None,
+                    });
+                }
                 if spec.kind == EffectChoiceKind::ExileGraveyard
                     && event.was_card
                     && event.moved
@@ -2059,7 +2081,10 @@ impl Game {
                         Instruction::DamageScaled(amount)
                         | Instruction::DamageAllTargetsScaled(amount)
                         | Instruction::DamagePlayersScaled(_, amount)
-                        | Instruction::DrawScaled(_, amount) => {
+                        | Instruction::DrawScaled(_, amount)
+                        | Instruction::GrowScaled { amount, .. }
+                        | Instruction::CreateTokensScaled { amount, .. }
+                        | Instruction::CreateTokensScaledRememberEntrants { amount, .. } => {
                             amount.any_leaf(|leaf| leaf == AmountValue::SacrificeCostPower)
                         }
                         _ => false,

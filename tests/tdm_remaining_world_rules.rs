@@ -1869,8 +1869,8 @@ fn prevention_callback_can_read_both_the_damage_actor_and_its_latest_controller(
 #[test]
 fn source_prevention_layout_matches_the_integrated_shared_state_budget() {
     assert_eq!(std::mem::size_of::<Object>(), 160);
-    // AFR adds dungeon, die-roll and copied-trigger state and extends spell announcements.
-    assert_eq!(std::mem::size_of::<State>(), 6160);
+    // STX retains printed payment and sacrifice decisions on spells and their copies.
+    assert_eq!(std::mem::size_of::<State>(), 6256);
     if let Ok(path) = std::env::var("RUSTMAGE_TDM_WORLD_LAYOUT") {
         let layout = serde_json::json!({
             "Object":std::mem::size_of::<Object>(),"ObjectView":std::mem::size_of::<ObjectView>(),

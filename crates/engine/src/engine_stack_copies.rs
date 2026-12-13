@@ -138,6 +138,23 @@ impl Game {
             return;
         }
         let retain = |packet: &mut SpellView| {
+            if packet
+                .related_stack
+                .is_some_and(|link| link.id == departed.id)
+                && packet.program().is_some_and(|(_, program)| {
+                    program.iter().any(|instruction| {
+                        matches!(
+                            instruction,
+                            Instruction::CounterUnlessPay {
+                                subject: crate::cards::CounterSubject::RelatedAbilityController,
+                                ..
+                            }
+                        )
+                    })
+                })
+            {
+                packet.related_stack.as_mut().unwrap().controller = departed.controller;
+            }
             if let Some(event) = packet.copy_event.as_mut()
                 && event.spell.id == departed.id
             {
@@ -594,6 +611,15 @@ impl Game {
                 } => Some(1),
                 Instruction::CopyCastSpell { prior_spells: true } if instant_or_sorcery => {
                     Some(prior)
+                }
+                Instruction::CopyCastSpellForOtherInstantsSorceriesThisTurn
+                    if instant_or_sorcery =>
+                {
+                    // The spell must be captured even when nobody has cast another spell yet.
+                    Some(prior)
+                }
+                Instruction::CopyCastSpellForRangedSacrifices => {
+                    spell.cast.map(|cast| cast.ranged_sacrifices)
                 }
                 Instruction::CopyCastSpellChosenX if instant_or_sorcery => {
                     Some(u64::from(spell.x.unwrap_or(0)))
@@ -1104,7 +1130,14 @@ impl Game {
         &'a self,
         item: &'a SpellView,
     ) -> Option<&'a SpellView> {
-        let event = item.copy_event.as_ref().filter(|event| event.amount > 0)?;
+        let event = item
+            .copy_event
+            .as_deref()
+            .filter(|event| event.amount > 0)?;
+        self.copyable_event_template(event)
+    }
+
+    fn copyable_event_template<'a>(&'a self, event: &'a CopyEvent) -> Option<&'a SpellView> {
         let template = self
             .state
             .stack
@@ -1125,17 +1158,51 @@ impl Game {
         retarget: bool,
         modification: CapturedSpellModification,
     ) -> bool {
-        let Some(template) = self.captured_copy_template(item).cloned() else {
+        let Some(event) = item.copy_event.as_deref() else {
             return false;
         };
-        let event = item.copy_event.as_ref().unwrap();
-        let mut copy = self.allocate_spell_copy(&template, item.controller);
+        self.copy_event_amount(event, event.amount, item.controller, retarget, modification)
+    }
+
+    pub(super) fn copy_for_other_instants_sorceries(&mut self, item: &SpellView) -> bool {
+        let Some(event) = item.copy_event.as_deref() else {
+            return false;
+        };
+        let casts = self.state.players[item.controller.index()].instant_sorcery_cast_this_turn;
+        let own_original = event
+            .spell
+            .cast
+            .is_some_and(|cast| cast.caster == item.controller);
+        self.copy_event_amount(
+            event,
+            casts.saturating_sub(u64::from(own_original)),
+            item.controller,
+            true,
+            CapturedSpellModification::None,
+        )
+    }
+
+    fn copy_event_amount(
+        &mut self,
+        event: &CopyEvent,
+        amount: u64,
+        controller: Player,
+        retarget: bool,
+        modification: CapturedSpellModification,
+    ) -> bool {
+        if amount == 0 {
+            return false;
+        }
+        let Some(template) = self.copyable_event_template(event).cloned() else {
+            return false;
+        };
+        let mut copy = self.allocate_spell_copy(&template, controller);
         let copy_source = copy.source.expect("allocated spell copy has a source");
         let keywords = match modification {
             CapturedSpellModification::Nonlegendary
             | CapturedSpellModification::NonlegendaryWithStartingLoyalty(_)
             | CapturedSpellModification::AddType(_) => {
-                debug_assert_eq!(event.amount, 1);
+                debug_assert_eq!(amount, 1);
                 let mut recipe = copy
                     .source_copy_recipe
                     .as_deref()
@@ -1161,7 +1228,7 @@ impl Game {
                 Keywords::NONE
             }
             CapturedSpellModification::PermanentHaste => {
-                debug_assert_eq!(event.amount, 1);
+                debug_assert_eq!(amount, 1);
                 if PermanentType::ALL
                     .into_iter()
                     .any(|kind| copy_source.card.kind_mask() & kind.mask() != 0)
@@ -1193,7 +1260,7 @@ impl Game {
             .retarget = Some(Retarget {
             item: copy,
             template,
-            remaining: event.amount - 1,
+            remaining: amount - 1,
             victim: None,
             keywords,
         });
@@ -1449,7 +1516,7 @@ impl Game {
             .as_mut()
             .unwrap();
         bound.group = r.item.targets[index].group;
-        r.item.retarget_allocation(index, bound);
+        r.item.retarget_allocation(&r.template, index, bound);
         r.item.targets[index] = bound;
     }
     pub(super) fn restore_stack_target(&mut self, index: u32) {
@@ -1463,7 +1530,7 @@ impl Game {
             .unwrap();
         let index = index as usize;
         let restored = r.template.targets[index];
-        r.item.retarget_allocation(index, restored);
+        r.item.retarget_allocation(&r.template, index, restored);
         r.item.targets[index] = restored;
     }
     pub(super) fn finish_stack_targets(&mut self) {
@@ -1509,19 +1576,62 @@ impl Game {
             });
         }
     }
+    pub(super) fn queue_instant_sorcery_trigger(
+        &mut self,
+        observer: &ObjectView,
+        ability: usize,
+        grant: Option<AttachmentTriggerView>,
+        position: usize,
+    ) {
+        if !self.queue_trigger_from(observer, ability, grant.map(Box::new)) {
+            return;
+        }
+        let spell = &self.state.stack[position];
+        let source = spell.source.expect("committed spell has an object");
+        let packet = self.state.pending_triggers.last_mut().unwrap();
+        packet.event_player = Some(spell.controller);
+        packet.related_stack = Some(StackLink {
+            id: spell.id,
+            controller: spell.controller,
+        });
+        packet.x = spell.x;
+        packet.set_event_object(EventObjectView {
+            object: source.object,
+            facts: EventObjectFacts::InstantSorcerySpell {
+                card: source.card,
+                mana_value: spell.mana_value(),
+            },
+            semantic_objects: None,
+            conniver_creature: None,
+            subtype_lki: None,
+        });
+    }
+
     fn push_targeted_stack_copy(&mut self, mut copy: SpellView) {
         self.capture_transform_stack_serial(&mut copy);
         self.acquire_stack_target_set(&copy, &[]);
         let copied_by = (copy.kind == StackKind::Spell).then_some(copy.controller);
+        let position = self.state.stack.len();
         self.state.stack.push(copy);
-        if let Some(player) = copied_by {
-            for (source, grant) in self.indexed_trigger_sources(&self.state.cast_sources) {
-                if source.attached_to_player != Some(player) {
-                    continue;
-                }
+        if let Some(player) = copied_by
+            && !self.state.cast_sources.is_empty()
+        {
+            let copy = &self.state.stack[position];
+            let kinds = self.current_kinds(copy.source.expect("copied spell has an object").id);
+            for (source, grant, exact_ability) in self.spell_trigger_sources(player, true) {
                 for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                    if ability.condition.event()
-                        == TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
+                    if exact_ability.is_some_and(|exact| index != exact) {
+                        continue;
+                    }
+                    if let TriggerCondition::InstantSorceryCastOrCopied(relation) =
+                        ability.condition.event()
+                        && kinds & (4 | 8) != 0
+                        && relation.matches(source.controller, player)
+                    {
+                        self.queue_instant_sorcery_trigger(&source, index, grant, position);
+                    } else if source.attached_to_player == Some(player)
+                        && ability.condition.event()
+                            == TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                         && self.queue_trigger_from(&source, index, grant.map(Box::new))
                     {
                         self.state.pending_triggers.last_mut().unwrap().event_player = Some(player);
@@ -1547,7 +1657,7 @@ impl Game {
                 object: Some(source),
                 group: previous.group,
             };
-            copy.retarget_allocation(index, bound);
+            copy.retarget_allocation(&template, index, bound);
             copy.targets[index] = bound;
         }
         Some(copy)

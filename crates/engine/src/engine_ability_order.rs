@@ -124,7 +124,7 @@ pub(super) enum LayerSixAction {
         line: u16,
         donors: Vec<CardId>,
         spend_any_color: bool,
-        exclude_loyalty: bool,
+        filter: inherited_activations::AbilityFilter,
     },
     Remove,
     RemoveKeywordsAndGrant {
@@ -361,16 +361,10 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 let donor_dependency = match &effect.action {
                     LayerSixAction::InheritActivations {
                         donors: observed,
-                        exclude_loyalty,
+                        filter,
                         ..
                     } => observed.iter().any(|&donor| {
-                        donors.effect_changes_abilities(
-                            world,
-                            other,
-                            donor,
-                            &objects,
-                            *exclude_loyalty,
-                        )
+                        donors.effect_changes_abilities(world, other, donor, &objects, *filter)
                     }),
                     _ => false,
                 };
@@ -395,17 +389,20 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             line,
             donors: sources,
             spend_any_color,
-            exclude_loyalty,
+            filter,
         } = &effect.action
         {
-            donors.inherit(
-                world,
-                effect.provider.expect("inheriting source"),
-                sources,
-                (*line, *spend_any_color, *exclude_loyalty),
-                &mut objects,
-                &mut inherited_slots,
-            );
+            let origin = world.ability_origin(effect.provider.expect("granting source"));
+            for &recipient in &effect.recipients {
+                donors.inherit(
+                    world,
+                    recipient,
+                    sources,
+                    (*line, *spend_any_color, *filter, origin),
+                    &mut objects,
+                    &mut inherited_slots,
+                );
+            }
             continue;
         }
         if let LayerSixAction::RemovePrintedAndGrant(_) = &effect.action {

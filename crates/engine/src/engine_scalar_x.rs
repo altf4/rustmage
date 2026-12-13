@@ -209,8 +209,28 @@ impl Game {
             },
             |announcement| announcement.plan,
         );
-        let Some(minimum) = self.minimum_cast_target_x(plan, actor, self.object_ref(id), card)
-        else {
+        let source = self.object_ref(id);
+        let minimum = if current.is_none_or(|announcement| announcement.item.mode.is_none())
+            && let Effect::Modal(modes) = card.effect()
+            && modes
+                .iter()
+                .any(|mode| mode.targets.chosen_x_mana_ceiling().is_some())
+        {
+            modes
+                .iter()
+                .enumerate()
+                .filter(|(index, mode)| {
+                    self.spell_mode_eligible(actor, source, card, *index)
+                        && self.cast_definition_targets_available(mode.targets, actor, source, card)
+                })
+                .filter_map(|(_, mode)| {
+                    self.minimum_cast_target_x(mode.targets, actor, source, card)
+                })
+                .min()
+        } else {
+            self.minimum_cast_target_x(plan, actor, source, card)
+        };
+        let Some(minimum) = minimum else {
             return Vec::new();
         };
         let minimum = u64::from(minimum).max(u64::from(counter_x));
@@ -291,8 +311,6 @@ impl Game {
         cuts.retain(|&cut| (minimum..=end).contains(&cut));
         cuts.sort_unstable();
         cuts.dedup();
-        let (colored, generic) = card.cost();
-        let base = ManaCost { colored, generic };
         let fundable = |x| {
             if let Some(a) = current {
                 let mut candidate = a.clone();
@@ -302,16 +320,22 @@ impl Game {
                     .cost_options()
                     .any(|cost| self.announcement_cost_fundable(&candidate, cost));
             }
-            self.scalar_x_total_for_definition(actor, id, base, x, card)
-                .is_some_and(|cost| {
-                    self.spell_can_fund_total_at_value(
-                        actor,
-                        id,
-                        cost,
-                        None,
-                        card,
-                        Some(card.fixed_mana_value() + symbols * u64::from(x)),
-                    )
+            card.cost_options()
+                .filter(|&base| {
+                    self.spell_cost_option_available_for_definition(actor, id, base, card)
+                })
+                .any(|base| {
+                    self.scalar_x_total_for_definition(actor, id, base, x, card)
+                        .is_some_and(|cost| {
+                            self.spell_can_fund_total_at_value(
+                                actor,
+                                id,
+                                cost,
+                                None,
+                                card,
+                                Some(card.fixed_mana_value() + symbols * u64::from(x)),
+                            )
+                        })
                 })
         };
         let mut intervals: Vec<XInterval> = Vec::new();
@@ -818,6 +842,14 @@ impl Game {
                 .cast_event
                 .as_ref()
                 .map_or(0, |e| u128::from(e.mana_value)),
+            AmountValue::ControllerLibrarySize => self.library_card_count(item.controller) as u128,
+            AmountValue::CastOrCopySpellManaValue => match item.event_object.as_deref() {
+                Some(EventObjectView {
+                    facts: EventObjectFacts::InstantSorcerySpell { mana_value, .. },
+                    ..
+                }) => u128::from(*mana_value),
+                _ => 0,
+            },
             AmountValue::OtherSpellsCastThisTurn => {
                 let own_cast =
                     !item.is_copy && item.cast.is_some_and(|cast| cast.caster == item.controller);
@@ -885,6 +917,11 @@ impl Game {
                     .sacrificed_mana_value
                     .expect("paid sacrifice cost during this resolution"),
             ),
+            AmountValue::ExiledCostManaValue => item
+                .event_object
+                .as_ref()
+                .and_then(|event| event.facts.departure_mana_value())
+                .map_or(0, u128::from),
             AmountValue::SacrificeCostManaValueWithBonus(bonus) => item
                 .sacrificed_mana_value
                 .as_deref()
@@ -1174,6 +1211,23 @@ impl Game {
                     (any == 0 || kinds & any != 0) && kinds & excluded == 0
                 })
                 .count() as u128,
+            AmountValue::MilledCardsOfColor(color) => {
+                let query = self.characteristic_query();
+                self.state
+                    .resolving
+                    .as_ref()
+                    .unwrap()
+                    .milled
+                    .iter()
+                    .copied()
+                    .filter(|&reference| {
+                        self.public_milled_object(reference)
+                            && ability_world::CharacteristicWorld::colors(&query, reference.card)
+                                & (1 << color.index())
+                                != 0
+                    })
+                    .count() as u128
+            }
             AmountValue::MilledSubtypeCount(subtype) => self
                 .state
                 .resolving

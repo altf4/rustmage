@@ -31,6 +31,7 @@ struct AlternatingLibraryPicks {
 pub(super) enum LibrarySelectionCompletion {
     None,
     RememberHandCount,
+    RevealHandsInTurnOrder,
     GainLifeForLegendary(u16),
     RememberEnteredCount(u16),
     MayTransform,
@@ -84,6 +85,7 @@ impl LibraryPickDestination {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct LibrarySelection {
     alternating: Option<AlternatingLibraryPicks>,
+    other_reveal: Option<Box<LibrarySelection>>,
     pub top_land: Option<TopLandStage>,
     pub spec: LibrarySelectionSpec,
     pub owner: Player,
@@ -107,8 +109,16 @@ pub(super) struct LibrarySelection {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl LibrarySelection {
+    pub(super) fn earlier_public_reveal(&self) -> Option<&[ObjectRef]> {
+        self.other_reveal
+            .as_ref()
+            .map(|frame| frame.selected.as_slice())
+            .filter(|cards| !cards.is_empty())
+    }
+
     pub fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
+            + self.other_reveal.as_ref().map_or(0, |other| other.bytes())
             + (self.remaining.len()
                 + self.eligible.len()
                 + self.selected.len()
@@ -132,6 +142,13 @@ pub struct LibrarySelectionView {
     pub available_colors: Option<u8>,
     pub reveal: bool,
     pub public: bool,
+    /// Each player privately sees their own cards while selection proceeds in turn order.
+    #[serde(skip_serializing_if = "is_false")]
+    pub simultaneous_look: bool,
+    /// Other owner's simultaneous look, in library order, when the viewer can see both.
+    /// Candidate actions still belong exclusively to the pending selection.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub other_private_look: Vec<ObjectView>,
     pub destination: &'static str,
     pub remainder: &'static str,
 }
@@ -214,6 +231,7 @@ impl Game {
             // Ineligible hidden cards still take the same first decision. The
             // opponent must not infer landness from public resolution pacing.
             alternating: None,
+            other_reveal: None,
             top_land: Some(stage),
             spec: LibrarySelectionSpec {
                 look: 1,
@@ -314,6 +332,109 @@ impl Game {
         self.start_library_selection_for_owner(item, item.controller, effect, completion)
     }
 
+    pub(super) fn start_each_library_hand_reveal(
+        &mut self,
+        item: &SpellView,
+        look: u16,
+        groups: [u16; 2],
+    ) -> bool {
+        let effect = LibrarySelectionEffect {
+            spec: LibrarySelectionSpec {
+                look,
+                count: LibrarySelectionCount::OnePerKindGroup(groups),
+                filter: LibrarySelectionFilter::Kinds(groups[0] | groups[1]),
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+            look: LibraryLook::Fixed(look),
+            destination: LibraryPickDestination::Hand,
+            public: false,
+            maximum_mana_value: None,
+        };
+        let mut next = None;
+        for owner in [self.state.active.other(), self.state.active] {
+            if self.start_library_selection_for_owner(
+                item,
+                owner,
+                effect,
+                LibrarySelectionCompletion::RevealHandsInTurnOrder,
+            ) {
+                let mut frame = self
+                    .state
+                    .resolving
+                    .as_mut()
+                    .unwrap()
+                    .selection
+                    .take()
+                    .unwrap();
+                frame.other_reveal = next;
+                next = Some(frame);
+            }
+        }
+        let Some(first) = next else { return false };
+        self.state.pending = Pending::EffectLibrarySelection {
+            player: first.owner,
+        };
+        self.state.resolving.as_mut().unwrap().selection = Some(first);
+        true
+    }
+
+    fn finish_each_library_hand_reveal(&mut self) -> bool {
+        let mut frame = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .selection
+            .take()
+            .unwrap();
+        for selected in &frame.selected {
+            self.record_zone_reveal(
+                self.state.objects[selected.card as usize].card,
+                frame.owner,
+                Zone::Library,
+            );
+        }
+        let other = frame.other_reveal.take();
+        if frame.owner == self.state.active
+            && let Some(mut next) = other
+        {
+            next.other_reveal = Some(frame);
+            self.state.pending = Pending::EffectLibrarySelection { player: next.owner };
+            self.state.resolving.as_mut().unwrap().selection = Some(next);
+            return true;
+        }
+        let frames = [other, Some(frame)];
+        let selected: Vec<_> = frames
+            .iter()
+            .flatten()
+            .flat_map(|f| f.selected.iter().map(|r| r.card))
+            .collect();
+        let events = self.move_objects_raw(&selected, Zone::Hand);
+        for event in &events {
+            if event.moved
+                && event.destination == Zone::Hand
+                && !self.state.known_hand.contains(&event.after)
+            {
+                self.state.known_hand.push(event.after);
+            }
+        }
+        self.finish_zone_events(&events, &[]);
+        for group in frames.into_iter().flatten() {
+            let owner = group.owner;
+            if self.library_card_count(owner) > 1 && !group.remaining.is_empty() {
+                self.forget_library_top(owner);
+            } else if let Some(&only) = group.remaining.first()
+                && self.top_library_card(owner) == Some(only.card)
+            {
+                self.remember_private_library_top(owner, owner, only);
+            }
+            self.commit_library_remainder(owner, *group);
+        }
+        false
+    }
+
     pub(super) fn select_target_library_face_down_play(
         &mut self,
         item: &SpellView,
@@ -354,7 +475,8 @@ impl Game {
     ) -> bool {
         let remembers_hand = completion.tracks_hand_selection();
         match completion {
-            LibrarySelectionCompletion::None => {}
+            LibrarySelectionCompletion::None
+            | LibrarySelectionCompletion::RevealHandsInTurnOrder => {}
             LibrarySelectionCompletion::BattlefieldFallbackToHand { .. }
             | LibrarySelectionCompletion::TopLandFallbackToHand => {
                 unreachable!("assigned after the destination choice")
@@ -387,7 +509,11 @@ impl Game {
             completion != LibrarySelectionCompletion::MayTransform
                 || effect.spec.count == LibrarySelectionCount::Fixed(1)
         );
-        let chooser = item.controller;
+        let chooser = if completion == LibrarySelectionCompletion::RevealHandsInTurnOrder {
+            owner
+        } else {
+            item.controller
+        };
         let mut spec = effect.spec;
         if spec.count == LibrarySelectionCount::DistinctNoncreatureSpellTypesThisTurn {
             spec.count = LibrarySelectionCount::DistinctCardTypes(
@@ -472,7 +598,11 @@ impl Game {
                 .position(|&id| self.current_kinds(id) & kinds != 0)
                 .map_or(usize::MAX, |at| at + 1),
         };
-        if spec.remainder == LibraryRemainder::OneToGraveyardThenLastToBottom {
+        if matches!(
+            spec.remainder,
+            LibraryRemainder::OneToGraveyardThenLastToBottom
+                | LibraryRemainder::OneToBottomThenExileLastToPlay
+        ) {
             assert!(limit <= 3);
             assert_eq!(effect.destination, LibraryPickDestination::Hand);
             assert_eq!(spec.count, LibrarySelectionCount::Fixed(1));
@@ -587,6 +717,7 @@ impl Game {
                 available_colors.unwrap().count_ones() as usize
             }
             LibrarySelectionCount::DistinctCardTypes(kinds) => kinds.count_ones() as usize,
+            LibrarySelectionCount::OnePerKindGroup(_) => 2,
             LibrarySelectionCount::DistinctNoncreatureSpellTypesThisTurn => {
                 unreachable!("type mask was sampled when selection began")
             }
@@ -634,7 +765,10 @@ impl Game {
             }
         };
         let maximum = requested.min(eligible.len());
-        let minimum = if spec.optional {
+        let minimum = if spec.optional
+            || (spec.remainder == LibraryRemainder::OneToBottomThenExileLastToPlay
+                && remaining.len() < 3)
+        {
             0
         } else if matches!(spec.count, LibrarySelectionCount::DistinctCardTypes(_)) {
             maximum.min(1)
@@ -643,6 +777,7 @@ impl Game {
         };
         self.state.resolving.as_mut().unwrap().selection = Some(Box::new(LibrarySelection {
             alternating: None,
+            other_reveal: None,
             top_land: None,
             spec,
             owner,
@@ -883,6 +1018,18 @@ impl Game {
             }
         }
         match frame.spec.count {
+            LibrarySelectionCount::OnePerKindGroup([first, second]) => {
+                let kinds = self.current_kinds(object.card);
+                match frame.selected.as_slice() {
+                    [] => kinds & (first | second) != 0,
+                    [previous] => {
+                        let earlier = self.current_kinds(previous.card);
+                        earlier & first != 0 && kinds & second != 0
+                            || earlier & second != 0 && kinds & first != 0
+                    }
+                    _ => false,
+                }
+            }
             LibrarySelectionCount::DistinctCardTypes(kinds) => {
                 let masks: Vec<_> = frame
                     .selected
@@ -986,10 +1133,16 @@ impl Game {
         let resolution = self.state.resolving.as_mut().unwrap();
         let chooser = resolution.item.controller;
         let f = resolution.selection.as_mut().unwrap();
+        if f.completion == LibrarySelectionCompletion::RevealHandsInTurnOrder {
+            return self.finish_each_library_hand_reveal();
+        }
         if f.spec.remainder == LibraryRemainder::OneToGraveyardThenLastToBottom
             && f.destination == LibraryPickDestination::Hand
         {
             return self.continue_library_graveyard_then_bottom(chooser);
+        }
+        if f.spec.remainder == LibraryRemainder::OneToBottomThenExileLastToPlay {
+            return self.continue_hand_bottom_exile(chooser);
         }
         if f.top_land == Some(TopLandStage::HandThenLands) {
             let owner = f.owner;
@@ -1156,6 +1309,59 @@ impl Game {
         } else {
             self.state.pending = Pending::EffectLibrarySelection { player: chooser };
             true
+        }
+    }
+
+    fn continue_hand_bottom_exile(&mut self, chooser: Player) -> bool {
+        let mut frame = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .selection
+            .take()
+            .unwrap();
+        frame
+            .remaining
+            .retain(|&card| exact_library_card(&self.state.objects, frame.owner, card));
+        match frame.destination {
+            LibraryPickDestination::Hand => {
+                self.library_selected_to_hand(&frame);
+                frame
+                    .remaining
+                    .retain(|&card| exact_library_card(&self.state.objects, frame.owner, card));
+                if frame.remaining.is_empty() {
+                    return false;
+                }
+                frame.selected.clear();
+                frame.destination = LibraryPickDestination::Bottom;
+                frame.eligible.clone_from(&frame.remaining);
+                // With two cards left, both available destinations must receive a card.
+                frame.minimum = usize::from(frame.remaining.len() == 2);
+                self.state.resolving.as_mut().unwrap().selection = Some(frame);
+                self.state.pending = Pending::EffectLibrarySelection { player: chooser };
+                true
+            }
+            LibraryPickDestination::Bottom => {
+                self.bottom_selected_library_cards(frame.owner, &frame.selected);
+                debug_assert!(frame.remaining.len() <= 1);
+                frame.selected = std::mem::take(&mut frame.remaining);
+                frame.destination = LibraryPickDestination::ExilePlayThisTurn;
+                frame.spec.remainder = LibraryRemainder::Keep;
+                self.state.resolving.as_mut().unwrap().selection = Some(frame);
+                self.commit_library_selection();
+                false
+            }
+            _ => unreachable!("hand/bottom/exile continuation requires the first or second stage"),
+        }
+    }
+
+    fn bottom_selected_library_cards(&mut self, owner: Player, cards: &[ObjectRef]) {
+        let previous = self.top_library_card(owner);
+        self.place_library_bottom(owner, cards);
+        if self.top_library_card(owner) != previous {
+            self.forget_library_top(owner);
+            self.library_top_changed(owner);
         }
     }
 
@@ -1402,6 +1608,9 @@ impl Game {
                 self.commit_plotted_move(event);
             }
         }
+        if f.destination == LibraryPickDestination::Bottom {
+            self.bottom_selected_library_cards(owner, &f.selected);
+        }
         if f.destination == LibraryPickDestination::Top {
             let library = &mut self.state.players[owner.index()].library;
             library.retain(|id| !ids.contains(id));
@@ -1528,6 +1737,9 @@ impl Game {
             }));
         }
         match f.spec.remainder {
+            LibraryRemainder::OneToBottomThenExileLastToPlay => {
+                unreachable!("handled by staged choices")
+            }
             LibraryRemainder::OneToGraveyardThenLastToBottom => {
                 if !f.remaining.is_empty() {
                     self.place_library_bottom(owner, &f.remaining);
@@ -1773,8 +1985,24 @@ impl Game {
     }
     pub(super) fn library_selection_view(&self, viewer: Player) -> Option<LibrarySelectionView> {
         let resolution = self.state.resolving.as_ref()?;
-        let f = resolution.selection.as_ref()?;
-        let chooser = self.shares_information(viewer, resolution.item.controller);
+        let current = resolution.selection.as_ref()?;
+        let (f, chooser) =
+            if current.completion == LibrarySelectionCompletion::RevealHandsInTurnOrder {
+                let frame = if self.shares_information(viewer, current.owner) {
+                    current
+                } else {
+                    current
+                        .other_reveal
+                        .as_ref()
+                        .filter(|other| self.shares_information(viewer, other.owner))?
+                };
+                (frame, true)
+            } else {
+                (
+                    current,
+                    self.shares_information(viewer, resolution.item.controller),
+                )
+            };
         let can_look = chooser || f.public;
         let private_picks = !chooser
             && f.public
@@ -1846,6 +2074,27 @@ impl Game {
             available_colors: f.available_colors,
             reveal: f.spec.reveal,
             public: f.public,
+            simultaneous_look: f.completion == LibrarySelectionCompletion::RevealHandsInTurnOrder,
+            other_private_look: current
+                .other_reveal
+                .as_deref()
+                .filter(|other| {
+                    self.shares_information(viewer, current.owner)
+                        && self.shares_information(viewer, other.owner)
+                })
+                .into_iter()
+                .flat_map(|other| {
+                    self.state.players[other.owner.index()]
+                        .library
+                        .iter()
+                        .rev()
+                        .filter(|&&id| {
+                            let exact = self.object_ref(id);
+                            other.remaining.contains(&exact) || other.selected.contains(&exact)
+                        })
+                        .map(|&id| self.object_view(id))
+                })
+                .collect(),
             destination: match f.destination {
                 _ if f
                     .alternating
@@ -1873,6 +2122,7 @@ impl Game {
                 LibraryPickDestination::BattlefieldTappedAttacking => {
                     "battlefield_tapped_attacking"
                 }
+                LibraryPickDestination::Bottom => "bottom",
                 LibraryPickDestination::Top => "top",
                 LibraryPickDestination::Hideaway => "hideaway",
                 LibraryPickDestination::Exile => "exile",
@@ -1886,6 +2136,9 @@ impl Game {
             remainder: match f.spec.remainder {
                 LibraryRemainder::OneToGraveyardThenLastToBottom => {
                     "one_to_graveyard_then_last_to_bottom"
+                }
+                LibraryRemainder::OneToBottomThenExileLastToPlay => {
+                    "one_to_bottom_then_exile_last_to_play"
                 }
                 LibraryRemainder::Keep => "keep",
                 LibraryRemainder::OptionalGraveyard => "optional_graveyard",

@@ -384,7 +384,13 @@ impl Game {
         )
     }
     pub(super) fn register_target_death(&mut self, item: &SpellView, kind: StackKind) {
-        let Some(bound) = item.targets.first().copied() else {
+        let group = self.state.resolving.as_ref().unwrap().target_group;
+        let Some(bound) = item
+            .targets
+            .iter()
+            .find(|bound| bound.group == group)
+            .copied()
+        else {
             return;
         };
         let Some(object) = bound.object else {

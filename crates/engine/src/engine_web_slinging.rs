@@ -85,6 +85,7 @@ pub(super) enum PaidCastAlternative {
     Cleave(ManaCost),
     WebSlinging(ManaCost),
     BeamMeUp(ManaCost),
+    Printed(ManaCost),
     Treasure(ManaCost),
     Source { provider: ObjectRef, cost: ManaCost },
     Evidence { provider: ObjectRef, threshold: u64 },
@@ -98,6 +99,7 @@ impl PaidCastAlternative {
             Self::Cleave(cost)
             | Self::WebSlinging(cost)
             | Self::BeamMeUp(cost)
+            | Self::Printed(cost)
             | Self::Treasure(cost)
             | Self::Source { cost, .. } => cost,
             Self::Evidence { .. } => ManaCost::ZERO,
@@ -119,8 +121,11 @@ impl PaidCastAlternative {
             return;
         }
         announcement.origin_alternative_cost = Some(self.mana_base());
-        announcement.item.cast.as_mut().unwrap().treasure_mana_only =
-            matches!(self, Self::Treasure(_));
+        let cast = announcement.item.cast.as_mut().unwrap();
+        cast.treasure_mana_only = matches!(self, Self::Treasure(_));
+        if let Self::Printed(cost) = self {
+            cast.printed_mana_alternative = Some(cost);
+        }
         if let Some(threshold) = self.evidence_threshold() {
             announcement.add_origin_evidence_cost(threshold);
         }
@@ -135,12 +140,16 @@ impl PaidCastAlternative {
                 PaidCastOrigin::BeamMeUpGranted(provider) => CastMethod::BeamMeUpGranted(provider),
                 _ => CastMethod::BeamMeUp,
             },
-            Self::Source { .. } | Self::Evidence { .. } | Self::Treasure(_) => match origin {
-                PaidCastOrigin::LinkedExileCounters { .. } => CastMethod::LinkedExileCounterCost,
-                PaidCastOrigin::GraveyardAdditional => CastMethod::GraveyardAdditionalCosts,
-                PaidCastOrigin::GraveyardCounters => CastMethod::GraveyardCounterCost,
-                _ => CastMethod::Normal,
-            },
+            Self::Source { .. } | Self::Evidence { .. } | Self::Treasure(_) | Self::Printed(_) => {
+                match origin {
+                    PaidCastOrigin::LinkedExileCounters { .. } => {
+                        CastMethod::LinkedExileCounterCost
+                    }
+                    PaidCastOrigin::GraveyardAdditional => CastMethod::GraveyardAdditionalCosts,
+                    PaidCastOrigin::GraveyardCounters => CastMethod::GraveyardCounterCost,
+                    _ => CastMethod::Normal,
+                }
+            }
         }
     }
 }
@@ -493,6 +502,16 @@ impl Game {
         else {
             return false;
         };
+        let offers_normal_mana = origin != PaidCastOrigin::PaidResolution
+            || self
+                .state
+                .resolution_free_casts
+                .as_ref()
+                .is_some_and(|offer| {
+                    offer.paid.is_some()
+                        && offer.alternative_cost.is_none()
+                        && !offer.discard_instead_of_mana
+                });
         let cleave = definition.cleave().filter(|_| {
             !matches!(
                 origin,
@@ -501,30 +520,13 @@ impl Game {
                     | PaidCastOrigin::LibraryTop { .. }
             ) && (origin != PaidCastOrigin::GraveyardAdditional
                 || physical.self_graveyard_alternative_mana().is_none())
-                && (origin != PaidCastOrigin::PaidResolution
-                    || self
-                        .state
-                        .resolution_free_casts
-                        .as_ref()
-                        .is_some_and(|offer| {
-                            offer.paid.is_some()
-                                && offer.alternative_cost.is_none()
-                                && !offer.discard_instead_of_mana
-                        }))
+                && offers_normal_mana
         });
         let blitz = (origin == PaidCastOrigin::PaidResolution
             && face == CastFace::Normal
-            && self
-                .state
-                .resolution_free_casts
-                .as_ref()
-                .is_some_and(|offer| {
-                    offer.paid.is_some()
-                        && offer.alternative_cost.is_none()
-                        && !offer.discard_instead_of_mana
-                }))
-        .then(|| definition.blitz_spec())
-        .flatten();
+            && offers_normal_mana)
+            .then(|| definition.blitz_spec())
+            .flatten();
         let beam = (origin == PaidCastOrigin::BeamMeUp)
             .then(|| definition.beam_me_up_cost())
             .flatten();
@@ -537,20 +539,31 @@ impl Game {
         } else {
             Vec::new()
         };
-        let treasure = definition
+        let mut intrinsic = Vec::new();
+        for fragment in definition
             .static_ability_groups()
             .iter()
             .flat_map(|group| group.fragments)
-            .find_map(|fragment| match *fragment {
-                StaticAbilityFragment::SelfTreasureManaAlternative(cost) => Some(cost),
-                _ => None,
-            });
+        {
+            let choice = match *fragment {
+                StaticAbilityFragment::SelfTreasureManaAlternative(cost) => {
+                    PaidCastAlternative::Treasure(cost)
+                }
+                StaticAbilityFragment::SelfAlternativeManaCost(cost) if offers_normal_mana => {
+                    PaidCastAlternative::Printed(cost)
+                }
+                _ => continue,
+            };
+            if !intrinsic.contains(&choice) {
+                intrinsic.push(choice);
+            }
+        }
         if beam.is_none()
             && !granted_beam
             && web.is_empty()
             && blitz.is_none()
             && cleave.is_none()
-            && treasure.is_none()
+            && intrinsic.is_empty()
             && cast_alternatives.is_empty()
         {
             return false;
@@ -576,7 +589,7 @@ impl Game {
                 .map(PaidCastAlternative::WebSlinging)
                 .chain(blitz.map(PaidCastAlternative::Blitz))
                 .chain(cleave.map(|spec| PaidCastAlternative::Cleave(spec.mana)))
-                .chain(treasure.map(PaidCastAlternative::Treasure))
+                .chain(intrinsic)
                 .chain(cast_alternatives.iter().copied())
                 .collect()
         };
@@ -658,6 +671,13 @@ impl Game {
                         provider,
                         face,
                         threshold,
+                        flash_surcharge,
+                        origin,
+                    },
+                    PaidCastAlternative::Printed(_) => Action::AnnouncePrintedManaAlternative {
+                        object: self.object_ref(card),
+                        face,
+                        cost,
                         flash_surcharge,
                         origin,
                     },

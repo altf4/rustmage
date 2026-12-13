@@ -1,0 +1,60 @@
+{
+  "name": "Introduction to Annihilation",
+  "catalogue_id": 8698,
+  "oracle_id": "60e36f86-e284-468e-8073-07f19a3ed65e",
+  "facts_sha256": "cbe8ed81174557eca1aaf323d363fa3e7a050bc8223a574daa9b653d85aa1ad1",
+  "physical_metadata_sha256": "1cccb0808b9f9e2abff550b8da7f9b1e4689c0338198cf2c2ea9a0cc08f10611",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IntroductionToAnnihilation.java",
+  "java_sha256": "1fea9eb41f4e1a98b5c54a0b9c8b51c10d922ac8807ffad3207567cc1f013ee8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardTargetControllerEffect.java",
+      "sha256": "126d91b2b70a45daae18a40987a425e1d275f1a95d8aae0167c1ebae83c6049e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetNonlandPermanent.java",
+      "sha256": "6e4720e1386bdaa8f84eaf97cc8d6646845307f0be8697190c25cd1285ba598a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "b0bc4682-bcaf-4f51-be0b-9f2851a16e3b",
+    "set": "stx",
+    "collector_number": "3",
+    "uri": "https://scryfall.com/card/stx/3/introduction-to-annihilation?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b0bc4682-bcaf-4f51-be0b-9f2851a16e3b",
+    "type_line": "Sorcery — Lesson",
+    "oracle_text_sha256": "f878d6c9bf701e1127aa65d6fb149cd929505893fcaf4d699c7591637a547ff4",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

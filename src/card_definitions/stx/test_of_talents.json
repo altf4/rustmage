@@ -1,0 +1,55 @@
+{
+  "name": "Test of Talents",
+  "catalogue_id": 8753,
+  "oracle_id": "d808262d-43ca-46f8-ab8b-b584773f9c58",
+  "facts_sha256": "46f5306a9c2beaf9b8916e7bbc615dece5180c57a3737eb063277b6da4435fbe",
+  "physical_metadata_sha256": "f10abda02589868651da210c0df41c2700752c09f11338dbd3cbefec132e1df6",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TestOfTalents.java",
+  "java_sha256": "c1ea0d054bb5340cace80bc148b6562340de925b1a2bf309ce9698570cb9635e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetAndSearchGraveyardHandLibraryEffect.java",
+      "sha256": "1de6a2adb3709d867b63f466708daf8fe85e1609fbac49061a0ffe2723c6080e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "6e2b6236-b40c-430c-98b0-7940b942657a",
+    "set": "stx",
+    "collector_number": "59",
+    "uri": "https://scryfall.com/card/stx/59/test-of-talents?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6e2b6236-b40c-430c-98b0-7940b942657a",
+    "type_line": "Instant",
+    "oracle_text_sha256": "e72cafa3e1ac65a806e54835f36790fce69d6fe0dec4ea8416a20b5ff735bd6c",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

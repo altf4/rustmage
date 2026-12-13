@@ -9,7 +9,10 @@ pub(super) enum PaidGraveyardGrant {
         repeat_with_forage: bool,
     },
     InstantSorceryAnyGraveyard,
-    ExactCard(ObjectRef),
+    ExactCard {
+        object: ObjectRef,
+        own_creature_target_surcharge: u32,
+    },
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -30,10 +33,22 @@ pub struct PaidGraveyardCastPermission {
     /// An exact targeted card the player owns. Its spell is redirected to exile.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exact_card: Option<ObjectRef>,
+    /// Generic increase on this cast route unless the spell targets a creature its caster controls.
+    #[serde(skip_serializing_if = "crate::engine::is_zero_u32")]
+    pub own_creature_target_surcharge: u32,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Announcement {
+    pub(super) fn own_creature_target_surcharge(&self) -> u32 {
+        match self.limited_cast_permission.as_deref() {
+            Some(LimitedCastPermission::PaidGraveyard(grant)) => {
+                grant.own_creature_target_surcharge
+            }
+            _ => 0,
+        }
+    }
+
     pub(super) fn set_paid_graveyard_cast_permission(
         &mut self,
         permission: PaidGraveyardCastPermission,
@@ -67,9 +82,8 @@ impl Game {
                 additional_types,
                 repeat_with_forage,
             } => (entry_counter, additional_types, repeat_with_forage),
-            PaidGraveyardGrant::InstantSorceryAnyGraveyard | PaidGraveyardGrant::ExactCard(_) => {
-                (None, &[][..], false)
-            }
+            PaidGraveyardGrant::InstantSorceryAnyGraveyard
+            | PaidGraveyardGrant::ExactCard { .. } => (None, &[][..], false),
         };
         assert!(
             additional_types
@@ -94,8 +108,15 @@ impl Game {
                     PaidGraveyardGrant::InstantSorceryAnyGraveyard
                 ),
                 exact_card: match grant {
-                    PaidGraveyardGrant::ExactCard(card) => Some(card),
+                    PaidGraveyardGrant::ExactCard { object, .. } => Some(object),
                     _ => None,
+                },
+                own_creature_target_surcharge: match grant {
+                    PaidGraveyardGrant::ExactCard {
+                        own_creature_target_surcharge,
+                        ..
+                    } => own_creature_target_surcharge,
+                    _ => 0,
                 },
             });
     }

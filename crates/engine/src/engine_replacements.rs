@@ -489,6 +489,11 @@ pub(super) enum TokenCompletion {
     CounterOtherWizards,
     Suspect,
     RememberEntrants,
+    /// Only tokens actually created from this recipe acquire these exile links.
+    LinkExilesToCopiedTrigger {
+        group: std::num::NonZeroU32,
+        exiled: Box<[ObjectRef]>,
+    },
     RecordCreatedAura,
     Counters {
         kind: CounterKind,
@@ -573,7 +578,10 @@ impl TokenCompletion {
                 std::mem::size_of::<RoleReflexiveCompletion>() + c.item.owned_bytes()
             }
             TokenCompletion::RoleAttachMany(recipients) => {
-                recipients.len() * std::mem::size_of::<ObjectRef>()
+                std::mem::size_of_val(recipients.as_slice())
+            }
+            TokenCompletion::LinkExilesToCopiedTrigger { exiled, .. } => {
+                std::mem::size_of_val(exiled.as_ref())
             }
             _ => 0,
         }
@@ -4913,6 +4921,7 @@ impl Game {
                                     TokenCompletion::CounterOtherWizards
                                         | TokenCompletion::Suspect
                                         | TokenCompletion::RememberEntrants
+                                        | TokenCompletion::LinkExilesToCopiedTrigger { .. }
                                         | TokenCompletion::RecordCreatedAura
                                         | TokenCompletion::AttackThisCombat
                                         | TokenCompletion::AnimateNoncreatures(_)
@@ -5010,6 +5019,30 @@ impl Game {
                 self.on_battlefield(object.card) && self.object_ref(object.card) == *object
             })
             .collect();
+        if let TokenCompletion::LinkExilesToCopiedTrigger { group, exiled } = completion {
+            // Interning preserves cohort partitions and may reuse the original template's timestamp.
+            let cohort = self.state.copied_trigger_groups.as_ref().unwrap()
+                [(group.get() - 1) as usize]
+                .templates()
+                .last()
+                .expect("added linked trigger")
+                .cohort;
+            for token in created {
+                let original = self
+                    .temporary_copy_row(token)
+                    .map_or_else(|| self.copy_recipe(token), |row| row.original_recipe);
+                if original.and_then(|recipe| recipe.copied_trigger_group) == Some(group) {
+                    for &card in &exiled {
+                        if self.object_ref(card.card) == card
+                            && self.state.objects[card.card as usize].zone == Zone::Exile
+                        {
+                            self.link_exile_with_cohort(token, None, Some(cohort), card);
+                        }
+                    }
+                }
+            }
+            return;
+        }
         if matches!(completion, TokenCompletion::RememberEntrants) {
             self.state.resolving.as_mut().unwrap().remembered_objects =
                 (!created.is_empty()).then(|| created.into());

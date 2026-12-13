@@ -37,6 +37,7 @@ pub(super) struct LinkedExilePaidCast {
     pub grants_flash: bool,
     pub spend_any_mana: bool,
     pub life_instead_of_mana: bool,
+    pub exile_on_graveyard: bool,
     pub usage: Option<LinkedExilePaidUse>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -541,6 +542,7 @@ impl Game {
                 grants_flash: false,
                 spend_any_mana: false,
                 life_instead_of_mana: false,
+                exile_on_graveyard: false,
                 usage: Some(LinkedExilePaidUse::Collection {
                     ability_origin: self.copy_ability_origin(source),
                 }),
@@ -557,6 +559,7 @@ impl Game {
                 grants_flash: false,
                 spend_any_mana: false,
                 life_instead_of_mana: false,
+                exile_on_graveyard: false,
                 usage: Some(LinkedExilePaidUse::Class {
                     ability_origin: origin,
                     minimum_class_level: level,
@@ -579,6 +582,7 @@ impl Game {
                         grants_flash: false,
                         spend_any_mana: false,
                         life_instead_of_mana: false,
+                        exile_on_graveyard: false,
                         usage: None,
                     },
                     StaticAbilityFragment::LinkedExilePaidCastOnOwnTurnWithFlash
@@ -590,6 +594,7 @@ impl Game {
                             grants_flash: true,
                             spend_any_mana: true,
                             life_instead_of_mana: false,
+                            exile_on_graveyard: false,
                             usage: None,
                         }
                     }
@@ -948,7 +953,7 @@ impl Game {
             }
             _ => None,
         });
-        cast.exile_on_graveyard = false;
+        cast.exile_on_graveyard = permission.is_some_and(|grant| grant.exile_on_graveyard);
         cast.stash_origin = false;
     }
 

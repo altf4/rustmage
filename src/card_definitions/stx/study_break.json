@@ -1,0 +1,60 @@
+{
+  "name": "Study Break",
+  "catalogue_id": 8730,
+  "oracle_id": "7aae7c7b-0b31-4b48-a8d3-81c913f604cf",
+  "facts_sha256": "53b17bff723483e3ce33ca44af0fbbef26e365d1fd748f12d65ac6ddc8af2d8e",
+  "physical_metadata_sha256": "ee663dbb34e8c91001b58954681d5088ead084a2df1f7b3f14a668b4c6c11cb7",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/StudyBreak.java",
+  "java_sha256": "cbbc6ac35c863527bb7a45dd8ab761a89807075e6af0744a0edc215cf9d107eb",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LearnEffect.java",
+      "sha256": "9109bc2c6a46486757d0ff61e58c5ac5c8688d19ffcafe474f0348070dbbd9a5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TapTargetEffect.java",
+      "sha256": "b5034a8802be9867ee395d5222aa4d7574fd79e9a2746ae746eb94cbc77139bb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/OpenSideboardHint.java",
+      "sha256": "bb32deb56fbb33da531a10de25630498df826bb287d3e28413d2817e9c627f99"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "ef7cd813-0781-4fd7-8748-2716e1eeb4b9",
+    "set": "stx",
+    "collector_number": "34",
+    "uri": "https://scryfall.com/card/stx/34/study-break?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ef7cd813-0781-4fd7-8748-2716e1eeb4b9",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a5ee475dddba98a5bb2e1dc967c0f1783cac4e3f8e1c697c207b450e0ba1771a",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

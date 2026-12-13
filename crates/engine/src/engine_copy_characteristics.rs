@@ -396,6 +396,57 @@ impl Game {
         })
     }
 
+    pub(super) fn exile_death_and_copy_with_linked_trigger(
+        &mut self,
+        item: &SpellView,
+        exceptions: CopyExceptions,
+        ability: u16,
+    ) {
+        if !self.can_exile_death_copy_cards(item) {
+            return;
+        }
+        let event = item.event_object.as_ref().unwrap();
+        let EventObjectFacts::DeathCopy(facts) = &event.facts else {
+            unreachable!("validated death recipe");
+        };
+        let recipe = facts.recipe.with_exceptions(exceptions);
+        let moves = event
+            .graveyard_objects()
+            .map(|object| (object, Zone::Exile))
+            .collect::<Vec<_>>();
+        let Some(events) = self
+            .plan_atomic_zone_cost(&moves)
+            .and_then(|plans| self.commit_atomic_zone_cost(plans))
+        else {
+            return;
+        };
+        let exiled = events
+            .iter()
+            .filter(|event| event.moved && event.destination == Zone::Exile)
+            .flat_map(ZoneChange::objects_after)
+            .collect::<Box<[_]>>();
+        self.finish_zone_events(&events, &[]);
+        if exiled.is_empty() || !recipe.can_create_token() {
+            return;
+        }
+        let template = CopiedTriggerTemplate {
+            definition: item.trigger_definition(),
+            ability,
+            kind: CopiedTriggerKind::Program,
+            cohort: self.next_role_timestamp(),
+        };
+        let recipe = self.recipe_with_triggers(recipe, [template]);
+        self.stage_copy_creation_inner(
+            item.controller,
+            recipe,
+            1,
+            replacements::TokenCompletion::LinkExilesToCopiedTrigger {
+                group: recipe.copied_trigger_group.expect("added trigger group"),
+                exiled,
+            },
+        );
+    }
+
     pub(super) fn pay_life_exile_death_and_copy(
         &mut self,
         item: &SpellView,

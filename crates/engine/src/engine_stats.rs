@@ -24,12 +24,14 @@ impl Game {
                 && matches!(
                     ability.condition.event(),
                     TriggerCondition::SpellCast { .. }
+                        | TriggerCondition::InstantSorceryCastOrCopied(_)
                         | TriggerCondition::SpellCastOrLandPlayed
                         | TriggerCondition::SpellCastOrLandPlayedBy(_)
                         | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
                         | TriggerCondition::EnchantedPlayerCastsChosenName
                         | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
+                        | TriggerCondition::OpponentCastsChosenName
                         | TriggerCondition::ModalSpellCastByYou
                         | TriggerCondition::FaceDilemma(_)
                         | TriggerCondition::FirstSpellKindOrOtherCreatureType { .. }
@@ -238,6 +240,7 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::CreatureAttacksYou { .. }
                     | TriggerCondition::CreaturesAttackYou
+                    | TriggerCondition::OpponentAttacksYourPlaneswalkers
                     | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
                     | TriggerCondition::PlayerAttacksWithAtLeast(_)
                     | TriggerCondition::OpponentAttacked
@@ -263,6 +266,7 @@ impl Game {
                     | TriggerCondition::ControlledSubtypeAttacksAny(_)
                     | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
+                    | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
@@ -314,6 +318,7 @@ impl Game {
                     | TriggerCondition::DiscardedKinds { .. }
                     | TriggerCondition::DiscardedSubtypeOrDisturb(_)
                     | TriggerCondition::DiscardedKindsOneOrMore { .. }
+                    | TriggerCondition::DiscardedOneOrMoreExcludingKinds { .. }
             )
         }) {
             register(&mut self.state.discard_sources);
@@ -380,6 +385,7 @@ impl Game {
                     | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                     | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
+                    | TriggerCondition::CardsPutIntoExile
                     | TriggerCondition::OtherControlledNonlandReturnedToOwnersHand
                     | TriggerCondition::NoncreaturePermanentsReturnedToHand
                     | TriggerCondition::DamagedCreatureDies
@@ -445,12 +451,14 @@ impl Game {
                     ability.condition.event(),
                     TriggerCondition::SpellCast { .. }
                         | TriggerCondition::SpellCastUsingSourceMana(_)
+                        | TriggerCondition::InstantSorceryCastOrCopied(_)
                         | TriggerCondition::SpellCastOrLandPlayed
                         | TriggerCondition::SpellCastOrLandPlayedBy(_)
                         | TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
                         | TriggerCondition::EnchantedPlayerCastsChosenName
                         | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                         | TriggerCondition::OpponentCastsOrActivatesChosenName
+                        | TriggerCondition::OpponentCastsChosenName
                         | TriggerCondition::ModalSpellCastByYou
                         | TriggerCondition::FaceDilemma(_)
                         | TriggerCondition::FirstSpellKindOrOtherCreatureType { .. }
@@ -527,9 +535,11 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GraveyardCardsCannotBeTargeted
                             | crate::cards::StaticAbilityFragment::GraveyardPermanentEntryProhibited
                             | crate::cards::StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
+                            | crate::cards::StaticAbilityFragment::ControllerCannotCastPermanentSpells
                             | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }
                             | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceLifeCost(_)
                             | crate::cards::StaticAbilityFragment::SpellCostPerTarget { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledSpellsTargetingCreatureReduction(_)
                             | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)
                             | crate::cards::StaticAbilityFragment::NamedActivationGenericIncrease(_)
                             | crate::cards::StaticAbilityFragment::SourceManaActivationAdditionalLife(_)
@@ -678,7 +688,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::SourceGraveyardBonus { .. }
                             | crate::cards::StaticAbilityFragment::ConditionalCreatureModifier { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureCounterRule { .. }
-                            | crate::cards::StaticAbilityFragment::CreatureGroupBonus { .. }
+                            | crate::cards::StaticAbilityFragment::CreatureGroupBonus { .. } | crate::cards::StaticAbilityFragment::CreatureGroupTapStateBonus { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesWithCounterBonus { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesWithManaValueAtMostBonus { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureKindBonus { .. }
@@ -726,6 +736,7 @@ impl Game {
                         | crate::cards::ZoneReplacementRule::ExileOpponentGraveyardCards
                         | crate::cards::ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeath { .. }
+                        | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { .. }
                         | crate::cards::ZoneReplacementRule::ExileCreatureDamagedByController
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeathLinked
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeathPlain
@@ -782,6 +793,7 @@ impl Game {
             || zone_replacements::card_provides_prevention(self.state.objects[id as usize].card)
             || self.state.objects[id as usize].card.graveyard_activation_scope().is_some()
             || self.state.objects[id as usize].card.inherits_creature_activations()
+            || self.state.objects[id as usize].card.grants_other_walkers_loyalty()
             || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::SourceMaxSpeedActivation(_) | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerActivation(_) | crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit | crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit)))
             || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group|
                 group.fragments.iter().any(|fragment| matches!(fragment,

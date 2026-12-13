@@ -11,6 +11,8 @@ pub struct PlayerCastGrantsView {
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub next_spell_generic_reduction: u64,
     #[serde(skip_serializing_if = "is_zero_u64")]
+    pub next_instant_sorcery_generic_reduction: u64,
+    #[serde(skip_serializing_if = "is_zero_u64")]
     pub face_down_generic_reduction: u64,
     pub next_red_or_green_creature_free: u64,
     pub next_spell_uncounterable: bool,
@@ -204,6 +206,15 @@ impl Game {
         }
     }
 
+    pub(super) fn reduce_next_instant_sorcery_cost(&mut self, player: Player, amount: u128) {
+        if amount != 0 {
+            let grants = &mut self.player_turn_cast_grants_mut(player).ordinary;
+            grants.next_instant_sorcery_generic_reduction = grants
+                .next_instant_sorcery_generic_reduction
+                .saturating_add(u64::try_from(amount).unwrap_or(u64::MAX));
+        }
+    }
+
     pub(super) fn grant_artifact_spell_reduction(&mut self, player: Player, amount: u32) {
         if amount == 0 {
             return;
@@ -267,6 +278,9 @@ impl Game {
             0
         };
         let mut generic = artifact.saturating_add(row.ordinary.next_spell_generic_reduction);
+        if kinds & (4 | 8) != 0 {
+            generic = generic.saturating_add(row.ordinary.next_instant_sorcery_generic_reduction);
+        }
         if row.ordinary.face_down_generic_reduction != 0
             && card == manifest::FaceDownCause::Disguise.definition()
         {
@@ -292,10 +306,13 @@ impl Game {
                 .player_cast_grants_view(player.index())
                 .is_some_and(|row| row.next_red_or_green_creature_free > 0)
     }
-    pub(super) fn consume_turn_cast_grants(&mut self, player: Player, card: Card) {
+    pub(super) fn consume_turn_cast_grants(&mut self, player: Player, card: Card, kinds: u16) {
         if let Some(rows) = self.state.turn_cast_grants.as_mut() {
             let row = &mut rows[player.index()].ordinary;
             row.next_spell_generic_reduction = 0;
+            if kinds & (4 | 8) != 0 {
+                row.next_instant_sorcery_generic_reduction = 0;
+            }
             if Self::turn_free_creature_matches(card) {
                 row.next_red_or_green_creature_free = 0;
             }

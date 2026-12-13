@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "469b86cfb0cf56f26b91c439297a92b216630863c8529766a1b43f54075b9796",
+  "catalogue_version": "487f07e6e9ec4668257bed0b762ace575a5ef155f45ad461a78d9e06fa922ffd",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7851,
-  "token_definitions": 319,
-  "emblem_definitions": 28,
+  "implemented_total": 8121,
+  "token_definitions": 323,
+  "emblem_definitions": 30,
   "adventure_definitions": 75,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -62990,6 +62990,2166 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/afr/treasure_vault.rs",
       "set": "afr"
+    },
+    {
+      "name": "Environmental Sciences",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/environmental_sciences.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Expanded Anatomy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/expanded_anatomy.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Introduction to Annihilation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/introduction_to_annihilation.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Introduction to Prophecy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/introduction_to_prophecy.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Mascot Exhibition",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/mascot_exhibition.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Wandering Archaic // Explore the Vastlands",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/wandering_archaic_explore_the_vastlands.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Academic Probation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/academic_probation.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Ageless Guardian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/ageless_guardian.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Beaming Defiance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/beaming_defiance.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Clever Lumimancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/clever_lumimancer.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Combat Professor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/combat_professor.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Defend the Campus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/defend_the_campus.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Detention Vortex",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/detention_vortex.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Devastating Mastery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/devastating_mastery.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Dueling Coach",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/dueling_coach.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Eager First-Year",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/eager_first_year.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Elite Spellbinder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/elite_spellbinder.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Expel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/expel.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Guiding Voice",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/guiding_voice.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Leonin Lightscribe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/leonin_lightscribe.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Mavinda, Students' Advocate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/mavinda_students_advocate.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Pilgrim of the Ages",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/pilgrim_of_the_ages.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Pillardrop Rescuer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/pillardrop_rescuer.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Professor of Symbology",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/professor_of_symbology.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Reduce to Memory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/reduce_to_memory.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Secret Rendezvous",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/secret_rendezvous.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Semester's End",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/semester_s_end.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Show of Confidence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/show_of_confidence.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Sparring Regimen",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/sparring_regimen.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Star Pupil",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/star_pupil.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Stonebinder's Familiar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/stonebinder_s_familiar.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Stonerise Spirit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/stonerise_spirit.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Strict Proctor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/strict_proctor.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Study Break",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/study_break.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Thunderous Orator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/thunderous_orator.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Arcane Subtraction",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/arcane_subtraction.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Archmage Emeritus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/archmage_emeritus.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Bury in Books",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/bury_in_books.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Divide by Zero",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/divide_by_zero.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Dream Strix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/dream_strix.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Frost Trickster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/frost_trickster.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Ingenious Mastery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/ingenious_mastery.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Kelpie Guide",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/kelpie_guide.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Mentor's Guidance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/mentor_s_guidance.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Mercurial Transformation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/mercurial_transformation.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Multiple Choice",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/multiple_choice.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Pop Quiz",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/pop_quiz.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Reject",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/reject.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Resculpt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/resculpt.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Serpentine Curve",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/serpentine_curve.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Snow Day",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/snow_day.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Solve the Equation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/solve_the_equation.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Soothsayer Adept",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/soothsayer_adept.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Symmetry Sage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/symmetry_sage.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Teachings of the Archaics",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/teachings_of_the_archaics.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Tempted by the Oriq",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/tempted_by_the_oriq.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Test of Talents",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/test_of_talents.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Vortex Runner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/vortex_runner.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Waterfall Aerialist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/waterfall_aerialist.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Wormhole Serpent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/wormhole_serpent.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Arrogant Poet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/arrogant_poet.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Baleful Mastery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/baleful_mastery.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Brackish Trudge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/brackish_trudge.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Callous Bloodmage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/callous_bloodmage.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Confront the Past",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/confront_the_past.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Crushing Disappointment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/crushing_disappointment.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Essence Infusion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/essence_infusion.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Eyetwitch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/eyetwitch.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Flunk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/flunk.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Go Blank",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/go_blank.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Hunt for Specimens",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/hunt_for_specimens.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Lash of Malice",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/lash_of_malice.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Leech Fanatic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/leech_fanatic.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Mage Hunter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/mage_hunter.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Mage Hunters' Onslaught",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/mage_hunters_onslaught.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Necrotic Fumes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/necrotic_fumes.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Novice Dissector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/novice_dissector.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Oriq Loremage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/oriq_loremage.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Plumb the Forbidden",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/plumb_the_forbidden.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Poet's Quill",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/poet_s_quill.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Professor Onyx",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/professor_onyx.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Professor's Warning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/professor_s_warning.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Promising Duskmage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/promising_duskmage.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Sedgemoor Witch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/sedgemoor_witch.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Specter of the Fens",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/specter_of_the_fens.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Tenured Inkcaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/tenured_inkcaster.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Umbral Juke",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/umbral_juke.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Unwilling Ingredient",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/unwilling_ingredient.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Academic Dispute",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/academic_dispute.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Ardent Dustspeaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/ardent_dustspeaker.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Blood Age General",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/blood_age_general.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Conspiracy Theorist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/conspiracy_theorist.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Crackle with Power",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/crackle_with_power.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Draconic Intervention",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/draconic_intervention.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Dragon's Approach",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/dragon_s_approach.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Efreet Flamepainter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/efreet_flamepainter.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Enthusiastic Study",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/enthusiastic_study.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Explosive Welcome",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/explosive_welcome.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Fervent Mastery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/fervent_mastery.rs",
+      "set": "stx"
+    },
+    {
+      "name": "First Day of Class",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/first_day_of_class.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Fuming Effigy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/fuming_effigy.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Grinning Ignus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/grinning_ignus.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Hall Monitor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/hall_monitor.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Heated Debate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/heated_debate.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Igneous Inspiration",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/igneous_inspiration.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Illuminate History",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/illuminate_history.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Illustrious Historian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/illustrious_historian.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Mascot Interception",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/mascot_interception.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Pigment Storm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/pigment_storm.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Pillardrop Warden",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/pillardrop_warden.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Retriever Phoenix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/retriever_phoenix.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Start from Scratch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/start_from_scratch.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Storm-Kiln Artist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/storm_kiln_artist.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Sudden Breakthrough",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/sudden_breakthrough.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Tome Shredder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/tome_shredder.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Twinscroll Shaman",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/twinscroll_shaman.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Accomplished Alchemist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/accomplished_alchemist.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Basic Conjuration",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/basic_conjuration.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Bayou Groff",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/bayou_groff.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Big Play",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/big_play.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Bookwurm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/bookwurm.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Charge Through",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/charge_through.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Containment Breach",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/containment_breach.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Devouring Tendrils",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/devouring_tendrils.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Dragonsguard Elite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/dragonsguard_elite.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Ecological Appreciation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/ecological_appreciation.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Emergent Sequence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/emergent_sequence.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Exponential Growth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/exponential_growth.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Field Trip",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/field_trip.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Fortifying Draught",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/fortifying_draught.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Gnarled Professor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/gnarled_professor.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Honor Troll",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/honor_troll.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Karok Wrangler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/karok_wrangler.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Leyline Invocation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/leyline_invocation.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Mage Duel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/mage_duel.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Master Symmetrist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/master_symmetrist.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Overgrown Arch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/overgrown_arch.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Professor of Zoomancy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/professor_of_zoomancy.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Reckless Amplimancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/reckless_amplimancer.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Scurrid Colony",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/scurrid_colony.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Spined Karok",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/spined_karok.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Springmane Cervin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/springmane_cervin.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Tangletrap",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/tangletrap.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Verdant Mastery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/verdant_mastery.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Augmenter Pugilist // Echoing Equation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/augmenter_pugilist_echoing_equation.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Blex, Vexing Pest // Search for Blex",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/blex_vexing_pest_search_for_blex.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Extus, Oriq Overlord // Awaken the Blood Avatar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/extus_oriq_overlord_awaken_the_blood_avatar.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Flamescroll Celebrant // Revel in Silence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/flamescroll_celebrant_revel_in_silence.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Jadzi, Oracle of Arcavios // Journey to the Oracle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/jadzi_oracle_of_arcavios_journey_to_the_oracle.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Kianne, Dean of Substance // Imbraham, Dean of Theory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/kianne_dean_of_substance_imbraham_dean_of_theory.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Mila, Crafty Companion // Lukka, Wayward Bonder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/mila_crafty_companion_lukka_wayward_bonder.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Pestilent Cauldron // Restorative Burst",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/pestilent_cauldron_restorative_burst.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Plargg, Dean of Chaos // Augusta, Dean of Order",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/plargg_dean_of_chaos_augusta_dean_of_order.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Rowan, Scholar of Sparks // Will, Scholar of Frost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/rowan_scholar_of_sparks_will_scholar_of_frost.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Selfless Glyphweaver // Deadly Vanity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/selfless_glyphweaver_deadly_vanity.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Shaile, Dean of Radiance // Embrose, Dean of Shadow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/shaile_dean_of_radiance_embrose_dean_of_shadow.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Torrent Sculptor // Flamethrower Sonata",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/torrent_sculptor_flamethrower_sonata.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Uvilda, Dean of Perfection // Nassari, Dean of Expression",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/uvilda_dean_of_perfection_nassari_dean_of_expression.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Valentin, Dean of the Vein // Lisette, Dean of the Root",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/valentin_dean_of_the_vein_lisette_dean_of_the_root.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Aether Helix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/aether_helix.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Beledros Witherbloom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/beledros_witherbloom.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Biomathematician",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/biomathematician.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Blade Historian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/blade_historian.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Blood Researcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/blood_researcher.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Blot Out the Sky",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/blot_out_the_sky.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Body of Research",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/body_of_research.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Closing Statement",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/closing_statement.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Cram Session",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/cram_session.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Creative Outburst",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/creative_outburst.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Culling Ritual",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/culling_ritual.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Culmination of Studies",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/culmination_of_studies.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Daemogoth Titan",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/daemogoth_titan.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Daemogoth Woe-Eater",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/daemogoth_woe_eater.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Decisive Denial",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/decisive_denial.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Dina, Soul Steeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/dina_soul_steeper.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Double Major",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/double_major.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Dramatic Finale",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/dramatic_finale.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Elemental Expressionist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/elemental_expressionist.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Elemental Masterpiece",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/elemental_masterpiece.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Elemental Summoning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/elemental_summoning.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Eureka Moment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/eureka_moment.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Exhilarating Elocution",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/exhilarating_elocution.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Expressive Iteration",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/expressive_iteration.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Fractal Summoning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/fractal_summoning.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Fracture",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/fracture.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Galazeth Prismari",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/galazeth_prismari.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Golden Ratio",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/golden_ratio.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Harness Infinity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/harness_infinity.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Hofri Ghostforge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/hofri_ghostforge.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Humiliate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/humiliate.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Infuse with Vitality",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/infuse_with_vitality.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Inkling Summoning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/inkling_summoning.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Kasmina, Enigma Sage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/kasmina_enigma_sage.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Killian, Ink Duelist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/killian_ink_duelist.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Lorehold Apprentice",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/lorehold_apprentice.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Lorehold Command",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/lorehold_command.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Lorehold Excavation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/lorehold_excavation.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Lorehold Pledgemage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/lorehold_pledgemage.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Maelstrom Muse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/maelstrom_muse.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Magma Opus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/magma_opus.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Make Your Mark",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/make_your_mark.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Manifestation Sage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/manifestation_sage.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Moldering Karok",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/moldering_karok.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Mortality Spear",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/mortality_spear.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Needlethorn Drake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/needlethorn_drake.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Oggyar Battle-Seer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/oggyar_battle_seer.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Owlin Shieldmage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/owlin_shieldmage.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Pest Summoning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/pest_summoning.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Practical Research",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/practical_research.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Prismari Apprentice",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/prismari_apprentice.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Prismari Command",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/prismari_command.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Prismari Pledgemage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/prismari_pledgemage.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Quandrix Apprentice",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/quandrix_apprentice.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Quandrix Command",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/quandrix_command.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Quandrix Cultivator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/quandrix_cultivator.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Quandrix Pledgemage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/quandrix_pledgemage.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Quintorius, Field Historian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/quintorius_field_historian.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Radiant Scrollwielder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/radiant_scrollwielder.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Reconstruct History",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/reconstruct_history.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Relic Sloth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/relic_sloth.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Returned Pastcaller",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/returned_pastcaller.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Rip Apart",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/rip_apart.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Rise of Extus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/rise_of_extus.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Rootha, Mercurial Artist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/rootha_mercurial_artist.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Rushed Rebirth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/rushed_rebirth.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Shadewing Laureate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/shadewing_laureate.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Shadrix Silverquill",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/shadrix_silverquill.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Silverquill Apprentice",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/silverquill_apprentice.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Silverquill Command",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/silverquill_command.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Silverquill Pledgemage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/silverquill_pledgemage.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Silverquill Silencer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/silverquill_silencer.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Spectacle Mage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/spectacle_mage.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Spirit Summoning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/spirit_summoning.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Spiteful Squad",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/spiteful_squad.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Square Up",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/square_up.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Stonebound Mentor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/stonebound_mentor.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Tanazir Quandrix",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/tanazir_quandrix.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Tend the Pests",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/tend_the_pests.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Thrilling Discovery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/thrilling_discovery.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Vanishing Verse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/vanishing_verse.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Velomachus Lorehold",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/velomachus_lorehold.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Venerable Warsinger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/venerable_warsinger.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Witherbloom Apprentice",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/witherbloom_apprentice.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Witherbloom Command",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/witherbloom_command.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Witherbloom Pledgemage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/witherbloom_pledgemage.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Zimone, Quandrix Prodigy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/zimone_quandrix_prodigy.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Biblioplex Assistant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/biblioplex_assistant.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Codie, Vociferous Codex",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/codie_vociferous_codex.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Cogwork Archivist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/cogwork_archivist.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Excavated Wall",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/excavated_wall.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Letter of Acceptance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/letter_of_acceptance.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Reflective Golem",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/reflective_golem.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Spell Satchel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/spell_satchel.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Strixhaven Stadium",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/strixhaven_stadium.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Team Pennant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/team_pennant.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Zephyr Boots",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/zephyr_boots.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Access Tunnel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/access_tunnel.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Archway Commons",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/archway_commons.rs",
+      "set": "stx"
+    },
+    {
+      "name": "The Biblioplex",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/the_biblioplex.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Frostboil Snarl",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/frostboil_snarl.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Furycalm Snarl",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/furycalm_snarl.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Hall of Oracles",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/hall_of_oracles.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Lorehold Campus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/lorehold_campus.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Necroblossom Snarl",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/necroblossom_snarl.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Prismari Campus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/prismari_campus.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Quandrix Campus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/quandrix_campus.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Shineshadow Snarl",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/shineshadow_snarl.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Silverquill Campus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/silverquill_campus.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Vineglimmer Snarl",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/vineglimmer_snarl.rs",
+      "set": "stx"
+    },
+    {
+      "name": "Witherbloom Campus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/stx/witherbloom_campus.rs",
+      "set": "stx"
     }
   ]
 }

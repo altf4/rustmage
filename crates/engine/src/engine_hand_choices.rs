@@ -10,6 +10,12 @@ pub enum HandChoiceKind {
     DiscardRevealedNonlandOrMoveExile,
     LookMayExileUntilSourceLeaves,
     ExileOwn,
+    ExileOwnWithCountdown {
+        kinds: u16,
+        counter: CounterKind,
+        amount: u16,
+        generic_reduction: u32,
+    },
     RevealOptional {
         subtype: &'static str,
     },
@@ -71,6 +77,7 @@ impl HandChoiceKind {
         matches!(
             self,
             Self::LookOnly
+                | Self::ExileOwnWithCountdown { .. }
                 | Self::ExileRevealedOrCreature
                 | Self::ExileRevealedLinkedOptional
                 | Self::DiscardNonlandReflexive { .. }
@@ -343,6 +350,31 @@ impl Game {
             candidates,
         });
         true
+    }
+
+    pub(super) fn start_exile_hand_countdown(
+        &mut self,
+        item: &SpellView,
+        kinds: u16,
+        counter: CounterKind,
+        amount: u16,
+        generic_reduction: u32,
+    ) {
+        self.set_hand_interaction(HandInteraction {
+            kind: HandChoiceKind::ExileOwnWithCountdown {
+                kinds,
+                counter,
+                amount,
+                generic_reduction,
+            },
+            actor: item.controller,
+            controller: item.controller,
+            victim: Some(item.controller),
+            source: item.source.expect("countdown source").object,
+            required: 0,
+            selected: Vec::new(),
+            candidates: self.exact_hand(item.controller),
+        });
     }
 
     pub(super) fn start_optional_hand_reveal(&mut self, item: &SpellView, subtype: &'static str) {
@@ -727,6 +759,7 @@ impl Game {
             | HandChoiceKind::DiscardRevealed => in_hand,
             HandChoiceKind::DiscardRevealedKinds { kinds }
             | HandChoiceKind::MayDiscardRevealedKinds { kinds }
+            | HandChoiceKind::ExileOwnWithCountdown { kinds, .. }
             | HandChoiceKind::ExileRevealedKinds { kinds } => {
                 o.zone == Zone::Hand
                     && Some(o.owner) == interaction.victim
@@ -958,6 +991,17 @@ impl Game {
                 | HandChoiceKind::ExileOwn
                 | HandChoiceKind::ExileRevealedNonland => {
                     self.move_object(object.card, Zone::Exile);
+                }
+                HandChoiceKind::ExileOwnWithCountdown {
+                    counter,
+                    amount,
+                    generic_reduction,
+                    ..
+                } => {
+                    let event = self.move_object(object.card, Zone::Exile);
+                    if event.moved && event.destination == Zone::Exile {
+                        self.grant_exile_countdown(event.after, counter, amount, generic_reduction);
+                    }
                 }
                 HandChoiceKind::ExileRevealedNonlandRemember => {
                     let event = self.move_object(object.card, Zone::Exile);

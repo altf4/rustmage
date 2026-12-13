@@ -81,11 +81,7 @@ impl Game {
         if let Some((object, viewers)) = prior.private
             && still_top(self, object)
         {
-            for viewer in [Player::P0, Player::P1] {
-                if viewers & (1 << viewer.index()) != 0 {
-                    self.remember_private_library_top(owner, viewer, object);
-                }
-            }
+            self.remember_library_top_witnesses(owner, object, viewers);
         }
     }
     pub(super) fn put_departed_source_on_library_bottom(&mut self, item: &SpellView) -> bool {

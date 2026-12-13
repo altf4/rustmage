@@ -1,0 +1,55 @@
+{
+  "name": "Fractal Summoning",
+  "catalogue_id": 8895,
+  "oracle_id": "ce690421-db1d-4177-a2db-338f29aab623",
+  "facts_sha256": "ed5a3f49b40317ff24da07acc317bb2392140719ba8ad94d658af5724e42c0b9",
+  "physical_metadata_sha256": "779adec3084c56d2bd796b2eadf1ea0f9a290ad7b36de683a496a696945327e4",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FractalSummoning.java",
+  "java_sha256": "59629f88a035bcd6b95055721425958750adca337472e1049e552f15ac309017",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/GetXValue.java",
+      "sha256": "f89e88f92691f18be851d355a42fecc0dfa47cc55d5f67c1a7aee84426f98cc0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/FractalToken.java",
+      "sha256": "a2fb727f70793c0f7f0df80d2aaf8dcb077477de6db48576aef59606b1c2248b"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "cc3f1f7e-eb19-49c1-a1ee-93b85ac8815c",
+    "set": "stx",
+    "collector_number": "187",
+    "uri": "https://scryfall.com/card/stx/187/fractal-summoning?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cc3f1f7e-eb19-49c1-a1ee-93b85ac8815c",
+    "type_line": "Sorcery — Lesson",
+    "oracle_text_sha256": "dff53529d29d0ca051d3c52303a828cd680001c563dd0d835e20af72e9acd979",
+    "response_sha256": "86dd8f5a0910b7212307a400eb856e9180f5c3a2f7685f309071fb5ff7e02a31"
+  }
+}

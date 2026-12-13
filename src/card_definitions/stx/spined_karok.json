@@ -1,0 +1,51 @@
+{
+  "name": "Spined Karok",
+  "catalogue_id": 8837,
+  "oracle_id": "7341a04a-b6d6-4106-b1c3-3483f9d37663",
+  "facts_sha256": "a232acf65f026309b3942e7612b930d2549370adffa4aadf56bbcff758801c3c",
+  "physical_metadata_sha256": "91aa0741f0f4a84dc3a13e99b3aefe94ac6c8d38eb9a167a0087665952a36d3c",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SpinedKarok.java",
+  "java_sha256": "a2f65469792626f2d087533f17707f938e8ec70fb5c6ede8ff78c74ec5beae49",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_black_red.rs",
+  "scryfall_reference": {
+    "scryfall_id": "c37ae6b5-225a-410e-ab22-13e923bdfb65",
+    "set": "stx",
+    "collector_number": "143",
+    "uri": "https://scryfall.com/card/stx/143/spined-karok?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c37ae6b5-225a-410e-ab22-13e923bdfb65",
+    "type_line": "Creature — Crocodile",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  },
+  "has_rules_abilities": false
+}

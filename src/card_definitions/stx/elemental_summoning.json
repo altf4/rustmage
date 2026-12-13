@@ -1,0 +1,55 @@
+{
+  "name": "Elemental Summoning",
+  "catalogue_id": 8891,
+  "oracle_id": "f9e668f9-21af-4fd8-9a37-6505ab2234e3",
+  "facts_sha256": "daabcf77f6fb315780cbd4653472ad3979898c0f93dedd917fb97a52ad2392c5",
+  "physical_metadata_sha256": "6f358828ad217ebadaca5b2dc3628794c1717516cdb8ae98c8b20c6fe708c6bc",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/ElementalSummoning.java",
+  "java_sha256": "f21cca27f45ca0d6e25a2adf6cbc81f974f509e47a833aab1a11d2bbc3ac5fbd",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/Elemental44Token.java",
+      "sha256": "dcfd2432cbff6d2c6172daaed031273cd99ce83d350e0af062ddfa232d9dfc03"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "ea51991c-1589-4c62-965b-5ae8d233520b",
+    "set": "stx",
+    "collector_number": "183",
+    "uri": "https://scryfall.com/card/stx/183/elemental-summoning?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ea51991c-1589-4c62-965b-5ae8d233520b",
+    "type_line": "Sorcery — Lesson",
+    "oracle_text_sha256": "968f9f92efd4f8596f2943cd5cfbd20feb72719f14c044f2b32ecb58542be988",
+    "response_sha256": "86dd8f5a0910b7212307a400eb856e9180f5c3a2f7685f309071fb5ff7e02a31"
+  }
+}

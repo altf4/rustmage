@@ -502,8 +502,14 @@ impl Game {
             .then(|| exiled.card.front_face())
     }
 
-    pub(super) fn exile_random_graveyard_remember(&mut self, player: Player, amount: u16) {
-        let cards = self.random_graveyard_cards(player, usize::from(amount), |_| true);
+    pub(super) fn exile_random_graveyard_remember(
+        &mut self,
+        player: Player,
+        amount: u16,
+        filter: crate::cards::CastFilter,
+    ) {
+        let cards =
+            self.random_graveyard_cards(player, usize::from(amount), |card| filter.matches(card));
         let events = self.move_objects_raw(&cards, Zone::Exile);
         self.state.resolving.as_mut().unwrap().milled = events
             .iter()
@@ -570,6 +576,21 @@ impl Game {
             .filter_map(|player| self.top_library_card(player))
             .collect::<Vec<_>>();
         self.exile_batch_play_until_next_end_step(&cards, controller);
+    }
+
+    pub(super) fn put_counters_on_remembered_exiles(&mut self, kind: CounterKind, amount: u16) {
+        let objects = self.state.resolving.as_ref().unwrap().milled.clone();
+        for object in objects {
+            let current = &self.state.objects[object.card as usize];
+            if current.zone == Zone::Exile
+                && current.is_card()
+                && self.object_ref(object.card) == object
+            {
+                // This is a card in exile. Replacement effects on permanent counter placements
+                // are restricted to the battlefield.
+                self.add_counter(object.card, kind, u64::from(amount));
+            }
+        }
     }
 
     pub(super) fn exile_each_top_with_collection_counter(&mut self, controller: Player) {
@@ -1376,7 +1397,9 @@ impl Game {
         } else {
             entry_batch_triggers::EntryTriggerRules::default()
         };
+        let first_batch_trigger = self.state.pending_triggers.len();
         self.batch_entry_triggers(events, &sources, entry_rules);
+        self.observe_entry_triggers(first_batch_trigger, &sources);
         for event in events {
             self.queue_room_entry_unlock(event);
         }
@@ -1402,6 +1425,7 @@ impl Game {
                 }
             }
         }
+        let first_token_trigger = self.state.pending_triggers.len();
         for source in &sources {
             let tokens = &token_entered[source.controller.index()];
             let opponent_tokens = &token_entered[source.controller.other().index()];
@@ -1431,6 +1455,7 @@ impl Game {
                 }
             }
         }
+        self.observe_entry_triggers(first_token_trigger, &sources);
         for event in events {
             // These zones are public in the supported rules subset (all exile
             // is face up). Preserve the exact new hand incarnation for both
@@ -1460,7 +1485,9 @@ impl Game {
                     .is_some_and(|rules| !rules.turn_callbacks.is_empty())
                     && !entry_rules.suppresses_entrant(&entrant)
                 {
+                    let first = self.state.pending_triggers.len();
                     self.entry_turn_callbacks(entrant.kinds, entrant.controller, event.after);
+                    self.observe_entry_triggers(first, &sources);
                 }
                 // Entering with counters is a placement event on every entry path,
                 // including raw returns and tokens, exactly once after the whole batch.

@@ -113,6 +113,12 @@ pub enum StaticAbilityFragment {
     ExileCastForZeroOncePerTurn,
     /// Optional fixed mana base for spells the controller can already cast.
     SpellAlternativeManaCost(ManaCost),
+    /// This spell may be cast for the specified fixed alternative mana cost.
+    SelfAlternativeManaCost(ManaCost),
+    /// While in its owner's graveyard, this card may return instead of learning.
+    ReturnFromGraveyardInsteadOfLearn,
+    /// This permanent's controller cannot cast permanent spells.
+    ControllerCannotCastPermanentSpells,
     /// This spell may be cast for this cost using only mana produced by Treasures.
     SelfTreasureManaAlternative(ManaCost),
     /// You may collect evidence for the specified amount instead of paying a spell's mana cost.
@@ -264,6 +270,8 @@ pub enum StaticAbilityFragment {
     BorrowAllGraveyardLandActivations,
     /// Gain the activated abilities of controlled creatures with no name in common.
     InheritControlledCreatureActivations,
+    /// Other controlled planeswalkers gain each currently effective loyalty ability of this source.
+    GrantOtherPlaneswalkersSourceLoyaltyAbilities,
     /// Gain opposing creatures' activations and spend mana as any color on those instances.
     InheritOpposingCreatureActivationsWithAnyColor,
     /// Gain the chosen exact permanent's nonloyalty activations, with flexible colors.
@@ -329,6 +337,8 @@ pub enum StaticAbilityFragment {
     },
     /// Each opponent spell targeting this permanent costs an additional life payment.
     OpponentSpellsTargetingSourceLifeCost(u32),
+    /// Reduce a controlled spell's generic cost once if any target is a creature permanent.
+    ControlledSpellsTargetingCreatureReduction(u32),
     /// Signed change in the spell's generic cost for every distinct target chosen.
     SpellCostPerTarget {
         caster: CastRelation,
@@ -1053,6 +1063,12 @@ pub enum StaticAbilityFragment {
         keywords: Keywords,
     },
     StaticModifier(u16, StaticModifier),
+    /// Choose the live layer-seven modifier using the recipient's current tap status.
+    CreatureGroupTapStateBonus {
+        filters: &'static [CreatureFilter],
+        tapped: Stats,
+        untapped: Stats,
+    },
     /// One layer-7c effect applies once to the union of its live creature groups.
     CreatureGroupBonus {
         filters: &'static [CreatureFilter],

@@ -10,6 +10,8 @@ pub struct SourceQuantityView {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub power: Option<i128>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub colors: Option<u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub toughness: Option<i128>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub chosen_creature_type: Option<crate::cards::CreatureType>,
@@ -36,6 +38,7 @@ pub struct SourceQuantityView {
 struct SelectedQuantities {
     noted_life: bool,
     power: bool,
+    colors: bool,
     toughness: bool,
     equipment: bool,
     attached_equipment: bool,
@@ -68,7 +71,9 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             Instruction::DrawIfLifeAtLeastSourceNote | Instruction::NoteControllerLife => {
                 result.noted_life = true
             }
-            Instruction::CreateTokenSizedFromSourcePower { .. } => result.power = true,
+            Instruction::SearchSharingSourceColor { .. } => result.colors = true,
+            Instruction::CreateTokenSizedFromSourcePower { .. }
+            | Instruction::CastLibraryTopUpToSourcePower { .. } => result.power = true,
             Instruction::Modal(modes)
             | Instruction::ModalOnce(modes)
             | Instruction::ModalOncePerTurn(modes)
@@ -78,6 +83,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                     let nested = selected(mode.program);
                     result.noted_life |= nested.noted_life;
                     result.power |= nested.power;
+                    result.colors |= nested.colors;
                     result.toughness |= nested.toughness;
                     result.equipment |= nested.equipment;
                     result.attached_equipment |= nested.attached_equipment;
@@ -93,6 +99,22 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                         amount(value, &mut result);
                     }
                 }
+            }
+            Instruction::SetPermanentGroupBaseStats {
+                power, toughness, ..
+            }
+            | Instruction::SetResolvedBaseStats {
+                power, toughness, ..
+            } => {
+                result.power |= [power, toughness].contains(&Some(ResolvedStatValue::SourcePower));
+                result.toughness |=
+                    [power, toughness].contains(&Some(ResolvedStatValue::SourceToughness));
+            }
+            Instruction::CreateSizedAttackingToken { size: value, .. }
+            | Instruction::GrowResolved { value, .. }
+            | Instruction::IfResolvedStatAtLeast { value, .. } => {
+                result.power |= value == ResolvedStatValue::SourcePower;
+                result.toughness |= value == ResolvedStatValue::SourceToughness;
             }
             Instruction::SetBaseStatsFromSource { .. }
             | Instruction::AnimateTargetsWithSourceStats(_) => {
@@ -131,6 +153,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                 }
             }
             Instruction::UpToTargets(value)
+            | Instruction::ReduceNextInstantSorceryCostThisTurn(value)
             | Instruction::RememberCount(value)
             | Instruction::DiscoverScaled(value)
             | Instruction::IfAmountAtLeast { value, .. }
@@ -378,6 +401,7 @@ impl Game {
                     .noted_life
                     .then(|| self.source_life_note(source.reference))
                     .flatten(),
+                colors: quantities.colors.then_some(source.colors),
                 power: quantities.power.then_some(
                     if source.zone == Zone::Battlefield && !source.is_creature() {
                         0
@@ -485,6 +509,9 @@ impl Game {
         }
         let view = self.object_view(source.card);
         let saved = item.source_quantity_lki.as_mut().unwrap();
+        if saved.colors.is_some() {
+            saved.colors = Some(view.colors);
+        }
         if saved.power.is_some() {
             saved.power = Some(if view.zone == Zone::Battlefield && !view.is_creature() {
                 0
@@ -534,6 +561,7 @@ impl Game {
                 }) {
                     if let Some(facts) = &item.source_quantity_lki {
                         selected.power |= facts.power.is_some();
+                        selected.colors |= facts.colors.is_some();
                         selected.toughness |= facts.toughness.is_some();
                         selected.equipment |= facts.equipment_count.is_some();
                         selected.attached_equipment |= facts.attached_equipment.is_some();
@@ -545,6 +573,7 @@ impl Game {
                         source.reference,
                         SourceQuantityView {
                             noted_life: None,
+                            colors: selected.colors.then_some(source.colors),
                             power: selected.power.then_some(if source.is_creature() {
                                 source.power
                             } else {
@@ -580,6 +609,9 @@ impl Game {
                     .iter()
                     .find(|(object, _)| item.source.is_some_and(|source| *object == source.object))
             {
+                if saved.colors.is_some() {
+                    saved.colors = frozen.colors;
+                }
                 if saved.power.is_some() {
                     saved.power = frozen.power;
                 }

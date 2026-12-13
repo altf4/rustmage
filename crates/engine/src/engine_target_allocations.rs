@@ -17,47 +17,76 @@ pub struct TargetAmountChoiceView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
-    pub(super) fn division_total(&self) -> Option<u64> {
-        self.program()?
-            .1
-            .iter()
-            .find_map(|instruction| match instruction {
-                Instruction::DamageDivided { total }
-                | Instruction::DistributeCounters { total, .. } => Some(u64::from(*total)),
-                Instruction::DistributeCountersX { .. } => self.x.map(u64::from),
-                Instruction::DamageDividedScaled(_)
+    /// A division belongs to the target group its instruction reads on resolution.
+    fn division_instruction(&self) -> Option<(u16, Instruction)> {
+        let mut group = 0;
+        for &instruction in self.program()?.1 {
+            match instruction {
+                Instruction::SelectGroup(selected) => group = selected,
+                Instruction::DamageDivided { .. }
+                | Instruction::DamageDividedScaled(_)
+                | Instruction::DistributeCounters { .. }
+                | Instruction::DistributeCountersX { .. }
                 | Instruction::DistributeCountersScaled { .. } => {
-                    self.announced_division.as_deref().copied()
+                    return Some((group, instruction));
                 }
-                _ => None,
-            })
+                _ => {}
+            }
+        }
+        None
+    }
+    fn division(&self) -> Option<(u16, u64)> {
+        let (group, instruction) = self.division_instruction()?;
+        let total = match instruction {
+            Instruction::DamageDivided { total }
+            | Instruction::DistributeCounters { total, .. } => u64::from(total),
+            Instruction::DistributeCountersX { .. } => u64::from(self.x?),
+            Instruction::DamageDividedScaled(_) | Instruction::DistributeCountersScaled { .. } => {
+                *self.announced_division.as_deref()?
+            }
+            _ => unreachable!(),
+        };
+        Some((group, total))
+    }
+    pub(super) fn division_total(&self) -> Option<u64> {
+        self.division().map(|(_, total)| total)
     }
     pub(super) fn has_scaled_division(&self) -> bool {
         self.scaled_division_amount().is_some()
     }
     fn scaled_division_amount(&self) -> Option<AmountValue> {
-        self.program()?
-            .1
-            .iter()
-            .find_map(|instruction| match instruction {
-                Instruction::DamageDividedScaled(amount)
-                | Instruction::DistributeCountersScaled { total: amount, .. } => Some(*amount),
-                _ => None,
-            })
-    }
-    pub(super) fn allocate_single_target(&mut self) {
-        if self.targets.len() == 1
-            && let Some(total) = self.division_total()
-        {
-            self.target_allocations = Some(Box::new(vec![TargetAllocation {
-                target: self.targets[0],
-                amount: total,
-            }]));
+        match self.division_instruction()?.1 {
+            Instruction::DamageDividedScaled(amount)
+            | Instruction::DistributeCountersScaled { total: amount, .. } => Some(amount),
+            _ => None,
         }
     }
-    pub(super) fn retarget_allocation(&mut self, index: usize, new: BoundTarget) {
-        if let Some(rows) = &mut self.target_allocations {
-            rows[index].target = new;
+    pub(super) fn allocate_single_target(&mut self) {
+        if let Some((group, amount)) = self.division() {
+            let mut recipients = self.targets.iter().filter(|bound| bound.group == group);
+            if let Some(&target) = recipients.next()
+                && recipients.next().is_none()
+            {
+                self.target_allocations = Some(Box::new(vec![TargetAllocation { target, amount }]));
+            }
+        }
+    }
+    pub(super) fn retarget_allocation(
+        &mut self,
+        template: &SpellView,
+        index: usize,
+        new: BoundTarget,
+    ) {
+        // Targets are sorted when the spell is committed. Shares remain in declaration
+        // order. Identify the slot on the original packet even if two edits temporarily
+        // give it the same recipient as a different slot.
+        if let Some(rows) = &mut self.target_allocations
+            && let Some(original) = &template.target_allocations
+            && let Some(share) = original
+                .iter()
+                .position(|row| row.target == template.targets[index])
+        {
+            rows[share].target = new;
         }
     }
 }
@@ -97,7 +126,7 @@ impl Game {
             return None;
         }
         let item = &self.state.announcing.as_ref()?.item;
-        let total = item.division_total()?;
+        let (group, total) = item.division()?;
         let selected = item
             .target_allocations
             .as_deref()
@@ -106,9 +135,9 @@ impl Game {
             .iter()
             .try_fold(0u64, |sum, row| sum.checked_add(row.amount))
             .capacity("declared division exhausted");
-        let target = *item.targets.get(selected.len())?;
-        let others =
-            u64::try_from(item.targets.len() - selected.len() - 1).expect("bounded targets");
+        let mut recipients = item.targets.iter().filter(|bound| bound.group == group);
+        let target = *recipients.nth(selected.len())?;
+        let others = u64::try_from(recipients.count()).expect("bounded targets");
         let remaining = total.checked_sub(used).expect("bounded allocation");
         Some(TargetAmountChoiceView {
             target,
@@ -119,8 +148,13 @@ impl Game {
     }
     pub(super) fn start_target_amounts(&mut self) -> bool {
         let item = &self.state.announcing.as_ref().unwrap().item;
-        if item.division_total().is_some()
-            && item.target_allocations.as_deref().map_or(0, |v| v.len()) < item.targets.len()
+        if let Some((group, _)) = item.division()
+            && item.target_allocations.as_deref().map_or(0, |v| v.len())
+                < item
+                    .targets
+                    .iter()
+                    .filter(|bound| bound.group == group)
+                    .count()
         {
             self.state.pending = Pending::TargetAmount {
                 player: item.controller,

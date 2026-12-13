@@ -89,6 +89,11 @@ pub enum EventObjectFacts {
         card: Card,
         subtypes: GrantedSubtypes,
     },
+    /// The spell face and mana value, including X, at its cast or copying event.
+    InstantSorcerySpell {
+        card: Card,
+        mana_value: u64,
+    },
     DepartureArrival(ObjectRef),
     RevealedCreatureType(crate::cards::CreatureType),
     /// The live entrant's value, refreshed immediately before it departs.
@@ -727,6 +732,7 @@ impl Game {
                     | EventObjectFacts::DamageActorAtEvent(_)
                     | EventObjectFacts::CombatDamageCohort { .. }
                     | EventObjectFacts::DepartureManaValue(_)
+                    | EventObjectFacts::InstantSorcerySpell { .. }
                     | EventObjectFacts::DepartureQuantities(_)
                     | EventObjectFacts::DepartureArrival(_)
                     | EventObjectFacts::RevealedCreatureType(_)
@@ -798,10 +804,12 @@ impl Game {
         entering: &ObjectView,
         program: &[Instruction],
     ) {
-        if program
-            .iter()
-            .any(|instruction| matches!(instruction, Instruction::EnteringPowerDamagePlayers(_)))
-        {
+        if program.iter().any(|instruction| {
+            matches!(
+                instruction,
+                Instruction::EnteringPowerDamagePlayers(_) | Instruction::EventObjectPowerDamage
+            )
+        }) {
             self.state
                 .pending_triggers
                 .last_mut()
@@ -903,6 +911,7 @@ impl Game {
         p.source_quantity_lki = Some(Box::new(SourceQuantityView {
             noted_life: None,
             chosen_creature_type: None,
+            colors: None,
             power: None,
             toughness: None,
             equipment_count: None,

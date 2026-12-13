@@ -13,6 +13,13 @@ pub struct DelayedTargetTriggerView {
     pub packet: SpellView,
 }
 impl DelayedTargetTriggerView {
+    pub(super) fn reads_departure_mana_value(&self) -> bool {
+        self.event == DelayedTargetEvent::DiesOnce
+            && self.packet.program().is_some_and(|(_, program)| {
+                program.contains(&Instruction::SearchCreatureBelowDepartureManaValueTapped)
+            })
+    }
+
     fn watches_departure(&self, subject: ObjectRef) -> bool {
         self.subject == subject
             || self.event == DelayedTargetEvent::FirstRememberedEntrantLeaves
@@ -253,6 +260,7 @@ impl Game {
         events: &[ZoneChange],
     ) {
         let rules = self.entry_trigger_rules();
+        let first = self.state.pending_triggers.len();
         for row in triggers {
             let Some(event) = events.iter().find(|event| {
                 event.moved
@@ -269,6 +277,24 @@ impl Game {
             packet.id = self.next_stack_id();
             packet.refer_objects([event.after]);
             self.state.pending_triggers.push(packet);
+        }
+        if first < self.state.pending_triggers.len() {
+            let observers: Vec<_> = self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .filter_map(|(index, object)| {
+                    let id = index as CardId;
+                    (object.zone == Zone::Battlefield
+                        && self.has_trigger(id, |ability| {
+                            ability.condition.event()
+                                == TriggerCondition::PermanentEntryCausedAbilityToTrigger
+                        }))
+                    .then(|| self.object_view(id))
+                })
+                .collect();
+            self.observe_entry_triggers(first, &observers);
         }
     }
 

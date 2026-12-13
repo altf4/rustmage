@@ -3,6 +3,13 @@ use super::*;
 use crate::cards::CastFilter;
 use linked_source_casts::{LinkedExilePaidCast, LinkedExilePaidUse};
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum AllowedUse {
+    InstantSorcery,
+    Play,
+    CastThenExile,
+}
+
 /// A source-independent right to commit eligible spells or lands from this exile batch.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct PaidExileAllowance {
@@ -20,13 +27,16 @@ pub struct PaidExileAllowance {
     /// Authorize all legal spell faces and land plays through this allowance.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub allow_all_card_types: bool,
+    /// The spell announced through this particular allowance is exiled instead of going to graveyard.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub cast_then_exile: bool,
 }
 
 impl Game {
     pub(super) fn grant_remembered_exile_allowance(
         &mut self,
         item: &SpellView,
-        allow_all_card_types: bool,
+        allowed_use: AllowedUse,
         expiry: ExilePlayExpiry,
         remaining: u16,
         life_instead_of_mana: bool,
@@ -59,7 +69,8 @@ impl Game {
                 expiry,
                 remaining,
                 life_instead_of_mana,
-                allow_all_card_types,
+                allow_all_card_types: allowed_use == AllowedUse::Play,
+                cast_then_exile: allowed_use == AllowedUse::CastThenExile,
             });
     }
 
@@ -99,7 +110,9 @@ impl Game {
                     && grant.objects.contains(&object)
             })?;
         if spell.is_land()
-            || !grant.allow_all_card_types && !CastFilter::InstantSorcery.matches(spell)
+            || (!grant.allow_all_card_types
+                && !grant.cast_then_exile
+                && !CastFilter::InstantSorcery.matches(spell))
             || matches!(spell.effect(), Effect::Unsupported)
         {
             return None;
@@ -110,6 +123,7 @@ impl Game {
             grants_flash: false,
             spend_any_mana: false,
             life_instead_of_mana: grant.life_instead_of_mana,
+            exile_on_graveyard: grant.cast_then_exile,
             usage: Some(if grant.expiry == ExilePlayExpiry::WhileSourceControlled {
                 LinkedExilePaidUse::ControlledAllowance(grant.id)
             } else {

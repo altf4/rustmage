@@ -1059,10 +1059,16 @@ impl Game {
                     })
                     .count() as i128
             }
-            StatValue::DistinctManaValues(filter) => {
+            StatValue::DistinctManaValues(filter)
+            | StatValue::DistinctManaValuesWithCounter { filter, .. } => {
+                let counter = match value {
+                    StatValue::DistinctManaValuesWithCounter { counter, .. } => Some(counter),
+                    _ => None,
+                };
                 let mut values: Vec<_> = objects()
                     .filter(|&(id, o)| {
                         Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
+                            && counter.is_none_or(|kind| counter_count(id, kind) > 0)
                     })
                     .map(|(id, _)| mana_value(id))
                     .collect();
@@ -1331,8 +1337,13 @@ impl Game {
             AmountValue::OpponentCreaturesExiledThisTurn => u128::from(
                 self.state.players[owner.other().index()].controlled_creatures_exiled_this_turn,
             ),
+            AmountValue::ControllerLibrarySize => self.library_card_count(owner) as u128,
             AmountValue::ControllerHandDeficit(n) => {
                 u128::from(n).saturating_sub(self.hand_count(owner) as u128)
+            }
+            AmountValue::OpponentHandSizeExcess => {
+                self.hand_count(owner.other())
+                    .saturating_sub(self.hand_count(owner)) as u128
             }
             AmountValue::SourceTotalCounters => self
                 .stat_value(StatValue::SourceTotalCounters, source, owner)
@@ -1355,6 +1366,7 @@ impl Game {
             | AmountValue::MilledCreatures
             | AmountValue::MilledCardKinds { .. }
             | AmountValue::MilledSubtypeCount(_)
+            | AmountValue::MilledCardsOfColor(_)
             | AmountValue::MovedCount
             | AmountValue::LinkedExileCardsOfKinds(_)
             | AmountValue::MovedCountShortfall(_)
@@ -1373,6 +1385,7 @@ impl Game {
             | AmountValue::ModifiedCreaturesAtCast
             | AmountValue::CastCardTypeCount
             | AmountValue::CastSpellManaValue
+            | AmountValue::CastOrCopySpellManaValue
             | AmountValue::OtherSpellsCastThisTurn
             | AmountValue::NoncreatureSpellsCastByCastingPlayer
             | AmountValue::CaveManaSpent
@@ -1387,6 +1400,7 @@ impl Game {
             | AmountValue::ReflexiveSacrificedPower
             | AmountValue::SacrificeCostPower
             | AmountValue::SacrificeCostManaValueWithBonus(_)
+            | AmountValue::ExiledCostManaValue
             | AmountValue::ResolutionSacrificedManaValue
             | AmountValue::TappedCostCreaturePower
             | AmountValue::ChosenCostCreaturePower

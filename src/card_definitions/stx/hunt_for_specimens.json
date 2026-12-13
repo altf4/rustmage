@@ -1,0 +1,60 @@
+{
+  "name": "Hunt for Specimens",
+  "catalogue_id": 8767,
+  "oracle_id": "53f1bcff-55fb-4d38-b108-dcbed623f488",
+  "facts_sha256": "289de49ebf4ae35c12c0424b66570d92a80672320a39632ff97b902024287d6f",
+  "physical_metadata_sha256": "0cf57c9b0ac213744f0c1b63db706810c183280eb9b94f271fc226d27437df50",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HuntForSpecimens.java",
+  "java_sha256": "7d5fb1eb8b0ed041009796ba0541db3e8474b9d0bdbc73baf763a8457675a562",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LearnEffect.java",
+      "sha256": "9109bc2c6a46486757d0ff61e58c5ac5c8688d19ffcafe474f0348070dbbd9a5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/OpenSideboardHint.java",
+      "sha256": "bb32deb56fbb33da531a10de25630498df826bb287d3e28413d2817e9c627f99"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/PestBlackGreenDiesToken.java",
+      "sha256": "7f8b742e2d47d51e887a9ad6f64b260358d2584ec489061dca6e820de826353f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "8ff0f47f-75cb-42b0-ba4d-78522cad9861",
+    "set": "stx",
+    "collector_number": "73",
+    "uri": "https://scryfall.com/card/stx/73/hunt-for-specimens?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8ff0f47f-75cb-42b0-ba4d-78522cad9861",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "55c962942fbcfdfe75d94e04736d1f09cf2fd504caccba174da27e2d4e6b2575",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

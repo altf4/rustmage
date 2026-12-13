@@ -58,6 +58,8 @@ pub(super) struct RoleState {
     pub prohibit_opponent_nonhand_casts: [bool; 2],
     /// Indexed by the controller whose next turn ends the prohibitions.
     pub prohibited_opponent_cast_values: Option<Box<[Vec<u64>; 2]>>,
+    /// Each named spell restriction expires with its resolving controller's next turn.
+    pub prohibited_opponent_cast_names: Option<SharedVec<(Player, crate::CardName)>>,
     pub attached: Vec<RoleTimestampView>,
     /// Cold rows only for attachments that have dispatched a duration trigger.
     pub attachment_origins: Vec<(ObjectRef, u64)>,
@@ -130,6 +132,13 @@ impl RoleState {
                             .map(|row| row.len() * std::mem::size_of::<u64>())
                             .sum::<usize>()
                 })
+            + self
+                .prohibited_opponent_cast_names
+                .as_ref()
+                .map_or(0, |names| {
+                    std::mem::size_of::<Vec<(Player, crate::CardName)>>()
+                        + names.len() * std::mem::size_of::<(Player, crate::CardName)>()
+                })
             + self.attached.len() * std::mem::size_of::<RoleTimestampView>()
             + self.attachment_origins.len() * std::mem::size_of::<(ObjectRef, u64)>()
             + self.base_stats.len() * std::mem::size_of::<BaseStatsEffectView>()
@@ -201,6 +210,21 @@ impl Game {
             .get_or_insert_default()[controller.index()];
         if let Err(at) = values.binary_search(&mana_value) {
             values.insert(at, mana_value);
+        }
+    }
+    pub(super) fn prohibit_opponents_casting_name(
+        &mut self,
+        controller: Player,
+        name: crate::CardName,
+    ) {
+        let rows = self
+            .state
+            .roles
+            .get_or_insert_default()
+            .prohibited_opponent_cast_names
+            .get_or_insert_default();
+        if !rows.contains(&(controller, name)) {
+            rows.push((controller, name));
         }
     }
     pub(super) fn nonhand_cast_prohibited(&self, player: Player) -> bool {

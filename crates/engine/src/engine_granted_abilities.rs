@@ -177,7 +177,9 @@ impl Game {
                             | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary
                             | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                             | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
+                            | TriggerCondition::CardsPutIntoExile
                             | TriggerCondition::SpellCast { .. }
+                            | TriggerCondition::InstantSorceryCastOrCopied(_)
                             | TriggerCondition::SpellCastUsingSourceMana(_)
                             | TriggerCondition::SpellCastOrLandPlayed
                             | TriggerCondition::SpellCastOrLandPlayedBy(_)
@@ -185,6 +187,7 @@ impl Game {
                             | TriggerCondition::EnchantedPlayerCastsChosenName
                             | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                             | TriggerCondition::OpponentCastsOrActivatesChosenName
+                            | TriggerCondition::OpponentCastsChosenName
                             | TriggerCondition::ModalSpellCastByYou
                             | TriggerCondition::FaceDilemma(_)
                             | TriggerCondition::FirstSpellKindOrOtherCreatureType { .. }
@@ -267,12 +270,31 @@ impl Game {
         out
     }
 
+    pub(super) fn spell_trigger_sources(
+        &self,
+        player: Player,
+        copying: bool,
+    ) -> impl Iterator<Item = (ObjectView, Option<AttachmentTriggerView>, Option<usize>)> + use<>
+    {
+        let indexed = self.indexed_trigger_sources(&self.state.cast_sources);
+        let controlled = self.controlled_cast_trigger_sources(player, copying);
+        indexed
+            .into_iter()
+            .map(|(source, grant)| (source, grant, None))
+            .chain(
+                controlled
+                    .into_iter()
+                    .map(|(source, grant, ability)| (source, Some(grant), Some(ability))),
+            )
+    }
+
     /// Controlled-permanent grants are indexed by their provider, but each
     /// surviving recipient owns a separate trigger. Keep the exact template
     /// slot so a provider's other granted abilities cannot fire from this row.
-    pub(super) fn controlled_cast_trigger_sources(
+    fn controlled_cast_trigger_sources(
         &self,
         caster: Player,
+        copying: bool,
     ) -> Vec<(ObjectView, AttachmentTriggerView, usize)> {
         let mut sources = Vec::new();
         let query = std::cell::OnceCell::new();
@@ -297,8 +319,10 @@ impl Game {
                         continue;
                     };
                     let condition = template.condition;
-                    let TriggerCondition::SpellCast { relation, .. } = condition.event() else {
-                        continue;
+                    let relation = match condition.event() {
+                        TriggerCondition::SpellCast { relation, .. } if !copying => relation,
+                        TriggerCondition::InstantSorceryCastOrCopied(relation) => relation,
+                        _ => continue,
                     };
                     if !condition.is_granted()
                         || match relation {

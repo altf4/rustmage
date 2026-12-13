@@ -76,6 +76,7 @@ dependencies = [
  "rustmage-cards-soc",
  "rustmage-cards-sos",
  "rustmage-cards-spm",
+ "rustmage-cards-stx",
  "rustmage-cards-synthetic",
  "rustmage-cards-tdc",
  "rustmage-cards-tdm",
@@ -368,6 +369,13 @@ dependencies = [
 
 [[package]]
 name = "rustmage-cards-spm"
+version = "0.1.0"
+dependencies = [
+ "rustmage-core",
+]
+
+[[package]]
+name = "rustmage-cards-stx"
 version = "0.1.0"
 dependencies = [
  "rustmage-core",

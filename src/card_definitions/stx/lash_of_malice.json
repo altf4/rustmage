@@ -1,0 +1,50 @@
+{
+  "name": "Lash of Malice",
+  "catalogue_id": 8768,
+  "oracle_id": "fc3d2a9c-08a5-4aea-9fb8-42466b9152a2",
+  "facts_sha256": "ef96ff852e18c4dee89f0ff18ab9d09cb76a9f1d6233fd119c3a6b994bd4b216",
+  "physical_metadata_sha256": "a2511620e21bcb4e3505303073950b8ecfe157ae004e620876a9c56eec5a2da7",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LashOfMalice.java",
+  "java_sha256": "13e233e20cad04def51e860a35e87c07aacd02ff6e65a39aecd2f57e331e1d00",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "af3da2c6-29ed-4563-8bae-d1cc05df8897",
+    "set": "stx",
+    "collector_number": "74",
+    "uri": "https://scryfall.com/card/stx/74/lash-of-malice?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/af3da2c6-29ed-4563-8bae-d1cc05df8897",
+    "type_line": "Instant",
+    "oracle_text_sha256": "cc3ba20365e450728ae46db493860a947250384ecb8302e5bedc1b10884a8d52",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

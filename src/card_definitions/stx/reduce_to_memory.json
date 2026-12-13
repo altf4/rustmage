@@ -1,0 +1,65 @@
+{
+  "name": "Reduce to Memory",
+  "catalogue_id": 8721,
+  "oracle_id": "661736eb-97d7-4b3c-ab18-708479a5fb29",
+  "facts_sha256": "3175d239a0cb6b2f739dd4ca00b82cda1ca33b7ea9e40ae929fc597e2d207d5a",
+  "physical_metadata_sha256": "68b8e9055f03eb0ed2e2c145df7de38497897be8d7bf7567c352aef0dc96c52b",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/ReduceToMemory.java",
+  "java_sha256": "a9f7c116ad588e5538db37d335ec1bda96954b749d639d6aeddc6b332442ddc2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenControllerTargetEffect.java",
+      "sha256": "ee33348ac4782cb614e73ec2dfab077cbf80dd86c9d71f5fdb7cd45c6c0c7139"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/Spirit32Token.java",
+      "sha256": "f04a6f47b6332ce0fcc8ea172d1ee35b174ccba2118bbd3befe317b2f4edcc39"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetNonlandPermanent.java",
+      "sha256": "6e4720e1386bdaa8f84eaf97cc8d6646845307f0be8697190c25cd1285ba598a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "7bfc408e-34d6-4e94-8678-4cc229cbc6f5",
+    "set": "stx",
+    "collector_number": "25",
+    "uri": "https://scryfall.com/card/stx/25/reduce-to-memory?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7bfc408e-34d6-4e94-8678-4cc229cbc6f5",
+    "type_line": "Sorcery — Lesson",
+    "oracle_text_sha256": "5613a47094df7aa4dfb6b2618ba6e2dd4b2a6f8eab8c0bf985071650318664fa",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

@@ -215,6 +215,7 @@ impl Game {
             remaining,
             Some(1),
             ResolutionPaidCast {
+                generic_reduction: 0,
                 kinds: 12,
                 exile_instants_sorceries: false,
                 bottom_on_graveyard: true,
@@ -332,7 +333,7 @@ impl Game {
         let a = self.state.announcing.as_ref().unwrap();
         if a.has_ordered_origin_payment()
             || a.has_ordered_life_cost()
-            || self.cast_requires_target_payment(a.item.controller, a.item.source.unwrap().card)
+            || self.announcement_requires_target_payment(a)
         {
             let mut proposal = a.clone();
             proposal.item.cast.as_mut().unwrap().evidence = Some(collect);

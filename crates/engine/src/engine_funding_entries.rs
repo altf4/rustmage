@@ -965,16 +965,13 @@ impl FundingState<'_> {
                 counters.add(kind, n)
             }
         }
-        for &(kind, n) in m.effect_counters {
+        for (kind, n) in m.surrounding_entry_counters() {
             counters.add(kind, n)
         }
         if m.cast_origin == Some(Zone::Hand) {
             for &(kind, n) in card.hand_cast_entry_counters() {
                 counters.add(kind, n)
             }
-        }
-        if let Some((kind, n)) = m.effect_counter {
-            counters.add(kind, n)
         }
         if card.x_entry_counters() {
             counters.add(CounterKind::PlusOne, u64::from(m.x))
@@ -1004,7 +1001,8 @@ impl FundingState<'_> {
             EntryTapped::Never
             | EntryTapped::PayLife(_)
             | EntryTapped::UnlessBehold(_)
-            | EntryTapped::UnlessRevealOrControlSubtype(_) => false,
+            | EntryTapped::UnlessRevealOrControlSubtype(_)
+            | EntryTapped::UnlessRevealEitherSubtype(..) => false,
             EntryTapped::Always => true,
             EntryTapped::ChosenXAtMost(n) => m.x <= n,
             EntryTapped::OpponentsTurn => owner != self.active,
@@ -1314,6 +1312,9 @@ impl FundingState<'_> {
                 }
                 entry_tap::EntryTapKind::RevealOrControl(s) => {
                     events[at].reveal = Some(entry_tap::EntryReveal::RevealOrControl(s))
+                }
+                entry_tap::EntryTapKind::RevealEitherSubtype(a, b) => {
+                    events[at].reveal = Some(entry_tap::EntryReveal::RevealEitherSubtype(a, b))
                 }
             }
             if self.visit_entry_taps(next, events, at, actual, emit) {
@@ -2983,6 +2984,9 @@ impl Game {
                     }
                     entry_tap::EntryTapKind::RevealOrControl(s) => {
                         event.reveal = Some(entry_tap::EntryReveal::RevealOrControl(s))
+                    }
+                    entry_tap::EntryTapKind::RevealEitherSubtype(a, b) => {
+                        event.reveal = Some(entry_tap::EntryReveal::RevealEitherSubtype(a, b))
                     }
                 }
             }

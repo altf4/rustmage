@@ -1,0 +1,55 @@
+{
+  "name": "Twinscroll Shaman",
+  "catalogue_id": 8812,
+  "oracle_id": "a2f867cd-410d-4524-8660-38ad142f6b1f",
+  "facts_sha256": "771a16eae06277b9d090748c32cb1732f9af9f1b4f34da8e54a79411f9ab02fc",
+  "physical_metadata_sha256": "b37bc2900cfab481aee8172be779497ad8ba42a234a710979470a35fa258d952",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TwinscrollShaman.java",
+  "java_sha256": "175040fe94bb5b94edc8379ae1be5ee012d14ca6db2842e595748d6c225ac16c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DoubleStrikeAbility.java",
+      "sha256": "dabf9a6900a6fb32bb83f222d00b3dfb0b11705fe9029838c50f8500a23afd27"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_black_red.rs",
+  "scryfall_reference": {
+    "scryfall_id": "87193af5-4b6b-48d0-9b75-8171bb1d6e53",
+    "set": "stx",
+    "collector_number": "118",
+    "uri": "https://scryfall.com/card/stx/118/twinscroll-shaman?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/87193af5-4b6b-48d0-9b75-8171bb1d6e53",
+    "type_line": "Creature — Dwarf Shaman",
+    "oracle_text_sha256": "501cc57ef40ec796068bec59959422a0ef7854d64b739a93ab1a5d43810ca5ea",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

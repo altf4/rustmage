@@ -1,0 +1,50 @@
+{
+  "name": "Body of Research",
+  "catalogue_id": 8877,
+  "oracle_id": "e0c21b32-f672-4496-91ed-7b7f351eb539",
+  "facts_sha256": "2b36743940553a534c094028d5f4e2abe1e4c1b5714c420bce5d28fbb8060e70",
+  "physical_metadata_sha256": "65d8041458e379bc0fb7eec26a17e5fb126de748310e048584a6dca18ad0deef",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BodyOfResearch.java",
+  "java_sha256": "4b51822df04b2f4370d29f4f4acfd6472424cd5ba720b715e1a34f52b6284b47",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/CardsInControllerLibraryCount.java",
+      "sha256": "3d61d049ab52234900caa2e82c9e0cffc781cadbb1b355ba2d2aa91da229f3ce"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/FractalToken.java",
+      "sha256": "a2fb727f70793c0f7f0df80d2aaf8dcb077477de6db48576aef59606b1c2248b"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_black_red.rs",
+  "scryfall_reference": {
+    "scryfall_id": "98b56823-0076-49cc-b5aa-4accb8e2782e",
+    "set": "stx",
+    "collector_number": "168",
+    "uri": "https://scryfall.com/card/stx/168/body-of-research?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/98b56823-0076-49cc-b5aa-4accb8e2782e",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "5222187ac5b3661393b450472a1d55872fc12a12aa328953be314850b72df19f",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "name": "@token/stx-pest",
+  "catalogue_id": 8985,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "f6313615aa1233d5754c0f618902b17baa6f45c5f1a7dbfc835628eaecfd1f18",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/PestBlackGreenDiesToken.java",
+  "java_sha256": "7f8b742e2d47d51e887a9ad6f64b260358d2584ec489061dca6e820de826353f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "d0ddbe3e-4a66-494d-9304-7471232549bf",
+    "set": "tstx",
+    "collector_number": "5",
+    "uri": "https://scryfall.com/card/tstx/5/pest?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d0ddbe3e-4a66-494d-9304-7471232549bf",
+    "type_line": "Token Creature — Pest",
+    "oracle_text_sha256": "0eae1a56e49438c3f5f5c2c5d21ebdf0ab80105f843c8b58fb52e1d2bca3c5e0",
+    "response_sha256": "0ea72899fb3a4fffd6db194982dba41cdb53c4e9215c4844d3d039091b31b282"
+  }
+}

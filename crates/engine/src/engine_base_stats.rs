@@ -202,23 +202,31 @@ impl Game {
                     no
                 },
             ),
-            ResolvedStatValue::SourcePower => {
+            ResolvedStatValue::SourcePower | ResolvedStatValue::SourceToughness => {
                 let source = item.source?;
-                Some(
-                    if self.on_battlefield(source.object.card)
-                        && self.object_ref(source.object.card) == source.object
-                    {
-                        if self.is_creature(source.object.card) {
-                            self.stats(source.object.card).power
+                let power = value == ResolvedStatValue::SourcePower;
+                if self.on_battlefield(source.object.card)
+                    && self.object_ref(source.object.card) == source.object
+                {
+                    let stats = if self.is_creature(source.object.card) {
+                        self.stats(source.object.card)
+                    } else {
+                        Stats::default()
+                    };
+                    Some(if power { stats.power } else { stats.toughness })
+                } else {
+                    let departed = item
+                        .source_quantity_lki
+                        .as_ref()
+                        .and_then(|facts| if power { facts.power } else { facts.toughness });
+                    Some(departed.unwrap_or_else(|| {
+                        if power && source.facts.is_creature() {
+                            source.facts.power
                         } else {
                             0
                         }
-                    } else if source.facts.is_creature() {
-                        source.facts.power
-                    } else {
-                        0
-                    },
-                )
+                    }))
+                }
             }
             ResolvedStatValue::EnteringPower => {
                 let subject = item.entering_object?;
@@ -399,6 +407,15 @@ impl Game {
             item,
             SourceLinkedEffectKind::RemoveAbilitiesUntilNextTurn,
         );
+        self.set_target_creature_base_until_next_turn(item, power, toughness);
+    }
+
+    pub(super) fn set_target_creature_base_until_next_turn(
+        &mut self,
+        item: &SpellView,
+        power: i128,
+        toughness: i128,
+    ) {
         let creatures = self
             .keyword_subjects(item, Subject::Targets)
             .into_iter()

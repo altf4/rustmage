@@ -124,7 +124,7 @@ impl Game {
             return result;
         }
         let source = a.item.source.expect("harmonize has a source");
-        if self.cast_requires_target_payment(a.item.controller, source.card) {
+        if self.announcement_requires_target_payment(a) {
             let mut proposal = a.clone();
             proposal.harmonizer = Some(object);
             return self.announcement_target_fundable(&proposal, None, None, None, None, false);

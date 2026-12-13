@@ -34,6 +34,7 @@ pub enum SourceLinkedEffectKind {
     PreventPhaseIn,
     /// Source-independent prohibition ending at the recipient’s first untap.
     PreventActivationsUntilUntapped,
+    PreventActivationsUntilNextTurn,
     /// One extra instance of each trigger of this exact creature while the
     /// original source remains tapped; an untap ends the duration permanently.
     DoubleRecipientTriggersWhileSourceTapped,
@@ -124,6 +125,7 @@ impl SourceLinkedEffectKind {
                 | Self::GrantTwoColorlessUntilSourceCast
                 | Self::GrantManaChoiceUntilSourceCast { .. }
                 | Self::PreventActivationsUntilUntapped
+                | Self::PreventActivationsUntilNextTurn
                 | Self::CombatLockUntilNextTurn
                 | Self::AttackLockUntilNextTurn
                 | Self::BlockLockUntilCleanup
@@ -735,6 +737,7 @@ impl Game {
                     row.kind,
                     SourceLinkedEffectKind::LandUntilControllerNextTurn
                         | SourceLinkedEffectKind::RemoveAbilitiesUntilNextTurn
+                        | SourceLinkedEffectKind::PreventActivationsUntilNextTurn
                         | SourceLinkedEffectKind::CombatLockUntilNextTurn
                         | SourceLinkedEffectKind::AttackLockUntilNextTurn
                         | SourceLinkedEffectKind::AttackPlayerUntilNextTurn

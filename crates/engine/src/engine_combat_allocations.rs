@@ -208,6 +208,41 @@ impl Game {
     pub(super) fn damage_for_excess(&mut self, item: &SpellView, amount: AmountValue) {
         self.damage_for_tracked_target(item, amount, None);
     }
+    pub(super) fn damage_target_excess_to_controller(&mut self, item: &SpellView, amount: u16) {
+        let Some(target) = item
+            .targets
+            .first()
+            .and_then(|bound| bound.object)
+            .filter(|target| {
+                self.on_battlefield(target.card)
+                    && self.object_ref(target.card) == *target
+                    && self.is_creature(target.card)
+            })
+        else {
+            return;
+        };
+        let source = self.program_damage_source(item);
+        let amount = i128::from(amount);
+        let creature_damage =
+            amount.min(self.excess_damage_threshold(
+                target.card,
+                source.keywords.contains(Keywords::DEATHTOUCH),
+            ));
+        let event = |target, amount| DamageEvent {
+            source,
+            target,
+            amount,
+            combat: false,
+            preventable: true,
+        };
+        self.apply_damage_batch(&[
+            event(Target::Card(target.card), creature_damage),
+            event(
+                Target::Player(self.state.objects[target.card as usize].controller),
+                amount - creature_damage,
+            ),
+        ]);
+    }
     pub(super) fn damage_for_subtype_destruction(
         &mut self,
         item: &SpellView,

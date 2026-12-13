@@ -336,6 +336,14 @@ impl Game {
             })
     }
 
+    pub(super) fn put_remembered_counters(&mut self, kind: CounterKind, count: u64) {
+        let changes = self
+            .live_remembered_permanents()
+            .map(|object| (object, Counters::of(kind, count)))
+            .collect();
+        self.effect_counters(changes, replacements::ResumeMode::Program);
+    }
+
     pub(super) fn sacrifice_other_creatures_remember_graveyard(&mut self, item: &SpellView) {
         let source = item.source.expect("sacrifice effect source").object;
         let creatures: Vec<_> = self

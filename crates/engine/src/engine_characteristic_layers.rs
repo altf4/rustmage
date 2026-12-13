@@ -1498,6 +1498,43 @@ impl Game {
         };
         self.change_targets_form(item, spec, AnimationTypeMode::PreserveCardTypes);
     }
+    pub(super) fn animate_search_result_with_counters(
+        &mut self,
+        item: &SpellView,
+        spec: AnimationSpec,
+        colors: u8,
+        counter: CounterKind,
+        amount: AmountValue,
+    ) {
+        let Some(object) = self
+            .state
+            .resolving
+            .as_ref()
+            .and_then(|r| r.search_result.as_ref()?.entered)
+        else {
+            return;
+        };
+        if self
+            .change_object_form_colored(
+                object,
+                spec,
+                AnimationTypeMode::AddCreature,
+                Some(colors),
+                AnimationLimit::AsSpecified,
+            )
+            .is_some()
+        {
+            let amount = u64::try_from(self.item_amount(amount, item))
+                .capacity("search result counters exhausted");
+            self.effect_counter(
+                object.card,
+                counter,
+                amount,
+                replacements::ResumeMode::Program,
+            );
+        }
+    }
+
     pub(super) fn animate_subject(
         &mut self,
         item: &SpellView,

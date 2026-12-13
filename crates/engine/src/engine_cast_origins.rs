@@ -980,6 +980,8 @@ impl Game {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct ResolutionPaidCast {
     pub kinds: u8,
+    #[serde(skip_serializing_if = "is_zero_u32")]
+    pub generic_reduction: u32,
     pub exile_instants_sorceries: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub bottom_on_graveyard: bool,
@@ -1005,7 +1007,7 @@ pub struct ResolutionFreeCasts {
     pub casts_remaining: Option<u16>,
     /// Exact proposed child; only its committed cast consumes a quota.
     #[serde(skip)]
-    pub(super) pending_cast: Option<u64>,
+    pub(super) pending_cast: Option<(u64, ObjectRef)>,
     /// Inclusive total spell mana value remaining for this free-cast instruction.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remaining_mana_value: Option<u64>,
@@ -1051,12 +1053,25 @@ impl Game {
         true
     }
 
+    pub(super) fn public_library_cast_offer(&self) -> bool {
+        matches!(
+            self.resolution_cast_instruction(),
+            Some(
+                Instruction::RevealTopLandOrCastFor(_)
+                    | Instruction::RevealLibraryUntilMayCastFree(_)
+            )
+        )
+    }
+
     fn resolution_cast_alternative_method(&self) -> CastMethod {
         match self.resolution_cast_instruction() {
             Some(Instruction::OfferMadnessCast(_)) => CastMethod::Madness,
-            Some(Instruction::CopyRememberedCardMayCast {
-                alternative: Some(_),
-            }) => CastMethod::ResolutionAlternative,
+            Some(
+                Instruction::CopyRememberedCardMayCast {
+                    alternative: Some(_),
+                }
+                | Instruction::RevealTopLandOrCastFor(_),
+            ) => CastMethod::ResolutionAlternative,
             _ => CastMethod::Miracle,
         }
     }
@@ -1418,6 +1433,7 @@ impl Game {
             remaining,
             casts_remaining,
             ResolutionPaidCast {
+                generic_reduction: 0,
                 kinds: u8::MAX,
                 exile_instants_sorceries: false,
                 bottom_on_graveyard: false,
@@ -1776,6 +1792,7 @@ impl Game {
             siege_transformed: false,
             spell_kinds: 0,
             paid: Some(ResolutionPaidCast {
+                generic_reduction: 0,
                 kinds,
                 exile_instants_sorceries,
                 bottom_on_graveyard: false,
@@ -1926,6 +1943,29 @@ impl Game {
                     && offer.remaining.contains(&self.object_ref(card))
             })
     }
+    pub(super) fn paid_resolution_reduction(&self, actor: Player, card: CardId) -> u64 {
+        let Some(offer) = &self.state.resolution_free_casts else {
+            return 0;
+        };
+        let Some(paid) = offer.paid else { return 0 };
+        if paid.generic_reduction == 0 || offer.player != actor {
+            return 0;
+        }
+        let object = self.object_ref(card);
+        let zone = self.state.objects[card as usize].zone;
+        let eligible = (zone == offer.origin || Some(zone) == offer.additional_origin)
+            && offer.remaining.contains(&object);
+        let casting = zone == Zone::Stack
+            && offer
+                .pending_cast
+                .is_some_and(|(_, pending)| pending == object);
+        if eligible || casting {
+            u64::from(paid.generic_reduction)
+        } else {
+            0
+        }
+    }
+
     pub(super) fn linked_paid_resolution_terms(
         &self,
         actor: Player,
@@ -1943,7 +1983,9 @@ impl Game {
         let offered = self.state.objects[card as usize].zone == offer.origin
             && offer.remaining.contains(&self.object_ref(card));
         let announcing = self.state.announcing.as_ref().is_some_and(|announcement| {
-            offer.pending_cast == Some(announcement.item.id)
+            offer
+                .pending_cast
+                .is_some_and(|(id, _)| id == announcement.item.id)
                 && announcement
                     .item
                     .source
@@ -2180,7 +2222,10 @@ impl Game {
                         },
                     )
                     && emit(
-                        if origin == Zone::Hand || (origin == Zone::Library && free.uncast_to_hand)
+                        if origin == Zone::Library && self.public_library_cast_offer() {
+                            Action::CastRevealedDuringResolution { object, face }
+                        } else if origin == Zone::Hand
+                            || (origin == Zone::Library && free.uncast_to_hand)
                         {
                             Action::CastFreeDuringResolution { object, face }
                         } else {
@@ -2368,7 +2413,7 @@ impl Game {
         if let Some(free) = self.state.resolution_free_casts.as_mut()
             && (free.casts_remaining.is_some() || free.remaining_mana_value.is_some())
         {
-            free.pending_cast = Some(item.id);
+            free.pending_cast = Some((item.id, item.source.expect("casting source").object));
         }
         self.set_cast_face(&mut item, face);
         let method = method_override.unwrap_or_else(|| {
@@ -2468,7 +2513,7 @@ impl Game {
         let (id, value) = (item.id, item.mana_value());
         if let Some(free) = self.state.resolution_free_casts.as_mut()
             && free.player == player
-            && free.pending_cast == Some(id)
+            && free.pending_cast.is_some_and(|(pending, _)| pending == id)
         {
             if let Some(left) = &mut free.casts_remaining {
                 *left = left.checked_sub(1).expect("a legal quota cast");

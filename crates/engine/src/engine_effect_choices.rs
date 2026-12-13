@@ -465,6 +465,13 @@ impl Game {
                     .iter()
                     .any(|&filter| self.battlefield_filter_matches(filter, subject, object.card));
         }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::DeployRevealedSearchResult { .. }
+        ) {
+            return !choice.selected[player.index()].contains(&object)
+                && self.revealed_search_cards().any(|r| r == object);
+        }
         if matches!(choice.kind, EffectChoiceKind::RememberedEntrantCounter(_)) {
             return self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object
@@ -637,6 +644,29 @@ impl Game {
                     || self.current_kinds(object.card) & kinds != 0
                     || subtype.is_some_and(|subtype| self.has_subtype(object.card, subtype)))
                 && !choice.selected[player.index()].contains(&object);
+        }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+                | EffectChoiceKind::ExileDiscardBatchForCast
+        ) {
+            if o.zone != Zone::Graveyard
+                || o.owner != player
+                || !o.is_card()
+                || self.object_ref(object.card) != object
+                || choice.selected[player.index()].contains(&object)
+            {
+                return false;
+            }
+            return match choice.kind {
+                EffectChoiceKind::MoveOwnedGraveyardCard { kinds, to_bottom } => {
+                    (kinds == 0 || self.current_kinds(object.card) & kinds != 0)
+                        && (to_bottom || !ability_world::CharacteristicWorld::graveyard_exile_prohibited(self, object.card))
+                }
+                _ => self.state.resolving.as_ref().and_then(|r| r.item.event_object.as_ref()).is_some_and(|e| {
+                    matches!(&e.facts, EventObjectFacts::DiscardGraveyardArrivals(arrivals) if arrivals.contains(&object))
+                }) && !ability_world::CharacteristicWorld::graveyard_exile_prohibited(self, object.card),
+            };
         }
         if choice.kind.payment_kind() == EffectChoiceKind::ExileCardFromAnyGraveyard {
             return o.zone == Zone::Graveyard
@@ -859,6 +889,14 @@ impl Game {
                 && self.is_creature(object.card)
                 && self.object_ref(object.card) == object
                 && !choice.selected[player.index()].contains(&object);
+        }
+        if let EffectChoiceKind::ReturnOwnedCounteredExileToHand(counter) = choice.kind {
+            return o.zone == Zone::Exile
+                && o.owner == player
+                && o.is_card()
+                && self.object_ref(object.card) == object
+                && self.counter_count(object.card, counter) > 0
+                && choice.selected[player.index()].is_empty();
         }
         if let EffectChoiceKind::MoveFaceUpExileToGraveyard { owner } = choice.kind {
             return o.zone == Zone::Exile
@@ -2205,7 +2243,14 @@ impl Game {
         ) {
             self.state.resolving.as_mut().unwrap().remembered_objects = None;
         }
-        if kind == EffectChoiceKind::ExileCardFromAnyGraveyardRemember {
+        if matches!(
+            kind,
+            EffectChoiceKind::ExileCardFromAnyGraveyardRemember
+                | EffectChoiceKind::MoveOwnedGraveyardCard {
+                    to_bottom: false,
+                    ..
+                }
+        ) {
             self.state.resolving.as_mut().unwrap().milled.clear();
         }
         if kind == EffectChoiceKind::ReturnRememberedCreature {
@@ -2897,6 +2942,27 @@ impl Game {
                 return true;
             }
         }
+        if let EffectChoiceKind::DeployRevealedSearchResult {
+            to_opponent,
+            tapped,
+        } = choice.kind
+        {
+            let owner = self.state.resolving.as_ref().unwrap().item.controller;
+            let moves = choice.selected[owner.index()]
+                .iter()
+                .copied()
+                .filter(|&r| self.exact_search_shuffle_card(owner, r))
+                .map(|r| {
+                    let mut movement = self.entry_move(r.card, Zone::Battlefield, tapped);
+                    movement.controller = if to_opponent { owner.other() } else { owner };
+                    movement.public_origin = true;
+                    movement
+                })
+                .collect();
+            self.state.resolving.as_mut().unwrap().choice = None;
+            self.stage_entries(moves, None);
+            return false;
+        }
         if choice.kind == EffectChoiceKind::OrderExiledTypeReplacements {
             let choice = self
                 .state
@@ -3311,6 +3377,54 @@ impl Game {
             );
             return false;
         }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::MoveOwnedGraveyardCard { .. }
+                | EffectChoiceKind::ExileDiscardBatchForCast
+        ) {
+            let player = self.state.resolving.as_ref().unwrap().item.controller;
+            let Some(&object) = choice.selected[player.index()].first() else {
+                return false;
+            };
+            let moved = if matches!(
+                choice.kind,
+                EffectChoiceKind::MoveOwnedGraveyardCard {
+                    to_bottom: true,
+                    ..
+                }
+            ) {
+                self.move_object_to_library_position(object, LibraryDestination::Bottom)
+                    .is_some()
+            } else {
+                let event = self.move_object(object.card, Zone::Exile);
+                let moved = event.moved && event.destination == Zone::Exile;
+                if moved {
+                    if choice.kind == EffectChoiceKind::ExileDiscardBatchForCast {
+                        let expiry = ExilePlayExpiry::Turn(self.state.turn);
+                        if let Some(permission) = self.grant_exile_play_permission_with_expiry(
+                            player,
+                            event.after,
+                            None,
+                            expiry,
+                        ) {
+                            permission.cast_only = true;
+                        }
+                    } else {
+                        self.state
+                            .resolving
+                            .as_mut()
+                            .unwrap()
+                            .milled
+                            .push(event.after);
+                    }
+                }
+                moved
+            };
+            if !moved && let Some(skip) = choice.skip_to {
+                self.state.resolving.as_mut().unwrap().pc = skip;
+            }
+            return false;
+        }
         if choice.kind == EffectChoiceKind::EquipmentRecipient {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             if let Some(&recipient) = choice.selected[player.index()].first() {
@@ -3565,13 +3679,18 @@ impl Game {
             self.return_effect_choice_to_hand(*choice);
             return false;
         }
-        if matches!(
-            choice.kind,
-            EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
-        ) {
+        let exile_destination = match choice.kind {
+            EffectChoiceKind::MoveFaceUpExileToGraveyard { .. } => Some(Zone::Graveyard),
+            EffectChoiceKind::ReturnOwnedCounteredExileToHand(_) => Some(Zone::Hand),
+            _ => None,
+        };
+        if let Some(destination) = exile_destination {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
-            if let Some(object) = choice.selected[player.index()].first() {
-                self.move_object(object.card, Zone::Graveyard);
+            if let Some(&object) = choice.selected[player.index()].first()
+                && self.object_ref(object.card) == object
+                && self.state.objects[object.card as usize].zone == Zone::Exile
+            {
+                self.move_object(object.card, destination);
             }
             return false;
         }
@@ -4444,6 +4563,25 @@ impl Game {
                 .collect();
         }
         self.finish_zone_events(&events, &[]);
+    }
+
+    pub(super) fn counter_then_search_spell_controller(&mut self, item: &SpellView) {
+        let Some(victim) = item
+            .targets
+            .first()
+            .and_then(|bound| self.bound_stack_item(bound))
+        else {
+            return;
+        };
+        if victim.kind != StackKind::Spell {
+            return;
+        }
+        let id = victim.id;
+        let controller = victim.controller;
+        let name = self.object_name(victim.source.expect("spell object").id);
+        self.state.resolving.as_mut().unwrap().exile_name_search =
+            Some(Box::new((controller, name, false)));
+        self.counter_stack_item(id, false);
     }
 
     pub(super) fn resume_exile_name_search(&mut self) -> bool {
