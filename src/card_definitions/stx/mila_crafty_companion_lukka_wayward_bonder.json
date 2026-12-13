@@ -4,7 +4,7 @@
   "oracle_id": "ee524e82-35c4-4cae-b65e-3e147eac2927",
   "facts_sha256": "1b7df8991b0c5a6b0fc8a48a70a3f47c06bd8a435b39493a4e6500a72fc664d8",
   "physical_metadata_sha256": "584b6e34ba3efdcff414c3fcfc808ac4e66e25b9f35beedc1f610778f9edc199",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MilaCraftyCompanion.java",
   "java_sha256": "aed8826a3460b4a56f54e0ad7ff0d1f479047d966cbba7b7bc5fb15643ced44c",

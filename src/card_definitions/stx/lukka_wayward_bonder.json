@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "aff27cfcc434366a494540cb50b6bfe1900aa8063fc63b670dadb9196dc9322b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MilaCraftyCompanion.java",
   "java_sha256": "aed8826a3460b4a56f54e0ad7ff0d1f479047d966cbba7b7bc5fb15643ced44c",

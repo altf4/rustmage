@@ -4,7 +4,7 @@
   "oracle_id": "9eab65ee-e8be-4fa6-9634-fb03582bd745",
   "facts_sha256": "58ccb4c87fc41f44250c54ea4c55b42376fadcbead4741ca14461e03ccd5bcc8",
   "physical_metadata_sha256": "3d1d0fb840df94beed87014d23fbb2126c5e750fcf11844c8cf87cec03f7a2fa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KianneDeanOfSubstance.java",
   "java_sha256": "a8be049719c53be9fc748c871e88dd4b29c7e03b47d452cccf8517a8de984170",

@@ -4,7 +4,7 @@
   "oracle_id": "78780f37-f215-4ae1-adce-6255b0146873",
   "facts_sha256": "15b56f0a8d04f12f5c27689f0dfede4e3690b1cb3ff2d11167388927dd014c45",
   "physical_metadata_sha256": "a3a84cc1a26f6bdad1e80f9158c84f43ce327a257a1fe95fd61da861e07242dd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PestilentCauldron.java",
   "java_sha256": "3db80b2d9be9ef41c1996951ccce0abb2550b23fdd03ca51f813bc64a623bdf7",

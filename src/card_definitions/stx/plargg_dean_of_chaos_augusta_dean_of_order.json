@@ -4,7 +4,7 @@
   "oracle_id": "a0e85762-e433-4a23-bbee-69daeebb5898",
   "facts_sha256": "8d4812015e9648a41d45cdd7090784f8ed15dac6b1810d3cbf80907e3a155445",
   "physical_metadata_sha256": "a0dca96750d61404620c3dbf3c05f30b7ccc52de1d2cd7d5f9f30bf9350e710f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PlarggDeanOfChaos.java",
   "java_sha256": "98a608107b0bcbedff0182192192086a3fcfd0b852b53674537667a9c691c949",
