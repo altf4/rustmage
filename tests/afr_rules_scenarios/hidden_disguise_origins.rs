@@ -244,6 +244,7 @@ fn linked_class_disguise_consumes_the_exact_original_exile_and_transfer_keeps_ac
             g.state.priority = p;
             g.state.pending = Pending::Priority;
             g.state.passes = 0;
+            g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 3];
             let original_ref = g.object_ref(original);
             let marker = g.observe(p.other()).face_down_exile_links[0].marker;
             assert!(
