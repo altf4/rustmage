@@ -1636,6 +1636,8 @@ pub enum LibrarySelectionCount {
     ControlledColors,
     /// At most one distinct card per enabled type. One card can fill only one slot.
     DistinctCardTypes(u16),
+    /// One card for each of two groups. Multiple types within a group share its slot.
+    OnePerKindGroup([u16; 2]),
     DistinctNoncreatureSpellTypesThisTurn,
     /// Choose up to one card of each effective power in the looked group.
     DistinctPower,
@@ -6942,6 +6944,8 @@ pub enum Instruction {
     SearchRequired(SearchSpec),
     SelectLibrary(LibrarySelectionSpec),
     SelectLibraryTo(LibrarySelectionEffect),
+    /// Each player looks privately, reveals in turn order, then all take their picks together.
+    EachRevealLibraryToHand { look: u16, kind_groups: [u16; 2] },
     /// Put the selected lands onto the battlefield as one entry batch and
     /// sacrifice only their successful exact entrants at your next end step.
     SelectLibraryToSacrificeAtNextOwnEndStep(LibrarySelectionEffect),

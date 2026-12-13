@@ -5045,7 +5045,7 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub meld_departure_orders: Vec<MeldDepartureOrder>,
     pub zone_reveals: Vec<ZoneRevealView>,
-    /// Publicly revealed library cards while a simultaneous deployment awaits entry choices.
+    /// Library cards already publicly revealed while further choices are pending.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub revealed_library_batch: Vec<ObjectView>,
     pub created_token_choice: Option<CreatedTokenChoiceView>,
@@ -15090,6 +15090,7 @@ impl Game {
                         .as_ref()
                         .filter(|sequence| !sequence.revealed.is_empty())
                         .map(|sequence| sequence.revealed.as_slice())
+                        .or_else(|| r.selection.as_ref()?.earlier_public_reveal())
                         .or_else(|| {
                             r.facts
                                 .as_ref()?

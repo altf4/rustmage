@@ -14572,6 +14572,11 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::EachRevealLibraryToHand { look, kind_groups } => {
+                    if self.start_each_library_hand_reveal(&item, look, kind_groups) {
+                        return;
+                    }
+                }
                 Instruction::SelectLibraryTo(effect) => {
                     if self.start_library_selection_to(&item, effect) {
                         return;
