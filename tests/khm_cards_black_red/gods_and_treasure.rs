@@ -128,14 +128,20 @@ fn tibalts_three_loyalty_choices_grant_the_entry_emblem_only_the_exact_cards_exi
             vec![]
         };
         activate(&mut b, walker, slot, &targets);
+        if slot == 2 {
+            assert_eq!(b.object_view(walker).zone, Zone::Graveyard);
+            assert_eq!(b.object_view(walker).name, "Valki, God of Lies");
+            assert_ne!(b.object_ref(walker), link.source);
+            assert_eq!(b.state.stack.len(), 1);
+        }
         settle(&mut b);
         let chosen = match slot {
             0 => vec![top, foreign],
             1 => vec![body],
-            _ => graves.to_vec(),
+            _ => vec![graves[0], graves[1], walker],
         };
         let observed = b.observe(p);
-        for id in [top, foreign, body, graves[0], graves[1]] {
+        for id in [top, foreign, body, graves[0], graves[1], walker] {
             let linked = observed.exile_permissions.iter().any(|v| {
                 v.source == Some(link.emblem)
                     && v.object == b.object_ref(id)
@@ -145,8 +151,13 @@ fn tibalts_three_loyalty_choices_grant_the_entry_emblem_only_the_exact_cards_exi
             assert_eq!(linked, chosen.contains(&id));
         }
         if slot == 2 {
-            assert_eq!(b.object_view(walker).zone, Zone::Graveyard);
+            assert_eq!(b.object_view(walker).zone, Zone::Exile);
             assert_eq!(b.state.players[p.index()].mana, [0, 0, 0, 3, 0, 0]);
+            act(&mut b, Action::AnnounceExile { card: walker });
+            pay(&mut b);
+            assert_eq!(b.object_view(walker).zone, Zone::Stack);
+            assert_eq!(b.object_view(walker).name, "Valki, God of Lies");
+            assert_eq!(b.state.players[p.index()].mana, [0, 0, 0, 1, 0, 0]);
         }
     }
 }
