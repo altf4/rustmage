@@ -12,27 +12,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: 3,
-                },
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::NONE,
             program: &[
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::Stat(StatValue::DungeonsCompleted(None)),
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::ReturnToBattlefield,
+                Instruction::ChooseGraveyardReturn {
+                    maximum: 1,
+                    total_mana_value: 3,
+                },
             ],
         },
     ],

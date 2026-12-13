@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::LoseLife(PlayerSet::DamagedPlayer, 1),
-                Instruction::Mill(PlayerSet::DamagedPlayer, 1),
+                Instruction::Mill(PlayerSet::DamagedPlayer, MillAmount::Fixed(1)),
                 Instruction::GainLife(PlayerSet::Controller, 1),
                 Instruction::Scry(1),
             ],

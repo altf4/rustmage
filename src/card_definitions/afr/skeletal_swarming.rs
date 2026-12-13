@@ -1,20 +1,3 @@
-const TRAMPLE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: Some("Skeleton"),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::TRAMPLE,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -46,9 +29,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, TRAMPLE),
+            StaticAbilityFragment::ControlledSubtypeKeywords {
+                subtype: "Skeleton",
+                keywords: Keywords::TRAMPLE,
+            },
             StaticAbilityFragment::ControlledSubtypeAttacksEachCombat("Skeleton"),
-            StaticAbilityFragment::CreatureGroupScaling {
+            StaticAbilityFragment::ControlledCreatureScaling {
+                subtype: Some("Skeleton"),
+                value: StatValue::Count(CountFilter {
+                    zone: CountZone::Battlefield,
+                    relation: 0,
+                    kind: 0,
+                    exclude: 0,
+                    subtype: Some("Skeleton"),
+                    basic: false,
+                    other: false,
+                    cards_only: false,
+                }),
+                stats: Stats {
+                    power: 1,
+                    toughness: 0,
+                },
+            },
+            StaticAbilityFragment::CreatureGroupBonus {
                 filters: &[CreatureFilter {
                     relation: 0,
                     other: false,
@@ -58,30 +61,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     tokens: None,
                     artifact: false,
                 }],
-                value: StatValue::Sum(&[
-                    StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
-                        subtype: Some("Skeleton"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    }),
-                    StatValue::Fixed(-1),
-                ]),
                 stats: Stats {
-                    power: 1,
+                    power: -1,
                     toughness: 0,
                 },
             },
         ],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[TRAMPLE],
-        ..CardExtras::EMPTY
-    },
 
     ..CardRules::EMPTY
 };

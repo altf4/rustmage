@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::Discard(PlayerSet::Targeted, 2),
-            Instruction::Mill(PlayerSet::Targeted, 2),
+            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2)),
             Instruction::LoseLife(PlayerSet::Targeted, 2),
         ],
     ),

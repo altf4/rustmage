@@ -320,6 +320,24 @@ fn skeletal_swarming_requires_each_able_skeleton_and_checks_for_a_death_when_its
             id != rival
         );
     }
+    let mut kindred = g.clone();
+    let core = put(&mut kindred, p, "Firdoch Core", Zone::Battlefield);
+    assert!(!kindred.is_creature(core));
+    assert!(
+        kindred
+            .object_view(core)
+            .keywords
+            .contains(Keywords::TRAMPLE)
+    );
+    assert_eq!(kindred.object_view(skeleton).power, base[0] + 2);
+    let rival_core = put(&mut kindred, p.other(), "Firdoch Core", Zone::Battlefield);
+    assert!(
+        !kindred
+            .object_view(rival_core)
+            .keywords
+            .contains(Keywords::TRAMPLE)
+    );
+    assert_eq!(kindred.object_view(skeleton).power, base[0] + 2);
     for able in [false, true] {
         let mut branch = g.clone();
         branch.state.objects[changer as usize].tapped = !able;
