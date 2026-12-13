@@ -3896,18 +3896,25 @@ impl Game {
                 }
                 if obj.zone == Zone::Battlefield {
                     let source_subtypes = std::cell::OnceCell::new();
-                    if world.protected_from_subtype(id, |subtype| {
-                        source_subtypes
-                            .get_or_init(|| {
-                                self.target_source_subtypes(
-                                    world,
-                                    source,
-                                    controller,
-                                    qualification,
-                                )
-                            })
-                            .is_some_and(|(card, types)| types.has(card, subtype))
-                    }) {
+                    if world.protected_from_source_subtype(
+                        id,
+                        || {
+                            self.target_source_qualities(world, controller, source, qualification)
+                                .is_some_and(|(_, kinds)| kinds & 1 != 0)
+                        },
+                        |subtype| {
+                            source_subtypes
+                                .get_or_init(|| {
+                                    self.target_source_subtypes(
+                                        world,
+                                        source,
+                                        controller,
+                                        qualification,
+                                    )
+                                })
+                                .is_some_and(|(card, types)| types.has(card, subtype))
+                        },
+                    ) {
                         return false;
                     }
                 }

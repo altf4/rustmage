@@ -675,9 +675,13 @@ fn can_attach_with_target_kinds<W: ability_world::CharacteristicWorld + ?Sized>(
                 world.kinds(source.card),
                 controller != world.object(target.card).controller,
             )
-        && !world.protected_from_subtype(target.card, |subtype| {
-            world
-                .subtypes(source.card)
-                .has(world.definition(source.card), subtype)
-        })
+        && !world.protected_from_source_subtype(
+            target.card,
+            || world.kinds(source.card) & 1 != 0,
+            |subtype| {
+                world
+                    .subtypes(source.card)
+                    .has(world.definition(source.card), subtype)
+            },
+        )
 }

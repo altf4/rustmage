@@ -4,6 +4,25 @@ use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum SubtypeProtection {
+    Any(&'static str),
+    Creature(&'static str),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl SubtypeProtection {
+    pub(super) fn from_fragment(fragment: &crate::cards::StaticAbilityFragment) -> Option<Self> {
+        use crate::cards::StaticAbilityFragment as Fragment;
+        match *fragment {
+            Fragment::ProtectionFromSubtype(subtype) => Some(Self::Any(subtype)),
+            Fragment::ProtectionFromCreatureSubtype(subtype) => Some(Self::Creature(subtype)),
+            _ => None,
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum GrantedAbilityKind {
     ActivatedTemplate(u16),
     TriggeredTemplate(u16),
@@ -14,7 +33,7 @@ pub(super) enum GrantedAbilityKind {
     EquippedCreatureBonus,
     UntappedSelfKeywords(Keywords),
     LookAtLibraryTop,
-    ProtectionFromSubtype(&'static str),
+    ProtectionFromSubtype(SubtypeProtection),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

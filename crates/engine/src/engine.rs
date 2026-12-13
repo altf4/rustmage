@@ -14616,9 +14616,12 @@ impl Game {
                 event.source.facts.kinds,
                 self.state.objects[id as usize].controller != event.source.controller,
             )
-            || ability_world::CharacteristicWorld::protected_from_subtype(self, id, |subtype| {
-                event.source.facts.has_subtype(subtype)
-            })
+            || ability_world::CharacteristicWorld::protected_from_source_subtype(
+                self,
+                id,
+                || event.source.facts.kinds & 1 != 0,
+                |subtype| event.source.facts.has_subtype(subtype),
+            )
     }
 
     fn commit_damage_batch(&mut self, events: &[DamageEvent], remembering: Option<u64>) {

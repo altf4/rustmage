@@ -889,11 +889,12 @@ impl Game {
                 target,
             );
         }
-        ability_world::aura_can_enchant(
+        ability_world::aura_can_enchant_with_kinds(
             self,
             object.card,
             object.controller,
             ability_world::CharacteristicWorld::colors(self, aura),
+            self.current_kinds(aura),
             || self.granted_subtypes(aura),
             target,
         )
@@ -1116,11 +1117,12 @@ impl Game {
         if entrant.kinds & (1 | crate::cards::BATTLE_KIND) == 0 {
             match recipient {
                 EntryAttachmentTarget::Permanent(target)
-                    if ability_world::aura_can_enchant(
+                    if ability_world::aura_can_enchant_with_kinds(
                         self,
                         entrant.card,
                         movement.controller,
                         entrant.colors,
+                        entrant.kinds,
                         || entrant.granted_subtypes,
                         target,
                     ) =>

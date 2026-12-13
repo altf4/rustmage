@@ -2328,9 +2328,12 @@ impl Game {
             {
                 add(DamagePreventionKind::ProtectionInstantSorcery);
             }
-            if ability_world::CharacteristicWorld::protected_from_subtype(self, id, |subtype| {
-                event.source.facts.has_subtype(subtype)
-            }) {
+            if ability_world::CharacteristicWorld::protected_from_source_subtype(
+                self,
+                id,
+                || event.source.facts.kinds & 1 != 0,
+                |subtype| event.source.facts.has_subtype(subtype),
+            ) {
                 add(DamagePreventionKind::ProtectionSubtype);
             }
             let protected_colors = keywords.protection_colors() & event.source.facts.colors;

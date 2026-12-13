@@ -182,7 +182,7 @@ impl Game {
         world: &W,
         source: ObjectRef,
         allowed: Keywords,
-    ) -> (Keywords, Vec<&'static str>) {
+    ) -> (Keywords, Vec<ability_order::SubtypeProtection>) {
         let origin = world.ability_origin(source.card);
         let mut keywords = Keywords::NONE;
         let mut protection = Vec::new();
@@ -213,11 +213,13 @@ impl Game {
                             }
                         });
                     }
-                    StaticAbilityFragment::ProtectionFromSubtype(subtype)
-                        if allowed.contains(Keywords::PROTECTION_ABILITIES)
-                            && !protection.contains(subtype) =>
-                    {
-                        protection.push(*subtype);
+                    _ if allowed.contains(Keywords::PROTECTION_ABILITIES) => {
+                        if let Some(rule) =
+                            ability_order::SubtypeProtection::from_fragment(fragment)
+                            && !protection.contains(&rule)
+                        {
+                            protection.push(rule);
+                        }
                     }
                     _ => {}
                 }

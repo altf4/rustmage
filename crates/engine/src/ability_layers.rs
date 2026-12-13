@@ -707,6 +707,8 @@ pub enum StaticAbilityFragment {
     PlayerProtectionFromOpponents,
     /// This permanent has protection from sources with the specified effective subtype.
     ProtectionFromSubtype(&'static str),
+    /// The source must also be a creature at the relevant rules event.
+    ProtectionFromCreatureSubtype(&'static str),
     /// Grant a separate instance to the exact enchanted or equipped permanent.
     AttachmentProtectionFromSubtype(&'static str),
     ActivateControlledCreaturesAsHaste,

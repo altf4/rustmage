@@ -259,7 +259,9 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             toxic: 0,
             requires_toxic: false,
             keywords: Keywords::NONE,
-            abilities: vec![key(GrantedAbilityKind::ProtectionFromSubtype(subtype))],
+            abilities: vec![key(GrantedAbilityKind::ProtectionFromSubtype(
+                ability_order::SubtypeProtection::Any(subtype),
+            ))],
             mana: Vec::new(),
         });
     }
@@ -1890,6 +1892,7 @@ pub enum GrantedStaticRule {
     UntappedSelfKeywords(Keywords),
     LookAtLibraryTop,
     ProtectionFromSubtype(&'static str),
+    ProtectionFromCreatureSubtype(&'static str),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

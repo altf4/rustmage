@@ -106,7 +106,11 @@ pub(super) fn can_enchant<W: CharacteristicWorld + ?Sized>(
         && !characteristic_query::CharacteristicQuery::in_world(world)
             .keywords(id)
             .protects_from_controller(colors, kinds, false)
-        && !world.protected_from_subtype(id, |subtype| subtypes.has(definition, subtype))
+        && !world.protected_from_source_subtype(
+            id,
+            || kinds & 1 != 0,
+            |subtype| subtypes.has(definition, subtype),
+        )
         && !definition.enchants_player()
         && definition.aura().is_none_or(|printed| {
             printed.relation != 1 && ability_world::aura_kind_matches(world, definition, id)
@@ -152,11 +156,17 @@ impl entries::EntryMove {
                     target,
                 )
         } else {
-            ability_world::aura_can_enchant(
+            let kinds = characteristic_layers::add_nonland_permanent_artifact(
+                world,
+                self.controller,
+                self.entry_kinds(),
+            );
+            ability_world::aura_can_enchant_with_kinds(
                 world,
                 self.before.card,
                 self.controller,
                 self.before.colors,
+                kinds,
                 || Game::entry_choice_subtypes(self),
                 target,
             )

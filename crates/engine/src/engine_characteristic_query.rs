@@ -1736,11 +1736,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     pub(super) fn granted_subtype_protection(
         &self,
         id: CardId,
-        mut matches: impl FnMut(&str) -> bool,
+        mut matches: impl FnMut(ability_order::SubtypeProtection) -> bool,
     ) -> bool {
         self.evaluation.as_ref().is_some_and(|evaluation| {
             evaluation.result.objects[id as usize].grants.iter().any(|grant| {
-                matches!(grant.kind, ability_order::GrantedAbilityKind::ProtectionFromSubtype(subtype) if matches(subtype))
+                matches!(grant.kind, ability_order::GrantedAbilityKind::ProtectionFromSubtype(rule) if matches(rule))
             })
         })
     }
@@ -1786,9 +1786,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         ability_order::GrantedAbilityKind::LookAtLibraryTop => {
                             Some(ability_evaluation::GrantedStaticRule::LookAtLibraryTop)
                         }
-                        ability_order::GrantedAbilityKind::ProtectionFromSubtype(subtype) => {
-                            Some(ability_evaluation::GrantedStaticRule::ProtectionFromSubtype(subtype))
-                        }
+                        ability_order::GrantedAbilityKind::ProtectionFromSubtype(rule) => Some(match rule {
+                            ability_order::SubtypeProtection::Any(subtype) =>
+                                ability_evaluation::GrantedStaticRule::ProtectionFromSubtype(subtype),
+                            ability_order::SubtypeProtection::Creature(subtype) =>
+                                ability_evaluation::GrantedStaticRule::ProtectionFromCreatureSubtype(subtype),
+                        }),
                         _ => None,
                     },
                     conditional_self_death: matches!(

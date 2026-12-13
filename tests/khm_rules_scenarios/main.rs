@@ -33,6 +33,7 @@ mod saga_powers;
 mod search_top;
 mod shackles;
 mod shared_types;
+mod sigrid;
 mod skemfar;
 mod snow;
 mod surtland;
