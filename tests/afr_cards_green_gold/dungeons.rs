@@ -1,16 +1,6 @@
-use crate::interoperability::{apply_observed, continue_decision, finish_resolution};
+use crate::interoperability::{continue_decision, finish_resolution, take as choose};
 use crate::support::{cast, put, scenario, spawn};
 use rustmage_core::{cards::*, engine::*};
-
-fn choose(game: &mut Game, action: Action) {
-    let view = game.observe(game.actor().unwrap());
-    let index = view
-        .actions
-        .iter()
-        .position(|candidate| *candidate == action)
-        .unwrap();
-    apply_observed(game, &view, index);
-}
 
 fn await_dungeon(game: &mut Game) {
     for _ in 0..16 {

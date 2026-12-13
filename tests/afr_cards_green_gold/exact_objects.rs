@@ -1,16 +1,6 @@
-use crate::interoperability::{apply_observed, continue_decision, finish_resolution};
+use crate::interoperability::{continue_decision, finish_resolution, take};
 use crate::support::{cast, put, scenario, spawn};
 use rustmage_core::{cards::*, engine::*};
-
-fn take(game: &mut Game, action: Action) {
-    let view = game.observe(game.actor().unwrap());
-    let at = view
-        .actions
-        .iter()
-        .position(|a| *a == action)
-        .unwrap_or_else(|| panic!("missing {action:?} during {}", view.decision));
-    apply_observed(game, &view, at);
-}
 
 #[test]
 fn library_search_hides_rejected_names_and_reveals_only_successful_hand_moves() {

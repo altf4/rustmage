@@ -1,12 +1,6 @@
-use crate::interoperability::{apply_observed, finish_resolution};
+use crate::interoperability::{finish_resolution, take};
 use crate::support::{cast, put, scenario, spawn};
 use rustmage_core::{cards::*, engine::*};
-
-fn take(game: &mut Game, action: Action) {
-    let view = game.observe(game.actor().unwrap());
-    let index = view.actions.iter().position(|a| *a == action).unwrap();
-    apply_observed(game, &view, index);
-}
 
 fn declare(game: &mut Game, attackers: &[CardId]) {
     for &card in attackers {

@@ -6,6 +6,16 @@ use rustmage_core::{cards::*, engine::*};
 // its existing identity and is outside this new-card range.
 pub(super) const PHYSICAL_IDS: std::ops::RangeInclusive<u16> = 8593..=8658;
 
+pub(super) fn take(game: &mut Game, action: Action) {
+    let view = game.observe(game.actor().unwrap());
+    let index = view
+        .actions
+        .iter()
+        .position(|a| *a == action)
+        .unwrap_or_else(|| panic!("missing {action:?} during {}", view.decision));
+    apply_observed(game, &view, index);
+}
+
 pub(super) fn apply_observed(game: &mut Game, view: &Observation, index: usize) {
     let action = view.actions[index].clone();
     let original = game.snapshot();
