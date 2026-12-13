@@ -3,6 +3,7 @@ use rustmage::{
     Action, Card, CardId, CounterKind, Game, Keywords, ObjectView, Player, Target, Zone,
 };
 
+mod learning;
 mod lessons;
 mod mastery_and_copies;
 
@@ -18,6 +19,33 @@ fn target(card: CardId) -> Action {
     Action::ChooseTarget {
         target: Target::Card(card),
     }
+}
+
+fn activate(card: CardId, ability: u16) -> Action {
+    Action::AnnounceActivate {
+        card,
+        ability,
+        counter_payment: rustmage::Counters::default(),
+    }
+}
+
+fn reach(game: &mut Game, expected: &Action) {
+    for _ in 0..40 {
+        if game.legal_actions().contains(expected) {
+            return;
+        }
+        choose(game, |a| {
+            matches!(
+                a,
+                Action::Pass
+                    | Action::PutTrigger { .. }
+                    | Action::FinishAttackers
+                    | Action::FinishBlockers
+                    | Action::AssignDamage { .. }
+            )
+        });
+    }
+    panic!("missing {expected:?}");
 }
 
 fn passes(game: &mut Game) {
