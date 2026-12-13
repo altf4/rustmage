@@ -1,8 +1,12 @@
 use rustmage as _;
 use rustmage_core::engine::{Action, Error, Game};
 
+#[path = "afr_cards_black_red/costs.rs"]
+mod costs;
 #[path = "afr_cards_black_red/dice_and_tokens.rs"]
 mod dice_and_tokens;
+#[path = "afr_cards_black_red/levels.rs"]
+mod levels;
 #[path = "afr_cards_black_red/public_contract.rs"]
 mod public_contract;
 mod support;

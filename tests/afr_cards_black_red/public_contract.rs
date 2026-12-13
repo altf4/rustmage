@@ -48,7 +48,7 @@ fn the_staged_black_red_ids_round_trip_through_real_decks_and_private_opening_ha
 }
 
 #[test]
-fn looking_at_a_hand_exposes_all_cards_only_to_the_chooser_and_commits_the_selected_incarnation() {
+fn a_revealed_hand_is_public_and_only_the_caster_selects_the_exiled_incarnation() {
     const CHECK_FOR_TRAPS: Card = Card::from_catalogue_id(8513);
     const BURNING_HANDS: Card = Card::from_catalogue_id(8555);
     const HULKING_BUGBEAR: Card = Card::from_catalogue_id(8569);
@@ -69,12 +69,24 @@ fn looking_at_a_hand_exposes_all_cards_only_to_the_chooser_and_commits_the_selec
             cast(&mut game, spell, Some(Target::Player(opponent)));
             act(&mut game, Action::Pass);
             act(&mut game, Action::Pass);
-            let choice = game.observe(player).hand_choice.unwrap();
+            let observed = game.observe(player);
+            let choice = observed.hand_choice.unwrap();
             assert_eq!(choice.actor, player);
             assert_eq!(choice.victim, Some(opponent));
             assert!(game.observe(opponent).hand_choice.is_none());
-            let inspected = choice.inspected_cards.unwrap();
+            let inspected: Vec<_> = observed
+                .objects
+                .iter()
+                .filter(|o| o.owner == opponent && o.zone == Zone::Hand)
+                .collect();
             assert_eq!(inspected.len(), 3);
+            for object in &inspected {
+                assert!(
+                    game.observe(opponent)
+                        .known_hand
+                        .contains(&object.reference)
+                );
+            }
             assert_eq!(choice.candidates.len(), 2);
             let ineligible = inspected.iter().find(|o| o.id == land).unwrap().reference;
             assert!(!choice.candidates.contains(&ineligible));
