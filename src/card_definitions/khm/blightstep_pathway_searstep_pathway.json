@@ -4,7 +4,7 @@
   "oracle_id": "e580a229-e800-4746-9d37-c32fcef8de28",
   "facts_sha256": "0553b21cb012139bde7ab652f514d7490d441c961fbdd7a99b97a1704d3d7944",
   "physical_metadata_sha256": "b07169b763c9c9ee8145c07df4a48f99a1033a046e0c1c96989b32b289d65b8c",
-  "complete": true,
+  "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlightstepPathway.java",
   "java_sha256": "d27c4c09c950e6347dfd982e326cf83d08ed1f7f39dee2e10aa1ff75677d7ccc",

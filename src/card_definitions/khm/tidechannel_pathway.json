@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "f3b0d8c161aab53a957a3c6e3867162cc38d5e6f61e15c047198ad8997d6e25f",
-  "complete": true,
+  "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BarkchannelPathway.java",
   "java_sha256": "95ca60e8bf6b46990c12ba110feb16836e52fe8e68a60fc2d0cc4d7783c77165",

@@ -170,12 +170,16 @@ fn each_named_artifact_factory_taps_for_any_one_color_of_snow_mana() {
             }
             assert_eq!(branch.state.players[player.index()].mana, amount);
             assert!(branch.object_view(card).tapped);
-            assert!(branch.observe(player).mana_lots.iter().any(|lot| {
-                lot.player == player
-                    && lot.producer == Some(source)
-                    && lot.snow_source
-                    && lot.amounts == amount
+            assert!(branch.mana_lots(player).iter().any(|lot| {
+                lot.quality.producer == Some(source)
+                    && lot.quality.snow_source
+                    && lot.amounts == amount.map(u128::from)
             }));
+            assert!(
+                branch.observe(player).mana_lots.iter().any(|lot| {
+                    lot.player == player && lot.snow_source && lot.amounts == amount
+                })
+            );
         }
     }
 }
@@ -193,7 +197,7 @@ fn kayas_emblem_offers_each_owned_zone_in_private_at_its_controllers_upkeep() {
     game.create_emblem(p, KAYA);
     emblem(&game, p, KAYA);
     game.begin_step(Step::Upkeep);
-    game.give_priority();
+    game.prepare_triggers();
     act(&mut game, Action::Pass);
     act(&mut game, Action::Pass);
     assert!(matches!(
@@ -290,7 +294,10 @@ fn tyvars_emblem_grants_haste_to_the_cast_elf_and_draws_even_if_it_is_countered(
                 .contains(Keywords::HASTE),
             is_elf
         );
-        game.begin_step(Step::Cleanup);
+        game.begin_step(Step::End);
+        game.prepare_triggers();
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
         assert!(
             !game
                 .object_view(creature)

@@ -47,9 +47,18 @@ fn land_mana_for(game: &mut Game, land: CardId, color: usize, snow: bool) {
     let player = game.actor().unwrap();
     let mut expected = [0; 6];
     expected[color] = 1;
-    choose(game, |action| {
-        matches!(action, Action::ActivateMana { card, production, .. }
-        if *card == land && *production == expected)
+    let primary = ["Plains", "Island", "Swamp", "Mountain", "Forest"]
+        .iter()
+        .position(|kind| game.object_view(land).has_subtype(kind));
+    choose(game, |action| match action {
+        Action::TapMana { card } => *card == land && primary == Some(color),
+        Action::TapGrantedMana {
+            card, production, ..
+        }
+        | Action::ActivateMana {
+            card, production, ..
+        } => *card == land && *production == expected,
+        _ => false,
     });
     assert_eq!(game.state.players[player.index()].mana, expected);
     assert!(game.object_view(land).tapped);

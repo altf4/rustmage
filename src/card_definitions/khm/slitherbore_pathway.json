@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "3c85c35f4c8d709ab8110537d9b90251842ac5df77179f5112c95c461970ca12",
-  "complete": true,
+  "complete": false,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DarkborePathway.java",
   "java_sha256": "a58b02b5d65e5cc30366cf01d3ad402b2dbe7a962c82e773693815cf917601fe",
