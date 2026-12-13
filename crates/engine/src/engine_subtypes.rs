@@ -872,19 +872,38 @@ pub(super) fn spell_subtypes<W: super::ability_world::CharacteristicWorld + ?Siz
     mut subtypes: GrantedSubtypes,
 ) -> GrantedSubtypes {
     if definition.is_creature() {
-        add_chosen_creature_subtypes(world, controller, &mut subtypes);
+        add_cross_zone_creature_subtypes(world, controller, &mut subtypes);
     }
     subtypes
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn add_chosen_creature_subtypes<W: super::ability_world::CharacteristicWorld + ?Sized>(
+fn add_cross_zone_creature_subtypes<W: super::ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
     mask: &mut GrantedSubtypes,
 ) {
-    // All providers need a choice. Inspect the sparse choices instead of all
-    // static sources for each card in a private search or look.
+    // Layer-four providers have a timestamp even without an entry choice.
+    // Inspect only those sparse records when looking through a hidden zone.
+    if world.roles().is_some_and(|roles| {
+        roles.ability_timestamps.iter().any(|row| {
+            let source = row.source.card;
+            let permanent = world.object(source);
+            permanent.zone == Zone::Battlefield
+                && permanent.controller == player
+                && world.reference(source) == row.source
+                && permanent.card.static_ability_groups().iter().any(|group| {
+                    group.fragments.iter().any(|fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::AllCreatureSubtypesAcrossZones
+                        )
+                    }) && entry_modes::group_enabled(world, row.source, group)
+                })
+        })
+    }) {
+        mask.set_flag(ALL_CREATURE_TYPES, true);
+    }
     for row in world.entry_values() {
         let EntryChoiceValue::CreatureType(typ) = row.value else {
             continue;
@@ -934,7 +953,7 @@ impl Game {
         };
         types.card_types = Some(kinds);
         if kinds & 1 != 0 {
-            add_chosen_creature_subtypes(self, player, &mut types);
+            add_cross_zone_creature_subtypes(self, player, &mut types);
         }
         types.has(face, subtype)
     }
@@ -992,10 +1011,10 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
             _ => target.is_card().then_some(target.owner),
         };
         if let Some(player) = player
-            && !world.entry_values().is_empty()
+            && (world.roles().is_some() || !world.entry_values().is_empty())
             && world.kinds(id) & 1 != 0
         {
-            add_chosen_creature_subtypes(world, player, &mut mask);
+            add_cross_zone_creature_subtypes(world, player, &mut mask);
         }
         return mask;
     }
@@ -1164,6 +1183,16 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                             subtype,
                         } if world.counter_count(id, counter) != 0 => {
                             (CreatureSubtypeGrant::Named(subtype), None)
+                        }
+                        StaticAbilityFragment::AllCreatureSubtypesAcrossZones => {
+                            let timestamp = source_time(origin).max(
+                                *dependency_time.get_or_insert_with(|| {
+                                    characteristic_layers::creature_addition_timestamp(world, id)
+                                        .unwrap_or(0)
+                                }),
+                            );
+                            changes.push((timestamp, characteristic_layers::SubtypeChange::All));
+                            continue;
                         }
                         StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones => {
                             (CreatureSubtypeGrant::Chosen, None)

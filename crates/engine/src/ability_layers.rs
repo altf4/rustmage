@@ -521,6 +521,8 @@ pub enum StaticAbilityFragment {
     },
     /// Add the source's chosen type to controlled creatures and creature spells, and owned creature cards.
     ChosenCreatureSubtypeAcrossZones,
+    /// All creature types for controlled creatures and creature spells, and owned creature cards elsewhere.
+    AllCreatureSubtypesAcrossZones,
     /// Add this subtype to controlled creatures owned by another player.
     ControlledForeignOwnedCreatureSubtype(&'static str),
     /// This source adds artifact and creature during another player’s turn.

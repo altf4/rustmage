@@ -118,6 +118,7 @@ impl Card {
                             | StaticAbilityFragment::ControlledCreatureSubtype { .. }
                             | StaticAbilityFragment::ControlledCreatureWithCounterSubtype { .. }
                             | StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones
+                            | StaticAbilityFragment::AllCreatureSubtypesAcrossZones
                             | StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_)
                             | StaticAbilityFragment::AttachedAllCreatureTypes
                             | StaticAbilityFragment::SourceTappedCreatureTypes(_) | StaticAbilityFragment::SourceControllerTurnCreatureTypes(_)
