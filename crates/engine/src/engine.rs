@@ -1261,6 +1261,10 @@ define_actions! {
         flash_surcharge: bool,
         origin: PaidCastOrigin,
     },
+    AnnouncePrintedManaAndGraveyardExile {
+        object: ObjectRef, face: CastFace, cost: ManaCost, kinds: u8,
+        flash_surcharge: bool, origin: PaidCastOrigin,
+    },
     AnnouncePrintedManaAlternative {
         object: ObjectRef,
         face: CastFace,
@@ -9738,6 +9742,21 @@ impl Game {
                     provider,
                     threshold,
                 },
+                flash_surcharge,
+                origin,
+            ),
+            Action::AnnouncePrintedManaAndGraveyardExile {
+                object,
+                face,
+                cost,
+                kinds,
+                flash_surcharge,
+                origin,
+            } => self.start_paid_cast_alternative(
+                actor,
+                object.card,
+                face,
+                PaidCastAlternative::PrintedGraveyardExile { mana: cost, kinds },
                 flash_surcharge,
                 origin,
             ),

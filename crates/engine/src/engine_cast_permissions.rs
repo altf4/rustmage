@@ -10,6 +10,7 @@ pub(super) struct OriginAlternative {
     pub mana_base: Option<ManaCost>,
     pub treasure_mana_only: bool,
     pub evidence_threshold: Option<u64>,
+    pub graveyard_exile: Option<u8>,
     pub linked_exile_paid: Option<linked_source_casts::LinkedExilePaidCast>,
     pub paid_graveyard: Option<PaidGraveyardCastPermission>,
     pub library_top: Option<LibraryTopCastPermission>,
@@ -940,6 +941,7 @@ impl Game {
             mana_base,
             treasure_mana_only,
             evidence_threshold,
+            graveyard_exile,
             linked_exile_paid,
             paid_graveyard,
             library_top,
@@ -1393,6 +1395,9 @@ impl Game {
         if origin_discard {
             a.add_origin_discard_cost();
         }
+        if let Some(kinds) = graveyard_exile {
+            a.add_origin_graveyard_exile(kinds);
+        }
         if let Some(threshold) = evidence_threshold {
             a.add_origin_evidence_cost(threshold);
         }
@@ -1416,6 +1421,7 @@ impl Game {
             || origin_additional_cost.is_some()
             || life.is_some() && warp.is_none()
             || origin_discard
+            || graveyard_exile.is_some()
             || library_top
                 .and_then(LibraryTopCastPermission::counter_cost)
                 .is_some()

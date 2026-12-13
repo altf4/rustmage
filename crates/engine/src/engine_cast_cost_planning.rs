@@ -406,6 +406,7 @@ impl FundingState<'_> {
                 | CastCostClause::OriginEvidence(_)
                 | CastCostClause::OriginDiscard(_)
                 | CastCostClause::OriginSacrificeCreature(_)
+                | CastCostClause::OriginGraveyardExile { .. }
                 | CastCostClause::Additional
                 | CastCostClause::CraftSource
                 | CastCostClause::Mana
@@ -1704,13 +1705,10 @@ impl FundingState<'_> {
                         }
                     }
                 }
-                CastCostClause::OriginDiscard(selected)
-                | CastCostClause::OriginSacrificeCreature(selected) => {
-                    let cost = if matches!(clause, CastCostClause::OriginDiscard(_)) {
-                        equip_costs::discard_cost()
-                    } else {
-                        cast_costs::ORIGIN_CREATURE_SACRIFICE
-                    };
+                CastCostClause::OriginDiscard(_)
+                | CastCostClause::OriginSacrificeCreature(_)
+                | CastCostClause::OriginGraveyardExile { .. } => {
+                    let (cost, selected) = clause.origin_object_payment().unwrap();
                     let mut payment = c.clone();
                     payment.additional = Some(cost);
                     payment.selected = selected.into_iter().collect();
@@ -2901,27 +2899,17 @@ impl Game {
     ) -> bool {
         let a = self.state.announcing.as_ref().unwrap();
         let world = self.cast_cost_world(a);
-        let discard = matches!(clause, CastCostClause::OriginDiscard(_));
-        for (id, card) in self.state.objects.iter().enumerate() {
+        let (payment, _) = clause.origin_object_payment().unwrap();
+        let source = a.item.source.expect("object cost source").object;
+        for id in 0..self.state.objects.len() {
             let object = self.object_ref(id as CardId);
-            let candidate = if discard {
-                card.zone == Zone::Hand && card.owner == a.item.controller && card.is_card()
-            } else {
-                card.zone == Zone::Battlefield
-                    && card.controller == a.item.controller
-                    && self.is_creature(object.card)
-            };
-            if !candidate {
+            if !self.additional_candidate(payment, a.item.controller, source, object) {
                 continue;
             }
             let mut choice = world.clone();
             let costs = choice.cast_costs.as_mut().unwrap();
             let active = usize::from(costs.active.unwrap());
-            costs.clauses[active].clause = if discard {
-                CastCostClause::OriginDiscard(Some(object))
-            } else {
-                CastCostClause::OriginSacrificeCreature(Some(object))
-            };
+            costs.clauses[active].clause = clause.with_origin_object(object);
             if choice.cost_completion() && emit(Action::ChooseAdditionalCost { object }) {
                 return true;
             }

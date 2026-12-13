@@ -86,6 +86,10 @@ pub(super) enum PaidCastAlternative {
     WebSlinging(ManaCost),
     BeamMeUp(ManaCost),
     Printed(ManaCost),
+    PrintedGraveyardExile {
+        mana: ManaCost,
+        kinds: u8,
+    },
     Treasure(ManaCost),
     Source {
         provider: ObjectRef,
@@ -107,6 +111,7 @@ impl PaidCastAlternative {
             | Self::WebSlinging(cost)
             | Self::BeamMeUp(cost)
             | Self::Printed(cost)
+            | Self::PrintedGraveyardExile { mana: cost, .. }
             | Self::Treasure(cost)
             | Self::Source { cost, .. } => cost,
             Self::Evidence { .. } => ManaCost::ZERO,
@@ -130,8 +135,11 @@ impl PaidCastAlternative {
         announcement.origin_alternative_cost = Some(self.mana_base());
         let cast = announcement.item.cast.as_mut().unwrap();
         cast.treasure_mana_only = matches!(self, Self::Treasure(_));
-        if let Self::Printed(cost) = self {
+        if let Self::Printed(cost) | Self::PrintedGraveyardExile { mana: cost, .. } = self {
             cast.printed_mana_alternative = Some(cost);
+        }
+        if let Self::PrintedGraveyardExile { kinds, .. } = self {
+            announcement.add_origin_graveyard_exile(kinds);
         }
         if let Some(threshold) = self.evidence_threshold() {
             announcement.add_origin_evidence_cost(threshold);
@@ -147,16 +155,16 @@ impl PaidCastAlternative {
                 PaidCastOrigin::BeamMeUpGranted(provider) => CastMethod::BeamMeUpGranted(provider),
                 _ => CastMethod::BeamMeUp,
             },
-            Self::Source { .. } | Self::Evidence { .. } | Self::Treasure(_) | Self::Printed(_) => {
-                match origin {
-                    PaidCastOrigin::LinkedExileCounters { .. } => {
-                        CastMethod::LinkedExileCounterCost
-                    }
-                    PaidCastOrigin::GraveyardAdditional => CastMethod::GraveyardAdditionalCosts,
-                    PaidCastOrigin::GraveyardCounters => CastMethod::GraveyardCounterCost,
-                    _ => CastMethod::Normal,
-                }
-            }
+            Self::Source { .. }
+            | Self::Evidence { .. }
+            | Self::Treasure(_)
+            | Self::Printed(_)
+            | Self::PrintedGraveyardExile { .. } => match origin {
+                PaidCastOrigin::LinkedExileCounters { .. } => CastMethod::LinkedExileCounterCost,
+                PaidCastOrigin::GraveyardAdditional => CastMethod::GraveyardAdditionalCosts,
+                PaidCastOrigin::GraveyardCounters => CastMethod::GraveyardCounterCost,
+                _ => CastMethod::Normal,
+            },
         }
     }
 }
@@ -567,6 +575,11 @@ impl Game {
                 StaticAbilityFragment::SelfTreasureManaAlternative(cost) => {
                     PaidCastAlternative::Treasure(cost)
                 }
+                StaticAbilityFragment::SelfAlternativeManaAndGraveyardExile { mana, kinds }
+                    if offers_normal_mana =>
+                {
+                    PaidCastAlternative::PrintedGraveyardExile { mana, kinds }
+                }
                 StaticAbilityFragment::SelfAlternativeManaCost(cost) if offers_normal_mana => {
                     PaidCastAlternative::Printed(cost)
                 }
@@ -670,6 +683,10 @@ impl Game {
                         mana_base: (method != CastMethod::Blitz).then_some(cost),
                         treasure_mana_only: matches!(choice, PaidCastAlternative::Treasure(_)),
                         evidence_threshold: choice.evidence_threshold(),
+                        graveyard_exile: match choice {
+                            PaidCastAlternative::PrintedGraveyardExile { kinds, .. } => Some(kinds),
+                            _ => None,
+                        },
                         exact_paid_resolution_offer: terms.alternative.exact_paid_resolution_offer
                             && method != CastMethod::WebSlinging,
                         ..terms.alternative
@@ -722,6 +739,16 @@ impl Game {
                         flash_surcharge,
                         origin,
                     },
+                    PaidCastAlternative::PrintedGraveyardExile { kinds, .. } => {
+                        Action::AnnouncePrintedManaAndGraveyardExile {
+                            object: self.object_ref(card),
+                            face,
+                            cost,
+                            kinds,
+                            flash_surcharge,
+                            origin,
+                        }
+                    }
                     PaidCastAlternative::Printed(_) => Action::AnnouncePrintedManaAlternative {
                         object: self.object_ref(card),
                         face,

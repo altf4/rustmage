@@ -366,6 +366,7 @@ impl Game {
             | Action::AnnounceTaxedExile { object, .. }
             | Action::AnnounceExileForZero { object, .. }
             | Action::AnnounceCastWithManaAlternative { object, .. }
+            | Action::AnnouncePrintedManaAndGraveyardExile { object, .. }
             | Action::AnnouncePrintedManaAlternative { object, .. }
             | Action::AnnounceCastWithTreasureAlternative { object, .. }
             | Action::AnnounceCastWithEvidenceAlternative { object, .. }

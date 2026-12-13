@@ -213,3 +213,213 @@ fn the_subtype_alternative_requires_an_independent_origin_and_works_in_a_paid_re
     settle(&mut g);
     assert_eq!(g.state.objects[spell as usize].attached_to_player, Some(q));
 }
+
+const ONE_WHITE: ManaCost = ManaCost {
+    colored: [1, 0, 0, 0, 0, 0],
+    generic: 1,
+};
+const ANGEL: CardRules = CardRules {
+    effect: Effect::Creature(3, 2),
+    keywords: Keywords::FLYING,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::SelfAlternativeManaAndGraveyardExile {
+                mana: ONE_WHITE,
+                kinds: 1,
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn grave_cost(g: &Game, spell: CardId, face: CastFace) -> Action {
+    Action::AnnouncePrintedManaAndGraveyardExile {
+        object: g.object_ref(spell),
+        face,
+        cost: ONE_WHITE,
+        kinds: 1,
+        flash_surcharge: false,
+        origin: PaidCastOrigin::Ordinary,
+    }
+}
+fn choose_clause(g: &mut Game, clause: CastCostClause) {
+    let view = g.observe(g.actor().unwrap()).cast_costs.unwrap();
+    let index = view
+        .clauses
+        .iter()
+        .position(|row| !row.paid && row.clause == clause)
+        .unwrap();
+    act(
+        g,
+        Action::ChooseCastCost {
+            clause: index as u16,
+        },
+    );
+}
+fn choose_cost_card(g: &mut Game, id: CardId) {
+    let object = g.object_ref(id);
+    act(g, Action::ChooseAdditionalCost { object });
+}
+fn choose_exile_clause(g: &mut Game) {
+    choose_clause(
+        g,
+        CastCostClause::OriginGraveyardExile {
+            kinds: 1,
+            selected: None,
+        },
+    );
+}
+
+#[test]
+fn a_printed_alternative_exiles_one_owned_creature_only_on_its_selected_face_and_payment_route() {
+    let identity = Card::from_name("Angel of Finality").unwrap();
+    let rules = fixture_rules::activate(&[(identity, &ANGEL)]);
+    rules.pair_faces(Card::HillGiant, identity);
+    let p = Player::P1;
+    let q = p.other();
+    let mut g = scenario(p);
+    let angel = spawn(&mut g, p, Card::HillGiant, Zone::Hand);
+    let wrong_type = put(&mut g, p, "Island", Zone::Graveyard);
+    let foreign = put(&mut g, q, "Bear Cub", Zone::Graveyard);
+    let physical = grave_cost(&g, angel, CastFace::Back);
+    reject(&mut g, physical.clone());
+    let mut normal = g.clone();
+    normal.state.players[p.index()].mana = [1, 0, 0, 0, 0, 3];
+    act(&mut normal, Action::AnnounceBack { card: angel });
+    pay(&mut normal);
+    assert_eq!(
+        normal.state.stack.last().unwrap().cast.unwrap().payment,
+        [1, 0, 0, 0, 0, 3]
+    );
+    settle(&mut normal);
+    assert!(normal.object_view(angel).is_creature());
+    assert_eq!(normal.object_view(foreign).zone, Zone::Graveyard);
+    let ours = put(&mut g, p, "Bear Cub", Zone::Graveyard);
+    let other = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+    let wrong_face = grave_cost(&g, angel, CastFace::Normal);
+    reject(&mut g, wrong_face);
+    g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 0];
+    reject(&mut g, physical.clone());
+    g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 1];
+    reject(&mut g, Action::AnnounceBack { card: angel });
+    replay(&mut g, physical);
+    choose_exile_clause(&mut g);
+    let view = g.observe(p).additional_cost.unwrap();
+    assert_eq!(view.kind, EffectChoiceKind::ExileGraveyard);
+    assert_eq!(view.candidates, [g.object_ref(ours), g.object_ref(other)]);
+    for invalid in [foreign, wrong_type] {
+        let object = g.object_ref(invalid);
+        reject(&mut g, Action::ChooseAdditionalCost { object });
+    }
+    let mut alternate = g.clone();
+    choose_cost_card(&mut alternate, other);
+    choose_cost_card(&mut g, ours);
+    choose_clause(&mut g, CastCostClause::Mana);
+    pay(&mut g);
+    assert_eq!(
+        g.state.stack.last().unwrap().cast.unwrap().payment,
+        [1, 0, 0, 0, 0, 1]
+    );
+    settle(&mut g);
+    assert_eq!(g.object_view(angel).card, identity);
+    assert!(g.object_view(angel).keywords.contains(Keywords::FLYING));
+    assert_eq!(stats(&g, angel), (3, 2));
+    assert_eq!(g.object_view(ours).zone, Zone::Exile);
+    assert_eq!(g.object_view(other).zone, Zone::Graveyard);
+    assert_eq!(alternate.object_view(other).zone, Zone::Exile);
+    assert_eq!(alternate.object_view(ours).zone, Zone::Graveyard);
+}
+
+#[test]
+fn an_opponents_attachment_choice_restores_the_branch_only_exile_cost_when_it_prevents_final_payment()
+ {
+    let identity = Card::from_name("Angel of Finality").unwrap();
+    let _rules = fixture_rules::activate(&[(identity, &ANGEL)]);
+    let opponent = Player::P0;
+    let caster = opponent.other();
+    let mut g = scenario(opponent);
+    let target = put(&mut g, opponent, "Grizzly Bears", Zone::Battlefield);
+    let witness = put(&mut g, opponent, "Witness Protection", Zone::Hand);
+    cast(&mut g, witness, Some(Target::Card(target)));
+    settle(&mut g);
+    for _ in 0..64 {
+        if g.state.active == caster && g.state.step == Step::Main1 {
+            break;
+        }
+        choose(&mut g, |a| {
+            matches!(
+                a,
+                Action::Pass | Action::FinishAttackers | Action::FinishBlockers
+            )
+        });
+    }
+    assert_eq!(g.actor(), Some(caster));
+    g.state.players[caster.index()].mana = [8; 6];
+    let prison = put(&mut g, caster, "Banishing Light", Zone::Hand);
+    cast(&mut g, prison, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(witness),
+        },
+    );
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut g, Action::FinishTargets);
+    }
+    settle(&mut g);
+    let treasure = put(&mut g, caster, "Minimus Containment", Zone::Hand);
+    cast(&mut g, treasure, Some(Target::Card(prison)));
+    settle(&mut g);
+    let elf = put(&mut g, caster, "Llanowar Elves", Zone::Battlefield);
+    let angel = spawn(&mut g, caster, identity, Zone::Hand);
+    let material = put(&mut g, caster, "Hill Giant", Zone::Graveyard);
+    let before = g.object_ref(material);
+    g.state.players[caster.index()].mana = [0; 6];
+    let cast = grave_cost(&g, angel, CastFace::Normal);
+    let sacrifice = Action::TapGrantedMana {
+        card: prison,
+        grantor: g.object_ref(treasure),
+        production: [1, 0, 0, 0, 0, 0],
+    };
+    let suppress = Action::ChooseAuraAttachment {
+        object: g.object_ref(elf),
+    };
+    replay(&mut g, cast.clone());
+    choose_exile_clause(&mut g);
+    choose_cost_card(&mut g, material);
+    assert_eq!(g.object_view(material).zone, Zone::Exile);
+    choose_clause(&mut g, CastCostClause::Mana);
+    let mut paid = g.clone();
+    act(&mut g, sacrifice.clone());
+    assert_eq!(g.actor(), Some(opponent));
+    act(&mut g, suppress.clone());
+    assert_eq!(g.state.pending, Pending::ManaRollback { player: caster });
+    for keep in [false, true] {
+        let mut failed = g.clone();
+        replay(&mut failed, Action::ChooseManaRollback { keep });
+        assert!(failed.state.stack.is_empty());
+        assert_eq!(failed.object_view(angel).zone, Zone::Hand);
+        assert_eq!(failed.object_view(material).zone, Zone::Graveyard);
+        assert_eq!(failed.object_ref(material), before);
+        assert_eq!(
+            failed.state.players[caster.index()].mana[0],
+            u32::from(keep)
+        );
+        assert_eq!(failed.on_battlefield(prison), !keep);
+    }
+    act(&mut paid, Action::TapMana { card: elf });
+    act(&mut paid, sacrifice);
+    act(&mut paid, suppress);
+    pay(&mut paid);
+    settle(&mut paid);
+    assert!(paid.on_battlefield(angel));
+    assert_eq!(paid.object_view(material).zone, Zone::Exile);
+    assert_eq!(
+        paid.object_view(witness).attached_to,
+        Some(paid.object_ref(elf))
+    );
+}

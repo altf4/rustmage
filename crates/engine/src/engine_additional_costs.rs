@@ -2152,6 +2152,27 @@ impl Game {
         if !self.shares_information(viewer, a.item.controller) {
             return None;
         }
+        if let Some(clause) = a.ordered_origin_object_cost() {
+            let (spec, selected) = clause.origin_object_payment()?;
+            let mut candidates = Vec::new();
+            if matches!(self.state.pending, Pending::AdditionalCost { .. }) {
+                self.visit_origin_object_cost(clause, &mut |action| {
+                    if let Action::ChooseAdditionalCost { object } = action {
+                        candidates.push(object);
+                    }
+                    false
+                });
+            }
+            return Some(AdditionalCostView {
+                kind: spec.kind,
+                selected,
+                candidates,
+                paid: false,
+                selected_group: Vec::new(),
+                creature_counter_payments: Vec::new(),
+                can_finish_group: None,
+            });
+        }
         let spec = a.additional_cost()?;
         if forage::is_forage_cost(spec) || evidence::threshold(spec).is_some() {
             return None;

@@ -120,6 +120,11 @@ pub enum StaticAbilityFragment {
     },
     /// This spell may be cast for the specified fixed alternative mana cost.
     SelfAlternativeManaCost(ManaCost),
+    /// This fixed base also requires exiling one qualifying card from the caster's graveyard.
+    SelfAlternativeManaAndGraveyardExile {
+        mana: ManaCost,
+        kinds: u8,
+    },
     /// While in its owner's graveyard, this card may return instead of learning.
     ReturnFromGraveyardInsteadOfLearn,
     /// This permanent's controller cannot cast permanent spells.
