@@ -4,6 +4,8 @@ use rustmage as _;
 mod classes;
 #[path = "afr_cards_green_gold/dice.rs"]
 mod dice;
+#[path = "afr_cards_green_gold/dungeons.rs"]
+mod dungeons;
 #[path = "afr_cards_green_gold/exact_objects.rs"]
 mod exact_objects;
 #[path = "afr_cards_green_gold/interoperability.rs"]
