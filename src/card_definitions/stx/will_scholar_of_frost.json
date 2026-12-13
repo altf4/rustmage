@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "2d7a89498cc29cd18cf058294d4a9122b70f069378a8a89f19787fd8d00f5518",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RowanScholarOfSparks.java",
   "java_sha256": "407fe701fa856d419d244a942fb5bd84b3ab2e2c3e56922b455e5fe0a3e89c85",

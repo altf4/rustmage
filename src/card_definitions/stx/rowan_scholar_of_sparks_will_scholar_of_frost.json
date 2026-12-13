@@ -4,7 +4,7 @@
   "oracle_id": "dd06c11c-c4fd-414e-ac63-5556f31491f5",
   "facts_sha256": "b504055508a9cd4e8c857e8890270e864cc5528eacff6016dfb31e59f3b29c95",
   "physical_metadata_sha256": "17ad738b5d72e6d832164f5d0d962e5f1008873c101ba5eccc02a8878b6dedef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RowanScholarOfSparks.java",
   "java_sha256": "407fe701fa856d419d244a942fb5bd84b3ab2e2c3e56922b455e5fe0a3e89c85",
