@@ -1,0 +1,199 @@
+//! Fixed printed alternatives are choices. Equal payments from other routes stay distinguishable.
+use crate::support::*;
+use rustmage::PaidCastOrigin;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::{cards::*, engine::*};
+
+const TWO_BLUE: ManaCost = ManaCost {
+    colored: [0, 2, 0, 0, 0, 0],
+    generic: 0,
+};
+const SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::IfPrintedManaAlternative {
+                cost: TWO_BLUE,
+                paid: true,
+                skip: 1,
+            },
+            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::IfPrintedManaAlternative {
+                cost: TWO_BLUE,
+                paid: false,
+                skip: 1,
+            },
+            Instruction::GainLife(PlayerSet::Controller, 1),
+        ],
+    ),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SelfAlternativeManaCost(TWO_BLUE)],
+    }],
+    extras: &CardExtras {
+        x_symbols: 1,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const PROVIDER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SpellAlternativeManaCost(TWO_BLUE)],
+    }],
+    ..CardRules::EMPTY
+};
+const FREE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ExileTopCastFree {
+            amount: AmountValue::Fixed(1),
+            kinds: 12,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn printed(game: &Game, spell: CardId, origin: PaidCastOrigin) -> Action {
+    Action::AnnouncePrintedManaAlternative {
+        object: game.object_ref(spell),
+        face: CastFace::Normal,
+        cost: TWO_BLUE,
+        flash_surcharge: false,
+        origin,
+    }
+}
+
+#[test]
+fn three_equal_payments_distinguish_the_normal_external_and_printed_routes() {
+    let card = Card::from_name("Silver Scrutiny").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &SPELL), (Card::HillGiant, &PROVIDER)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let spell = spawn(&mut game, p, card, Zone::Hand);
+    let provider = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    game.state.players[p.index()].mana = TWO_BLUE.colored;
+    let saved = game.snapshot();
+    let dedicated = printed(&game, spell, PaidCastOrigin::Ordinary);
+    let external = Action::AnnounceCastWithManaAlternative {
+        object: game.object_ref(spell),
+        provider: game.object_ref(provider),
+        cost: TWO_BLUE,
+        face: CastFace::Normal,
+        flash_surcharge: false,
+        origin: PaidCastOrigin::Ordinary,
+    };
+    for (action, choose_x, selected, reward) in [
+        (Action::AnnounceCast { card: spell }, true, None, 1),
+        (external, false, None, 1),
+        (dedicated, false, Some(TWO_BLUE), 3),
+    ] {
+        let mut indexed = game.clone();
+        let index = indexed
+            .legal_actions()
+            .iter()
+            .position(|legal| legal == &action)
+            .unwrap();
+        indexed.apply_index(p, indexed.revision(), index).unwrap();
+        act(&mut game, action);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        if choose_x {
+            act(&mut game, Action::ChooseX { value: 0 });
+        } else {
+            reject(&mut game, Action::ChooseX { value: 1 });
+        }
+        pay(&mut game);
+        let item = game.state.stack.last().unwrap();
+        assert_eq!(item.x, Some(0));
+        let cast = item.cast.unwrap();
+        assert_eq!(cast.payment, TWO_BLUE.colored);
+        assert_eq!(cast.printed_mana_alternative, selected);
+        settle(&mut game);
+        assert_eq!(game.state.players[p.index()].life, 20 + reward);
+        game.restore(&saved).unwrap();
+        assert_eq!(game.object_view(spell).zone, Zone::Hand);
+    }
+}
+
+#[test]
+fn an_exile_tax_changes_the_invoice_and_a_copy_keeps_the_chosen_base_without_paying() {
+    let card = Card::from_name("Silver Scrutiny").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &SPELL)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let spell = spawn(&mut game, p, card, Zone::Exile);
+    let teacher = put(&mut game, p, "Teach by Example", Zone::Hand);
+    put(&mut game, p.other(), "Aven Interrupter", Zone::Battlefield);
+    cast(&mut game, teacher, None);
+    settle(&mut game);
+    let action = printed(&game, spell, PaidCastOrigin::Ordinary);
+    reject(&mut game, action.clone());
+    game.grant_exile_play_permission(p, game.object_ref(spell), false);
+    game.state.players[p.index()].mana = TWO_BLUE.colored;
+    reject(&mut game, action.clone());
+    let taxed = [0, 2, 0, 0, 0, 2];
+    game.state.players[p.index()].mana = taxed;
+    act(&mut game, action);
+    reject(
+        &mut game,
+        Action::PayCosts {
+            payment: TWO_BLUE.colored,
+        },
+    );
+    act(&mut game, Action::PayCosts { payment: taxed });
+    assert_eq!(game.state.stack[0].cast.unwrap().payment, taxed);
+    for _ in 0..12 {
+        if game.state.stack.last().is_some_and(|item| item.is_copy) {
+            break;
+        }
+        choose(&mut game, |a| {
+            matches!(a, Action::PutTrigger { .. } | Action::Pass)
+        });
+    }
+    let copy = game.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    assert_eq!(copy.x, Some(0));
+    assert_eq!(copy.cast.unwrap().payment, [0; 6]);
+    assert_eq!(copy.cast.unwrap().printed_mana_alternative, Some(TWO_BLUE));
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 26);
+}
+
+#[test]
+fn casting_without_paying_its_mana_cost_cannot_also_pay_the_printed_alternative() {
+    let card = Card::from_name("Silver Scrutiny").unwrap();
+    let offer = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &SPELL), (offer, &FREE)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let spell = spawn(&mut game, p, card, Zone::Library);
+    let offer = spawn(&mut game, p, offer, Zone::Hand);
+    cast(&mut game, offer, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.pending, Pending::ResolutionCasts { player: p });
+    let illegal = printed(&game, spell, PaidCastOrigin::PaidResolution);
+    reject(&mut game, illegal);
+    let object = game.object_ref(spell);
+    act(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    let item = game.state.stack.last().unwrap();
+    assert_eq!(item.x, Some(0));
+    assert_eq!(item.cast.unwrap().printed_mana_alternative, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 21);
+}

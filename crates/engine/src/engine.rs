@@ -1251,6 +1251,13 @@ define_actions! {
         flash_surcharge: bool,
         origin: PaidCastOrigin,
     },
+    AnnouncePrintedManaAlternative {
+        object: ObjectRef,
+        face: CastFace,
+        cost: ManaCost,
+        flash_surcharge: bool,
+        origin: PaidCastOrigin,
+    },
     AnnounceCastWithTreasureAlternative {
         object: ObjectRef,
         face: CastFace,
@@ -2014,6 +2021,9 @@ pub struct CastInfo {
     /// The chosen alternative requires every mana unit to come from a Treasure.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub treasure_mana_only: bool,
+    /// The intrinsic fixed alternative chosen during casting, before cost modifiers.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub printed_mana_alternative: Option<ManaCost>,
     /// Exact provider of the color-only spending permission for this spell.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub color_payment_source: Option<CastColorPaymentSource>,
@@ -9606,6 +9616,20 @@ impl Game {
                     provider,
                     threshold,
                 },
+                flash_surcharge,
+                origin,
+            ),
+            Action::AnnouncePrintedManaAlternative {
+                object,
+                face,
+                cost,
+                flash_surcharge,
+                origin,
+            } => self.start_paid_cast_alternative(
+                actor,
+                object.card,
+                face,
+                PaidCastAlternative::Printed(cost),
                 flash_surcharge,
                 origin,
             ),

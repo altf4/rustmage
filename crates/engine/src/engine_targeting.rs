@@ -4231,6 +4231,7 @@ impl Game {
                 treasure_mana_spent: false,
                 treasure_mana_units: 0,
                 treasure_mana_only: false,
+                printed_mana_alternative: None,
                 controlled_subtype_at_cast: false,
                 modified_creatures_at_cast: 0,
                 origin,

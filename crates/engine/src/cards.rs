@@ -3992,6 +3992,12 @@ pub enum Instruction {
         paid: bool,
         skip: usize,
     },
+    /// Test the original casting choice, including on a spell copy.
+    IfPrintedManaAlternative {
+        cost: ManaCost,
+        paid: bool,
+        skip: usize,
+    },
     /// Copies and spells not cast from a hand take the non-hand branch.
     IfNotCastFromHand {
         skip: usize,

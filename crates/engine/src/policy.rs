@@ -465,6 +465,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceExileLife { .. }
             | Action::AnnounceExileForZero { .. }
             | Action::AnnounceCastWithManaAlternative { .. }
+            | Action::AnnouncePrintedManaAlternative { .. }
             | Action::AnnounceCastWithTreasureAlternative { .. }
             | Action::AnnounceCastWithEvidenceAlternative { .. }
             | Action::AnnounceLibraryLife { .. }

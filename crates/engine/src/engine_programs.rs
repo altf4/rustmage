@@ -8269,6 +8269,12 @@ impl Game {
                         self.state.resolving.as_mut().unwrap().pc += skip;
                     }
                 }
+                Instruction::IfPrintedManaAlternative { cost, paid, skip } => {
+                    let selected = item.cast.and_then(|cast| cast.printed_mana_alternative);
+                    if (selected == Some(cost)) != paid {
+                        self.state.resolving.as_mut().unwrap().pc += skip;
+                    }
+                }
                 Instruction::IfCastFromGraveyard { skip } => {
                     if item.is_copy || !item.cast.is_some_and(|cast| cast.origin == Zone::Graveyard)
                     {
