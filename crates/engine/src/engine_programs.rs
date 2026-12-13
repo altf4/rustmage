@@ -1199,35 +1199,11 @@ impl Game {
                         if let TriggerCondition::ReturnDeath(filter) = ability.condition.event() {
                             self.capture_return_death(event, filter);
                         }
-                        let return_tapped = ability.program.iter().any(|instruction| {
-                            matches!(
-                                instruction,
-                                Instruction::ReturnEventCardToBattlefieldTapped
-                                    | Instruction::ReturnEventCardToBattlefieldTappedUnderControl
-                            )
-                        });
-                        if (return_tapped
-                            || ability.program.iter().any(|instruction| {
-                                matches!(
-                                    instruction,
-                                    Instruction::ReturnEventCardToHand
-                                        | Instruction::ReturnEventCardToBattlefieldUnderControl
-                                )
-                            }))
-                            && (!matches!(
-                                ability.condition.event(),
-                                TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
-                            ) || event.destination == Zone::Graveyard)
-                        {
-                            self.state.pending_triggers.last_mut().unwrap().return_link =
-                                Some(Box::new(ReturnLinkView::from_event(
-                                    event,
-                                    event.before.owner,
-                                    None,
-                                    return_tapped,
-                                    false,
-                                )));
-                        }
+                        self.state
+                            .pending_triggers
+                            .last_mut()
+                            .unwrap()
+                            .capture_event_return(event, ability.program);
                         if ability.program.iter().any(|i| {
                             matches!(i, Instruction::ScheduleSacrificedArtifactCopy { .. })
                         }) {

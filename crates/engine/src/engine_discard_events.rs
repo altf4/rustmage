@@ -457,18 +457,8 @@ impl Game {
                                 packet.refer_objects([event.before.reference]);
                                 packet.refer_zone_event(event);
                             }
-                            if matches!(
-                                condition,
-                                TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
-                            ) && group[0].destination == Zone::Graveyard
-                            {
-                                packet.return_link = Some(Box::new(ReturnLinkView::from_event(
-                                    group[0],
-                                    source.controller,
-                                    None,
-                                    false,
-                                    false,
-                                )));
+                            if let [event] = group {
+                                packet.capture_event_return(event, ability.program);
                             }
                             if ability.program.iter().any(|instruction| {
                                 matches!(

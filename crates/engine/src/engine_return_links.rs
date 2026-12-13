@@ -2,6 +2,35 @@
 use super::*;
 use crate::cards::{ReturnDeathFilter, ReturnKind};
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl SpellView {
+    pub(super) fn capture_event_return(&mut self, event: &ZoneChange, program: &[Instruction]) {
+        let tapped = program.contains(&Instruction::ReturnEventCardToBattlefieldTapped)
+            || program.contains(&Instruction::ReturnEventCardToBattlefieldTappedUnderControl);
+        let under_control = program
+            .contains(&Instruction::ReturnEventCardToBattlefieldUnderControl)
+            || program.contains(&Instruction::ReturnEventCardToBattlefieldTappedUnderControl);
+        if !(tapped || under_control || program.contains(&Instruction::ReturnEventCardToHand)) {
+            return;
+        }
+        if event.destination != Zone::Graveyard
+            && program
+                .iter()
+                .any(|i| matches!(i, Instruction::MayIfEventCardCanReturnFromGraveyard { .. }))
+        {
+            return;
+        }
+        let controller = if under_control {
+            self.controller
+        } else {
+            event.before.owner
+        };
+        self.return_link = Some(Box::new(ReturnLinkView::from_event(
+            event, controller, None, tapped, false,
+        )));
+    }
+}
+
 /// Flat companion in one delayed return event; groups cannot nest.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]

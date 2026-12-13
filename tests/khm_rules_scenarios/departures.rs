@@ -483,6 +483,12 @@ fn a_lost_observer_sees_each_opposing_nontoken_once_and_the_two_returns_are_inde
         choose(&mut g, |a| matches!(a, Action::PutTrigger { .. }));
     }
     assert_eq!(g.state.stack.len(), 2);
+    assert!(
+        g.state
+            .stack
+            .iter()
+            .all(|t| t.return_link.as_ref().unwrap().controller == p)
+    );
     let ids: Vec<_> = g
         .state
         .stack
