@@ -4,7 +4,7 @@
   "oracle_id": "344dc8b0-302a-4721-99b6-5a6626a349c1",
   "facts_sha256": "b1fd2964525e99b9ac1fb10723f7644d42ded2b12e0e7de96b6777b4ed6f69db",
   "physical_metadata_sha256": "b4cd75a26807381d58ef712208217659946791c6b77ba10754d063a5118682b7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KollTheForgemaster.java",
   "java_sha256": "7e553e62bac1c2cbff844c9f56f5db1c90673381bd58c61943252af682989fed",

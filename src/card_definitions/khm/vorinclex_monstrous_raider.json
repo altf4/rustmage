@@ -4,7 +4,7 @@
   "oracle_id": "5a3fdf5a-bff8-4896-b288-3f43f9a72d9b",
   "facts_sha256": "99996d75de7ff6d287bc072ed32302ad867797f7495f9e263bab0c4e5c01c247",
   "physical_metadata_sha256": "5a5e77262626a5cbbf6be1c278502333e3909a917481d7f265e6391d11106752",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VorinclexMonstrousRaider.java",
   "java_sha256": "9c97d606ba965b53ef5639fd5c330e92b8225404f08dc102d55f918d3783e403",

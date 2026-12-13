@@ -4,7 +4,7 @@
   "oracle_id": "0a2075b5-9609-433d-bcd2-e0a637456cf8",
   "facts_sha256": "2e0f6bfc3bf52c701ffca35cf9030bc0f5e823d943191ef030ee22ee76885e6d",
   "physical_metadata_sha256": "1c9ae7e70678fa5dfcd9499055242006a38926a733340ee186db9219c67f85da",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MajaBretagardProtector.java",
   "java_sha256": "5f735fdf89edd69559d48b7a54ecc8d4cc97b4b29747ec366c3ad7390f578dfa",

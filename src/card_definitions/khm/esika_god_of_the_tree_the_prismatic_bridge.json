@@ -4,7 +4,7 @@
   "oracle_id": "92023a5d-a143-4950-a71b-d736e6b8e959",
   "facts_sha256": "d23d203dbb564adf9e32a5b0db13034da64936c72c2739e86b8395b7c9b7437f",
   "physical_metadata_sha256": "ecd74e4590f66f3b5024fdd79dd875efcf18fa20af58f71149f15d10d7f40916",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EsikaGodOfTheTree.java",
   "java_sha256": "177c3594114da7bb1d721657a60e25b953ff88ee11135e815b67c6d2c825c494",

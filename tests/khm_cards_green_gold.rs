@@ -83,3 +83,6 @@ fn scry(g: &mut Game, p: Player, count: usize) {
 
 #[path = "khm_cards_green_gold/green_choices.rs"]
 mod green_choices;
+
+#[path = "khm_cards_green_gold/legends.rs"]
+mod legends;

@@ -4,7 +4,7 @@
   "oracle_id": "bc14356c-3a1a-47af-9a6e-2b449de0331f",
   "facts_sha256": "4c71f5bad5d18b92291cf0a9b4a36b792a14b03b0293e11640009e67f533da2b",
   "physical_metadata_sha256": "8602c7e48611fb93b9ce254774cfebe74ce9f27177613ae491e4ee2fc8148682",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KardurDoomscourge.java",
   "java_sha256": "570d4344dcafb0cd2a6724ab1866e42122c1d21457a4cc5536158216e466030b",

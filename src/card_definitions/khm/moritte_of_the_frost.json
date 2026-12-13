@@ -4,7 +4,7 @@
   "oracle_id": "78699161-fc14-4a44-8a15-0f7c08be0343",
   "facts_sha256": "e6c4f8694361e788cef25645d92c2ecf2a8965990cef8ea635d7a9ca05a1f7ac",
   "physical_metadata_sha256": "3794285f4828b2d9b17a0faaccd5393bd778e3503f98ef204ea2c16c093dd6a7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoritteOfTheFrost.java",
   "java_sha256": "d850bb588569a0f4ce231f25fd7913d8089770bdca7b1a8a87d4108d4019e667",

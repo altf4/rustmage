@@ -4,7 +4,7 @@
   "oracle_id": "592d847e-e3f3-425d-89f9-01ab533ad581",
   "facts_sha256": "4c3ca2cd7fab2a8f831334bfb1c7e870fb5654b958c36d9788c6dd9117c8314c",
   "physical_metadata_sha256": "e89f65db60fa829db9686b675ca09f60cc0abf6e556caf836f68f1659753e915",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AegarTheFreezingFlame.java",
   "java_sha256": "ed12416b13c0a2effdefba8219cc2959b8dd097a24a9e60a8be1b506adb2656f",

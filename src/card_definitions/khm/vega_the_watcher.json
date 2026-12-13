@@ -4,7 +4,7 @@
   "oracle_id": "95e66851-7aff-4559-91b4-6b8a95c6e1f8",
   "facts_sha256": "1a44c83a8f1851d60055a4a5f5156447c8c350bbd27f3c914cd312aec9c75645",
   "physical_metadata_sha256": "bdb249aa571e02740c65ac59ce87ea3ab79943dc787e779de3388dba171cafc7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VegaTheWatcher.java",
   "java_sha256": "05bfc16b43032b6a17f9d1c7dc1b0736557e257e01aef6e9a5dc017a52559b43",

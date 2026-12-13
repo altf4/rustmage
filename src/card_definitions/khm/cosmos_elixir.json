@@ -4,7 +4,7 @@
   "oracle_id": "ed7300f4-831a-4ba4-b5e6-ceba8d079eaa",
   "facts_sha256": "4b9589ae3dc190338a68e9fb37781b9f6139ff41b55c545655d78756436be31b",
   "physical_metadata_sha256": "856298d1b716087baa76e3debdbcb0f791c21359d20aa9c03d99fc5106e32575",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CosmosElixir.java",
   "java_sha256": "c464e666a737f1f4acb2538069aeaa011015bb08103bc3bfe09516f33d188463",

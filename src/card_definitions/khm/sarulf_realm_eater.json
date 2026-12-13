@@ -4,7 +4,7 @@
   "oracle_id": "789964f5-79c5-4329-b68f-b15b0d54b0b2",
   "facts_sha256": "025a237a4caa69c34ac2d4490b1daccd203cbaaa530840ebe6e5a72f60ffc5a2",
   "physical_metadata_sha256": "2ddac5ce742d8e332466b03993d8f0aeabfbc51e44ffe459cedfc6fc382573e6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SarulfRealmEater.java",
   "java_sha256": "3e243044533055434396ecc682649e6af8b50e54101cc5dda0f4d81902d1222c",

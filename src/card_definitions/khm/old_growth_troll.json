@@ -4,7 +4,7 @@
   "oracle_id": "11e3f1d3-9d78-4c00-b965-e14407fd5210",
   "facts_sha256": "34881ded52be6fbf6c220db4ad3ceffc0a8b1af1fcd41dd7065a9c3f2ddd6c98",
   "physical_metadata_sha256": "ee309f137f5f6c92a504c1953f3686f3d113a90fe98d2626d09a8660b300d135",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OldGrowthTroll.java",
   "java_sha256": "90c5905531a0cb44c14436163ef943899f80f31618b8401fca35111538e39fb6",
