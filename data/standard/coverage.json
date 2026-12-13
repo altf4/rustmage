@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "b8f1d646f39453dbed034f53933571fc329b496a657d4c44fc95beab409c9382",
+  "catalogue_version": "85ccdc357c718741c5436fce5e500d6a553918cc2904ce993819f69125cf9a5a",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8321,
+  "implemented_total": 8330,
   "token_definitions": 334,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -65210,8 +65210,8 @@
     {
       "name": "Divine Gambit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/divine_gambit.rs",
       "set": "khm"
     },
@@ -65242,8 +65242,8 @@
     {
       "name": "Glorious Protector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/glorious_protector.rs",
       "set": "khm"
     },
@@ -65298,8 +65298,8 @@
     {
       "name": "Master Skald",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/master_skald.rs",
       "set": "khm"
     },
@@ -65322,8 +65322,8 @@
     {
       "name": "Resplendent Marshal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/resplendent_marshal.rs",
       "set": "khm"
     },
@@ -65338,8 +65338,8 @@
     {
       "name": "Righteous Valkyrie",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/righteous_valkyrie.rs",
       "set": "khm"
     },
@@ -65370,16 +65370,16 @@
     {
       "name": "Shepherd of the Cosmos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/shepherd_of_the_cosmos.rs",
       "set": "khm"
     },
     {
       "name": "Sigrid, God-Favored",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/sigrid_god_favored.rs",
       "set": "khm"
     },
@@ -65394,8 +65394,8 @@
     {
       "name": "Stalwart Valkyrie",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/stalwart_valkyrie.rs",
       "set": "khm"
     },
@@ -65474,8 +65474,8 @@
     {
       "name": "Alrund's Epiphany",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/alrund_s_epiphany.rs",
       "set": "khm"
     },

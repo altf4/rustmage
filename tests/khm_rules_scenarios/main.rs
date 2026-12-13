@@ -37,6 +37,7 @@ mod shared_types;
 mod sigrid;
 mod skemfar;
 mod snow;
+mod snow_permanents;
 mod surtland;
 mod thought_thief;
 mod trickery;
