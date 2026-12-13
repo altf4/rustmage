@@ -9362,6 +9362,8 @@ pub enum ReplacementSpec {
     DoubleCountersPlacedByController {
         condition: StatValue,
     },
+    /// An opponent of the provider puts half of each kind on a permanent or player, rounded down.
+    HalveCountersPlacedByOpponents,
     DoubleControlledChosenTypeDamage,
     /// Double damage dealt by a source of this subtype controlled by the provider's controller.
     DoubleControlledSubtypeDamage(&'static str),
@@ -9519,6 +9521,7 @@ impl ReplacementSpec {
                 | Self::ControlledArtifactCountersPlaced { .. }
                 | Self::ControlledCreatureCountersPlacedByController { .. }
                 | Self::DoubleCountersPlacedByController { .. }
+                | Self::HalveCountersPlacedByOpponents
         )
     }
 }

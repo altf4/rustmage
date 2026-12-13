@@ -1205,12 +1205,15 @@ fn modify_counter(spec: ReplacementSpec, p: &mut CounterPlacement) {
             (None, factor, 0)
         }
         ReplacementSpec::DoubleCountersPlacedByController { .. } => (None, 2, 0),
+        ReplacementSpec::HalveCountersPlacedByOpponents => (None, 1, 0),
         _ => unreachable!(),
     };
     let mut result = Counters::default();
     for k in CounterKind::ALL {
         let n = p.amount.get(k);
-        let n = if n > 0 && kind.is_none_or(|only| only == k) {
+        let n = if spec == ReplacementSpec::HalveCountersPlacedByOpponents {
+            n / 2
+        } else if n > 0 && kind.is_none_or(|only| only == k) {
             n.checked_mul(u64::from(factor))
                 .and_then(|n| n.checked_add(u64::from(add)))
                 .capacity("replacement counter quantity exhausted")
@@ -1232,9 +1235,7 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
     let mut out = Vec::new();
     for id in world.static_source_candidates() {
         let provider = world.object(id);
-        if provider.zone != Zone::Battlefield
-            || (provider.controller != p.controller && provider.controller != p.placed_by)
-        {
+        if provider.zone != Zone::Battlefield {
             continue;
         }
         let reference = world.reference(id);
@@ -1245,6 +1246,9 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
                     provider.controller == p.placed_by
                         && p.amount.has_any()
                         && world.value(condition, id) != 0
+                }
+                ReplacementSpec::HalveCountersPlacedByOpponents => {
+                    provider.controller != p.placed_by && p.amount.has_any()
                 }
                 _ => provider.controller == p.controller && counter_applies(spec, p),
             };
@@ -1424,6 +1428,7 @@ fn modified_player_counters(spec: ReplacementSpec, amount: u64) -> u64 {
     let (factor, add) = match spec {
         ReplacementSpec::PlayerCounters { factor, add, .. } => (factor, add),
         ReplacementSpec::DoubleCountersPlacedByController { .. } => (2, 0),
+        ReplacementSpec::HalveCountersPlacedByOpponents => return amount / 2,
         _ => unreachable!(),
     };
     amount
@@ -1535,6 +1540,9 @@ impl Game {
                     ReplacementSpec::DoubleCountersPlacedByController { condition } => {
                         object.controller == placed_by
                             && ability_world::CharacteristicWorld::value(&world, condition, id) != 0
+                    }
+                    ReplacementSpec::HalveCountersPlacedByOpponents => {
+                        object.controller != placed_by
                     }
                     ReplacementSpec::FirstPoisonCountersToController => {
                         player == object.controller
