@@ -1169,6 +1169,7 @@ define_actions! {
     BeginOnBattlefield { object: ObjectRef },
     FinishOpeningHand,
     CastExiledDuringResolution { object: ObjectRef, face: CastFace },
+    CastRevealedDuringResolution { object: ObjectRef, face: CastFace },
     CastFreeDuringResolution { object: ObjectRef, face: CastFace },
     FinishResolutionCasts,
     // Play the land back face of an offered modal double-faced card.
@@ -9597,7 +9598,8 @@ impl Game {
             }
             Action::RevealMiracle => self.choose_miracle_reveal(true),
             Action::DeclineMiracle => self.choose_miracle_reveal(false),
-            Action::CastExiledDuringResolution { object, face } => {
+            Action::CastExiledDuringResolution { object, face }
+            | Action::CastRevealedDuringResolution { object, face } => {
                 self.cast_during_resolution_with_cost(actor, object, face, None)
             }
             Action::CastFreeDuringResolution { object, face } => {
@@ -15820,6 +15822,7 @@ impl Game {
                 .as_deref()
                 .filter(|f| {
                     self.shares_information(viewer, f.player)
+                        || (f.origin == Zone::Library && self.public_library_cast_offer())
                         || !(matches!(f.origin, Zone::Hand | Zone::Library)
                             || f.alternative_cost.is_some())
                 })

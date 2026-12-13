@@ -5,6 +5,7 @@ use super::*;
 pub(super) struct LibraryCastLook {
     player: Player,
     greatest_power: i128,
+    public: bool,
     objects: Vec<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -110,6 +111,7 @@ impl Game {
             .library_cast = Some(Box::new(LibraryCastLook {
             player,
             greatest_power,
+            public: false,
             objects: objects.clone(),
         }));
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
@@ -201,7 +203,7 @@ impl Game {
     }
     pub(super) fn library_cast_look_view(&self, viewer: Player) -> Option<LibraryCastLookView> {
         let looked = self.state.linked_choices.as_ref()?.library_cast.as_ref()?;
-        if !self.shares_information(viewer, looked.player) {
+        if !looked.public && !self.shares_information(viewer, looked.player) {
             return None;
         }
         Some(LibraryCastLookView {
@@ -227,5 +229,56 @@ fn power_ceiling(power: i128) -> Option<u64> {
         Some(0)
     } else {
         u64::try_from(power).ok().and_then(|n| n.checked_add(1))
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
+    pub(super) fn reveal_library_until_cast(
+        &mut self,
+        item: &SpellView,
+        filter: LibrarySelectionFilter,
+    ) -> bool {
+        let owner = item.controller;
+        let chosen = self.source_chosen_creature_type(item);
+        let library = &self.state.players[owner.index()].library;
+        let hit = library
+            .iter()
+            .rev()
+            .position(|&id| self.library_selection_matches(filter, id, chosen));
+        let count = hit.map_or(library.len(), |position| position + 1);
+        let objects: Vec<_> = library
+            .iter()
+            .rev()
+            .take(count)
+            .map(|&id| self.object_ref(id))
+            .collect();
+        let Some(&top) = objects.first() else {
+            return false;
+        };
+        self.remember_library_top(owner, top);
+        for object in &objects {
+            self.record_zone_reveal(
+                self.state.objects[object.card as usize].card,
+                owner,
+                Zone::Library,
+            );
+        }
+        let eligible = hit.map(|position| objects[position]);
+        self.state
+            .linked_choices
+            .get_or_insert_default()
+            .library_cast = Some(Box::new(LibraryCastLook {
+            player: owner,
+            greatest_power: 0,
+            public: true,
+            objects,
+        }));
+        if let Some(object) = eligible {
+            self.offer_exact_free_cast(owner, object, Zone::Library, None);
+            true
+        } else {
+            false
+        }
     }
 }

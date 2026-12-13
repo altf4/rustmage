@@ -10170,6 +10170,16 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::RevealTopLandOrCastFor(cost) => {
+                    if self.reveal_top_land_or_cast(&item, cost) {
+                        return;
+                    }
+                }
+                Instruction::RevealLibraryUntilMayCastFree(filter) => {
+                    if self.reveal_library_until_cast(&item, filter) {
+                        return;
+                    }
+                }
                 Instruction::LookLibraryTopMayCastFreeOncePerTurn => {
                     if self.offer_library_top_free_once_per_turn(&item) {
                         return;

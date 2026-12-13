@@ -6075,6 +6075,11 @@ pub enum Instruction {
     CastHandFreeSharingCastType,
     /// Privately look at the current top and offer its free cast once this turn.
     LookLibraryTopMayCastFreeOncePerTurn,
+    /// Reveal the current top. A land enters directly; a nonland can be cast in place for this mana cost.
+    RevealTopLandOrCastFor(ManaCost),
+    /// Reveal up to and including the first match, then offer that exact card for a free cast.
+    /// BottomLookedLibraryRandom moves the entire uncast revealed remainder.
+    RevealLibraryUntilMayCastFree(LibrarySelectionFilter),
     /// Privately remember the exact top card of each selected library for the controller.
     LookAtLibraryTops(PlayerSet),
     /// Privately offer one immediate free permanent spell from hand up to this mana value.

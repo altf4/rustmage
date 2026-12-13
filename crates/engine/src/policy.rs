@@ -704,9 +704,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::PlayGraveyardPermanent { .. }
             | Action::AnnounceGraveyardBack { .. }
             | Action::AnnounceGraveyardRoom { .. } => 79,
-            Action::CastExiledDuringResolution { .. } | Action::CastFreeDuringResolution { .. } => {
-                81
-            }
+            Action::CastExiledDuringResolution { .. }
+            | Action::CastFreeDuringResolution { .. }
+            | Action::CastRevealedDuringResolution { .. } => 81,
             Action::FinishResolutionCasts => -1,
             Action::RevealMiracle => 82,
             Action::DeclineMiracle => -1,

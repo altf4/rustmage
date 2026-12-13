@@ -1053,12 +1053,25 @@ impl Game {
         true
     }
 
+    pub(super) fn public_library_cast_offer(&self) -> bool {
+        matches!(
+            self.resolution_cast_instruction(),
+            Some(
+                Instruction::RevealTopLandOrCastFor(_)
+                    | Instruction::RevealLibraryUntilMayCastFree(_)
+            )
+        )
+    }
+
     fn resolution_cast_alternative_method(&self) -> CastMethod {
         match self.resolution_cast_instruction() {
             Some(Instruction::OfferMadnessCast(_)) => CastMethod::Madness,
-            Some(Instruction::CopyRememberedCardMayCast {
-                alternative: Some(_),
-            }) => CastMethod::ResolutionAlternative,
+            Some(
+                Instruction::CopyRememberedCardMayCast {
+                    alternative: Some(_),
+                }
+                | Instruction::RevealTopLandOrCastFor(_),
+            ) => CastMethod::ResolutionAlternative,
             _ => CastMethod::Miracle,
         }
     }
@@ -2209,7 +2222,10 @@ impl Game {
                         },
                     )
                     && emit(
-                        if origin == Zone::Hand || (origin == Zone::Library && free.uncast_to_hand)
+                        if origin == Zone::Library && self.public_library_cast_offer() {
+                            Action::CastRevealedDuringResolution { object, face }
+                        } else if origin == Zone::Hand
+                            || (origin == Zone::Library && free.uncast_to_hand)
                         {
                             Action::CastFreeDuringResolution { object, face }
                         } else {

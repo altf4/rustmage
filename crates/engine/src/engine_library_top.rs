@@ -707,6 +707,29 @@ impl Game {
         }
         true
     }
+    pub(super) fn reveal_top_land_or_cast(&mut self, item: &SpellView, cost: ManaCost) -> bool {
+        let Some(reveal) = self.reveal_top_for(item) else {
+            return false;
+        };
+        let object = reveal.revealed.object;
+        self.record_zone_reveal(reveal.revealed.card, item.controller, Zone::Library);
+        self.state.library_top.get_or_insert_default().reveal = Some(reveal);
+        if self.current_kinds(object.card) & 2 != 0 {
+            let mut movement = self.entry_move(object.card, Zone::Battlefield, false);
+            movement.controller = item.controller;
+            movement.public_origin = true;
+            self.stage_entries(vec![movement], None);
+            return false;
+        }
+        self.offer_exact_free_cast(item.controller, object, Zone::Library, None);
+        self.state
+            .resolution_free_casts
+            .as_mut()
+            .unwrap()
+            .alternative_cost = Some(cost);
+        true
+    }
+
     pub(super) fn reveal_top_transform_source_if(
         &mut self,
         item: &SpellView,

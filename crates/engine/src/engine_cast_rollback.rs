@@ -359,6 +359,7 @@ impl Game {
             | Action::AnnounceForetold { object, .. }
             | Action::AnnounceLinkedAlternative { object, .. }
             | Action::CastExiledDuringResolution { object, .. }
+            | Action::CastRevealedDuringResolution { object, .. }
             | Action::CastFreeDuringResolution { object, .. }
             | Action::AnnounceBlitz { object }
             | Action::AnnounceTaxedExile { object, .. }
