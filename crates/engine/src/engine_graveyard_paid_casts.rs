@@ -407,6 +407,7 @@ impl Game {
                 || grant.player != actor
                 || grant.turn != self.state.turn
                 || !self.can_play_land_now(actor)
+                || ability_world::CharacteristicWorld::direct_entry_prohibited(self, card)
             {
                 continue;
             }

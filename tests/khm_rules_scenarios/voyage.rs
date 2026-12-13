@@ -560,6 +560,24 @@ fn a_snow_land_play_tracks_timing_quota_exact_incarnation_and_its_independent_un
     let other = put(&mut capped, p, "Mountain", Zone::Hand);
     replay(&mut capped, Action::PlayLand { card: other });
     reject(&mut capped, granted.clone());
+    let mut prohibited = game.clone();
+    let jailer = put(
+        &mut prohibited,
+        p.other(),
+        "Soulless Jailer",
+        Zone::Battlefield,
+    );
+    assert!(!prohibited.legal_actions().contains(&granted));
+    reject(&mut prohibited, granted.clone());
+    assert_eq!(prohibited.object_view(land).zone, Zone::Graveyard);
+    assert!(!prohibited.state.land_played);
+    assert_eq!(
+        prohibited.observe(p).paid_graveyard_cast_permissions[0],
+        grant
+    );
+    prohibited.move_object(jailer, Zone::Graveyard);
+    replay(&mut prohibited, granted.clone());
+    assert!(prohibited.object_view(land).tapped);
     let mut expired = game.clone();
     let turn = expired.state.turn;
     expired.begin_step(Step::End);

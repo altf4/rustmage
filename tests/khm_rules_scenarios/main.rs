@@ -30,6 +30,7 @@ mod raven;
 mod reidane;
 mod saga_effects;
 mod saga_powers;
+mod search_top;
 mod shackles;
 mod shared_types;
 mod skemfar;

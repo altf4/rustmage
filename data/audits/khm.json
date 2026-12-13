@@ -9339,7 +9339,7 @@
         "Mage/src/main/java/mage/abilities/StaticAbility.java",
         "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java"
       ],
-      "obligations": "Breakneck Berserker {2}{R} Creature — Dwarf Berserker 3/2. A 2/2 Dwarf Berserker has haste.",
+      "obligations": "Breakneck Berserker {2}{R} Creature — Dwarf Berserker 3/2. Has haste.",
       "support_and_gaps": "Use the printed body and Keywords::HASTE; creature types feed Magda and Shadowsage.",
       "scenarios": "Cast in first main, attack that turn, permit a Dwarf-tap observer to trigger and count the creature once in the relevant subtype group."
     },
