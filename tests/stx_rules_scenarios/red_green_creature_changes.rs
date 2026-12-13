@@ -1,7 +1,7 @@
 //! Exact objects keep declaration, search and delayed-death receipts across priority.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const GROW: CardRules = CardRules {
@@ -9,6 +9,10 @@ const GROW: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
         &[Instruction::DoubleTargetPowerTimes(AmountValue::ChosenX)],
     ),
+    extras: &CardExtras {
+        x_symbols: 1,
+        ..CardExtras::EMPTY
+    },
     ..CardRules::EMPTY
 };
 const TRAMPLE: CardRules = CardRules {
