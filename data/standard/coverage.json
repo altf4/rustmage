@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "4b4e51925a78bd85a13e0b0acb3aebb615d414b9edb7e41698a05a30d4e6ef2d",
+  "catalogue_version": "20b253272a29889ca2ff0feba274c8155063295b2a0df6482decdf88afed9714",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8353,
+  "implemented_total": 8360,
   "token_definitions": 334,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -67098,8 +67098,8 @@
     {
       "name": "Bretagard Stronghold",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/bretagard_stronghold.rs",
       "set": "khm"
     },
@@ -67122,8 +67122,8 @@
     {
       "name": "Gates of Istfell",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/gates_of_istfell.rs",
       "set": "khm"
     },
@@ -67138,16 +67138,16 @@
     {
       "name": "Gnottvold Slumbermound",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/gnottvold_slumbermound.rs",
       "set": "khm"
     },
     {
       "name": "Great Hall of Starnheim",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/great_hall_of_starnheim.rs",
       "set": "khm"
     },
@@ -67178,8 +67178,8 @@
     {
       "name": "Immersturm Skullcairn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/immersturm_skullcairn.rs",
       "set": "khm"
     },
@@ -67218,8 +67218,8 @@
     {
       "name": "Skemfar Elderhall",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/skemfar_elderhall.rs",
       "set": "khm"
     },
@@ -67242,8 +67242,8 @@
     {
       "name": "Surtland Frostpyre",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/surtland_frostpyre.rs",
       "set": "khm"
     },
