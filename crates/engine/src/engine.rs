@@ -7546,7 +7546,12 @@ impl Game {
                     // controller; ordinary source actions keep their own filter.
                     if obj.zone == Zone::Battlefield
                         && obj.controller != actor
-                        && self.visit_attached_activations(card, actor, sorcery, &mut emit)
+                        && (self.visit_attached_activations(card, actor, sorcery, &mut emit)
+                            || sorcery
+                                && obj.card.activations().iter().any(|ability| {
+                                    ability.origin == ActivationOrigin::OpponentBattlefieldAsSorcery
+                                })
+                                && self.visit_activations(card, actor, sorcery, &mut emit))
                     {
                         return true;
                     }

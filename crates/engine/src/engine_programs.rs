@@ -19185,6 +19185,9 @@ impl Game {
                         .collect();
                     self.move_target_batch(&targets, Zone::Exile);
                 }
+                Instruction::DestroySource => {
+                    self.destroy_objects_outcome(item.source.map(|source| source.object));
+                }
                 Instruction::Exile
                 | Instruction::Destroy
                 | Instruction::ReturnToHand

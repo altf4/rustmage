@@ -7763,6 +7763,8 @@ pub enum Instruction {
     ReturnSourceTappedAttackingWithCounter(CounterKind),
     ReturnTargetAttackingWithCounter(CounterKind),
     Destroy,
+    /// Destroy this exact permanent without targeting it.
+    DestroySource,
     DestroyCounted {
         kinds: u16,
     },
@@ -11946,6 +11948,8 @@ impl ActivationCost {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActivationOrigin {
     Battlefield,
+    /// Only an opponent of the permanent's current controller, at sorcery timing.
+    OpponentBattlefieldAsSorcery,
     Hand,
     Graveyard,
     /// A graveyard ability that puts its exact source below its owner's library as a cost.

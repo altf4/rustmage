@@ -72,7 +72,9 @@ pub(super) struct ActivationPayment {
 impl ActivatedAbility {
     pub(super) fn source_zone(&self) -> Zone {
         match self.origin {
-            ActivationOrigin::Battlefield => Zone::Battlefield,
+            ActivationOrigin::Battlefield | ActivationOrigin::OpponentBattlefieldAsSorcery => {
+                Zone::Battlefield
+            }
             ActivationOrigin::Hand => Zone::Hand,
             ActivationOrigin::Emblem => Zone::Command,
             ActivationOrigin::Graveyard | ActivationOrigin::GraveyardBottomLibrary => {
@@ -592,14 +594,22 @@ impl Game {
         actor: Player,
         sorcery: bool,
     ) -> bool {
+        let activator = match ability.origin {
+            ActivationOrigin::OpponentBattlefieldAsSorcery => object.controller.other(),
+            ActivationOrigin::Battlefield | ActivationOrigin::Emblem => object.controller,
+            ActivationOrigin::Hand
+            | ActivationOrigin::Graveyard
+            | ActivationOrigin::GraveyardBottomLibrary => object.owner,
+        };
         if object.zone != ability.source_zone()
             || (object.zone == Zone::Command && !object.card.is_emblem())
-            || (if matches!(object.zone, Zone::Battlefield | Zone::Command) {
-                object.controller
-            } else {
-                object.owner
-            }) != actor
-            || (ability.sorcery && !sorcery)
+            || activator != actor
+            || ((ability.sorcery
+                || ability.origin == ActivationOrigin::OpponentBattlefieldAsSorcery)
+                && !sorcery)
+            || (ability.cost.sacrifice
+                && object.zone == Zone::Battlefield
+                && object.controller != actor)
             || (ability.has_use_limit() && object.used_abilities & (1u64 << index) != 0)
             || (ability.cost.life != 0 && i128::from(ability.cost.life) > life)
         {
