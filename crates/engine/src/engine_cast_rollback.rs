@@ -299,7 +299,8 @@ impl Game {
             return;
         }
         let card = match *action {
-            Action::AttemptHiddenLinkedDisguise { source, marker } => {
+            Action::AttemptHiddenLinkedPlay { source, marker }
+            | Action::AttemptHiddenLinkedDisguise { source, marker } => {
                 self.hidden_linked_object(source, marker)
                     .expect("approved blind proposal")
                     .card
@@ -396,8 +397,13 @@ impl Game {
         }) {
             return;
         }
-        self.state.cast_rollback =
-            Some(Box::new(CastRollback::new(self.state.clone(), actor, card)));
+        let mut before = self.clone();
+        if matches!(action, Action::AttemptHiddenLinkedPlay { .. }) {
+            // The face-up proposal reveals this pile even if payment later fails.
+            // Restore its original marker and link with the knowledge both gained.
+            before.remember_face_down_exile(before.object_ref(card), 0b11, None);
+        }
+        self.state.cast_rollback = Some(Box::new(CastRollback::new(before.state, actor, card)));
     }
     pub(super) fn mark_foreign_cast_choice(&mut self) {
         if let Some(r) = &mut self.state.cast_rollback {
@@ -489,6 +495,7 @@ impl Game {
                         .any(|f| f.announcement.item.kind == StackKind::Spell)
                 });
         if (!casting
+            && !matches!(self.state.pending, Pending::RevealedLinkedPlay { .. })
             && self.state.combat_payment.is_none()
             && self.state.attack_enlist.is_none()
             && self.face_up_payment().is_none()
