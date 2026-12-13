@@ -1,5 +1,6 @@
 use crate::support::{act, cast, choose, pay, put, reject, scenario, stats};
 use rustmage_core::{cards::*, engine::*};
+mod artifacts;
 mod lands;
 mod multicolor;
 
