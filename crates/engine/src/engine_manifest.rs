@@ -493,6 +493,16 @@ impl Game {
         let Some(definition) = self.disguise_cast_definition(id) else {
             return false;
         };
+        self.face_down_spell_fundable(player, id, definition, surcharge)
+    }
+
+    pub(super) fn face_down_spell_fundable(
+        &self,
+        player: Player,
+        id: CardId,
+        definition: Card,
+        surcharge: u32,
+    ) -> bool {
         !self.prohibited_cast_values(player).contains(&0)
             && self.spell_creature_type_limit_allows(player, definition, GrantedSubtypes::default)
             && 3u32.checked_add(surcharge).is_some_and(|generic| {

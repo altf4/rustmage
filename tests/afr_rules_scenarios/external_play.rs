@@ -622,6 +622,7 @@ fn a_stolen_class_commits_to_disguise_before_the_new_controller_sees_the_card() 
     for original in [Player::P0, Player::P1] {
         let actor = original.other();
         let mut public_actions = None;
+        let mut restricted_actions = None;
         for hidden in [smuggler, Card::Forest] {
             let mut game = scenario(original);
             let class = spawn(&mut game, original, class, Zone::Battlefield);
@@ -654,6 +655,26 @@ fn a_stolen_class_commits_to_disguise_before_the_new_controller_sees_the_card() 
             mistimed.state.step = Step::End;
             reject(&mut mistimed, disguise.clone());
             assert!(!mistimed.can_view_hideaway(actor, object));
+            let mut restricted = game.clone();
+            restricted.prohibit_opponent_cast_value(original, 0);
+            reject(&mut restricted, disguise.clone());
+            assert!(!restricted.can_view_hideaway(actor, object));
+            let mut discounted = game.clone();
+            discounted.state.players[actor.index()].mana = [0; 6];
+            reject(&mut discounted, disguise.clone());
+            let visible = [
+                restricted.observe(actor).actions,
+                discounted.observe(actor).actions,
+            ];
+            if let Some(previous) = &restricted_actions {
+                assert_eq!(previous, &visible);
+            }
+            restricted_actions = Some(visible);
+            discounted.grant_face_down_spell_reduction(actor, 2);
+            reject(&mut discounted, disguise.clone());
+            put(&mut discounted, actor, "Mountain", Zone::Battlefield);
+            assert!(discounted.legal_actions().contains(&disguise));
+            assert!(!discounted.can_view_hideaway(actor, object));
             let snapshot = game.snapshot();
             let mut branch = apply_both(&mut game, actor, disguise);
             if hidden == smuggler {

@@ -190,16 +190,9 @@ impl Game {
                 if class
                     && !self.casting_prohibited_for(player)
                     && !self.nonhand_cast_prohibited(player)
-                    && self
-                        .spell_cast_timing(
-                            player,
-                            Card::from_name("@face-down/disguise")
-                                .expect("disguise spell definition"),
-                            self.linked_play_sorcery_timing(player),
-                            false,
-                            &[],
-                        )
-                        .available()
+                    && proposal
+                        .get_or_insert_with(|| self.clone())
+                        .can_propose_blind_disguise(player, object)
                     && emit(Action::AttemptHiddenLinkedDisguise { source, marker })
                 {
                     return true;
@@ -207,6 +200,29 @@ impl Game {
             }
         }
         false
+    }
+
+    fn can_propose_blind_disguise(&mut self, player: Player, object: ObjectRef) -> bool {
+        let anonymous = FaceDownCause::Disguise.definition();
+        if !self
+            .spell_cast_timing(
+                player,
+                anonymous,
+                self.linked_play_sorcery_timing(player),
+                false,
+                &[],
+            )
+            .available()
+        {
+            return false;
+        }
+        // The projection retains the pile's public origin and permission. Mask the
+        // printing even for nested funding queries, which can model zone changes.
+        let index = object.card as usize;
+        let physical = std::mem::replace(&mut self.state.objects[index].card, anonymous);
+        let fundable = self.face_down_spell_fundable(player, object.card, anonymous, 0);
+        self.state.objects[index].card = physical;
+        fundable
     }
 
     fn linked_play_sorcery_timing(&self, player: Player) -> bool {
