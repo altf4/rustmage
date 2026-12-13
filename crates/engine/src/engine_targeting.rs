@@ -2739,6 +2739,18 @@ impl Game {
     ) -> bool {
         // A spell or activation may still have to announce X after its mode.
         // A triggered ability has no such declaration; an absent X is zero.
+        if item.kind == StackKind::Spell
+            && item.x.is_none()
+            && mode.targets.chosen_x_mana_ceiling().is_some()
+        {
+            let source = item.source.expect("modal spell source");
+            return self.cast_definition_targets_available(
+                mode.targets,
+                item.controller,
+                source.object,
+                source.card,
+            );
+        }
         if item.x.is_none() && !matches!(item.kind, StackKind::TriggeredAbility { .. })
             || mode.targets == TargetPlan::NONE
         {

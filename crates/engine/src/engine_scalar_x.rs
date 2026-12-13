@@ -209,8 +209,28 @@ impl Game {
             },
             |announcement| announcement.plan,
         );
-        let Some(minimum) = self.minimum_cast_target_x(plan, actor, self.object_ref(id), card)
-        else {
+        let source = self.object_ref(id);
+        let minimum = if current.is_none_or(|announcement| announcement.item.mode.is_none())
+            && let Effect::Modal(modes) = card.effect()
+            && modes
+                .iter()
+                .any(|mode| mode.targets.chosen_x_mana_ceiling().is_some())
+        {
+            modes
+                .iter()
+                .enumerate()
+                .filter(|(index, mode)| {
+                    self.spell_mode_eligible(actor, source, card, *index)
+                        && self.cast_definition_targets_available(mode.targets, actor, source, card)
+                })
+                .filter_map(|(_, mode)| {
+                    self.minimum_cast_target_x(mode.targets, actor, source, card)
+                })
+                .min()
+        } else {
+            self.minimum_cast_target_x(plan, actor, source, card)
+        };
+        let Some(minimum) = minimum else {
             return Vec::new();
         };
         let minimum = u64::from(minimum).max(u64::from(counter_x));

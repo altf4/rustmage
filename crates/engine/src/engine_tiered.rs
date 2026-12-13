@@ -99,6 +99,30 @@ impl Game {
             .source
             .expect("cost announcement has object source")
             .card;
+        if a.item.kind == StackKind::Spell
+            && a.item.x.is_none()
+            && mode.targets.chosen_x_mana_ceiling().is_some()
+        {
+            if !a.pay_window || !a.has_x_cost() {
+                return self
+                    .item_targets_available(&a.item, mode.targets.bind_chosen_x_mana_ceiling(0));
+            }
+            let mut proposal = a.clone();
+            proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
+            proposal.plan = mode.targets;
+            let source = a.item.source.expect("modal spell source");
+            if self
+                .scalar_x_intervals_with_announcement(
+                    a.item.controller,
+                    source.id,
+                    card,
+                    Some(&proposal),
+                )
+                .is_empty()
+            {
+                return false;
+            }
+        }
         if a.pay_window
             && a.item.kind == StackKind::Spell
             && self.announcement_requires_target_payment(a)

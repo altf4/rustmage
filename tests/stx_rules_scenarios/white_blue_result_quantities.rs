@@ -2,6 +2,103 @@ use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
+const MODAL_X: CardRules = CardRules {
+    effect: Effect::Modal(&[
+        SpellMode {
+            text: "Recover a card within the chosen limit",
+            targets: one(TargetRule::ManaValueAtMost {
+                base: &TargetRule::Object {
+                    zone: TargetZone::Graveyard,
+                    kinds: 1,
+                    relation: 0,
+                    other: false,
+                    nonland: false,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                amount: AmountValue::ChosenX,
+                maximum: None,
+            }),
+            program: &[Instruction::ReturnToHand],
+        },
+        SpellMode {
+            text: "Destroy an opposing creature",
+            targets: one(TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 1,
+                relation: 1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            }),
+            program: &[Instruction::Destroy],
+        },
+    ]),
+    extras: &CardExtras {
+        x_symbols: 1,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_mode_before_x_requires_an_affordable_legal_target_for_its_own_x_range() {
+    let definition = Card::from_name("Silver Scrutiny").unwrap();
+    let _scope = fixture_rules::activate(&[(definition, &MODAL_X)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let spell = spawn(&mut game, p, definition, Zone::Hand);
+    let buried = put(&mut game, p, "Hill Giant", Zone::Graveyard);
+    let announce = Action::AnnounceCast { card: spell };
+    let recover = Action::ChooseMode { mode: 0 };
+    let destroy = Action::ChooseMode { mode: 1 };
+
+    game.state.players[p.index()].mana = [0, 2, 0, 0, 0, 3];
+    reject(&mut game, announce.clone());
+    let enemy = put(&mut game, p.other(), "Goblin Piker", Zone::Battlefield);
+    let before = game.snapshot();
+    act(&mut game, announce.clone());
+    reject(&mut game, recover.clone());
+    act(&mut game, destroy);
+    act(&mut game, Action::ChooseX { value: 0 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(enemy).zone, Zone::Graveyard);
+
+    game.restore(&before).unwrap();
+    game.state.players[p.index()].mana[5] = 4;
+    act(&mut game, announce);
+    let mut indexed = game.clone();
+    let index = indexed
+        .legal_actions()
+        .iter()
+        .position(|a| a == &recover)
+        .unwrap();
+    indexed.apply_index(p, indexed.revision(), index).unwrap();
+    act(&mut game, recover);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    reject(&mut game, Action::ChooseX { value: 3 });
+    act(&mut game, Action::ChooseX { value: 4 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(buried),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(buried).zone, Zone::Hand);
+}
+
 const HAND: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
