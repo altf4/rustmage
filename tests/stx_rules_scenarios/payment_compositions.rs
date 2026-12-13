@@ -220,6 +220,9 @@ fn four_named_graveyard_cards_and_the_exact_resolving_spell_or_copy_pay_as_one_c
         act(&mut game, Action::FinishSearch);
         settle(&mut game);
         assert_eq!(game.object_view(dragon).zone, Zone::Battlefield);
+        if copied {
+            assert_eq!(game.object_view(source.card).zone, Zone::Outside);
+        }
         assert_eq!(
             game.object_view(spell).zone,
             if copied { Zone::Graveyard } else { Zone::Exile }
