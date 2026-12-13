@@ -3,10 +3,12 @@ mod support;
 
 mod attachments;
 mod boast;
+mod casting_rules;
 mod counters;
 mod damage;
 mod departures;
 mod entry_copy;
+mod entry_grants;
 mod foretell;
 mod orvar;
 mod permissions;
