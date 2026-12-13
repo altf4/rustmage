@@ -1,0 +1,75 @@
+{
+  "name": "Devour Intellect",
+  "catalogue_id": 8518,
+  "oracle_id": "abf8264e-d020-4939-8092-83469b1a2244",
+  "facts_sha256": "8898da4403345b4c986e246b19e3456edd7e599ca8e56a05af2931cdb56631ec",
+  "physical_metadata_sha256": "9a8f02df36e213b42a7b1d9fa60b26d15a0df462327e2618103fb1cc9bf90810",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DevourIntellect.java",
+  "java_sha256": "a2a1a941af8ed5bd3bb07e466de01eae885768117771173f7923df4482979c20",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/TreasureSpentToCastCondition.java",
+      "sha256": "c5124c8162c0b749bdb2456273a29196d8469828a967d6539e6f1f6d045b4267"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardCardYouChooseTargetEffect.java",
+      "sha256": "ee3872ce6e44f3605b5b71fa77669461c11e8312bd1fbb0a486c5730c463de3d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardTargetEffect.java",
+      "sha256": "1011f870b5768153b7d9d7d194431db724bfc61844195b66efc06e759dae57a3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponent.java",
+      "sha256": "7adc313a31365110b54db2054eba79059f3af8a5145f34591bb0272d9f1e304a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/watchers/common/ManaPaidSourceWatcher.java",
+      "sha256": "890808f5706f88165d4770eac155b605aed3adaacb41d5c2f5262535810d9a9e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_black_red.rs",
+  "scryfall_reference": {
+    "scryfall_id": "13c34f2d-2eac-4241-8b23-9cab3268c254",
+    "set": "afr",
+    "collector_number": "97",
+    "uri": "https://scryfall.com/card/afr/97/devour-intellect?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/13c34f2d-2eac-4241-8b23-9cab3268c254",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "4a6ef5b9e161acd21925ba345a346e428732b0e6b178f9b1567f3938242b9ab2",
+    "response_sha256": "7254029c103a4749995d69eabbbedf9f7999ee2e0fd9f3d6f0e8f0b6fa8da0f7"
+  }
+}

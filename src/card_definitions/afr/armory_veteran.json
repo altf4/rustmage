@@ -1,0 +1,75 @@
+{
+  "name": "Armory Veteran",
+  "catalogue_id": 8550,
+  "oracle_id": "2b51bbb3-1514-4a79-861f-b9cec9f0ec1b",
+  "facts_sha256": "4245b7b8663c2656b6708cf013333f012041fcf6fa3ce63ce2a46af917e2ca5a",
+  "physical_metadata_sha256": "debe3a8b62aab15279e9fd9706a4823413d21742cdbb9f51d3bbbc8f32ec5565",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/ArmoryVeteran.java",
+  "java_sha256": "1973eee81fce202ee489cc16393c9458a64b0ff4c4518d5ceb038633504fce65",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/EquippedSourceCondition.java",
+      "sha256": "13dbc6ee9c36c3d082180fcba6165b21402d3be53b450a5d42fe7e26f5942979"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalContinuousEffect.java",
+      "sha256": "2de3c487481a015d0c657215a34d675e5c74d6acf25594afa66f92df53d4b578"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilitySourceEffect.java",
+      "sha256": "c50de3c643777a7006e318469307c6dcf3cf45ea9786e80ac4a67099495f27c9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MenaceAbility.java",
+      "sha256": "e9d08dba8430a640c7cf3f2d13bdad8af1f1c877f4b866e9535b797783aaaae2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_black_red.rs",
+  "scryfall_reference": {
+    "scryfall_id": "4177f57e-c239-47e8-ae50-5f593f6d54ec",
+    "set": "afr",
+    "collector_number": "130",
+    "uri": "https://scryfall.com/card/afr/130/armory-veteran?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4177f57e-c239-47e8-ae50-5f593f6d54ec",
+    "type_line": "Creature — Orc Warrior",
+    "oracle_text_sha256": "12b4d481538ab2da0973916a26e6ce625ae6107e2a7702219544dbf67bf064db",
+    "response_sha256": "7254029c103a4749995d69eabbbedf9f7999ee2e0fd9f3d6f0e8f0b6fa8da0f7"
+  }
+}

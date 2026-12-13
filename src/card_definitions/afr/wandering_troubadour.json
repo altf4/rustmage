@@ -1,0 +1,75 @@
+{
+  "name": "Wandering Troubadour",
+  "catalogue_id": 8629,
+  "oracle_id": "1a304703-6b48-4f3f-bd41-7f10ce0a751c",
+  "facts_sha256": "4377c3b06bad431bd2cc52f64a504377359a387020f03c9c5979db1f7b3e83ce",
+  "physical_metadata_sha256": "abc14f5862a7cd466f6ec153e5128ddec290435db37c5930555dac16230b2313",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WanderingTroubadour.java",
+  "java_sha256": "216cddb089c8ee754c9039e0725dba1e595ffaf66fcb541137c05d872bd48f67",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/LandfallCondition.java",
+      "sha256": "a499d6ae0cc3318908880a9441fd98a36585bdf561174f1470c664f4fca1f22a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/VentureIntoTheDungeonEffect.java",
+      "sha256": "e71f946192a907764a7b69946b02af23b0a2127ee3ba4549a63e91561134739b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/CurrentDungeonHint.java",
+      "sha256": "100e156c431440ccf1dc9879b054d641eb51f8dd420be2349d5a2b7f7c6c4678"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfEndStepTriggeredAbility.java",
+      "sha256": "797e7d1a3285c709d5a007fb079940216b0d4a574d1dfb26787bb95c08a225de"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/watchers/common/LandfallWatcher.java",
+      "sha256": "3aaafb0fb8b3f3b7517d893185ea0fd03656ee6e43a7f0b5258fe5deffb4dc5c"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "d3c7f123-31c8-469b-85e5-d20c4d21b2a0",
+    "set": "afr",
+    "collector_number": "210",
+    "uri": "https://scryfall.com/card/afr/210/wandering-troubadour?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d3c7f123-31c8-469b-85e5-d20c4d21b2a0",
+    "type_line": "Creature — Dragon Bard",
+    "oracle_text_sha256": "e7ffd6648cc137d43c6a2273997eeb4880b328c4fdb39a28f87f9357490c2b19",
+    "response_sha256": "d8f802bb5a790758a5f03c823817d03ffc77d4cee6fda8c969fac82c8c1bc28b"
+  }
+}

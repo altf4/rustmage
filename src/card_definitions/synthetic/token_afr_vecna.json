@@ -1,0 +1,55 @@
+{
+  "name": "@token/afr-vecna",
+  "catalogue_id": 8686,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "c0a444a862adec265b247d70ebec94b93b5a82b4c1b686575b490bcca7b8812d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/VecnaToken.java",
+  "java_sha256": "0580de1b3b11b8df55233f6b63b730b510f15c25f672cdfb000a8de362207520",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IndestructibleAbility.java",
+      "sha256": "a15d29ac3de3ff567bc597760c30e431b7f039f605ce7e462ede4e9f55790400"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "86881c5f-df5e-4f50-b554-e4c49d5316f9",
+    "set": "tafr",
+    "collector_number": "8",
+    "uri": "https://scryfall.com/card/tafr/8/vecna?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/86881c5f-df5e-4f50-b554-e4c49d5316f9",
+    "type_line": "Token Legendary Creature — Zombie God",
+    "oracle_text_sha256": "f4e52cab09f7e110477b3b3b9137d44f0cb898e955232c8b317e9d127b9d63b6",
+    "response_sha256": "dcbd651d907503d0e5db8531c1e6b0abc39d0a3020e5652f4a7303a2aa45ef9d"
+  }
+}

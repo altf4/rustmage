@@ -1,0 +1,1 @@
+use rustmage as _;

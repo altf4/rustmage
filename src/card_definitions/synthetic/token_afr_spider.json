@@ -1,0 +1,55 @@
+{
+  "name": "@token/afr-spider",
+  "catalogue_id": 8685,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "2753d0799f7bf1a224ada50b7760c1056ce6ca770a1d4c6052c1cc0c6247e525",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/LolthSpiderToken.java",
+  "java_sha256": "342778c77c9b33998d0aa29615b77f9d29d44a5af310d3ff8541371afedd983e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MenaceAbility.java",
+      "sha256": "e9d08dba8430a640c7cf3f2d13bdad8af1f1c877f4b866e9535b797783aaaae2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "124e0b03-d9fb-44f1-9e3c-3462aabdd42e",
+    "set": "tafr",
+    "collector_number": "7",
+    "uri": "https://scryfall.com/card/tafr/7/spider?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/124e0b03-d9fb-44f1-9e3c-3462aabdd42e",
+    "type_line": "Token Creature — Spider",
+    "oracle_text_sha256": "78c890748c5328aa69acd0d8794a84f5ab00d020ebad704f3e15b4857c3be679",
+    "response_sha256": "dcbd651d907503d0e5db8531c1e6b0abc39d0a3020e5652f4a7303a2aa45ef9d"
+  }
+}

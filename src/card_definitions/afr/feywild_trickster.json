@@ -1,0 +1,65 @@
+{
+  "name": "Feywild Trickster",
+  "catalogue_id": 8479,
+  "oracle_id": "b385edc3-c897-48e3-b251-242c77159fa0",
+  "facts_sha256": "0dbcf4f58b42584e10ff8ee5508a7a9471a6c5433cecee33247887f48897785b",
+  "physical_metadata_sha256": "995b6edb8602005aa743ce458feaeb9e65a6d88d503800a0c47ec85c63a36de2",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FeywildTrickster.java",
+  "java_sha256": "e2526a1434f3d54664dce2d558b093c17bca5c7c985f488456f65f7a20e7151f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/OneOrMoreDiceRolledTriggeredAbility.java",
+      "sha256": "a13a51c7aad96de21f047a63ff538425feae0b18b292c133c510db03a0428139"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/FaerieDragonToken.java",
+      "sha256": "d43f1f80c1d022cc5a62343ae61cf0c51c65167c9448fc83d7a4ae4daed535dc"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "c93e0296-69e0-45e0-a1c2-0214a53c52d0",
+    "set": "afr",
+    "collector_number": "58",
+    "uri": "https://scryfall.com/card/afr/58/feywild-trickster?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c93e0296-69e0-45e0-a1c2-0214a53c52d0",
+    "type_line": "Creature — Gnome Warlock",
+    "oracle_text_sha256": "20f80d45aaeede444f591ba21e12bbbd90e11d6401494095571a7f7d8f4075ec",
+    "response_sha256": "7254029c103a4749995d69eabbbedf9f7999ee2e0fd9f3d6f0e8f0b6fa8da0f7"
+  }
+}

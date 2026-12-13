@@ -121,6 +121,34 @@ test = false
 
 # Register suite entry points so individual scenario files keep their provenance paths.
 [[test]]
+name = "afr_cards_artifacts_lands"
+path = "tests/afr_cards_artifacts_lands.rs"
+
+[[test]]
+name = "afr_cards_black_red"
+path = "tests/afr_cards_black_red.rs"
+
+[[test]]
+name = "afr_cards_factories"
+path = "tests/afr_cards_factories.rs"
+
+[[test]]
+name = "afr_cards_green_gold"
+path = "tests/afr_cards_green_gold.rs"
+
+[[test]]
+name = "afr_cards_white_blue"
+path = "tests/afr_cards_white_blue.rs"
+
+[[test]]
+name = "afr_reprints"
+path = "tests/afr_reprints.rs"
+
+[[test]]
+name = "afr_complete_games"
+path = "tests/afr_complete_games.rs"
+
+[[test]]
 name = "afr_rules_scenarios"
 path = "tests/afr_rules_scenarios/main.rs"
 
