@@ -16017,7 +16017,8 @@ impl Game {
                     }
                 }
                 Instruction::ExileGraveyard(set)
-                | Instruction::ExileGraveyardRememberCount(set) => {
+                | Instruction::ExileGraveyardRememberCount(set)
+                | Instruction::ExileGraveyardRememberCards(set) => {
                     let players: Vec<_> = self.program_players(set, &item).collect();
                     let ids: Vec<_> = self
                         .state
@@ -16032,15 +16033,21 @@ impl Game {
                         .map(|(id, _)| id as CardId)
                         .collect();
                     let events = self.move_objects_raw(&ids, Zone::Exile);
-                    if matches!(instruction, Instruction::ExileGraveyardRememberCount(_)) {
-                        let count = events
-                            .iter()
-                            .filter(|event| {
-                                event.moved && event.destination == Zone::Exile && event.was_card
-                            })
-                            .flat_map(ZoneChange::objects_after)
-                            .count();
-                        self.state.resolving.as_mut().unwrap().moved_count = Some(count as u64);
+                    let actual = events
+                        .iter()
+                        .filter(|event| {
+                            event.moved && event.destination == Zone::Exile && event.was_card
+                        })
+                        .flat_map(ZoneChange::objects_after);
+                    match instruction {
+                        Instruction::ExileGraveyardRememberCount(_) => {
+                            self.state.resolving.as_mut().unwrap().moved_count =
+                                Some(actual.count() as u64);
+                        }
+                        Instruction::ExileGraveyardRememberCards(_) => {
+                            self.state.resolving.as_mut().unwrap().milled = actual.collect();
+                        }
+                        _ => {}
                     }
                     self.finish_zone_events(&events, &[]);
                 }
@@ -16412,6 +16419,9 @@ impl Game {
                     }
                 }
                 Instruction::CreateEmblem(factory) => self.create_emblem(item.controller, factory),
+                Instruction::GrantRememberedExilesToEntryEmblem => {
+                    self.grant_remembered_exiles_to_entry_emblem(&item)
+                }
                 Instruction::IncreaseSpellGenericCostThisTurn(players, amount) => {
                     for player in self.program_players(players, &item) {
                         self.increase_spell_generic_cost_this_turn(player, amount);

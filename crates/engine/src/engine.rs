@@ -156,6 +156,7 @@ pub use life_loss::{LifeLossChoice, LifeLossEffect, LifeLossReplacement};
 #[doc(hidden)]
 #[path = "engine_zone_replacements.rs"]
 pub mod zone_replacements;
+pub use emblems::EntryEmblemLink;
 pub use linked_choices::{
     BattlefieldPile, BattlefieldPilesView, KeepTypesView, LibraryPile, LibraryPilesView,
     LinkedExileView,
@@ -4329,6 +4330,7 @@ impl ObjectView {
 #[derive(Default)]
 struct EntryIdentity {
     establishes_day: bool,
+    entry_emblem: Option<Card>,
     controller: Option<Player>,
     face: Option<Card>,
     copy: Option<CopyRecipe>,
@@ -4966,6 +4968,8 @@ pub struct Observation {
     pub hand_deployment: Option<HandDeploymentView>,
     pub keep_types: Option<KeepTypesView>,
     pub linked_exile: Vec<LinkedExileView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub entry_emblems: Vec<EntryEmblemLink>,
     /// Public counter markers on face-down exiled cards, without their card identities.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub face_down_exile_counters: Vec<FaceDownExileCountersView>,
@@ -7682,8 +7686,12 @@ impl Game {
                         return true;
                     }
                     let mut plotted = false;
-                    if cast_origins::foreign_library_top(self, actor, card)
+                    if (obj.zone == Zone::Exile || obj.zone == Zone::Library)
                         && self.can_play_modal_land_back(actor, obj.card)
+                        && (cast_origins::foreign_library_top(self, actor, card)
+                            || obj.zone == Zone::Exile
+                                && !self.exiled_face_down(self.object_ref(card))
+                                && self.can_play_exiled_land_independently(actor, card))
                         && emit(Action::PlayLandBack { card })
                     {
                         return true;
@@ -12522,12 +12530,13 @@ impl Game {
                     BatchMoveCause::Discard(cause) => self.freeze_discard_rules(&view, cause),
                 };
                 let tapped = destination == Zone::Battlefield && self.enters_tapped(id);
-                let establishes_day = self.raw_entry_establishes_day(&view, destination, None);
+                let (establishes_day, entry_emblem) =
+                    self.raw_entry_designations(&view, destination, None);
                 (
                     view,
                     destination,
                     rules,
-                    (tapped, counters, establishes_day),
+                    (tapped, counters, establishes_day, entry_emblem),
                 )
             })
             .collect();
@@ -12551,23 +12560,26 @@ impl Game {
         let control_watch = self.freeze_control_watch();
         let events = planned
             .into_iter()
-            .map(|(before, plan, (tapped, counters, establishes_day))| {
-                self.commit_planned_zone_move(
-                    before,
-                    plan,
-                    tapped,
-                    counters,
-                    EntryIdentity {
-                        establishes_day,
-                        ..Default::default()
-                    },
-                    ZoneObservers {
-                        graveyard: graveyard_observers.clone(),
-                        battlefield_departure: battlefield_departure.clone(),
-                        returned_hand: returned_hand_observers.clone(),
-                    },
-                )
-            })
+            .map(
+                |(before, plan, (tapped, counters, establishes_day, entry_emblem))| {
+                    self.commit_planned_zone_move(
+                        before,
+                        plan,
+                        tapped,
+                        counters,
+                        EntryIdentity {
+                            establishes_day,
+                            entry_emblem,
+                            ..Default::default()
+                        },
+                        ZoneObservers {
+                            graveyard: graveyard_observers.clone(),
+                            battlefield_departure: battlefield_departure.clone(),
+                            returned_hand: returned_hand_observers.clone(),
+                        },
+                    )
+                },
+            )
             .collect();
         // A surveil caller must first restore reserved library positions.
         if positions.is_none() {
@@ -12886,21 +12898,25 @@ impl Game {
         )
     }
 
-    fn raw_entry_establishes_day(
+    fn raw_entry_designations(
         &self,
         before: &ObjectView,
         destination: Zone,
         controller: Option<Player>,
-    ) -> bool {
-        if self.state.day_night.is_some()
-            || destination != Zone::Battlefield
-            || !before.card.establishes_day_as_enters()
-        {
-            return false;
+    ) -> (bool, Option<Card>) {
+        if destination != Zone::Battlefield {
+            return (false, None);
+        }
+        let day = self.state.day_night.is_none() && before.card.establishes_day_as_enters();
+        if !day && before.card.linked_exile_emblem_as_enters().is_none() {
+            return (false, None);
         }
         let mut entry = entries::EntryMove::from_view(before.clone(), destination, false);
         entry.controller = controller.unwrap_or(before.controller);
-        entry.establishes_day_on_entry(|entry| self.ghost_entry_preview(entry))
+        (
+            day && entry.establishes_day_on_entry(|entry| self.ghost_entry_preview(entry)),
+            entry.emblem_on_entry(|entry| self.ghost_entry_preview(entry)),
+        )
     }
 
     fn transition_object_configured(
@@ -12933,8 +12949,8 @@ impl Game {
         let battlefield_departure = (before.zone == Zone::Battlefield)
             .then(|| self.freeze_battlefield_departure_observers([before.reference]))
             .flatten();
-        let establishes_day =
-            self.raw_entry_establishes_day(&before, plan.destination, entry_controller);
+        let (establishes_day, entry_emblem) =
+            self.raw_entry_designations(&before, plan.destination, entry_controller);
         self.commit_planned_zone_move(
             before,
             plan,
@@ -12942,6 +12958,7 @@ impl Game {
             counters,
             EntryIdentity {
                 establishes_day,
+                entry_emblem,
                 controller: entry_controller,
                 face: None,
                 copy: None,
@@ -12968,6 +12985,7 @@ impl Game {
         let EntryIdentity {
             controller: entry_controller,
             establishes_day,
+            entry_emblem,
             face: entering_face,
             copy: entering_copy,
             choice: entering_choice,
@@ -13612,6 +13630,11 @@ impl Game {
                 .filter(|face| face.front_face() == copy_physical_card.front_face())
                 .unwrap_or(copy_physical_card);
             self.install_entry_copy(self.object_ref(id), physical_card, recipe);
+        }
+        if destination == Zone::Battlefield
+            && let Some(factory) = entry_emblem
+        {
+            self.create_linked_entry_emblem(self.object_ref(id), factory);
         }
         if destination == Zone::Battlefield
             && self.state.objects[id as usize]
@@ -15115,6 +15138,7 @@ impl Game {
                 .map_or_else(Vec::new, |s| s.free_cast_approvals.clone()),
             face_down_exile_counters: self.face_down_exile_counters(viewer),
             face_down_exile_links: self.face_down_exile_links(),
+            entry_emblems: s.linked_choices.as_ref().map_or_else(Vec::new, |c| c.entry_emblems.clone()),
             linked_exile: s.linked_choices.as_ref().map_or_else(Vec::new, |c| {
                 c.links
                     .iter()

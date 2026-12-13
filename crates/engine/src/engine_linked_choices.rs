@@ -190,6 +190,7 @@ pub(super) struct ChoiceState {
     // Some(None) means tracking this instruction but no successful own sacrifice.
     sacrifice: Option<Option<ObjectRef>>,
     pub links: Vec<LinkedExileView>,
+    pub entry_emblems: Vec<EntryEmblemLink>,
     /// Cost exiles use the same public link view and a separate ability identity.
     pub evidence_links: Vec<evidence::LinkedEvidenceExile>,
     /// Materials of a craft activation tied to its actual returned incarnation.
@@ -237,6 +238,7 @@ impl ChoiceState {
             + self.deployment.as_ref().map_or(0, |h| h.bytes())
             + self.hidden.len() * std::mem::size_of::<(ObjectRef, HiddenExile)>()
             + (self.links.len() + self.craft_links.len()) * std::mem::size_of::<LinkedExileView>()
+            + std::mem::size_of_val(self.entry_emblems.as_slice())
             + self.evidence_links.len() * std::mem::size_of::<evidence::LinkedEvidenceExile>()
             + self.free_cast_uses.len() * std::mem::size_of::<LinkedFreeCastUseView>()
             + self.free_cast_approvals.len() * std::mem::size_of::<LinkedFreeCastApprovalView>()

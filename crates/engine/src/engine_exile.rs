@@ -67,6 +67,8 @@ pub enum ExilePlayExpiry {
     WhileExiledAfterCastingSpell,
     /// A resolution-created allowance lasts only during uninterrupted control of its source.
     WhileSourceControlled,
+    /// Granted by the exact command-zone emblem, independent of its originating permanent.
+    WhileSourceEmblem,
     Turn(u32),
     EndOfNextTurn,
     StartOfNextTurn(Player),
@@ -1799,6 +1801,11 @@ impl Game {
     pub(super) fn exile_permission_guard(&self, permission: &ExilePlayPermission) -> bool {
         if permission.expiry == ExilePlayExpiry::WhileExiledAfterCastingSpell {
             return self.state.players[permission.player.index()].spells_cast_this_turn > 0;
+        }
+        if permission.expiry == ExilePlayExpiry::WhileSourceEmblem {
+            return permission.source.is_some_and(|source| {
+                self.linked_exile_emblem_controller(source) == Some(permission.player)
+            });
         }
         if permission.expiry == ExilePlayExpiry::SourceLoreTurns {
             return permission.source.is_some_and(|source| {

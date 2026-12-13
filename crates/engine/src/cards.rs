@@ -7694,6 +7694,10 @@ pub enum Instruction {
     CopyTargetUntilAttachmentEnds,
     ExileGraveyard(PlayerSet),
     ExileGraveyardRememberCount(PlayerSet),
+    /// Save the exact cards that actually reach exile for subsequent instructions.
+    ExileGraveyardRememberCards(PlayerSet),
+    /// Allow the emblem created by this incarnation and ability set to play the saved exiles.
+    GrantRememberedExilesToEntryEmblem,
     ReturnToHand,
     /// Optionally return one surviving exact contributor from this combat damage cohort.
     MayReturnCombatDamageContributor,
@@ -13033,6 +13037,9 @@ impl Card {
     }
     pub(crate) fn bound_face(self) -> Option<DayNight> {
         authored::rules(self).and_then(|rules| rules.extras.bound_face)
+    }
+    pub(crate) fn linked_exile_emblem_as_enters(self) -> Option<Card> {
+        authored::rules(self)?.extras.linked_exile_emblem_as_enters
     }
     pub(crate) fn establishes_day_as_enters(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.establishes_day_as_enters)

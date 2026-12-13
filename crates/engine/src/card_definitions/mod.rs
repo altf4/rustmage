@@ -508,6 +508,8 @@ pub struct CardExtras {
     pub bound_face: Option<DayNight>,
     /// If the game has no designation, it becomes day as this permanent enters.
     pub establishes_day_as_enters: bool,
+    /// Create this command-zone emblem as the permanent enters.
+    pub linked_exile_emblem_as_enters: Option<Card>,
     pub dungeon_rooms: &'static [DungeonRoom],
     pub room: Option<&'static RoomSpec>,
     /// Static ability lines that apply only while this exact source is solved.
@@ -734,6 +736,7 @@ impl CardExtras {
         as_transform: None,
         bound_face: None,
         establishes_day_as_enters: false,
+        linked_exile_emblem_as_enters: None,
         dungeon_rooms: &[],
         room: None,
         solved_static_groups: &[],

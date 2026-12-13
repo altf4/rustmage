@@ -30,6 +30,7 @@ impl EquipmentAttachment {
 pub(super) struct EntryMove {
     pub token_creation: bool,
     pub establishes_day: bool,
+    pub entry_emblem: Option<Card>,
     pub exile_preparation: Option<Box<entry_exiles::Preparation>>,
     pub devour_preparation: Option<Box<entry_devour::Preparation>>,
     pub riot: Option<riot::Preparation>,
@@ -575,6 +576,7 @@ impl EntryMove {
         EntryMove {
             token_creation: false,
             establishes_day: false,
+            entry_emblem: None,
             exile_preparation: None,
             devour_preparation: None,
             riot: None,
@@ -1572,6 +1574,8 @@ impl Game {
             self.validate_specified_aura_attachment(movement);
             movement.establishes_day = self.state.day_night.is_none()
                 && movement.establishes_day_on_entry(|entry| self.ghost_entry_preview(entry));
+            movement.entry_emblem =
+                movement.emblem_on_entry(|entry| self.ghost_entry_preview(entry));
             if movement.skipped
                 && let Some(origin) = movement.face_down.and_then(|face| face.obscured_origin)
             {
@@ -1751,6 +1755,7 @@ impl Game {
                 EntryIdentity {
                     controller: Some(movement.controller),
                     establishes_day: movement.establishes_day,
+                    entry_emblem: movement.entry_emblem,
                     face: entering_face,
                     copy: movement
                         .copy_preparation
