@@ -11,16 +11,16 @@ mod modal_permanents;
 mod red_payments;
 mod searches_and_payments;
 
-fn identity(id: u16) -> Card {
+pub(super) fn identity(id: u16) -> Card {
     Card::from_catalogue_id(id)
 }
 
-fn pass_pair(game: &mut Game) {
+pub(super) fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);
 }
 
-fn activation(card: CardId, ability: u16) -> Action {
+pub(super) fn activation(card: CardId, ability: u16) -> Action {
     Action::AnnounceActivate {
         card,
         ability,
@@ -28,7 +28,7 @@ fn activation(card: CardId, ability: u16) -> Action {
     }
 }
 
-fn active_tokens(game: &Game, player: Player, card: Card) -> Vec<CardId> {
+pub(super) fn active_tokens(game: &Game, player: Player, card: Card) -> Vec<CardId> {
     game.observe(player)
         .objects
         .iter()
@@ -39,13 +39,13 @@ fn active_tokens(game: &Game, player: Player, card: Card) -> Vec<CardId> {
         .collect()
 }
 
-fn finish_targets(game: &mut Game) {
+pub(super) fn finish_targets(game: &mut Game) {
     if game.legal_actions().contains(&Action::FinishTargets) {
         act(game, Action::FinishTargets);
     }
 }
 
-fn back(game: &mut Game, card: CardId, targets: &[Target]) {
+pub(super) fn back(game: &mut Game, card: CardId, targets: &[Target]) {
     let expected = game.object_view(card).card.back_face().unwrap();
     act(game, Action::AnnounceBack { card });
     for &target in targets {
@@ -54,7 +54,14 @@ fn back(game: &mut Game, card: CardId, targets: &[Target]) {
     finish_targets(game);
     pay(game);
     assert_eq!(
-        game.state.stack.last().unwrap().source.unwrap().card,
+        game.state
+            .stack
+            .iter()
+            .find(|item| item.kind == StackKind::Spell && item.source.is_some_and(|s| s.id == card))
+            .unwrap()
+            .source
+            .unwrap()
+            .card,
         expected
     );
 }
@@ -65,7 +72,7 @@ fn choose_object(game: &Game, card: CardId) -> Action {
     }
 }
 
-fn pay_activation(game: &mut Game) {
+pub(super) fn pay_activation(game: &mut Game) {
     if game
         .legal_actions()
         .iter()
@@ -75,7 +82,7 @@ fn pay_activation(game: &mut Game) {
     }
 }
 
-fn branch_choice(game: &mut Game, action: Action) {
+pub(super) fn branch_choice(game: &mut Game, action: Action) {
     let actor = game.actor().unwrap();
     let view = game.observe(actor);
     let index = view
@@ -99,7 +106,7 @@ fn branch_choice(game: &mut Game, action: Action) {
     assert_eq!(game.snapshot(), indexed.snapshot());
 }
 
-fn until(game: &mut Game, goal: impl Fn(&Game) -> bool) {
+pub(super) fn until(game: &mut Game, goal: impl Fn(&Game) -> bool) {
     for _ in 0..32 {
         if goal(game) {
             return;
