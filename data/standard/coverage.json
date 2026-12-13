@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "85ccdc357c718741c5436fce5e500d6a553918cc2904ce993819f69125cf9a5a",
+  "catalogue_version": "4b4e51925a78bd85a13e0b0acb3aebb615d414b9edb7e41698a05a30d4e6ef2d",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8330,
+  "implemented_total": 8353,
   "token_definitions": 334,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -65266,8 +65266,8 @@
     {
       "name": "Halvar, God of Battle // Sword of the Realms",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/halvar_god_of_battle_sword_of_the_realms.rs",
       "set": "khm"
     },
@@ -65314,8 +65314,8 @@
     {
       "name": "Reidane, God of the Worthy // Valkmira, Protector's Shield",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/reidane_god_of_the_worthy_valkmira_protector_s_shield.rs",
       "set": "khm"
     },
@@ -65466,8 +65466,8 @@
     {
       "name": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/alrund_god_of_the_cosmos_hakka_whispering_raven.rs",
       "set": "khm"
     },
@@ -65538,8 +65538,8 @@
     {
       "name": "Cosima, God of the Voyage // The Omenkeel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/cosima_god_of_the_voyage_the_omenkeel.rs",
       "set": "khm"
     },
@@ -66434,16 +66434,16 @@
     {
       "name": "Elven Bow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/elven_bow.rs",
       "set": "khm"
     },
     {
       "name": "Elvish Warmaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/elvish_warmaster.rs",
       "set": "khm"
     },
@@ -66458,8 +66458,8 @@
     {
       "name": "Esika's Chariot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/esika_s_chariot.rs",
       "set": "khm"
     },
@@ -66546,8 +66546,8 @@
     {
       "name": "Kolvori, God of Kinship // The Ringhart Crest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/kolvori_god_of_kinship_the_ringhart_crest.rs",
       "set": "khm"
     },
@@ -66586,8 +66586,8 @@
     {
       "name": "Path to the World Tree",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/path_to_the_world_tree.rs",
       "set": "khm"
     },
@@ -66666,8 +66666,8 @@
     {
       "name": "Toski, Bearer of Secrets",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/toski_bearer_of_secrets.rs",
       "set": "khm"
     },
@@ -66762,8 +66762,8 @@
     {
       "name": "Firja, Judge of Valor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/firja_judge_of_valor.rs",
       "set": "khm"
     },
@@ -66786,8 +66786,8 @@
     {
       "name": "Harald, King of Skemfar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/harald_king_of_skemfar.rs",
       "set": "khm"
     },
@@ -66874,8 +66874,8 @@
     {
       "name": "Narfi, Betrayer King",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/narfi_betrayer_king.rs",
       "set": "khm"
     },
@@ -66922,8 +66922,8 @@
     {
       "name": "Svella, Ice Shaper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/svella_ice_shaper.rs",
       "set": "khm"
     },
@@ -66962,16 +66962,16 @@
     {
       "name": "Bloodline Pretender",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/bloodline_pretender.rs",
       "set": "khm"
     },
     {
       "name": "Colossal Plow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/colossal_plow.rs",
       "set": "khm"
     },
@@ -67002,32 +67002,32 @@
     {
       "name": "Pyre of Heroes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/pyre_of_heroes.rs",
       "set": "khm"
     },
     {
       "name": "Raiders' Karve",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/raiders_karve.rs",
       "set": "khm"
     },
     {
       "name": "Raven Wings",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/raven_wings.rs",
       "set": "khm"
     },
     {
       "name": "Replicating Ring",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/replicating_ring.rs",
       "set": "khm"
     },
@@ -67042,16 +67042,16 @@
     {
       "name": "Scorn Effigy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/scorn_effigy.rs",
       "set": "khm"
     },
     {
       "name": "Weathered Runestone",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/weathered_runestone.rs",
       "set": "khm"
     },
@@ -67074,8 +67074,8 @@
     {
       "name": "Axgard Armory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/axgard_armory.rs",
       "set": "khm"
     },

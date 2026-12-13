@@ -118,7 +118,8 @@ fn each_pathway_can_play_either_land_face_and_produce_that_faces_mana() {
     ] {
         let mut root = scenario(p);
         root.state.players[p.index()].mana = [0; 6];
-        let land = put(&mut root, p, front, Zone::Hand);
+        let definition = Card::from_name(front).unwrap();
+        let land = spawn(&mut root, p, definition, Zone::Hand);
         let second = put(&mut root, p, "Plains", Zone::Hand);
         for (name, color, action) in [
             (front, front_color, Action::PlayLand { card: land }),

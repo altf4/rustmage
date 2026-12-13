@@ -167,6 +167,24 @@ fn a_provider_tracks_current_control_on_the_battlefield_and_ownership_in_other_z
     assert!(granted(&g, rival));
     g.move_object(steal, Zone::Graveyard);
     assert!(!granted(&g, rival));
+    let stolen = spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
+    let exact = g.object_ref(stolen);
+    g.change_controller(exact, q);
+    assert!(!granted(&g, stolen));
+    g.phase_out_batch(&[stolen]);
+    assert_eq!(g.object_view(stolen).zone, Zone::PhasedOut);
+    for viewer in [p, q] {
+        let observation = g.observe(viewer);
+        let phased = observation
+            .objects
+            .iter()
+            .find(|object| object.reference == exact)
+            .unwrap();
+        assert!(!phased.has_subtype("God"));
+    }
+    g.phase_in_for_untap(q);
+    assert_eq!(g.object_ref(stolen), exact);
+    assert!(!granted(&g, stolen));
     let bear = spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
     assert!(granted(&g, bear));
     g.move_object(source, Zone::Exile);

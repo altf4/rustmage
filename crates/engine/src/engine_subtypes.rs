@@ -1007,7 +1007,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
     if target.zone != Zone::Battlefield {
         let player = match target.zone {
             Zone::Stack => Some(target.controller),
-            Zone::Outside => None,
+            Zone::Outside | Zone::PhasedOut => None,
             _ => target.is_card().then_some(target.owner),
         };
         if let Some(player) = player

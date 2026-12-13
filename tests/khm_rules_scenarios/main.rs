@@ -33,6 +33,7 @@ mod runed_crown;
 mod saga_effects;
 mod saga_powers;
 mod search_top;
+mod searched_hand;
 mod shackles;
 mod shared_types;
 mod sigrid;
