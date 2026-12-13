@@ -104,7 +104,7 @@ fn a_forecast_preserves_size_while_in_exile_only_for_its_owner_and_an_ordinary_e
     let mut g = scenario(p);
     let body = put(&mut g, p, "Hill Giant", Zone::Battlefield);
     let card = put(&mut g, p, "Opt", Zone::Hand);
-    let plotted = put(&mut g, p, "Aloe Alchemist", Zone::Hand);
+    let plotted = put(&mut g, p, "Loan Shark", Zone::Hand);
     put(&mut g, p, "Plains", Zone::Hand);
     put(&mut g, q, "Island", Zone::Hand);
     put(&mut g, q, "Mountain", Zone::Hand);

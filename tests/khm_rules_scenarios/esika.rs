@@ -148,6 +148,7 @@ fn losing_legendary_during_mana_production_changes_which_payment_orders_finish()
     let _scope = fixture_rules::activate(&[(provider, &GOD), (aura, &LEGEND)]);
     let p = Player::P1;
     let mut g = scenario(p);
+    g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 0];
     let god = spawn(&mut g, p, provider, Zone::Battlefield);
     let source = g.object_ref(god);
     let ally = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
@@ -166,7 +167,8 @@ fn losing_legendary_during_mana_production_changes_which_payment_orders_finish()
     cast(&mut g, enchantment, Some(Target::Card(ally)));
     settle(&mut g);
     assert!(vigilant(&g, ally));
-    g.state.players[p.index()].mana = [0; 6];
+    // The Aura spent the starting white mana and the blue from the provider.
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
     let sacrifice = Action::ActivateMana {
         payment: [0; 6],
         card: enchantment,
