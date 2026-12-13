@@ -68,7 +68,7 @@ impl AbilityEvaluation {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn timestamp<W: CharacteristicWorld + ?Sized>(world: &W, source: ObjectRef) -> u64 {
+pub(super) fn timestamp<W: CharacteristicWorld + ?Sized>(world: &W, source: ObjectRef) -> u64 {
     world
         .roles()
         .and_then(|state| {

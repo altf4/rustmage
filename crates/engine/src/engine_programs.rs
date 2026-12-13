@@ -1276,7 +1276,7 @@ impl Game {
                 } else {
                     None
                 };
-                let (recipient, grant) = granted.unzip();
+                let (recipient, grants) = granted.unzip();
                 let source = recipient.as_ref().unwrap_or(provider);
                 if entry_rules.suppresses_source(source) {
                     continue;
@@ -1772,14 +1772,25 @@ impl Game {
                         yours && !same && entered.kinds & 16 != 0
                     }
                 };
-                if matched
-                    && (!ability.condition.requires_treasure_mana()
-                        || event
+                if !matched
+                    || (ability.condition.requires_treasure_mana()
+                        && !event
                             .cast_event
                             .as_ref()
                             .is_some_and(|cast| cast.treasure_mana_spent))
-                    && self.queue_zone_trigger_from(source, index, event, grant.map(Box::new))
                 {
+                    continue;
+                }
+                let printed = grants.is_none().then_some(None);
+                for grant in grants
+                    .into_iter()
+                    .flatten()
+                    .map(|grant| Some(Box::new(grant)))
+                    .chain(printed)
+                {
+                    if !self.queue_zone_trigger_from(source, index, event, grant) {
+                        continue;
+                    }
                     self.add_entry_trigger_multiplicity(
                         source,
                         std::slice::from_ref(&entered.reference),
@@ -2195,10 +2206,8 @@ impl Game {
         {
             return false;
         }
-        let grantor = event
-            .as_ref()
-            .filter(|event| event.granted)
-            .map(|event| event.grantor);
+        let grantor = grant_context.map(|grant| grant.grantor);
+        let static_origin = grant_context.and_then(|grant| grant.static_origin);
         let opening = definition.triggers()[index].program.first();
         let optional_use_controller = Self::optional_use_controller(opening, source.controller);
         if matches!(
@@ -2217,6 +2226,7 @@ impl Game {
             origin: ability_origin,
             acquired_link_cohort,
             grantor,
+            static_origin,
             controller: optional_use_controller,
             per_ability_optional: optional_use_controller.is_none(),
         }) {
@@ -2233,6 +2243,7 @@ impl Game {
                     origin: ability_origin,
                     acquired_link_cohort,
                     grantor,
+                    static_origin,
                     controller: None,
                     per_ability_optional: false,
                 };
@@ -2248,6 +2259,7 @@ impl Game {
                     ability: u16::try_from(index).expect("ability index"),
                     origin: ability_origin,
                     acquired_link_cohort,
+                    static_origin,
                 };
                 if !self.record_incarnation_trigger_use(used) {
                     return false;
@@ -4696,30 +4708,44 @@ impl Game {
                 };
                 // In two-player combat the attacked player, planeswalker's
                 // controller or battle's protector is the opponent of the attacker.
-                let event = Box::new(AttachmentTriggerView {
+                let static_grants = if granted {
+                    let Some(grants) = self.attachment_trigger_source(&giver, index) else {
+                        continue;
+                    };
+                    Some(grants)
+                } else {
+                    None
+                };
+                let source = static_grants.as_ref().map_or(&giver, |(source, _)| source);
+                let printed = (!granted).then(|| AttachmentTriggerView {
                     grantor: giver.reference,
                     granting_card: giver.card,
                     recipient,
-                    defender: (!blocking).then_some(actor.other()),
-                    granted,
+                    defender: None,
+                    static_origin: None,
+                    granted: false,
                     origin: giver.copied_grant_origin(),
                 });
-                let source = if granted {
-                    self.object_view(recipient.card)
-                } else {
-                    giver.clone()
-                };
-                if blocking {
-                    self.queue_trigger_from(&source, index, Some(event));
-                } else if self.queue_attack_trigger_from(&source, index, Some(event))
-                    && ability.program.iter().any(|instruction| {
-                        matches!(
-                            instruction,
-                            Instruction::PutCountersOnAttackBearerAndSharedCreatureTypes { .. }
-                        )
-                    })
+                for mut event in static_grants
+                    .as_ref()
+                    .into_iter()
+                    .flat_map(|(_, grants)| grants.iter().copied())
+                    .chain(printed)
                 {
-                    self.bind_trigger_damage_actor(recipient);
+                    event.defender = (!blocking).then_some(actor.other());
+                    let event = Some(Box::new(event));
+                    if blocking {
+                        self.queue_trigger_from(source, index, event);
+                    } else if self.queue_attack_trigger_from(source, index, event)
+                        && ability.program.iter().any(|instruction| {
+                            matches!(
+                                instruction,
+                                Instruction::PutCountersOnAttackBearerAndSharedCreatureTypes { .. }
+                            )
+                        })
+                    {
+                        self.bind_trigger_damage_actor(recipient);
+                    }
                 }
             }
         }

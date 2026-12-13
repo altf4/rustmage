@@ -699,6 +699,7 @@ impl Game {
             granting_card: self.state.objects[grantor.card as usize].card,
             recipient: self.object_ref(card),
             defender: None,
+            static_origin: None,
             granted: true,
             origin: self.copy_ability_origin(grantor),
         }));
@@ -721,6 +722,7 @@ impl Game {
             granting_card: giver,
             recipient: source,
             defender: None,
+            static_origin: None,
             granted: true,
             origin,
         }));
@@ -1191,6 +1193,7 @@ impl Game {
                         granting_card: self.state.objects[card as usize].card,
                         recipient: self.object_ref(card),
                         defender: None,
+                        static_origin: None,
                         granted: true,
                         origin: self.copy_ability_origin(self.object_ref(card)),
                     })

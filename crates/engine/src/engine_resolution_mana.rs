@@ -526,6 +526,7 @@ impl Game {
                     granting_card: grant.granting_card,
                     recipient: reference,
                     defender: None,
+                    static_origin: None,
                     granted: true,
                     origin: self.copied_grant_origin(grant.grantor),
                 };
@@ -547,9 +548,11 @@ impl Game {
                 for (index, ability) in giver.card.triggers().iter().enumerate() {
                     if ability.condition.is_granted()
                         && ability.condition.event() == TriggerCondition::Ward
-                        && let Some((_, grant)) = self.attachment_trigger_source(&giver, index)
+                        && let Some((_, grants)) = self.attachment_trigger_source(&giver, index)
                     {
-                        self.queue_granted_ward(&source, index, grant, item);
+                        for grant in grants {
+                            self.queue_granted_ward(&source, index, grant, item);
+                        }
                     }
                 }
             }

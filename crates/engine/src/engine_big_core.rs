@@ -19,16 +19,17 @@ impl Game {
             item.triggered_ability().program.first(),
             item.controller,
         );
+        let grant = item
+            .attachment_trigger
+            .as_deref()
+            .filter(|grant| grant.granted);
         TriggerUse {
             source: item.source.expect("triggered ability has source").object,
             ability,
             origin: item.source_ability_origin,
             acquired_link_cohort: item.acquired_link_cohort,
-            grantor: item
-                .attachment_trigger
-                .as_deref()
-                .filter(|grant| grant.granted)
-                .map(|grant| grant.grantor),
+            grantor: grant.map(|grant| grant.grantor),
+            static_origin: grant.and_then(|grant| grant.static_origin),
             controller,
             per_ability_optional: controller.is_none(),
         }

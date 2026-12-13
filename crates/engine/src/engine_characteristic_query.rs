@@ -1599,15 +1599,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     }
     /// The indexed attachment/harness observer may only dispatch a slot that
     /// this static fragment actually grants to this recipient (CR 113.2c).
-    pub(super) fn indexed_static_trigger_count(
+    pub(super) fn indexed_static_triggers(
         &self,
         grant: AttachmentTriggerView,
-        index: usize,
-    ) -> usize {
-        let Ok(slot) = u16::try_from(index) else {
-            return 0;
-        };
-        let mut instances = 0;
+        only_slot: Option<usize>,
+    ) -> Vec<AttachmentTriggerView> {
+        let mut instances = Vec::new();
         let attached = grant.recipient != grant.grantor;
         let groups = grant.granting_card.static_ability_groups();
         for (group_index, group) in groups.iter().enumerate() {
@@ -1615,39 +1612,62 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 continue;
             }
             for (fragment_index, fragment) in group.fragments.iter().enumerate() {
-                let grants_slot = match *fragment {
-                    StaticAbilityFragment::HarnessedTrigger(ability) => {
-                        !attached && ability == slot
+                let slot = match *fragment {
+                    StaticAbilityFragment::HarnessedTrigger(ability) if !attached => ability,
+                    StaticAbilityFragment::AttachmentTrigger(ability) if attached => ability,
+                    StaticAbilityFragment::AttachmentConditionalTrigger { ability, condition }
+                        if attached && self.world.value(condition, grant.grantor.card) != 0 =>
+                    {
+                        ability
                     }
-                    StaticAbilityFragment::AttachmentTrigger(ability) => {
-                        attached && ability == slot
-                    }
-                    StaticAbilityFragment::AttachmentConditionalTrigger { ability, condition } => {
-                        attached
-                            && ability == slot
-                            && self.world.value(condition, grant.grantor.card) != 0
-                    }
-                    _ => false,
+                    _ => continue,
                 };
-                if !grants_slot {
+                if only_slot.is_some_and(|index| index != usize::from(slot)) {
                     continue;
                 }
-                let fragment_index = u16::try_from(fragment_index).expect("static fragment index");
-                if self.evaluation.as_ref().is_none_or(|evaluation| {
-                    let recipient = &evaluation.result.objects[grant.recipient.card as usize];
-                    recipient.grants.iter().any(|key| {
-                        key.source == grant.grantor
-                            && key.granting_card == grant.granting_card
-                            && key.kind
-                                == ability_order::GrantedAbilityKind::TriggeredTemplate(slot)
-                            && key.fragment == Some((group.line, fragment_index))
-                    })
-                }) {
-                    instances += 1;
+                if let Some(instance) =
+                    self.static_trigger_instance(grant, slot, group.line, fragment_index)
+                {
+                    instances.push(instance);
                 }
             }
         }
         instances
+    }
+    fn static_trigger_instance(
+        &self,
+        grant: AttachmentTriggerView,
+        slot: u16,
+        line: u16,
+        fragment: usize,
+    ) -> Option<AttachmentTriggerView> {
+        let fragment = u16::try_from(fragment).expect("static fragment index");
+        let timestamp = if let Some(evaluation) = &self.evaluation {
+            evaluation.result.objects[grant.recipient.card as usize]
+                .grants
+                .iter()
+                .find(|key| {
+                    key.source == grant.grantor
+                        && key.granting_card == grant.granting_card
+                        && key.kind == ability_order::GrantedAbilityKind::TriggeredTemplate(slot)
+                        && key.fragment == Some((line, fragment))
+                })?
+                .timestamp
+        } else {
+            ability_evaluation::timestamp(self.world, grant.grantor)
+        };
+        Some(AttachmentTriggerView {
+            static_origin: Some(StaticTriggerOrigin {
+                provider: grant.grantor,
+                line,
+                fragment,
+                // A copy provider retains its grant identity through a pure
+                // layer retimestamp and renews it on an actual reattachment.
+                timestamp: grant.origin.unwrap_or(timestamp),
+                ability: slot,
+            }),
+            ..grant
+        })
     }
     pub(super) fn self_grant_available(&self, source: ObjectRef, timestamp: u64) -> bool {
         self.on_battlefield(source.card)

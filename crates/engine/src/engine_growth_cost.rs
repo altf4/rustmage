@@ -372,6 +372,7 @@ impl Game {
             granting_card: giver,
             recipient: source,
             defender: None,
+            static_origin: None,
             granted: true,
             origin: item.source_ability_origin,
         }));
@@ -553,6 +554,7 @@ impl Game {
             granting_card: giver,
             recipient,
             defender: None,
+            static_origin: None,
             granted: true,
             origin: item.source_ability_origin,
         }));

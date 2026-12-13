@@ -274,8 +274,13 @@ impl Game {
                                     ))
                                 .then(|| self.attachment_trigger_source(&source, index))
                                 .flatten()
-                                .map(|(recipient, grant)| (index, recipient, grant))
+                                .map(|(recipient, grants)| {
+                                    grants
+                                        .into_iter()
+                                        .map(move |grant| (index, recipient.clone(), grant))
+                                })
                             })
+                            .flatten()
                             .collect()
                     } else {
                         Vec::new()

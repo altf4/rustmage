@@ -420,6 +420,7 @@ impl DonorInventory {
                             // Rebound to the current recipient when the inheritance is applied.
                             recipient: grant.source,
                             defender: None,
+                            static_origin: None,
                             granted: true,
                             origin: world.provided_origin(grant.source),
                         })
