@@ -249,14 +249,19 @@ impl Game {
                     StaticAbilityFragment::ControlledSubtypeActivation {
                         subtype,
                         ability: index,
-                    } if giver.controller == actor && self.has_subtype(card, subtype) => (
-                        index,
-                        Action::AnnounceSubtypeGrant {
-                            source,
-                            grantor,
-                            ability: index,
-                        },
-                    ),
+                    } if giver.controller == actor
+                        && giver.card.activation(index).mana_production().is_none()
+                        && self.has_subtype(card, subtype) =>
+                    {
+                        (
+                            index,
+                            Action::AnnounceSubtypeGrant {
+                                source,
+                                grantor,
+                                ability: index,
+                            },
+                        )
+                    }
                     StaticAbilityFragment::ControlledCreatureActivation(index)
                     | StaticAbilityFragment::ControlledNontokenCreatureActivation(index)
                     | StaticAbilityFragment::ControlledFaceDownCreatureActivation(index)

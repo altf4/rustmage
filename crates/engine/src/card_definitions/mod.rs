@@ -196,41 +196,55 @@ impl CardRules {
                             "Celebration grant needs a battlefield activation slot"
                         );
                     }
-                    StaticAbilityFragment::OtherControlledSubtypeTapManaActivation {
+                    grant @ (StaticAbilityFragment::OtherControlledSubtypeTapManaActivation {
                         ability,
                         ..
-                    } => {
+                    }
+                    | StaticAbilityFragment::ControlledSubtypeActivation {
+                        ability, ..
+                    }) => {
                         assert!(matches!(
                             self.static_groups[group].first_layer,
                             AbilityLayer::Ability
                         ));
                         assert!((ability as usize) < self.activated.len());
                         let rules = &self.activated[ability as usize];
-                        let cost = rules.cost;
                         assert!(
-                            matches!(rules.origin, ActivationOrigin::Battlefield)
-                                && matches!(rules.guard, ActivationGuard::Always)
-                                && cost.tap
-                                && !cost.sacrifice
-                                && !cost.discard
-                                && !cost.exile_self
-                                && cost.additional.is_none()
-                                && cost.remove.is_none()
-                                && cost.loyalty.is_none()
-                                && !rules.exhaust
-                                && !rules.once_per_turn
-                                && !rules.sorcery
-                                && !rules.cycling
-                                && matches!(rules.program, [Instruction::AddMana(_)])
-                                && matches!(
-                                    rules.targets,
-                                    TargetPlan::Single(TargetSpec {
-                                        rule: TargetRule::None,
-                                        ..
-                                    })
-                                ),
-                            "controlled subtype grant needs an unconditional tap mana ability"
+                            matches!(rules.origin, ActivationOrigin::Battlefield),
+                            "controlled subtype grants need a battlefield activation slot"
                         );
+                        let untargeted = matches!(
+                            rules.targets,
+                            TargetPlan::Single(TargetSpec {
+                                rule: TargetRule::None,
+                                ..
+                            })
+                        );
+                        let cost = rules.cost;
+                        if matches!(
+                            grant,
+                            StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
+                        ) || untargeted
+                            && cost.loyalty.is_none()
+                            && matches!(rules.program, [Instruction::AddMana(_)])
+                        {
+                            assert!(
+                                matches!(rules.guard, ActivationGuard::Always)
+                                    && cost.tap
+                                    && !cost.discard
+                                    && !cost.exile_self
+                                    && cost.additional.is_none()
+                                    && cost.remove.is_none()
+                                    && cost.loyalty.is_none()
+                                    && !rules.exhaust
+                                    && !rules.once_per_turn
+                                    && !rules.sorcery
+                                    && !rules.cycling
+                                    && matches!(rules.program, [Instruction::AddMana(_)])
+                                    && untargeted,
+                                "controlled subtype mana grants need an unconditional tap mana ability"
+                            );
+                        }
                     }
                     grant @ (StaticAbilityFragment::ControlledArtifactFood(ability)
                     | StaticAbilityFragment::OtherCreaturesFood(ability)
@@ -280,7 +294,6 @@ impl CardRules {
                     }
                     StaticAbilityFragment::ControlledCreatureActivation(ability)
                     | StaticAbilityFragment::ControlledLandActivation(ability)
-                    | StaticAbilityFragment::ControlledSubtypeActivation { ability, .. }
                     | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
                     | StaticAbilityFragment::ControlledFaceDownCreatureActivation(ability) => {
                         assert!(matches!(

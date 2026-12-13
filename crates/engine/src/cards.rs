@@ -13769,10 +13769,14 @@ impl Card {
         })
     }
     pub(crate) fn controlled_subtype_mana_activation(self, index: Option<u16>) -> bool {
-        self.static_ability_groups().iter().flat_map(|group| group.fragments).any(|fragment| {
-            matches!(*fragment, StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { ability, .. }
-                if index.is_none_or(|index| index == ability))
-        })
+        self.static_ability_groups()
+            .iter()
+            .flat_map(|group| group.fragments)
+            .any(|fragment| {
+                fragment
+                    .controlled_subtype_mana_template(self, true)
+                    .is_some_and(|(_, slot)| index.is_none_or(|index| index == slot))
+            })
     }
     pub(crate) fn graveyard_activation_scope(self) -> Option<GraveyardActivationScope> {
         self.static_ability_groups()

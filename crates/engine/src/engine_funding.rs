@@ -1134,11 +1134,9 @@ impl<'g> FundingState<'g> {
                 | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(
                     production,
                 ) => Some(production),
-                crate::cards::StaticAbilityFragment::OtherControlledSubtypeTapManaActivation {
-                    ability,
-                    ..
-                } => card.activation(ability).mana_production(),
-                _ => None,
+                fragment => fragment
+                    .controlled_subtype_mana_template(card, true)
+                    .and_then(|(_, slot)| card.activation(slot).mana_production()),
             })
             .chain(
                 self.game
@@ -1525,10 +1523,9 @@ impl<'g> FundingState<'g> {
                                     | StaticAbilityFragment::ControlledTokenTapMana { .. }
                                     | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                                     | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
-                                    | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
                                     | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
                                     | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
-                            )
+                            ) || fragment.controlled_subtype_mana_template(provider.card, true).is_some()
                         })
                     })
             });
@@ -5134,11 +5131,10 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                                         | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                                         | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
-                                        | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
                                         | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
                                         | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                                         | StaticAbilityFragment::SpendAnyColorForCreatureActivations
-                                )
+                                ) || fragment.controlled_subtype_mana_template(card, true).is_some()
                             })
                 })
             || state.exile_links.iter().any(|link| {

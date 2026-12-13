@@ -2024,14 +2024,21 @@ pub(super) trait CharacteristicWorld {
         let mut subtypes = None;
         let potential = self.static_sources().iter().copied().any(|provider| {
             let source = self.object(provider);
-            provider != id
-                && source.zone == Zone::Battlefield
+            let definition = self.definition(provider);
+            source.zone == Zone::Battlefield
                 && source.controller == recipient.controller
-                && self.definition(provider).static_ability_groups().iter()
+                && definition
+                    .static_ability_groups()
+                    .iter()
                     .flat_map(|group| group.fragments)
                     .any(|fragment| {
-                        matches!(fragment, StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { subtype, .. }
-                            if subtypes.get_or_insert_with(|| self.subtypes(id)).has(recipient.card, subtype))
+                        fragment
+                            .controlled_subtype_mana_template(definition, provider != id)
+                            .is_some_and(|(subtype, _)| {
+                                subtypes
+                                    .get_or_insert_with(|| self.subtypes(id))
+                                    .has(recipient.card, subtype)
+                            })
                     })
         });
         if !potential {

@@ -1085,7 +1085,7 @@ pub enum StaticAbilityFragment {
     HandCreatureActivation(u16),
     /// Grant a nonmana activation to every creature this provider controls.
     ControlledCreatureActivation(u16),
-    /// Layer six gives each controlled permanent of this subtype a nonmana activation.
+    /// Layer six gives each controlled permanent of this subtype an indexed activation.
     ControlledSubtypeActivation {
         subtype: &'static str,
         ability: u16,
@@ -1275,6 +1275,23 @@ pub enum StaticAbilityFragment {
 }
 
 impl StaticAbilityFragment {
+    pub(crate) fn controlled_subtype_mana_template(
+        self,
+        provider: Card,
+        other: bool,
+    ) -> Option<(&'static str, u16)> {
+        match self {
+            Self::OtherControlledSubtypeTapManaActivation { subtype, ability } if other => {
+                Some((subtype, ability))
+            }
+            Self::ControlledSubtypeActivation { subtype, ability }
+                if provider.activation(ability).mana_production().is_some() =>
+            {
+                Some((subtype, ability))
+            }
+            _ => None,
+        }
+    }
     pub(crate) fn controlled_subtype_entry_counters(
         self,
         opponent_lost_life: impl FnOnce() -> bool,

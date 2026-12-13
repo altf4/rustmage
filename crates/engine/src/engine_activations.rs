@@ -808,7 +808,10 @@ impl Game {
             ability_world::CharacteristicWorld::controlled_subtype_mana_grants(self, card)
         {
             let rules = grant.granting_card.activation(ability);
-            if self.state.players[actor.index()].life < i128::from(rules.cost.life) {
+            if self.state.players[actor.index()].life < i128::from(rules.cost.life)
+                || (rules.cost.sacrifice
+                    && ability_world::CharacteristicWorld::sacrifice_prohibited(self, card))
+            {
                 continue;
             }
             let source = self.object_ref(card);
