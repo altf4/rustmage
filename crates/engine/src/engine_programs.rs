@@ -2208,6 +2208,9 @@ impl Game {
         }
         let grantor = grant_context.map(|grant| grant.grantor);
         let static_origin = grant_context.and_then(|grant| grant.static_origin);
+        if let Some(origin) = static_origin {
+            self.remember_static_trigger_provider(origin.provider);
+        }
         let opening = definition.triggers()[index].program.first();
         let optional_use_controller = Self::optional_use_controller(opening, source.controller);
         if matches!(

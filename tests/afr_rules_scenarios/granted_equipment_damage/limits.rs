@@ -1,5 +1,7 @@
 use super::*;
 
+mod lifetimes;
+
 const HIT: TriggerCondition = TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {
     subject: DamageSubject::Source,
     combat_only: false,

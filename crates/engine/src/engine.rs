@@ -4212,7 +4212,7 @@ pub struct ObjectView {
     pub copy_recipe: Option<CopyRecipe>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub temporary_copy: Option<Box<TemporaryCopyView>>,
-    /// Identity of a continuously provided ability after this object has copied.
+    /// Identity of a provided ability acquired through copying or restoration.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub provided_ability_origin: Option<u64>,
     pub token: Option<TokenInfo>,
