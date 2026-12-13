@@ -46,7 +46,7 @@ fn magecraft_result(
                 && item.has_subtype("Treasure")
                 && object(before, item.id).is_none()
         }),
-        "Silverquill Pledgemage" | "Prismari Pledgemage" | "Quandrix Pledgemage" => {
+        "Silverquill Pledgemage" | "Prismari Apprentice" | "Quandrix Pledgemage" => {
             object(before, source.card)
                 .zip(object(after, source.card))
                 .is_some_and(|(old, new)| {
@@ -184,6 +184,32 @@ impl Mechanics for StrixhavenMechanics {
             });
             if selected.is_some() {
                 return selected;
+            }
+            if let Some(index) = actions.iter().position(|action| {
+                let id = match action {
+                    Action::AnnounceCast { card } | Action::Cast { card, .. } => *card,
+                    _ => return false,
+                };
+                object(view, id).is_some_and(|exemplar| {
+                    exemplar.name == "Teach by Example"
+                        && view.objects.iter().any(|observer| {
+                            observer.zone == Zone::Battlefield
+                                && observer.controller == exemplar.controller
+                                && matches!(
+                                    observer.name,
+                                    "Storm-Kiln Artist" | "Prismari Apprentice"
+                                )
+                        })
+                        && view.objects.iter().any(|prospect| {
+                            prospect.zone == Zone::Hand
+                                && prospect.owner == exemplar.owner
+                                && prospect.id != id
+                                && (prospect.card.is_instant()
+                                    || prospect.card.info().type_line.contains("Sorcery"))
+                        })
+                })
+            }) {
+                return Some(index);
             }
         }
         if view
