@@ -670,6 +670,69 @@ const RED_AURA: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+
+#[test]
+fn an_old_aura_trigger_rechecks_its_last_recipients_current_color_after_a_blink() {
+    let model = Card::from_name("Charmed Sleep").unwrap();
+    let _rules = fixture_rules::activate(&[(model, &RED_AURA)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let red = put(&mut game, p, "Shivan Dragon", Zone::Battlefield);
+    let blue = put(&mut game, p, "Faerie Vandal", Zone::Battlefield);
+    let aura = spawn(&mut game, p, model, Zone::Hand);
+    let blink_aura = put(&mut game, p, "Scrollshift", Zone::Hand);
+    let copy = put(&mut game, p, "Fleeting Reflection", Zone::Hand);
+    let blink_creature = put(&mut game, p, "Planar Incision", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(red)));
+    pass_pair(&mut game);
+    let old_aura = game.object_ref(aura);
+    let old_red = game.object_ref(red);
+    cast(&mut game, blink_aura, Some(Target::Card(aura)));
+    pass_pair(&mut game);
+    let blue_ref = game.object_ref(blue);
+    act(&mut game, Action::ChooseAuraAttachment { object: blue_ref });
+    assert_ne!(game.object_ref(aura), old_aura);
+    assert_eq!(game.object_view(aura).attached_to, Some(blue_ref));
+    assert_eq!(
+        game.state.stack.last().unwrap().source.unwrap().object,
+        old_aura
+    );
+    let checkpoint = game.snapshot();
+    let mut replay = game.clone();
+    settle(&mut game);
+    for _ in 0..2 {
+        let pass = replay
+            .legal_actions()
+            .iter()
+            .position(|a| *a == Action::Pass)
+            .unwrap();
+        replay
+            .apply_index(replay.actor().unwrap(), replay.revision(), pass)
+            .unwrap();
+    }
+    assert_eq!(game.snapshot(), replay.snapshot());
+    assert!(game.object_view(red).tapped);
+    assert!(!game.object_view(blue).tapped);
+
+    replay.restore(&checkpoint).unwrap();
+    announce(&mut replay, copy, &[Target::Card(red), Target::Card(blue)]);
+    settle(&mut replay);
+    assert_eq!(replay.object_ref(red), old_red);
+    assert_eq!(
+        replay.object_view(red).colors,
+        replay.object_view(blue).colors
+    );
+    assert!(!replay.object_view(red).tapped);
+
+    replay.restore(&checkpoint).unwrap();
+    cast(&mut replay, blink_creature, Some(Target::Card(red)));
+    settle(&mut replay);
+    assert_ne!(replay.object_ref(red), old_red);
+    assert_eq!(replay.object_view(red).colors, game.object_view(red).colors);
+    assert!(!replay.object_view(red).tapped);
+    assert!(!replay.object_view(blue).tapped);
+}
+
 #[test]
 fn attached_color_is_live_for_removing_abilities_and_is_rechecked_for_the_entry_tap() {
     let aura = Card::from_name("Charmed Sleep").unwrap();
