@@ -7,14 +7,7 @@ impl TriggerCondition {
     pub(super) fn is_growth_damage_event(self) -> bool {
         matches!(
             self,
-            Self::SourceDealtCombatDamage
-                | Self::SourceCombatDamagePlayerOrPlaneswalker
-                | Self::PlayerDamaged {
-                    subject: DamageSubject::Source,
-                    combat_only: true,
-                    opponent_only: false,
-                    one_or_more: false
-                }
+            Self::SourceDealtCombatDamage | Self::SourceCombatDamagePlayerOrPlaneswalker
         )
     }
 }

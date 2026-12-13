@@ -205,6 +205,7 @@ impl Game {
                             | TriggerCondition::DiscoveredYou
                             | TriggerCondition::CaseSolved(_)
                             | TriggerCondition::PlayerDamaged { .. }
+                            | TriggerCondition::AttachedDealtCombatDamageToPlayer
                             | TriggerCondition::AttachedPlayerDamaged
                             | TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
                             | TriggerCondition::CombatDamageToController

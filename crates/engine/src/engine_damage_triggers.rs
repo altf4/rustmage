@@ -384,7 +384,7 @@ impl Game {
     }
 
     pub(super) fn player_damage_triggers(&mut self, events: &[DamageEvent]) {
-        if self.state.damage_sources.is_empty() {
+        if self.state.damage_sources.is_empty() && self.state.temporary_abilities.is_none() {
             return;
         }
         // One dealer damaging one player simultaneously is one occurrence,
@@ -404,6 +404,9 @@ impl Game {
                 .checked_add(u128::try_from(event.amount).expect("positive damage"))
                 .capacity("damage amount exhausted");
         }
+        if hits.is_empty() {
+            return;
+        }
         let sources = self
             .indexed_trigger_sources(&self.state.damage_sources)
             .into_iter()
@@ -411,6 +414,7 @@ impl Game {
             .chain(
                 self.controlled_player_damage_trigger_sources()
                     .into_iter()
+                    .chain(self.temporary_player_damage_trigger_sources())
                     .map(|(source, grant, ability)| (source, Some(grant), Some(ability))),
             );
         for (source, grant, exact_ability) in sources {
@@ -453,6 +457,9 @@ impl Game {
                             opponent_only,
                             one_or_more,
                         } => (subject, combat_only, opponent_only, one_or_more, None),
+                        TriggerCondition::AttachedDealtCombatDamageToPlayer => {
+                            (DamageSubject::Attached, true, false, false, None)
+                        }
                         TriggerCondition::AttachedPlayerDamaged
                         | TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer => {
                             let Some(player) = source.attached_to_player else {
@@ -481,9 +488,11 @@ impl Game {
                         DamageSubject::AnyNoncombatSources
                             | DamageSubject::ControlledNoncombatSources
                     ) && combat)
-                        || (condition
-                            == TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
-                            && !dealer.facts.is_creature())
+                        || (matches!(
+                            condition,
+                            TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
+                                | TriggerCondition::AttachedDealtCombatDamageToPlayer
+                        ) && !dealer.facts.is_creature())
                         || (combat_only && !combat)
                         || (opponent_only && source.controller == player)
                         || enchanted_player.is_some_and(|enchanted| enchanted != player)
@@ -1013,6 +1022,14 @@ impl Game {
                 )
             });
         packet.damage_event = Some(event);
+        if ability.condition.event() == TriggerCondition::AttachedDealtCombatDamageToPlayer {
+            packet.creature_combat_event = event.dealer.map(|dealer| {
+                Box::new(CreatureCombatEventView {
+                    dealer,
+                    amount: event.amount,
+                })
+            });
+        }
         packet.refer_objects(semantic_dealers);
         if let Some((dealer, recipe)) = recipe {
             packet.entering_object = Some(dealer);
