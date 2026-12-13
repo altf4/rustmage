@@ -119,7 +119,7 @@ Tabletop snapshot through **2026-10-15**.
 
 `██████░░░░░░░░░░░░░░`
 
-**8,110 / 22,711 unique Modern-legal cards implemented · 36%**
+**8,109 / 22,711 unique Modern-legal cards implemented · 36%**
 
 `███████░░░░░░░░░░░░░`
 
