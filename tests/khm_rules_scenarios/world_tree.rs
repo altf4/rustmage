@@ -248,7 +248,7 @@ fn any_number_of_god_cards_are_found_privately_and_only_permanents_enter_togethe
         let mut rng = game.state.rng;
         rng.shuffle(&mut expected);
         replay(&mut game, Action::FinishSearch);
-        assert_eq!(game.state.players[p.index()].library, expected);
+        assert_eq!(game.state.players[p.index()].library.as_slice(), expected);
         assert_eq!(game.state.rng, rng);
         assert_eq!(game.object_ref(instant), saved_instant);
         assert_eq!(game.object_view(instant).zone, Zone::Library);
