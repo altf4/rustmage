@@ -45,7 +45,7 @@ const TOKEN_COST: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::CreateTokensScaled {
-            token: Card::GrizzlyBears,
+            token: Card::DrakeToken,
             amount: AmountValue::SacrificeCostPower,
             tapped: false,
         }],
