@@ -434,6 +434,117 @@ fn select_cost_group(game: &mut Game, player: Player, source: CardId) {
     }
 }
 
+#[test]
+fn inherited_attack_trigger_uses_the_pirate_and_vehicle_types_at_declaration() {
+    let _rules = fixture_rules::activate(&[
+        (named("Short Bow"), &BOOK),
+        (named("Opt"), &super::spellbook::POLYMORPH),
+    ]);
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let book = put(&mut game, player, "Short Bow", Zone::Battlefield);
+    let eye = put(&mut game, player, "Combat Courier", Zone::Battlefield);
+    let donor = put(
+        &mut game,
+        player,
+        "Fearless Swashbuckler",
+        Zone::Battlefield,
+    );
+    let hand_model = put(
+        &mut game,
+        player.other(),
+        "Prophetic Prism",
+        Zone::Battlefield,
+    );
+    let copy_as_hand = |game: &mut Game, recipient| {
+        let spell = put(game, player, "Opt", Zone::Hand);
+        announce(
+            game,
+            spell,
+            &[Target::Card(recipient), Target::Card(hand_model)],
+        );
+        pass_pair(game);
+        assert_eq!(game.object_view(recipient).name, "Prophetic Prism");
+    };
+    copy_as_hand(&mut game, donor);
+    select_cost_group(&mut game, player, book);
+    choose_cost(&mut game, eye);
+    choose_cost(&mut game, donor);
+    while game.state.announcing.is_some() {
+        choose(&mut game, |a| {
+            matches!(a, Action::ChooseCastCost { .. } | Action::PayCosts { .. })
+        });
+    }
+    drain(&mut game);
+    assert_eq!(game.object_view(donor).zone, Zone::Exile);
+    let created = tokens(&game, player);
+    let [token] = created.as_slice() else {
+        panic!("expected one token")
+    };
+    assert!(
+        token
+            .copied_triggers
+            .as_ref()
+            .unwrap()
+            .templates()
+            .iter()
+            .any(|t| t.definition == named("Fearless Swashbuckler"))
+    );
+
+    let pirate = put(&mut game, player, "Fanatical Firebrand", Zone::Battlefield);
+    let vehicle = put(&mut game, player, "Cultivator's Caravan", Zone::Battlefield);
+    let crewer = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: vehicle,
+            ability: 1,
+            counter_payment: Counters::default(),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    let object = game.object_ref(crewer);
+    act(&mut game, Action::ChooseCrewer { object });
+    act(&mut game, Action::FinishCrew);
+    drain(&mut game);
+
+    for attackers in [&[pirate][..], &[vehicle], &[pirate, vehicle]] {
+        let mut combat = game.clone();
+        combat.state.step = Step::Attackers;
+        combat.state.pending = Pending::Attackers;
+        for &card in attackers {
+            act(&mut combat, Action::Attack { card });
+        }
+        act(&mut combat, Action::FinishAttackers);
+        if attackers.len() == 1 {
+            assert!(combat.state.stack.is_empty());
+            continue;
+        }
+        let [trigger] = combat.state.stack.as_slice() else {
+            panic!("expected one inherited trigger")
+        };
+        assert_eq!(trigger.source().unwrap().object, token.reference);
+
+        // Change the Pirate into a noncreature in response. The inherited guard
+        // still uses the characteristics recorded for the declaration.
+        copy_as_hand(&mut combat, pirate);
+        assert!(!combat.has_subtype(pirate, "Pirate"));
+        let before = combat.state.players[player.index()].cards_drawn_this_turn;
+        pass_pair(&mut combat);
+        assert_eq!(
+            combat.state.players[player.index()].cards_drawn_this_turn,
+            before + 3
+        );
+        for _ in 0..2 {
+            choose(&mut combat, |a| matches!(a, Action::Discard { .. }));
+        }
+        assert_eq!(combat.state.pending, Pending::Priority);
+        assert!(combat.state.stack.is_empty());
+    }
+}
+
 fn inherited_keyword_and_mana_triggers(game: &mut Game, player: Player, copies: &[ObjectView]) {
     let rows = copies[0].copied_triggers.as_ref().unwrap().templates();
     assert!(

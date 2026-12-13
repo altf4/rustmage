@@ -293,7 +293,7 @@ const PERMANENT: TargetRule = TargetRule::Object {
     min_mana: 0,
     max_mana: u32::MAX,
 };
-const POLYMORPH: CardRules = CardRules {
+pub(super) const POLYMORPH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec::one(PERMANENT),
