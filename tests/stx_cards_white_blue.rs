@@ -4,6 +4,7 @@ use rustmage::{
 };
 
 mod lessons;
+mod mastery_and_copies;
 
 fn visible(game: &Game, viewer: Player, card: CardId) -> ObjectView {
     game.observe(viewer)
@@ -29,6 +30,19 @@ fn finish_targets(game: &mut Game) {
         act(game, Action::FinishTargets);
     }
     pay(game);
+}
+
+fn resolve_triggers(game: &mut Game, viewer: Player) {
+    for _ in 0..64 {
+        let view = game.observe(viewer);
+        if view.stack.is_empty() && view.decision == "priority" {
+            return;
+        }
+        choose(game, |action| {
+            matches!(action, Action::Pass | Action::PutTrigger { .. })
+        });
+    }
+    panic!("trigger sequence did not return priority");
 }
 
 fn next_main(game: &mut Game, player: Player) {
