@@ -416,6 +416,7 @@ impl Game {
                     | TriggerCondition::CreatureDiesWithCounters { .. }
                     | TriggerCondition::CreatureDiesWithCounter { .. }
                     | TriggerCondition::OtherControlledPermanentWithSubtypeDies { .. }
+                    | TriggerCondition::OtherControlledNontokenPermanentWithSubtypeDies(_)
                     | TriggerCondition::ControlledPermanentWithSubtypeDies(_)
                     | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(_)
                     | TriggerCondition::SelfOrOtherControlledSubtypesDie(_)

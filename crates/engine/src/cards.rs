@@ -11542,6 +11542,8 @@ pub enum TriggerCondition {
     OtherControlledPermanentWithSubtypeDies {
         subtypes: &'static [&'static str],
     },
+    /// Another nontoken permanent controlled by this source's controller died with any listed subtype.
+    OtherControlledNontokenPermanentWithSubtypeDies(&'static [&'static str]),
     /// Look back at a controlled permanent's subtype on death, including self.
     ControlledPermanentWithSubtypeDies(&'static str),
     /// One pre-departure event per controlled permanent matching any of these subtypes, including self.

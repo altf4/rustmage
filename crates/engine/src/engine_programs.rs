@@ -1078,10 +1078,13 @@ impl Game {
                             condition.matches_creature_death(source, &event.before)
                         }
                         condition @ (TriggerCondition::OtherControlledPermanentWithSubtypeDies { subtypes }
+                        | TriggerCondition::OtherControlledNontokenPermanentWithSubtypeDies(subtypes)
                         | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(subtypes)) => {
                             source.controller == event.before.controller
                                 && (matches!(condition, TriggerCondition::ControlledPermanentWithSubtypeDiesAny(_))
                                     || source.reference != event.before.reference)
+                                && (!matches!(condition, TriggerCondition::OtherControlledNontokenPermanentWithSubtypeDies(_))
+                                    || !event.before.is_token())
                                 && subtypes.iter().any(|subtype| event.before.has_subtype(subtype))
                         }
                         condition @ (TriggerCondition::ControlledLegendaryCreatureDies
@@ -1562,6 +1565,7 @@ impl Game {
                     | TriggerCondition::CreatureDiesWithCounters { .. }
                     | TriggerCondition::CreatureDiesWithCounter { .. }
                     | TriggerCondition::OtherControlledPermanentWithSubtypeDies { .. }
+                    | TriggerCondition::OtherControlledNontokenPermanentWithSubtypeDies(_)
                     | TriggerCondition::ControlledPermanentWithSubtypeDies(_)
                     | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(_)
                     | TriggerCondition::SelfOrOtherControlledSubtypesDie(_)
