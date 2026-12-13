@@ -1390,6 +1390,7 @@ impl Game {
             | AmountValue::NoncreatureSpellsCastByCastingPlayer
             | AmountValue::CaveManaSpent
             | AmountValue::TreasureManaSpent
+            | AmountValue::SnowManaSpent
             | AmountValue::ConvokingCreatures
             | AmountValue::DiscoverEventAmount
             | AmountValue::DiscoverManaValueShortfall

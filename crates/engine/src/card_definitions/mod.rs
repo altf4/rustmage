@@ -495,6 +495,9 @@ pub const fn object(kinds: u8) -> TargetRule {
 pub struct CardExtras {
     /// Printed total toxic value before copy exceptions and continuous effects.
     pub toxic: u32,
+    pub snow: bool,
+    /// Snow symbols in the cost of each listed printed activation.
+    pub activation_snow_costs: &'static [(u16, u8)],
     /// Explicit source-audited absence/presence of rules abilities, including outside the battlefield.
     pub has_rules_abilities: Option<bool>,
     pub transforming_double_face: bool,
@@ -716,6 +719,8 @@ pub struct CardExtras {
 impl CardExtras {
     pub const EMPTY: Self = Self {
         toxic: 0,
+        snow: false,
+        activation_snow_costs: &[],
         has_rules_abilities: None,
         transforming_double_face: false,
         disturb_cost: None,

@@ -50,6 +50,7 @@ impl Game {
             power: stats.power,
             power_above_base: creature && stats.power > base.power,
             legendary_creature: creature && ability_world::CharacteristicWorld::legendary(self, id),
+            snow: ability_world::CharacteristicWorld::snow(self, id),
             granted_subtypes: self.granted_subtypes(id),
             card: if object.zone == Zone::Stack {
                 self.effective_spell_card(id)

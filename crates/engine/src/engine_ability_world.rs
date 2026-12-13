@@ -870,6 +870,13 @@ pub(super) trait CharacteristicWorld {
                         })
                 })
     }
+    fn snow(&self, id: CardId) -> bool {
+        let recipe = self.recipe(id);
+        (recipe.definition.is_snow() || recipe.exceptions.add_snow) && !self.face_down(id)
+            || self.attachment_rule_applies(id, |fragment| {
+                matches!(fragment, StaticAbilityFragment::AttachedSnow)
+            })
+    }
     fn intrinsic_mana_color(&self, id: CardId) -> Option<usize> {
         let card = self.definition(id);
         if self.has_ability_removal() {

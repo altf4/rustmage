@@ -51,6 +51,18 @@ pub(super) struct FundingGoal {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl FundingGoal {
+    fn snow_cost(&self) -> u32 {
+        self.source
+            .as_ref()
+            .map_or(0, |(_, index, _, definition, _, route)| {
+                if route.replaces_printed_cost() {
+                    0
+                } else {
+                    definition.activation_snow_cost(*index)
+                }
+            })
+    }
+
     /// CR601.2g opens a window for the locked total, not the printed cost.
     /// Paying {0} still needs acknowledgment, but requires no mana.
     fn requires_mana(&self) -> bool {
@@ -661,6 +673,55 @@ fn payable<N: Copy + Into<u128>>(pool: [N; 6], required: Mana, generic: u32) -> 
     }
     left == 0
 }
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn snow_payable(
+    pool: [u128; 6],
+    fixed: Mana,
+    generic: u32,
+    snow: u32,
+    lots: &[mana_lots::Lot],
+    purpose: mana_lots::Purpose,
+) -> bool {
+    snow == 0
+        || (snow <= generic
+            && mana_lots::available_snow(lots, purpose)
+                .into_iter()
+                .zip(pool)
+                .zip(fixed)
+                .map(|((snow, total), fixed)| snow.min(total.saturating_sub(u128::from(fixed))))
+                .sum::<u128>()
+                >= u128::from(snow))
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn snow_allocation_valid(
+    domain: ManaPaymentDomain,
+    payment: Mana,
+    lots: &[mana_lots::Lot],
+    allocations: &[[u64; 6]],
+) -> bool {
+    let Some(snow) = domain.snow else {
+        return true;
+    };
+    let mut paid_snow = [0u64; 6];
+    for (_, paid) in lots
+        .iter()
+        .zip(allocations)
+        .filter(|(lot, _)| lot.quality.snow_source)
+    {
+        for (total, amount) in paid_snow.iter_mut().zip(paid) {
+            *total += amount;
+        }
+    }
+    paid_snow
+        .into_iter()
+        .zip(payment)
+        .zip(domain.required)
+        .map(|((snow, paid), fixed)| snow.min(u64::from(paid - fixed)))
+        .sum::<u64>()
+        >= u64::from(snow.required)
+}
 // Funding is counterfactual. Its pools can exceed the concrete mana storage
 // bound without overflowing an observation or excluding a mathematically legal plan.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -720,6 +781,7 @@ fn funding_cost_payments(
     cost: ActivationCost,
     discounts: power_up::ActivationDiscounts,
     increase: u32,
+    snow: u32,
     reductions: Option<&power_up::ActivationCostReductions>,
     payment_cost: impl Fn(ManaCost) -> ManaCost,
     mut emit: impl FnMut([u64; 6], Option<ManaCost>),
@@ -728,12 +790,12 @@ fn funding_cost_payments(
     for base in cost.mana_options() {
         for &reduction in power_up::ActivationCostReductions::options(reductions) {
             for equivalent in
-                power_up::reduced_totals(base, reduction, discounts, u64::from(increase))
+                power_up::reduced_totals(base, reduction, discounts, u64::from(increase), snow)
                     .into_iter()
                     .flatten()
             {
                 let adjusted = payment_cost(equivalent);
-                if !payable(pool, adjusted.colored, adjusted.generic) {
+                if snow != 0 || !payable(pool, adjusted.colored, adjusted.generic) {
                     // A deferred activation locks its symbols, but spending
                     // permissions are evaluated again in the world that pays.
                     emit([0; 6], Some(equivalent));
@@ -2684,6 +2746,7 @@ impl<'g> FundingState<'g> {
                             self.controlled_activation_discounts(self.actor, entry.id)
                         },
                         increase,
+                        0,
                         None,
                         |cost| cost,
                         |payment, deferred| {
@@ -2786,6 +2849,7 @@ impl<'g> FundingState<'g> {
                             self.controlled_activation_discounts(self.actor, entry.id)
                         },
                         increase,
+                        0,
                         None,
                         |cost| cost,
                         |payment, deferred| {
@@ -3069,6 +3133,7 @@ impl<'g> FundingState<'g> {
                                 goal.actor, entry.id, definition, index,
                             ),
                             self.named_activation_generic_increase(entry.id),
+                            definition.activation_snow_cost(index),
                             self.activation_power_up_costs(source, definition, index)
                                 .as_deref(),
                             |cost| {
@@ -5527,6 +5592,7 @@ impl<'g> FundingState<'g> {
         }
         let purpose = self.payment_purpose(goal);
         let adjusted = cast_origins::payment_goal(self, goal, purpose);
+        let pool = mana_lots::available(self.mana, &self.lots, purpose);
         if (if self.has_ordered_convoke() {
             true
         } else if self.has_contributions() {
@@ -5540,12 +5606,16 @@ impl<'g> FundingState<'g> {
                 &self.convoke_masks(),
             )
         } else {
-            payable(
-                mana_lots::available(self.mana, &self.lots, purpose),
+            payable(pool, adjusted.required, adjusted.generic)
+        }) && evidence.is_none_or(|n| self.evidence_value() >= u128::from(n))
+            && snow_payable(
+                pool,
                 adjusted.required,
                 adjusted.generic,
+                goal.snow_cost(),
+                &self.lots,
+                purpose,
             )
-        }) && evidence.is_none_or(|n| self.evidence_value() >= u128::from(n))
             && goal.activation_life_payable(self)
             && activation_counter_placement_payable(self, goal)
             && source_exile_payable(self, goal)
@@ -6128,12 +6198,18 @@ impl Game {
             return false;
         }
         let adjusted = cast_origins::payment_goal(self, &goal, purpose);
+        let pool = self.available_mana(goal.actor, purpose);
         // The common prefunded path needs no resource graph or heap allocations.
-        if payable(
-            self.available_mana(goal.actor, purpose),
-            adjusted.required,
-            adjusted.generic,
-        ) && goal.activation_life_payable(self)
+        if payable(pool, adjusted.required, adjusted.generic)
+            && snow_payable(
+                pool.map(u128::from),
+                adjusted.required,
+                adjusted.generic,
+                goal.snow_cost(),
+                self.mana_lots(goal.actor),
+                purpose,
+            )
+            && goal.activation_life_payable(self)
             && activation_counter_placement_payable(self, &goal)
             && source_exile_payable(self, &goal)
             && goal.reserve.is_none_or(|(reference, spec)| {
@@ -7247,6 +7323,7 @@ impl Game {
                 available,
                 required: [0; 6],
                 generic: request.generic,
+                snow: None,
             });
         }
         if !matches!(
@@ -7275,7 +7352,9 @@ impl Game {
         ) {
             return None;
         }
-        let pool = self.available_mana(a.item.controller, self.purpose_for_item(&a.item));
+        let purpose = self.purpose_for_item(&a.item);
+        let pool = self.available_mana(a.item.controller, purpose);
+        let snow = self.funding_goal(a).snow_cost();
         let (required, generic) = if let Some(frame) = &a.convoke {
             if matches!(a.item.kind, StackKind::ActivatedAbility { .. })
                 && !self.funding_goal(a).activation_life_payable(self)
@@ -7325,10 +7404,24 @@ impl Game {
                 goal.generic,
             )
         };
-        payable(pool.map(u128::from), required, generic).then_some(ManaPaymentDomain {
+        (payable(pool.map(u128::from), required, generic)
+            && snow_payable(
+                pool.map(u128::from),
+                required,
+                generic,
+                snow,
+                self.mana_lots(a.item.controller),
+                purpose,
+            ))
+        .then(|| ManaPaymentDomain {
             available: pool,
             required,
             generic,
+            snow: (snow != 0).then(|| SnowPaymentConstraint {
+                required: snow,
+                available: mana_lots::available_snow(self.mana_lots(a.item.controller), purpose)
+                    .map(|amount| u32::try_from(amount).expect("subset of concrete mana pool")),
+            }),
         })
     }
     pub(super) fn additional_life_route_fundable(&self, announcement: &Announcement) -> bool {
@@ -8174,6 +8267,43 @@ impl Game {
             return;
         }
         if matches!(action, Action::PayCosts { .. }) {
+            let snow_domain = self
+                .mana_payment_domain()
+                .filter(|domain| domain.snow.is_some());
+            if let Some(domain) = snow_domain
+                && let Some(a) = self
+                    .state
+                    .announcing
+                    .as_ref()
+                    .filter(|a| a.production.is_none())
+            {
+                let lots = self.mana_lots(actor);
+                let mut viable = Vec::new();
+                mana_lots::visit_allocations(
+                    self,
+                    self.state.players[actor.index()].mana.map(u128::from),
+                    lots,
+                    self.purpose_for_item(&a.item),
+                    payment.map(u64::from),
+                    |plan| {
+                        if snow_allocation_valid(domain, *payment, lots, &plan) {
+                            viable.push(
+                                plan.into_iter()
+                                    .map(|row| {
+                                        row.map(|amount| {
+                                            u32::try_from(amount)
+                                                .expect("concrete snow mana payment")
+                                        })
+                                    })
+                                    .collect(),
+                            );
+                        }
+                    },
+                );
+                assert!(!viable.is_empty(), "validated snow mana allocation");
+                self.state.mana_lots.as_mut().unwrap().prepared = Some(viable);
+                return;
+            }
             let Some(a) = self
                 .state
                 .announcing
@@ -8208,6 +8338,11 @@ impl Game {
             world.set_funding_continuation(a, frames, quality);
             let mut viable = Vec::new();
             world.visit_funding_continuation_allocations(&goal, Some(*payment), &mut |plan| {
+                if snow_domain.is_some_and(|domain| {
+                    !snow_allocation_valid(domain, *payment, self.mana_lots(actor), plan)
+                }) {
+                    return false;
+                }
                 let allocation = plan
                     .iter()
                     .map(|row| row.map(|n| u32::try_from(n).expect("concrete action payment")))

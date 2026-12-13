@@ -867,6 +867,7 @@ pub enum StaticAbilityFragment {
     },
     AttachedSubtype(&'static str),
     AttachedLegendary,
+    AttachedSnow,
     AttachmentStats(Stats),
     /// For each Aura or Equipment attached to the same recipient.
     AttachmentStatsPerAttachment(Stats),

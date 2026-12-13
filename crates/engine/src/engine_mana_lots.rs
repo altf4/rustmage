@@ -130,6 +130,10 @@ pub(super) struct SpellManaProvenance {
     pub sources: Vec<ManaSourcePayment>,
     #[serde(skip_serializing_if = "is_zero")]
     pub creature_mana_spent: u64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub snow_mana_spent: u64,
+    #[serde(skip)]
+    pub snow_colors: u8,
     #[serde(skip)]
     pub convokers: Option<SharedVec<ObjectRef>>,
 }
@@ -166,6 +170,7 @@ pub(super) struct Quality {
     pub cave_source: bool,
     pub treasure_source: bool,
     pub creature_source: bool,
+    pub snow_source: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn quality_from_world<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -189,6 +194,7 @@ impl Quality {
         cave_source: false,
         treasure_source: false,
         creature_source: false,
+        snow_source: false,
     };
     pub(super) fn with_producer<W: ability_world::CharacteristicWorld + ?Sized>(
         mut self,
@@ -202,6 +208,7 @@ impl Quality {
         self.treasure_source = subtypes.has(card, "Treasure");
         self.creature_source = world.object(source).zone == Zone::Battlefield
             && world.kinds(source) & CREATURE_KIND != 0;
+        self.snow_source = world.snow(source);
         self
     }
     pub(super) fn capture<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -349,6 +356,7 @@ impl Quality {
             && self.retention == other.retention
             && self.treasure_source == other.treasure_source
             && self.creature_source == other.creature_source
+            && self.snow_source == other.snow_source
             && self.producer == other.producer
             && self.cave_source == other.cave_source
             && identity(self.copy_source) == identity(other.copy_source)
@@ -700,6 +708,8 @@ pub struct ManaLotView {
     pub treasure_source: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub creature_source: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub snow_source: bool,
     pub amounts: Mana,
 }
 /// One scalar allocation domain; large pools never enumerate a Cartesian product.
@@ -1012,6 +1022,20 @@ pub(super) fn add_lot(lots: &mut Vec<Lot>, quality: Quality, amounts: [u128; 6])
         lots.push(Lot { quality, amounts });
     }
 }
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn available_snow(lots: &[Lot], purpose: Purpose) -> [u128; 6] {
+    let mut total = [0; 6];
+    for lot in lots
+        .iter()
+        .filter(|lot| lot.quality.snow_source && lot.quality.eligible(purpose))
+    {
+        for (total, amount) in total.iter_mut().zip(lot.amounts) {
+            *total += amount;
+        }
+    }
+    total
+}
 /// Restrictions are separable by color once the purpose is fixed. Each ordinary
 /// unit is the residual of the total pool after subtracting all explicit lots.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1167,6 +1191,7 @@ impl Game {
                 .has(source.facts.card, "Treasure");
             quality.creature_source =
                 source.facts.battlefield && source.facts.kinds & CREATURE_KIND != 0;
+            quality.snow_source = source.facts.snow;
         }
         (quality != Quality::ORDINARY).then_some(quality)
     }
@@ -1686,6 +1711,7 @@ impl Game {
                     cave_source: quality.cave_source,
                     treasure_source: quality.treasure_source,
                     creature_source: quality.creature_source,
+                    snow_source: quality.snow_source,
                     amounts: group
                         .lot
                         .amounts
@@ -2001,6 +2027,17 @@ impl Game {
                         .creature_mana_spent
                         .checked_add(amount)
                         .capacity("creature mana payment exhausted");
+                }
+                if original.quality.snow_source {
+                    provenance.snow_mana_spent = provenance
+                        .snow_mana_spent
+                        .checked_add(amount)
+                        .capacity("snow mana payment exhausted");
+                    for (color, mana) in allocation.into_iter().enumerate() {
+                        if mana != 0 {
+                            provenance.snow_colors |= 1 << color;
+                        }
+                    }
                 }
                 let sources = &mut provenance.sources;
                 if let Some(payment) = sources.iter_mut().find(|payment| {

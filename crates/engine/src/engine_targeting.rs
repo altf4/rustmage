@@ -1156,24 +1156,23 @@ impl Announcement {
         discounts: power_up::ActivationDiscounts,
         increase: u32,
     ) -> [Option<ManaCost>; 2] {
-        let x = match self.item.kind {
+        let (x, snow) = match self.item.kind {
             StackKind::ActivatedAbility { ability } if !choice.route.replaces_printed_cost() => {
-                u64::from(self.item.x.unwrap_or(0))
-                    * u64::from(
-                        self.item
-                            .source
-                            .expect("activation source")
-                            .card
-                            .activation_x_symbols(ability),
-                    )
+                let definition = self.item.source.expect("activation source").card;
+                (
+                    u64::from(self.item.x.unwrap_or(0))
+                        * u64::from(definition.activation_x_symbols(ability)),
+                    definition.activation_snow_cost(ability),
+                )
             }
-            _ => 0,
+            _ => (0, 0),
         };
         power_up::reduced_totals(
             choice.base,
             choice.reduction,
             discounts,
             x + u64::from(increase),
+            snow,
         )
     }
     pub(super) fn untargeted_activation_totals(&self) -> [Option<ManaCost>; 2] {

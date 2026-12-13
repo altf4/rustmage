@@ -3,7 +3,8 @@ use super::*;
 
 /// Every six-vector `payment` satisfying these constraints is a legal PayCosts
 /// allocation: required[i] <= payment[i] <= available[i], and the sum of
-/// payment[i] - required[i] is exactly generic. Colorless is component five.
+/// payment[i] - required[i] is exactly generic. A snow constraint reserves
+/// some of that difference for mana produced by snow sources.
 /// Numeric representatives in legal_actions do not restrict this complete space.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -11,7 +12,16 @@ pub struct ManaPaymentDomain {
     pub available: Mana,
     pub required: Mana,
     pub generic: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub snow: Option<SnowPaymentConstraint>,
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct SnowPaymentConstraint {
+    pub required: u32,
+    pub available: Mana,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManaPaymentDomain {
     pub fn contains(&self, payment: Mana) -> bool {
@@ -24,6 +34,15 @@ impl ManaPaymentDomain {
             .map(|(p, r)| u64::from(p - r))
             .sum::<u64>()
             == u64::from(self.generic)
+            && self.snow.is_none_or(|snow| {
+                payment
+                    .into_iter()
+                    .zip(self.required)
+                    .zip(snow.available)
+                    .map(|((paid, fixed), held)| u64::from((paid - fixed).min(held)))
+                    .sum::<u64>()
+                    >= u64::from(snow.required)
+            })
     }
     /// Exhaustive for spaces up to 64 points, bounded for larger numeric spaces.
     pub(super) fn representatives(&self, mut emit: impl FnMut(Mana)) {
@@ -31,15 +50,18 @@ impl ManaPaymentDomain {
             d: &ManaPaymentDomain,
             i: usize,
             left: u32,
+            snow_left: u32,
             mut paid: Mana,
             count: &mut usize,
             emit: &mut impl FnMut(Mana),
         ) {
-            if *count == 64 {
+            if *count == 64 || snow_left > left {
                 return;
             }
             if i == 5 {
-                if d.available[i] - d.required[i] >= left {
+                if d.available[i] - d.required[i] >= left
+                    && left.min(d.snow.map_or(0, |snow| snow.available[i])) >= snow_left
+                {
                     paid[i] += left;
                     *count += 1;
                     emit(paid);
@@ -52,10 +74,32 @@ impl ManaPaymentDomain {
             let remaining_capacity: u64 = (i + 1..6)
                 .map(|j| u64::from(d.available[j] - d.required[j]))
                 .sum();
-            let minimum = u64::from(left).saturating_sub(remaining_capacity) as u32;
-            for n in minimum..=spare.min(left) {
+            let snow_here = d.snow.map_or(0, |snow| snow.available[i]);
+            let snow_later = d.snow.map_or(0, |snow| {
+                (i + 1..6)
+                    .map(|j| u64::from(snow.available[j].min(d.available[j] - d.required[j])))
+                    .sum()
+            });
+            let minimum_snow = u64::from(snow_left).saturating_sub(snow_later) as u32;
+            if minimum_snow > snow_here {
+                return;
+            }
+            let minimum =
+                (u64::from(left).saturating_sub(remaining_capacity) as u32).max(minimum_snow);
+            let maximum = spare
+                .min(left)
+                .min(left.saturating_sub(snow_left.saturating_sub(snow_here)));
+            for n in minimum..=maximum {
                 paid[i] = d.required[i] + n;
-                visit(d, i + 1, left - n, paid, count, emit);
+                visit(
+                    d,
+                    i + 1,
+                    left - n,
+                    snow_left.saturating_sub(n.min(snow_here)),
+                    paid,
+                    count,
+                    emit,
+                );
                 if *count == 64 {
                     break;
                 }
@@ -64,7 +108,15 @@ impl ManaPaymentDomain {
         if (0..6).any(|i| self.available[i] < self.required[i]) {
             return;
         }
-        visit(self, 0, self.generic, self.required, &mut 0, &mut emit);
+        visit(
+            self,
+            0,
+            self.generic,
+            self.snow.map_or(0, |snow| snow.required),
+            self.required,
+            &mut 0,
+            &mut emit,
+        );
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -108,6 +160,10 @@ pub struct CastPaymentEvent {
     /// Actual paid units whose producer was a creature when it made the mana.
     #[serde(skip_serializing_if = "mana_lots::is_zero")]
     pub creature_mana_spent: u64,
+    #[serde(skip_serializing_if = "mana_lots::is_zero")]
+    pub snow_mana_spent: u64,
+    #[serde(skip)]
+    pub snow_colors: u8,
     /// Actual Web-slinging return receipt; absent for other casts and uncast copies.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub web_slinging_return_mana_value: Option<u64>,
@@ -119,12 +175,11 @@ impl SpellView {
         provenance: Option<Box<mana_lots::SpellManaProvenance>>,
     ) {
         if let Some(prior) = &mut self.mana_provenance {
-            let (sources, creature_mana_spent) = provenance.map_or_else(
-                || (Vec::new(), 0),
-                |paid| (paid.sources, paid.creature_mana_spent),
-            );
-            prior.sources = sources;
-            prior.creature_mana_spent = creature_mana_spent;
+            let paid = provenance.unwrap_or_default();
+            prior.sources = paid.sources;
+            prior.creature_mana_spent = paid.creature_mana_spent;
+            prior.snow_mana_spent = paid.snow_mana_spent;
+            prior.snow_colors = paid.snow_colors;
         } else {
             self.mana_provenance = provenance;
         }
@@ -179,8 +234,21 @@ impl SpellView {
                     .mana_provenance
                     .as_ref()
                     .map_or(0, |paid| paid.creature_mana_spent),
+                snow_mana_spent: self.snow_mana_spent(),
+                snow_colors: self
+                    .mana_provenance
+                    .as_ref()
+                    .map_or(0, |paid| paid.snow_colors),
                 web_slinging_return_mana_value: cast.web_slinging_return_mana_value,
             })
+    }
+    pub(super) fn snow_mana_spent(&self) -> u64 {
+        if self.is_copy {
+            return 0;
+        }
+        self.mana_provenance
+            .as_ref()
+            .map_or(0, |paid| paid.snow_mana_spent)
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

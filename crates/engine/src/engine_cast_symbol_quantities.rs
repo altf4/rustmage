@@ -6,6 +6,7 @@ fn amount(value: AmountValue, cave_only: bool) -> bool {
         AmountValue::CaveManaSpent => true,
         AmountValue::ManaSpent
         | AmountValue::TreasureManaSpent
+        | AmountValue::SnowManaSpent
         | AmountValue::ManaSpentOfColor(_)
         | AmountValue::SpellColors
         | AmountValue::CastSpellManaValue
@@ -59,6 +60,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
                 AmountValue::CaveManaSpent => true,
                 AmountValue::ManaSpent
                 | AmountValue::TreasureManaSpent
+                | AmountValue::SnowManaSpent
                 | AmountValue::ManaSpentOfColor(_)
                 | AmountValue::ColorsSpent
                 | AmountValue::SpellColors

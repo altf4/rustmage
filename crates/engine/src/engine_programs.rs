@@ -1372,6 +1372,12 @@ impl Game {
                                 .is_some_and(|n| *n >= minimum)
                         })
                     }
+                    TriggerCondition::SelfEntersSnowManaSpent => {
+                        same && event
+                            .cast_event
+                            .as_ref()
+                            .is_some_and(|cast| cast.snow_mana_spent != 0)
+                    }
                     TriggerCondition::SelfNontokenEnters => same && !entered.is_token(),
                     TriggerCondition::SelfEntersUntapped => same && !entered.tapped,
                     TriggerCondition::SelfOffspring => same && event.offspring_paid,

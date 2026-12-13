@@ -356,7 +356,7 @@ pub mod tiered;
 #[doc(hidden)]
 #[path = "engine_warp.rs"]
 pub mod warp;
-pub use cast_payments::{CastPaymentEvent, ManaPaymentDomain};
+pub use cast_payments::{CastPaymentEvent, ManaPaymentDomain, SnowPaymentConstraint};
 pub use earthbend::EarthbendReturnView;
 pub use mobilize::{DelayedSacrificeView, MobilizeChoiceView, OwnTurnDeadline};
 pub use plot::{ForetoldCardView, PlotPaymentView, PlottedCard};
@@ -3298,6 +3298,8 @@ pub struct DamageFacts {
     pub power_above_base: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub legendary_creature: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub snow: bool,
     pub granted_subtypes: GrantedSubtypes,
     pub card: Card,
     pub battlefield: bool,
@@ -3334,6 +3336,7 @@ impl DamageFacts {
             legendary_creature: view.zone == Zone::Battlefield
                 && view.kinds & 1 != 0
                 && view.is_legendary(),
+            snow: view.snow,
             granted_subtypes: view.granted_subtypes,
             card: view.card,
             token: view.is_token(),
@@ -4172,6 +4175,8 @@ pub struct ObjectView {
     /// Frozen layer-four supertype change, absent when the recipe is sufficient.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub effective_legendary: Option<bool>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub snow: bool,
     pub granted_subtypes: GrantedSubtypes,
     pub entry_choice: Option<EntryChoiceValue>,
     pub saddled: bool,

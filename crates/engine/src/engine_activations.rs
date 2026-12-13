@@ -956,6 +956,7 @@ impl Game {
                     // A direct action cannot declare which optional whole-cost
                     // route it pays; expose the explicit announcement instead.
                     if ability.has_phyrexian_activation_cost()
+                        || object.card.activation_snow_cost(index as u16) != 0
                         || ability.equip_discard_alternative()
                         || ability.equip_pays_life_for_hand()
                         || self.first_equip_zero_available(actor, ability)

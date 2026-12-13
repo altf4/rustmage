@@ -82,6 +82,8 @@ pub struct CopyExceptions {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub remove_legendary: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub add_snow: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub shapeshifter_rogue: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub bird: bool,
@@ -144,6 +146,7 @@ impl CopyExceptions {
         construct_bonuses: 0,
         add_soldier_subtype: false,
         remove_legendary: false,
+        add_snow: false,
         shapeshifter_rogue: false,
         bird: false,
         reflection: false,
@@ -234,6 +237,7 @@ impl CopyExceptions {
                 .capacity("copiable Construct bonuses exhausted"),
             add_soldier_subtype: self.add_soldier_subtype || other.add_soldier_subtype,
             remove_legendary: self.remove_legendary || other.remove_legendary,
+            add_snow: self.add_snow || other.add_snow,
             shapeshifter_rogue: self.shapeshifter_rogue || other.shapeshifter_rogue,
             bird: self.bird || other.bird,
             reflection: self.reflection || other.reflection,
@@ -8512,6 +8516,8 @@ pub enum AmountValue {
     CaveManaSpent,
     /// Actual units of Treasure-produced mana spent on this cast or activation.
     TreasureManaSpent,
+    /// Mana produced by snow sources and actually spent to cast this spell.
+    SnowManaSpent,
     /// Count actual creatures tapped for the event's cast.
     ConvokingCreatures,
     /// The value of the completed discovery that caused this trigger.
@@ -10985,6 +10991,7 @@ pub enum TriggerCondition {
         color: u8,
         minimum: u32,
     },
+    SelfEntersSnowManaSpent,
     Foraged,
     FoodsSacrificed,
     SelfExploits,
@@ -12799,6 +12806,9 @@ impl Card {
     pub fn is_legendary(self) -> bool {
         self.info().legendary
     }
+    pub fn is_snow(self) -> bool {
+        authored::rules(self).is_some_and(|rules| rules.extras.snow)
+    }
     pub fn is_supported(self) -> bool {
         self.info().implemented
     }
@@ -13844,6 +13854,17 @@ impl Card {
             .iter()
             .find(|(slot, _)| *slot == ability)
             .map_or(0, |(_, amount)| *amount)
+    }
+    pub(crate) fn activation_snow_cost(self, ability: u16) -> u32 {
+        authored::rules(self)
+            .and_then(|rules| {
+                rules
+                    .extras
+                    .activation_snow_costs
+                    .iter()
+                    .find_map(|&(slot, snow)| (slot == ability).then_some(u32::from(snow)))
+            })
+            .unwrap_or(0)
     }
     pub(crate) fn activation_subtype_discount(self, ability: u16) -> Option<(&'static str, bool)> {
         let extras = authored::rules(self).unwrap().extras;

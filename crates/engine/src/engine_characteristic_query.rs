@@ -1833,6 +1833,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 let effective = CharacteristicWorld::legendary(self, id);
                 (effective != intrinsic).then_some(effective)
             },
+            snow: CharacteristicWorld::snow(self, id),
             granted_subtypes: self.granted_subtypes(id),
             entry_choice: self.raw_entry_value(self.object_ref(id)),
             saddled: self.is_saddled(self.object_ref(id)),

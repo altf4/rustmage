@@ -835,6 +835,11 @@ impl Game {
                 .cast_event
                 .as_ref()
                 .map_or(0, |event| u128::from(event.cave_mana_spent)),
+            AmountValue::SnowManaSpent => u128::from(
+                item.cast_event
+                    .as_ref()
+                    .map_or_else(|| item.snow_mana_spent(), |event| event.snow_mana_spent),
+            ),
             AmountValue::ConvokingCreatures => {
                 u128::from(item.convokers().map_or(0, |objects| objects.len() as u64))
             }
