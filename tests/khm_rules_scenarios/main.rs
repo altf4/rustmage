@@ -19,6 +19,7 @@ mod mana_routes;
 mod orvar;
 mod permissions;
 mod provoke;
+mod pyre;
 mod reidane;
 mod saga_effects;
 mod saga_powers;

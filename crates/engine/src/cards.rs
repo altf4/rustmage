@@ -1872,6 +1872,8 @@ pub enum SearchFilter {
         minimum: u64,
         maximum: u64,
     },
+    /// A creature with this mana value sharing a type with the paid sacrifice.
+    SharesSacrificedCreatureTypeAtManaValue(u64),
     AnyOf(&'static [SearchFilter]),
     AllOf(&'static [SearchFilter]),
     Name(&'static str),
@@ -1922,6 +1924,7 @@ impl SearchFilter {
                 minimum,
                 maximum,
             } => kinds() & allowed != 0 && (minimum..=maximum).contains(&card.fixed_mana_value()),
+            Self::SharesSacrificedCreatureTypeAtManaValue(_) => false,
             Self::AnyOf(filters) => filters
                 .iter()
                 .any(|filter| filter.matches_with_kinds(card, kinds)),
@@ -6995,6 +6998,9 @@ pub enum Instruction {
     /// or when the resolving spell or ability was announced.
     SearchSacrificedManaValue {
         kinds: u16,
+        increment: u16,
+    },
+    SearchSacrificedCreatureTypeAndManaValue {
         increment: u16,
     },
     /// Search up to the damage actually dealt to the source in this trigger event.

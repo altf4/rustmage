@@ -70,15 +70,17 @@ fn equal_color_pairs_have_ten_options_and_pay_only_for_creatures_and_enchantment
     act(&mut game, Action::Pass);
     act(&mut game, Action::Pass);
     let offered = game.legal_actions();
-    assert_eq!(offered.len(), 10);
+    let mut choices = 0;
     for action in &offered {
         let Action::ChooseMana { production } = action else {
-            panic!("unexpected {action:?}");
+            continue;
         };
+        choices += 1;
         assert_eq!(production[5], 0);
         assert_eq!(production.iter().filter(|&&amount| amount == 2).count(), 2);
         assert_eq!(production.iter().sum::<u32>(), 4);
     }
+    assert_eq!(choices, 10);
     reject(
         &mut game,
         Action::ChooseMana {

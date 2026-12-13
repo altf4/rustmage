@@ -5193,7 +5193,8 @@ impl Game {
             }
             StackKind::Spell => {
                 let source = item.source.expect("spell has source");
-                let enters_tapped = !item.is_copy && item.cast.is_some_and(|cast| cast.permission_enters_tapped);
+                let enters_tapped =
+                    !item.is_copy && item.cast.is_some_and(|cast| cast.permission_enters_tapped);
                 match source.card.effect() {
                     Effect::Aura(_) => {
                         if source.card.other_face().is_some() {
@@ -5201,7 +5202,8 @@ impl Game {
                         }
                         self.record_resolved_spell_name(&item);
                         let target = item.targets[0];
-                        let mut movement = self.entry_move(source.id, Zone::Battlefield, enters_tapped);
+                        let mut movement =
+                            self.entry_move(source.id, Zone::Battlefield, enters_tapped);
                         match target.target {
                             Target::Player(player) => movement.player_attachment = Some(player),
                             _ => movement.attachment = target.object,
@@ -5239,8 +5241,11 @@ impl Game {
                         if let Some((room, _)) = source.card.room_half() {
                             let before = self.chosen_spell_before(&item);
                             let door_colors = before.colors;
-                            let mut movement =
-                                entries::EntryMove::from_view(before, Zone::Battlefield, enters_tapped);
+                            let mut movement = entries::EntryMove::from_view(
+                                before,
+                                Zone::Battlefield,
+                                enters_tapped,
+                            );
                             movement.project_printed_face(room);
                             movement.before.name = source.card.name();
                             movement.before.colors = door_colors;
@@ -5311,7 +5316,8 @@ impl Game {
                             let mut movement = self.entry_move(
                                 source.id,
                                 Zone::Battlefield,
-                                enters_tapped || item.cast.is_some_and(|c| c.method == CastMethod::Sneak),
+                                enters_tapped
+                                    || item.cast.is_some_and(|c| c.method == CastMethod::Sneak),
                             );
                             movement.attacking = item.cast.and_then(|c| c.sneak_defender);
                             movement.sneak_paid =
@@ -14030,7 +14036,8 @@ impl Game {
                         self.shuffle_library_cards(item.controller);
                     }
                 }
-                Instruction::SearchSacrificedManaValue { kinds, increment } => {
+                Instruction::SearchSacrificedManaValue { increment, .. }
+                | Instruction::SearchSacrificedCreatureTypeAndManaValue { increment } => {
                     let paid_mana_value = resolution
                         .sacrificed_mana_value
                         .or_else(|| item.sacrificed_mana_value.as_deref().copied());
@@ -14040,15 +14047,21 @@ impl Game {
                     let value = value
                         .checked_add(u64::from(increment))
                         .expect("sacrifice search mana value");
+                    let filter =
+                        if let Instruction::SearchSacrificedManaValue { kinds, .. } = instruction {
+                            SearchFilter::KindsManaValue {
+                                kinds,
+                                minimum: value,
+                                maximum: value,
+                            }
+                        } else {
+                            SearchFilter::SharesSacrificedCreatureTypeAtManaValue(value)
+                        };
                     self.state.resolving.as_mut().unwrap().search =
                         Some(Box::new(search::SearchChoice {
                             defer_shuffle: false,
                             spec: SearchSpec {
-                                filter: crate::SearchFilter::KindsManaValue {
-                                    kinds,
-                                    minimum: value,
-                                    maximum: value,
-                                },
+                                filter,
                                 maximum: 1,
                                 destination: crate::SearchDestination::Battlefield,
                                 tapped: false,
@@ -17587,7 +17600,8 @@ impl Game {
                             graveyard_paid_casts::PaidGraveyardGrant::ExactCard {
                                 object: card,
                                 own_creature_target_surcharge,
-                                play_tapped: instruction == Instruction::GrantTargetedGraveyardPlayTapped,
+                                play_tapped: instruction
+                                    == Instruction::GrantTargetedGraveyardPlayTapped,
                             },
                         );
                     }

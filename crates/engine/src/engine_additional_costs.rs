@@ -257,6 +257,7 @@ fn records_sacrifice_outcome(a: &Announcement) -> bool {
                 | Instruction::IfSacrificedKlingon { .. }
                 | Instruction::IfSacrificedLegendary { .. }
                 | Instruction::OpponentsSacrificeMatchingPaidCardTypes
+                | Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
                 | Instruction::SearchCreatureWithMoreColorsThanSacrificed(_) => true,
                 Instruction::IfAmountAtLeast { value, .. } => value.any_leaf(|value| {
                     matches!(
@@ -2099,6 +2100,7 @@ impl Game {
                     || a.item.program().is_some_and(|(_, program)| {
                         program.iter().any(|instruction| match instruction {
                             Instruction::SearchSacrificedManaValue { .. }
+                            | Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
                             | Instruction::IfSearchedCardCheaperThanSacrificed { .. } => true,
                             Instruction::DamageScaled(amount)
                             | Instruction::DamageAllTargetsScaled(amount)
@@ -2140,10 +2142,26 @@ impl Game {
                     a.item.sacrificed_power = Some(Box::new(self.stats(object.card).power));
                 }
                 if records_sacrifice_outcome(a) {
-                    a.item.paid_additional_cost = Some(Box::new(
-                        self.sacrifice_cost_batch_outcome(&[(a.item.controller, object.card)])
-                            .expect("legal sacrifice cost"),
-                    ));
+                    let creature_types = a
+                        .item
+                        .program()
+                        .is_some_and(|(_, program)| {
+                            program.iter().any(|instruction| {
+                                matches!(
+                                    instruction,
+                                    Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
+                                )
+                            })
+                        })
+                        .then(|| {
+                            let permanent = self.object_view(object.card);
+                            permanent.granted_subtypes.creature_type_set(permanent.card)
+                        });
+                    let mut paid = self
+                        .sacrifice_cost_batch_outcome(&[(a.item.controller, object.card)])
+                        .expect("legal sacrifice cost");
+                    paid.sacrificed_creature_types = creature_types.filter(|_| paid.count == 1);
+                    a.item.paid_additional_cost = Some(Box::new(paid));
                 } else {
                     self.sacrifice_batch(&[(a.item.controller, object.card)]);
                 }

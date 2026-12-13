@@ -3167,9 +3167,13 @@ impl SpellView {
                 TargetPlan::NONE,
                 &[
                     Instruction::OfferExileLandfallCounter,
-                    Instruction::ApplyExileLandfallCounter { return_source: false },
+                    Instruction::ApplyExileLandfallCounter {
+                        return_source: false,
+                    },
                     Instruction::Skip(2),
-                    Instruction::ApplyExileLandfallCounter { return_source: true },
+                    Instruction::ApplyExileLandfallCounter {
+                        return_source: true,
+                    },
                     Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
                 ],
             )),
@@ -7714,8 +7718,11 @@ impl Game {
                             return true;
                         }
                     }
-                    if obj.zone == Zone::Graveyard && obj.owner == actor && sorcery
-                        && self.visit_granted_graveyard_lands(actor, card, &mut emit) {
+                    if obj.zone == Zone::Graveyard
+                        && obj.owner == actor
+                        && sorcery
+                        && self.visit_granted_graveyard_lands(actor, card, &mut emit)
+                    {
                         return true;
                     }
                     if obj.zone == Zone::Graveyard
@@ -9943,7 +9950,9 @@ impl Game {
                     _ => None,
                 };
                 let (card, tapped) = match action {
-                    Action::PlayGrantedGraveyardLand { object, permission, .. } => {
+                    Action::PlayGrantedGraveyardLand {
+                        object, permission, ..
+                    } => {
                         self.consume_graveyard_land_grant(permission);
                         (object.card, true)
                     }
@@ -12439,6 +12448,7 @@ impl Game {
             sacrificed_legendary: events
                 .iter()
                 .any(|event| event.sacrificed_by.is_some() && event.before.is_legendary()),
+            sacrificed_creature_types: None,
             sacrificed_characteristics: match events.as_slice() {
                 [event] => Some((event.before.kinds, event.before.colors)),
                 _ => None,

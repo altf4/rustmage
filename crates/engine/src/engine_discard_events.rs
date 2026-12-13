@@ -154,6 +154,7 @@ impl Game {
             sacrificed_klingon: false,
             sacrificed_legendary: false,
             sacrificed_characteristics: None,
+            sacrificed_creature_types: None,
             discarded_kinds: events
                 .iter()
                 .filter_map(|event| self.discarded_card_kinds(event))

@@ -191,6 +191,22 @@ impl Game {
         use crate::cards::SearchFilter;
         match filter {
             SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
+            SearchFilter::SharesSacrificedCreatureTypeAtManaValue(value) => {
+                self.current_kinds(id) & 1 != 0
+                    && self.object_mana_value(id) == value
+                    && self
+                        .state
+                        .resolving
+                        .as_ref()
+                        .and_then(|resolution| resolution.item.paid_additional_cost.as_ref())
+                        .and_then(|paid| paid.sacrificed_creature_types)
+                        .is_some_and(|types| {
+                            let candidate = self.object_view(id);
+                            types.intersects(
+                                candidate.granted_subtypes.creature_type_set(candidate.card),
+                            )
+                        })
+            }
             SearchFilter::KindsSharingColors { kinds, colors } => {
                 self.current_kinds(id) & kinds != 0 && self.object_view(id).colors & colors != 0
             }
