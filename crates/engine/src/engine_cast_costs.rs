@@ -22,6 +22,7 @@ pub enum CastCostClause {
     CraftSource,
     Harmonize(ObjectRef),
     Behold(&'static str),
+    RevealHandSubtype(&'static str),
     Mana,
     Life(u32),
     AlternativeLife(u32),
@@ -282,16 +283,14 @@ impl Announcement {
             self.add_cast_cost_clause(CastCostClause::Mana);
         }
         if self.item.cast.is_some_and(|cast| cast.beheld == Some(true)) {
-            let subtype = self
-                .item
-                .source
-                .expect("cast source")
-                .card
-                .behold_cast()
-                .expect("behold recipe")
-                .subtype;
+            let card = self.item.source.expect("cast source").card;
+            let clause = if let Some(cost) = card.reveal_hand_subtype_or_pay() {
+                CastCostClause::RevealHandSubtype(cost.subtype)
+            } else {
+                CastCostClause::Behold(card.behold_cast().expect("behold recipe").subtype)
+            };
             self.add_cast_cost_clause(CastCostClause::Mana);
-            self.add_cast_cost_clause(CastCostClause::Behold(subtype));
+            self.add_cast_cost_clause(clause);
         }
         if self.item.kind == StackKind::Spell
             && ((self
@@ -586,7 +585,7 @@ impl Game {
                 self.tap_objects_as(actor, &[object.card]);
                 self.finish_announcement();
             }
-            CastCostClause::Behold(_) => {
+            CastCostClause::Behold(_) | CastCostClause::RevealHandSubtype(_) => {
                 self.state.pending = Pending::BeholdCost {
                     player: a.item.controller,
                 };

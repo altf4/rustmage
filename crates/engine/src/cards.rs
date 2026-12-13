@@ -3181,6 +3181,13 @@ pub struct TargetSpellIncrease {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RevealHandSubtypeCost {
+    pub subtype: &'static str,
+    pub fallback_generic: u32,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BeholdCastSpec {
     pub subtype: &'static str,
     /// Generic mana paid if the caster declines to behold; zero is optional.
@@ -14097,8 +14104,18 @@ impl Card {
     pub(crate) fn has_target_cost_modifier(self) -> bool {
         self.target_cost_reduction().is_some() || self.target_cost_increase().is_some()
     }
+    pub(crate) fn reveal_hand_subtype_or_pay(self) -> Option<RevealHandSubtypeCost> {
+        authored::rules(self)?.extras.reveal_hand_subtype_or_pay
+    }
     pub(crate) fn behold_cast(self) -> Option<BeholdCastSpec> {
-        authored::rules(self).unwrap().extras.behold_cast
+        let extras = authored::rules(self)?.extras;
+        extras.behold_cast.or_else(|| {
+            extras.reveal_hand_subtype_or_pay.map(|cost| BeholdCastSpec {
+                subtype: cost.subtype,
+                decline_generic: cost.fallback_generic,
+                grants_flash: false,
+            })
+        })
     }
     /// Timing permission is an as-though effect, not a granted Flash keyword.
     pub(crate) fn cast_timing_grants(self) -> &'static [CastFilter] {

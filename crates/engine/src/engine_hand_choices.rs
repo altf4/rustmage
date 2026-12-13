@@ -139,29 +139,30 @@ pub(super) fn behold_candidates<W: ability_world::CharacteristicWorld + ?Sized>(
     entering: &[ObjectRef],
 ) -> Vec<ObjectRef> {
     let mut candidates = Vec::new();
-    visit_behold_candidates(world, actor, subtype, entering, |object| {
+    visit_subtype_witnesses(world, actor, subtype, entering, true, |object| {
         candidates.push(object);
         false
     });
     candidates
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn visit_behold_candidates<W: ability_world::CharacteristicWorld + ?Sized>(
+pub(super) fn visit_subtype_witnesses<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     actor: Player,
     subtype: &str,
-    entering: &[ObjectRef],
+    excluded: &[ObjectRef],
+    allow_battlefield: bool,
     mut emit: impl FnMut(ObjectRef) -> bool,
 ) -> bool {
     for index in 0..world.game().state.objects.len() {
         let id = index as CardId;
         let object = world.object(id);
         let reference = world.reference(id);
-        if entering.contains(&reference) {
+        if excluded.contains(&reference) {
             continue;
         }
         let matches = match object.zone {
-            Zone::Battlefield => {
+            Zone::Battlefield if allow_battlefield => {
                 object.controller == actor && world.subtypes(id).has(world.definition(id), subtype)
             }
             Zone::Hand => {

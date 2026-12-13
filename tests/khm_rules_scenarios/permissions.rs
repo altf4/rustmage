@@ -532,3 +532,166 @@ fn exact_hand_permanent_requires_its_additional_cost_even_when_mana_is_waived() 
         }
     }
 }
+
+const REVEAL_OR_PAY_ATTACKER: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    extras: &CardExtras {
+        reveal_hand_subtype_or_pay: Some(RevealHandSubtypeCost {
+            subtype: "Giant",
+            fallback_generic: 2,
+        }),
+        ..CardExtras::EMPTY
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfAttacks,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CastFilteredHandFree(
+            CastFilter::InstantSorcery,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn reveal_or_pay_uses_only_other_cards_in_hand_and_reveals_only_the_selected_subtype_match() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &REVEAL_OR_PAY_ATTACKER)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(p);
+    let spell = put(&mut game, p, "Hill Giant", Zone::Hand);
+    let field = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let foreign = put(&mut game, q, "Hill Giant", Zone::Hand);
+    let bystander = put(&mut game, p, "Bear Cub", Zone::Hand);
+    let base = [0, 0, 0, 1, 0, 3];
+    let extra = [0, 0, 0, 1, 0, 5];
+    game.state.players[p.index()].mana = base;
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    let mut paid = game.clone();
+    paid.state.players[p.index()].mana = extra;
+    act(&mut paid, Action::AnnounceCast { card: spell });
+    reject(&mut paid, Action::ChooseCastBehold { pay: true });
+    act(&mut paid, Action::ChooseCastBehold { pay: false });
+    act(&mut paid, Action::PayCosts { payment: extra });
+    assert_eq!(
+        paid.state.stack.last().unwrap().cast.unwrap().payment,
+        extra
+    );
+    assert!(paid.observe(q).known_hand.is_empty());
+    settle(&mut paid);
+    assert!(paid.on_battlefield(spell));
+
+    let native = put(&mut game, p, "Hill Giant", Zone::Hand);
+    let kindred = put(&mut game, p, "Nameless Inversion", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, Action::ChooseCastBehold { pay: false });
+    act(&mut game, Action::ChooseCastBehold { pay: true });
+    pay(&mut game);
+    let row = game
+        .state
+        .announcing
+        .as_ref()
+        .unwrap()
+        .cast_costs
+        .as_ref()
+        .unwrap()
+        .clauses
+        .iter()
+        .position(|r| r.clause == CastCostClause::RevealHandSubtype("Giant"))
+        .unwrap();
+    act(&mut game, Action::ChooseCastCost { clause: row as u16 });
+    let choices = game.observe(p).behold_cost.unwrap();
+    assert_eq!(
+        choices.candidates,
+        [game.object_ref(native), game.object_ref(kindred)]
+    );
+    assert!(game.observe(q).behold_cost.is_none());
+    assert!(game.observe(q).known_hand.is_empty());
+    for wrong in [spell, field, foreign, bystander] {
+        let object = game.object_ref(wrong);
+        reject(&mut game, Action::ChooseBeholdCost { object });
+    }
+    let original = game.snapshot();
+    for id in [kindred, native] {
+        let object = game.object_ref(id);
+        let choice = Action::ChooseBeholdCost { object };
+        let revision = game.revision();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| a == &choice)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(p, revision, index).unwrap();
+        act(&mut game, choice);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.state.stack.last().unwrap().cast.unwrap().payment, base);
+        assert_eq!(game.observe(q).known_hand, [object]);
+        assert_eq!(game.object_view(id).zone, Zone::Hand);
+        settle(&mut game);
+        assert!(game.on_battlefield(spell));
+        game.restore(&original).unwrap();
+    }
+}
+
+#[test]
+fn an_attack_can_cast_a_hand_sorcery_face_or_an_instant_with_its_mandatory_discard() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &REVEAL_OR_PAY_ATTACKER)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let attacker = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let cub = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let modal = put(
+        &mut game,
+        p,
+        "Augmenter Pugilist // Echoing Equation",
+        Zone::Hand,
+    );
+    let instant = put(&mut game, p, "Big Score", Zone::Hand);
+    let spare = put(&mut game, p, "Forest", Zone::Hand);
+    let grave = put(&mut game, p, "Divination", Zone::Graveyard);
+    let foreign = put(&mut game, p.other(), "Opt", Zone::Hand);
+    reach(&mut game, |g| g.state.pending == Pending::Attackers);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    reach(&mut game, |g| {
+        matches!(g.state.pending, Pending::ResolutionCasts { .. })
+    });
+    assert!(game.observe(p.other()).resolution_free_casts.is_none());
+    for id in [modal, spare, grave, foreign] {
+        let wrong = proposed(&game, id, CastFace::Normal);
+        reject(&mut game, wrong);
+    }
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishResolutionCasts);
+    assert_eq!(decline.object_view(modal).zone, Zone::Hand);
+    assert_eq!(decline.object_view(instant).zone, Zone::Hand);
+    assert_eq!(stats(&decline, cub), (2, 2));
+    let mut copy = game.clone();
+    let sorcery = proposed(&copy, modal, CastFace::Back);
+    act(&mut copy, sorcery);
+    act(
+        &mut copy,
+        Action::ChooseTarget {
+            target: Target::Card(attacker),
+        },
+    );
+    pay_child(&mut copy);
+    let cast = copy.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(
+        (cast.face, cast.origin, cast.method, cast.payment),
+        (CastFace::Back, Zone::Hand, CastMethod::Free, [0; 6])
+    );
+    act(&mut copy, Action::FinishResolutionCasts);
+    settle(&mut copy);
+    assert_eq!(stats(&copy, cub), (3, 3));
+    let instant_cast = proposed(&game, instant, CastFace::Normal);
+    act(&mut game, instant_cast);
+    let object = game.object_ref(spare);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    pay_child(&mut game);
+    act(&mut game, Action::FinishResolutionCasts);
+    settle(&mut game);
+    assert_eq!(game.object_view(spare).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(instant).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 2);
+}

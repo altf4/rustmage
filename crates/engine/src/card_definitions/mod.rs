@@ -673,6 +673,8 @@ pub struct CardExtras {
     /// Added to the spell's total cost for every target beyond the first.
     pub additional_target_mana: Option<ManaCost>,
     pub behold_cast: Option<BeholdCastSpec>,
+    /// Reveal an eligible card from the caster's hand or increase the spell's cost.
+    pub reveal_hand_subtype_or_pay: Option<RevealHandSubtypeCost>,
     pub cast_timing_grants: &'static [CastFilter],
     pub cast_timing_requires_opponent_spell: bool,
     pub self_cast_timing: Option<SelfCastTiming>,
@@ -860,6 +862,7 @@ impl CardExtras {
         off_turn_spell_surcharge: 0,
         additional_target_mana: None,
         behold_cast: None,
+        reveal_hand_subtype_or_pay: None,
         cast_timing_grants: &[],
         cast_timing_requires_opponent_spell: false,
         self_cast_timing: None,

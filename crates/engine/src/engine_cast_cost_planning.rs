@@ -242,6 +242,7 @@ impl FundingState<'_> {
                     .all(|row| match row.clause {
                         CastCostClause::Mana
                         | CastCostClause::Behold(_)
+                        | CastCostClause::RevealHandSubtype(_)
                         | CastCostClause::CraftSource
                         | CastCostClause::WebSlingingReturn(_)
                         | CastCostClause::BeamMeUpReturn(_, _) => true,
@@ -423,6 +424,7 @@ impl FundingState<'_> {
                     return false;
                 }
                 CastCostClause::Behold(_)
+                | CastCostClause::RevealHandSubtype(_)
                 | CastCostClause::SneakReturn(_)
                 | CastCostClause::WebSlingingReturn(_)
                 | CastCostClause::BeamMeUpReturn(_, _) => {}
@@ -522,7 +524,10 @@ impl FundingState<'_> {
             || c.clauses.iter().filter(|row| !row.paid).any(|row| {
                 !matches!(
                     row.clause,
-                    CastCostClause::Mana | CastCostClause::Additional | CastCostClause::Behold(_)
+                    CastCostClause::Mana
+                        | CastCostClause::Additional
+                        | CastCostClause::Behold(_)
+                        | CastCostClause::RevealHandSubtype(_)
                 )
             })
         {
@@ -1579,9 +1584,17 @@ impl FundingState<'_> {
                         return true;
                     }
                 }
-                CastCostClause::Behold(subtype) => {
-                    if hand_choices::visit_behold_candidates(self, c.actor, subtype, &[], |_| true)
-                        && self.complete_cost_rows(&later, &rest)
+                clause @ (CastCostClause::Behold(subtype)
+                | CastCostClause::RevealHandSubtype(subtype)) => {
+                    let allow_battlefield = matches!(clause, CastCostClause::Behold(_));
+                    if hand_choices::visit_subtype_witnesses(
+                        self,
+                        c.actor,
+                        subtype,
+                        &[c.source],
+                        allow_battlefield,
+                        |_| true,
+                    ) && self.complete_cost_rows(&later, &rest)
                     {
                         return true;
                     }
