@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "eb803e1b4d6880a08b6e7a839a4ab7acfe5d4346f27ac5960f9b92c2ca8b940a",
+  "catalogue_version": "052d314fc2dacb26f3ef3e583dd480039d30da89abb82ccd945dcac4382826c4",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8120,
+  "implemented_total": 8121,
   "token_definitions": 323,
   "emblem_definitions": 30,
   "adventure_definitions": 75,
@@ -64218,8 +64218,8 @@
     {
       "name": "Rowan, Scholar of Sparks // Will, Scholar of Frost",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/rowan_scholar_of_sparks_will_scholar_of_frost.rs",
       "set": "stx"
     },
