@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "6d465f94462ba3e623561350841276844019dd5b0ef162adbeba0f3121a66fc0",
+  "catalogue_version": "6f4eded7eb5064cc96e022ffcb6d717521a87c38af94a2fcf99ced72c58c9d9f",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8407,
+  "implemented_total": 8410,
   "token_definitions": 334,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -67194,8 +67194,8 @@
     {
       "name": "Port of Karfell",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/port_of_karfell.rs",
       "set": "khm"
     },
@@ -67394,8 +67394,8 @@
     {
       "name": "Giant's Grasp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/giant_s_grasp.rs",
       "set": "khm"
     },
@@ -67458,8 +67458,8 @@
     {
       "name": "Gladewalker Ritualist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/gladewalker_ritualist.rs",
       "set": "khm"
     },

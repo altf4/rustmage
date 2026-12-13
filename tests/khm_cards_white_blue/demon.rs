@@ -68,7 +68,10 @@ fn the_opponent_chooses_which_of_the_demons_two_revealed_cards_goes_to_hand() {
                 .known_hand
                 .contains(&branch.object_ref(hand))
         );
-        assert_eq!(branch.state.players[p.index()].library, shuffled_remainder);
+        assert_eq!(
+            branch.state.players[p.index()].library.as_slice(),
+            shuffled_remainder
+        );
         assert_eq!(branch.state.rng, expected_rng);
     }
 }
