@@ -4,7 +4,7 @@
   "oracle_id": "84534792-7834-4a3c-9940-c1eccbe6e9cf",
   "facts_sha256": "746f5454710367d8c932f2a6d3c15451357066deadd655c8cd6c6063efc2f1e5",
   "physical_metadata_sha256": "227cef21414985f757afa2ff3d7d7fe6b555e0543584fc2ccb5b5fb8368a6ddb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/ValorOfTheWorthy.java",
   "java_sha256": "4711b90962d0c8e6f71f9cf059ebc6b157b77bf59fb35d4e4dcced6a8d9872b4",
@@ -346,7 +346,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/attachments.rs",
   "scryfall_reference": {
     "scryfall_id": "83632e73-be3f-43fc-932f-45cb1af4f8fb",
     "set": "khm",

@@ -281,3 +281,59 @@ fn bind_uses_its_hosts_power_for_damage_and_mists_can_be_cast_on_an_uncrewed_veh
     settle(&mut g);
     assert_eq!(stats(&g, car), (0, 3));
 }
+
+#[test]
+fn valor_gives_its_controller_a_spirit_only_when_its_own_host_leaves() {
+    let p = Player::P1;
+    let q = p.other();
+    let mut game = scenario(p);
+    let host = put(&mut game, q, "Grizzly Bears", Zone::Battlefield);
+    let other = put(&mut game, q, "Hill Giant", Zone::Battlefield);
+    let forest = put(&mut game, q, "Forest", Zone::Battlefield);
+    let aura = put(&mut game, p, "Valor of the Worthy", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: aura });
+    reject(&mut game, target(forest));
+    act(&mut game, target(host));
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(aura).attached_to,
+        Some(game.object_ref(host))
+    );
+    assert_eq!(stats(&game, host), (3, 3));
+
+    for (spell, target, destination, creates_spirit) in [
+        ("Disenchant", aura, Zone::Graveyard, false),
+        ("Murder", other, Zone::Graveyard, false),
+        ("Murder", host, Zone::Graveyard, true),
+        ("Unsummon", host, Zone::Hand, true),
+    ] {
+        let mut branch = game.clone();
+        let removal = put(&mut branch, p, spell, Zone::Hand);
+        cast(&mut branch, removal, Some(Target::Card(target)));
+        settle(&mut branch);
+        assert_eq!(branch.object_view(target).zone, destination);
+        let view = branch.observe(q);
+        let spirits: Vec<_> = view
+            .objects
+            .iter()
+            .filter(|o| o.zone == Zone::Battlefield && o.is_token())
+            .collect();
+        assert_eq!(spirits.len(), usize::from(creates_spirit));
+        if let Some(spirit) = spirits.first() {
+            assert!(spirit.has_subtype("Spirit") && spirit.keywords.contains(Keywords::FLYING));
+            assert_eq!(
+                (
+                    spirit.controller,
+                    spirit.colors,
+                    spirit.power,
+                    spirit.toughness
+                ),
+                (p, 1, 1, 1)
+            );
+            assert_eq!(branch.object_view(aura).zone, Zone::Graveyard);
+        } else if target == aura {
+            assert_eq!(stats(&branch, host), (2, 2));
+        }
+    }
+}
