@@ -296,6 +296,14 @@ impl Game {
                 }
                 i128::from(found & required == required)
             }
+            StatValue::ControlledSnow(allowed) => objects()
+                .filter(|(id, object)| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == owner
+                        && (allowed == 0 || kinds(*id, object) & allowed != 0)
+                        && world.snow(*id)
+                })
+                .count() as i128,
             StatValue::ControlledCreaturesWithCounter(kind)
             | StatValue::ControlledLandsWithCounter(kind)
             | StatValue::ControlledPermanentsWithCounter(kind) => {

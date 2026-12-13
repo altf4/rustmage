@@ -2314,6 +2314,11 @@ pub(super) trait CharacteristicWorld {
                     && self.reference(id) != source
                     && self.colors(id) & (1 << color.index()) != 0
             }
+            LiveStatRecipients::OtherSnowOrSubtypeCreaturesYouControl(subtype) => {
+                target.controller == provider.controller
+                    && self.reference(id) != source
+                    && (self.snow(id) || self.subtypes(id).has(self.definition(id), subtype))
+            }
             LiveStatRecipients::Creatures {
                 relation,
                 other,

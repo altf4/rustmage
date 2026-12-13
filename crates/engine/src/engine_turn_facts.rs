@@ -584,6 +584,7 @@ fn condition_uses_facts(condition: TriggerCondition) -> bool {
         | TriggerCondition::CastFromOwnGraveyard(event)
         | TriggerCondition::PlayFromOutsideOwnHand(event)
         | TriggerCondition::TreasureManaSpent(event)
+        | TriggerCondition::SnowManaMatchingSpellColor(event)
         | TriggerCondition::ManaSpentAboveSourcePower(event)
         | TriggerCondition::ManaSpentBelowValue(event)
         | TriggerCondition::ManaSpent { event, .. }

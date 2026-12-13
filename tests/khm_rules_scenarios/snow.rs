@@ -34,6 +34,22 @@ const SNOW_ACTIVATION: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const SNOW_WATCHER: CardRules = CardRules {
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SnowManaMatchingSpellColor(&TriggerCondition::SpellCast {
+            relation: CastRelation::You,
+            filter: CastFilter::Creature,
+            ordinal: None,
+        }),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::AddCastEntryCounters {
+            kind: CounterKind::PlusOne,
+            amount: AmountValue::Fixed(1),
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
 #[test]
 fn snow_payment_uses_exact_colored_lots_in_raw_and_indexed_branches() {
     let equipment = Card::from_name("Goldvein Pick").unwrap();
@@ -91,9 +107,15 @@ fn snow_payment_uses_exact_colored_lots_in_raw_and_indexed_branches() {
 
 #[test]
 fn equal_color_allocations_record_snow_only_when_used() {
-    let _rules = fixture_rules::activate(&[(Card::Forest, &SNOW_FOREST)]);
+    let watcher = Card::from_name("Goldvein Pick").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::Forest, &SNOW_FOREST),
+        (Card::Island, &SNOW_FOREST),
+        (watcher, &SNOW_WATCHER),
+    ]);
     let actor = Player::P0;
     let mut game = scenario(actor);
+    put(&mut game, actor, "Goldvein Pick", Zone::Battlefield);
     game.state.players[actor.index()].mana = [0, 0, 0, 0, 1, 0];
     let forest = put(&mut game, actor, "Forest", Zone::Battlefield);
     act(&mut game, Action::TapMana { card: forest });
@@ -109,13 +131,28 @@ fn equal_color_allocations_record_snow_only_when_used() {
         branch
             .state
             .stack
-            .last()
-            .unwrap()
-            .actual_cast_event()
+            .iter()
+            .find_map(|item| item.actual_cast_event())
             .unwrap()
     };
     assert_eq!(event(&ordinary).snow_mana_spent, 0);
     assert_eq!(event(&game).snow_mana_spent, 1);
     assert_eq!(event(&game).snow_colors, 1 << 4);
     assert_eq!(event(&ordinary).payment, event(&game).payment);
+    settle(&mut ordinary);
+    settle(&mut game);
+    assert_eq!(ordinary.object_view(elf).counters.plus_one, 0);
+    assert_eq!(game.object_view(elf).counters.plus_one, 1);
+
+    let mut off_color = scenario(actor);
+    put(&mut off_color, actor, "Goldvein Pick", Zone::Battlefield);
+    off_color.state.players[actor.index()].mana = [0, 0, 0, 0, 2, 0];
+    let island = put(&mut off_color, actor, "Island", Zone::Battlefield);
+    act(&mut off_color, Action::TapMana { card: island });
+    let archdruid = put(&mut off_color, actor, "Elvish Archdruid", Zone::Hand);
+    cast(&mut off_color, archdruid, None);
+    assert_eq!(event(&off_color).snow_mana_spent, 1);
+    assert_eq!(event(&off_color).snow_colors, 1 << 1);
+    settle(&mut off_color);
+    assert_eq!(off_color.object_view(archdruid).counters.plus_one, 0);
 }

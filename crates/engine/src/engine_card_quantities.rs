@@ -114,6 +114,7 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::IfTargetManaValueAtMostAmount { maximum: value, .. }
             | Instruction::DestroyTargetsAtMostManaValue(value)
             | Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value)
+            | Instruction::ChooseGraveyardPermanentReturnAtMost { amount: value, .. }
             | Instruction::DamageBattlefieldScaled { amount: value, .. }
             | Instruction::DestroyManaValueExactly { amount: value, .. }
             | Instruction::DestroyNonlandsAtMostManaValue(value)

@@ -177,6 +177,7 @@ impl Game {
             LibrarySelectionFilter::Legendary => {
                 ability_world::CharacteristicWorld::legendary(self, id)
             }
+            LibrarySelectionFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
             LibrarySelectionFilter::Nonlegendary => {
                 !ability_world::CharacteristicWorld::legendary(self, id)
             }

@@ -1293,6 +1293,7 @@ impl Game {
                     | TriggerCondition::ManaSpent { .. }
                     | TriggerCondition::CreatureManaSpent { .. }
                     | TriggerCondition::TreasureManaSpent(_)
+                    | TriggerCondition::SnowManaMatchingSpellColor(_)
                     | TriggerCondition::Granted(_)
                     | TriggerCondition::CopiedTemplate(_)
                     | TriggerCondition::OncePerTurn(_)
@@ -1371,12 +1372,6 @@ impl Game {
                                 .get(usize::from(color))
                                 .is_some_and(|n| *n >= minimum)
                         })
-                    }
-                    TriggerCondition::SelfEntersSnowManaSpent => {
-                        same && event
-                            .cast_event
-                            .as_ref()
-                            .is_some_and(|cast| cast.snow_mana_spent != 0)
                     }
                     TriggerCondition::SelfNontokenEnters => same && !entered.is_token(),
                     TriggerCondition::SelfEntersUntapped => same && !entered.tapped,
@@ -3487,6 +3482,7 @@ impl Game {
                             || ability.condition.requires_mana_spent_above_source_power()
                             || ability.condition.requires_mana_spent_below_value()
                             || ability.condition.requires_treasure_mana()
+                            || ability.condition.requires_snow_mana_matching_spell_color()
                             || ability.condition.creature_mana_spent_minimum().is_some()
                             || ability.condition.cast_mana_value_source_counter().is_some()
                             || cast_symbol_quantities::selected(ability.program)
@@ -9166,6 +9162,13 @@ impl Game {
                 Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value) => {
                     let maximum = u64::try_from(self.item_amount(value, &item)).unwrap_or(u64::MAX);
                     if self.start_graveyard_return_selection(&item, 1, maximum, false) {
+                        return;
+                    }
+                }
+                Instruction::ChooseGraveyardPermanentReturnAtMost { kinds, amount } => {
+                    let maximum =
+                        u64::try_from(self.item_amount(amount, &item)).unwrap_or(u64::MAX);
+                    if self.start_graveyard_return_for_kinds(&item, kinds, 1, maximum, false) {
                         return;
                     }
                 }

@@ -313,6 +313,11 @@ impl Game {
         {
             return false;
         }
+        if condition.requires_snow_mana_matching_spell_color()
+            && !event.is_some_and(|event| event.snow_colors & event.colors != 0)
+        {
+            return false;
+        }
         if let Some(minimum) = condition.creature_mana_spent_minimum()
             && !event.is_some_and(|event| event.creature_mana_spent >= minimum.get())
         {

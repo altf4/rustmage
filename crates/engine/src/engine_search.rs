@@ -190,6 +190,7 @@ impl Game {
     ) -> bool {
         use crate::cards::SearchFilter;
         match filter {
+            SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
             SearchFilter::KindsSharingColors { kinds, colors } => {
                 self.current_kinds(id) & kinds != 0 && self.object_view(id).colors & colors != 0
             }

@@ -682,6 +682,7 @@ pub enum TargetPredicate {
     /// This exact battlefield incarnation entered during the current turn.
     EnteredBattlefieldThisTurn,
     Basic,
+    Snow,
     CrewedSourceThisTurn,
     SaddledSourceThisTurn,
     ManaValueAtMostLifeGained,
@@ -1613,6 +1614,7 @@ pub enum LibraryRemainder {
 pub enum LibrarySelectionFilter {
     SourceChosenCreatureType,
     Legendary,
+    Snow,
     Nonlegendary,
     /// The physical card has a second full face, including a modal double-faced card.
     DoubleFaced,
@@ -1783,6 +1785,7 @@ impl LibrarySelectionEffect {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum SearchFilter {
     Any,
+    Snow,
     HasDisturb,
     HasFlashback,
     /// Room sharing no effective name with any Room controlled by the searcher.
@@ -1839,6 +1842,7 @@ impl SearchFilter {
     pub(crate) fn matches_with_kinds(self, card: Card, kinds: impl Fn() -> u16 + Copy) -> bool {
         match self {
             Self::Any => true,
+            Self::Snow => card.is_snow(),
             Self::HasDisturb => card.disturb_cost().is_some(),
             Self::HasFlashback => card.flashback_cost().is_some(),
             Self::NoAbilities => !card.has_rules_abilities(),
@@ -2380,6 +2384,7 @@ pub enum EffectChoiceKind {
     },
     /// Non-targeted graveyard return. Optional choices use a shared mana-value budget.
     GraveyardCreatures {
+        kinds: u16,
         maximum: u32,
         total_mana_value: u64,
     },
@@ -5685,6 +5690,11 @@ pub enum Instruction {
     ChooseGraveyardReturnCount(AmountValue),
     /// If possible, choose one creature card within the sampled mana value to return tapped.
     ChooseGraveyardCreatureReturnTappedAtMost(AmountValue),
+    /// Return a card of an allowed permanent kind within the sampled mana value.
+    ChooseGraveyardPermanentReturnAtMost {
+        kinds: u16,
+        amount: AmountValue,
+    },
     /// Choose one of your graveyard creature cards to return with an entry counter.
     ChooseGraveyardReturnWithCounter(CounterKind),
     /// Put one creature card from either graveyard onto the battlefield under your control.
@@ -8355,6 +8365,7 @@ pub enum LiveStatRecipients {
         enchanted_by_controller: bool,
     },
     OtherColoredCreaturesYouControl(ChoiceColor),
+    OtherSnowOrSubtypeCreaturesYouControl(&'static str),
     EquippedCreaturesYouControl,
     ModifiedCreaturesYouControl,
     CreaturesAttackingYou,
@@ -8728,6 +8739,8 @@ pub enum SourceCharacteristicFilter {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StatValue {
     IsDayNight(DayNight),
+    /// Count controlled snow permanents of the specified kinds, or all for zero.
+    ControlledSnow(u16),
     /// Number of times this player completed a dungeon, optionally of one identity.
     DungeonsCompleted(Option<Card>),
     DistinctDungeonsCompleted,
@@ -10942,6 +10955,8 @@ pub enum TriggerCondition {
     ManaSpentBelowValue(&'static TriggerCondition),
     ManaSpentAboveSourcePower(&'static TriggerCondition),
     TreasureManaSpent(&'static TriggerCondition),
+    /// The actual cast paid mana from a snow source matching a color of the spell.
+    SnowManaMatchingSpellColor(&'static TriggerCondition),
     /// Require actual mana spent from sources that produced it as creatures.
     CreatureManaSpent {
         minimum: std::num::NonZeroU64,
@@ -10991,7 +11006,6 @@ pub enum TriggerCondition {
         color: u8,
         minimum: u32,
     },
-    SelfEntersSnowManaSpent,
     Foraged,
     FoodsSacrificed,
     SelfExploits,
@@ -11663,6 +11677,12 @@ impl TriggerCondition {
         self.find_cast_condition(|condition| matches!(condition, Self::TreasureManaSpent(_)))
             .is_some()
     }
+    pub(crate) fn requires_snow_mana_matching_spell_color(self) -> bool {
+        self.find_cast_condition(|condition| {
+            matches!(condition, Self::SnowManaMatchingSpellColor(_))
+        })
+        .is_some()
+    }
     pub(crate) fn cast_mana_value_source_counter(self) -> Option<(CounterKind, u64)> {
         let Self::SpellCastMatchingSourceCounters { kind, offset, .. } =
             self.find_cast_condition(|condition| {
@@ -11692,6 +11712,7 @@ impl TriggerCondition {
                 | Self::ManaSpentBelowValue(event)
                 | Self::ManaSpentAboveSourcePower(event)
                 | Self::TreasureManaSpent(event)
+                | Self::SnowManaMatchingSpellColor(event)
                 | Self::ManaSpent { event, .. }
                 | Self::CreatureManaSpent { event, .. }
                 | Self::When { event, .. }
@@ -11718,6 +11739,7 @@ impl TriggerCondition {
             | Self::CastFromOwnGraveyard(event)
             | Self::PlayFromOutsideOwnHand(event)
             | Self::TreasureManaSpent(event)
+            | Self::SnowManaMatchingSpellColor(event)
             | Self::ManaSpentAboveSourcePower(event)
             | Self::ManaSpentBelowValue(event)
             | Self::ManaSpent { event, .. }
@@ -11750,6 +11772,7 @@ impl TriggerCondition {
             | Self::OncePerIncarnation(event)
             | Self::DuringOpponentsTurn(event)
             | Self::TreasureManaSpent(event)
+            | Self::SnowManaMatchingSpellColor(event)
             | Self::ManaSpentAboveSourcePower(event)
             | Self::ManaSpentBelowValue(event)
             | Self::ManaSpent { event, .. }
@@ -11779,6 +11802,7 @@ impl TriggerCondition {
             | Self::CastFromOwnGraveyard(event)
             | Self::PlayFromOutsideOwnHand(event)
             | Self::TreasureManaSpent(event)
+            | Self::SnowManaMatchingSpellColor(event)
             | Self::ManaSpentAboveSourcePower(event)
             | Self::ManaSpentBelowValue(event)
             | Self::ManaSpent { event, .. }
@@ -11804,6 +11828,7 @@ impl TriggerCondition {
             | Self::CastFromOwnGraveyard(e)
             | Self::PlayFromOutsideOwnHand(e)
             | Self::TreasureManaSpent(e)
+            | Self::SnowManaMatchingSpellColor(e)
             | Self::ManaSpentAboveSourcePower(e)
             | Self::ManaSpentBelowValue(e)
             | Self::CreatureManaSpent { event: e, .. }
@@ -11827,6 +11852,7 @@ impl TriggerCondition {
             | Self::When { event: e, .. }
             | Self::InterveningIf { event: e, .. }
             | Self::TreasureManaSpent(e)
+            | Self::SnowManaMatchingSpellColor(e)
             | Self::ManaSpentAboveSourcePower(e)
             | Self::ManaSpentBelowValue(e)
             | Self::ManaSpent { event: e, .. }
@@ -11847,6 +11873,7 @@ impl TriggerCondition {
             | Self::OncePerTurn(event)
             | Self::OncePerIncarnation(event)
             | Self::TreasureManaSpent(event)
+            | Self::SnowManaMatchingSpellColor(event)
             | Self::ManaSpentAboveSourcePower(event)
             | Self::ManaSpentBelowValue(event)
             | Self::ManaSpent { event, .. }
@@ -11877,6 +11904,7 @@ impl TriggerCondition {
             | Self::When { event, .. }
             | Self::InterveningIf { event, .. }
             | Self::TreasureManaSpent(event)
+            | Self::SnowManaMatchingSpellColor(event)
             | Self::ManaSpentAboveSourcePower(event)
             | Self::ManaSpentBelowValue(event)
             | Self::ManaSpent { event, .. }
@@ -11894,6 +11922,7 @@ impl TriggerCondition {
             | Self::When { event, .. }
             | Self::InterveningIf { event, .. }
             | Self::TreasureManaSpent(event)
+            | Self::SnowManaMatchingSpellColor(event)
             | Self::ManaSpentAboveSourcePower(event)
             | Self::ManaSpentBelowValue(event)
             | Self::ManaSpent { event, .. }

@@ -366,6 +366,7 @@ impl Game {
             | TriggerCondition::OncePerIncarnation(event)
             | TriggerCondition::DuringOpponentsTurn(event)
             | TriggerCondition::TreasureManaSpent(event)
+            | TriggerCondition::SnowManaMatchingSpellColor(event)
             | TriggerCondition::ManaSpentAboveSourcePower(event)
             | TriggerCondition::ManaSpentBelowValue(event)
             | TriggerCondition::ManaSpent { event, .. }
@@ -419,6 +420,7 @@ impl Game {
             | TriggerCondition::OncePerIncarnation(event)
             | TriggerCondition::DuringOpponentsTurn(event)
             | TriggerCondition::TreasureManaSpent(event)
+            | TriggerCondition::SnowManaMatchingSpellColor(event)
             | TriggerCondition::ManaSpentAboveSourcePower(event)
             | TriggerCondition::ManaSpentBelowValue(event)
             | TriggerCondition::ManaSpent { event, .. }

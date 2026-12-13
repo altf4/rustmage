@@ -782,6 +782,7 @@ impl Game {
                 && self.graveyard_target_can_enter(object, player, maximum_mana_value);
         }
         if let EffectChoiceKind::GraveyardCreatures {
+            kinds,
             maximum,
             total_mana_value,
         } = choice.kind.payment_kind()
@@ -793,7 +794,7 @@ impl Game {
             return o.zone == Zone::Graveyard
                 && (o.owner == player || self.graveyard_return_allows_either_owner())
                 && o.is_card()
-                && o.card.is_creature()
+                && self.current_kinds(object.card) & kinds != 0
                 && self.object_ref(object.card) == object
                 && !selected.contains(&object)
                 && selected.len() < maximum as usize
@@ -1590,12 +1591,24 @@ impl Game {
         mana_budget: u64,
         optional: bool,
     ) -> bool {
+        self.start_graveyard_return_for_kinds(item, 1, maximum, mana_budget, optional)
+    }
+
+    pub(super) fn start_graveyard_return_for_kinds(
+        &mut self,
+        item: &SpellView,
+        kinds: u16,
+        maximum: u32,
+        mana_budget: u64,
+        optional: bool,
+    ) -> bool {
         if maximum == 0 {
             return false;
         }
         self.start_effect_choice_inner(
             item,
             EffectChoiceKind::GraveyardCreatures {
+                kinds,
                 maximum,
                 total_mana_value: mana_budget,
             },
@@ -1817,11 +1830,15 @@ impl Game {
                 if let EffectChoiceKind::GraveyardPermanentFromEachPlayer { kinds } = choice.kind {
                     return self.graveyard_return_kind_matches(**r, kinds);
                 }
+                let kinds = match choice.kind {
+                    EffectChoiceKind::GraveyardCreatures { kinds, .. } => kinds,
+                    _ => 1,
+                };
                 self.object_ref(r.card) == **r
                     && self.state.objects[r.card as usize].zone == Zone::Graveyard
                     && (self.state.objects[r.card as usize].owner == player || either_owner)
                     && self.state.objects[r.card as usize].is_card()
-                    && self.state.objects[r.card as usize].card.is_creature()
+                    && self.current_kinds(r.card) & kinds != 0
             })
             .map(|r| {
                 let mut movement = self.entry_move(r.card, Zone::Battlefield, tapped);
@@ -2473,6 +2490,7 @@ impl Game {
                 continue;
             }
             if let EffectChoiceKind::GraveyardCreatures {
+                kinds,
                 maximum,
                 total_mana_value,
             } = kind
@@ -2495,6 +2513,7 @@ impl Game {
                 choice.amount = count;
                 choice.required[player.index()] = count;
                 choice.kind = EffectChoiceKind::GraveyardCreatures {
+                    kinds,
                     maximum: count,
                     total_mana_value,
                 };
