@@ -5238,12 +5238,25 @@ impl<'g> FundingState<'g> {
         {
             return true;
         }
-        // A virtual source departure can restore an ability under layer6.
-        // The total upper bound remains conservative; color/readiness pruning
-        // must not assume the current blanking is permanent for this search.
+        // Paying a mana ability's costs can restore a suppressed ability or
+        // enable a conditional grant. Include its possible colors in the bound.
         if matches!(self.purpose, mana_lots::Purpose::Spell(spell) if improvise::potential(self, spell.card))
             || self.game.state.borrowed_links.is_some()
             || ability_world::CharacteristicWorld::has_ability_removal(self)
+            || self.static_sources().iter().any(|&id| {
+                let source = self.object(id);
+                source.zone == Zone::Battlefield
+                    && source.controller == goal.actor
+                    && source.card.static_ability_groups().iter().any(|group| {
+                        group.fragments.iter().any(|fragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
+                                    | StaticAbilityFragment::SourceConditionalTapMana { .. }
+                            )
+                        })
+                    })
+            })
         {
             let upper = self.possible_color_upper();
             return upper

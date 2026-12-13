@@ -250,16 +250,6 @@ fn an_unavailable_grant_can_become_available_in_the_middle_of_a_projected_paymen
     let bearer = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
     let spell = put(&mut game, p, "Lightning Strike", Zone::Hand);
     let red = tap(game.object_ref(source), bearer, RED);
-    reject(&mut game, red.clone());
-    // Announcing the spell requires discovering the new grant in the projected
-    // position created by paying the other source's tap cost.
-    act(&mut game, Action::AnnounceCast { card: spell });
-    act(
-        &mut game,
-        Action::ChooseTarget {
-            target: Target::Player(p.other()),
-        },
-    );
     let blue = Action::ActivateMana {
         card: source,
         ability: 0,
@@ -267,13 +257,59 @@ fn an_unavailable_grant_can_become_available_in_the_middle_of_a_projected_paymen
         payment: [0; 6],
         counter_payment: Counters::default(),
     };
+    let announce = Action::AnnounceCast { card: spell };
+    reject(&mut game, red.clone());
+
+    let mut unavailable = game.clone();
+    unavailable.state.objects[bearer as usize].tapped = true;
+    assert!(!unavailable.observe(p).actions.contains(&announce));
+    reject(&mut unavailable, announce.clone());
+
+    let mut floated = game.clone();
+    act(&mut floated, blue.clone());
+    assert!(floated.observe(p).actions.contains(&red));
+    act(&mut floated, red.clone());
+    assert_eq!(
+        floated.observe(p).players[p.index()].mana,
+        [0, 1, 0, 1, 0, 0]
+    );
+    cast(&mut floated, spell, Some(Target::Player(p.other())));
+    settle(&mut floated);
+
+    // The announcement must find the same two activations in its payment window.
+    let checkpoint = game.snapshot();
+    let view = game.observe(p);
+    let index = view.actions.iter().position(|a| *a == announce).unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(p, view.revision, index).unwrap();
+    act(&mut game, announce.clone());
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&checkpoint).unwrap();
+    assert_eq!(
+        indexed.apply_index(p, view.revision, index),
+        Err(Error::StaleRevision)
+    );
+    act(&mut indexed, announce);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    assert!(!game.observe(p).actions.contains(&red));
     act(&mut game, blue);
     assert!(game.object_view(source).tapped);
+    assert!(game.observe(p).actions.contains(&red));
     act(&mut game, red);
     pay(&mut game);
     settle(&mut game);
-    assert_eq!(game.state.players[p.other().index()].life, 17);
-    assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    for played in [&game, &floated] {
+        let result = played.observe(p);
+        assert_eq!(result.players[p.other().index()].life, 17);
+        assert_eq!(result.players[p.index()].mana, [0; 6]);
+        assert!(played.object_view(source).tapped && played.object_view(bearer).tapped);
+    }
 }
 
 #[test]
