@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "d37028ea72c4fe9f2b967051b927dc7468edc598d1af3c391db4b9779816aec4",
+  "catalogue_version": "89b295750ccb663a8bf17229d6f25cdb52f426ffc521e826977292a262665267",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8106,
+  "implemented_total": 8111,
   "token_definitions": 323,
   "emblem_definitions": 30,
   "adventure_definitions": 75,
@@ -64146,40 +64146,40 @@
     {
       "name": "Augmenter Pugilist // Echoing Equation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/augmenter_pugilist_echoing_equation.rs",
       "set": "stx"
     },
     {
       "name": "Blex, Vexing Pest // Search for Blex",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/blex_vexing_pest_search_for_blex.rs",
       "set": "stx"
     },
     {
       "name": "Extus, Oriq Overlord // Awaken the Blood Avatar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/extus_oriq_overlord_awaken_the_blood_avatar.rs",
       "set": "stx"
     },
     {
       "name": "Flamescroll Celebrant // Revel in Silence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/flamescroll_celebrant_revel_in_silence.rs",
       "set": "stx"
     },
     {
       "name": "Jadzi, Oracle of Arcavios // Journey to the Oracle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/jadzi_oracle_of_arcavios_journey_to_the_oracle.rs",
       "set": "stx"
     },
