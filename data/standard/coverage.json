@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "bf39125f6d90336f59a4a656e7dd2d6b635121b587f367cc54789c6fbdb81831",
+  "catalogue_version": "96fea871dee9f0a54eec9af74ec0114ddbe21e54d1dbbdcb803d388660fac25e",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8116,
+  "implemented_total": 8120,
   "token_definitions": 323,
   "emblem_definitions": 30,
   "adventure_definitions": 75,
@@ -64186,32 +64186,32 @@
     {
       "name": "Kianne, Dean of Substance // Imbraham, Dean of Theory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/kianne_dean_of_substance_imbraham_dean_of_theory.rs",
       "set": "stx"
     },
     {
       "name": "Mila, Crafty Companion // Lukka, Wayward Bonder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/mila_crafty_companion_lukka_wayward_bonder.rs",
       "set": "stx"
     },
     {
       "name": "Pestilent Cauldron // Restorative Burst",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/pestilent_cauldron_restorative_burst.rs",
       "set": "stx"
     },
     {
       "name": "Plargg, Dean of Chaos // Augusta, Dean of Order",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/plargg_dean_of_chaos_augusta_dean_of_order.rs",
       "set": "stx"
     },
