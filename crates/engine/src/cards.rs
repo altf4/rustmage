@@ -724,6 +724,8 @@ pub enum TargetPredicate {
     Permanent,
     /// A live Equipment is attached to this exact battlefield object.
     Equipped,
+    /// The target is Equipment attached to the exact source of the ability.
+    EquipmentAttachedToSource,
     /// A live Aura, regardless of its controller, is attached to this object.
     Enchanted,
     /// This Aura or Equipment is attached to a creature the ability's controller controls.

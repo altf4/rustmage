@@ -341,10 +341,10 @@ impl Game {
             .get_or_insert_with(|| Box::new(Vec::new()))
             .push(grant);
     }
-    /// Preserve each grant's timestamp and recipient. The player-damage matcher
-    /// determines the dealer from that recipient's characteristics at the event.
-    pub(super) fn temporary_player_damage_trigger_sources(
+    /// Preserve each active grant's exact recipient, slot and timestamp.
+    pub(super) fn temporary_damage_trigger_sources(
         &self,
+        matches: impl Fn(TriggerCondition) -> bool,
     ) -> Vec<(ObjectView, AttachmentTriggerView, usize)> {
         self.state
             .temporary_abilities
@@ -353,11 +353,8 @@ impl Game {
             .filter_map(|grant| {
                 let index = usize::from(grant.ability);
                 let condition = grant.granting_card.triggers()[index].condition.event();
-                if !matches!(
-                    condition,
-                    TriggerCondition::PlayerDamaged { .. }
-                        | TriggerCondition::AttachedDealtCombatDamageToPlayer
-                ) || (!grant.permanent && grant.expires_turn != self.state.turn)
+                if !matches(condition)
+                    || (!grant.permanent && grant.expires_turn != self.state.turn)
                     || !self.on_battlefield(grant.recipient.card)
                     || self.object_ref(grant.recipient.card) != grant.recipient
                 {

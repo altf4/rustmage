@@ -3726,6 +3726,9 @@ impl Game {
                     TargetPredicate::NoAbilities => !self.object_has_rules_abilities(id),
                     TargetPredicate::Suspected => world.suspected(id),
                     TargetPredicate::Equipped => world.equipped(id),
+                    TargetPredicate::EquipmentAttachedToSource => {
+                        world.equipment_attached_to(id, source)
+                    }
                     TargetPredicate::AuraOrEquipmentAttachedToControlledCreature => {
                         (world.is_aura(id) || world.is_equipment(id))
                             && object.attached_to.is_some_and(|bearer| {

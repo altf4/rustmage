@@ -174,7 +174,14 @@ impl Game {
 
     /// CR 120.4b: capture actual damage after prevention and before its results.
     pub(super) fn source_damage_triggers(&mut self, events: &[DamageEvent]) {
-        if self.state.damage_sources.is_empty() {
+        let granted = self.temporary_damage_trigger_sources(|condition| {
+            condition.minimum_dealt_damage().is_some()
+                || matches!(
+                    condition,
+                    TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
+                )
+        });
+        if self.state.damage_sources.is_empty() && granted.is_empty() {
             return;
         }
         let mut hits = std::collections::BTreeMap::<
@@ -189,10 +196,22 @@ impl Game {
             {
                 continue;
             }
-            let wants_total = self.has_trigger(reference.card, |ability| {
-                ability.condition.minimum_dealt_damage().is_some()
-            });
-            let wants_recipients = self.has_trigger(reference.card, |ability| {
+            let mut grants = granted
+                .iter()
+                .filter(|(recipient, _, _)| recipient.reference == reference)
+                .map(|(_, grant, slot)| grant.granting_card.triggers()[*slot].condition.event());
+            let wants_total = grants
+                .clone()
+                .any(|condition| condition.minimum_dealt_damage().is_some())
+                || self.has_trigger(reference.card, |ability| {
+                    ability.condition.minimum_dealt_damage().is_some()
+                });
+            let wants_recipients = grants.any(|condition| {
+                matches!(
+                    condition,
+                    TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
+                )
+            }) || self.has_trigger(reference.card, |ability| {
                 matches!(
                     ability.condition.event(),
                     TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
@@ -217,13 +236,28 @@ impl Game {
         }
         for (reference, (amount, recipients)) in hits {
             let source = self.object_view(reference.card);
-            for (index, ability) in source.trigger_templates() {
+            let templates = source
+                .trigger_templates()
+                .map(|(index, ability)| (index, ability, None))
+                .chain(
+                    granted
+                        .iter()
+                        .filter(|(recipient, _, _)| recipient.reference == reference)
+                        .map(|(_, grant, index)| {
+                            (
+                                *index,
+                                &grant.granting_card.triggers()[*index],
+                                Some(*grant),
+                            )
+                        }),
+                );
+            for (index, ability, grant) in templates {
                 if let TriggerCondition::SourceDealtDamageToCreatureSubtype(subtype) =
                     ability.condition.event()
                 {
                     for &recipient in &recipients {
                         if self.has_subtype(recipient.card, subtype)
-                            && self.queue_trigger(&source, index)
+                            && self.queue_trigger_from(&source, index, grant.map(Box::new))
                         {
                             self.state
                                 .pending_triggers
@@ -237,7 +271,7 @@ impl Game {
                     .condition
                     .minimum_dealt_damage()
                     .is_some_and(|minimum| amount >= minimum)
-                    && self.queue_trigger(&source, index)
+                    && self.queue_trigger_from(&source, index, grant.map(Box::new))
                 {
                     self.state
                         .pending_triggers
@@ -422,7 +456,13 @@ impl Game {
             .chain(
                 self.controlled_player_damage_trigger_sources()
                     .into_iter()
-                    .chain(self.temporary_player_damage_trigger_sources())
+                    .chain(self.temporary_damage_trigger_sources(|condition| {
+                        matches!(
+                            condition,
+                            TriggerCondition::PlayerDamaged { .. }
+                                | TriggerCondition::AttachedDealtCombatDamageToPlayer
+                        )
+                    }))
                     .map(|(source, grant, ability)| (source, Some(grant), Some(ability))),
             );
         for (source, grant, exact_ability) in sources {
