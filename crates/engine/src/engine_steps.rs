@@ -395,10 +395,13 @@ impl Game {
                 value: StatValue::AttachedPermanentHasColor(color),
                 minimum,
                 maximum,
-            } if self.object_ref(source.card) != source => {
-                // The departed Aura identifies the recipient by LKI. That permanent's
-                // characteristics are still read at resolution (CR 303.4m, 608.2h).
-                let value = i128::from(attachment_lki.is_some_and(|recipient| {
+            } => {
+                let attachment = equipment::current_or_last_attachment(
+                    &self.state.objects,
+                    source,
+                    attachment_lki,
+                );
+                let value = i128::from(attachment.is_some_and(|recipient| {
                     self.on_battlefield(recipient.card)
                         && self.object_ref(recipient.card) == recipient
                         && self.colors(recipient.card) & (1 << color.index()) != 0
