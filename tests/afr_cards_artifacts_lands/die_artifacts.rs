@@ -1,5 +1,5 @@
-use rustmage_core::rng::Rng;
 use crate::support::*;
+use rustmage_core::rng::Rng;
 use rustmage_core::{cards::*, engine::*};
 
 fn pass_pair(game: &mut Game) {

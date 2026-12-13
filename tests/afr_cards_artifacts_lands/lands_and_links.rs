@@ -300,11 +300,9 @@ fn reactivation_replaces_the_positive_x_base_and_preserves_land_mana_until_clean
             assert_eq!(view.colors, 16);
             assert!(g.has_subtype(land, "Hydra"));
             assert_eq!(stats(&g, land), (i128::from(x), i128::from(x)));
-            assert!(
-                g.legal_actions()
-                    .iter()
-                    .any(|a| matches!(a, Action::ActivateMana { card, ability: 0, .. } if *card == land))
-            );
+            assert!(g.legal_actions().iter().any(
+                |a| matches!(a, Action::ActivateMana { card, ability: 0, .. } if *card == land)
+            ));
         }
         g.finish_cleanup();
         assert_eq!(g.object_view(land).kinds & 3, 2);
