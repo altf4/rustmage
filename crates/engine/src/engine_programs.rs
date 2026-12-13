@@ -9488,12 +9488,26 @@ impl Game {
                     } else {
                         ExilePlayExpiry::EndOfNextTurn
                     };
-                    self.grant_remembered_exile_allowance(&item, play, expiry, 1, false);
+                    let allowed = if play {
+                        exile_allowances::AllowedUse::Play
+                    } else {
+                        exile_allowances::AllowedUse::InstantSorcery
+                    };
+                    self.grant_remembered_exile_allowance(&item, allowed, expiry, 1, false);
+                }
+                Instruction::GrantRememberedExileCastThenExile => {
+                    self.grant_remembered_exile_allowance(
+                        &item,
+                        exile_allowances::AllowedUse::CastThenExile,
+                        ExilePlayExpiry::Turn(self.state.turn),
+                        1,
+                        false,
+                    );
                 }
                 Instruction::GrantRememberedPlayWhileSourceControlled => {
                     self.grant_remembered_exile_allowance(
                         &item,
-                        true,
+                        exile_allowances::AllowedUse::Play,
                         ExilePlayExpiry::WhileSourceControlled,
                         1,
                         false,
@@ -9511,7 +9525,7 @@ impl Game {
                     };
                     self.grant_remembered_exile_allowance(
                         &item,
-                        true,
+                        exile_allowances::AllowedUse::Play,
                         expiry,
                         limit,
                         life_instead_of_mana,
@@ -9677,7 +9691,10 @@ impl Game {
                     }
                 }
                 Instruction::ExileRandomGraveyardRemember(amount) => {
-                    self.exile_random_graveyard_remember(item.controller, amount);
+                    self.exile_random_graveyard_remember(item.controller, amount, CastFilter::Any);
+                }
+                Instruction::ExileRandomMatchingGraveyardRemember { filter, amount } => {
+                    self.exile_random_graveyard_remember(item.controller, amount, filter);
                 }
                 Instruction::ExileRandomGraveyardCardLinked(filter) => {
                     self.exile_random_graveyard_card_linked(&item, filter);
@@ -10098,6 +10115,13 @@ impl Game {
                 }
                 Instruction::CastLibraryTopUpToAttackingPower(amount) => {
                     self.cast_library_by_attacking_power(&item, amount);
+                    return;
+                }
+                Instruction::CastLibraryTopUpToSourcePower {
+                    amount,
+                    spell_kinds,
+                } => {
+                    self.cast_library_by_source_power(&item, amount, spell_kinds);
                     return;
                 }
                 Instruction::CastLibraryTopBelowManaValue(amount) => {

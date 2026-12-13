@@ -502,8 +502,14 @@ impl Game {
             .then(|| exiled.card.front_face())
     }
 
-    pub(super) fn exile_random_graveyard_remember(&mut self, player: Player, amount: u16) {
-        let cards = self.random_graveyard_cards(player, usize::from(amount), |_| true);
+    pub(super) fn exile_random_graveyard_remember(
+        &mut self,
+        player: Player,
+        amount: u16,
+        filter: CastFilter,
+    ) {
+        let cards =
+            self.random_graveyard_cards(player, usize::from(amount), |card| filter.matches(card));
         let events = self.move_objects_raw(&cards, Zone::Exile);
         self.state.resolving.as_mut().unwrap().milled = events
             .iter()

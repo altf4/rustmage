@@ -37,18 +37,29 @@ impl Game {
             .map(|a| self.stats(a.card).power)
             .max()
             .unwrap_or(0);
-        let maximum_mana_value = if greatest_power < 0 {
-            Some(0)
-        } else {
-            u64::try_from(greatest_power)
-                .ok()
-                .and_then(|n| n.checked_add(1))
-        };
         self.offer_library_cast_look(
             player,
             u128::from(amount),
-            maximum_mana_value,
+            power_ceiling(greatest_power),
             greatest_power,
+            0,
+            false,
+        );
+    }
+
+    pub(super) fn cast_library_by_source_power(
+        &mut self,
+        item: &SpellView,
+        amount: u16,
+        spell_kinds: u8,
+    ) {
+        let power = self.signed_source_power(item);
+        self.offer_library_cast_look(
+            item.controller,
+            u128::from(amount),
+            power_ceiling(power),
+            0,
+            spell_kinds,
             false,
         );
     }
@@ -61,7 +72,7 @@ impl Game {
         if amount == 0 || self.state.players[player.index()].library.is_empty() {
             return false;
         }
-        self.offer_library_cast_look(player, amount, u64::try_from(amount).ok(), 0, false);
+        self.offer_library_cast_look(player, amount, u64::try_from(amount).ok(), 0, 0, false);
         true
     }
 
@@ -76,7 +87,7 @@ impl Game {
         let exclusive_maximum = u64::try_from(maximum)
             .ok()
             .and_then(|amount| amount.checked_add(1));
-        self.offer_library_cast_look(player, 1, exclusive_maximum, 0, true);
+        self.offer_library_cast_look(player, 1, exclusive_maximum, 0, 0, true);
         true
     }
 
@@ -86,6 +97,7 @@ impl Game {
         amount: u128,
         maximum_mana_value: Option<u64>,
         greatest_power: i128,
+        spell_kinds: u8,
         play_or_hand: bool,
     ) {
         let objects = exile::top_library_cards(self, player, amount)
@@ -107,7 +119,7 @@ impl Game {
             permanent_spell_only: false,
             uncast_to_hand: play_or_hand,
             siege_transformed: false,
-            spell_kinds: 0,
+            spell_kinds,
             paid: None,
             casts_remaining: Some(1),
             pending_cast: None,
@@ -205,5 +217,15 @@ impl Game {
                 .map(|r| self.object_view(r.card))
                 .collect(),
         })
+    }
+}
+
+// Offers compare face mana value to an exclusive bound; even a zero-cost spell
+// is above a negative power, and every representable face is at most u64::MAX.
+fn power_ceiling(power: i128) -> Option<u64> {
+    if power < 0 {
+        Some(0)
+    } else {
+        u64::try_from(power).ok().and_then(|n| n.checked_add(1))
     }
 }

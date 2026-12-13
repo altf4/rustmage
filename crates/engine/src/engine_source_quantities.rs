@@ -68,7 +68,8 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             Instruction::DrawIfLifeAtLeastSourceNote | Instruction::NoteControllerLife => {
                 result.noted_life = true
             }
-            Instruction::CreateTokenSizedFromSourcePower { .. } => result.power = true,
+            Instruction::CreateTokenSizedFromSourcePower { .. }
+            | Instruction::CastLibraryTopUpToSourcePower { .. } => result.power = true,
             Instruction::Modal(modes)
             | Instruction::ModalOnce(modes)
             | Instruction::ModalOncePerTurn(modes)

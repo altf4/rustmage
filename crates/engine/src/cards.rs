@@ -3759,6 +3759,8 @@ pub enum Instruction {
     /// Allow a single ordinary instant or sorcery cast from the exact remembered
     /// exiles through the end of the controller's next turn.
     GrantRememberedExileSpellAllowance,
+    /// Cast one of the remembered cards this turn with a graveyard replacement on that chosen route.
+    GrantRememberedExileCastThenExile,
     /// Allow one ordinary play from the remembered exile batch until your next end step.
     GrantRememberedExilePlayAllowanceUntilNextEndStep,
     /// Share a finite number of plays among the exact exiles of this resolution.
@@ -4305,6 +4307,11 @@ pub enum Instruction {
     ExileRandomGraveyardPlayThisTurn,
     /// Exile up to this many random own graveyard cards together and remember the actual exiles.
     ExileRandomGraveyardRemember(u16),
+    /// Exile a random matching own graveyard card, retaining only its exact successful arrival.
+    ExileRandomMatchingGraveyardRemember {
+        filter: CastFilter,
+        amount: u16,
+    },
     /// Uniformly exile one qualifying graveyard card linked to this exact source.
     ExileRandomGraveyardCardLinked(SearchFilter),
     /// Copy each exact linked exile card and offer any number of the copies as free casts.
@@ -6024,6 +6031,11 @@ pub enum Instruction {
     /// Privately look, optionally take a card, then put any remaining lands in tapped and put the rest in the graveyard.
     LookTopOneToHandThenLandsTapped(AmountValue),
     CastLibraryTopUpToAttackingPower(u16),
+    /// Privately look and cast a qualifying spell face with mana value at most this source's power.
+    CastLibraryTopUpToSourcePower {
+        amount: u16,
+        spell_kinds: u8,
+    },
     /// Look at that many top cards and offer a free cast with strictly lower mana value.
     CastLibraryTopBelowManaValue(AmountValue),
     /// Privately look at the top card, allow one land play or a free spell
