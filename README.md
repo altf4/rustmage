@@ -111,8 +111,6 @@ Frozen tabletop/MTGO snapshot as of **2026-11-14**.
 
 `██████████░░░░░░░░░░`
 
-All 266 Adventures in the Forgotten Realms cards are implemented for Pioneer and Modern, including nine previously supported reprints.
-
 Tabletop snapshot through **2026-10-15**.
 
 ## Modern tracker
