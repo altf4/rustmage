@@ -670,9 +670,8 @@ impl Game {
                 !choice.defer_shuffle,
                 "a top search must shuffle before setting the top"
             );
-            // Searching does not change the found card's zone or incarnation.
-            // Reveal and shuffle are one committed action; only the final known
-            // top is public, never the rest of the private search/selection.
+            // Searching leaves the found card in its original incarnation. The
+            // searcher witnesses the final top even when it was not revealed.
             if self.state.players[player.index()].library.len() > 1 {
                 self.forget_library_top(player);
             }
@@ -683,10 +682,13 @@ impl Game {
                 library.remove(position);
                 library.push(id);
             }
-            if choice.spec.reveal
-                && let Some(&id) = choice.selected.last()
-            {
-                self.remember_library_top(player, self.object_ref(id));
+            if let Some(&id) = choice.selected.last() {
+                let top = self.object_ref(id);
+                if choice.spec.reveal {
+                    self.remember_library_top(player, top);
+                } else {
+                    self.remember_private_library_top(player, player, top);
+                }
             }
             self.run_program();
             return;
