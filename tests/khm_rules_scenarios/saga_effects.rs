@@ -1,7 +1,5 @@
 //! Resolution-created damage replacements and selections made by Saga chapters.
-#[path = "saga_effects_harald.rs"]
 mod harald;
-#[path = "saga_effects_invasion.rs"]
 mod invasion;
 use crate::support::*;
 use rustmage as _;
