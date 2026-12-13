@@ -189,6 +189,10 @@ fn check_privacy(view: &Observation) {
     {
         if choice.simultaneous_look {
             assert!(
+                choice.other_private_look.is_empty(),
+                "nonactor saw both private library looks"
+            );
+            assert!(
                 choice
                     .remaining
                     .iter()
