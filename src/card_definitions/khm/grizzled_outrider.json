@@ -1,0 +1,51 @@
+{
+  "name": "Grizzled Outrider",
+  "catalogue_id": 9164,
+  "oracle_id": "0d3d0da2-73fe-4f8a-b13c-23981eb7e2ee",
+  "facts_sha256": "d89c70db47e889254aa15016fa99dfce40c39440b5ab2402e4cb1915802cbaf0",
+  "physical_metadata_sha256": "5ee9ca85f4e22b6584d1a351b038be26db1b16cde672ebad25b6de269c755b13",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GrizzledOutrider.java",
+  "java_sha256": "e2db635178b4834550eaf0e1463b4f155da2bc9ea5d8b8d56325ddfa4606f768",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
+  "rules_tests": "tests/khm_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "4a1d4473-5317-4bdd-9cb9-93670acf52e9",
+    "set": "khm",
+    "collector_number": "173",
+    "uri": "https://scryfall.com/card/khm/173/grizzled-outrider?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4a1d4473-5317-4bdd-9cb9-93670acf52e9",
+    "type_line": "Creature — Elf Warrior",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "77b78db6617956f91e6fc756fef1bbbcc62ca4f01896ca40671bf61d03adc30c"
+  },
+  "has_rules_abilities": false
+}

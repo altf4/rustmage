@@ -1,0 +1,60 @@
+{
+  "name": "Blightstep Pathway // Searstep Pathway",
+  "catalogue_id": 9243,
+  "oracle_id": "e580a229-e800-4746-9d37-c32fcef8de28",
+  "facts_sha256": "0553b21cb012139bde7ab652f514d7490d441c961fbdd7a99b97a1704d3d7944",
+  "physical_metadata_sha256": "b07169b763c9c9ee8145c07df4a48f99a1033a046e0c1c96989b32b289d65b8c",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BlightstepPathway.java",
+  "java_sha256": "d27c4c09c950e6347dfd982e326cf83d08ed1f7f39dee2e10aa1ff75677d7ccc",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/ModalDoubleFacedCard.java",
+      "sha256": "e5f3411b714da1f2b68d5003bc2bb7ef39a1fafbd3fef94fb69fdef21a8d0edb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
+  "rules_tests": "tests/khm_cards_remaining.rs",
+  "scryfall_reference": {
+    "scryfall_id": "0ce39a19-f51d-4a35-ae80-5b82eb15fcff",
+    "set": "khm",
+    "collector_number": "252",
+    "uri": "https://scryfall.com/card/khm/252/blightstep-pathway-searstep-pathway?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0ce39a19-f51d-4a35-ae80-5b82eb15fcff",
+    "type_line": "Land",
+    "oracle_text_sha256": "e3446c7d22984e1351857f3f0ab45968e28560005151f755d78cd03cd7234fdd",
+    "response_sha256": "277c9e8814fcf3c37101e92a11ac7e45781504cede5bac08188827c2b5d9285c"
+  },
+  "oracle_face": {
+    "oracle_id": "e580a229-e800-4746-9d37-c32fcef8de28",
+    "index": 0,
+    "sha256": "02ceceb92dbc235261623f74b87c799e7b14401c0c198b5f242e979350e448ca"
+  }
+}

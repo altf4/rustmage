@@ -1,0 +1,45 @@
+{
+  "name": "@token/khm-replicated-ring",
+  "catalogue_id": 9304,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "f88857d51b0a5f070cc5df468b44733182c5c3fd8e10d20acbf37e012fbee75a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/ReplicatedRingToken.java",
+  "java_sha256": "473e13e26881026247d497edf48d947c0f2f1bb6dc4f0cd26aeb5794fa69b413",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorManaAbility.java",
+      "sha256": "00c9d147d7ae5aea30cf0213451ea9b3e4e78819226fe14ed5569c25549a8a11"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
+  "rules_tests": "tests/khm_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "b3ce1236-ec2f-4cd1-9701-ba6ead74c220",
+    "set": "tkhm",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/tkhm/18/replicated-ring?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b3ce1236-ec2f-4cd1-9701-ba6ead74c220",
+    "type_line": "Token Snow Artifact",
+    "oracle_text_sha256": "8f936f93056579215d4375dd86511c58e9c0a1a079579b6cea430d5f87bfcec0",
+    "response_sha256": "9bdb9e55f789fe3fcbc02de8b52f41ff643f47d363a927162e44bdf308167064"
+  }
+}

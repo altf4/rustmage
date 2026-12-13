@@ -57,6 +57,7 @@ dependencies = [
  "rustmage-cards-hoc",
  "rustmage-cards-inr",
  "rustmage-cards-jmp",
+ "rustmage-cards-khm",
  "rustmage-cards-lcc",
  "rustmage-cards-lci",
  "rustmage-cards-legacy",
@@ -236,6 +237,13 @@ dependencies = [
 
 [[package]]
 name = "rustmage-cards-jmp"
+version = "0.1.0"
+dependencies = [
+ "rustmage-core",
+]
+
+[[package]]
+name = "rustmage-cards-khm"
 version = "0.1.0"
 dependencies = [
  "rustmage-core",
