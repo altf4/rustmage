@@ -715,3 +715,49 @@ fn a_returned_ring_uses_the_departed_incarnations_last_counter_total_without_cha
         assert_eq!(created_rings(&game, p), if at_eight { 8 } else { 0 });
     }
 }
+
+#[test]
+fn opposing_vorinclex_effects_let_the_affected_player_choose_zero_or_one_poison() {
+    const POISON: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::AddPoison(PlayerSet::Opponent, 1)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let provider = identity("Short Bow");
+    let opt = identity("Opt");
+    let _rules = fixture_rules::activate(&[(provider, &PRAETOR), (opt, &POISON)]);
+    let active = Player::P0;
+    for placer in [active, active.other()] {
+        let affected = placer.other();
+        let mut game = scenario(active);
+        let doubling = spawn(&mut game, placer, provider, Zone::Battlefield);
+        let halving = spawn(&mut game, affected, provider, Zone::Battlefield);
+        let spell = spawn(&mut game, placer, opt, Zone::Hand);
+        priority(&mut game, placer);
+        cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.actor(), Some(affected));
+        let checkpoint = game.snapshot();
+        for double_first in [false, true] {
+            game.restore(&checkpoint).unwrap();
+            let (first, slot) = if double_first {
+                (doubling, 0)
+            } else {
+                (halving, 1)
+            };
+            choose_replacement(&mut game, first, slot);
+            settle(&mut game);
+            assert_eq!(
+                game.state.players[affected.index()].player_counter(PlayerCounterKind::Poison),
+                u64::from(double_first)
+            );
+            assert_eq!(
+                game.state.players[placer.index()].player_counter(PlayerCounterKind::Poison),
+                0
+            );
+        }
+    }
+}
