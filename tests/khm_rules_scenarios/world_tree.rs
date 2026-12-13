@@ -269,3 +269,37 @@ fn any_number_of_god_cards_are_found_privately_and_only_permanents_enter_togethe
         }
     }
 }
+
+#[test]
+fn permanent_entry_uses_the_incoming_definition_when_physical_types_are_mixed() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let virtue = put(
+        &mut game,
+        p,
+        "Virtue of Persistence // Locthwain Scorn",
+        Zone::Graveyard,
+    );
+    let origins = put(
+        &mut game,
+        p,
+        "Esper Origins // Summon: Esper Maduin",
+        Zone::Graveyard,
+    );
+
+    let mut direct = game.clone();
+    direct.move_object(virtue, Zone::Battlefield);
+    direct.move_object(origins, Zone::Battlefield);
+    assert_eq!(direct.object_view(virtue).zone, Zone::Battlefield);
+    assert_eq!(direct.object_view(origins).zone, Zone::Graveyard);
+
+    game.stage_entries(
+        vec![
+            game.entry_move(virtue, Zone::Battlefield, false),
+            game.entry_move(origins, Zone::Battlefield, false),
+        ],
+        None,
+    );
+    assert_eq!(game.object_view(virtue).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(origins).zone, Zone::Graveyard);
+}
