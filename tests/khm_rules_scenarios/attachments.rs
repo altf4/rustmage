@@ -297,7 +297,17 @@ fn equipment_ability_loss_and_acquisition_follow_their_own_timestamps() {
     settle(&mut blank_gear);
     assert_creature(&blank_gear, bear, (3, 3), true);
     let mut blank_aura = g.clone();
-    enchant(&mut blank_aura, "Witness Protection", rune);
+    let blank = put(&mut blank_aura, p, "Witness Protection", Zone::Hand);
+    cast(&mut blank_aura, blank, Some(Target::Card(rune)));
+    settle(&mut blank_aura);
+    // Losing enchant makes the Rune an illegally attached Aura. Its departure
+    // then leaves the ability-removing Aura unattached in the next SBA check.
+    assert_eq!(blank_aura.object_view(rune).zone, Zone::Graveyard);
+    assert_eq!(blank_aura.object_view(blank).zone, Zone::Graveyard);
+    assert_eq!(
+        blank_aura.object_view(gear).attached_to,
+        Some(blank_aura.object_ref(bear))
+    );
     assert_creature(&blank_aura, bear, (2, 2), false);
     enchant(&mut g, "Stasis Field", bear);
     assert_creature(&g, bear, (3, 3), false);
