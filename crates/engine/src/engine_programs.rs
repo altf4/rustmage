@@ -13637,10 +13637,19 @@ impl Game {
                 Instruction::ReturnGraveyardWithDelayedSacrifice(filter) => {
                     self.return_graveyard_with_delayed_sacrifice(&item, filter);
                 }
+                Instruction::ReturnGraveyardTargetsWithKeywordsUntilEndTurn(keywords) => {
+                    let moves = self.graveyard_target_entries_with_keywords(&item, keywords, false);
+                    self.stage_entries(moves, None);
+                }
                 Instruction::ReturnGraveyardTargetsWithHasteAndDelayedSacrifice {
                     permanent_haste,
                 } => {
-                    self.return_targets_with_haste_and_delayed_sacrifice(&item, permanent_haste);
+                    let moves = self.graveyard_target_entries_with_keywords(
+                        &item,
+                        Keywords::HASTE,
+                        permanent_haste,
+                    );
+                    self.stage_entries_with_delayed_sacrifice(moves, &item);
                 }
                 Instruction::ReturnGraveyardEquipmentAttachedToSource => {
                     self.return_equipment_targets_attached_to_source(&item);
