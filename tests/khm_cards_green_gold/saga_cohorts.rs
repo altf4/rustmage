@@ -245,13 +245,15 @@ fn impostor_allows_friendly_or_opposing_counters_then_chooses_a_greatest_opposin
         },
     );
     choose_target(&mut g, Target::Player(p.other()));
-    passes(&mut g);
-    let pick = effect_object(&g, large);
-    if g.legal_actions().contains(&pick) {
-        let bad = effect_object(&g, weak);
-        reject(&mut g, bad);
-        act(&mut g, pick);
-    }
+    let pick = Action::SelectResolutionExile {
+        object: g.object_ref(large),
+    };
+    reach(&mut g, &pick);
+    let ineligible = Action::SelectResolutionExile {
+        object: g.object_ref(weak),
+    };
+    reject(&mut g, ineligible);
+    act(&mut g, pick);
     settle(&mut g);
     assert_eq!(g.object_view(large).zone, Zone::Exile);
     assert!(g.on_battlefield(weak));

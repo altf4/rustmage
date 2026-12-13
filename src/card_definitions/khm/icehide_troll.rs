@@ -4,7 +4,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
         cost: ActivationCost {
-            generic: 2,
             mana_component: true,
             ..ActivationCost::ZERO
         },
