@@ -97,10 +97,19 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             }
             Instruction::SetPermanentGroupBaseStats {
                 power, toughness, ..
+            }
+            | Instruction::SetResolvedBaseStats {
+                power, toughness, ..
             } => {
                 result.power |= [power, toughness].contains(&Some(ResolvedStatValue::SourcePower));
                 result.toughness |=
                     [power, toughness].contains(&Some(ResolvedStatValue::SourceToughness));
+            }
+            Instruction::CreateSizedAttackingToken { size: value, .. }
+            | Instruction::GrowResolved { value, .. }
+            | Instruction::IfResolvedStatAtLeast { value, .. } => {
+                result.power |= value == ResolvedStatValue::SourcePower;
+                result.toughness |= value == ResolvedStatValue::SourceToughness;
             }
             Instruction::SetBaseStatsFromSource { .. }
             | Instruction::AnimateTargetsWithSourceStats(_) => {

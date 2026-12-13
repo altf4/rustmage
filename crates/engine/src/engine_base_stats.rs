@@ -220,12 +220,10 @@ impl Game {
                         .as_ref()
                         .and_then(|facts| if power { facts.power } else { facts.toughness });
                     Some(departed.unwrap_or_else(|| {
-                        if !source.facts.is_creature() {
-                            0
-                        } else if power {
+                        if power && source.facts.is_creature() {
                             source.facts.power
                         } else {
-                            source.facts.toughness
+                            0
                         }
                     }))
                 }
