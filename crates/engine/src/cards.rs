@@ -6426,6 +6426,8 @@ pub enum Instruction {
     },
     /// Remove every counter of this kind from the exact battlefield source.
     RemoveAllSourceCounters(CounterKind),
+    /// Remove this kind from the exact source and exile other nonlands up to the number removed.
+    RemoveAllSourceCountersExileOtherNonlands(CounterKind),
     /// Offer to pay by removing exactly this many counters from the exact source.
     /// On decline or when unable to pay, skip the given number of instructions.
     MayPaySourceCounters {

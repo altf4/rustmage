@@ -189,6 +189,23 @@ impl Game {
             amount,
         );
     }
+    /// Remove a kind from the exact battlefield source and return the amount removed.
+    pub(super) fn remove_all_source_counters(
+        &mut self,
+        item: &SpellView,
+        kind: CounterKind,
+    ) -> u64 {
+        let Some(source) = item.source else {
+            return 0;
+        };
+        if !self.on_battlefield(source.id) || self.object_ref(source.id) != source.object {
+            return 0;
+        }
+        let before = self.counter_count(source.id, kind);
+        self.pay_counters(source.id, &Counters::of(kind, before));
+        before - self.counter_count(source.id, kind)
+    }
+
     /// Clear counters by instruction, as distinct from changing incarnation.
     pub(super) fn remove_all_counters(&mut self, id: CardId) {
         let amounts = self.counter_amounts(id);

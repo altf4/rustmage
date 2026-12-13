@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const HALF: ReplacementSpec = ReplacementSpec::HalveCountersPlacedByOpponents;
@@ -246,4 +246,170 @@ fn halving_applies_to_entry_and_a_positive_loyalty_cost_that_becomes_zero() {
     assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 2);
     assert_eq!(game.state.players[p.index()].life, 22);
     reject(&mut game, activation);
+}
+
+const SWEEP: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::Expression {
+                value: StatValue::SourceCounters(CounterKind::PlusOne),
+                minimum: Some(1),
+                maximum: None,
+            },
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::MayRemoveSourceCounter {
+                kind: CounterKind::PlusOne,
+                skip: 1,
+            },
+            Instruction::RemoveAllSourceCountersExileOtherNonlands(CounterKind::PlusOne),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const EXTRA_COUNTER: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[Instruction::PutCounters {
+            subject: Subject::Targets,
+            kind: CounterKind::PlusOne,
+            amount: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const MAKE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::CreateTokens {
+            token: Card::from_catalogue_id(5302),
+            amount: 1,
+            tapped: false,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn begin_upkeep(game: &mut Game) {
+    game.begin_step(Step::Upkeep);
+    game.give_priority();
+    game.prepare_triggers();
+}
+fn optional_choice(game: &mut Game) {
+    for _ in 0..12 {
+        if game
+            .legal_actions()
+            .contains(&Action::ChooseOptional { accept: true })
+        {
+            return;
+        }
+        assert!(!game.state.stack.is_empty());
+        act(game, Action::Pass);
+    }
+    panic!("optional resolution choice never appeared");
+}
+
+#[test]
+fn sarulf_resolves_with_the_live_counter_total_and_exiles_the_complete_nonland_cohort() {
+    let p = Player::P1;
+    let opt = identity("Opt");
+    let _scope = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &SWEEP),
+        (opt, &EXTRA_COUNTER),
+        (Card::Shock, &MAKE),
+    ]);
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    let cheap = put(&mut game, p, "Goblin Piker", Zone::Battlefield);
+    let three = spawn(
+        &mut game,
+        p.other(),
+        identity("Spelunking"),
+        Zone::Battlefield,
+    );
+    let four = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let land = put(&mut game, p.other(), "Forest", Zone::Battlefield);
+    let extra = spawn(&mut game, p, opt, Zone::Hand);
+    let make = spawn(&mut game, p, Card::Shock, Zone::Hand);
+    cast(&mut game, make, None);
+    settle(&mut game);
+    let token = game
+        .state
+        .objects
+        .iter()
+        .position(|object| object.zone == Zone::Battlefield && object.is_token())
+        .unwrap() as CardId;
+    game.add_counter(source, CounterKind::PlusOne, 2);
+    game.add_counter(source, CounterKind::Charge, 4);
+    begin_upkeep(&mut game);
+    assert_eq!(game.state.stack.len(), 1);
+    cast(&mut game, extra, Some(Target::Card(source)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.counter_count(source, CounterKind::PlusOne), 3);
+    optional_choice(&mut game);
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    settle(&mut declined);
+    assert_eq!(declined.counter_count(source, CounterKind::PlusOne), 3);
+    assert_eq!(declined.object_view(three).zone, Zone::Battlefield);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    settle(&mut game);
+    assert_eq!(game.counter_count(source, CounterKind::PlusOne), 0);
+    assert_eq!(game.counter_count(source, CounterKind::Charge), 4);
+    for survivor in [source, land, four] {
+        assert_eq!(game.object_view(survivor).zone, Zone::Battlefield);
+    }
+    for exiled in [cheap, three] {
+        assert_eq!(game.object_view(exiled).zone, Zone::Exile);
+    }
+    assert_ne!(game.object_view(token).zone, Zone::Battlefield);
+}
+
+#[test]
+fn a_counterless_or_departed_source_cannot_offer_or_pay_sarulfs_cost() {
+    let p = Player::P0;
+    let opt = identity("Opt");
+    const BLINK: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::Creature),
+            &[Instruction::BlinkImmediately {
+                counter: None,
+                tapped: false,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    const REMOVE: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::Creature),
+            &[Instruction::RemoveAllCountersFrom(Subject::Targets)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &SWEEP),
+        (opt, &BLINK),
+        (Card::Shock, &REMOVE),
+    ]);
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    let survivor = put(&mut game, p.other(), "Llanowar Elves", Zone::Battlefield);
+    begin_upkeep(&mut game);
+    assert!(game.state.stack.is_empty());
+    game.add_counter(source, CounterKind::PlusOne, 2);
+    begin_upkeep(&mut game);
+    for response in [opt, Card::Shock] {
+        let mut branch = game.clone();
+        let spell = spawn(&mut branch, p, response, Zone::Hand);
+        cast(&mut branch, spell, Some(Target::Card(source)));
+        settle(&mut branch);
+        assert_eq!(branch.counter_count(source, CounterKind::PlusOne), 0);
+        assert_eq!(branch.object_view(survivor).zone, Zone::Battlefield);
+        assert!(branch.state.stack.is_empty());
+    }
 }

@@ -489,6 +489,26 @@ impl Game {
         self.move_battlefield_ids(ids, false);
     }
 
+    pub(super) fn exile_other_nonlands_at_most(&mut self, item: &SpellView, maximum: u64) {
+        let source = item.source.expect("counter removal has a source").object;
+        let world = self.characteristic_query();
+        let ids = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.zone == Zone::Battlefield
+                    && world.reference(id) != source
+                    && world.kinds(id) & 2 == 0
+                    && world.mana_value(id) <= maximum)
+                    .then_some(id)
+            })
+            .collect();
+        self.move_battlefield_ids(ids, true);
+    }
+
     pub(super) fn destroy_battlefield_mana_value(
         &mut self,
         kinds: u16,

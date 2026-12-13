@@ -15133,11 +15133,12 @@ impl Game {
                     }
                 }
                 Instruction::RemoveAllSourceCounters(kind) => {
-                    if let Some(source) = item.source
-                        && self.on_battlefield(source.id)
-                        && let Some(amount) = self.source_counter_quantity_live(source.object, kind)
-                    {
-                        self.pay_counters(source.id, &Counters::of(kind, amount));
+                    self.remove_all_source_counters(&item, kind);
+                }
+                Instruction::RemoveAllSourceCountersExileOtherNonlands(kind) => {
+                    let removed = self.remove_all_source_counters(&item, kind);
+                    if removed != 0 {
+                        self.exile_other_nonlands_at_most(&item, removed);
                     }
                 }
                 Instruction::RemoveSourceCounterIfAny { kind, skip } => {
