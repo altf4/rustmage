@@ -415,11 +415,12 @@ impl Game {
             }
         });
     }
-    pub(super) fn copy_to_controlled_subtype_until_end_step(
+    pub(super) fn copy_to_controlled_subtype(
         &mut self,
         controller: Player,
         subtype: &'static str,
         recipe: CopyRecipe,
+        deadline: CopyDeadline,
     ) {
         let recipients = self
             .state
@@ -434,7 +435,7 @@ impl Game {
                 .then_some(self.object_ref(id))
             })
             .collect();
-        self.apply_temporary_copy_cohort(recipients, recipe, |_| CopyDeadline::NextEndStep);
+        self.apply_temporary_copy_cohort(recipients, recipe, |_| deadline);
     }
     fn apply_temporary_copy_cohort(
         &mut self,

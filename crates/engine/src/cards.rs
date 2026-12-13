@@ -4249,6 +4249,10 @@ pub enum Instruction {
     ExileTargetAndCopyToSubtypeUntilEndStep {
         subtype: &'static str,
     },
+    /// Remember the target's battlefield copiable values before returning it to hand.
+    ReturnTargetToHandRememberCopy,
+    /// Copy the returned target onto each currently controlled permanent of this subtype.
+    CopyReturnedTargetToControlledSubtypeUntilEndOfTurn(&'static str),
     PreventPlayerDamageUntilNextTurn,
     PlayerProtectionUntilNextTurn,
     /// Prevent damage to this packet's controller until the current turn's cleanup.

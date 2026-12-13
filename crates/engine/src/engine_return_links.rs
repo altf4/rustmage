@@ -673,7 +673,12 @@ impl Game {
                 returning,
             } => {
                 let item = resolution.item.clone();
-                self.copy_to_controlled_subtype_until_end_step(item.controller, subtype, recipe);
+                self.copy_to_controlled_subtype(
+                    item.controller,
+                    subtype,
+                    recipe,
+                    CopyDeadline::NextEndStep,
+                );
                 self.register_delayed_return(&item, returning);
             }
         }
