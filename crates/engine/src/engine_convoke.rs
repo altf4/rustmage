@@ -153,6 +153,10 @@ pub(super) fn payable(pool: [u128; 6], required: Mana, generic: u32, masks: &[u6
 /// Treat actual mana as universal matching resources; Hall deficits still enforce
 /// colored creature contributions and {C} still cannot be paid by convoking.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "Convoke planning combines an independent mana pool, conditioned lots, and available creature assignments"
+)]
 pub(super) fn payable_in<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,

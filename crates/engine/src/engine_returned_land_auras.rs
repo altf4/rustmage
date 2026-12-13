@@ -89,6 +89,10 @@ pub(super) fn matches_land<W: CharacteristicWorld + ?Sized>(
             .subtypes(id)
             .has(world.definition(id), spec.land_type.name())
 }
+#[allow(
+    clippy::too_many_arguments,
+    reason = "Live and projected Aura qualities are supplied without materializing a full object view"
+)]
 pub(super) fn can_enchant<W: CharacteristicWorld + ?Sized>(
     world: &W,
     definition: Card,

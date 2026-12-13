@@ -16432,11 +16432,7 @@ impl Game {
                     self.start_repeated_life_choice(item.controller.other(), count, life);
                 }
                 Instruction::TargetSacrificeDiscardOrLoseLife(life) => {
-                    if let Some(player) = self
-                        .program_players(PlayerSet::Targeted, &item)
-                        .into_iter()
-                        .next()
-                    {
+                    if let Some(player) = self.program_players(PlayerSet::Targeted, &item).next() {
                         self.start_repeated_life_choice(player, 1, life);
                     }
                 }

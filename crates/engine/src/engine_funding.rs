@@ -804,6 +804,10 @@ fn visit_funding_payments(
 }
 /// Exact equivalents of one mana ability, with duplicate physical allocations removed.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "Funding enumerates separate cost modifiers and defers payment checks to the consuming world"
+)]
 fn funding_cost_payments(
     pool: [u128; 6],
     cost: ActivationCost,
