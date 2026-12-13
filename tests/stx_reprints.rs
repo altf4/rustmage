@@ -247,18 +247,22 @@ fn all_three_hybrid_payments_copy_the_next_qualifying_spell_once_with_independen
             Card::from_catalogue_id(4348)
         );
         act(&mut game, Action::AnnounceCast { card: exemplar });
+        let payment = [0, blue, 0, red, 0, 0];
+        let cost = game
+            .observe(p)
+            .cost_choices
+            .iter()
+            .find(|option| option.cost.colored == payment && option.cost.generic == 0)
+            .expect("the selected hybrid combination is available")
+            .index;
+        act(&mut game, Action::ChooseSpellCost { cost });
         reject(
             &mut game,
             Action::PayCosts {
                 payment: [1, 0, 0, 0, 1, 0],
             },
         );
-        act(
-            &mut game,
-            Action::PayCosts {
-                payment: [0, blue, 0, red, 0, 0],
-            },
-        );
+        act(&mut game, Action::PayCosts { payment });
         settle(&mut game);
         cast(&mut game, between, None);
         settle(&mut game);
