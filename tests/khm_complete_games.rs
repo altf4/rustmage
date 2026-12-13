@@ -194,6 +194,16 @@ impl KaldheimMechanics {
 
 impl Mechanics for KaldheimMechanics {
     fn preferred_action(&self, before: &Observation, actions: &[Action]) -> Option<usize> {
+        if before
+            .zone_search
+            .as_ref()
+            .is_some_and(|search| search.selected.is_some())
+            && let Some(index) = actions
+                .iter()
+                .position(|action| *action == Action::FinishSearch)
+        {
+            return Some(index);
+        }
         if before.outside_choice.is_some() {
             return actions
                 .iter()
