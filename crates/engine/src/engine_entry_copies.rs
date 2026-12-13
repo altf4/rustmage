@@ -128,6 +128,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
     match source {
         EntryCopySource::Battlefield
         | EntryCopySource::BattlefieldWithCounters
+        | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
         | EntryCopySource::BattlefieldWithControlledCounter(_)
         | EntryCopySource::BattlefieldAtMostManaSpent => {
             !batch
@@ -165,6 +166,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
                     EntryCopySource::GraveyardLand { .. } => object.card.front_face().is_land(),
                     EntryCopySource::Battlefield
                     | EntryCopySource::BattlefieldWithCounters
+                    | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
                     | EntryCopySource::BattlefieldWithControlledCounter(_)
                     | EntryCopySource::BattlefieldAtMostManaSpent => {
                         unreachable!()
@@ -180,11 +182,35 @@ pub(super) fn chosen_blueprint<W: ability_world::CharacteristicWorld + ?Sized>(
     movement: &entries::EntryMove,
     object: ObjectRef,
     battlefield_recipe: impl FnOnce() -> CopyRecipe,
+    preview: impl FnOnce(&entries::EntryMove) -> Option<ObjectView>,
 ) -> (CopyRecipe, Option<EntryCopyExile>, Option<Counters>) {
     let definition = movement.before.card;
     match definition.entry_copy_options().source {
         EntryCopySource::Battlefield | EntryCopySource::BattlefieldAtMostManaSpent => {
             (battlefield_recipe(), None, None)
+        }
+        EntryCopySource::BattlefieldWithCreatureCopyBonus {
+            keywords,
+            plus_one_counters,
+        } => {
+            let mut recipe = battlefield_recipe();
+            let mut entrant = movement.clone();
+            apply_blueprint(&mut entrant, recipe);
+            let creature = preview(&entrant.replacement_preview())
+                .map_or_else(|| entrant.entry_kinds(), |view| view.kinds)
+                & 1
+                != 0;
+            if creature {
+                recipe = recipe.with_exceptions(CopyExceptions {
+                    add_keywords: keywords,
+                    ..CopyExceptions::NONE
+                });
+            }
+            (
+                recipe,
+                None,
+                creature.then(|| Counters::of(CounterKind::PlusOne, u64::from(plus_one_counters))),
+            )
         }
         EntryCopySource::BattlefieldWithCounters => (
             battlefield_recipe(),
@@ -247,6 +273,7 @@ pub(super) fn apply_choice(
                 EntryCopySource::GraveyardLand { .. }
                     | EntryCopySource::GraveyardCreatureUnlinked
                     | EntryCopySource::BattlefieldWithControlledCounter(_)
+                    | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
             )
         };
         if tracks_replacement(definition) {
@@ -300,7 +327,13 @@ impl Game {
         let index = self.current_entry_copy_index().unwrap();
         if let Some(object) = object {
             let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
-            let choice = chosen_blueprint(self, movement, object, || self.copiable_recipe(object));
+            let choice = chosen_blueprint(
+                self,
+                movement,
+                object,
+                || self.copiable_recipe(object),
+                |m| self.ghost_entry_preview(m),
+            );
             apply_choice(
                 &mut self.state.entry_batch.as_mut().unwrap().moves[index],
                 object,

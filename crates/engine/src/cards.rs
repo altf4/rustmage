@@ -82,6 +82,8 @@ pub struct CopyExceptions {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub remove_legendary: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub add_legendary: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub add_snow: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub shapeshifter_rogue: bool,
@@ -146,6 +148,7 @@ impl CopyExceptions {
         construct_bonuses: 0,
         add_soldier_subtype: false,
         remove_legendary: false,
+        add_legendary: false,
         add_snow: false,
         shapeshifter_rogue: false,
         bird: false,
@@ -236,7 +239,8 @@ impl CopyExceptions {
                 .checked_add(other.construct_bonuses)
                 .capacity("copiable Construct bonuses exhausted"),
             add_soldier_subtype: self.add_soldier_subtype || other.add_soldier_subtype,
-            remove_legendary: self.remove_legendary || other.remove_legendary,
+            remove_legendary: other.remove_legendary || self.remove_legendary && !other.add_legendary,
+            add_legendary: other.add_legendary || self.add_legendary && !other.remove_legendary,
             add_snow: self.add_snow || other.add_snow,
             shapeshifter_rogue: self.shapeshifter_rogue || other.shapeshifter_rogue,
             bird: self.bird || other.bird,
@@ -3316,6 +3320,11 @@ pub enum EntryCopySource {
     /// Copy a battlefield blueprint and also freeze that donor's current
     /// counters as additional, noncopiable counters for the entrant.
     BattlefieldWithCounters,
+    /// Grant copiable keywords and noncopiable counters if the resulting entrant is a creature.
+    BattlefieldWithCreatureCopyBonus {
+        keywords: Keywords,
+        plus_one_counters: u16,
+    },
     /// Copy a battlefield blueprint and add one noncopiable entry counter if
     /// the entrant and the chosen permanent have the same controller.
     BattlefieldWithControlledCounter(CounterKind),
