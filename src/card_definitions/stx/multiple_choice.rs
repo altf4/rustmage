@@ -5,14 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ChosenX,
                 minimum: 1,
-                skip: 5,
+                skip: 4,
             },
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ChosenX,
                 minimum: 2,
                 skip: 1,
             },
-            Instruction::Skip(1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ChosenX,
                 minimum: 4,

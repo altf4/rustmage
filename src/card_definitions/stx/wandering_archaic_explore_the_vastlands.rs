@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayPayCostsFor {
-                players: PlayerSet::EventPlayer,
+                players: PlayerSet::CastingPlayer,
                 costs: &[ResolutionCost {
                     mana: ManaCost {
                         generic: 2,

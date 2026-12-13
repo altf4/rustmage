@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayControllerLife { amount: 2, skip: 1 },
+            Instruction::MayPayControllerLifeScaled {
+                amount: AmountValue::Fixed(2),
+                skip: 1,
+            },
             Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::FLYING,
