@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "d77fa801126d65b258d344ffee1b2f33c314b688dc1d74d2b605e14ae95ed718",
+  "catalogue_version": "d37028ea72c4fe9f2b967051b927dc7468edc598d1af3c391db4b9779816aec4",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8088,
+  "implemented_total": 8106,
   "token_definitions": 323,
   "emblem_definitions": 30,
   "adventure_definitions": 75,
@@ -64274,8 +64274,8 @@
     {
       "name": "Beledros Witherbloom",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/beledros_witherbloom.rs",
       "set": "stx"
     },
@@ -64290,8 +64290,8 @@
     {
       "name": "Blade Historian",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/blade_historian.rs",
       "set": "stx"
     },
@@ -64322,8 +64322,8 @@
     {
       "name": "Closing Statement",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/closing_statement.rs",
       "set": "stx"
     },
@@ -64338,56 +64338,56 @@
     {
       "name": "Creative Outburst",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/creative_outburst.rs",
       "set": "stx"
     },
     {
       "name": "Culling Ritual",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/culling_ritual.rs",
       "set": "stx"
     },
     {
       "name": "Culmination of Studies",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/culmination_of_studies.rs",
       "set": "stx"
     },
     {
       "name": "Daemogoth Titan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/daemogoth_titan.rs",
       "set": "stx"
     },
     {
       "name": "Daemogoth Woe-Eater",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/daemogoth_woe_eater.rs",
       "set": "stx"
     },
     {
       "name": "Decisive Denial",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/decisive_denial.rs",
       "set": "stx"
     },
     {
       "name": "Dina, Soul Steeper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/dina_soul_steeper.rs",
       "set": "stx"
     },
@@ -64402,16 +64402,16 @@
     {
       "name": "Dramatic Finale",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/dramatic_finale.rs",
       "set": "stx"
     },
     {
       "name": "Elemental Expressionist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/elemental_expressionist.rs",
       "set": "stx"
     },
@@ -64474,8 +64474,8 @@
     {
       "name": "Galazeth Prismari",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/galazeth_prismari.rs",
       "set": "stx"
     },
@@ -64498,16 +64498,16 @@
     {
       "name": "Hofri Ghostforge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/hofri_ghostforge.rs",
       "set": "stx"
     },
     {
       "name": "Humiliate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/humiliate.rs",
       "set": "stx"
     },
@@ -64530,8 +64530,8 @@
     {
       "name": "Kasmina, Enigma Sage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/kasmina_enigma_sage.rs",
       "set": "stx"
     },
@@ -64546,16 +64546,16 @@
     {
       "name": "Lorehold Apprentice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/lorehold_apprentice.rs",
       "set": "stx"
     },
     {
       "name": "Lorehold Command",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/lorehold_command.rs",
       "set": "stx"
     },

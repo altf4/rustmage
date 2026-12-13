@@ -1,0 +1,627 @@
+{
+  "decks": [
+    {
+      "id": "silverquill",
+      "name": "Silverquill aggro",
+      "cards": [
+        {
+          "name": "Eyetwitch",
+          "oracle_id": "6a7a5e93-fea8-4aa0-a2b1-73d466220cfb",
+          "count": 4
+        },
+        {
+          "name": "Star Pupil",
+          "oracle_id": "37fd3a9d-74fe-4180-805a-b865e7228a77",
+          "count": 4
+        },
+        {
+          "name": "Professor of Symbology",
+          "oracle_id": "1a8ae444-6237-4591-97ab-f43e181b2f4f",
+          "count": 4
+        },
+        {
+          "name": "Killian, Ink Duelist",
+          "oracle_id": "e233cb5b-7237-4271-8157-9179cc897b6c",
+          "count": 4
+        },
+        {
+          "name": "Silverquill Pledgemage",
+          "oracle_id": "ff72b900-ce3c-4cc4-a50e-e501e17631ca",
+          "count": 4
+        },
+        {
+          "name": "Guiding Voice",
+          "oracle_id": "5c7e7c9e-00d1-497e-bee7-278bbd82e234",
+          "count": 4
+        },
+        {
+          "name": "Lash of Malice",
+          "oracle_id": "fc3d2a9c-08a5-4aea-9fb8-42466b9152a2",
+          "count": 4
+        },
+        {
+          "name": "Baleful Mastery",
+          "oracle_id": "adfcdadd-ddda-477b-8e72-0cae2430fb63",
+          "count": 4
+        },
+        {
+          "name": "Shaile, Dean of Radiance // Embrose, Dean of Shadow",
+          "oracle_id": "b0907441-30fe-436a-b29c-585b57eabfc3",
+          "count": 4
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Silverquill Campus",
+          "oracle_id": "2b65eb80-6fb7-429f-81f2-2fe125eba634",
+          "count": 2
+        },
+        {
+          "name": "Shineshadow Snarl",
+          "oracle_id": "c9fc13d6-bd10-47bc-b2b6-7f67a1f3371e",
+          "count": 2
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Inkling Summoning",
+          "oracle_id": "999a9310-d145-4c1a-8518-9d96602ca672",
+          "count": 2
+        },
+        {
+          "name": "Environmental Sciences",
+          "oracle_id": "2f889671-a1d6-4034-881b-58c93897d707",
+          "count": 2
+        },
+        {
+          "name": "Necrotic Fumes",
+          "oracle_id": "784108b9-dc85-4344-8c71-d527c4f850c0",
+          "count": 2
+        },
+        {
+          "name": "Expanded Anatomy",
+          "oracle_id": "6bc5dfbb-98ec-4ff1-8ba2-e2594c53e6d9",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "prismari",
+      "name": "Prismari spell copies",
+      "cards": [
+        {
+          "name": "Prismari Apprentice",
+          "oracle_id": "0d60ffba-9904-442e-8d4a-a6b1b50a38eb",
+          "count": 4
+        },
+        {
+          "name": "Prismari Pledgemage",
+          "oracle_id": "47ecedec-7bf7-4a3b-ac33-2bf203fa50d9",
+          "count": 4
+        },
+        {
+          "name": "Rootha, Mercurial Artist",
+          "oracle_id": "3735559f-efe5-43ad-9b3e-3ef127c0ceda",
+          "count": 4
+        },
+        {
+          "name": "Storm-Kiln Artist",
+          "oracle_id": "a145ff8c-5812-4bcb-bd16-9839dc25121d",
+          "count": 4
+        },
+        {
+          "name": "Pop Quiz",
+          "oracle_id": "dda9ac6c-1ab2-4f77-b499-f03d587163d8",
+          "count": 4
+        },
+        {
+          "name": "Igneous Inspiration",
+          "oracle_id": "2e31af8f-5e94-4888-857d-911253eac2cd",
+          "count": 4
+        },
+        {
+          "name": "Teach by Example",
+          "oracle_id": "d85ba214-fa05-44ca-a7f9-ab2c5dc07962",
+          "count": 4
+        },
+        {
+          "name": "Sudden Breakthrough",
+          "oracle_id": "f5576cd4-6b21-4b29-902c-9c1fbdd7b2be",
+          "count": 4
+        },
+        {
+          "name": "Torrent Sculptor // Flamethrower Sonata",
+          "oracle_id": "8a9fe2dd-50a7-4010-96ba-df4dec265e16",
+          "count": 4
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Prismari Campus",
+          "oracle_id": "3a3a1b35-ae4d-49d5-ae09-5a1693ad53ce",
+          "count": 2
+        },
+        {
+          "name": "Frostboil Snarl",
+          "oracle_id": "7137aae6-260d-41de-8b4e-42a8cf752697",
+          "count": 2
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Elemental Summoning",
+          "oracle_id": "f9e668f9-21af-4fd8-9a37-6505ab2234e3",
+          "count": 2
+        },
+        {
+          "name": "Environmental Sciences",
+          "oracle_id": "2f889671-a1d6-4034-881b-58c93897d707",
+          "count": 2
+        },
+        {
+          "name": "Start from Scratch",
+          "oracle_id": "d8e255ec-7d66-43f6-b5f0-712f5957687f",
+          "count": 1
+        },
+        {
+          "name": "Introduction to Prophecy",
+          "oracle_id": "9ae1fded-2e77-498a-98e7-4a4908447175",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "quandrix",
+      "name": "Quandrix fractals",
+      "cards": [
+        {
+          "name": "Biomathematician",
+          "oracle_id": "70868667-a843-4954-863f-990854188c53",
+          "count": 4
+        },
+        {
+          "name": "Quandrix Apprentice",
+          "oracle_id": "92116bbd-c7ad-4033-8d98-3ea09fea8ae7",
+          "count": 4
+        },
+        {
+          "name": "Quandrix Pledgemage",
+          "oracle_id": "8a39809e-219e-4f59-a233-ea28d05c30ef",
+          "count": 4
+        },
+        {
+          "name": "Emergent Sequence",
+          "oracle_id": "dc859ce2-a267-481f-80d5-2cc38935baa0",
+          "count": 4
+        },
+        {
+          "name": "Field Trip",
+          "oracle_id": "29423b70-7cb7-4617-898c-78a38eb233ad",
+          "count": 4
+        },
+        {
+          "name": "Kianne, Dean of Substance // Imbraham, Dean of Theory",
+          "oracle_id": "9eab65ee-e8be-4fa6-9634-fb03582bd745",
+          "count": 4
+        },
+        {
+          "name": "Fractal Summoning",
+          "oracle_id": "ce690421-db1d-4177-a2db-338f29aab623",
+          "count": 4
+        },
+        {
+          "name": "Manifestation Sage",
+          "oracle_id": "d8bcd896-cae9-4733-a437-165644b8b0e8",
+          "count": 4
+        },
+        {
+          "name": "Quandrix Command",
+          "oracle_id": "9c0f7cdc-9095-40ae-bf83-75a5ffda72b9",
+          "count": 4
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Quandrix Campus",
+          "oracle_id": "172f86b6-9580-4eb2-b7dc-2a44277d978b",
+          "count": 2
+        },
+        {
+          "name": "Vineglimmer Snarl",
+          "oracle_id": "33f52df8-4b44-4422-8b0a-37fead9c894b",
+          "count": 2
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Environmental Sciences",
+          "oracle_id": "2f889671-a1d6-4034-881b-58c93897d707",
+          "count": 2
+        },
+        {
+          "name": "Expanded Anatomy",
+          "oracle_id": "6bc5dfbb-98ec-4ff1-8ba2-e2594c53e6d9",
+          "count": 2
+        },
+        {
+          "name": "Containment Breach",
+          "oracle_id": "043dd2e5-21e4-49b9-90b2-831e587b2238",
+          "count": 1
+        },
+        {
+          "name": "Basic Conjuration",
+          "oracle_id": "547ab16c-b8d1-4357-9219-7cabde80f5ba",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "lorehold",
+      "name": "Lorehold spirits",
+      "cards": [
+        {
+          "name": "Lorehold Apprentice",
+          "oracle_id": "3858a2ff-cdc9-4e40-bc2c-42ed691aae08",
+          "count": 4
+        },
+        {
+          "name": "Lorehold Pledgemage",
+          "oracle_id": "2c18d692-612c-4d43-b5dd-bd2bff37bbcb",
+          "count": 4
+        },
+        {
+          "name": "Venerable Warsinger",
+          "oracle_id": "e286d1aa-bb74-4568-98b5-a693ac7a369d",
+          "count": 4
+        },
+        {
+          "name": "Illustrious Historian",
+          "oracle_id": "5a131407-c217-48fc-aa15-9e3392445768",
+          "count": 4
+        },
+        {
+          "name": "Hofri Ghostforge",
+          "oracle_id": "663d451b-f848-41cc-b541-0c6fe37d3d54",
+          "count": 4
+        },
+        {
+          "name": "Rip Apart",
+          "oracle_id": "cbdbf18f-0180-4ade-a79e-1e644dd42d6f",
+          "count": 4
+        },
+        {
+          "name": "Enthusiastic Study",
+          "oracle_id": "4233334d-bb19-41e4-a203-2b7bb0c48f52",
+          "count": 4
+        },
+        {
+          "name": "Lorehold Command",
+          "oracle_id": "107becb1-f8a3-4777-b39f-a0456c2d580e",
+          "count": 4
+        },
+        {
+          "name": "Plargg, Dean of Chaos // Augusta, Dean of Order",
+          "oracle_id": "a0e85762-e433-4a23-bbee-69daeebb5898",
+          "count": 4
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Lorehold Campus",
+          "oracle_id": "45773715-3f46-4671-b633-bf087e892e26",
+          "count": 2
+        },
+        {
+          "name": "Furycalm Snarl",
+          "oracle_id": "651dea9c-2375-4e44-8e65-ba8e40f0c0ef",
+          "count": 2
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Spirit Summoning",
+          "oracle_id": "a4825093-ea29-47d9-b52c-1c7735f1909e",
+          "count": 2
+        },
+        {
+          "name": "Environmental Sciences",
+          "oracle_id": "2f889671-a1d6-4034-881b-58c93897d707",
+          "count": 2
+        },
+        {
+          "name": "Introduction to Annihilation",
+          "oracle_id": "60e36f86-e284-468e-8073-07f19a3ed65e",
+          "count": 1
+        },
+        {
+          "name": "Expanded Anatomy",
+          "oracle_id": "6bc5dfbb-98ec-4ff1-8ba2-e2594c53e6d9",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "witherbloom",
+      "name": "Witherbloom pests",
+      "cards": [
+        {
+          "name": "Eyetwitch",
+          "oracle_id": "6a7a5e93-fea8-4aa0-a2b1-73d466220cfb",
+          "count": 4
+        },
+        {
+          "name": "Bayou Groff",
+          "oracle_id": "e83b2790-3cec-429c-a65d-6f4c7d025d37",
+          "count": 4
+        },
+        {
+          "name": "Witherbloom Apprentice",
+          "oracle_id": "696f554d-0485-48a5-9273-3f6fb7d16a5d",
+          "count": 4
+        },
+        {
+          "name": "Dina, Soul Steeper",
+          "oracle_id": "2121bcb4-f5fe-447f-9112-c7e5b5c45baf",
+          "count": 4
+        },
+        {
+          "name": "Blood Researcher",
+          "oracle_id": "a465ba74-615a-4261-b4a0-fcb0819f10b3",
+          "count": 4
+        },
+        {
+          "name": "Hunt for Specimens",
+          "oracle_id": "53f1bcff-55fb-4d38-b108-dcbed623f488",
+          "count": 4
+        },
+        {
+          "name": "Cram Session",
+          "oracle_id": "6e5b8bb2-9dd8-4986-9d0a-659114be5a2a",
+          "count": 4
+        },
+        {
+          "name": "Witherbloom Command",
+          "oracle_id": "7cc81fb3-495c-47cd-8c56-96197d87e9e0",
+          "count": 4
+        },
+        {
+          "name": "Big Play",
+          "oracle_id": "607425ac-9e90-4c9e-88bf-72f8a76cce97",
+          "count": 4
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Witherbloom Campus",
+          "oracle_id": "6cd58a88-6434-4c55-bf93-a739b5ed9bc1",
+          "count": 2
+        },
+        {
+          "name": "Necroblossom Snarl",
+          "oracle_id": "761ee6f9-b0fa-43c9-8d1f-9591ea18e52d",
+          "count": 2
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Pest Summoning",
+          "oracle_id": "f6e0cb77-4115-4948-8e1e-fdb774b1b254",
+          "count": 2
+        },
+        {
+          "name": "Environmental Sciences",
+          "oracle_id": "2f889671-a1d6-4034-881b-58c93897d707",
+          "count": 2
+        },
+        {
+          "name": "Necrotic Fumes",
+          "oracle_id": "784108b9-dc85-4344-8c71-d527c4f850c0",
+          "count": 1
+        },
+        {
+          "name": "Expanded Anatomy",
+          "oracle_id": "6bc5dfbb-98ec-4ff1-8ba2-e2594c53e6d9",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "silverquill",
+      "p1": "prismari",
+      "runs": [
+        {
+          "seed": 14310,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 14310,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 14311,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 14311,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "prismari",
+      "p1": "quandrix",
+      "runs": [
+        {
+          "seed": 14319,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 14319,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 14320,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 14320,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "quandrix",
+      "p1": "lorehold",
+      "runs": [
+        {
+          "seed": 14328,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 14328,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 14329,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 14329,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "lorehold",
+      "p1": "witherbloom",
+      "runs": [
+        {
+          "seed": 14337,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 14337,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 14338,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 14338,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "witherbloom",
+      "p1": "silverquill",
+      "runs": [
+        {
+          "seed": 14346,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 14346,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 14347,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 14347,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "quandrix",
+      "p1": "witherbloom",
+      "runs": [
+        {
+          "seed": 14355,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 14355,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 14356,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 14356,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}
