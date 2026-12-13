@@ -6,6 +6,7 @@ mod college_spells;
 mod combat_and_graveyards;
 mod green_interactions;
 mod modal_exile;
+mod modal_leaders;
 mod modal_permanents;
 mod red_payments;
 mod searches_and_payments;
@@ -45,12 +46,17 @@ fn finish_targets(game: &mut Game) {
 }
 
 fn back(game: &mut Game, card: CardId, targets: &[Target]) {
+    let expected = game.object_view(card).card.back_face().unwrap();
     act(game, Action::AnnounceBack { card });
     for &target in targets {
         act(game, Action::ChooseTarget { target });
     }
     finish_targets(game);
     pay(game);
+    assert_eq!(
+        game.state.stack.last().unwrap().source.unwrap().card,
+        expected
+    );
 }
 
 fn choose_object(game: &Game, card: CardId) -> Action {
@@ -99,7 +105,10 @@ fn until(game: &mut Game, goal: impl Fn(&Game) -> bool) {
             return;
         }
         choose(game, |action| {
-            matches!(action, Action::Pass | Action::PutTrigger { .. })
+            matches!(
+                action,
+                Action::Pass | Action::PutTrigger { .. } | Action::AssignDamage { .. }
+            )
         });
     }
     panic!("decision not reached");
