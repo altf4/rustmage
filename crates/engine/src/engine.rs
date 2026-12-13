@@ -10428,7 +10428,6 @@ impl Game {
                         .unwrap()
                         .remaining
                         .retain(|r| *r != object);
-                    self.reveal_hideaway_object(object);
                 }
                 let mut item = self.cast_disguised_item(actor, card);
                 item.cast.as_mut().unwrap().method = CastMethod::Disguise;

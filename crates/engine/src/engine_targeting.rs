@@ -3925,6 +3925,16 @@ impl Game {
     }
 
     pub(super) fn cast_item(&mut self, actor: Player, card: CardId, payment: Mana) -> SpellView {
+        self.cast_item_with_face_down(actor, card, payment, None)
+    }
+
+    pub(super) fn cast_item_with_face_down(
+        &mut self,
+        actor: Player,
+        card: CardId,
+        payment: Mana,
+        face_down: Option<(Card, bool)>,
+    ) -> SpellView {
         let purpose = (payment != [0; 6]).then(|| {
             self.spell_mana_purpose_for_card(actor, card, self.effective_spell_card(card))
         });
@@ -3938,9 +3948,14 @@ impl Game {
         let foreign_library_color =
             self.state.resolving.is_none() && cast_origins::foreign_library_top(self, actor, card);
         let origin = self.state.objects[card as usize].zone;
+        // Origin permissions and payment modifiers belong to the original card.
+        // CR 708.4 puts its face-down characteristics on the spell.
+        if let Some((definition, _)) = face_down {
+            self.state.objects[card as usize].card = definition;
+        }
         let before = self.object_view(card);
         let play_links = self.links_before_play(&before);
-        let event = self.transition_object_under_control(
+        let mut event = self.transition_object_under_control(
             before,
             Zone::Stack,
             false,
@@ -3948,6 +3963,14 @@ impl Game {
             Some(actor),
             false,
         );
+        // Keep the exact departure for linked abilities, visibility cleanup, and
+        // the original library slot. Only the public arrival receives a fresh ID.
+        if face_down.is_some_and(|(_, private)| private)
+            && event.moved
+            && event.destination == Zone::Stack
+        {
+            event.after = self.conceal_stack_arrival(event.after);
+        }
         if origin == Zone::Exile
             && event.moved
             && event.destination == Zone::Stack
@@ -3963,7 +3986,7 @@ impl Game {
         let object = event.after;
         self.advance_prepared_copy(event.before.reference, event.after);
         let id = self.next_stack_id();
-        let mut item = self.cast_preview(actor, card, origin, object, id, [0; 6]);
+        let mut item = self.cast_preview(actor, object.card, origin, object, id, [0; 6]);
         if !play_links.is_empty() && event.moved && event.destination == Zone::Stack {
             item.proposed_play_links = Some(Box::new(play_links));
         }
