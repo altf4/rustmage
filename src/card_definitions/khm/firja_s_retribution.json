@@ -4,7 +4,7 @@
   "oracle_id": "fea32d4e-ceef-4954-a84d-e7e2509e4a13",
   "facts_sha256": "9ee8804dfcd324b0bd0939f247cd7d24d9d6341ab393ebc6450d0ff3faaea91d",
   "physical_metadata_sha256": "2fb616c3998b53122fc6d4489125610c2d5142d7f7029bc11187eab3b9b63610",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FirjasRetribution.java",
   "java_sha256": "8ead0f624998d5089bbe815076efbe6a6b4dadf1ce18d18e5e0f84c2ad01f899",

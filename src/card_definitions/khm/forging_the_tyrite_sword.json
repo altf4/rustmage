@@ -4,7 +4,7 @@
   "oracle_id": "47a8f3a8-253b-4df9-9cfc-ff7df65d850c",
   "facts_sha256": "b05486027a2face067adf0948ad902f3aa7fb88e1869b8384238eab9c58e05d3",
   "physical_metadata_sha256": "c2663e06364d881d4b82f3416e4e01cefb9cbad0a7894e9abe1bf40081ee66df",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/ForgingTheTyriteSword.java",
   "java_sha256": "72910cab451b579a4fcddc2f52340f8e678f39725240f797a3e6186e23b57965",

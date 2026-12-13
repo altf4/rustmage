@@ -89,3 +89,6 @@ mod legends;
 
 #[path = "khm_cards_green_gold/cohorts.rs"]
 mod cohorts;
+
+#[path = "khm_cards_green_gold/late_sagas.rs"]
+mod late_sagas;

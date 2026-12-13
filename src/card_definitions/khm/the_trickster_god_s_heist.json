@@ -4,7 +4,7 @@
   "oracle_id": "78f99c66-cb50-49e3-ab2d-e7755818ffd7",
   "facts_sha256": "0e6df7865967f63451795e909cb94d97e5625e83b8ba2a919a0ad121818ab4be",
   "physical_metadata_sha256": "664eccf55b7b946c5f406a7430718459dd90bd9a330b559dcac53e74b2a2b698",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheTricksterGodsHeist.java",
   "java_sha256": "d2c550e984765d0b62d3c0c49cee527c5324547a38aed9b5151ddb5c91ff5954",

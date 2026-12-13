@@ -4,7 +4,7 @@
   "oracle_id": "6107f9aa-3373-4166-b4b8-a26fd6d69c72",
   "facts_sha256": "74ca5a665e2abbb7aaedbe74fb988ff191bcbf9ad2ad06ccc035f2cbfef42123",
   "physical_metadata_sha256": "6aba70ad7132a5ba76002893251104e99877e553d238fe11ac2ef9f024e50364",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShowdownOfTheSkalds.java",
   "java_sha256": "05dd100fe6191d911b8b0ed10e0ebb0acb9a228a2f44550948d9df9034819a80",

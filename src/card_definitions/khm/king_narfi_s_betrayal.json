@@ -4,7 +4,7 @@
   "oracle_id": "35c416c6-f522-4b4c-93db-75c4e01843d1",
   "facts_sha256": "f28ef8ec59a03b66566ac8fa36ed80ea8bb1cb6a86a8768f9726233a1afe86ba",
   "physical_metadata_sha256": "f4eb9e5d319e228bfc089e5dca642bb1b029227de6d7aa650f83a50a131ebf43",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KingNarfisBetrayal.java",
   "java_sha256": "c730653be64ac34fcff2bc3e3803ab5c535d19c42808a8350368a8a446c7e800",

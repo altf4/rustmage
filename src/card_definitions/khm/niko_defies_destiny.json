@@ -4,7 +4,7 @@
   "oracle_id": "e79bf038-071e-448e-ad95-234c207a9575",
   "facts_sha256": "6fe50d4c9fffbb89c6cb0212ff99012694572711781c0ad90a7ee631d97dbcae",
   "physical_metadata_sha256": "f3a2d49f207dfb6b132758c05e1306a9cc8621caa7b01bf85807567ee0c3a3a7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NikoDefiesDestiny.java",
   "java_sha256": "85bc39adc96ff229f0a55fb388d6d4bcdd4fe92c728f902e625efb2731199f6e",

@@ -4,7 +4,7 @@
   "oracle_id": "fd9cd2b0-3f43-41a6-b963-c781d0f285e8",
   "facts_sha256": "30aa6e304cad2aa8dfd8e2401e1271ab7e61c8c9bbbff57c4dda08895275b121",
   "physical_metadata_sha256": "9eb713f4badf67f455cde7242dff2bf980f955d1933a4050d4be2afe8304787a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheBloodskyMassacre.java",
   "java_sha256": "74bbbeacd6c022213bdd3db5fdb311b733eae041f93726cf9fb80bd6257a2e3f",

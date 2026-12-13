@@ -4,7 +4,7 @@
   "oracle_id": "a38ebf4a-064c-4517-a553-15f0a252c159",
   "facts_sha256": "98fb9a3a4c1ac30165e693f81476acb73d3a68c71d0d8c75ff890b6ac054f523",
   "physical_metadata_sha256": "11507045babdabe86836eab4ad654a56a2f7fe150010cb60b63a8f06699d787a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheThreeSeasons.java",
   "java_sha256": "19adb4205cec1fc15a0288b6a78c052decd6ce4a52a4689c42ec0666425596d7",
