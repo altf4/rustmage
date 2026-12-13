@@ -7210,6 +7210,7 @@ impl Game {
                             | EffectChoiceKind::BlinkControlledCreatures
                             | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
                             | EffectChoiceKind::ExileControlledPermanentsRemember
+                            | EffectChoiceKind::CopyDifferentNamedPermanents
                             | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
                             | EffectChoiceKind::CloakFromHand
                             | EffectChoiceKind::TurnControlledCreatureFaceUp
@@ -11634,6 +11635,9 @@ impl Game {
                     | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
                     | EffectChoiceKind::ExileOnePerGraveyardLinked { .. } => {
                         self.finish_selected_exile();
+                    }
+                    EffectChoiceKind::CopyDifferentNamedPermanents => {
+                        self.finish_copy_different_named_permanents();
                     }
                     EffectChoiceKind::ExileFaceUpDisguiseCreatures => {
                         self.finish_exiling_face_up_disguise_creatures();

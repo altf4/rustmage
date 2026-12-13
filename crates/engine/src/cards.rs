@@ -2075,6 +2075,8 @@ pub enum EffectChoiceKind {
     },
     /// Exile any number of matching controlled permanents in one batch and retain its exact results.
     ExileControlledPermanentsRemember,
+    /// Copy a chosen subset of matching controlled permanents with different names in one batch.
+    CopyDifferentNamedPermanents,
     /// Select any number of qualifying permanents until the exact ability source leaves.
     ExileControlledUntilSourceLeaves {
         excluded_subtype: Option<&'static str>,
@@ -2637,6 +2639,7 @@ impl EffectChoiceKind {
                 | Self::BlinkControlledCreatures
                 | Self::TransformAnyControlledWithSubtypes(_)
                 | Self::ExileControlledPermanentsRemember
+                | Self::CopyDifferentNamedPermanents
                 | Self::ExileControlledUntilSourceLeaves { .. }
                 | Self::ExileFaceUpDisguiseCreatures
                 | Self::DestroyNonbasicLandsForEachPlayer

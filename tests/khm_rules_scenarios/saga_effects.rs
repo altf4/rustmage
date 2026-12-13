@@ -1,7 +1,7 @@
 //! Resolution-created damage replacements and selections made by Saga chapters.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardRules, object, one};
+use rustmage_core::cards::authored::{CardExtras, CardRules, object, one};
 use rustmage_core::{cards::*, engine::*};
 
 const CHOOSE_CREATURE: Instruction = Instruction::ChooseObjects {
@@ -345,4 +345,251 @@ fn returned_creature_has_a_removable_flying_counter_and_independent_additional_s
         fresh.has_subtype("Bear") && !fresh.has_subtype("Angel") && !fresh.has_subtype("Warrior")
     );
     assert_eq!(g.state.players[p.index()].life, 23);
+}
+
+const TREASURE: Card = Card::from_catalogue_id(5302);
+const DISTINCT_TOKEN_COPIES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ChooseObjects {
+            kind: EffectChoiceKind::CopyDifferentNamedPermanents,
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter {
+                source_only: false,
+                kinds: 1 | 16,
+                nonland: false,
+                other: false,
+                tokens: Some(true),
+                artifact_enchantment_or_token: false,
+                subtype: None,
+                keywords: Keywords::NONE,
+            },
+            amount: 0,
+            optional_skip: None,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const MIXED_TOKENS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::CreateTokenBatch(&[
+            TokenGroupView {
+                token: Card::DrakeToken,
+                amount: 3,
+                tapped: true,
+            },
+            TokenGroupView {
+                token: TREASURE,
+                amount: 1,
+                tapped: true,
+            },
+        ])],
+    ),
+    ..CardRules::EMPTY
+};
+const COPY_ONE: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(object(0)),
+        &[Instruction::CreateCopyToken {
+            subject: Subject::Targets,
+            amount: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const PROTECT: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(object(1)),
+        &[Instruction::GrantKeywords {
+            subject: Subject::Targets,
+            keywords: Keywords::PROTECTION_EVERYTHING,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const TOKEN_BATCH_WITNESS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::FilteredEntersBatchYou {
+            predicate: EntryPredicate::Token,
+            other: false,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn tokens_of(game: &Game, p: Player, card: Card) -> Vec<CardId> {
+    game.controlled_token_ids(p)
+        .filter(|&id| game.object_view(id).card == card)
+        .collect()
+}
+fn make_mixed_tokens(game: &mut Game, p: Player) {
+    let spell = spawn(game, p, Card::GiantGrowth, Zone::Hand);
+    cast(game, spell, None);
+    settle(game);
+}
+fn copy_model(game: &mut Game, p: Player, model: CardId) -> CardId {
+    let spell = spawn(game, p, Card::Shock, Zone::Hand);
+    cast(game, spell, Some(Target::Card(model)));
+    settle(game);
+    *tokens_of(game, p, game.object_view(model).card)
+        .last()
+        .unwrap()
+}
+
+#[test]
+fn token_copy_selection_checks_current_names_and_freezes_each_models_copiable_values() {
+    let witness = Card::from_name("Impact Tremors").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (Card::Divination, &DISTINCT_TOKEN_COPIES),
+        (Card::GiantGrowth, &MIXED_TOKENS),
+        (Card::Shock, &COPY_ONE),
+        (Card::Counterspell, &PROTECT),
+        (witness, &TOKEN_BATCH_WITNESS),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    make_mixed_tokens(&mut g, p);
+    let drakes = tokens_of(&g, p, Card::DrakeToken);
+    assert_eq!(drakes.len(), 3);
+    let treasure = tokens_of(&g, p, TREASURE)[0];
+    let forest = put(&mut g, p, "Forest", Zone::Battlefield);
+    let land_token = copy_model(&mut g, p, forest);
+    let bear = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let bear_token = copy_model(&mut g, p, bear);
+    let shield = spawn(&mut g, p, Card::Counterspell, Zone::Hand);
+    cast(&mut g, shield, Some(Target::Card(bear_token)));
+    settle(&mut g);
+    g.add_counter(bear_token, CounterKind::PlusOne, 1);
+    let aura = put(&mut g, p, "Witness Protection", Zone::Hand);
+    cast(&mut g, aura, Some(Target::Card(drakes[0])));
+    settle(&mut g);
+    assert_eq!(g.object_view(drakes[0]).name, "Legitimate Businessperson");
+    act(&mut g, Action::Pass);
+    let enemy_token = copy_model(&mut g, p.other(), bear);
+    spawn(&mut g, p, witness, Zone::Battlefield);
+
+    let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
+    cast(&mut g, spell, None);
+    assert!(g.state.stack.last().unwrap().targets.is_empty());
+    reach(&mut g, &Action::FinishEffectChoice);
+    for id in [bear, forest, land_token, enemy_token] {
+        let unavailable = choose_object(&g, id);
+        reject(&mut g, unavailable);
+    }
+    let initial = g.state.objects.len();
+    let saved = g.snapshot();
+    let mut none = g.clone();
+    act(&mut none, Action::FinishEffectChoice);
+    settle(&mut none);
+    assert_eq!(none.state.objects.len(), initial);
+    assert_eq!(none.state.players[p.index()].life, 20);
+
+    let choose_drake = choose_object(&g, drakes[1]);
+    act(&mut g, choose_drake);
+    let mut indexed = none;
+    indexed.restore(&saved).unwrap();
+    let candidate = choose_object(&indexed, drakes[1]);
+    let index = indexed
+        .legal_actions()
+        .iter()
+        .position(|a| a == &candidate)
+        .unwrap();
+    indexed.apply_index(p, indexed.revision(), index).unwrap();
+    assert_eq!(indexed.snapshot(), g.snapshot());
+    for id in [drakes[1], drakes[2]] {
+        let duplicate = choose_object(&g, id);
+        reject(&mut g, duplicate);
+    }
+    for id in [drakes[0], treasure, bear_token] {
+        let available = choose_object(&g, id);
+        act(&mut g, available);
+    }
+    act(&mut g, Action::FinishEffectChoice);
+    settle(&mut g);
+    let created: Vec<_> = g
+        .observe(p)
+        .objects
+        .into_iter()
+        .filter(|o| o.id as usize >= initial && o.zone == Zone::Battlefield && o.is_token())
+        .collect();
+    assert_eq!(created.len(), 4);
+    assert_eq!(created.iter().filter(|o| o.card == TREASURE).count(), 1);
+    assert_eq!(
+        created
+            .iter()
+            .filter(|o| o.card == Card::DrakeToken)
+            .count(),
+        2
+    );
+    assert!(
+        created
+            .iter()
+            .all(|o| o.owner == p && o.controller == p && !o.tapped)
+    );
+    assert!(
+        created
+            .iter()
+            .filter(|o| o.card == Card::DrakeToken)
+            .all(|o| o.keywords.contains(Keywords::FLYING)
+                && o.name == g.object_view(drakes[1]).name)
+    );
+    let copy = created
+        .iter()
+        .find(|o| o.card == Card::GrizzlyBears)
+        .unwrap();
+    assert_eq!((copy.power, copy.toughness), (2, 2));
+    assert!(!copy.keywords.contains(Keywords::PROTECTION_EVERYTHING));
+    assert_eq!(g.counter_count(copy.id, CounterKind::PlusOne), 0);
+    assert_eq!(g.state.players[p.index()].life, 22);
+    assert_eq!(g.object_view(bear_token).power, 3);
+}
+
+#[test]
+fn adding_a_token_to_the_creation_event_applies_once_across_mixed_copy_groups() {
+    const EXTRA: ReplacementSpec = ReplacementSpec::AddToken(Card::SosPestToken);
+    const ADDER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(0, EXTRA)],
+        }],
+        extras: &CardExtras {
+            replacement_effects: &[EXTRA],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let provider = Card::from_name("Candy Trail").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (Card::Divination, &DISTINCT_TOKEN_COPIES),
+        (Card::GiantGrowth, &MIXED_TOKENS),
+        (provider, &ADDER),
+    ]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let empty = spawn(&mut g, p, Card::Divination, Zone::Hand);
+    cast(&mut g, empty, None);
+    settle(&mut g);
+    assert_eq!(g.controlled_token_ids(p).count(), 0);
+    make_mixed_tokens(&mut g, p);
+    spawn(&mut g, p, provider, Zone::Battlefield);
+    let drake = tokens_of(&g, p, Card::DrakeToken)[0];
+    let treasure = tokens_of(&g, p, TREASURE)[0];
+    let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
+    cast(&mut g, spell, None);
+    reach(&mut g, &Action::FinishEffectChoice);
+    for id in [treasure, drake] {
+        let choice = choose_object(&g, id);
+        act(&mut g, choice);
+    }
+    act(&mut g, Action::FinishEffectChoice);
+    settle(&mut g);
+    assert_eq!(tokens_of(&g, p, TREASURE).len(), 2);
+    assert_eq!(tokens_of(&g, p, Card::DrakeToken).len(), 4);
+    assert_eq!(tokens_of(&g, p, Card::SosPestToken).len(), 1);
 }

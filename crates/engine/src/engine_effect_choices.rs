@@ -1071,6 +1071,16 @@ impl Game {
         }
         let f = choice.filter;
         let kinds = self.current_kinds(object.card);
+        if choice.kind == EffectChoiceKind::CopyDifferentNamedPermanents {
+            let name = self.object_name(object.card);
+            if name.is_empty()
+                || choice.selected[player.index()]
+                    .iter()
+                    .any(|prior| crate::card_names::same_name(name, self.object_name(prior.card)))
+            {
+                return false;
+            }
+        }
         if let EffectChoiceKind::SacrificeDistinctCardTypes(slots) = choice.kind {
             if o.zone != Zone::Battlefield || kinds & slots == 0 {
                 return false;
@@ -1601,6 +1611,18 @@ impl Game {
             })
             .collect::<Vec<_>>();
         self.transform_permanents(&chosen);
+    }
+    pub(super) fn finish_copy_different_named_permanents(&mut self) {
+        let resolution = self.state.resolving.as_mut().unwrap();
+        let player = resolution.item.controller;
+        let mut choice = resolution.choice.take().unwrap();
+        let selected = std::mem::take(&mut choice.selected[player.index()]);
+        let recipes = selected
+            .into_iter()
+            .filter(|&object| self.effect_choice_candidate(&choice, player, object))
+            .map(|object| self.copiable_recipe(object))
+            .collect();
+        self.stage_copy_recipes(player, recipes, 1, false);
     }
     pub(super) fn finish_selected_exile(&mut self) {
         let resolution = self.state.resolving.as_mut().unwrap();
