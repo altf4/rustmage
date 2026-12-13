@@ -275,7 +275,14 @@ fn linked_class_disguise_consumes_the_exact_original_exile_and_transfer_keeps_ac
             );
             pay(&mut g);
             let spell = g.observe(p.other()).stack.last().unwrap().clone();
-            assert!(spell.cast.unwrap().spend_any_color);
+            assert_eq!(
+                spell.cast.unwrap().color_payment_source,
+                Some(CastColorPaymentSource::LinkedClass {
+                    object: source,
+                    ability_origin: None,
+                    minimum_class_level: 3,
+                })
+            );
             assert_eq!(spell.cast.unwrap().origin, Zone::Exile);
             assert_eq!(spell.source_identity().unwrap().0, handle);
             settle(&mut g);
