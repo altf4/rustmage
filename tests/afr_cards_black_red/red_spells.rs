@@ -283,10 +283,24 @@ fn orb_mana_can_cast_dragon_spells_or_fund_dragon_permanents_but_cannot_pay_rene
             );
             let view = game.observe(player.other());
             assert!(game.object_view(orb).tapped);
-            assert!(view.mana_lots.iter().any(|lot| lot.amounts == production
-                && lot.producer == Some(game.object_ref(orb))
-                && lot.restriction
-                    == ManaRestrictionView::SubtypeSpellOrBattlefieldActivation("Dragon")));
+            assert_eq!(view.mana_lots, game.observe(player).mana_lots);
+            let mut restricted = [0; 6];
+            for lot in &view.mana_lots {
+                assert_eq!(lot.player, player);
+                assert_eq!(
+                    lot.restriction,
+                    ManaRestrictionView::SubtypeSpellOrBattlefieldActivation("Dragon")
+                );
+                for (total, amount) in restricted.iter_mut().zip(lot.amounts) {
+                    *total += amount;
+                }
+            }
+            assert_eq!(restricted, production);
+            let after_cost = [0, 1, 1, 0, 1, 1];
+            assert_eq!(
+                view.players[player.index()].mana,
+                std::array::from_fn(|color| after_cost[color] + production[color])
+            );
             reject(
                 &mut game,
                 Action::AnnounceActivate {
