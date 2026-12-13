@@ -7294,6 +7294,7 @@ impl Game {
             | StackKind::SuspendTick
             | StackKind::SuspendCast
             | StackKind::ExileCounterTick { .. }
+            | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
             | StackKind::CopyEndStepSacrifice
@@ -7410,6 +7411,7 @@ impl Game {
             | StackKind::SuspendTick
             | StackKind::SuspendCast
             | StackKind::ExileCounterTick { .. }
+            | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
             | StackKind::CopyEndStepSacrifice

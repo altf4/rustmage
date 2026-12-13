@@ -591,6 +591,7 @@ impl Announcement {
             | StackKind::SuspendTick
             | StackKind::SuspendCast
             | StackKind::ExileCounterTick { .. }
+            | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
             | StackKind::CopyEndStepSacrifice
@@ -879,6 +880,7 @@ impl Announcement {
             | StackKind::SuspendTick
             | StackKind::SuspendCast
             | StackKind::ExileCounterTick { .. }
+            | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
             | StackKind::CopyEndStepSacrifice
@@ -1428,6 +1430,7 @@ impl Announcement {
                 | StackKind::SuspendTick
                 | StackKind::SuspendCast
                 | StackKind::ExileCounterTick { .. }
+                | StackKind::ExileLandfallReturn { .. }
                 | StackKind::ExileCounterCast { .. }
                 | StackKind::ReboundCast
                 | StackKind::CopyEndStepSacrifice

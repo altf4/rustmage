@@ -4355,6 +4355,10 @@ pub enum Instruction {
         generic_reduction: u32,
     },
     ResolveExileCounterTick,
+    /// Grant the exact card leaving the battlefield a land-entry ability in exile.
+    ExileSourceWithLandfallReturn(CounterKind),
+    OfferExileLandfallCounter,
+    ApplyExileLandfallCounter { return_source: bool },
     ResolveExileCounterCast,
     ResolveSuspendTick,
     ResolveSuspendCast,
@@ -9826,11 +9830,12 @@ pub enum CounterKind {
     Night,
     Ice,
     Ghostform,
+    Voyage,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 87] = [
+    pub const ALL: [Self; 88] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -9918,6 +9923,7 @@ impl CounterKind {
         Self::Night,
         Self::Ice,
         Self::Ghostform,
+        Self::Voyage,
     ];
     pub(crate) const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
@@ -10008,6 +10014,7 @@ impl CounterKind {
                 | Self::Night
                 | Self::Ice
                 | Self::Ghostform
+                | Self::Voyage
         )
     }
 }

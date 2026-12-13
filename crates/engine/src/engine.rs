@@ -2961,6 +2961,7 @@ impl SpellView {
             | StackKind::SuspendTick
             | StackKind::SuspendCast
             | StackKind::ExileCounterTick { .. }
+            | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
             | StackKind::CopyEndStepSacrifice
@@ -3158,6 +3159,16 @@ impl SpellView {
             StackKind::ExileCounterTick { .. } => {
                 Some((TargetPlan::NONE, &[Instruction::ResolveExileCounterTick]))
             }
+            StackKind::ExileLandfallReturn { .. } => Some((
+                TargetPlan::NONE,
+                &[
+                    Instruction::OfferExileLandfallCounter,
+                    Instruction::ApplyExileLandfallCounter { return_source: false },
+                    Instruction::Skip(2),
+                    Instruction::ApplyExileLandfallCounter { return_source: true },
+                    Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+                ],
+            )),
             StackKind::ExileCounterCast { .. } => {
                 Some((TargetPlan::NONE, &[Instruction::ResolveExileCounterCast]))
             }
@@ -3259,6 +3270,9 @@ pub enum StackKind {
     SuspendTick,
     SuspendCast,
     ExileCounterTick {
+        counter: CounterKind,
+    },
+    ExileLandfallReturn {
         counter: CounterKind,
     },
     ExileCounterCast {
@@ -5207,6 +5221,8 @@ pub struct Observation {
     pub suspend_cards: Option<Vec<ObjectRef>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exile_countdowns: Option<Vec<suspend::ExileCountdownView>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exile_landfall_returns: Option<Vec<suspend::ExileLandfallReturnView>>,
     pub cascade: Option<CascadeView>,
     pub miracle: Option<MiracleChoiceView>,
     pub adventures: Vec<AdventurePermission>,
@@ -16024,6 +16040,7 @@ impl Game {
                 }),
             suspend_cards: self.suspend_views(),
             exile_countdowns: self.exile_countdown_views(),
+            exile_landfall_returns: self.exile_landfall_return_views(),
             graveyard_type_uses: s
                 .graveyard_type_uses
                 .as_ref()

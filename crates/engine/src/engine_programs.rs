@@ -1254,6 +1254,7 @@ impl Game {
         if entry_rules.suppresses_entrant(&entered) {
             return;
         }
+        self.queue_exile_landfall_returns(&entered);
         let first_entry_trigger = self.state.pending_triggers.len();
         self.temporary_land_entry_triggers(event, &entered, entry_rules);
         for provider in sources {
@@ -5176,6 +5177,7 @@ impl Game {
             | StackKind::SuspendTick
             | StackKind::SuspendCast
             | StackKind::ExileCounterTick { .. }
+            | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
             | StackKind::CopyEndStepSacrifice
@@ -6615,6 +6617,17 @@ impl Game {
                     return;
                 }
                 Instruction::ResolveExileCounterTick => self.resolve_exile_counter_tick(&item),
+                Instruction::ExileSourceWithLandfallReturn(counter) => {
+                    self.exile_source_with_landfall_return(&item, counter);
+                }
+                Instruction::OfferExileLandfallCounter => {
+                    if self.offer_exile_landfall_counter(&item) {
+                        return;
+                    }
+                }
+                Instruction::ApplyExileLandfallCounter { return_source } => {
+                    self.apply_exile_landfall_counter(&item, return_source);
+                }
                 Instruction::ResolveExileCounterCast => {
                     if self.resolve_exile_counter_cast(&item) {
                         return;
