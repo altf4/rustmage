@@ -16250,6 +16250,11 @@ impl Game {
                         }
                     }
                 }
+                Instruction::LookAtTargetLibraryTopMayPutInGraveyard => {
+                    if self.look_at_target_top_for_graveyard(&item) {
+                        return;
+                    }
+                }
                 Instruction::DrawToHandSize { players, size } => {
                     for player in self.program_players(players, &item) {
                         let count = usize::from(size).saturating_sub(self.hand_count(player));

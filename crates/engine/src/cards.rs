@@ -6334,6 +6334,8 @@ pub enum Instruction {
     RevealLibraryUntilMayCastFree(LibrarySelectionFilter),
     /// Privately remember the exact top card of each selected library for the controller.
     LookAtLibraryTops(PlayerSet),
+    /// The controller privately chooses whether to put the target player's looked-at card in its graveyard.
+    LookAtTargetLibraryTopMayPutInGraveyard,
     /// Privately offer one immediate free permanent spell from hand up to this mana value.
     CastHandPermanentFreeUpTo(AmountValue),
     /// Offer one permanent spell face from hand with exactly this resolved mana value, recording its cast receipt.
