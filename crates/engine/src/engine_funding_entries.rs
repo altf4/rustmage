@@ -1164,11 +1164,24 @@ impl FundingState<'_> {
                 self.preview_entry_view(&m.replacement_preview())
             });
         }
-        if moves.iter().any(entry_copies::needs_copy) {
+        if next_entry_copies::current_index(self, &moves, self.active, |m| {
+            self.preview_entry_view(m)
+        })
+        .is_some()
+        {
             let mut choices = Vec::new();
             return self.visit_entry_copy_choices(moves, &mut choices, &mut |moves| {
                 self.visit_entry_moves(moves, initial, actual, emit)
             });
+        }
+        if next_entry_copies::any_used(self, &moves) {
+            let mut after = self.clone();
+            after.prepare_entry_projection();
+            next_entry_copies::retire_used(
+                &mut after.entry_projection.as_mut().unwrap().roles,
+                &moves,
+            );
+            return after.visit_entry_moves(moves, initial, actual, emit);
         }
         for movement in &mut moves {
             movement.apply_daybound_entry(
@@ -1985,6 +1998,7 @@ impl FundingState<'_> {
         }
         for m in &moves {
             if !m.skipped {
+                next.freeze_projected_entry_copy_model(m.before.id);
                 next.remember_payment_departure(m.before.id);
             }
         }
@@ -2172,11 +2186,16 @@ impl FundingState<'_> {
             next.project_copy_departure(m.before.reference, source);
             if m.destination == Zone::Battlefield
                 && let Some(copy) = &m.copy_preparation
-                && let Some(recipe) = copy.recipe
+                && let Some(recipe) = copy
+                    .recipe
+                    .or_else(|| copy.masked_recipe.as_deref().copied())
             {
-                let physical_card = copy
-                    .entering_face
-                    .filter(|face| face.front_face() == physical_card.front_face())
+                let physical_card = m
+                    .face_down
+                    .map(|face| face.physical)
+                    .or(copy
+                        .entering_face
+                        .filter(|face| face.front_face() == physical_card.front_face()))
                     .unwrap_or(physical_card);
                 next.install_projected_entry_copy(source, physical_card, recipe);
             }
@@ -2719,6 +2738,7 @@ impl Game {
         if !matches!(
             action,
             Action::ChooseEntryCopy { .. }
+                | Action::ChooseNextEntryCopy { .. }
                 | Action::ChooseEntryExile { .. }
                 | Action::FinishEntryExile
                 | Action::ChooseEntryDevour { .. }
@@ -2864,14 +2884,25 @@ impl Game {
                     .get_or_insert_default()
                     .closed = true;
             }
-            Some(Action::ChooseEntryCopy { object }) => {
-                let index = batch
-                    .moves
+            Some(Action::ChooseNextEntryCopy { effect }) => {
+                let index = self
+                    .current_entry_copy_index()
+                    .expect("pending entry-copy choice");
+                let Some(row) = next_entry_copies::rows(&world)
                     .iter()
-                    .enumerate()
-                    .filter(|(_, m)| entry_copies::needs_copy(m))
-                    .min_by_key(|(i, m)| (m.controller != self.state.active, *i))
-                    .map(|(i, _)| i)
+                    .find(|r| r.effect == *effect)
+                    .copied()
+                else {
+                    return false;
+                };
+                let recipe = row
+                    .last_known
+                    .unwrap_or_else(|| entry_copies::blueprint_in_world(&world, row.model.card));
+                next_entry_copies::apply(&mut batch.moves[index], row, recipe);
+            }
+            Some(Action::ChooseEntryCopy { object }) => {
+                let index = self
+                    .current_entry_copy_index()
                     .expect("pending entry-copy choice");
                 if let Some(object) = object {
                     let movement = &mut batch.moves[index];
@@ -3794,6 +3825,15 @@ impl FundingState<'_> {
             recipe,
             origin,
         );
+        if self.face_down(object.card) {
+            self.entry_projection
+                .as_mut()
+                .unwrap()
+                .temporary_copies
+                .get_or_insert_default()
+                .push(row);
+            return;
+        }
         let physical = original_recipe.unwrap_or_else(|| CopyRecipe::new(physical_card));
         let recipe = recipe.with_copy_effect_faces(physical.face_structure());
         if let Some(rows) = self.copy_recipes.as_mut() {
@@ -3830,16 +3870,25 @@ impl FundingState<'_> {
         seen: &mut Vec<(usize, CopyRecipe, Option<Counters>)>,
         emit: &mut dyn FnMut(Vec<entries::EntryMove>) -> bool,
     ) -> bool {
-        let Some(index) = moves
-            .iter()
-            .enumerate()
-            .filter(|(_, m)| entry_copies::needs_copy(m))
-            .min_by_key(|(i, m)| (m.controller != self.active, *i))
-            .map(|(i, _)| i)
-        else {
+        let Some(index) = next_entry_copies::current_index(self, &moves, self.active, |m| {
+            self.preview_entry_view(m)
+        }) else {
             return emit(moves);
         };
         let movement = &moves[index];
+        for row in next_entry_copies::applicable(self, movement, |m| self.preview_entry_view(m)) {
+            let mut branch = moves.clone();
+            let recipe = row
+                .last_known
+                .unwrap_or_else(|| entry_copies::blueprint_in_world(self, row.model.card));
+            next_entry_copies::apply(&mut branch[index], *row, recipe);
+            if self.visit_entry_copy_choices(branch, seen, emit) {
+                return true;
+            }
+        }
+        if !entry_copies::needs_copy(movement) {
+            return false;
+        }
         let spec = movement.before.card.entry_copy().unwrap();
         let mut ids = (0..self.game.state.objects.len())
             .map(|id| id as CardId)

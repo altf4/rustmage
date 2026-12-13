@@ -5248,6 +5248,7 @@ impl Game {
                                 && source.card.bound_face() == Some(crate::cards::DayNight::Day)
                             || source.card.entry_choice().is_some()
                             || source.card.entry_copy().is_some()
+                            || !next_entry_copies::rows(self).is_empty()
                             || source.card.entry_exile_counters().is_some()
                             || source.card.devour().is_some()
                             || self.has_entry_counter_replacements(source.card)
@@ -11430,6 +11431,14 @@ impl Game {
                         Some(skip),
                     ) {
                         return;
+                    }
+                }
+                Instruction::NextEntryCohortCopiesTarget { kinds } => {
+                    if let Some(id) = item.targets.iter().find_map(|bound| match bound.target {
+                        Target::Card(id) if self.same_target_object(*bound) => Some(id),
+                        _ => None,
+                    }) {
+                        self.register_next_entry_copy(self.object_ref(id), kinds);
                     }
                 }
                 Instruction::NextEnchantmentCreatureEntryCounters(amount) => {

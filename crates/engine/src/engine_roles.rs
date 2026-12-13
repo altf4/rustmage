@@ -53,6 +53,7 @@ pub(super) struct RoleState {
     pub toughness_combat_damage: [bool; 2],
     /// Additional +1/+1 counters on every qualifying member of the next entry batch.
     pub next_enchantment_creature_entry_counters: [u64; 2],
+    pub next_entry_copies: Option<SharedVec<next_entry_copies::NextEntryCopyView>>,
     pub creature_flash_and_entry_counters: [u64; 2],
     /// Each controller's rule lasts until that controller's next turn begins.
     pub prohibit_opponent_nonhand_casts: [bool; 2],
@@ -123,6 +124,9 @@ impl RoleState {
     }
     pub fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
+            + self.next_entry_copies.as_ref().map_or(0, |rows| {
+                rows.len() * std::mem::size_of::<next_entry_copies::NextEntryCopyView>()
+            })
             + self
                 .prohibited_opponent_cast_values
                 .as_ref()

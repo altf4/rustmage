@@ -254,6 +254,7 @@ impl Game {
                 && matches!(
                     action,
                     Action::ChooseEntryCopy { .. }
+                        | Action::ChooseNextEntryCopy { .. }
                         | Action::ChooseEntryExile { .. }
                         | Action::FinishEntryExile
                         | Action::ChooseEntryDevour { .. }

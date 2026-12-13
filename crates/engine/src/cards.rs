@@ -4264,6 +4264,8 @@ pub enum Instruction {
     CreateCapturedArtifactCopy,
     /// Copy one current/latest-departure entrant, then animate its actual results after entry.
     CopyEnteringPermanentThenAnimate(AnimationSpec),
+    /// The next simultaneous entry of these kinds this turn copies the exact targeted permanent.
+    NextEntryCohortCopiesTarget { kinds: u16 },
     /// Copy the exact entrant with a copiable equip discount and a one-shot upkeep sacrifice.
     CopyEnteringWithEquipDiscount(u32),
     /// Until cleanup, copy the exact entrant while keeping the ability's

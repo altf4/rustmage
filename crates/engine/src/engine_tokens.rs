@@ -84,28 +84,30 @@ impl Game {
     /// Providers and intrinsic as-entry rules must instead use the same owned
     /// pre-entry transaction as physical cards and copy/sized tokens.
     pub(super) fn fixed_token_entries_required(&self, groups: &[TokenGroupView]) -> bool {
-        groups.iter().any(|group| {
-            let card = group.token;
-            group.amount != 0
-                && (self.has_entry_counter_replacements(card)
-                    || self.may_enter_with_riot(card)
-                    || card.kind_mask() & crate::cards::BATTLE_KIND != 0
-                        && (card.aura().is_some() || card.enchants_player())
-                    || card.enters_counters().total() != 0
-                    || !card.entry_counter_rules().is_empty()
-                    || card.x_complement_entry_counters().is_some()
-                    || card.x_entry_counters()
-                    || card.entry_choice().is_some()
-                    || card.entry_copy().is_some()
-                    || card.devour().is_some()
-                    || card.entry_exile_counters().is_some()
-                    || card.entry_tapped() != EntryTapped::Never)
-        }) || self.state.static_sources.iter().any(|&id| {
-            let source = &self.state.objects[id as usize];
-            source.zone == Zone::Battlefield
-                && (source.card.controlled_entry_untapped() != 0
-                    || entry_tap::subtype_entry_tap_provider(self, id, None))
-        })
+        !next_entry_copies::rows(self).is_empty()
+            || groups.iter().any(|group| {
+                let card = group.token;
+                group.amount != 0
+                    && (self.has_entry_counter_replacements(card)
+                        || self.may_enter_with_riot(card)
+                        || card.kind_mask() & crate::cards::BATTLE_KIND != 0
+                            && (card.aura().is_some() || card.enchants_player())
+                        || card.enters_counters().total() != 0
+                        || !card.entry_counter_rules().is_empty()
+                        || card.x_complement_entry_counters().is_some()
+                        || card.x_entry_counters()
+                        || card.entry_choice().is_some()
+                        || card.entry_copy().is_some()
+                        || card.devour().is_some()
+                        || card.entry_exile_counters().is_some()
+                        || card.entry_tapped() != EntryTapped::Never)
+            })
+            || self.state.static_sources.iter().any(|&id| {
+                let source = &self.state.objects[id as usize];
+                source.zone == Zone::Battlefield
+                    && (source.card.controlled_entry_untapped() != 0
+                        || entry_tap::subtype_entry_tap_provider(self, id, None))
+            })
     }
     #[allow(clippy::too_many_arguments)] // Bindings preserve the allocation-free ordinary token path.
     fn create_token_groups_bound(

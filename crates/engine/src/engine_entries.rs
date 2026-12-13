@@ -1056,11 +1056,13 @@ impl Game {
             tap_next: 0,
             riot: None,
         };
-        if batch.moves.iter().any(|m| {
-            entry_copies::needs_copy(m)
-                || entry_exiles::needs_exile(m)
-                || entry_devour::needs_devour(m)
-        }) {
+        if !next_entry_copies::rows(self).is_empty()
+            || batch.moves.iter().any(|m| {
+                entry_copies::needs_copy(m)
+                    || entry_exiles::needs_exile(m)
+                    || entry_devour::needs_devour(m)
+            })
+        {
             self.state.entry_batch = Some(Box::new(batch));
         } else {
             self.initialize_entry_batch(batch);
@@ -1858,6 +1860,13 @@ impl Game {
                     .find(|choice| choice.selected == Some(event.before.reference))
                 {
                     choice.result = Some(event.after);
+                }
+                if let Some(recipe) = movement
+                    .copy_preparation
+                    .as_ref()
+                    .and_then(|p| p.masked_recipe.as_deref())
+                {
+                    self.install_entry_copy(event.after, face_down.physical, *recipe);
                 }
             }
             if event.moved

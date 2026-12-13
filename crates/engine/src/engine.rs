@@ -61,6 +61,10 @@ pub use riot::EntryRiotChoiceView;
 pub mod entry_copies;
 pub use entry_copies::EntryCopyChoiceView;
 #[doc(hidden)]
+#[path = "engine_next_entry_copies.rs"]
+pub mod next_entry_copies;
+pub use next_entry_copies::NextEntryCopyView;
+#[doc(hidden)]
 #[path = "engine_entering_copies.rs"]
 pub mod entering_copies;
 #[doc(hidden)]
@@ -1154,6 +1158,7 @@ define_actions! {
     ChooseEntryBehold { object: Option<ObjectRef> },
     ChooseEntryValue { value: EntryChoiceValue },
     ChooseEntryCopy { object: Option<ObjectRef> },
+    ChooseNextEntryCopy { effect: u64 },
     ChooseEntryExile { object: ObjectRef },
     FinishEntryExile,
     ChooseEntryDevour { object: ObjectRef },
@@ -5325,6 +5330,8 @@ pub struct Observation {
     pub entry_timestamps: Option<entries::EntryTimestampView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_copy: Option<EntryCopyChoiceView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub next_entry_copies: Vec<NextEntryCopyView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_exile: Option<EntryExileChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -6783,10 +6790,16 @@ impl Game {
             Pending::EntryCopy { .. } => {
                 let index = self.current_entry_copy_index().unwrap();
                 let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
-                if movement.before.card.entry_copy().unwrap().optional
+                if entry_copies::needs_copy(movement)
+                    && movement.before.card.entry_copy().unwrap().optional
                     && emit(Action::ChooseEntryCopy { object: None })
                 {
                     return true;
+                }
+                for row in next_entry_copies::applicable(self, movement, |m| self.ghost_entry_preview(m)) {
+                    if emit(Action::ChooseNextEntryCopy { effect: row.effect }) {
+                        return true;
+                    }
                 }
                 for object in self.entry_copy_candidates() {
                     if emit(Action::ChooseEntryCopy {
@@ -9579,6 +9592,10 @@ impl Game {
                 self.choose_entry_attacking_defender(defender)
             }
             Action::ChooseEntryCopy { object } => self.choose_entry_copy(object),
+            Action::ChooseNextEntryCopy { effect } => {
+                let index = self.current_entry_copy_index().unwrap();
+                self.apply_next_entry_copy(index, effect);
+            }
             Action::ChooseEntryExile { object } => self.choose_entry_exile(object),
             Action::FinishEntryExile => self.finish_entry_exile(),
             Action::ChooseEntryDevour { object } => self.choose_entry_devour(object),
@@ -9900,6 +9917,7 @@ impl Game {
                         .card
                         .entry_copy()
                         .is_some()
+                    || !next_entry_copies::rows(self).is_empty()
                     || self.has_entry_counter_replacements(self.state.objects[card as usize].card)
                     || self.may_enter_with_riot(self.state.objects[card as usize].card)
                 {
@@ -13003,6 +13021,7 @@ impl Game {
         if before.zone == Zone::Exile {
             self.capture_public_hand_exiles();
         }
+        self.capture_next_entry_copy_departure(&before);
         self.capture_mana_copy_source_departure(&before);
         if before.zone == Zone::Stack {
             self.capture_stack_copy_departure(id);
@@ -14254,6 +14273,7 @@ impl Game {
         if let Some(roles) = &mut self.state.roles {
             roles.toughness_combat_damage = [false; 2];
             roles.next_enchantment_creature_entry_counters = [0; 2];
+            roles.next_entry_copies = None;
             roles.creature_damage_shields.clear();
         }
         self.state.death_exile_replacements = None;
@@ -15846,6 +15866,7 @@ impl Game {
             entry_replacement: self.entry_tap_view(viewer),
             entry_timestamps: self.entry_timestamp_view(viewer),
             entry_copy: self.entry_copy_view(viewer),
+            next_entry_copies: next_entry_copies::rows(self).to_vec(),
             entry_exile: self.entry_exile_view(viewer),
             entry_devour: self.entry_devour_view(viewer),
             entry_riot: self.entry_riot_view(viewer),

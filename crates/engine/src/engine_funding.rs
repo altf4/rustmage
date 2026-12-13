@@ -3351,6 +3351,18 @@ impl<'g> FundingState<'g> {
                 .retain(|row| !row.expires_with(recipient, counters));
         }
     }
+    fn freeze_projected_entry_copy_model(&mut self, id: CardId) {
+        let object = self.reference(id);
+        if self.object(id).zone == Zone::Battlefield && next_entry_copies::watches(self, object) {
+            let recipe = entry_copies::blueprint_in_world(self, id);
+            self.prepare_entry_projection();
+            next_entry_copies::freeze(
+                &mut self.entry_projection.as_mut().unwrap().roles,
+                object,
+                recipe,
+            );
+        }
+    }
     fn remember_payment_departure(&mut self, id: CardId) {
         let reference = self.reference(id);
         if let Some(p) = &mut self.entry_projection {
@@ -3577,6 +3589,7 @@ impl<'g> FundingState<'g> {
         // destination in the preserve-departure path.
         self.refresh_enduring_projection();
         if let Some(destination) = departure {
+            self.freeze_projected_entry_copy_model(id);
             if let Some(output) = &step.output
                 && output.recipe.source_counter_kind().is_some()
                 && !self.watched_sources.contains(&output.instance.source)
@@ -4620,6 +4633,9 @@ impl<'g> FundingState<'g> {
     /// Plain materialized copies may remain fixed during a tap-only search.
     /// Any temporary layer must be bound to its own exact live incarnation.
     fn fixed_copy_recipes(&self) -> bool {
+        if !self.game.state.exile_links.is_empty() && !next_entry_copies::rows(self).is_empty() {
+            return false;
+        }
         let plain_live_copy = |reference: ObjectRef, recipe: CopyRecipe| {
             self.reference(reference.card) == reference
                 && self.object(reference.card).zone == Zone::Battlefield
@@ -5085,7 +5101,8 @@ impl<'g> FundingState<'g> {
                 let card = self.object(link.exiled.card).card;
                 // An immediate linked return can put a new producer, copy, or
                 // mana provider onto the battlefield during the search.
-                card.is_land()
+                !next_entry_copies::rows(self).is_empty()
+                    || card.is_land()
                     || card.mana_color().is_some()
                     || card.entry_copy().is_some()
                     || !card.static_ability_groups().is_empty()
