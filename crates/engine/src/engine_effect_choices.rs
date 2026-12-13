@@ -409,6 +409,13 @@ impl Game {
                 && choice.selected[player.index()].is_empty()
                 && self.equipment_can_attach(choice.source, object);
         }
+        if let EffectChoiceKind::ControlledAttachmentRecipient(subtype) = choice.kind {
+            return self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && o.controller == player
+                && self.has_subtype(object.card, subtype)
+                && choice.selected[player.index()].is_empty();
+        }
         if let EffectChoiceKind::ReflexiveEquipmentRecipient { subtype } = choice.kind {
             return self.on_battlefield(object.card)
                 && o.controller == player
@@ -3450,6 +3457,15 @@ impl Game {
                 self.attach_equipment(choice.source, recipient);
             }
             return false;
+        }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::ControlledAttachmentRecipient(_)
+        ) {
+            let item = self.state.resolving.as_ref().unwrap().item.clone();
+            return choice.selected[item.controller.index()].first().is_some_and(|&recipient| {
+                self.start_controlled_equipment_selection(&item, recipient, return_attachment::ControlledEquipmentSelection::Any)
+            });
         }
         if matches!(
             choice.kind,

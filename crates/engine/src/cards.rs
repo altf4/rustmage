@@ -2121,6 +2121,8 @@ pub enum EffectChoiceKind {
     ReflexiveEquipmentRecipient {
         subtype: &'static str,
     },
+    /// Choose a controlled permanent of this subtype for a nontargeted Equipment batch.
+    ControlledAttachmentRecipient(&'static str),
     /// Choose up to one Equipment currently attached to the announced recipient.
     AttachedEquipmentToDestroy {
         recipient: u16,
@@ -6364,6 +6366,10 @@ pub enum Instruction {
     MayAttachAnyControlledEquipment {
         recipient: u16,
     },
+    /// Choose a controlled permanent, then any number of controlled Equipment to attach to it.
+    AttachAnyEquipmentToChosenSubtype(&'static str),
+    /// Assign up to one different controlled Equipment to each actual remembered entrant.
+    MayAttachEquipmentToRememberedEntrants,
     /// Attach one controlled Equipment and remember that exact object for the next end step.
     MayAttachControlledEquipmentUntilNextEndStep {
         recipient: u16,

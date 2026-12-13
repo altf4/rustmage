@@ -742,3 +742,213 @@ fn a_tap_trigger_rechecks_live_attachments_and_uses_the_departing_incarnations_l
     settle(&mut g);
     assert_eq!(g.controlled_token_ids(p).count(), 1);
 }
+
+const fn count_controlled(subtype: &'static str) -> AmountValue {
+    AmountValue::Stat(StatValue::Count(CountFilter {
+        zone: CountZone::Battlefield,
+        relation: 0,
+        kind: 0,
+        exclude: 0,
+        subtype: Some(subtype),
+        other: false,
+        basic: false,
+        cards_only: false,
+    }))
+}
+const EQUIP_ENTRANTS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::CreateTokensScaledRememberEntrants {
+                token: Card::DrakeToken,
+                amount: AmountValue::Sum(&[
+                    count_controlled("Vehicle"),
+                    count_controlled("Equipment"),
+                ]),
+                tapped: false,
+            },
+            Instruction::MayAttachEquipmentToRememberedEntrants,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+const EQUIP_SUBTYPE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::AnimatePermanentGroup {
+                filters: &[BattlefieldFilter {
+                    kinds: 0,
+                    relation: 0,
+                    nonland: false,
+                    tapped: None,
+                    without: Keywords::NONE,
+                    subtype: Some("Vehicle"),
+                    max_mana: u32::MAX,
+                }],
+                spec: AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Unchanged,
+                    base: None,
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            },
+            Instruction::AttachAnyEquipmentToChosenSubtype("Dwarf"),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+fn attachment_pick(equipment: Option<ObjectRef>) -> Action {
+    Action::ChooseEquipmentAttachment { equipment }
+}
+
+#[test]
+fn replacement_adjusted_entrants_receive_disjoint_optional_assignments_in_one_ordered_batch() {
+    let _rules = fixture_rules::activate(&[(card("Abrade"), &EQUIP_ENTRANTS)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let old_token = spawn(&mut g, p, Card::DrakeToken, Zone::Battlefield);
+    let rover = put(&mut g, p, "Rover Blades", Zone::Battlefield);
+    let bow = put(&mut g, p, "Short Bow", Zone::Battlefield);
+    let foreign = put(&mut g, p.other(), "Short Bow", Zone::Battlefield);
+    equip(&mut g, rover, old_token);
+    let [rover, bow, foreign] = [rover, bow, foreign].map(|id| g.object_ref(id));
+    put(&mut g, p, "Doubling Season", Zone::Battlefield);
+    let spell = put(&mut g, p, "Abrade", Zone::Hand);
+    cast(&mut g, spell, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    let entrants: Vec<_> = g
+        .controlled_token_ids(p)
+        .filter(|&id| id != old_token)
+        .map(|id| g.object_ref(id))
+        .collect();
+    assert_eq!(entrants.len(), 6);
+    let view = g.observe(p.other()).equipment_attachment.unwrap();
+    assert_eq!(view.recipient.reference, entrants[0]);
+    assert_eq!(view.assignments, Some(vec![]));
+    assert!(view.candidates.contains(&rover) && view.candidates.contains(&bow));
+    reject(&mut g, attachment_pick(Some(foreign)));
+    let mut decline = g.clone();
+    for _ in &entrants {
+        act(&mut decline, attachment_pick(None));
+    }
+    settle(&mut decline);
+    assert_eq!(
+        decline.object_view(rover.card).attached_to,
+        Some(decline.object_ref(old_token))
+    );
+    assert!(decline.object_view(bow.card).attached_to.is_none());
+
+    act(&mut g, attachment_pick(None));
+    act(&mut g, attachment_pick(Some(rover)));
+    let view = g.observe(p.other()).equipment_attachment.unwrap();
+    assert_eq!(view.recipient.reference, entrants[2]);
+    assert_eq!(view.assignments, Some(vec![(rover, entrants[1])]));
+    reject(&mut g, attachment_pick(Some(rover)));
+    assert_eq!(
+        g.object_view(rover.card).attached_to,
+        Some(g.object_ref(old_token))
+    );
+    let saved = g.snapshot();
+    let mut indexed = g.clone();
+    let choice = attachment_pick(Some(bow));
+    let index = g
+        .legal_actions()
+        .iter()
+        .position(|action| action == &choice)
+        .unwrap();
+    indexed.apply_index(p, indexed.revision(), index).unwrap();
+    act(&mut g, choice);
+    assert_eq!(g.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    assert_eq!(
+        indexed
+            .observe(p)
+            .equipment_attachment
+            .unwrap()
+            .recipient
+            .reference,
+        entrants[2]
+    );
+    let ordering = g.observe(p).equipment_attachment.unwrap();
+    assert_eq!(ordering.ordering, Some(true));
+    assert_eq!(ordering.assignments.unwrap().len(), 2);
+    assert!(g.object_view(bow.card).attached_to.is_none());
+    reject(&mut g, attachment_pick(None));
+    act(&mut g, attachment_pick(Some(bow)));
+    settle(&mut g);
+    assert_eq!(g.object_view(bow.card).attached_to, Some(entrants[2]));
+    assert_eq!(g.object_view(rover.card).attached_to, Some(entrants[1]));
+    assert!(
+        g.object_view(entrants[1].card)
+            .keywords
+            .contains(Keywords::DOUBLE_STRIKE)
+    );
+    assert!(
+        !g.object_view(old_token)
+            .keywords
+            .contains(Keywords::DOUBLE_STRIKE)
+    );
+    assert!(
+        !g.object_view(entrants[0].card)
+            .keywords
+            .contains(Keywords::DOUBLE_STRIKE)
+    );
+}
+
+#[test]
+fn choosing_a_controlled_dwarf_is_nontargeted_after_vehicle_animation_and_obeys_protection() {
+    const DWARF: CardRules = CardRules {
+        effect: Effect::Creature(3, 1),
+        keywords: Keywords::HEXPROOF.union(Keywords::PROTECTION_RED),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (card("Abrade"), &EQUIP_SUBTYPE),
+        (card("Dwarfhold Champion"), &DWARF),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let dwarf = put(&mut g, p, "Dwarfhold Champion", Zone::Battlefield);
+    let foreign = put(&mut g, p.other(), "Dwarfhold Champion", Zone::Battlefield);
+    let bear = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let car = put(&mut g, p, "Hoard Hauler", Zone::Battlefield);
+    let foreign_car = put(&mut g, p.other(), "Hoard Hauler", Zone::Battlefield);
+    let rover = put(&mut g, p, "Rover Blades", Zone::Battlefield);
+    let protected = put(&mut g, p, "Cori-Steel Cutter", Zone::Battlefield);
+    let bow = put(&mut g, p, "Short Bow", Zone::Battlefield);
+    let pan = put(&mut g, p, "Gold Pan", Zone::Battlefield);
+    let boots = put(&mut g, p, "Lavaspur Boots", Zone::Battlefield);
+    let spell = put(&mut g, p, "Abrade", Zone::Hand);
+    cast(&mut g, spell, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert!(g.is_creature(car) && g.is_creature(rover));
+    assert!(!g.is_creature(foreign_car));
+    for id in [foreign, bear] {
+        let recipient = g.object_ref(id);
+        reject(&mut g, Action::ChooseEquipmentRecipient { recipient });
+    }
+    let recipient = g.object_ref(dwarf);
+    act(&mut g, Action::ChooseEquipmentRecipient { recipient });
+    for id in [protected, rover] {
+        let invalid = attachment_pick(Some(g.object_ref(id)));
+        reject(&mut g, invalid);
+    }
+    let [bow, pan] = [bow, pan].map(|id| g.object_ref(id));
+    act(&mut g, attachment_pick(Some(bow)));
+    act(&mut g, attachment_pick(Some(pan)));
+    act(&mut g, attachment_pick(None));
+    assert!(g.object_view(bow.card).attached_to.is_none());
+    act(&mut g, attachment_pick(Some(pan)));
+    settle(&mut g);
+    assert_eq!(g.object_view(bow.card).attached_to, Some(recipient));
+    assert_eq!(g.object_view(pan.card).attached_to, Some(recipient));
+    assert!(g.object_view(boots).attached_to.is_none());
+    let late = put(&mut g, p, "Hoard Hauler", Zone::Battlefield);
+    assert!(!g.is_creature(late));
+    g.finish_cleanup();
+    assert!(!g.is_creature(car) && !g.is_creature(rover));
+}

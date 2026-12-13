@@ -10759,6 +10759,19 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::AttachAnyEquipmentToChosenSubtype(subtype) => {
+                    if self.start_effect_choice(
+                        &item, EffectChoiceKind::ControlledAttachmentRecipient(subtype),
+                        PlayerSet::Controller, evidence::cost(0).filter, 1, None,
+                    ) {
+                        return;
+                    }
+                }
+                Instruction::MayAttachEquipmentToRememberedEntrants => {
+                    if self.start_entrant_equipment_choices(&item) {
+                        return;
+                    }
+                }
                 Instruction::MayAttachControlledEquipmentUntilNextEndStep {
                     recipient,
                     ability,

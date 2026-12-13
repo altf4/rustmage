@@ -7087,6 +7087,7 @@ impl Game {
                             | EffectChoiceKind::CounterDistribution { .. }
                             | EffectChoiceKind::CounterDistributionForPlayer { .. }
                             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. }
+                            | EffectChoiceKind::ControlledAttachmentRecipient(_)
                             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
@@ -7190,6 +7191,7 @@ impl Game {
                                 Action::ChoosePowerDifferenceCreature { object }
                             }
                             EffectChoiceKind::EquipmentRecipient
+                            | EffectChoiceKind::ControlledAttachmentRecipient(_)
                             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. } => {
                                 Action::ChooseEquipmentRecipient { recipient: object }
                             }

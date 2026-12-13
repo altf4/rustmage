@@ -473,38 +473,39 @@ impl Game {
         equipment: &[ObjectRef],
         recipient: ObjectRef,
     ) -> Vec<ObjectRef> {
+        self.attach_equipment_assignments(equipment.iter().map(|&source| (source, recipient)))
+    }
+
+    pub(super) fn attach_equipment_assignments(
+        &mut self,
+        assignments: impl IntoIterator<Item = (ObjectRef, ObjectRef)>,
+    ) -> Vec<ObjectRef> {
         // Recheck the complete final set before any attachment changes. No
         // partial batch is exposed while choosing relative timestamps.
-        let equipment: Vec<_> = equipment
-            .iter()
-            .copied()
-            .filter(|&source| {
+        let assignments: Vec<_> = assignments
+            .into_iter()
+            .filter(|&(source, recipient)| {
                 self.equipment_can_attach(source, recipient)
                     && self.state.objects[source.card as usize].attached_to != Some(recipient)
             })
+            .map(|(source, recipient)| (source, recipient, has_reconfigure(self, source.card)))
             .collect();
-        // Freeze applicable reconfigure abilities before changing a batch's
-        // attachment links. One attachment can affect another's abilities.
-        let reconfigure: Vec<_> = equipment
-            .iter()
-            .map(|source| has_reconfigure(self, source.card))
-            .collect();
-        for (&source, reconfigure) in equipment.iter().zip(reconfigure) {
+        for &(source, recipient, reconfigure) in &assignments {
             self.set_reconfigure_form(source, reconfigure);
             self.forget_control_attachment(source);
             self.forget_attachment_origin(source);
             self.state.objects[source.card as usize].attached_to = Some(recipient);
         }
-        for &source in &equipment {
+        for &(source, _, _) in &assignments {
             self.retimestamp_live_static_source(source);
             self.retimestamp_hand_size_source(source);
             self.renew_copy_grant_origin(source, false);
         }
         self.prune_source_bound_copies();
-        for &source in &equipment {
+        for &(source, recipient, _) in &assignments {
             self.self_attachment_triggers(source, recipient);
         }
-        equipment
+        assignments.into_iter().map(|(source, _, _)| source).collect()
     }
 }
 
