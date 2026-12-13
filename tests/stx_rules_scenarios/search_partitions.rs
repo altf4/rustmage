@@ -193,6 +193,46 @@ fn both_zones_share_the_x_and_name_limits_and_only_the_revealed_cards_get_assign
 }
 
 #[test]
+fn a_graveyard_entry_prohibition_leaves_the_library_entrant_and_opponents_shuffle_intact() {
+    let card = Card::from_name("Silver Scrutiny").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &CREATURE_SEARCH)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(
+        &mut game,
+        player.other(),
+        "Soulless Jailer",
+        Zone::Battlefield,
+    );
+    let shuffled = put(&mut game, player, "Goblin Piker", Zone::Graveyard);
+    let stayed = put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
+    let found = put(&mut game, player, "Bear Cub", Zone::Library);
+    let entered = put(&mut game, player, "Aegis Turtle", Zone::Library);
+    let stayed_ref = game.object_ref(stayed);
+    let spell = spawn(&mut game, player, card, Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseX { value: 2 });
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    for card in [shuffled, stayed, found, entered] {
+        act(&mut game, Action::ChooseSearch { card });
+    }
+    act(&mut game, Action::FinishSearch);
+    for card in [shuffled, found] {
+        let object = game.object_ref(card);
+        apply_both(&mut game, Action::ChooseSearchShuffle { object });
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(shuffled).zone, Zone::Library);
+    assert_eq!(game.object_view(found).zone, Zone::Library);
+    assert_eq!(game.object_view(entered).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(stayed).zone, Zone::Graveyard);
+    assert_eq!(game.object_ref(stayed), stayed_ref);
+    assert_eq!(game.object_view(spell).zone, Zone::Exile);
+}
+
+#[test]
 fn a_printed_land_search_alternative_places_the_opponents_land_before_both_of_yours() {
     let card = Card::Divination;
     let _rules = fixture_rules::activate(&[(card, &LAND_SEARCH)]);

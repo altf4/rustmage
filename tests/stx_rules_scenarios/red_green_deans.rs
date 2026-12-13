@@ -238,7 +238,7 @@ fn lands_enter_before_the_optional_discard_returns_the_exact_resolving_spell() {
     }
     assert_eq!(g.object_view(land).zone, Zone::Battlefield);
     let mut declined = g.clone();
-    act(&mut declined, Action::ChooseOptional { accept: false });
+    act(&mut declined, Action::DeclineEffectPayment);
     settle(&mut declined);
     assert_eq!(declined.object_view(spell).zone, Zone::Graveyard);
     act(&mut g, Action::Discard { card: discard });
