@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "cee10361713eba510d66461fd2a04e4236fca408d90aa3ce609347219fe65a14",
+  "catalogue_version": "bf39125f6d90336f59a4a656e7dd2d6b635121b587f367cc54789c6fbdb81831",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8111,
+  "implemented_total": 8116,
   "token_definitions": 323,
   "emblem_definitions": 30,
   "adventure_definitions": 75,
@@ -64226,40 +64226,40 @@
     {
       "name": "Selfless Glyphweaver // Deadly Vanity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/selfless_glyphweaver_deadly_vanity.rs",
       "set": "stx"
     },
     {
       "name": "Shaile, Dean of Radiance // Embrose, Dean of Shadow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/shaile_dean_of_radiance_embrose_dean_of_shadow.rs",
       "set": "stx"
     },
     {
       "name": "Torrent Sculptor // Flamethrower Sonata",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/torrent_sculptor_flamethrower_sonata.rs",
       "set": "stx"
     },
     {
       "name": "Uvilda, Dean of Perfection // Nassari, Dean of Expression",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/uvilda_dean_of_perfection_nassari_dean_of_expression.rs",
       "set": "stx"
     },
     {
       "name": "Valentin, Dean of the Vein // Lisette, Dean of the Root",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/valentin_dean_of_the_vein_lisette_dean_of_the_root.rs",
       "set": "stx"
     },
