@@ -6154,6 +6154,8 @@ pub enum Instruction {
     LookAtLibraryTops(PlayerSet),
     /// Privately offer one immediate free permanent spell from hand up to this mana value.
     CastHandPermanentFreeUpTo(AmountValue),
+    /// Offer one permanent spell face from hand with exactly this resolved mana value, recording its cast receipt.
+    CastHandPermanentFreeAtManaValue(AmountValue),
     /// The cast face must have this permanent type.
     CastHandFreeUpToOfType {
         maximum: AmountValue,

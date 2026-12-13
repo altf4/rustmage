@@ -2073,6 +2073,10 @@ impl Game {
                 }),
             _ => None,
         };
+        let exact_hand_mana_value = matches!(
+            instruction,
+            Some(Instruction::CastHandPermanentFreeAtManaValue(_))
+        );
         let exact_paid_resolution_offer =
             matches!(instruction, Some(Instruction::CastOneOwnedLinkedPaid(_)));
         let matching_types = if instruction == Some(Instruction::CastHandFreeSharingCastType) {
@@ -2214,9 +2218,12 @@ impl Game {
                             .is_none_or(|maximum| card.fixed_mana_value() < maximum)
                         && live_mana_value_limit
                             .is_none_or(|maximum| card.fixed_mana_value() <= maximum)
-                        && free
-                            .remaining_mana_value
-                            .is_none_or(|left| card.fixed_mana_value() <= left)
+                        && if exact_hand_mana_value {
+                            free.remaining_mana_value == Some(card.fixed_mana_value())
+                        } else {
+                            free.remaining_mana_value
+                                .is_none_or(|left| card.fixed_mana_value() <= left)
+                        }
                 });
                 if !eligible {
                     continue;

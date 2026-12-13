@@ -74,6 +74,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::DiscoverScaled(value)
         | Instruction::CastLibraryTopBelowManaValue(value)
         | Instruction::CastHandPermanentFreeUpTo(value)
+        | Instruction::CastHandPermanentFreeAtManaValue(value)
         | Instruction::IfAmountAtLeast { value, .. }
         | Instruction::IfAmountParity { value, .. }
         | Instruction::PutLandCards { maximum: value, .. }

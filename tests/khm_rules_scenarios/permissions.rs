@@ -328,3 +328,207 @@ fn a_short_all_land_library_is_private_and_every_card_can_remain_uncast() {
     );
     finish_and_check_bottom(&mut game, p, &top, &[]);
 }
+
+const GREATEST_OTHER: AmountValue = AmountValue::Sum(&[
+    AmountValue::Stat(StatValue::GreatestManaValue(CountFilter {
+        zone: CountZone::Battlefield,
+        relation: 0,
+        kind: 0,
+        exclude: 0,
+        subtype: None,
+        basic: false,
+        other: true,
+        cards_only: false,
+    })),
+    AmountValue::Fixed(1),
+]);
+
+const GREATNESS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::CastHandPermanentFreeAtManaValue(GREATEST_OTHER),
+            Instruction::IfOfferedCastCommitted { skip: 1 },
+            Instruction::Scry(1),
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn reach(game: &mut Game, expected: impl Fn(&Game) -> bool) {
+    for _ in 0..80 {
+        if expected(game) {
+            return;
+        }
+        choose(game, |a| {
+            matches!(
+                a,
+                Action::Pass
+                    | Action::FinishAttackers
+                    | Action::FinishBlockers
+                    | Action::PutTrigger { .. }
+            )
+        });
+    }
+    panic!("did not reach the required game state");
+}
+
+#[test]
+fn greatest_other_permanent_is_sampled_during_upkeep_resolution_and_only_a_committed_cast_skips_scry()
+ {
+    let _rules =
+        fixture_rules::activate(&[(Card::from_name("Phyrexian Arena").unwrap(), &GREATNESS)]);
+    let p = Player::P1;
+    let q = p.other();
+    let mut game = scenario(q);
+    let source = put(&mut game, p, "Phyrexian Arena", Zone::Battlefield);
+    put(&mut game, q, "Portal to Phyrexia", Zone::Battlefield);
+    let top = put(&mut game, p, "Opt", Zone::Library);
+    let plains = [(); 3].map(|_| put(&mut game, p, "Plains", Zone::Battlefield));
+    let islands = [(); 3].map(|_| put(&mut game, q, "Island", Zone::Battlefield));
+    let counter = put(&mut game, q, "Cancel", Zone::Hand);
+    let one = put(&mut game, p, "Savannah Lions", Zone::Hand);
+    let aura = put(&mut game, p, "Witness Protection", Zone::Hand);
+    let flash = put(&mut game, p, "Aven Interrupter", Zone::Hand);
+    let four = put(&mut game, p, "Hill Giant", Zone::Hand);
+    let face = put(
+        &mut game,
+        p,
+        "Shaile, Dean of Radiance // Embrose, Dean of Shadow",
+        Zone::Hand,
+    );
+    reach(&mut game, |g| {
+        g.state.step == Step::Upkeep
+            && g.state.active == p
+            && g.state.pending == Pending::Priority
+            && g.state
+                .stack
+                .last()
+                .is_some_and(|s| s.source.is_some_and(|s| s.id == source))
+    });
+    let mut at_one = game.clone();
+    reach(&mut at_one, |g| {
+        matches!(g.state.pending, Pending::ResolutionCasts { .. })
+    });
+    let own = at_one.observe(p).resolution_free_casts.unwrap();
+    assert_eq!(own.remaining_mana_value, Some(1));
+    assert!(at_one.observe(q).resolution_free_casts.is_none());
+    assert!(
+        at_one
+            .legal_actions()
+            .contains(&proposed(&at_one, one, CastFace::Normal))
+    );
+    for id in [aura, flash, four] {
+        let invalid = proposed(&at_one, id, CastFace::Normal);
+        reject(&mut at_one, invalid);
+    }
+    act(&mut at_one, Action::FinishResolutionCasts);
+    let scry = at_one.observe(p).library_choice.unwrap();
+    assert_eq!(
+        scry.remaining.iter().map(|o| o.id).collect::<Vec<_>>(),
+        [top]
+    );
+    assert!(at_one.observe(q).library_choice.is_none());
+    act(
+        &mut at_one,
+        Action::ArrangeLibrary {
+            card: top,
+            destination: LibraryDestination::Bottom,
+        },
+    );
+    assert_eq!(at_one.state.players[p.index()].library.first(), Some(&top));
+
+    for card in plains {
+        act(&mut game, Action::TapMana { card });
+    }
+    cast(&mut game, flash, None);
+    reach(&mut game, |g| {
+        matches!(g.state.pending, Pending::ResolutionCasts { .. })
+    });
+    assert!(game.on_battlefield(flash));
+    assert_eq!(
+        game.observe(p)
+            .resolution_free_casts
+            .unwrap()
+            .remaining_mana_value,
+        Some(4)
+    );
+    for (id, proposed_face) in [(one, CastFace::Normal), (face, CastFace::Normal)] {
+        let invalid = proposed(&game, id, proposed_face);
+        reject(&mut game, invalid);
+    }
+    assert!(
+        game.legal_actions()
+            .contains(&proposed(&game, face, CastFace::Back))
+    );
+    let action = proposed(&game, four, CastFace::Normal);
+    let checkpoint = game.snapshot();
+    let revision = game.revision();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| a == &action)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(p, revision, index).unwrap();
+    act(&mut game, action);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    pay_child(&mut game);
+    act(&mut game, Action::FinishResolutionCasts);
+    assert!(game.observe(p).library_choice.is_none());
+    assert_eq!(game.top_library_card(p), Some(top));
+    if game.actor() != Some(q) {
+        act(&mut game, Action::Pass);
+    }
+    for card in islands {
+        act(&mut game, Action::TapMana { card });
+    }
+    cast(&mut game, counter, Some(Target::Spell(four)));
+    settle(&mut game);
+    assert_eq!(game.object_view(four).zone, Zone::Graveyard);
+    assert_eq!(game.top_library_card(p), Some(top));
+    indexed.restore(&checkpoint).unwrap();
+    act(&mut indexed, Action::FinishResolutionCasts);
+    assert_eq!(
+        indexed.observe(p).library_choice.unwrap().remaining[0].id,
+        top
+    );
+}
+
+#[test]
+fn exact_hand_permanent_requires_its_additional_cost_even_when_mana_is_waived() {
+    let _rules =
+        fixture_rules::activate(&[(Card::from_name("Phyrexian Arena").unwrap(), &GREATNESS)]);
+    let p = Player::P0;
+    for has_cost in [false, true] {
+        let mut g = scenario(p.other());
+        put(&mut g, p, "Phyrexian Arena", Zone::Battlefield);
+        let lancer = put(&mut g, p, "Cobbled Lancer", Zone::Hand);
+        let body = has_cost.then(|| put(&mut g, p, "Bear Cub", Zone::Graveyard));
+        reach(&mut g, |g| {
+            matches!(g.state.pending, Pending::ResolutionCasts { .. })
+        });
+        let cast = proposed(&g, lancer, CastFace::Normal);
+        if let Some(body) = body {
+            let object = g.object_ref(body);
+            act(&mut g, cast);
+            act(&mut g, Action::ChooseAdditionalCost { object });
+            pay_child(&mut g);
+            assert_eq!(g.object_view(body).zone, Zone::Exile);
+            act(&mut g, Action::FinishResolutionCasts);
+            settle(&mut g);
+            assert!(g.on_battlefield(lancer));
+            assert!(g.observe(p).library_choice.is_none());
+        } else {
+            reject(&mut g, cast);
+            act(&mut g, Action::FinishResolutionCasts);
+            assert_eq!(g.observe(p).library_choice.unwrap().remaining.len(), 1);
+        }
+    }
+}

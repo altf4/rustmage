@@ -200,6 +200,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::CounterUnlessPayScaled { amount: value, .. }
             | Instruction::CastHandFreeUpTo(value)
             | Instruction::CastHandPermanentFreeUpTo(value)
+            | Instruction::CastHandPermanentFreeAtManaValue(value)
             | Instruction::CastHandFreeUpToOfType { maximum: value, .. }
             | Instruction::PutCountersScaled { amount: value, .. }
             | Instruction::PutPlayerCountersScaled { amount: value, .. }

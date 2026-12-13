@@ -159,6 +159,7 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::CounterUnlessPayScaled { amount: value, .. }
             | Instruction::CastHandFreeUpTo(value)
             | Instruction::CastHandPermanentFreeUpTo(value)
+            | Instruction::CastHandPermanentFreeAtManaValue(value)
             | Instruction::CastHandFreeUpToOfType { maximum: value, .. }
             | Instruction::PutCountersScaled { amount: value, .. }
             | Instruction::PutControlledCreatureCountersBelowToughness {

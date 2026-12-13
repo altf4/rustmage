@@ -9752,6 +9752,7 @@ impl Game {
                             | Instruction::ExileTopMayCastPaidFrom(_)
                             | Instruction::ExileTargetCopyCastPaid
                             | Instruction::CastHandPermanentFreeUpTo(_)
+                            | Instruction::CastHandPermanentFreeAtManaValue(_)
                             | Instruction::CastHandFreeSharingCastType
                     )
                 {

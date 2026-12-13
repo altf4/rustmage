@@ -10325,9 +10325,10 @@ impl Game {
                     }
                 }
                 Instruction::CastHandFreeUpTo(maximum)
-                | Instruction::CastHandPermanentFreeUpTo(maximum) => {
+                | Instruction::CastHandPermanentFreeUpTo(maximum)
+                | Instruction::CastHandPermanentFreeAtManaValue(maximum) => {
                     let permanent_spell_only =
-                        matches!(instruction, Instruction::CastHandPermanentFreeUpTo(_));
+                        !matches!(instruction, Instruction::CastHandFreeUpTo(_));
                     if permanent_spell_only {
                         self.state.resolving.as_mut().unwrap().moved_count = Some(0);
                     }
