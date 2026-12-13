@@ -4,7 +4,7 @@
   "oracle_id": "c1d8e97b-f34b-4e52-9795-a4433f26725a",
   "facts_sha256": "2f0f75c902430b54273710b0e8ac2e6f4d962920d5b1d3078531985ada57fd3f",
   "physical_metadata_sha256": "473ce535d68bdfb61d5ddd8e7b6c2ed20bc0bc675a8a4a00b6277553b395bd7d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DoomskarOracle.java",
   "java_sha256": "be6af8c39e7b23dddcd6adb4488737377fd03c5e881b029b99358703ad4bd5ea",
@@ -221,7 +221,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/combat.rs",
   "scryfall_reference": {
     "scryfall_id": "6dae01c8-15bb-44ad-a2c6-9bcf7a9e8c17",
     "set": "khm",

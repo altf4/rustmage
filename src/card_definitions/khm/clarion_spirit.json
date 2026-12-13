@@ -4,7 +4,7 @@
   "oracle_id": "dec20b18-afe6-405e-b47d-a757a5645c63",
   "facts_sha256": "4fdc8c804b03ce7ebbe276ad1886f58909b3e7c8adc910da51b9568ceaf55239",
   "physical_metadata_sha256": "4f7db9ead59e58d9c76f95326322df691a701018cd3e50391d390f4c818b825c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClarionSpirit.java",
   "java_sha256": "ca8166a4d42325e561742b6dc6409fce1b80ecb7b798428d00609183290fff28",
@@ -301,7 +301,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/combat.rs",
   "scryfall_reference": {
     "scryfall_id": "86a4c348-1012-4339-960a-c7bc7fd84fbb",
     "set": "khm",

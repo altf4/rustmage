@@ -4,7 +4,7 @@
   "oracle_id": "68a99e50-0e98-480b-ad25-aa2c226d24ca",
   "facts_sha256": "5406471c579aa44f4a8d50759776117d30f6e3360c6f3d239fb20630b631aeee",
   "physical_metadata_sha256": "22f6b415e65db076e1481da5706f325b8aba95faa350378cf7bb327a4cf8c5be",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BattlefieldRaptor.java",
   "java_sha256": "8f6ae803e839b1a028868ccf006deb642c4ffd7c4e912d4ad92e351209ae0b77",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/combat.rs",
   "scryfall_reference": {
     "scryfall_id": "389f0045-218d-41cd-bdca-8a9a0ab1b31b",
     "set": "khm",

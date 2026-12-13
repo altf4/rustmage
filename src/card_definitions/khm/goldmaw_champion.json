@@ -4,7 +4,7 @@
   "oracle_id": "9cbc8765-1735-48ca-bbc2-411aa7da2ed3",
   "facts_sha256": "7a02e05f36da57867facd8b45167e092ac8935f27febee01bb5fe21353fd37c6",
   "physical_metadata_sha256": "828961e9dcd370faf147b3b54d1fa1479f3733b4e7349c6fb03995a5a53eebed",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoldmawChampion.java",
   "java_sha256": "3090819eac66f0ecfb43a30d6fba78577979126c0640da01d710a58b013de7d4",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/combat.rs",
   "scryfall_reference": {
     "scryfall_id": "44d4cd64-8560-48f5-b0bc-f75286c1c91c",
     "set": "khm",

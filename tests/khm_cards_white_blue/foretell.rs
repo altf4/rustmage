@@ -53,9 +53,10 @@ fn forecast(g: &mut Game, p: Player, card: CardId) -> Action {
 }
 
 #[test]
-fn eleven_printed_foretell_prices_require_the_later_turn_and_commit_the_specified_mana() {
+fn printed_foretell_prices_require_the_later_turn_and_commit_the_specified_mana() {
     for (name, payment, targeted) in [
         ("Doomskar", [2, 0, 0, 0, 0, 1], false),
+        ("Doomskar Oracle", [1, 0, 0, 0, 0, 0], false),
         ("Gods' Hall Guardian", [1, 0, 0, 0, 0, 3], false),
         ("Iron Verdict", [1, 0, 0, 0, 0, 0], true),
         ("Kaya's Onslaught", [1, 0, 0, 0, 0, 0], true),

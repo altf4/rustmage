@@ -4,7 +4,7 @@
   "oracle_id": "d0d4ab83-8b9b-49cd-86b8-720abd0550f4",
   "facts_sha256": "3e7d519ebd54156bfa9d963e1c2357b39dab5f26daa23cdf69452b6c1fb341ee",
   "physical_metadata_sha256": "d4e6a7844fafcb08654d0e97cee1ff48d624c4b54b633cefb075ce7327150e42",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AxgardBraggart.java",
   "java_sha256": "eacbc5d60a7ca209c7734dee354e9f0669537babf3ca769ea8048eef4b9aad16",
@@ -276,7 +276,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/combat.rs",
   "scryfall_reference": {
     "scryfall_id": "4de5ff64-6fe7-4fc5-be27-cdbaa14545ab",
     "set": "khm",

@@ -4,7 +4,7 @@
   "oracle_id": "a1090a50-2347-48d0-bb67-379accb8e02d",
   "facts_sha256": "debdde30e7c0208fac1b177672ed98a38a18deb0a1ba34405cca65f75726921e",
   "physical_metadata_sha256": "021468fd2c73330bcf307e30b2e1c4c07536943eb20cecb56fbd21adb30f1278",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BeskirShieldmate.java",
   "java_sha256": "451bfa038731260d0c66bfcf3f4f1008776fd1af0eeea4e68d94606c1909c4e6",
@@ -291,7 +291,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/combat.rs",
   "scryfall_reference": {
     "scryfall_id": "dfc1df84-9c47-444b-9d58-d9c7bed51c66",
     "set": "khm",

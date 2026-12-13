@@ -4,7 +4,7 @@
   "oracle_id": "4388af80-118f-4bf4-8fd7-e68c58398ee8",
   "facts_sha256": "c9e514b299547990a09b54465939f0126fd1dc7e608e38c18c70efb1bb19dda3",
   "physical_metadata_sha256": "e17c0d134392a1fc13f20de8cafe44c048ecec5d82586e1a2efe156f4fb017b9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CodespellCleric.java",
   "java_sha256": "da712a7a1126440b092b036668c20c50628f6cd42a7f0b5a91ff84e7df107eeb",
@@ -296,7 +296,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/combat.rs",
   "scryfall_reference": {
     "scryfall_id": "1316a74e-da55-4668-87f2-98389a90a2a4",
     "set": "khm",

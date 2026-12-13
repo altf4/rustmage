@@ -4,7 +4,7 @@
   "oracle_id": "afa9cf24-cd02-41f5-9141-f6ff6f27d528",
   "facts_sha256": "71b43fcf627961213a1ffb09a82c01cdd4452c29517080d35522a95d0f8b2efa",
   "physical_metadata_sha256": "970224bb969afb16d26c61ef1b4b8686c4bae3e8f04b07e15dd65c0e3de16d2d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WingsOfTheCosmos.java",
   "java_sha256": "6383e9257410c28551c73b189b776c3b4592c63822adf11e65f800f051535aab",
@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/combat.rs",
   "scryfall_reference": {
     "scryfall_id": "d6b26c95-f90d-43fb-8c99-2a3aa13ac2c6",
     "set": "khm",

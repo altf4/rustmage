@@ -4,7 +4,7 @@
   "oracle_id": "a6eb06dc-a62d-4fdb-b336-e304d8d68c92",
   "facts_sha256": "cad2fc8ab96d7116eedf24f313274a963e7a2a8c53aa251a771096a73168d96b",
   "physical_metadata_sha256": "2fc064d8da3d3032245514a439f54999fc01948aff0720190e370cd4682dd56c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UsherOfTheFallen.java",
   "java_sha256": "2e7bd2f791460c58db3347ad9e6599ed24a440a1f5b2ab47d0afb5d60d399c8f",
@@ -301,7 +301,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/combat.rs",
   "scryfall_reference": {
     "scryfall_id": "24e58478-c6a8-4f86-854a-a489c99bd777",
     "set": "khm",

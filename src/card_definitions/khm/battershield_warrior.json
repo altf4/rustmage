@@ -4,7 +4,7 @@
   "oracle_id": "f8e8cdc6-5685-4986-a14b-20bb9e31d9cf",
   "facts_sha256": "0a96fd66fad692fb35e24c0d1f5916cb1046b79a77b6eb0ee49e24149627c14b",
   "physical_metadata_sha256": "186fd2f902b3c5d2af366aa7c0a085b08198f911a34ad4e0c23da50f4d53d68e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BattershieldWarrior.java",
   "java_sha256": "bdd45b04371a4dd9eada6e3b96fa2b066610820b57f3c965397f0225435027ae",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/combat.rs",
   "scryfall_reference": {
     "scryfall_id": "fb79dc85-f85a-4846-9ac3-c75c64ea9c0a",
     "set": "khm",

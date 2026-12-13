@@ -4,7 +4,7 @@
   "oracle_id": "ed04f170-a4d9-4151-b4ae-1200d523dc6b",
   "facts_sha256": "9569fdfdbbece380f5828a42572af062de807768c601a550747b05ccc2188b11",
   "physical_metadata_sha256": "36f04ad5e9e89416ce77e7461541e1152c3efa4e97f68dd24cd30d3f7c0c2495",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodskyBerserker.java",
   "java_sha256": "83ec275434fc94ee2ba3c8bb602a24579e6068381e749d5d9c67aac48113ec48",
@@ -371,7 +371,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/combat.rs",
   "scryfall_reference": {
     "scryfall_id": "a6308a53-de07-4ed9-80a1-3579843466c2",
     "set": "khm",
