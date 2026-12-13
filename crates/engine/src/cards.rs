@@ -8375,7 +8375,9 @@ pub enum LiveStatRecipients {
     OtherSnowOrSubtypeCreaturesYouControl(&'static str),
     EquippedCreaturesYouControl,
     /// Controlled creatures with any attached Aura or Equipment, regardless of its controller.
-    EnchantedOrEquippedCreaturesYouControl { tokens: Option<bool> },
+    EnchantedOrEquippedCreaturesYouControl {
+        tokens: Option<bool>,
+    },
     ModifiedCreaturesYouControl,
     CreaturesAttackingYou,
     /// The exact enchanted creature if it currently has this color.
@@ -10782,7 +10784,9 @@ pub struct DepartureFilter {
 pub enum DepartureSubject {
     Any,
     Other,
-    EnchantedOrEquipped { other: bool },
+    EnchantedOrEquipped {
+        other: bool,
+    },
     SelfOnly,
     /// The source itself with the required counters, or another object that meets every filter.
     SelfOrOtherMatching,

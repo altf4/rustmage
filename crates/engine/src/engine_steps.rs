@@ -432,12 +432,24 @@ impl Game {
             | TriggerCondition::ManaSpentAboveSourcePower(event)
             | TriggerCondition::ManaSpentBelowValue(event)
             | TriggerCondition::ManaSpent { event, .. }
-            | TriggerCondition::CreatureManaSpent { event, .. } => {
-                self.trigger_guards_hold(*event, player, source, tapped, attachment_lki, enchanted_or_equipped_lki)
-            }
+            | TriggerCondition::CreatureManaSpent { event, .. } => self.trigger_guards_hold(
+                *event,
+                player,
+                source,
+                tapped,
+                attachment_lki,
+                enchanted_or_equipped_lki,
+            ),
             TriggerCondition::InterveningIf { guard, event } => {
                 guard_holds(guard)
-                    && self.trigger_guards_hold(*event, player, source, tapped, attachment_lki, enchanted_or_equipped_lki)
+                    && self.trigger_guards_hold(
+                        *event,
+                        player,
+                        source,
+                        tapped,
+                        attachment_lki,
+                        enchanted_or_equipped_lki,
+                    )
             }
             TriggerCondition::AtStep { guard, .. } => guard_holds(guard),
             _ => true,

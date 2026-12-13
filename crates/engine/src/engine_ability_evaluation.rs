@@ -106,24 +106,39 @@ fn equipped_creature_effect<W: CharacteristicWorld + ?Sized>(
     let acquisition = grant.abilities[0];
     // CR 613.7a: the granted static ability uses the later of its source's
     // current timestamp and the timestamp of the granting effect.
-    let equipment_time = world.roles().and_then(|roles| {
-        roles.ability_timestamps.iter().find(|row| row.source == equipment).map(|row| row.timestamp)
-    }).or_else(|| {
-        world.temporary_copy_rows_state().as_ref()?.iter()
-            .find(|row| row.object == equipment)?.layers.last()
-            .map(|layer| layer.value.provider_timestamp)
-    });
-    Some((bearer.card, LayerSixEffect {
-        provider: None,
-        started_earlier: false,
-        timestamp: equipment_time.unwrap_or(0).max(acquisition.timestamp),
-        recipients: vec![bearer.card],
-        action: LayerSixAction::EquippedCreatureBonus {
-            equipment: equipment.card,
-            acquisition,
-            keywords: bonus.keywords,
+    let equipment_time = world
+        .roles()
+        .and_then(|roles| {
+            roles
+                .ability_timestamps
+                .iter()
+                .find(|row| row.source == equipment)
+                .map(|row| row.timestamp)
+        })
+        .or_else(|| {
+            world
+                .temporary_copy_rows_state()
+                .as_ref()?
+                .iter()
+                .find(|row| row.object == equipment)?
+                .layers
+                .last()
+                .map(|layer| layer.value.provider_timestamp)
+        });
+    Some((
+        bearer.card,
+        LayerSixEffect {
+            provider: None,
+            started_earlier: false,
+            timestamp: equipment_time.unwrap_or(0).max(acquisition.timestamp),
+            recipients: vec![bearer.card],
+            action: LayerSixAction::EquippedCreatureBonus {
+                equipment: equipment.card,
+                acquisition,
+                keywords: bonus.keywords,
+            },
         },
-    }))
+    ))
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn grant_fragment<W: CharacteristicWorld + ?Sized>(
@@ -1428,8 +1443,10 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                                     timestamp: time,
                                 },
                             ) {
-                                if let StaticAbilityFragment::EnchantedEquipmentGrantsBonus(bonus) = fragment
-                                    && let Some((bearer, effect)) = equipped_creature_effect(world, &row, *bonus)
+                                if let StaticAbilityFragment::EnchantedEquipmentGrantsBonus(bonus) =
+                                    fragment
+                                    && let Some((bearer, effect)) =
+                                        equipped_creature_effect(world, &row, *bonus)
                                 {
                                     equipped_bonuses.push((bearer, effects.len(), bonus.stats));
                                     effects.push(effect);
