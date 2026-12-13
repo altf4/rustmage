@@ -157,10 +157,12 @@ impl StrixhavenMechanics {
             }) {
                 let count = fractal.counters.get(CounterKind::PlusOne);
                 if count > 0 {
+                    let chosen_x = packet.x.expect("Fractal Summoning chose X");
+                    assert_eq!(count, u64::from(chosen_x));
                     self.note(
                         coverage,
                         FRACTAL,
-                        json!({"spell":packet.id,"token":fractal.reference,"plus_one":count}),
+                        json!({"spell":packet.id,"token":fractal.reference,"x":chosen_x,"plus_one":count}),
                     );
                 }
             }
