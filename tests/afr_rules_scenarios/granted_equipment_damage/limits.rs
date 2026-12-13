@@ -12,7 +12,7 @@ const BENEFIT: TriggeredAbility = TriggeredAbility {
     program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
 };
 const BEARER: CardRules = CardRules {
-    effect: Effect::Permanent,
+    effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility {
         cost: ActivationCost::ZERO,
         program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
