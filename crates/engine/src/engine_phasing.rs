@@ -52,8 +52,7 @@ impl Game {
             .map(|(id, _)| self.object_view(id as CardId))
             .collect();
         let phased = before.iter().collect::<Vec<_>>();
-        self.capture_phased_entering_explorers(&phased);
-        self.capture_phased_enlist_contributors(&phased);
+        self.capture_phased_object_facts(&phased);
         self.capture_phased_copy_recipes(&phased);
         self.capture_source_quantities(&before);
         for source in &before {
