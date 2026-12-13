@@ -13,6 +13,19 @@ const XANATHAR: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+const CAST_OWN_CREATURES: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CastFromLibraryTopIf {
+            filter: CastFilter::Creature,
+            value: StatValue::SourceClassLevelAtLeast(3),
+            minimum: 1,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
 const WISH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -120,6 +133,52 @@ fn main_phase(game: &mut Game, player: Player) {
 
 fn known_top(game: &Game, viewer: Player, owner: Player) -> Option<ObjectRef> {
     game.observe(viewer).known_library_top[owner.index()].map(|row| row.object)
+}
+
+#[test]
+fn identical_library_tops_keep_their_separate_mana_permissions_in_both_object_orders() {
+    let class = Card::from_name("Innkeeper's Talent").unwrap();
+    let _scope =
+        fixture_rules::activate(&[(Card::Divination, &XANATHAR), (class, &CAST_OWN_CREATURES)]);
+    let p = Player::P0;
+    for owners in [[p, p.other()], [p.other(), p]] {
+        let mut game = scenario(p);
+        let provider = spawn(&mut game, p, class, Zone::Battlefield);
+        game.state.objects[provider as usize].class_level = 3;
+        let mut tops = [0; 2];
+        for owner in owners {
+            tops[owner.index()] = put(&mut game, owner, "Grizzly Bears", Zone::Library);
+        }
+        let grant = put(&mut game, p, "Divination", Zone::Hand);
+        cast(&mut game, grant, Some(Target::Player(p.other())));
+        settle(&mut game);
+        game.state.players[p.index()].mana = [0; 6];
+        let red = [
+            put(&mut game, p, "Mountain", Zone::Battlefield),
+            put(&mut game, p, "Mountain", Zone::Battlefield),
+        ];
+        let own = Action::AnnounceCast {
+            card: tops[p.index()],
+        };
+        let foreign = Action::AnnounceCast {
+            card: tops[p.other().index()],
+        };
+        let legal = game.legal_actions();
+        assert!(!legal.contains(&own));
+        assert!(legal.contains(&foreign));
+        reject(&mut game, own);
+        let before = game.snapshot();
+        let mut indexed = apply_both(&mut game, p, foreign);
+        for land in red {
+            act(&mut game, Action::TapMana { card: land });
+        }
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(tops[p.other().index()]).controller, p);
+        assert_eq!(game.object_view(tops[p.index()]).zone, Zone::Library);
+        indexed.restore(&before).unwrap();
+        assert_eq!(indexed.legal_actions(), legal);
+    }
 }
 
 fn apply_both(game: &mut Game, player: Player, action: Action) -> Game {

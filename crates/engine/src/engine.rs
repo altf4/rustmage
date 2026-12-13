@@ -8240,6 +8240,8 @@ impl Game {
                             if self.spell_generic_tax(actor, card, self.effective_spell_card(card))
                                 != 0
                                 || self.foreign_stash(actor, card)
+                                || (obj.zone == Zone::Library
+                                    && cast_origins::foreign_library_top(self, actor, card))
                                 || exile.any_type
                                 || exile.any_color
                                 || self.copy_recipe(self.object_ref(card)).is_some()
