@@ -4,7 +4,7 @@
   "oracle_id": "f9217532-f7cf-4436-b476-72d97a3147dc",
   "facts_sha256": "1b99e74130ab1e8baab668e563845860b64417c4d28a5a27916d2ba7c94634ef",
   "physical_metadata_sha256": "ae2ebc46046786a7ca3e1ebbfb36b31fb6506569d801851797549e91d74279c4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GalazethPrismari.java",
   "java_sha256": "3bfa98b38d96474b9883ad44a84b34726dbd3ea5a4ee4107035d38a94b8375fd",

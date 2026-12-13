@@ -4,7 +4,7 @@
   "oracle_id": "06425cb9-d157-4155-a727-78656df12458",
   "facts_sha256": "d954c895cfcd7812470666d1c532b5257f9a594e5344c52e183bcd867d03ec71",
   "physical_metadata_sha256": "f38fe8082275d71f90bef7b48a58ca098c6a8d5772b4e6f301d524f7b0df75fa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KasminaEnigmaSage.java",
   "java_sha256": "3234707e532cede54278aa215a211978d09100dbd387a17b89f4cfe3394bcf84",

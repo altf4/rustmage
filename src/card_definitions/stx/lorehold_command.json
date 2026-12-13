@@ -4,7 +4,7 @@
   "oracle_id": "107becb1-f8a3-4777-b39f-a0456c2d580e",
   "facts_sha256": "08fe629c8a128b7186eccc8c1310f56d0bba0e9e761e3aaaa0daf63c0b5363f0",
   "physical_metadata_sha256": "9f0fb04976a2d5f298fac4574e6154b18749cd5f50ff2636592d379bd664b420",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LoreholdCommand.java",
   "java_sha256": "11c8e104db5e1b13c61dc0c28350a668be5ad83dba4849815c3d39d16221b301",

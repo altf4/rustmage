@@ -4,7 +4,7 @@
   "oracle_id": "cf18a1ca-1fb5-4c90-b20a-6ae2fb54a9bb",
   "facts_sha256": "95cd8e6e06dfeed13f6215b6d6b6d2dc60395d68ecfe28bc5491a5b599f2b08a",
   "physical_metadata_sha256": "1ce1eb41633d685fcda85d3f3931220c73e8384a821d3ffbf6393120e1928dad",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/Humiliate.java",
   "java_sha256": "874fe92ebef41b92ef07fa1075f857887ebafa8783963249d232303bc9eedb48",

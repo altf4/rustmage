@@ -4,7 +4,7 @@
   "oracle_id": "663d451b-f848-41cc-b541-0c6fe37d3d54",
   "facts_sha256": "de7a4f18f402aaa9e50987fa490673647048e5b4f63a08fdea3eb604d8944723",
   "physical_metadata_sha256": "93c2b193d200bd069f21f7354bdf1a29e407efc8fbb1c1cce29b0065b873ed42",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HofriGhostforge.java",
   "java_sha256": "f74a6ce82162f131f262f163f08a39669a216b4480c1ce1574a31fcf64373abf",

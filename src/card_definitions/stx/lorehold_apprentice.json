@@ -4,7 +4,7 @@
   "oracle_id": "3858a2ff-cdc9-4e40-bc2c-42ed691aae08",
   "facts_sha256": "49ca479daa455d74c79956694cd618160669aaade7906b49aa344270efcaa958",
   "physical_metadata_sha256": "b21569be9397518aaf679488d9ad46cb086e31db91dc9d5bf4a27acb9a7b76fc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LoreholdApprentice.java",
   "java_sha256": "ed84ca096d3cc02178f0646e545d8dbf659ac1fb98180a841dbcbbac539788a2",

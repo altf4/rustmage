@@ -4,7 +4,7 @@
   "oracle_id": "e0155236-13c5-4e01-b4de-b8fa4af846d8",
   "facts_sha256": "828252fe2a95481317c1400a816f52ab980b5c49a0f70358c37829403a790dc8",
   "physical_metadata_sha256": "a20f271f4ccb4dbef9cb416deb0134e06837ed2037a51c5706cd5d32c1c54f27",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DramaticFinale.java",
   "java_sha256": "eec13b3f580d786d0a7f0c0058178e9a7d4cf9286aded407a0444e2a7f2404c2",
