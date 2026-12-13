@@ -982,6 +982,13 @@ pub enum StaticAbilityFragment {
         kinds: u16,
         production: ManaProduction,
     },
+    /// Grant controlled permanents of these types a tap mana ability while the
+    /// granting permanent's statistic is nonzero.
+    ConditionalControlledPermanentTapMana {
+        kinds: u16,
+        condition: StatValue,
+        production: ManaProduction,
+    },
     /// Grant this permanent a tap mana ability while the live statistic is nonzero.
     SourceConditionalTapMana {
         condition: StatValue,

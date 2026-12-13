@@ -8,6 +8,7 @@ mod black_red_rolls;
 mod black_red_triggers;
 mod bound_exile;
 mod class_rules;
+mod conditional_mana;
 mod combat_and_lands;
 mod copy_triggers;
 mod creature_lands;

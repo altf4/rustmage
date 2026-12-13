@@ -1922,6 +1922,7 @@ pub(super) trait CharacteristicWorld {
             StaticAbilityFragment::LandMana { production, .. }
             | StaticAbilityFragment::OtherControlledPermanentTapMana(production)
             | StaticAbilityFragment::ControlledPermanentTapMana { production, .. }
+            | StaticAbilityFragment::ConditionalControlledPermanentTapMana { production, .. }
             | StaticAbilityFragment::SourceConditionalTapMana { production, .. }
             | StaticAbilityFragment::ControlledTokenTapMana { production, .. }
             | StaticAbilityFragment::ControlledSubtypeTapMana { production, .. }
@@ -1954,6 +1955,9 @@ pub(super) trait CharacteristicWorld {
             StaticAbilityFragment::ControlledPermanentTapMana { kinds, .. } => {
                 own && self.kinds(id) & kinds != 0
             }
+            StaticAbilityFragment::ConditionalControlledPermanentTapMana {
+                kinds, condition, ..
+            } => own && self.kinds(id) & kinds != 0 && self.value(condition, source.card) != 0,
             StaticAbilityFragment::SourceConditionalTapMana { condition, .. } => {
                 source.card == id && self.value(condition, id) != 0
             }
