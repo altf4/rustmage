@@ -7,7 +7,16 @@ mod multicolor;
 fn checked(g: &mut Game, a: Action) {
     let p = g.actor().unwrap();
     let view = g.observe(p);
-    let i = view.actions.iter().position(|v| v == &a).unwrap();
+    let i = view
+        .actions
+        .iter()
+        .position(|v| v == &a)
+        .unwrap_or_else(|| {
+            panic!(
+                "missing {a:?} at {:?}, available {:?}",
+                g.state.pending, view.actions
+            )
+        });
     let saved = g.snapshot();
     let mut branch = g.clone();
     branch.apply_index(p, view.revision, i).unwrap();

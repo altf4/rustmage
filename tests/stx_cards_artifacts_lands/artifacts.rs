@@ -208,7 +208,19 @@ fn spells_and_committed_copies_add_books_and_both_expenditures_remove_their_coun
     let p = Player::P0;
     let mut g = scenario(p);
     let satchel = put(&mut g, p, "Spell Satchel", Zone::Battlefield);
-    reject(&mut g, mana(satchel, 0, 5, [0; 6]));
+    let spend_one_book = || Action::ActivateMana {
+        card: satchel,
+        ability: 0,
+        counter_payment: Counters::of(CounterKind::Book, 1),
+        production: [0, 0, 0, 0, 0, 1],
+        payment: [0; 6],
+    };
+    let spend_three_books = || Action::AnnounceActivate {
+        card: satchel,
+        ability: 1,
+        counter_payment: Counters::of(CounterKind::Book, 3),
+    };
+    reject(&mut g, spend_one_book());
     let teach = put(&mut g, p, "Teach by Example", Zone::Hand);
     act(&mut g, Action::AnnounceCast { card: teach });
     if matches!(g.state.pending, Pending::SpellCost { .. }) {
@@ -219,11 +231,13 @@ fn spells_and_committed_copies_add_books_and_both_expenditures_remove_their_coun
     assert_eq!(g.counter_count(satchel, CounterKind::Book), 1);
     let mut one = g.clone();
     let before = one.state.players[p.index()].mana[5];
-    checked(&mut one, mana(satchel, 0, 5, [0; 6]));
+    reject(&mut one, mana(satchel, 0, 5, [0; 6]));
+    checked(&mut one, spend_one_book());
     assert_eq!(one.state.players[p.index()].mana[5], before + 1);
     assert_eq!(one.counter_count(satchel, CounterKind::Book), 0);
+    assert!(one.object_view(satchel).tapped);
     assert!(one.state.stack.is_empty());
-    reject(&mut g, ability(satchel, 1));
+    reject(&mut g, spend_three_books());
     let shock = put(&mut g, p, "Shock", Zone::Hand);
     cast(&mut g, shock, Some(Target::Player(p.other())));
     reach(&mut g, |g| {
@@ -233,9 +247,17 @@ fn spells_and_committed_copies_add_books_and_both_expenditures_remove_their_coun
     finish(&mut g);
     assert_eq!(g.counter_count(satchel, CounterKind::Book), 3);
     g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
-    reject(&mut g, ability(satchel, 1));
+    reject(&mut g, spend_three_books());
     g.state.players[p.index()].mana[5] = 3;
-    activate(&mut g, satchel, 1, None);
+    reject(&mut g, ability(satchel, 1));
+    checked(&mut g, spend_three_books());
+    checked(
+        &mut g,
+        Action::PayCosts {
+            payment: [0, 0, 0, 0, 0, 3],
+        },
+    );
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
     assert!(g.object_view(satchel).tapped);
     assert_eq!(g.counter_count(satchel, CounterKind::Book), 0);
     assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 0);
