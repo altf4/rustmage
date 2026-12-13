@@ -82,11 +82,25 @@ fn spending_treasure_transfers_the_discard_decision_from_the_victim_to_the_caste
                 .find(|o| o.id == creature)
                 .unwrap()
                 .reference;
+            let land_ref = game.object_ref(land);
+            assert_eq!(
+                view.actions
+                    .iter()
+                    .filter_map(|action| match action {
+                        Action::ChooseRevealedDiscard { object } => Some(*object),
+                        _ => None,
+                    })
+                    .collect::<Vec<_>>(),
+                [selected]
+            );
+            assert!(game.observe(victim).actions.is_empty());
+            reject(
+                &mut game,
+                Action::ChooseRevealedDiscard { object: land_ref },
+            );
             replay_observed_choice(
                 &mut game,
-                Action::ChooseHandCard {
-                    object: Some(selected),
-                },
+                Action::ChooseRevealedDiscard { object: selected },
             );
             creature
         } else {
