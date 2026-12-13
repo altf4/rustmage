@@ -540,6 +540,10 @@ pub(super) enum Purpose {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Purpose {
+    pub(super) fn opposing_ice_exile(self) -> bool {
+        matches!(self, Self::Spell(source) if source.opposing_ice_exile)
+    }
+
     pub(super) fn treasure_only(self) -> bool {
         matches!(self, Self::Spell(source) if source.treasure_mana_only)
     }
@@ -589,6 +593,7 @@ pub(super) struct Source {
     /// Frozen cast origin; irrelevant for abilities and non-cast payments.
     pub cast_from_hand: bool,
     pub cast_from_exile: bool,
+    pub opposing_ice_exile: bool,
     pub cast_from_own_graveyard: bool,
     pub disturbed: bool,
     pub spend_any_mana: bool,
@@ -631,6 +636,7 @@ impl Source {
             foreign_stash: false,
             cast_from_hand: false,
             cast_from_exile: false,
+            opposing_ice_exile: false,
             cast_from_own_graveyard: false,
             disturbed: false,
             spend_any_mana: false,
@@ -659,6 +665,7 @@ impl Source {
             foreign_stash: false,
             cast_from_hand: false,
             cast_from_exile: false,
+            opposing_ice_exile: false,
             cast_from_own_graveyard: false,
             disturbed: false,
             spend_any_mana: false,
@@ -687,6 +694,7 @@ impl From<DamageFacts> for Source {
             foreign_stash: false,
             cast_from_hand: false,
             cast_from_exile: false,
+            opposing_ice_exile: false,
             cast_from_own_graveyard: false,
             disturbed: false,
             spend_any_mana: false,
@@ -1834,6 +1842,7 @@ impl Game {
                 let own = self.state.objects[identity.id as usize].owner == cast.caster;
                 source.cast_from_hand = own && cast.origin == Zone::Hand;
                 source.cast_from_exile = cast.origin == Zone::Exile;
+                source.opposing_ice_exile = cast.opposing_ice_exile;
                 source.cast_from_own_graveyard = own && cast.origin == Zone::Graveyard;
                 source.disturbed = cast.method == CastMethod::Disturb;
             }
@@ -1903,6 +1912,10 @@ impl Game {
         let origin = cast.map_or(object.zone, |cast| cast.origin);
         source.cast_from_hand = object.owner == actor && origin == Zone::Hand;
         source.cast_from_exile = origin == Zone::Exile;
+        source.opposing_ice_exile = cast.map_or_else(
+            || self.opposing_ice_exile(actor, card),
+            |cast| cast.opposing_ice_exile,
+        );
         source.cast_from_own_graveyard = object.owner == actor && origin == Zone::Graveyard;
         source.disturbed = cast.is_some_and(|cast| cast.method == CastMethod::Disturb);
         let independent_exile_announcement = self.state.announcing.as_ref().is_some_and(|a| {

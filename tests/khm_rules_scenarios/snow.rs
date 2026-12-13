@@ -11,6 +11,132 @@ const SNOW_FOREST: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const ICE_KEEPER: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    extras: &CardExtras {
+        snow: true,
+        zone_replacement: Some(
+            ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(CounterKind::Ice),
+        ),
+        ..CardExtras::EMPTY
+    },
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CastOpponentsIceExileWithSnowMana],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn ice_marks_only_the_countered_exile_branch_of_an_opposing_nontoken_death() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &ICE_KEEPER)]);
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    let keeper = put(&mut game, actor, "Hill Giant", Zone::Battlefield);
+    put(&mut game, actor, "Rest in Peace", Zone::Battlefield);
+    let stolen = put(&mut game, actor, "Grizzly Bears", Zone::Battlefield);
+    game.record_control(game.object_ref(stolen), actor.other(), None);
+    let original = game.object_ref(stolen);
+    let shock = put(&mut game, actor, "Shock", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Card(stolen)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let with_ice = Action::ChooseZoneReplacement {
+        effect: ZoneReplacementKind::ExileWithCounter {
+            source: game.object_ref(keeper),
+            counter: CounterKind::Ice,
+        },
+    };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == with_ice)
+        .unwrap();
+    let revision = game.revision();
+    let saved = game.snapshot();
+    let mut indexed = game.clone();
+    indexed.apply_index(actor.other(), revision, index).unwrap();
+    act(&mut game, with_ice);
+    settle(&mut game);
+    settle(&mut indexed);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    let exile = game.object_ref(stolen);
+    assert_ne!(original, exile);
+    assert_eq!(game.object_view(stolen).zone, Zone::Exile);
+    assert_eq!(game.counter_count(stolen, CounterKind::Ice), 1);
+    reject(&mut game, Action::AnnounceExile { card: stolen });
+
+    indexed.restore(&saved).unwrap();
+    act(
+        &mut indexed,
+        Action::ChooseZoneReplacement {
+            effect: ZoneReplacementKind::Exile,
+        },
+    );
+    settle(&mut indexed);
+    assert_eq!(indexed.object_view(stolen).zone, Zone::Exile);
+    assert_eq!(indexed.counter_count(stolen, CounterKind::Ice), 0);
+    game.move_object(stolen, Zone::Hand);
+    game.move_object(stolen, Zone::Exile);
+    assert_ne!(game.object_ref(stolen), exile);
+    assert_eq!(game.counter_count(stolen, CounterKind::Ice), 0);
+}
+
+#[test]
+fn casting_an_ice_marked_spell_spends_only_snow_units_as_other_colors() {
+    let _rules =
+        fixture_rules::activate(&[(Card::HillGiant, &ICE_KEEPER), (Card::Island, &SNOW_FOREST)]);
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    let keeper = put(&mut game, actor, "Hill Giant", Zone::Battlefield);
+    let card = put(&mut game, actor.other(), "Grizzly Bears", Zone::Exile);
+    let hand = put(&mut game, actor, "Grizzly Bears", Zone::Hand);
+    game.add_counter(card, CounterKind::Ice, 1);
+    let colored = [0, 2, 0, 0, 0, 0];
+    game.state.players[actor.index()].mana = colored;
+    let announce = Action::AnnounceExile { card };
+    reject(&mut game, announce.clone());
+    let snow = put(&mut game, actor, "Island", Zone::Battlefield);
+    assert!(game.legal_actions().contains(&announce));
+    reject(&mut game, Action::AnnounceCast { card: hand });
+    let mut departed = game.clone();
+    assert!(departed.move_object(keeper, Zone::Graveyard).moved);
+    reject(&mut departed, announce.clone());
+
+    act(&mut game, announce);
+    act(&mut game, Action::TapMana { card: snow });
+    let domain = game.mana_payment_domain().unwrap();
+    assert_eq!(domain.snow_as_any_color, Some([0, 1, 0, 0, 0, 0]));
+    assert!(!domain.contains([0, 1, 0, 0, 0, 0]));
+    assert!(domain.contains(colored));
+    let pay = Action::PayCosts { payment: colored };
+    let index = game.legal_actions().iter().position(|a| *a == pay).unwrap();
+    let revision = game.revision();
+    let saved = game.snapshot();
+    let mut indexed = game.clone();
+    indexed.apply_index(actor, revision, index).unwrap();
+    act(&mut game, pay.clone());
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, pay);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+
+    let event = game
+        .state
+        .stack
+        .last()
+        .unwrap()
+        .actual_cast_event()
+        .unwrap();
+    assert_eq!(event.snow_mana_spent, 1);
+    assert_eq!(event.snow_colors, 1 << 1);
+    assert_eq!(event.payment, colored);
+    settle(&mut game);
+    assert_eq!(game.object_view(card).controller, actor);
+    assert_eq!(game.object_view(card).zone, Zone::Battlefield);
+}
+
 const SNOW_ACTIVATION: CardRules = CardRules {
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

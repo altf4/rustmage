@@ -701,9 +701,6 @@ fn snow_allocation_valid(
     lots: &[mana_lots::Lot],
     allocations: &[[u64; 6]],
 ) -> bool {
-    let Some(snow) = domain.snow else {
-        return true;
-    };
     let mut paid_snow = [0u64; 6];
     for (_, paid) in lots
         .iter()
@@ -714,13 +711,39 @@ fn snow_allocation_valid(
             *total += amount;
         }
     }
-    paid_snow
-        .into_iter()
-        .zip(payment)
-        .zip(domain.required)
-        .map(|((snow, paid), fixed)| snow.min(u64::from(paid - fixed)))
-        .sum::<u64>()
-        >= u64::from(snow.required)
+    domain.snow.is_none_or(|snow| {
+        paid_snow
+            .into_iter()
+            .zip(payment)
+            .zip(domain.required)
+            .map(|((snow, paid), fixed)| snow.min(u64::from(paid - fixed)))
+            .sum::<u64>()
+            >= u64::from(snow.required)
+    }) && (domain.snow_as_any_color.is_none()
+        || cast_payments::snow_colors_payable(
+            payment.map(u128::from),
+            paid_snow.map(u128::from),
+            domain.required,
+        ))
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn mana_requirements_payable<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    purpose: mana_lots::Purpose,
+    pool: [u128; 6],
+    lots: &[mana_lots::Lot],
+    required: Mana,
+    generic: u32,
+) -> bool {
+    if required[..5] != [0; 5] && cast_origins::spends_snow_as_any_color(world, player, purpose) {
+        let eligible = mana_lots::available_snow(lots, purpose);
+        return pool.into_iter().fold(0u128, u128::saturating_add)
+            >= required.into_iter().map(u128::from).sum::<u128>() + u128::from(generic)
+            && cast_payments::snow_colors_payable(pool, eligible, required);
+    }
+    payable(pool, required, generic)
 }
 // Funding is counterfactual. Its pools can exceed the concrete mana storage
 // bound without overflowing an observation or excluding a mathematically legal plan.
@@ -3106,6 +3129,7 @@ impl<'g> FundingState<'g> {
                             foreign_stash: false,
                             cast_from_hand: false,
                             cast_from_exile: false,
+                            opposing_ice_exile: false,
                             cast_from_own_graveyard: false,
                             disturbed: false,
                             spend_any_mana: false,
@@ -4966,13 +4990,14 @@ impl<'g> FundingState<'g> {
         let required = u128::from(adjusted.generic)
             + adjusted.required.into_iter().map(u128::from).sum::<u128>();
         quantity < required
-            || !payable(
-                upper,
-                adjusted.required,
-                adjusted
-                    .generic
-                    .saturating_sub(u32::try_from(contribution_upper).unwrap_or(u32::MAX)),
-            )
+            || (!purpose.opposing_ice_exile()
+                && !payable(
+                    upper,
+                    adjusted.required,
+                    adjusted
+                        .generic
+                        .saturating_sub(u32::try_from(contribution_upper).unwrap_or(u32::MAX)),
+                ))
     }
     /// A flexible producer can contribute to several individual color bounds,
     /// but it cannot produce its full amount for all those colors at once.
@@ -5005,7 +5030,7 @@ impl<'g> FundingState<'g> {
             || !state.tap_sources.is_empty()
             || self.tap_mana_effects_upper(false) != ([0; 6], 1)
             || matches!(self.purpose, mana_lots::Purpose::Spell(spell)
-                if spell.spend_any_mana || spell.spend_any_color || spell.color_payment_source.is_some() || spell.linked_mana_source.is_some())
+                if spell.spend_any_mana || spell.spend_any_color || spell.opposing_ice_exile || spell.color_payment_source.is_some() || spell.linked_mana_source.is_some())
             || self.roles().is_some_and(|roles| {
                 !roles.source_linked_effects.is_empty() || !roles.basic_land_types.is_empty()
             })
@@ -5449,6 +5474,17 @@ impl<'g> FundingState<'g> {
                 }
             }
         }
+        if self.purpose.opposing_ice_exile() {
+            let contributions = self
+                .convoke_masks()
+                .into_iter()
+                .map(u128::from)
+                .sum::<u128>();
+            return upper[5] >= u128::from(goal.required[5])
+                && upper.into_iter().fold(contributions, u128::saturating_add)
+                    >= goal.required.into_iter().map(u128::from).sum::<u128>()
+                        + u128::from(goal.generic);
+        }
         if self.has_contributions() {
             return convoke::payable(upper, goal.required, goal.generic, &self.convoke_masks());
         }
@@ -5602,12 +5638,21 @@ impl<'g> FundingState<'g> {
                 goal.actor,
                 purpose,
                 mana_lots::available(self.mana, &self.lots, purpose),
+                &self.lots,
                 goal.required,
                 goal.generic,
                 &self.convoke_masks(),
             )
         } else {
-            payable(pool, adjusted.required, adjusted.generic)
+            mana_requirements_payable(
+                self,
+                goal.actor,
+                purpose,
+                pool,
+                &self.lots,
+                adjusted.required,
+                adjusted.generic,
+            )
         }) && evidence.is_none_or(|n| self.evidence_value() >= u128::from(n))
             && snow_payable(
                 pool,
@@ -6201,16 +6246,22 @@ impl Game {
         let adjusted = cast_origins::payment_goal(self, &goal, purpose);
         let pool = self.available_mana(goal.actor, purpose);
         // The common prefunded path needs no resource graph or heap allocations.
-        if payable(pool, adjusted.required, adjusted.generic)
-            && snow_payable(
-                pool.map(u128::from),
-                adjusted.required,
-                adjusted.generic,
-                goal.snow_cost(),
-                self.mana_lots(goal.actor),
-                purpose,
-            )
-            && goal.activation_life_payable(self)
+        if mana_requirements_payable(
+            self,
+            goal.actor,
+            purpose,
+            pool.map(u128::from),
+            self.mana_lots(goal.actor),
+            adjusted.required,
+            adjusted.generic,
+        ) && snow_payable(
+            pool.map(u128::from),
+            adjusted.required,
+            adjusted.generic,
+            goal.snow_cost(),
+            self.mana_lots(goal.actor),
+            purpose,
+        ) && goal.activation_life_payable(self)
             && activation_counter_placement_payable(self, &goal)
             && source_exile_payable(self, &goal)
             && goal.reserve.is_none_or(|(reference, spec)| {
@@ -6259,6 +6310,7 @@ impl Game {
             goal.actor,
             purpose,
             self.available_mana(goal.actor, purpose).map(u128::from),
+            self.mana_lots(goal.actor),
             goal.required,
             goal.generic,
             &improvise::masks(
@@ -7329,6 +7381,7 @@ impl Game {
                 required: [0; 6],
                 generic: request.generic,
                 snow: None,
+                snow_as_any_color: None,
             });
         }
         if !matches!(
@@ -7409,23 +7462,30 @@ impl Game {
                 goal.generic,
             )
         };
-        (payable(pool.map(u128::from), required, generic)
-            && snow_payable(
-                pool.map(u128::from),
-                required,
-                generic,
-                snow,
-                self.mana_lots(a.item.controller),
-                purpose,
-            ))
+        let lots = self.mana_lots(a.item.controller);
+        (mana_requirements_payable(
+            self,
+            a.item.controller,
+            purpose,
+            pool.map(u128::from),
+            lots,
+            required,
+            generic,
+        ) && snow_payable(pool.map(u128::from), required, generic, snow, lots, purpose))
         .then(|| ManaPaymentDomain {
             available: pool,
             required,
             generic,
             snow: (snow != 0).then(|| SnowPaymentConstraint {
                 required: snow,
-                available: mana_lots::available_snow(self.mana_lots(a.item.controller), purpose)
+                available: mana_lots::available_snow(lots, purpose)
                     .map(|amount| u32::try_from(amount).expect("subset of concrete mana pool")),
+            }),
+            snow_as_any_color: (required[..5] != [0; 5]
+                && cast_origins::spends_snow_as_any_color(self, a.item.controller, purpose))
+            .then(|| {
+                mana_lots::available_snow(lots, purpose)
+                    .map(|amount| u32::try_from(amount).expect("subset of concrete mana pool"))
             }),
         })
     }
@@ -7894,6 +7954,7 @@ impl Game {
                     goal.actor,
                     state.live_mana_purpose(),
                     mana_lots::available(state.mana, &state.lots, state.live_mana_purpose()),
+                    &state.lots,
                     goal.required,
                     goal.generic,
                     &state.convoke_masks(),
@@ -8274,7 +8335,7 @@ impl Game {
         if matches!(action, Action::PayCosts { .. }) {
             let snow_domain = self
                 .mana_payment_domain()
-                .filter(|domain| domain.snow.is_some());
+                .filter(|domain| domain.snow.is_some() || domain.snow_as_any_color.is_some());
             if let Some(domain) = snow_domain
                 && let Some(a) = self
                     .state
@@ -8680,8 +8741,12 @@ impl FundingState<'_> {
         // counter-dependent mana production has been evaluated.
         let purpose = self.payment_purpose(goal);
         let adjusted = cast_origins::payment_goal(self, goal, purpose);
-        if payable(
+        if mana_requirements_payable(
+            self,
+            goal.actor,
+            purpose,
             mana_lots::available(self.mana, &self.lots, purpose),
+            &self.lots,
             adjusted.required,
             adjusted.generic,
         ) && goal.activation_life_payable(self)

@@ -1039,7 +1039,10 @@ impl FundingState<'_> {
                             ) => zone_replacements::opponent_graveyard_card_matches(
                                 rule, p.controller, o.owner, o.controller, o.zone, o.is_card(),
                             ),
-                            Some(ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { .. }) => {
+                            Some(
+                                ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { .. }
+                                | ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(_),
+                            ) => {
                                 o.zone == Zone::Battlefield
                                     && kinds & 1 != 0
                                     && p.controller != o.controller
@@ -1965,6 +1968,7 @@ impl FundingState<'_> {
             c.actor,
             purpose,
             mana_lots::available(self.mana, &self.lots, purpose),
+            &self.lots,
             cost.colored,
             cost.generic,
             &self.contribution_masks(c.tap_payment_used),

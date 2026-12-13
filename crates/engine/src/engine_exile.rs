@@ -145,11 +145,27 @@ impl Game {
     pub(super) fn can_cast_exiled_independently(&self, player: Player, card: CardId) -> bool {
         self.can_cast_self_from_exile(player, card)
             || self.can_play_owned_countered_exile(player, card)
+            || (self.opposing_ice_exile(player, card)
+                && cast_origins::has_fragment(self, player, |fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::CastOpponentsIceExileWithSnowMana
+                    )
+                }))
             || self.can_cast_threshold_linked_exile(player, card)
             || self.can_play_foreign_stash(player, card)
             || self.can_cast_warped(player, card)
             || self.has_printed_cost_exile_permission(player, card)
             || self.has_linked_play_permission(player, card)
+    }
+    pub(super) fn opposing_ice_exile(&self, player: Player, card: CardId) -> bool {
+        self.state.objects.get(card as usize).is_some_and(|object| {
+            object.zone == Zone::Exile
+                && object.owner != player
+                && object.is_card()
+                && self.counter_count(card, CounterKind::Ice) != 0
+                && !self.exiled_face_down(self.object_ref(card))
+        })
     }
     fn can_play_owned_countered_exile(&self, player: Player, id: CardId) -> bool {
         let Some(card) = self.state.objects.get(id as usize) else {

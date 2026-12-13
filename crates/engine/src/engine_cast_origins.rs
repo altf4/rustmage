@@ -55,6 +55,7 @@ impl Card {
                         | StaticAbilityFragment::PlayLinkedExileAnyColorAtClassLevel(_)
                         | StaticAbilityFragment::PlayCollectedExileOnceEachTurn
                         | StaticAbilityFragment::PlayOwnedExileWithCounter(_)
+                        | StaticAbilityFragment::CastOpponentsIceExileWithSnowMana
                         | StaticAbilityFragment::GrantManaCostMayhem
                         | StaticAbilityFragment::GrantGraveyardJumpStartForColorCount(_)
                         | StaticAbilityFragment::CastFromGraveyardWithLife { .. }
@@ -418,6 +419,20 @@ fn activation_spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
                         StaticAbilityFragment::SpendAnyColorForCreatureActivations
                     )
                 })))
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn spends_snow_as_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    purpose: mana_lots::Purpose,
+) -> bool {
+    matches!(purpose, mana_lots::Purpose::Spell(source) if source.opposing_ice_exile)
+        && has_fragment(world, player, |fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::CastOpponentsIceExileWithSnowMana
+            )
+        })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(

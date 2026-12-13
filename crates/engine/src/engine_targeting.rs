@@ -4124,6 +4124,7 @@ impl Game {
         });
         self.state.passes = 0;
         let stash_origin = self.foreign_stash(actor, card);
+        let opposing_ice_exile = self.opposing_ice_exile(actor, card);
         let library_counter = self.library_entry_counter(actor, card);
         let linked_play = self
             .prepare_linked_exile_cast(actor, card)
@@ -4192,6 +4193,7 @@ impl Game {
         }
         item.cast.as_mut().unwrap().was_foretold = was_foretold;
         item.cast.as_mut().unwrap().stash_origin = stash_origin;
+        item.cast.as_mut().unwrap().opposing_ice_exile = opposing_ice_exile;
         item.cast.as_mut().unwrap().spend_any_mana = modifiers.any_type;
         item.cast.as_mut().unwrap().spend_any_color = modifiers.any_color || foreign_library_color;
         item.cast.as_mut().unwrap().exile_on_graveyard = modifiers.exile_on_graveyard;
@@ -4309,6 +4311,7 @@ impl Game {
                 modified_creatures_at_cast: 0,
                 origin,
                 stash_origin: self.foreign_stash(actor, card),
+                opposing_ice_exile: self.opposing_ice_exile(actor, card),
                 method: CastMethod::Normal,
                 granted_warp: false,
                 exile_play_surcharge: 0,

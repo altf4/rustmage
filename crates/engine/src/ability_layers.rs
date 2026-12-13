@@ -161,6 +161,8 @@ pub enum StaticAbilityFragment {
     PlayCollectedExileOnceEachTurn,
     /// Ordinary land and spell play for each owned exiled card bearing this counter.
     PlayOwnedExileWithCounter(CounterKind),
+    /// Cast opponents' ice-marked exile cards, spending snow mana as any color.
+    CastOpponentsIceExileWithSnowMana,
     /// Use live toughness rather than power when paying Crew or Saddle costs.
     CrewSaddleWithToughness,
     /// A layer-six activated-ability template granted to this source at max speed.

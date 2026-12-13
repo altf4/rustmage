@@ -2,9 +2,8 @@
 use super::*;
 
 /// Every six-vector `payment` satisfying these constraints is a legal PayCosts
-/// allocation: required[i] <= payment[i] <= available[i], and the sum of
-/// payment[i] - required[i] is exactly generic. A snow constraint reserves
-/// some of that difference for mana produced by snow sources.
+/// allocation. The sum pays all fixed symbols and the generic cost. Snow
+/// constraints can reserve snow-produced units or let them cover color deficits.
 /// Numeric representatives in legal_actions do not restrict this complete space.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -14,6 +13,9 @@ pub struct ManaPaymentDomain {
     pub generic: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub snow: Option<SnowPaymentConstraint>,
+    /// Available snow-produced mana of each actual type, usable as any color.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub snow_as_any_color: Option<Mana>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -25,6 +27,16 @@ pub struct SnowPaymentConstraint {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManaPaymentDomain {
     pub fn contains(&self, payment: Mana) -> bool {
+        if let Some(available_snow) = self.snow_as_any_color {
+            let paid_snow = std::array::from_fn(|i| available_snow[i].min(payment[i]));
+            return (0..6).all(|i| payment[i] <= self.available[i])
+                && payment.into_iter().map(u64::from).sum::<u64>() == self.total_cost()
+                && snow_colors_payable(
+                    payment.map(u128::from),
+                    paid_snow.map(u128::from),
+                    self.required,
+                );
+        }
         if (0..6).any(|i| payment[i] < self.required[i] || payment[i] > self.available[i]) {
             return false;
         }
@@ -44,8 +56,15 @@ impl ManaPaymentDomain {
                     >= u64::from(snow.required)
             })
     }
+    fn total_cost(&self) -> u64 {
+        self.required.into_iter().map(u64::from).sum::<u64>() + u64::from(self.generic)
+    }
     /// Exhaustive for spaces up to 64 points, bounded for larger numeric spaces.
     pub(super) fn representatives(&self, mut emit: impl FnMut(Mana)) {
+        if let Some(snow) = self.snow_as_any_color {
+            self.snow_color_representatives(snow, emit);
+            return;
+        }
         fn visit(
             d: &ManaPaymentDomain,
             i: usize,
@@ -118,6 +137,88 @@ impl ManaPaymentDomain {
             &mut emit,
         );
     }
+
+    fn snow_color_representatives(&self, snow: Mana, mut emit: impl FnMut(Mana)) {
+        fn visit(
+            available: &[u64],
+            useful: &[u64],
+            left: u64,
+            needed: u64,
+            mut paid: Mana,
+            emitted: &mut usize,
+            emit: &mut impl FnMut(Mana),
+        ) {
+            let Some((&capacity, later)) = available.split_first() else {
+                *emitted += 1;
+                emit(paid);
+                return;
+            };
+            if left < needed {
+                return;
+            }
+            // Each useful unit covers a colored symbol. A component's first
+            // units pay their own color, then its snow surplus can cover others.
+            let ceiling = useful[0];
+            let later_useful: u64 = useful[1..].iter().sum();
+            let minimum_useful = needed.saturating_sub(later_useful);
+            if minimum_useful > ceiling {
+                return;
+            }
+            let minimum = minimum_useful.max(left.saturating_sub(later.iter().sum()));
+            let maximum = capacity.min(left).min(left - needed + ceiling);
+            let color = 6 - available.len();
+            let base = paid[color];
+            for amount in minimum..=maximum {
+                paid[color] = base + amount as u32;
+                visit(
+                    later,
+                    &useful[1..],
+                    left - amount,
+                    needed.saturating_sub(ceiling.min(amount)),
+                    paid,
+                    emitted,
+                    emit,
+                );
+                if *emitted == 64 {
+                    break;
+                }
+            }
+        }
+
+        let colorless = self.required[5];
+        if self.available[5] < colorless {
+            return;
+        }
+        let mut available = self.available.map(u64::from);
+        available[5] -= u64::from(colorless);
+        let mut useful = std::array::from_fn::<_, 6, _>(|i| {
+            available[i].min(u64::from(self.required[i]) + u64::from(snow[i]))
+        });
+        useful[5] = available[5].min(u64::from(snow[5]));
+        let mut paid = [0; 6];
+        paid[5] = colorless;
+        visit(
+            &available,
+            &useful,
+            self.total_cost() - u64::from(colorless),
+            self.required[..5].iter().copied().map(u64::from).sum(),
+            paid,
+            &mut 0,
+            &mut emit,
+        );
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn snow_colors_payable(pool: [u128; 6], snow: [u128; 6], required: Mana) -> bool {
+    let required = required.map(u128::from);
+    pool[5] >= required[5]
+        && (0..5)
+            .map(|i| required[i].saturating_sub(pool[i]))
+            .sum::<u128>()
+            <= (0..6)
+                .map(|i| snow[i].min(pool[i].saturating_sub(required[i])))
+                .sum::<u128>()
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CastInfo {

@@ -2072,6 +2072,9 @@ pub struct CastInfo {
     pub origin: Zone,
     /// Counter qualification captured before the exile-to-stack transition.
     pub stash_origin: bool,
+    /// The spell came from an opponent-owned card carrying an ice counter in exile.
+    #[serde(skip)]
+    pub opposing_ice_exile: bool,
     pub method: CastMethod,
     /// A granted warp ability follows the original spell onto the stack, but is not copiable.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -8338,6 +8341,7 @@ impl Game {
                                     && cast_origins::foreign_library_top(self, actor, card))
                                 || exile.any_type
                                 || exile.any_color
+                                || self.opposing_ice_exile(actor, card)
                                 || self.copy_recipe(self.object_ref(card)).is_some()
                                 || convoke::potential(self, obj.card, obj.zone == Zone::Exile)
                                 || improvise::potential(self, obj.card)

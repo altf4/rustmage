@@ -751,6 +751,7 @@ impl Game {
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeathLinked
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeathPlain
                         | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeathLinked { .. }
+                        | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(_)
                 )
             )
             || !self.state.objects[id as usize]

@@ -9699,11 +9699,12 @@ pub enum CounterKind {
     Study,
     Refine,
     Night,
+    Ice,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 85] = [
+    pub const ALL: [Self; 86] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -9789,6 +9790,7 @@ impl CounterKind {
         Self::Study,
         Self::Refine,
         Self::Night,
+        Self::Ice,
     ];
     pub(crate) const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
@@ -9877,6 +9879,7 @@ impl CounterKind {
                 | Self::Study
                 | Self::Refine
                 | Self::Night
+                | Self::Ice
         )
     }
 }
@@ -12508,6 +12511,8 @@ pub enum ZoneReplacementRule {
     ExileOpposingNontokenCreatureDeathLinked {
         life: u8,
     },
+    /// Mark a nontoken creature an opponent controlled on its new exile incarnation.
+    ExileOpposingNontokenCreatureDeathWithCounter(CounterKind),
     OpponentDiscardToBattlefield,
 }
 
