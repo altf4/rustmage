@@ -27,6 +27,7 @@ impl TemporaryAbilityView {
             granting_card: self.granting_card,
             recipient: self.recipient,
             defender: None,
+            static_origin: None,
             granted: true,
             origin: self.origin,
         }
@@ -254,6 +255,7 @@ impl Game {
                 granting_card: grant.granting_card,
                 recipient: grant.recipient,
                 defender: None,
+                static_origin: None,
                 granted: true,
                 origin: grant.origin,
             });
@@ -443,6 +445,7 @@ impl Game {
                     granting_card: grant.granting_card,
                     recipient: grant.recipient,
                     defender: None,
+                    static_origin: None,
                     granted: true,
                     origin: grant.origin,
                 })),
@@ -511,6 +514,7 @@ impl Game {
                     granting_card: grant.granting_card,
                     recipient: grant.recipient,
                     defender: Some(defender),
+                    static_origin: None,
                     granted: true,
                     origin: grant.origin,
                 })),

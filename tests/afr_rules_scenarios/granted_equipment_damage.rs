@@ -5,6 +5,8 @@ use rustmage_core::{
     engine::*,
 };
 
+mod limits;
+
 const GRANT: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     guard: ActivationGuard::Always,
@@ -85,6 +87,11 @@ fn compare_action(game: &mut Game, action: Action) {
 }
 
 fn activate(game: &mut Game, card: CardId, ability: u16, target: Option<CardId>) {
+    announce_activation(game, card, ability, target);
+    settle(game);
+}
+
+fn announce_activation(game: &mut Game, card: CardId, ability: u16, target: Option<CardId>) {
     if game.actor() != Some(game.object_view(card).controller) {
         act(game, Action::Pass);
     }
@@ -114,7 +121,6 @@ fn activate(game: &mut Game, card: CardId, ability: u16, target: Option<CardId>)
     {
         pay(game);
     }
-    settle(game);
 }
 
 fn combat(game: &mut Game, attackers: &[CardId], block: Option<(CardId, CardId)>) {

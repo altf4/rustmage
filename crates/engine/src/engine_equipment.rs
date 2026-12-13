@@ -289,6 +289,7 @@ impl Game {
             granting_card: attachment.card,
             recipient,
             defender: None,
+            static_origin: None,
             granted: false,
             origin: Some(origin),
         };

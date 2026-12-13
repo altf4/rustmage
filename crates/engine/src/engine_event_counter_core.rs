@@ -597,9 +597,11 @@ impl Game {
                 let event = ability.condition.event();
                 if event == TriggerCondition::SourceDealtCombatDamage
                     && ability.condition.is_granted()
-                    && let Some((wearer, grant)) = self.attachment_trigger_source(&source, index)
+                    && let Some((wearer, grants)) = self.attachment_trigger_source(&source, index)
                 {
-                    self.queue_trigger_from(&wearer, index, Some(Box::new(grant)));
+                    for grant in grants {
+                        self.queue_trigger_from(&wearer, index, Some(Box::new(grant)));
+                    }
                 } else if event == TriggerCondition::AttachedDealtCombatDamage
                     && self.queue_trigger(&source, index)
                 {
@@ -662,6 +664,7 @@ impl Game {
                 granting_card: grant.granting_card,
                 recipient: grant.recipient,
                 defender: None,
+                static_origin: None,
                 granted: true,
                 origin: grant.origin,
             };

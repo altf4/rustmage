@@ -2121,6 +2121,20 @@ impl CastInfo {
     }
 }
 
+/// One static effect granting a trigger template. Reattaching the provider
+/// creates a new effect with a new timestamp, even for the same bearer.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct StaticTriggerOrigin {
+    pub provider: ObjectRef,
+    pub line: u16,
+    pub fragment: u16,
+    pub timestamp: u64,
+    /// The fragment's template slot, also present in the enclosing trigger or use.
+    #[serde(skip)]
+    pub(super) ability: u16,
+}
+
 /// Frozen recipient and immutable program provenance, independent of later attachments.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -2132,6 +2146,8 @@ pub struct AttachmentTriggerView {
     pub defender: Option<Player>,
     /// True when the actual creature owns an ability granted by the Equipment.
     pub granted: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub static_origin: Option<StaticTriggerOrigin>,
     /// For granted abilities, the copied static grantor or grant effect.
     /// For becomes-attached triggers, the uninterrupted attachment's origin.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4686,6 +4702,8 @@ pub struct TriggerUse {
     /// Separate static grantors give the recipient independent instances.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub grantor: Option<ObjectRef>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub static_origin: Option<StaticTriggerOrigin>,
     /// The resolving player for a player-specific optional use.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub controller: Option<Player>,
@@ -4705,6 +4723,8 @@ pub struct IncarnationTriggerUse {
     pub origin: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub acquired_link_cohort: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub static_origin: Option<StaticTriggerOrigin>,
 }
 
 /// Every integer in this inclusive range is a legal damage assignment.

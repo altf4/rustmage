@@ -284,6 +284,7 @@ impl Game {
                                         granting_card: source.card,
                                         recipient: object,
                                         defender: None,
+                                        static_origin: None,
                                         granted: true,
                                         origin: source.copied_grant_origin(),
                                     },
