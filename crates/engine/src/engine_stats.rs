@@ -736,6 +736,7 @@ impl Game {
                         | crate::cards::ZoneReplacementRule::ExileOpponentGraveyardCards
                         | crate::cards::ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeath { .. }
+                        | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { .. }
                         | crate::cards::ZoneReplacementRule::ExileCreatureDamagedByController
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeathLinked
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeathPlain

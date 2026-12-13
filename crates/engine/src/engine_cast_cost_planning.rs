@@ -1039,6 +1039,12 @@ impl FundingState<'_> {
                             ) => zone_replacements::opponent_graveyard_card_matches(
                                 rule, p.controller, o.owner, o.controller, o.zone, o.is_card(),
                             ),
+                            Some(ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { .. }) => {
+                                o.zone == Zone::Battlefield
+                                    && kinds & 1 != 0
+                                    && p.controller != o.controller
+                                    && !o.is_token()
+                            }
                             Some(
                                 ZoneReplacementRule::ExileOpposingCreatureDeath { .. }
                                 | ZoneReplacementRule::ExileOpposingCreatureDeathLinked
