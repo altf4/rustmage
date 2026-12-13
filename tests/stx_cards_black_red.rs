@@ -1,0 +1,55 @@
+use crate::support::*;
+use rustmage_core::{cards::*, engine::*};
+
+mod red_payments;
+
+fn identity(id: u16) -> Card {
+    Card::from_catalogue_id(id)
+}
+
+fn pass_pair(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+fn finish_targets(game: &mut Game) {
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+}
+
+fn branch_choice(game: &mut Game, action: Action) {
+    let actor = game.actor().unwrap();
+    let view = game.observe(actor);
+    let index = view
+        .actions
+        .iter()
+        .position(|candidate| *candidate == action)
+        .unwrap();
+    let checkpoint = game.snapshot();
+    let mut indexed = game.clone();
+    indexed.apply_index(actor, view.revision, index).unwrap();
+    let wire = serde_json::to_value(&view.actions[index]).unwrap();
+    game.apply(actor, serde_json::from_value(wire).unwrap())
+        .unwrap();
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&checkpoint).unwrap();
+    assert_eq!(
+        indexed.apply_index(actor, view.revision, index),
+        Err(Error::StaleRevision)
+    );
+    act(&mut indexed, action);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+}
+
+fn until(game: &mut Game, goal: impl Fn(&Game) -> bool) {
+    for _ in 0..32 {
+        if goal(game) {
+            return;
+        }
+        choose(game, |action| {
+            matches!(action, Action::Pass | Action::PutTrigger { .. })
+        });
+    }
+    panic!("decision not reached");
+}
