@@ -275,3 +275,76 @@ fn an_unavailable_grant_can_become_available_in_the_middle_of_a_projected_paymen
     assert_eq!(game.state.players[p.other().index()].life, 17);
     assert_eq!(game.state.players[p.index()].mana, [0; 6]);
 }
+
+#[test]
+fn subtype_mana_distinguishes_a_permanents_ability_from_the_same_subtypes_graveyard_ability() {
+    const DRAGON_MANA: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility {
+            guard: ActivationGuard::Always,
+            sorcery: false,
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::AddMana(ManaProduction::Tagged {
+                production: &ManaProduction::Fixed(RED),
+                quality: &ManaQuality {
+                    restriction: ManaRestriction::SubtypeSpellOrBattlefieldActivation("Dragon"),
+                    spell_bonus: ManaSpellBonus::None,
+                    retention: ManaRetention::Step,
+                },
+            })],
+            ..LEVEL
+        }],
+        ..CardRules::EMPTY
+    };
+    let artifact = Card::from_name("Short Bow").unwrap();
+    let _fixture = fixture_rules::activate(&[(artifact, &DRAGON_MANA)]);
+    let player = Player::P1;
+    let mut root = scenario(player);
+    root.state.players[player.index()].mana = [0, 1, 1, 0, 1, 1];
+    let provider = spawn(&mut root, player, artifact, Zone::Battlefield);
+    let living = put(&mut root, player, "Shivan Dragon", Zone::Battlefield);
+    let dead = put(&mut root, player, "Kheru Goldkeeper", Zone::Graveyard);
+    let dragon_spell = put(&mut root, player, "Shivan Dragon", Zone::Hand);
+    let ordinary = put(&mut root, player, "Shock", Zone::Hand);
+    // A fifth mana is within reach, but it cannot pay a Dragon card's renew cost.
+    reject(&mut root, activate(dead, 0));
+    reject(&mut root, Action::AnnounceCast { card: ordinary });
+    act(
+        &mut root,
+        Action::ActivateMana {
+            card: provider,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: RED,
+        },
+    );
+    reject(&mut root, activate(dead, 0));
+    reject(&mut root, Action::AnnounceCast { card: ordinary });
+    let mut ability = root.clone();
+    act(&mut ability, activate(living, 0));
+    pay(&mut ability);
+    settle(&mut ability);
+    assert_eq!(ability.object_view(living).power, 6);
+    // With a further unrestricted red the Dragon spell costs exactly six.
+    root.state.players[player.index()].mana[3] += 1;
+    let mut spell = root.clone();
+    cast(&mut spell, dragon_spell, None);
+    settle(&mut spell);
+    assert_eq!(spell.object_view(dragon_spell).zone, Zone::Battlefield);
+    assert_eq!(spell.state.players[player.index()].mana, [0; 6]);
+    act(&mut root, activate(dead, 0));
+    act(
+        &mut root,
+        Action::ChooseTarget {
+            target: Target::Card(living),
+        },
+    );
+    pay(&mut root);
+    settle(&mut root);
+    assert_eq!(root.object_view(dead).zone, Zone::Exile);
+    assert_eq!(root.object_view(living).power, 7);
+}
