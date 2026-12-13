@@ -156,7 +156,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_black_red.rs",
+  "rules_tests": "tests/khm_cards_black_red/main.rs",
   "scryfall_reference": {
     "scryfall_id": "6ffa795d-2211-49b0-a6df-812599758f7b",
     "set": "khm",

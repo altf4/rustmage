@@ -1,20 +1,14 @@
 use rustmage as _;
 
+#[path = "../support/mod.rs"]
 mod support;
 
-#[path = "khm_cards_black_red/attachments.rs"]
 mod attachments;
-#[path = "khm_cards_black_red/boast.rs"]
 mod boast;
-#[path = "khm_cards_black_red/creatures_and_removal.rs"]
 mod creatures_and_removal;
-#[path = "khm_cards_black_red/gods_and_treasure.rs"]
 mod gods_and_treasure;
-#[path = "khm_cards_black_red/graveyard.rs"]
 mod graveyard;
-#[path = "khm_cards_black_red/red_magic.rs"]
 mod red_magic;
-#[path = "khm_cards_black_red/snow_and_triggers.rs"]
 mod snow_and_triggers;
 
 use rustmage_core::{cards::*, engine::*};

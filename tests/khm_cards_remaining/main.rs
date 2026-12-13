@@ -1,16 +1,13 @@
 use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
 
+#[path = "../support/mod.rs"]
 mod support;
 use support::*;
 
-#[path = "khm_cards_remaining/artifacts.rs"]
 mod artifacts;
-#[path = "khm_cards_remaining/land_choices.rs"]
 mod land_choices;
-#[path = "khm_cards_remaining/lands.rs"]
 mod lands;
-#[path = "khm_cards_remaining/starter.rs"]
 mod starter;
 
 #[test]

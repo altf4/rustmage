@@ -1,23 +1,16 @@
 use rustmage as _;
 
+#[path = "../support/mod.rs"]
 mod support;
 
-#[path = "khm_cards_white_blue/angels.rs"]
 mod angels;
-#[path = "khm_cards_white_blue/attachments.rs"]
 mod attachments;
-#[path = "khm_cards_white_blue/blue_spells.rs"]
 mod blue_spells;
 
-#[path = "khm_cards_white_blue/combat.rs"]
 mod combat;
-#[path = "khm_cards_white_blue/demon.rs"]
 mod demon;
-#[path = "khm_cards_white_blue/foretell.rs"]
 mod foretell;
-#[path = "khm_cards_white_blue/modal_gods.rs"]
 mod modal_gods;
-#[path = "khm_cards_white_blue/snow.rs"]
 mod snow;
 
 fn until(

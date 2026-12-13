@@ -220,27 +220,27 @@ path = "tests/suite_fin_scenarios.rs"
 
 [[test]]
 name = "khm_cards_black_red"
-path = "tests/khm_cards_black_red.rs"
+path = "tests/khm_cards_black_red/main.rs"
 
 [[test]]
 name = "khm_cards_factories"
-path = "tests/khm_cards_factories.rs"
+path = "tests/khm_cards_factories/main.rs"
 
 [[test]]
 name = "khm_cards_green_gold"
-path = "tests/khm_cards_green_gold.rs"
+path = "tests/khm_cards_green_gold/main.rs"
 
 [[test]]
 name = "khm_cards_remaining"
-path = "tests/khm_cards_remaining.rs"
+path = "tests/khm_cards_remaining/main.rs"
 
 [[test]]
 name = "khm_cards_white_blue"
-path = "tests/khm_cards_white_blue.rs"
+path = "tests/khm_cards_white_blue/main.rs"
 
 [[test]]
 name = "khm_reprints"
-path = "tests/khm_reprints.rs"
+path = "tests/khm_reprints/main.rs"
 
 [[test]]
 name = "khm_complete_games"

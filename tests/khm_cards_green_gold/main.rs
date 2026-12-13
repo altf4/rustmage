@@ -1,10 +1,10 @@
 use rustmage as _;
 
+#[path = "../support/mod.rs"]
 mod support;
 use rustmage_core::{cards::*, engine::*};
 use support::*;
 
-#[path = "khm_cards_green_gold/green_basics.rs"]
 mod green_basics;
 
 fn passes(g: &mut Game) {
@@ -43,7 +43,6 @@ fn creature_tokens(g: &Game, p: Player, definition: u16) -> Vec<ObjectView> {
         .collect()
 }
 
-#[path = "khm_cards_green_gold/saga_cohorts.rs"]
 mod saga_cohorts;
 
 fn chapter(g: &mut Game, saga: CardId) {
@@ -81,23 +80,16 @@ fn scry(g: &mut Game, p: Player, count: usize) {
     }
 }
 
-#[path = "khm_cards_green_gold/green_choices.rs"]
 mod green_choices;
 
-#[path = "khm_cards_green_gold/legends.rs"]
 mod legends;
 
-#[path = "khm_cards_green_gold/cohorts.rs"]
 mod cohorts;
 
-#[path = "khm_cards_green_gold/late_sagas.rs"]
 mod late_sagas;
 
-#[path = "khm_cards_green_gold/planeswalkers_and_koma.rs"]
 mod planeswalkers_and_koma;
 
-#[path = "khm_cards_green_gold/snow_legends.rs"]
 mod snow_legends;
 
-#[path = "khm_cards_green_gold/tribal_snow_and_sagas.rs"]
 mod tribal_snow_and_sagas;
