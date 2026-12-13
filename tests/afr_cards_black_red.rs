@@ -1,3 +1,28 @@
 use rustmage as _;
+use rustmage_core::engine::{Action, Error, Game};
 
+#[path = "afr_cards_black_red/public_contract.rs"]
+mod public_contract;
 mod support;
+
+fn replay_observed_choice(game: &mut Game, action: Action) {
+    let actor = game.actor().unwrap();
+    let decision = game.observe(actor);
+    let index = decision.actions.iter().position(|a| *a == action).unwrap();
+    let wire = serde_json::to_value(&decision.actions[index]).unwrap();
+    let checkpoint = game.snapshot();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(actor, decision.revision, index)
+        .unwrap();
+    game.apply(actor, serde_json::from_value(wire).unwrap())
+        .unwrap();
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&checkpoint).unwrap();
+    assert_eq!(
+        indexed.apply_index(actor, decision.revision, index),
+        Err(Error::StaleRevision)
+    );
+    indexed.apply(actor, action).unwrap();
+    assert_eq!(indexed.snapshot(), game.snapshot());
+}
