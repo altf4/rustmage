@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardRules, one};
+use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const FRONT: CardRules = CardRules {
@@ -82,6 +82,269 @@ const SWEEP: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
+
+const THROW: ActivatedAbility = ActivatedAbility {
+    cost: ActivationCost {
+        generic: 1,
+        colored: [0, 0, 0, 1, 0, 0],
+        mana_component: true,
+        tap: true,
+        ..ActivationCost::ZERO
+    },
+    targets: one(TargetRule::Any),
+    program: &[
+        Instruction::EventObjectDamageTargets(3),
+        Instruction::ReturnAttachmentGrantorToHand,
+    ],
+    ..PAY
+};
+const HAMMER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[
+        StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::AttachmentActivation {
+                ability: 0,
+                tap_attachment: false,
+            }],
+        },
+        StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
+                condition: StatValue::AttachedPermanentIsLegendary,
+                bonus: EquipmentSpec {
+                    stats: Stats {
+                        power: 3,
+                        toughness: 0,
+                    },
+                    keywords: Keywords::NONE,
+                },
+            }],
+        },
+    ],
+    extras: &CardExtras {
+        equipment: Some(EquipmentSpec {
+            stats: Stats {
+                power: 0,
+                toughness: 0,
+            },
+            keywords: Keywords::NONE,
+        }),
+        attachment_activation_unattach_costs: &[0],
+        ..CardExtras::EMPTY
+    },
+    activated: &[THROW],
+    ..CardRules::EMPTY
+};
+const SELFFUNDING_HAMMER: CardRules = CardRules {
+    activated: &[
+        THROW,
+        ActivatedAbility {
+            cost: ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::AddMana(ManaProduction::Fixed([
+                0, 0, 0, 1, 0, 1,
+            ]))],
+            ..PAY
+        },
+    ],
+    ..HAMMER
+};
+
+fn hammer_setup(p: Player, owner: Player) -> (Game, CardId, CardId) {
+    let mut g = scenario(p);
+    let bearer = put(&mut g, owner, "Llanowar Elves", Zone::Battlefield);
+    let hammer = put(&mut g, owner, "Barbed Batterfist", Zone::Battlefield);
+    assert!(g.attach_equipment(g.object_ref(hammer), g.object_ref(bearer)));
+    if owner != p {
+        g.change_controller(g.object_ref(bearer), p);
+        g.grant_keyword_effects(&[bearer], g.object_ref(bearer), Keywords::HASTE);
+    }
+    g.state.players[p.index()].mana = [0, 0, 0, 1, 0, 1];
+    (g, bearer, hammer)
+}
+fn throw_action(g: &Game, hammer: CardId) -> Action {
+    Action::AnnounceAttachedAbility {
+        grantor: g.object_ref(hammer),
+        ability: 0,
+    }
+}
+
+#[test]
+fn the_wearer_targets_taps_and_unattaches_but_the_red_equipment_is_the_damage_source() {
+    let _rules = fixture_rules::activate(&[(card("Barbed Batterfist"), &HAMMER)]);
+    let p = Player::P1;
+    let (mut g, bearer, hammer) = hammer_setup(p, p.other());
+    let green = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    let red = put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let unprotected = put(&mut g, p.other(), "Gigantosaurus", Zone::Battlefield);
+    g.grant_keyword_effects(&[green], g.object_ref(green), Keywords::PROTECTION_GREEN);
+    g.grant_keyword_effects(&[red], g.object_ref(red), Keywords::PROTECTION_RED);
+    let exact = g.object_ref(hammer);
+    let announce = throw_action(&g, hammer);
+    let mut other = g.clone();
+    act(&mut other, Action::Pass);
+    reject(&mut other, announce.clone());
+    act(&mut g, announce);
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(green),
+        },
+    );
+    for (target, damage) in [(red, 0), (unprotected, 3)] {
+        let mut branch = g.clone();
+        act(
+            &mut branch,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        reject(&mut branch, Action::PayCosts { payment: [0; 6] });
+        assert_eq!(
+            branch.object_view(hammer).attached_to,
+            Some(branch.object_ref(bearer))
+        );
+        owned(
+            &mut branch,
+            Action::PayCosts {
+                payment: [0, 0, 0, 1, 0, 1],
+            },
+        );
+        assert_eq!(branch.state.players[p.index()].mana, [0; 6]);
+        assert!(branch.object_view(bearer).tapped);
+        assert!(!branch.object_view(hammer).tapped);
+        assert_eq!(branch.object_view(hammer).attached_to, None);
+        assert_eq!(
+            branch.state.stack[0].source.unwrap().object,
+            branch.object_ref(bearer)
+        );
+        settle(&mut branch);
+        assert_eq!(branch.object_view(target).damage, damage);
+        assert_eq!(branch.object_view(hammer).zone, Zone::Hand);
+        assert_eq!(branch.object_view(hammer).owner, p.other());
+        let hit = branch
+            .observe(p)
+            .permanent_damage_history
+            .into_iter()
+            .find(|row| row.source == exact);
+        assert_eq!(
+            hit.map(|row| (row.amount, row.source_controllers)),
+            (damage > 0).then_some((3, 1 << p.other().index()))
+        );
+    }
+}
+
+#[test]
+fn illegal_targets_leave_the_equipment_detached_and_departure_preserves_the_dealers_last_qualities()
+{
+    let _rules = fixture_rules::activate(&[(card("Barbed Batterfist"), &HAMMER)]);
+    let p = Player::P0;
+    let (mut g, _, hammer) = hammer_setup(p, p.other());
+    let target = put(&mut g, p.other(), "Gigantosaurus", Zone::Battlefield);
+    let grantor = g.object_ref(hammer);
+    let announce = throw_action(&g, hammer);
+    act(&mut g, announce);
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    pay(&mut g);
+    let mut fizzled = g.clone();
+    let bounce = put(&mut fizzled, p.other(), "Unsummon", Zone::Hand);
+    if fizzled.actor() != Some(p.other()) {
+        act(&mut fizzled, Action::Pass);
+    }
+    cast(&mut fizzled, bounce, Some(Target::Card(target)));
+    settle(&mut fizzled);
+    assert_eq!(fizzled.object_view(hammer).zone, Zone::Battlefield);
+    assert!(fizzled.object_view(hammer).attached_to.is_none());
+
+    g.grant_keyword_effects(&[hammer], g.object_ref(hammer), Keywords::LIFELINK);
+    let destroy = put(&mut g, p.other(), "Disenchant", Zone::Hand);
+    if g.actor() != Some(p.other()) {
+        act(&mut g, Action::Pass);
+    }
+    cast(&mut g, destroy, Some(Target::Card(hammer)));
+    settle(&mut g);
+    assert_eq!(g.object_view(hammer).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(target).damage, 3);
+    assert_eq!(g.state.players[p.other().index()].life, 23);
+    assert!(
+        g.observe(p)
+            .permanent_damage_history
+            .iter()
+            .any(|row| row.source == grantor && row.amount == 3)
+    );
+}
+
+#[test]
+fn projected_payment_keeps_the_granting_equipment_available_to_unattach() {
+    let _rules = fixture_rules::activate(&[(card("Barbed Batterfist"), &SELFFUNDING_HAMMER)]);
+    let p = Player::P1;
+    let (mut g, bearer, hammer) = hammer_setup(p, p);
+    let activation = throw_action(&g, hammer);
+    g.state.players[p.index()].mana = [0; 6];
+    reject(&mut g, activation.clone());
+    let mountain = put(&mut g, p, "Mountain", Zone::Battlefield);
+    let island = put(&mut g, p, "Island", Zone::Battlefield);
+    act(&mut g, activation);
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    assert!(
+        !g.legal_actions()
+            .iter()
+            .any(|a| matches!(a, Action::ActivateMana {card, ability: 1, ..} if *card == hammer))
+    );
+    act(&mut g, Action::TapMana { card: mountain });
+    act(&mut g, Action::TapMana { card: island });
+    pay(&mut g);
+    assert!(g.object_view(bearer).tapped);
+    assert!(g.object_view(hammer).attached_to.is_none());
+    settle(&mut g);
+    assert_eq!(g.object_view(hammer).zone, Zone::Hand);
+    assert_eq!(g.state.players[p.other().index()].life, 17);
+}
+
+#[test]
+fn the_equipped_legends_bonus_ends_with_the_paid_unattach_and_a_different_bearer_can_receive_it() {
+    let _rules = fixture_rules::activate(&[(card("Barbed Batterfist"), &HAMMER)]);
+    let p = Player::P0;
+    let (mut g, ordinary, hammer) = hammer_setup(p, p);
+    assert_eq!(stats(&g, ordinary), (1, 1));
+    let legend = put(&mut g, p, "Bristly Bill, Spine Sower", Zone::Battlefield);
+    let initial = stats(&g, legend);
+    assert!(g.attach_equipment(g.object_ref(hammer), g.object_ref(legend)));
+    assert_eq!(stats(&g, legend), (initial.0 + 3, initial.1));
+    let announcement = throw_action(&g, hammer);
+    g.state.objects[legend as usize].summoning_sick = true;
+    reject(&mut g, announcement.clone());
+    g.grant_keyword_effects(&[legend], g.object_ref(legend), Keywords::HASTE);
+    act(&mut g, announcement);
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    pay(&mut g);
+    assert_eq!(stats(&g, legend), initial);
+    assert!(g.attach_equipment(g.object_ref(hammer), g.object_ref(ordinary)));
+    settle(&mut g);
+    assert_eq!(g.object_view(hammer).zone, Zone::Hand);
+    assert_eq!(g.state.players[p.other().index()].life, 17);
+}
 
 fn card(name: &str) -> Card {
     Card::from_name(name).unwrap()

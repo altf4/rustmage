@@ -1629,7 +1629,9 @@ impl Game {
         item: &mut SpellView,
         definition: &ActivatedAbility,
     ) {
-        if let Some(grantor) = item.attached_activation_sacrifice_cost() {
+        let sacrificed = item.attached_activation_sacrifice_cost();
+        let unattached = item.attached_activation_unattach_cost();
+        if let Some(grantor) = sacrificed.or(unattached) {
             assert_eq!(self.object_ref(grantor.card), grantor);
             if definition.program.iter().any(|instruction| {
                 matches!(
@@ -1645,7 +1647,18 @@ impl Game {
                     subtype_lki: None,
                 });
             }
-            assert!(self.sacrifice_cost_batch_atomic(&[(item.controller, grantor.card)]));
+            if sacrificed.is_some() {
+                assert!(self.sacrifice_cost_batch_atomic(&[(item.controller, grantor.card)]));
+            } else {
+                debug_assert_eq!(
+                    self.state.objects[grantor.card as usize].attached_to,
+                    item.source.map(|source| source.object)
+                );
+                assert!(
+                    self.unattach(grantor),
+                    "paid unattach cost needs the granting Equipment"
+                );
+            }
         } else if let Some(grantor) = item.attached_activation_exile_cost() {
             assert_eq!(self.object_ref(grantor.card), grantor);
             assert!(self.on_battlefield(grantor.card));

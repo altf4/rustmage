@@ -886,8 +886,18 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
             return additional_costs::snow_land_return_candidate(world, goal.actor, reference);
         }
         object.is_some_and(|o| {
-            if spec.kind == EffectChoiceKind::ExileGrantingAttachment {
-                return o.generation == reference.generation && o.zone == Zone::Battlefield;
+            if matches!(
+                spec.kind,
+                EffectChoiceKind::ExileGrantingAttachment
+                    | EffectChoiceKind::UnattachGrantingEquipment
+            ) {
+                return o.generation == reference.generation
+                    && o.zone == Zone::Battlefield
+                    && (spec.kind != EffectChoiceKind::UnattachGrantingEquipment
+                        || goal
+                            .source
+                            .as_ref()
+                            .is_some_and(|(bearer, ..)| o.attached_to == Some(*bearer)));
             }
             o.generation == reference.generation
                 && (!spec.kind.is_attached_sacrifice()

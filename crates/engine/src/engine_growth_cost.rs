@@ -765,11 +765,20 @@ impl SpellView {
             .then_some(grant.grantor)
     }
 
+    pub(super) fn attached_activation_unattach_cost(&self) -> Option<ObjectRef> {
+        let (grant, ability) = self.attached_activation_grant()?;
+        grant
+            .granting_card
+            .attached_activation_unattaches(ability)
+            .then_some(grant.grantor)
+    }
     pub(super) fn attached_activation_reserve(&self) -> Option<(ObjectRef, AdditionalCost)> {
         let (grantor, kind) = if let Some(grantor) = self.attached_activation_tap_cost() {
             (grantor, EffectChoiceKind::TapPermanents(1))
         } else if let Some(grantor) = self.attached_activation_sacrifice_cost() {
             (grantor, EffectChoiceKind::Sacrifice)
+        } else if let Some(grantor) = self.attached_activation_unattach_cost() {
+            (grantor, EffectChoiceKind::UnattachGrantingEquipment)
         } else {
             (
                 self.attached_activation_exile_cost()?,

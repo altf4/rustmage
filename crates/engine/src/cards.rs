@@ -2225,6 +2225,8 @@ pub enum EffectChoiceKind {
     ExileGraveyardLinked,
     /// Internal reservation for the exact permanent that granted an ability.
     ExileGrantingAttachment,
+    /// Reserve the exact granting Equipment on the activating creature until costs are paid.
+    UnattachGrantingEquipment,
     /// During resolution, choose a card from either graveyard without targeting.
     ExileCardFromAnyGraveyard,
     /// Choose without targeting, and retain only cards actually moved to exile.
@@ -13506,6 +13508,15 @@ impl Card {
             rules
                 .extras
                 .attachment_activation_sacrifice_costs
+                .contains(&index)
+        })
+    }
+
+    pub(crate) fn attached_activation_unattaches(self, index: u16) -> bool {
+        authored::rules(self).is_some_and(|rules| {
+            rules
+                .extras
+                .attachment_activation_unattach_costs
                 .contains(&index)
         })
     }

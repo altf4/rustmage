@@ -1878,6 +1878,7 @@ impl Game {
             | EffectChoiceKind::ExileGraveyardLinked
             | EffectChoiceKind::ExileGraveyardRememberManaValue
             | EffectChoiceKind::ExileGrantingAttachment
+            | EffectChoiceKind::UnattachGrantingEquipment
             | EffectChoiceKind::GraveyardTargetForHand
             | EffectChoiceKind::ReturnRememberedCreature
             | EffectChoiceKind::ReturnCraftedCreatureAttacking

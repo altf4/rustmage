@@ -544,6 +544,8 @@ pub struct CardExtras {
     pub attachment_activation_exile_costs: &'static [u16],
     /// Attachment-granted templates that sacrifice their exact grantor as a cost.
     pub attachment_activation_sacrifice_costs: &'static [u16],
+    /// Granted activations that unattach this Equipment from their source as a cost.
+    pub attachment_activation_unattach_costs: &'static [u16],
     pub named_activation_lock: bool,
     pub zone_replacement: Option<ZoneReplacementRule>,
     pub opening_hand_battlefield: bool,
@@ -755,6 +757,7 @@ impl CardExtras {
         self_granted_activation_templates: &[],
         attachment_activation_exile_costs: &[],
         attachment_activation_sacrifice_costs: &[],
+        attachment_activation_unattach_costs: &[],
         zone_replacement: None,
         opening_hand_battlefield: false,
         power_up_abilities: &[],
