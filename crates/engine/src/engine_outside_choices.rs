@@ -308,7 +308,6 @@ impl Game {
         owner: Player,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        let mut query = None;
         for (index, object) in self.state.objects.iter().enumerate() {
             if object.owner != owner || !object.is_card() {
                 continue;
@@ -321,21 +320,21 @@ impl Game {
                 continue;
             }
             let reference = self.object_ref(id);
-            for (group_index, group) in object.card.static_ability_groups().iter().enumerate() {
-                if group.fragments.iter().any(|fragment| {
+            let has_replacement = object.card.static_ability_groups().iter().any(|group| {
+                group.fragments.iter().any(|fragment| {
                     matches!(
                         fragment,
                         crate::cards::StaticAbilityFragment::ReturnFromGraveyardInsteadOfLearn
                     )
-                }) && query
-                    .get_or_insert_with(|| self.characteristic_query())
-                    .continuous_group_available(reference, group_index, group)
-                    && self.printed_abilities_available(id)
-                    && !ability_world::CharacteristicWorld::graveyard_entry_prohibited(self, id)
-                    && emit(Action::SelectGraveyardReturn { object: reference })
-                {
-                    return true;
-                }
+                })
+            });
+            // Layer evaluation has no battlefield group row for a card in a graveyard.
+            if has_replacement
+                && self.printed_abilities_available(id)
+                && !ability_world::CharacteristicWorld::graveyard_entry_prohibited(self, id)
+                && emit(Action::SelectGraveyardReturn { object: reference })
+            {
+                return true;
             }
         }
         false

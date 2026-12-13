@@ -143,9 +143,55 @@ fn temporary_base_stats_let_crew_expire_without_removing_the_crew_ability() {
 }
 
 #[test]
+fn an_unannounced_x_spell_can_be_funded_only_by_its_alternative_color_split() {
+    const HYBRID: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::DrawScaled(
+                PlayerSet::Controller,
+                AmountValue::ChosenX,
+            )],
+        ),
+        extras: &CardExtras {
+            x_symbols: 1,
+            cost_alternatives: &[ManaCost {
+                generic: 2,
+                colored: [0, 0, 0, 1, 0, 0],
+            }],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let card = Card::from_name("Silver Scrutiny").unwrap();
+    let _fixture = fixture_rules::activate(&[(card, &HYBRID)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let spell = spawn(&mut game, p, card, Zone::Hand);
+    let begin = Action::AnnounceCast { card: spell };
+    game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 5];
+    reject(&mut game, begin.clone());
+    game.state.players[p.index()].mana = [0, 0, 0, 1, 0, 4];
+    act(&mut game, begin);
+    reject(&mut game, Action::ChooseX { value: 3 });
+    act(&mut game, Action::ChooseX { value: 2 });
+    if matches!(game.state.pending, Pending::SpellCost { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::ChooseSpellCost { .. })
+        });
+    }
+    pay(&mut game);
+    assert_eq!(
+        game.state.stack.last().unwrap().cast.unwrap().payment,
+        [0, 0, 0, 1, 0, 4]
+    );
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 2);
+}
+
+#[test]
 fn an_uncapped_mode_can_pay_a_target_tax_with_mana_enabled_by_choosing_x() {
     let definition = Card::from_name("Silver Scrutiny").unwrap();
-    let provider = Card::from_name("Prismatic Lens").unwrap();
+    let provider = Card::from_name("Ghost Vacuum").unwrap();
     let _scope = fixture_rules::activate(&[(definition, &MODAL_X), (provider, &RESTRICTED_MANA)]);
     let p = Player::P0;
     let mut game = scenario(p);

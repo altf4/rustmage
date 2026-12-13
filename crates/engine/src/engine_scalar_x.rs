@@ -311,8 +311,6 @@ impl Game {
         cuts.retain(|&cut| (minimum..=end).contains(&cut));
         cuts.sort_unstable();
         cuts.dedup();
-        let (colored, generic) = card.cost();
-        let base = ManaCost { colored, generic };
         let fundable = |x| {
             if let Some(a) = current {
                 let mut candidate = a.clone();
@@ -322,17 +320,19 @@ impl Game {
                     .cost_options()
                     .any(|cost| self.announcement_cost_fundable(&candidate, cost));
             }
-            self.scalar_x_total_for_definition(actor, id, base, x, card)
-                .is_some_and(|cost| {
-                    self.spell_can_fund_total_at_value(
-                        actor,
-                        id,
-                        cost,
-                        None,
-                        card,
-                        Some(card.fixed_mana_value() + symbols * u64::from(x)),
-                    )
-                })
+            card.cost_options().any(|base| {
+                self.scalar_x_total_for_definition(actor, id, base, x, card)
+                    .is_some_and(|cost| {
+                        self.spell_can_fund_total_at_value(
+                            actor,
+                            id,
+                            cost,
+                            None,
+                            card,
+                            Some(card.fixed_mana_value() + symbols * u64::from(x)),
+                        )
+                    })
+            })
         };
         let mut intervals: Vec<XInterval> = Vec::new();
         for ends in cuts.windows(2) {

@@ -61,6 +61,46 @@ fn sideboard(player: Player, cards: Vec<Card>) -> Game {
 }
 
 #[test]
+fn a_graveyard_replacement_remains_legal_with_battlefield_ability_layers_active() {
+    let phoenix = Card::from_name("Aven Interrupter").unwrap();
+    let _fixture = fixture_rules::activate(&[(Card::Divination, &LEARN), (phoenix, &RECURRING)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let recipient = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let shield = put(&mut game, p, "Beaming Defiance", Zone::Hand);
+    let recurring = spawn(&mut game, p, phoenix, Zone::Graveyard);
+    let foreign = spawn(&mut game, p.other(), phoenix, Zone::Graveyard);
+    cast(&mut game, shield, Some(Target::Card(recipient)));
+    settle(&mut game);
+    assert!(
+        game.object_view(recipient)
+            .keywords
+            .contains(Keywords::HEXPROOF)
+    );
+    learn_choice(&mut game, p);
+    reject(
+        &mut game,
+        Action::SelectGraveyardReturn {
+            object: game.object_ref(foreign),
+        },
+    );
+    let action = Action::SelectGraveyardReturn {
+        object: game.object_ref(recurring),
+    };
+    let mut indexed = game.clone();
+    let legal = indexed
+        .legal_actions()
+        .iter()
+        .position(|choice| choice == &action)
+        .unwrap();
+    indexed.apply_index(p, indexed.revision(), legal).unwrap();
+    act(&mut game, action);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    assert!(game.on_battlefield(recurring));
+    assert_eq!(game.object_view(foreign).zone, Zone::Graveyard);
+}
+
+#[test]
 fn learn_reveals_only_the_chosen_lesson_and_replays_each_owned_option() {
     let _fixture = fixture_rules::activate(&[(Card::Divination, &LEARN)]);
     let lesson = Card::from_name("Airbending Lesson").unwrap();
