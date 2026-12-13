@@ -4,7 +4,7 @@
   "oracle_id": "bc842838-1993-4480-b8fe-f9d9f2dee7a4",
   "facts_sha256": "ad53f81c4fc0d73ecb035e191546d7a9bf51677fda9f8b09caf487f974efbba2",
   "physical_metadata_sha256": "f33fb2ddfb9743c666046c8762b63e92da2166c7cef1d9ddab0f9876679e565f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlrundsEpiphany.java",
   "java_sha256": "3fc40d99f69310950e4c398f29262a69f5afc83c60bf65fd79bb44bb0cc893ab",
@@ -426,7 +426,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/angels.rs",
   "scryfall_reference": {
     "scryfall_id": "c94fcb53-a7bd-4a80-a536-9fb0eb24261a",
     "set": "khm",

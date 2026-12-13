@@ -4,7 +4,7 @@
   "oracle_id": "2c5aa155-646c-47f6-ba5c-6e1b41fd4bb2",
   "facts_sha256": "d51cf71932047c1d19825ac5443f70a9bb90430559ecb96f9c313aaa495d6193",
   "physical_metadata_sha256": "9c58886b182516f25e904f96c2ca8df2744cdac23853f3762f2612471a569e9f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShepherdOfTheCosmos.java",
   "java_sha256": "e7ef2286393c4c7a42bb184b843bdb34c9a23909404a096491035f2e4cdc11bd",
@@ -276,7 +276,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/angels.rs",
   "scryfall_reference": {
     "scryfall_id": "ce33c84e-008c-48d8-a8e8-77cd19cc4f1f",
     "set": "khm",

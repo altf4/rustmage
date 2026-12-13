@@ -4,7 +4,7 @@
   "oracle_id": "891d2690-7144-4f87-b6ef-96f2469780a9",
   "facts_sha256": "433bcd3ed1b185c5e4a62592928985b117b14d37c3353201c63e8c2a124923ed",
   "physical_metadata_sha256": "1023c8b332742ab488d661a1e0e24de80d42c2a1469c6ae6a34a2b6b76c50608",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RighteousValkyrie.java",
   "java_sha256": "900b17b76e5328dc99b2d0d32170d7b73a7daefa6d55a5bc8116b4a5b058f464",
@@ -186,7 +186,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/angels.rs",
   "scryfall_reference": {
     "scryfall_id": "02fb5f9f-8750-4eb5-a03a-6dacc60e0b90",
     "set": "khm",

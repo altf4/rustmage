@@ -4,7 +4,7 @@
   "oracle_id": "6bdc4996-f7d9-4dc4-b70a-aa63f6816b1d",
   "facts_sha256": "7a7bb9a2f4ff8faee3a009ee8fdefa4832b3918f7cc3dca4c7145ffcbd564d4d",
   "physical_metadata_sha256": "8c020343b6b5959cac41db6890fe23b608850d275518596a98cf50690112197c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GloriousProtector.java",
   "java_sha256": "1343400d096bd044077e55d1bab44b437e52a8d639f02a12b1556d361fd50ad6",
@@ -306,7 +306,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/angels.rs",
   "scryfall_reference": {
     "scryfall_id": "d9f08552-7f1a-4fdb-9a70-d99cdbf75910",
     "set": "khm",

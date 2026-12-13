@@ -4,7 +4,7 @@
   "oracle_id": "25fcf381-6f0a-49ef-9c41-f202be7d8368",
   "facts_sha256": "39984907f2720180dd06238133d3c0d0184d653cdd501c27e7e44752c339ed31",
   "physical_metadata_sha256": "30031996ca3078cd0e4d6dba5d38bf4d4200624987f039e74e7b3bdfd457c5d0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DivineGambit.java",
   "java_sha256": "68a3a17d9022dcf1f7e4dd1c688b03696eb36201e9faff0a152aba2beabff511",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/angels.rs",
   "scryfall_reference": {
     "scryfall_id": "696a8c12-4a1f-4b96-a921-538fa1a2de43",
     "set": "khm",

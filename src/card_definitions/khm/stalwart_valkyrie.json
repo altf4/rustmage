@@ -4,7 +4,7 @@
   "oracle_id": "b6b4c459-9c8b-4b95-8706-05d972b8daea",
   "facts_sha256": "7fd68c27532b27edeef722ef6f3b61fc1097752577d3ef063a1c5aa1ee188a6a",
   "physical_metadata_sha256": "86d63620ae8a9aee495428eb9fb1591fb88852fa8bce66d4763891c9cfc5970c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StalwartValkyrie.java",
   "java_sha256": "28cbfe9f4cff596460186dc8f2d1682598bf62caf20cd4ff3acfc44ef2e7a766",
@@ -161,7 +161,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/angels.rs",
   "scryfall_reference": {
     "scryfall_id": "89ecb530-e429-4b50-a24c-8437614cf224",
     "set": "khm",

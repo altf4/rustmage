@@ -4,7 +4,7 @@
   "oracle_id": "34bccfc0-453d-4d1a-8046-70f9c3065e88",
   "facts_sha256": "254137ff063ac98566828f4af379a51e0ca3f57ab0ca13e8141f541958d10fb3",
   "physical_metadata_sha256": "13941a7f51589853bcf8ae78a85c478fc7758846c95e9dd7555b7997472d5c4b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MasterSkald.java",
   "java_sha256": "5b8503c5d02cbd9bbd6350f163efdd8e880de966aede94621a6245443bd15fc6",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/angels.rs",
   "scryfall_reference": {
     "scryfall_id": "6b269e27-8e17-4bf2-b28a-a83ecc7d22c0",
     "set": "khm",

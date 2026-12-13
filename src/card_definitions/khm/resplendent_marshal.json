@@ -4,7 +4,7 @@
   "oracle_id": "1fb4c1c1-b10c-463f-a97d-eca9f978e371",
   "facts_sha256": "859c79b9e4f7645ba008e9c40c5a7ddbfb7dad29609023b086e3d21f8d2873ed",
   "physical_metadata_sha256": "7a164d42696e8f82b8a008e34437064cad375868f3e389ebd5261888bd1b21b0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ResplendentMarshal.java",
   "java_sha256": "82ff69f7e43ecab65d1ca8439caf4e616f1f007bc301b3fdb332939177986dd7",
@@ -351,7 +351,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/angels.rs",
   "scryfall_reference": {
     "scryfall_id": "5e849bec-2ee6-4c83-83e6-bf9f5543e414",
     "set": "khm",

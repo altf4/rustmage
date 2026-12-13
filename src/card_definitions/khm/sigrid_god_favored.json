@@ -4,7 +4,7 @@
   "oracle_id": "84d37104-2681-42c1-9d19-91a2ebe6a435",
   "facts_sha256": "684fab7685e1ef4b18a0e3b4d7e16c15aa5bd624cf51ac65561764efa100e368",
   "physical_metadata_sha256": "e9349630a5072a820620f64e156ed7be2d7d125e758829b3a73123cbce9d0ddd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SigridGodFavored.java",
   "java_sha256": "f9734165c75baec676caad01e8372df10c9347055fe9af5a4cb7858c786887e9",
@@ -161,7 +161,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/angels.rs",
   "scryfall_reference": {
     "scryfall_id": "aeec3c1e-e612-4700-888e-300912932552",
     "set": "khm",
