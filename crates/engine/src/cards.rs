@@ -4233,6 +4233,10 @@ pub enum Instruction {
     GrantGraveyardCast(GraveyardCastKind),
     /// Allow this exact targeted card to be cast this turn, redirecting its spell from graveyard to exile.
     GrantTargetedGraveyardCastWithExileReplacement,
+    /// The granted cast costs more unless it targets a creature its caster controls.
+    GrantTargetedGraveyardCastUnlessOwnCreature {
+        increase: u32,
+    },
     /// Allow the exact departed source card's Adventure through the controller's next turn.
     GrantDepartedAdventureUntilNextTurn,
     GrantCreatureGraveyardCast,

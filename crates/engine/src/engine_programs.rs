@@ -16907,7 +16907,14 @@ impl Game {
                         graveyard_paid_casts::PaidGraveyardGrant::InstantSorceryAnyGraveyard,
                     );
                 }
-                Instruction::GrantTargetedGraveyardCastWithExileReplacement => {
+                Instruction::GrantTargetedGraveyardCastWithExileReplacement
+                | Instruction::GrantTargetedGraveyardCastUnlessOwnCreature { .. } => {
+                    let own_creature_target_surcharge = match instruction {
+                        Instruction::GrantTargetedGraveyardCastUnlessOwnCreature { increase } => {
+                            increase
+                        }
+                        _ => 0,
+                    };
                     let target = item.targets.iter().find_map(|bound| {
                         bound.object.filter(|object| {
                             self.same_target_object(*bound)
@@ -16918,7 +16925,10 @@ impl Game {
                     if let Some(card) = target {
                         self.grant_paid_graveyard_cast_this_turn(
                             &item,
-                            graveyard_paid_casts::PaidGraveyardGrant::ExactCard(card),
+                            graveyard_paid_casts::PaidGraveyardGrant::ExactCard {
+                                object: card,
+                                own_creature_target_surcharge,
+                            },
                         );
                     }
                 }

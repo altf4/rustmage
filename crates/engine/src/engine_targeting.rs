@@ -4697,7 +4697,17 @@ impl Game {
                 });
                 let extra =
                     Self::announcement_optional_reduction(announcement).saturating_add(discount);
-                let total = if announcement.payment_x_symbols() > 0
+                let total = if announcement.own_creature_target_surcharge() > 0 {
+                    self.target_proposal_total(
+                        announcement,
+                        base,
+                        announcement.plan,
+                        None,
+                        true,
+                        extra,
+                    )
+                    .expect("validated graveyard cast surcharge")
+                } else if announcement.payment_x_symbols() > 0
                     || announcement
                         .item
                         .source

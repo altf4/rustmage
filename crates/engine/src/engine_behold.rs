@@ -65,7 +65,7 @@ impl Game {
         self.continue_announcement_choices(false);
     }
     pub(super) fn behold_announcement_fundable(&self, a: &Announcement, cost: ManaCost) -> bool {
-        if self.cast_requires_target_payment(a.item.controller, a.item.source.unwrap().card) {
+        if self.announcement_requires_target_payment(a) {
             return self.target_payment_announcement_fundable(a, cost);
         }
         if a.item.mode.is_none()

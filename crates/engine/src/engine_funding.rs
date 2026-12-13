@@ -6375,7 +6375,7 @@ impl Game {
         }
         proposal.declare_cost_discount_count(count);
         let source = proposal.item.source.expect("spell source");
-        if self.cast_requires_target_payment(proposal.item.controller, source.card)
+        if self.announcement_requires_target_payment(&proposal)
             || source.card.has_target_cost_modifier()
         {
             let fund = |cost| {
@@ -6476,11 +6476,7 @@ impl Game {
         if a.needs_waterbend_cost() {
             return self.waterbend_cost_fundable(a, false) || self.waterbend_cost_fundable(a, true);
         }
-        if a.item.kind == StackKind::Spell
-            && a.item.source.is_some_and(|source| {
-                self.cast_requires_target_payment(a.item.controller, source.card)
-            })
-        {
+        if a.item.kind == StackKind::Spell && self.announcement_requires_target_payment(a) {
             return self.target_payment_announcement_fundable(a, cost);
         }
         if !self.exact_x_targets_fundable(a, None, false) {

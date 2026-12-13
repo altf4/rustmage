@@ -90,7 +90,7 @@ impl Game {
             || self.item_has_defiler_offer(&a.item)
             || a.has_ordered_origin_payment()
             || a.has_ordered_life_cost()
-            || self.cast_requires_target_payment(a.item.controller, source.card)
+            || self.announcement_requires_target_payment(a)
             || a.item.cast.is_some_and(|cast| cast.method.is_harmonize())
             || source.card.behold_cast().is_some()
         {

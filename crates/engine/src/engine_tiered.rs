@@ -101,7 +101,7 @@ impl Game {
             .card;
         if a.pay_window
             && a.item.kind == StackKind::Spell
-            && self.cast_requires_target_payment(a.item.controller, card)
+            && self.announcement_requires_target_payment(a)
         {
             let mut proposal = a.clone();
             proposal.item.mode = Some(u16::try_from(index).expect("mode index"));

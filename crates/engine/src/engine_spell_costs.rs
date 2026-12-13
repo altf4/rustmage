@@ -766,7 +766,7 @@ impl Game {
             .expect("cost announcement has object source")
             .card;
         if card.has_target_cost_modifier()
-            || self.cast_requires_target_payment(a.item.controller, card)
+            || self.announcement_requires_target_payment(a)
         {
             return self.announcement_target_fundable(a, None, None, Some(pay), None, false);
         }
