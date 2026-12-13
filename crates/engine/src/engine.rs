@@ -2053,6 +2053,8 @@ pub struct CastInfo {
     /// One-based cast sequence for this caster during the casting turn.
     #[serde(skip)]
     pub cast_ordinal: u64,
+    #[serde(skip)]
+    pub cast_from_own_hand: bool,
     /// This spell was the exact exiled foretold card immediately before it was cast.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub was_foretold: bool,
@@ -4040,6 +4042,7 @@ struct State {
     cards_exiled_this_turn: bool,
     void_active_this_turn: bool,
     creatures_died_this_turn: u64,
+    nontoken_creatures_died_this_turn: u64,
     non_zombie_creature_died_this_turn: bool,
     free_tokens: Vec<CardId>,
     static_sources: Vec<CardId>,
@@ -5141,6 +5144,8 @@ pub struct Observation {
     pub void_active_this_turn: bool,
     /// Actual battlefield-to-graveyard creature transitions this turn, including tokens.
     pub creatures_died_this_turn: u64,
+    #[serde(skip_serializing_if = "crate::cards::is_zero_counter")]
+    pub nontoken_creatures_died_this_turn: u64,
     /// Names shared by every creature that died this turn, from public last-known information.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub names_shared_by_dead_creatures: Vec<&'static str>,
@@ -5732,6 +5737,7 @@ impl Game {
                 cards_exiled_this_turn: false,
                 void_active_this_turn: false,
                 creatures_died_this_turn: 0,
+                nontoken_creatures_died_this_turn: 0,
                 non_zombie_creature_died_this_turn: false,
                 free_tokens: Vec::new(),
                 static_sources: Vec::new(),
@@ -13272,6 +13278,12 @@ impl Game {
                 .creatures_died_this_turn
                 .checked_add(1)
                 .capacity("creature death history exhausted");
+            if !before.is_token() {
+                let count = &mut self.state.nontoken_creatures_died_this_turn;
+                *count = count
+                    .checked_add(1)
+                    .capacity("nontoken creature death history exhausted");
+            }
             self.state.non_zombie_creature_died_this_turn |= !before.has_subtype("Zombie");
         }
         if before.zone == Zone::Battlefield {
@@ -14011,6 +14023,7 @@ impl Game {
         self.state.cards_exiled_this_turn = false;
         self.state.void_active_this_turn = false;
         self.state.creatures_died_this_turn = 0;
+        self.state.nontoken_creatures_died_this_turn = 0;
         self.state.non_zombie_creature_died_this_turn = false;
         self.state.graveyard_entries = None;
         self.state.mayhem_discards = None;
@@ -15556,6 +15569,7 @@ impl Game {
             cards_exiled_this_turn: s.cards_exiled_this_turn,
             void_active_this_turn: s.void_active_this_turn,
             creatures_died_this_turn: s.creatures_died_this_turn,
+            nontoken_creatures_died_this_turn: s.nontoken_creatures_died_this_turn,
             names_shared_by_dead_creatures: self
                 .zone_change_turn_history()
                 .death_names

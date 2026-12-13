@@ -4306,6 +4306,7 @@ impl Game {
                 caster: actor,
                 first_spell_cast_this_game: false,
                 cast_ordinal: 0,
+                cast_from_own_hand: false,
                 was_foretold: origin == Zone::Exile && self.is_foretold(object),
                 cast_during_casters_main_phase: false,
                 gift: None,

@@ -1192,6 +1192,8 @@ pub enum StaticAbilityFragment {
     CantAttackOrBlockAlone,
     /// The source cannot be the sole declared attacker; blocking is unrestricted.
     CantAttackAlone,
+    /// The source cannot be the sole declared blocking creature.
+    CantBlockAlone,
     /// Source attacks every combat when independently able to attack.
     AttacksEachCombat,
     BlocksEachCombat,

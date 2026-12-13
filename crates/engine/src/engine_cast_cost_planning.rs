@@ -1185,6 +1185,12 @@ impl FundingState<'_> {
                             .creatures_died
                             .checked_add(1)
                             .capacity("virtual death history exhausted");
+                        if !self.object(r.card).is_token() {
+                            let count = &mut n.nontoken_creatures_died;
+                            *count = count
+                                .checked_add(1)
+                                .capacity("virtual nontoken creature death history exhausted");
+                        }
                         n.non_zombie_creature_died |= non_zombie;
                         n.zone_change_turn_history
                             .death_names

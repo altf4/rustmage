@@ -145,6 +145,9 @@ pub(super) trait CharacteristicWorld {
     fn creatures_died(&self) -> u64 {
         self.game().state.creatures_died_this_turn
     }
+    fn nontoken_creatures_died(&self) -> u64 {
+        self.game().state.nontoken_creatures_died_this_turn
+    }
     fn non_zombie_creature_died(&self) -> bool {
         self.game().state.non_zombie_creature_died_this_turn
     }
@@ -1341,7 +1344,9 @@ pub(super) trait CharacteristicWorld {
             || (target.zone == Zone::Battlefield
                 && self.roles().is_some_and(|roles| {
                     roles.source_linked_effects.iter().any(|row| {
-                        matches!(row.kind, SourceLinkedEffectKind::PreventActivationsUntilUntapped | SourceLinkedEffectKind::PreventActivationsUntilNextTurn)
+                        matches!(row.kind, SourceLinkedEffectKind::PreventActivationsUntilUntapped
+                            | SourceLinkedEffectKind::PreventActivationsUntilNextTurn
+                            | SourceLinkedEffectKind::PreventActivationsUntilCleanup)
                             && row.recipient == self.reference(id)
                             && source_linked_effects::active(self, row)
                     })
@@ -2906,6 +2911,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     }
     fn creatures_died(&self) -> u64 {
         self.parent.creatures_died()
+    }
+    fn nontoken_creatures_died(&self) -> u64 {
+        self.parent.nontoken_creatures_died()
     }
     fn non_zombie_creature_died(&self) -> bool {
         self.parent.non_zombie_creature_died()

@@ -828,6 +828,7 @@ impl Game {
             cast.record_payment([0; 6], 0);
             cast.first_spell_cast_this_game = false;
             cast.cast_ordinal = 0;
+            cast.cast_from_own_hand = false;
             cast.was_foretold = false;
             cast.cast_during_casters_main_phase = false;
             cast.controlled_subtype_at_cast = false;

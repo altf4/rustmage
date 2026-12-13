@@ -173,6 +173,7 @@ pub(super) struct FundingState<'g> {
     activation_tap_payment: Option<waterbend::TapPayment>,
     power_sensitive: bool,
     creatures_died: u64,
+    nontoken_creatures_died: u64,
     non_zombie_creature_died: bool,
     controlled_creatures_died: [u64; 2],
     graveyard_left: [u64; 2],
@@ -369,6 +370,9 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
     }
     fn creatures_died(&self) -> u64 {
         self.creatures_died
+    }
+    fn nontoken_creatures_died(&self) -> u64 {
+        self.nontoken_creatures_died
     }
     fn non_zombie_creature_died(&self) -> bool {
         self.non_zombie_creature_died
@@ -626,6 +630,7 @@ struct FundingKey {
     resolved_ability_modifications: Vec<ResolvedAbilityModificationView>,
     entries: Option<EntryFundingKey>,
     histories: Option<(u64, i128)>,
+    nontoken_creature_deaths: u64,
     graveyard_left: [u64; 2],
     food_sacrificed: [bool; 2],
     zone_change_turn_history: turn_facts::ZoneChangeTurnHistory,
@@ -1751,6 +1756,7 @@ impl<'g> FundingState<'g> {
             activation_tap_payment,
             power_sensitive: power_sensitive || color_count_sensitive,
             creatures_died: game.state.creatures_died_this_turn,
+            nontoken_creatures_died: game.state.nontoken_creatures_died_this_turn,
             non_zombie_creature_died: game.state.non_zombie_creature_died_this_turn,
             controlled_creatures_died: game
                 .state
@@ -3643,6 +3649,12 @@ impl<'g> FundingState<'g> {
                             .creatures_died
                             .checked_add(1)
                             .capacity("virtual death history exhausted");
+                        if !object.is_token() {
+                            let count = &mut self.nontoken_creatures_died;
+                            *count = count
+                                .checked_add(1)
+                                .capacity("virtual nontoken creature death history exhausted");
+                        }
                         let deaths = &mut self.controlled_creatures_died[controller.index()];
                         *deaths = deaths
                             .checked_add(1)
@@ -4180,6 +4192,7 @@ impl<'g> FundingState<'g> {
             histories: self
                 .power_sensitive
                 .then_some((self.creatures_died, self.other_life)),
+            nontoken_creature_deaths: self.nontoken_creatures_died,
             graveyard_left: self.graveyard_left,
             food_sacrificed: self.food_sacrificed,
             zone_change_turn_history: self.zone_change_turn_history.clone(),

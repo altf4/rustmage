@@ -7736,6 +7736,7 @@ pub enum Instruction {
     ReturnCreaturesWithoutSubtype(&'static str),
     /// Return all creatures that have none of these live subtypes.
     ReturnCreaturesWithoutSubtypes(&'static [&'static str]),
+    ReturnNonlandsWithoutSubtypes(&'static [&'static str]),
     /// Freeze successful returns, then one token-creation trigger next upkeep.
     ReturnTargetsCreateNextUpkeep {
         token: Card,
@@ -7873,6 +7874,7 @@ pub enum Instruction {
     /// Exact target restriction that ends as the resolving controller's next turn starts.
     PreventTargetAttackAndBlockUntilNextTurn,
     PreventTargetActivationsUntilNextTurn,
+    PreventTargetActivationsUntilCleanup,
     /// The exact recipient cannot attack until the resolving controller's next turn.
     PreventTargetAttackUntilNextTurn,
     /// The captured entry cannot attack or block while you continuously control
@@ -9045,6 +9047,7 @@ pub enum StatValue {
     LinkedExileCardTypes,
     LinkedExileCardCount,
     CreaturesDiedThisTurn,
+    NontokenCreaturesDiedThisTurn,
     LifeGainedThisTurn,
     /// Number of distinct colors among the cards still exiled by this Craft.
     CraftMaterialColorCount,
@@ -9752,11 +9755,12 @@ pub enum CounterKind {
     Refine,
     Night,
     Ice,
+    Ghostform,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 86] = [
+    pub const ALL: [Self; 87] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -9843,6 +9847,7 @@ impl CounterKind {
         Self::Refine,
         Self::Night,
         Self::Ice,
+        Self::Ghostform,
     ];
     pub(crate) const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
@@ -9932,6 +9937,7 @@ impl CounterKind {
                 | Self::Refine
                 | Self::Night
                 | Self::Ice
+                | Self::Ghostform
         )
     }
 }
@@ -11103,6 +11109,7 @@ pub enum TriggerCondition {
     SelfEntersIfCast,
     /// This entrant was actually cast by the trigger's controller.
     SelfEntersIfCastByController,
+    SelfEntersIfCastFromOwnHand,
     /// The entrant is the exact spell this player cast at this ordinal this turn.
     SelfEntersIfCastOrdinal(u64),
     ControlledSubtypeEntersIfCastByController(&'static str),

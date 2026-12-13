@@ -11,6 +11,54 @@ const SNOW_FOREST: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const RETAINED_SNOW_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[
+            Instruction::Damage(4),
+            Instruction::AddRetainedManaScaled {
+                color: 5,
+                amount: AmountValue::SnowManaSpent,
+                retention: ManaRetention::Turn,
+            },
+        ],
+    ),
+    extras: &CardExtras {
+        snow: true,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_resolving_snow_spell_retains_colorless_snow_mana_only_for_funded_snow_units() {
+    let spell = Card::from_name("Lightning Strike").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::Mountain, &SNOW_FOREST),
+        (spell, &RETAINED_SNOW_SPELL),
+    ]);
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    let target = put(&mut game, actor.other(), "Grizzly Bears", Zone::Battlefield);
+    let mountain = put(&mut game, actor, "Mountain", Zone::Battlefield);
+    let card = put(&mut game, actor, spell.name(), Zone::Hand);
+    game.state.players[actor.index()].mana = [0, 0, 0, 0, 0, 1];
+    act(&mut game, Action::TapMana { card: mountain });
+    cast(&mut game, card, Some(Target::Card(target)));
+    settle(&mut game);
+    assert_eq!(game.object_view(target).zone, Zone::Graveyard);
+    assert_eq!(game.observe(actor).mana_lots.len(), 1);
+    let lot = &game.observe(actor).mana_lots[0];
+    assert!(lot.snow_source);
+    assert_eq!(lot.retention, ManaRetention::Turn);
+    assert_eq!(lot.amounts, [0, 0, 0, 0, 0, 1]);
+    game.begin_step(Step::End);
+    assert_eq!(game.observe(actor).mana_lots.len(), 1);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(game.observe(actor).mana_lots.is_empty());
+}
+
 const SNOW_LAND_AURA: CardRules = CardRules {
     effect: Effect::Aura(one(rustmage_core::cards::authored::object(2))),
     aura: Some(AuraSpec {

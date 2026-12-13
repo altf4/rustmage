@@ -1338,6 +1338,12 @@ impl Game {
                                 cast.controller == source.controller && cast.cast_ordinal == ordinal
                             })
                     }
+                    TriggerCondition::SelfEntersIfCastFromOwnHand => {
+                        same && event.was_cast
+                            && event.cast_event.as_ref().is_some_and(|cast| {
+                                cast.controller == source.controller && cast.cast_from_own_hand
+                            })
+                    }
                     TriggerCondition::ControlledSubtypeEntersIfCastByController(subtype) => {
                         yours
                             && entered.has_subtype(subtype)
@@ -1874,7 +1880,7 @@ impl Game {
                     }
                     let packet = self.state.pending_triggers.last_mut().unwrap();
                     packet.entering_object = Some(event.after);
-                    if packet.event_object.is_none()
+                    if packet.event_object.as_ref().is_none_or(|event| event.facts == EventObjectFacts::Identity)
                         && ability.program.iter().any(|instruction| matches!(instruction,
                             Instruction::GainLifeScaled(_, amount)
                                 if amount.any_leaf(|value| value == AmountValue::EnteringCreatureToughness)
@@ -3272,11 +3278,12 @@ impl Game {
         *count = count.checked_add(1).capacity("spell count exhausted");
         let ordinal = *count;
         if let Some(index) = stack {
-            self.state.stack[index]
+            let cast = self.state.stack[index]
                 .cast
                 .as_mut()
-                .expect("committed spell")
-                .cast_ordinal = ordinal;
+                .expect("committed spell");
+            cast.cast_ordinal = ordinal;
+            cast.cast_from_own_hand = origin == Some((Zone::Hand, true));
         }
         if cast_kinds & (4 | 8) != 0 {
             let count = &mut player.instant_sorcery_cast_this_turn;
@@ -18777,6 +18784,12 @@ impl Game {
                         SourceLinkedEffectKind::PreventActivationsUntilNextTurn,
                     );
                 }
+                Instruction::PreventTargetActivationsUntilCleanup => {
+                    self.resolve_source_linked_effect(
+                        &item,
+                        SourceLinkedEffectKind::PreventActivationsUntilCleanup,
+                    );
+                }
                 Instruction::PreventTargetAttackAndBlockUntilNextTurn => {
                     self.resolve_source_linked_effect(
                         &item,
@@ -19292,12 +19305,16 @@ impl Game {
                     self.allow_controlled_planeswalker_loyalty_twice(item.controller);
                 }
                 Instruction::ReturnCreaturesWithoutSubtype(_)
-                | Instruction::ReturnCreaturesWithoutSubtypes(_) => {
+                | Instruction::ReturnCreaturesWithoutSubtypes(_)
+                | Instruction::ReturnNonlandsWithoutSubtypes(_) => {
+                    let nonlands =
+                        matches!(instruction, Instruction::ReturnNonlandsWithoutSubtypes(_));
                     let subtypes = match &instruction {
                         Instruction::ReturnCreaturesWithoutSubtype(subtype) => {
                             std::slice::from_ref(subtype)
                         }
-                        Instruction::ReturnCreaturesWithoutSubtypes(subtypes) => *subtypes,
+                        Instruction::ReturnCreaturesWithoutSubtypes(subtypes)
+                        | Instruction::ReturnNonlandsWithoutSubtypes(subtypes) => *subtypes,
                         _ => unreachable!(),
                     };
                     let ids: Vec<_> = self
@@ -19307,7 +19324,11 @@ impl Game {
                         .enumerate()
                         .filter(|(id, object)| {
                             object.zone == Zone::Battlefield
-                                && self.is_creature(*id as CardId)
+                                && (if nonlands {
+                                    self.current_kinds(*id as CardId) & 2 == 0
+                                } else {
+                                    self.is_creature(*id as CardId)
+                                })
                                 && !subtypes
                                     .iter()
                                     .any(|name| self.has_subtype(*id as CardId, name))

@@ -532,6 +532,14 @@ impl Game {
         {
             return false;
         }
+        if condition.event() == TriggerCondition::SelfEntersIfCastFromOwnHand
+            && !item
+                .cast_event
+                .as_ref()
+                .is_some_and(|cast| cast.controller == item.controller && cast.cast_from_own_hand)
+        {
+            return false;
+        }
         if let TriggerCondition::SelfAttacksUnlessDefenderControlsCreatureSubtype(subtype) =
             condition.event()
             && item

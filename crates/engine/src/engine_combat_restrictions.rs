@@ -657,6 +657,7 @@ impl Game {
             matches!(
                 fragment,
                 crate::cards::StaticAbilityFragment::CantAttackOrBlockAlone
+                    | crate::cards::StaticAbilityFragment::CantBlockAlone
             )
         })
     }

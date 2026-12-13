@@ -873,6 +873,7 @@ impl Game {
                 })
                 .count() as i128,
             StatValue::CreaturesDiedThisTurn => i128::from(world.creatures_died()),
+            StatValue::NontokenCreaturesDiedThisTurn => i128::from(world.nontoken_creatures_died()),
             StatValue::LifeGainOccurredThisTurn => i128::from(world.gained_life(owner)),
             StatValue::OpponentNoncombatDamageThisTurn => {
                 i128::from(world.damage_turn(owner.other()).received_noncombat)
