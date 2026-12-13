@@ -42,6 +42,7 @@ enum ChoiceKind {
     Pair,
     PrivateOne,
     PublicOne,
+    Learn,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -290,6 +291,53 @@ impl Game {
     pub(super) fn start_single_outside_choice(&mut self, owner: Player, origin: u64) {
         self.start_outside_choice_inner(owner, ChoiceKind::PrivateOne, Some(origin), &[]);
     }
+    pub(super) fn start_learn(&mut self, owner: Player, origin: u64) {
+        self.start_outside_choice_inner(owner, ChoiceKind::Learn, Some(origin), &[]);
+    }
+    pub(super) fn learning(&self) -> bool {
+        matches!(self.state.pending, Pending::OutsideGameChoice { .. })
+            && self
+                .state
+                .outside_game
+                .as_ref()
+                .and_then(|s| s.choice.as_ref())
+                .is_some_and(|choice| choice.kind == ChoiceKind::Learn)
+    }
+    fn visit_in_game_learn_choices(
+        &self,
+        owner: Player,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        let mut query = None;
+        for (index, object) in self.state.objects.iter().enumerate() {
+            if object.owner != owner || !object.is_card() {
+                continue;
+            }
+            let id = index as CardId;
+            if object.zone == Zone::Hand && emit(Action::Discard { card: id }) {
+                return true;
+            }
+            if object.zone != Zone::Graveyard {
+                continue;
+            }
+            let reference = self.object_ref(id);
+            for (group_index, group) in object.card.static_ability_groups().iter().enumerate() {
+                if group
+                    .fragments
+                    .contains(&StaticAbilityFragment::ReturnFromGraveyardInsteadOfLearn)
+                    && query
+                        .get_or_insert_with(|| self.characteristic_query())
+                        .continuous_group_available(reference, group_index, group)
+                    && self.printed_abilities_available(id)
+                    && !ability_world::CharacteristicWorld::graveyard_entry_prohibited(self, id)
+                    && emit(Action::SelectGraveyardReturn { object: reference })
+                {
+                    return true;
+                }
+            }
+        }
+        false
+    }
     fn start_outside_choice_inner(
         &mut self,
         owner: Player,
@@ -341,6 +389,10 @@ impl Game {
         if emit(Action::DeclineOutsideCards) {
             return true;
         }
+        if choice.kind == ChoiceKind::Learn && self.visit_in_game_learn_choices(choice.owner, emit)
+        {
+            return true;
+        }
         // CR 723.4 hides outside cards from a player's controller. Wizards'
         // Mindslaver release note says that controller cannot have the player
         // choose cards outside the game; do not expose candidate IDs or names.
@@ -354,6 +406,11 @@ impl Game {
         let names = (choice.kind == ChoiceKind::Pair && choice.first.is_none())
             .then(|| NameIndex::new(state, choice.owner, &candidates));
         for &candidate in &candidates {
+            if choice.kind == ChoiceKind::Learn
+                && !state.card(choice.owner, candidate).has_subtype("Lesson")
+            {
+                continue;
+            }
             let legal = choice.kind != ChoiceKind::Pair
                 || if let Some(first) = choice.first {
                     state.distinct(choice.owner, first, candidate)
@@ -414,6 +471,12 @@ impl Game {
         })
     }
     pub(super) fn choose_outside_card(&mut self, selected: Selection) {
+        if let Pending::OutsideGameChoice { player } = self.state.pending
+            && self.learning()
+            && let Selection::Pool(slot) = selected
+        {
+            self.reveal_outside_pool_card(player, slot);
+        }
         let state = self.state.outside_game.as_mut().unwrap();
         let choice = state.choice.as_mut().unwrap();
         if choice.kind != ChoiceKind::Pair {
@@ -486,6 +549,9 @@ impl Game {
         let Some(card) = state.checked_card(choice.owner, selected) else {
             return false;
         };
+        if choice.kind == ChoiceKind::Learn && !card.has_subtype("Lesson") {
+            return false;
+        }
         let revealed = if let Some(pair) = choice.pair {
             let [Some(first), Some(second)] =
                 pair.map(|entry| state.checked_card(choice.owner, entry))

@@ -15831,6 +15831,10 @@ impl Game {
                     self.start_legendary_split_search(item.controller, maximum, opponent_choices);
                     return;
                 }
+                Instruction::Learn => {
+                    self.start_learn(item.controller, item.id);
+                    return;
+                }
                 Instruction::ChooseOutsideGameCard => {
                     self.start_single_outside_choice(item.controller, item.id);
                     return;

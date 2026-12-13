@@ -6299,6 +6299,8 @@ pub enum Instruction {
         minimum: u64,
     },
     ChooseOutsideGameCard,
+    /// CR 701 learn: discard to draw, reveal an owned outside Lesson, or decline.
+    Learn,
     /// One ordinary play this turn of an owned card from outside the game.
     GrantOutsidePlayUntilEndTurn,
     SearchLibraryOrOutsideLegendarySplit {

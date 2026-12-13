@@ -115,6 +115,8 @@ pub enum StaticAbilityFragment {
     SpellAlternativeManaCost(ManaCost),
     /// This spell may be cast for the specified fixed alternative mana cost.
     SelfAlternativeManaCost(ManaCost),
+    /// While in its owner's graveyard, this card may return instead of learning.
+    ReturnFromGraveyardInsteadOfLearn,
     /// This spell may be cast for this cost using only mana produced by Treasures.
     SelfTreasureManaAlternative(ManaCost),
     /// You may collect evidence for the specified amount instead of paying a spell's mana cost.

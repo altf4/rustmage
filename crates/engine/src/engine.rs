@@ -11415,6 +11415,14 @@ impl Game {
             Action::AnnounceSourceGrant { source, ability } => {
                 self.announce_controlled_activation_grant(source, source, ability)
             }
+            Action::SelectGraveyardReturn { object } if self.learning() => {
+                self.state.outside_game.as_mut().unwrap().choice = None;
+                self.stage_entries(
+                    vec![self.entry_move(object.card, Zone::Battlefield, false)],
+                    None,
+                );
+                self.run_program();
+            }
             Action::PutHandCreature { object }
             | Action::PutHandPermanent { object }
             | Action::PutHandLand { object }
@@ -11497,6 +11505,16 @@ impl Game {
             Action::ChooseHandDefender { defender } => self.choose_hand_defender(defender),
             Action::Sacrifice { object } => self.choose_effect_object(actor, object),
             Action::DeclineEffectPayment => self.decline_effect_payment(),
+            Action::Discard { card } if self.learning() => {
+                self.state.outside_game.as_mut().unwrap().choice = None;
+                self.discard_batch_with_after(
+                    &[card],
+                    None,
+                    Some(actor),
+                    Some(discard_events::DiscardAfter::DrawFixed(actor, 1)),
+                );
+                self.run_program();
+            }
             Action::Discard { card } => {
                 if matches!(self.state.pending, Pending::ResolutionMana { .. }) {
                     self.finish_ward_discard(card);
@@ -15533,6 +15551,7 @@ impl Game {
                     }
                 }
                 Pending::EffectDiscard { .. } => "effect_discard",
+                Pending::OutsideGameChoice { .. } if self.learning() => "learn",
                 Pending::OutsideGameChoice { .. } => "outside_game_choice",
                 Pending::OutsideSourcePlay { .. } => "outside_source_play",
                 Pending::LegendarySplitSearch { .. } => "legendary_split_search",
