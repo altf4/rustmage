@@ -518,6 +518,46 @@ fn activation_exact_x_targets_caps_the_domain_pays_exile_and_handles_zero_and_di
 }
 
 #[test]
+fn exact_x_binds_a_zero_placeholder_and_respects_an_explicit_target_limit() {
+    const CAPPED: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            targets: TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Creature,
+                min: 0,
+                max: 1,
+            }),
+            ..X_TARGETS.activated[0]
+        }],
+        ..X_TARGETS
+    };
+    for (rules, maximum) in [(&X_TARGETS, 2), (&CAPPED, 1)] {
+        let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, rules)]);
+        let p = Player::P0;
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0, 0, 2, 0, 0, 2];
+        let source = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+        let first = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let second = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+        act(&mut g, activate(source));
+        assert_eq!(
+            g.x_choice().unwrap().intervals,
+            [XInterval {
+                minimum: 0,
+                maximum
+            }]
+        );
+        reject(&mut g, Action::ChooseX { value: maximum + 1 });
+        act(&mut g, Action::ChooseX { value: 1 });
+        target(&mut g, second);
+        pay(&mut g);
+        settle(&mut g);
+        assert_eq!(g.object_view(source).zone, Zone::Exile);
+        assert_eq!(g.counter_count(first, CounterKind::PlusOne), 0);
+        assert_eq!(g.counter_count(second, CounterKind::PlusOne), 1);
+    }
+}
+
+#[test]
 fn target_subtype_increase_precedes_harmonize_reduction_in_proposal_and_real_payment() {
     const HARMONIZE_PREY: CardRules = CardRules {
         extras: &CardExtras {

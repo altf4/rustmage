@@ -1474,7 +1474,12 @@ impl Game {
                 assert_eq!(spec.min, 0, "exact X has an explicit dynamic minimum");
                 let required =
                     usize::try_from(item.x.unwrap_or(0)).expect("X fits target capacity");
-                spec.max = spec.max.min(required);
+                // Exact-X templates may leave the static maximum at zero until X is chosen.
+                spec.max = if spec.max == 0 {
+                    required
+                } else {
+                    spec.max.min(required)
+                };
                 if let Some(total) = item.division_total() {
                     spec.max = spec.max.min(usize::try_from(total).unwrap_or(usize::MAX));
                 }
