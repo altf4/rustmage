@@ -4132,6 +4132,8 @@ pub enum Instruction {
     ReturnDelayedGraveyardObjectsToHand,
     /// Return the delayed packet's exact, still-exiled permanent cards under their owners' control.
     ReturnDelayedExiledPermanentsToOwners,
+    /// Each returned card enters with the counters for all its matching prospective types.
+    ReturnDelayedExiledPermanentsToOwnersWithTypeCounters(&'static [TypeEntryCounter]),
     /// Return linked graveyard or exile objects transformed under their owners’ control.
     ReturnDelayedObjectsTransformed,
     /// Link the exact public-zone results of the movement that triggered this source ability.
@@ -9192,6 +9194,14 @@ pub enum EntryCounterAmount {
     },
     Stat(StatValue),
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct TypeEntryCounter {
+    pub kinds: u16,
+    pub kind: CounterKind,
+    pub amount: u64,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EntryCounterRule {

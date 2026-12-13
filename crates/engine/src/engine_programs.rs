@@ -8557,7 +8557,10 @@ impl Game {
                     self.return_delayed_objects_to_hand(&item, Zone::Battlefield);
                 }
                 Instruction::ReturnDelayedExiledPermanentsToOwners => {
-                    self.return_delayed_exiled_permanents_to_owners(&item);
+                    self.return_delayed_exiled_permanents_to_owners(&item, &[]);
+                }
+                Instruction::ReturnDelayedExiledPermanentsToOwnersWithTypeCounters(rules) => {
+                    self.return_delayed_exiled_permanents_to_owners(&item, rules);
                 }
                 Instruction::RemoveDelayedObjectCounters { kind, amount } => {
                     self.remove_delayed_object_counters(&item, kind, u64::from(amount));

@@ -75,6 +75,8 @@ pub(super) struct EntryMove {
     pub effect_counter: Option<(CounterKind, u64)>,
     /// A nonzero mask qualifies the surrounding effect's single entry counter.
     pub effect_counter_kinds: u16,
+    /// Rare independent type tests and the kinds sampled by the prospective entry query.
+    pub type_entry_counters: Option<Box<(&'static [crate::cards::TypeEntryCounter], u16)>>,
     pub effect_counters: &'static [(CounterKind, u64)],
     /// A subsequent placement event after successful entry observers have frozen facts.
     pub post_entry_counters: Option<(Player, &'static [(CounterKind, u64)])>,
@@ -436,7 +438,9 @@ impl EntryMove {
         world: &W,
         preview: impl FnOnce(&Self) -> Option<ObjectView>,
     ) {
-        if self.effect_counter_kinds == 0 || self.effect_counter.is_none() {
+        if (self.effect_counter_kinds == 0 || self.effect_counter.is_none())
+            && self.type_entry_counters.is_none()
+        {
             return;
         }
         let kinds = if self.requires_characteristic_preview(world) {
@@ -444,20 +448,35 @@ impl EntryMove {
         } else {
             self.entry_kinds()
         };
-        if kinds & self.effect_counter_kinds == 0 {
+        if self.effect_counter_kinds != 0 && kinds & self.effect_counter_kinds == 0 {
             self.effect_counter = None;
         }
+        if let Some(rules) = self.type_entry_counters.as_mut() {
+            rules.1 = kinds;
+        }
+    }
+
+    pub(super) fn surrounding_entry_counters(
+        &self,
+    ) -> impl Iterator<Item = (CounterKind, u64)> + use<> {
+        let (rules, kinds) = self
+            .type_entry_counters
+            .as_deref()
+            .copied()
+            .unwrap_or((&[], 0));
+        self.effect_counters
+            .iter()
+            .copied()
+            .chain(self.effect_counter)
+            .chain(rules.iter().filter_map(move |rule| {
+                (rule.kinds & kinds != 0).then_some((rule.kind, rule.amount))
+            }))
     }
 
     pub(super) fn abilityless_entry_counters(&self) -> Counters {
         let mut counters = Counters::default();
         if self.destination == Zone::Battlefield {
-            for (kind, amount) in self
-                .effect_counters
-                .iter()
-                .copied()
-                .chain(self.effect_counter)
-            {
+            for (kind, amount) in self.surrounding_entry_counters() {
                 counters.add(kind, amount);
             }
         }
@@ -585,6 +604,7 @@ impl EntryMove {
             life_bonus: None,
             effect_counter: None,
             effect_counter_kinds: 0,
+            type_entry_counters: None,
             effect_counters: &[],
             post_entry_counters: None,
             keywords_after: None,
@@ -672,6 +692,9 @@ impl EntryBatch {
                         + m.exile_preparation.as_ref().map_or(0, |p| p.bytes())
                         + m.devour_preparation.as_ref().map_or(0, |p| p.bytes())
                         + m.copy_preparation.as_ref().map_or(0, |copy| copy.bytes())
+                        + m.type_entry_counters
+                            .as_deref()
+                            .map_or(0, std::mem::size_of_val)
                         + m.counters.owned_bytes()
                         + m.before.owned_bytes()
                         + m.source_before
@@ -1374,7 +1397,7 @@ impl Game {
             }
         }
         if movement.destination == Zone::Battlefield {
-            for &(kind, amount) in movement.effect_counters {
+            for (kind, amount) in movement.surrounding_entry_counters() {
                 movement.counters.add(kind, amount);
             }
         }
@@ -1382,11 +1405,6 @@ impl Game {
             for &(kind, amount) in movement.before.card.hand_cast_entry_counters() {
                 movement.counters.add(kind, amount);
             }
-        }
-        if movement.destination == Zone::Battlefield
-            && let Some((kind, amount)) = movement.effect_counter
-        {
-            movement.counters.add(kind, amount);
         }
         if movement.before.card.x_entry_counters() && movement.destination == Zone::Battlefield {
             movement

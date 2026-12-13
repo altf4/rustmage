@@ -167,7 +167,11 @@ impl Game {
             self.stage_entries(moves, None);
         }
     }
-    pub(super) fn return_delayed_exiled_permanents_to_owners(&mut self, item: &SpellView) {
+    pub(super) fn return_delayed_exiled_permanents_to_owners(
+        &mut self,
+        item: &SpellView,
+        rules: &'static [crate::cards::TypeEntryCounter],
+    ) {
         let moves = self
             .delayed_objects_in_zone(item, Zone::Exile)
             .filter_map(|id| {
@@ -180,6 +184,9 @@ impl Game {
                 }
                 let mut movement = self.entry_move(id, Zone::Battlefield, false);
                 movement.controller = object.owner;
+                if !rules.is_empty() {
+                    movement.type_entry_counters = Some(Box::new((rules, 0)));
+                }
                 Some(movement)
             })
             .collect::<Vec<_>>();

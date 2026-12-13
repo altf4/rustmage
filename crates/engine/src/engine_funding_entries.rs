@@ -965,16 +965,13 @@ impl FundingState<'_> {
                 counters.add(kind, n)
             }
         }
-        for &(kind, n) in m.effect_counters {
+        for (kind, n) in m.surrounding_entry_counters() {
             counters.add(kind, n)
         }
         if m.cast_origin == Some(Zone::Hand) {
             for &(kind, n) in card.hand_cast_entry_counters() {
                 counters.add(kind, n)
             }
-        }
-        if let Some((kind, n)) = m.effect_counter {
-            counters.add(kind, n)
         }
         if card.x_entry_counters() {
             counters.add(CounterKind::PlusOne, u64::from(m.x))
