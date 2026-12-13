@@ -17010,7 +17010,7 @@ impl Game {
                         .collect();
                     self.untap_objects(&ids, untap_rules::UntapCause::Effect);
                 }
-                Instruction::UntapControlledTokens => {
+                Instruction::UntapControlledTokens | Instruction::UntapControlledSnowPermanents => {
                     let ids: Vec<_> = self
                         .state
                         .objects
@@ -17019,7 +17019,10 @@ impl Game {
                         .filter_map(|(id, o)| {
                             (o.zone == Zone::Battlefield
                                 && o.controller == item.controller
-                                && o.is_token())
+                                && match instruction {
+                                    Instruction::UntapControlledTokens => o.is_token(),
+                                    _ => ability_world::CharacteristicWorld::snow(self, id as CardId),
+                                })
                             .then_some(id as CardId)
                         })
                         .collect();

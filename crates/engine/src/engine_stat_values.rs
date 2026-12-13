@@ -296,10 +296,12 @@ impl Game {
                 }
                 i128::from(found & required == required)
             }
-            StatValue::ControlledSnow(allowed) => objects()
+            StatValue::ControlledSnow(allowed) | StatValue::OtherControlledSnow(allowed) => objects()
                 .filter(|(id, object)| {
                     object.zone == Zone::Battlefield
                         && object.controller == owner
+                        && (!matches!(value, StatValue::OtherControlledSnow(_))
+                            || world.reference(*id) != source)
                         && (allowed == 0 || kinds(*id, object) & allowed != 0)
                         && world.snow(*id)
                 })

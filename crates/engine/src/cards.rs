@@ -7435,6 +7435,8 @@ pub enum Instruction {
     },
     /// Untap every token currently controlled by the resolving player.
     UntapControlledTokens,
+    /// Untap all currently controlled snow permanents as one untap event.
+    UntapControlledSnowPermanents,
     /// Untap every land currently controlled by the resolving player.
     UntapControlledLands,
     /// Tap the current deduplicated non-targeted battlefield recipient union.
@@ -9021,6 +9023,8 @@ pub enum StatValue {
     IsDayNight(DayNight),
     /// Count controlled snow permanents of the specified kinds, or all for zero.
     ControlledSnow(u16),
+    /// Count controlled snow permanents matching the kind mask, excluding this exact source.
+    OtherControlledSnow(u16),
     /// Number of times this player completed a dungeon, optionally of one identity.
     DungeonsCompleted(Option<Card>),
     DistinctDungeonsCompleted,
