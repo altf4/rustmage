@@ -4,7 +4,7 @@
   "oracle_id": "bbe41a21-f8ad-4e5c-88d8-2a41dfd32d13",
   "facts_sha256": "b778fa8374b7f1743b493da4325f322ed412b76e8e647389e3e5579dd64ad08c",
   "physical_metadata_sha256": "b7c8dd06d9f615e667bc3c35c076c2d8502d09b8186de54a8a9d6cca563bd0be",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/q/Quakebringer.java",
   "java_sha256": "1c4b1722f29e8efe5d82645a076ddd241eead43245710db0d9c78e0a28d5caa9",

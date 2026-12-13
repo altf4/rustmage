@@ -1,1 +1,14 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(object(18)),
+        &[
+            Instruction::DestroyCounted { kinds: 16 },
+            Instruction::CreateTokensScaled {
+                token: Card::from_catalogue_id(5302),
+                amount: AmountValue::MovedCount,
+                tapped: false,
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};

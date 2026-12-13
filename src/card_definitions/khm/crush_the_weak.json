@@ -4,7 +4,7 @@
   "oracle_id": "4aa119f7-d411-4188-956e-547f7d14e789",
   "facts_sha256": "7238ca50985f69345da5d1f8c6c7bc8f19d155e85ba3f45133fe8f338b7c7bc0",
   "physical_metadata_sha256": "b8d03567713f645f95b390c34d79e00fef1de4ba25cce30a551e416811aa95ae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CrushTheWeak.java",
   "java_sha256": "b97cd8285dcb9395352d8797978811949aea503e1c4f8469b76d25a113144abd",

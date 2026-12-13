@@ -4,7 +4,7 @@
   "oracle_id": "86692047-813f-47b1-9f4e-c8b9d5b17b1c",
   "facts_sha256": "5196af16e9b7b1c6f0b881fa32430251ee6caa280e77ee69dd76b09101edad65",
   "physical_metadata_sha256": "0958f278686614985ac20c6d18fbecdd0a8123fc95daa4ed7e2cb529cc3241e6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DoomskarTitan.java",
   "java_sha256": "dc133faba51a4854e26e500cf5021c305918ccff193b67d31d0b98daafa63bd7",

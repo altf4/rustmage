@@ -4,7 +4,7 @@
   "oracle_id": "b38c567e-fd79-4a74-ab5f-df4a6a8f7e00",
   "facts_sha256": "9906d757f855057eb3941c1dc2c2549062b0420218d6690a9df023e9eb8cebc2",
   "physical_metadata_sha256": "6a5125cb711b25f62386506b404ed11070bb3321aa93b5b664cac32a505b7ee8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DwarvenReinforcements.java",
   "java_sha256": "1c86deb9c22ff967f9564b9b27e4a59fb31e4df0ae162e7dbd7a4bbdb8be5745",

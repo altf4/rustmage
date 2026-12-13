@@ -4,7 +4,7 @@
   "oracle_id": "6623cb85-fb1e-4561-8b21-0977c25096c2",
   "facts_sha256": "71b02f21f82e6b2e146b5b0708478c4af425a8648b3eeba4fc79a919a835300d",
   "physical_metadata_sha256": "46f4deeafedb7c6c942d0b14d5c4adc78a1dd3003ed320dbe5488b183c408ebd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TibaltsTrickery.java",
   "java_sha256": "6ff2a8f43ed6da3b47bbb3248d9df83ef088cf88b25f4414e92b330fbebb2e76",

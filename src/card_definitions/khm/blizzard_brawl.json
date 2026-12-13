@@ -4,7 +4,7 @@
   "oracle_id": "25a0fe3b-59c8-496a-a8d6-fca966ca6602",
   "facts_sha256": "1cd68f17cfba676ec80f3cd5a18709753c160db56cf7aea2a66ef3caac2ec860",
   "physical_metadata_sha256": "67254642918291fce4058b38f08237f41bda73c441f8bc66b651f9e00ac6595a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlizzardBrawl.java",
   "java_sha256": "591ac4976dfe52ac9b7956c166faec3255207fb292b9c174f0810c84f3f2f8f5",

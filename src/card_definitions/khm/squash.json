@@ -4,7 +4,7 @@
   "oracle_id": "54bd7b7c-4052-437d-b2e4-311339e8e16e",
   "facts_sha256": "2ec19a157490b5a189e34872ffb82008f4e941f9af8969fcd5cada204f274be6",
   "physical_metadata_sha256": "21615e2570f61e2f3f0650c2c01c577457b3b1ec5b4b178a1735383cb0cd690f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/Squash.java",
   "java_sha256": "11bafbef4b323bc327e33998308b23934e3d26f0d5d440077624a16ab9467d8e",

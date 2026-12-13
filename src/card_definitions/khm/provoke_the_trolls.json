@@ -4,7 +4,7 @@
   "oracle_id": "ac844303-487b-49e9-9170-02892153ca6a",
   "facts_sha256": "a5b3b5bccf2a9971337069b27976fcbeec29aa9dab3996064580cbc133e41109",
   "physical_metadata_sha256": "8145c3753de88ca74cc1b9adb25eb5e3380f6a795229f03d5e61e38b219e4615",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/ProvokeTheTrolls.java",
   "java_sha256": "35e760c020526debf2e1bfd706dd2437d7ed8354df4d24aa919ec4e7ea9d18e5",

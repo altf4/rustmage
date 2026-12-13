@@ -4,7 +4,7 @@
   "oracle_id": "52befc89-e895-4dd5-95e4-8f6d03e627aa",
   "facts_sha256": "5a5a5041424e60877a4710792c031749195f22c13f0722d79a1f25d65f1add49",
   "physical_metadata_sha256": "47eaab9f5ab3eea0c1d92f26d2ff87d834f942650b8169851b8caeba0021d0cb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TundraFumarole.java",
   "java_sha256": "90012a45bcda439b61c1eb87d426a50adba806b5ea172e743829943d6cfd1f20",

@@ -10,6 +10,8 @@ mod boast;
 mod creatures_and_removal;
 #[path = "khm_cards_black_red/graveyard.rs"]
 mod graveyard;
+#[path = "khm_cards_black_red/red_magic.rs"]
+mod red_magic;
 
 use rustmage_core::{cards::*, engine::*};
 use support::*;

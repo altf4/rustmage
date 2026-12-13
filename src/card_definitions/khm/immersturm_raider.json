@@ -4,7 +4,7 @@
   "oracle_id": "e3179dd6-5558-4385-8883-f78f9d1b1c4f",
   "facts_sha256": "a7761f92c55ceab97b91ae7c53da54e41bcfb8f945efc1d8384d266b2f8a8d1c",
   "physical_metadata_sha256": "7222ddf588c86ec1af17c72254892fec4955c2d02bd2120dca983b8ff8c888eb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/ImmersturmRaider.java",
   "java_sha256": "7c3ab7c1ee333081220ad5b26722af738f9af79edd1ce1add70155a873cba60c",

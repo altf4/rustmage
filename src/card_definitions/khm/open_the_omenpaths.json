@@ -4,7 +4,7 @@
   "oracle_id": "9ac01998-6e26-4ba5-b66c-614ec831caef",
   "facts_sha256": "4236da2633c7ae8cdb2001c6659a47e1b7bdada7a3ebda25aa7daacab14bef0b",
   "physical_metadata_sha256": "8325a6ac68f77efe2201a6b1670b153fa5d9691cc2aa1332df6f4246b70349a4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OpenTheOmenpaths.java",
   "java_sha256": "089efbda1f2678eed85dd1792a566897b54049a3a54d18c55191e0bfba250470",

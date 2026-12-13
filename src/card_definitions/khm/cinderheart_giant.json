@@ -4,7 +4,7 @@
   "oracle_id": "13efba9f-aedd-4ec0-a387-60c09b887341",
   "facts_sha256": "2944dbfa2e7ac717a5479db0e7774a91f6d1881791928d7190114d8b8b8063f8",
   "physical_metadata_sha256": "b4d2a579674bf43159105f0b82b2f655efdee10688a2a251146329e4162fbc47",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CinderheartGiant.java",
   "java_sha256": "d5f9b5b122a3b87a42e879ecb1d726a6e4641d180be84be6bcbf849cbab6add9",
