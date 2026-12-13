@@ -3,6 +3,19 @@ use super::*;
 use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn land_counts_in_world<W: CharacteristicWorld + ?Sized>(world: &W) -> [usize; 2] {
+    let mut counts = [0; 2];
+    for index in 0..world.game().state.objects.len() {
+        let id = index as CardId;
+        let object = world.object(id);
+        if object.zone == Zone::Battlefield && world.kinds(id) & 2 != 0 {
+            counts[object.controller.index()] += 1;
+        }
+    }
+    counts
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn nonbasic_lands_in_world<W: CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
@@ -961,12 +974,7 @@ impl Game {
                 nonbasic_lands_in_world(world, owner, relation) as i128
             }
             StatValue::OpponentControlsMoreLands => {
-                let mut counts = [0usize; 2];
-                for (id, object) in objects() {
-                    if object.zone == Zone::Battlefield && kinds(id, object) & 2 != 0 {
-                        counts[object.controller.index()] += 1;
-                    }
-                }
+                let counts = land_counts_in_world(world);
                 i128::from(counts[owner.other().index()] > counts[owner.index()])
             }
             StatValue::OpponentLifeAtMost(maximum) => {
@@ -1372,6 +1380,7 @@ impl Game {
             | AmountValue::TargetDamagedThisTurn(_)
             | AmountValue::TargetNoncombatDamagedThisTurn(_)
             | AmountValue::TargetPlayerLibraryToGraveyardThisTurn
+            | AmountValue::ControllerLandSurplusOverTarget
             | AmountValue::TargetPlayerCreatureCount
             | AmountValue::TargetPlayersCreatureCount
             | AmountValue::DelayedExiledCardCount

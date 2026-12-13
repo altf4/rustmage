@@ -8771,6 +8771,8 @@ pub enum AmountValue {
     TargetPlayerLibraryToGraveyardThisTurn,
     /// Current creatures controlled by the surviving player in the selected target group.
     TargetPlayerCreatureCount,
+    /// The nonnegative excess of this controller’s land count over the targeted player’s.
+    ControllerLandSurplusOverTarget,
     /// Sum the current creatures controlled by the spell's surviving player targets.
     TargetPlayersCreatureCount,
     /// Current creatures the resolving ability's controller controls at or above this power.

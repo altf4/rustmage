@@ -776,6 +776,13 @@ impl Game {
                 }))
             }
             AmountValue::DelayedExiledCardCount => self.count_delayed_exiled_cards(item) as u128,
+            AmountValue::ControllerLandSurplusOverTarget => self
+                .program_players(crate::cards::PlayerSet::Targeted, item)
+                .next()
+                .map_or(0, |target| {
+                    let counts = stat_values::land_counts_in_world(self);
+                    counts[item.controller.index()].saturating_sub(counts[target.index()]) as u128
+                }),
             AmountValue::TargetPlayerCreatureCount | AmountValue::TargetPlayersCreatureCount => {
                 let mut chosen = 0u8;
                 for player in item.targets.iter().filter_map(|bound| match bound.target {
