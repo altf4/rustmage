@@ -4,7 +4,7 @@
   "oracle_id": "77cf536e-246e-4c18-8e04-c904fcad3f40",
   "facts_sha256": "8e5a87e5e0cdddf6aa66768c101ea997c87f197d8faf713a1c8ec83bca3115bc",
   "physical_metadata_sha256": "bde52aaaaf999054a5b5b9bc5d7e08137d7a1574bdbc477f59490fdd3f9087c4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SulfurousMire.java",
   "java_sha256": "48e5befdb6d99e78cc740cfe8be6e4946ff4edd1841a3c20f6a49e735f610917",

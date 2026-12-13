@@ -4,7 +4,7 @@
   "oracle_id": "96262c15-9130-409c-8242-71f84be719b7",
   "facts_sha256": "3a2a2d4ff45d0b1e81f86295b1bb10d03f6874cdc5d634caf7f67720d61c7f0a",
   "physical_metadata_sha256": "9f9c0cc9d44d2cc7e41fcc4d75b71d306ea4df11b5e830edfd465a06b3146278",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VolatileFjord.java",
   "java_sha256": "3c1b8a9e943b8d9eb2daeb53c112f718401f7eaf7fa76a51c1727000f803b57b",

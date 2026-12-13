@@ -4,7 +4,7 @@
   "oracle_id": "5d3563dd-a2c1-463c-a0ed-5ac22388bdbe",
   "facts_sha256": "3bbfc3fef3d12fd8bf5ae7ab564dc4a5196e30209b993441f6b339da67dc3e65",
   "physical_metadata_sha256": "5d6e5a3589ba9422bc9a0943ccb95ff3a8ebe77dfdfe1c034b930a78130c0e2e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GlacialFloodplain.java",
   "java_sha256": "712756168f43e1a340ad4a0243d0fd83bdd7d2c789b471c824b20dc35ef54381",

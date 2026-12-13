@@ -4,7 +4,7 @@
   "oracle_id": "bf5482b6-dd3e-4fb7-bc62-29e23b417a5f",
   "facts_sha256": "e91c27263f5233e19a58c739b652d17ad8efb05a168198fb09f72d13971d98c6",
   "physical_metadata_sha256": "7739f5f48e8070bd475f889411589e80e05850d63b817d78579c1b85f655b035",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WoodlandChasm.java",
   "java_sha256": "e20ff4817391a018f914f6a51cfb8b78c54379974b49320f87038d4019916933",

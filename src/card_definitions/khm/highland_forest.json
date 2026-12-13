@@ -4,7 +4,7 @@
   "oracle_id": "35137378-6754-4bb1-a38e-5940890ccab1",
   "facts_sha256": "c756787d5fff5e2b9c1c6669179ab8a8b0e6f0048da100be4d4d89984f594367",
   "physical_metadata_sha256": "520b89bbfbc3561476655bdfc8f75c11128f21aff8a4264238abb57d8e974d6c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HighlandForest.java",
   "java_sha256": "b9d7a517e06ec5d825d823ebe9b3aec61af028ec3a7b8873d47004bcc3abdd9a",

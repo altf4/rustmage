@@ -4,7 +4,7 @@
   "oracle_id": "983739cd-0b36-40d9-9a03-7b6aa7ffd0df",
   "facts_sha256": "7901c6822d54de6600ea321a6850d43d5a957151fac38cfea6f44c7a14c915b1",
   "physical_metadata_sha256": "c422d963da760a40aed4e732d21d5b30ea80d36ebdf9b3698f4d319026a84dfa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RimewoodFalls.java",
   "java_sha256": "afce31ef8b3fcbe1563b12db12729920007f25e814597e330d1c803065bcd2da",

@@ -4,7 +4,7 @@
   "oracle_id": "8c281ebe-d9a1-48af-b58b-19c55aa4625b",
   "facts_sha256": "56f3e4842a6060e50ea802320d2998711b2e0e633d662d9c46689cc301c95449",
   "physical_metadata_sha256": "971ce53dcddce67e635f4f423fd4595613917cc4ea5ab4dd60f20bc2fc95f119",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlpineMeadow.java",
   "java_sha256": "e3ff37c8c05ec50731de4b757b16b3ceb4c3c695d25eeb75fa29d6d77000ffc5",

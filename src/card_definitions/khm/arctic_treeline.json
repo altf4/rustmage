@@ -4,7 +4,7 @@
   "oracle_id": "32fb0096-546c-4633-b6e3-ba3f2d9fa49c",
   "facts_sha256": "d9d7dac1d6012d83f2c9e7dd59e4902e3581d5241815cbbfd71af81a2b0fadb6",
   "physical_metadata_sha256": "0c89caec57d89f27efb019bc63648996a1c5641edaf41af1e937c7ac703a53a6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArcticTreeline.java",
   "java_sha256": "cac68e0aea04e800f356a8ff29518215551978a7092c4531a5cb7bc6de3862f4",

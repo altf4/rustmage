@@ -4,7 +4,7 @@
   "oracle_id": "40c5d6fe-854a-436d-9f80-13eb5f1f8f68",
   "facts_sha256": "5e705328d85e2fe16666c1ed10cf8baf29a63a1ef871d9d335794e147677a281",
   "physical_metadata_sha256": "9b10c0887498e9e00362b6cc4dfb842c8f1f173a653251d36449a8e7e3e7a5cf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IceTunnel.java",
   "java_sha256": "939bc2bcdd376a38515ba0da9af22b8b71d673a7c6dbe12aad7f5a18c4d1cec8",
