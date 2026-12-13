@@ -395,11 +395,11 @@ pub mod sagas;
 pub mod shield_harness;
 pub use replacements::{
     CopiedSagaLoreView, CreatedTokenChoiceView, CreatureCounterIncreaseView,
-    CreatureDamageShieldScope, CreatureDamageShieldView, DamageDoublerView, DamageEventOrderView,
-    DamagePreventionKind, DamagePreventionView, NoncombatDamageIncreaseView,
-    PermanentCounterIncreaseView, PlayerCounterPlacementView, PlayerOrBattleDamageIncreaseView,
-    ProliferateReplacementView, ReplacementChoiceView, ReplacementEffectView,
-    SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView,
+    CreatureDamageRedirectionView, CreatureDamageShieldScope, CreatureDamageShieldView,
+    DamageDoublerView, DamageEventOrderView, DamagePreventionKind, DamagePreventionView,
+    NoncombatDamageIncreaseView, PermanentCounterIncreaseView, PlayerCounterPlacementView,
+    PlayerOrBattleDamageIncreaseView, ProliferateReplacementView, ReplacementChoiceView,
+    ReplacementEffectView, SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView,
 };
 
 use crate::shared_vec::SharedVec;
@@ -5269,6 +5269,8 @@ pub struct Observation {
     pub creature_damage_shields: Vec<CreatureDamageShieldView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_doublers: Vec<DamageDoublerView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub creature_damage_redirections: Vec<CreatureDamageRedirectionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub token_doublers: Vec<TokenDoublerView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -13983,6 +13985,12 @@ impl Game {
             roles
                 .damage_doublers
                 .retain(|effect| effect.controller != self.state.active);
+            if let Some(rows) = &mut roles.creature_damage_redirections {
+                rows.retain(|effect| effect.controller != self.state.active);
+                if rows.is_empty() {
+                    roles.creature_damage_redirections = None;
+                }
+            }
         }
         self.expire_next_turn_source_effects(self.state.active);
         self.expire_next_turn_stats(self.state.active);
@@ -16142,6 +16150,7 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.token_doublers.clone()),
+            creature_damage_redirections: s.roles.as_ref().and_then(|roles| roles.creature_damage_redirections.as_ref()).map_or_else(Vec::new, |rows| rows.to_vec()),
             damage_doublers: s
                 .roles
                 .as_ref()

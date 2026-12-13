@@ -106,6 +106,17 @@ pub struct DamageDoublerView {
     pub controller: Player,
     pub recipient: Player,
 }
+/// A resolution-created replacement whose fixed recipient can change controller.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct CreatureDamageRedirectionView {
+    pub id: u64,
+    pub source: ObjectRef,
+    pub source_card: Card,
+    /// Protects this player's current creatures and expires as their next turn starts.
+    pub controller: Player,
+    pub recipient: ObjectRef,
+}
 /// A resolved noncombat damage increase, independent of its original source.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -236,6 +247,8 @@ pub struct ReplacementChoiceView {
     pub damage: Option<DamageEvent>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub resolved_damage_effects: Vec<DamageDoublerView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub creature_damage_redirections: Vec<CreatureDamageRedirectionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -705,6 +718,7 @@ enum DamageReplacementId {
 enum DamageReplacement {
     Printed(ReplacementEffectView),
     Resolved(DamageDoublerView),
+    Redirect(CreatureDamageRedirectionView),
     Increase(NoncombatDamageIncreaseView),
     IncreaseToPlayerOrBattle(PlayerOrBattleDamageIncreaseView),
 }
@@ -714,6 +728,7 @@ impl DamageReplacement {
         match self {
             Self::Printed(effect) => DamageReplacementId::Printed(effect.source, effect.ability),
             Self::Resolved(effect) => DamageReplacementId::Resolved(effect.id),
+            Self::Redirect(effect) => DamageReplacementId::Resolved(effect.id),
             Self::Increase(effect) => DamageReplacementId::Resolved(effect.id),
             Self::IncreaseToPlayerOrBattle(effect) => DamageReplacementId::Resolved(effect.id),
         }
@@ -1734,6 +1749,25 @@ impl Game {
         });
     }
 
+    pub(super) fn redirect_damage_to_remembered_permanent(&mut self, item: &SpellView) {
+        let Some(recipient) = self.live_remembered_permanents().next() else {
+            return;
+        };
+        let source = item.source.expect("resolved damage replacement source");
+        let roles = self.state.roles.get_or_insert_default();
+        let id = roles.next_acquisition();
+        roles
+            .creature_damage_redirections
+            .get_or_insert_default()
+            .push(CreatureDamageRedirectionView {
+                id,
+                source: source.object,
+                source_card: source.card,
+                controller: item.controller,
+                recipient,
+            });
+    }
+
     pub(super) fn double_damage_to_damaged_player_until_next_turn(&mut self, item: &SpellView) {
         let event = item.damage_event.expect("player damage trigger");
         let source = item.source.expect("resolved damage replacement source");
@@ -2051,6 +2085,26 @@ impl Game {
             }
         }
         if let Some(roles) = &self.state.roles {
+            if let Some(redirections) = &roles.creature_damage_redirections
+                && let Target::Card(target) = event.target
+                && self.on_battlefield(target)
+                && self.is_creature(target)
+            {
+                let controller = self.state.objects[target as usize].controller;
+                out.extend(
+                    redirections
+                        .iter()
+                        .copied()
+                        .filter(|effect| {
+                            effect.controller == controller
+                                && target != effect.recipient.card
+                                && self.object_ref(effect.recipient.card) == effect.recipient
+                                && self.can_receive_damage(effect.recipient.card)
+                                && !used.contains(&DamageReplacementId::Resolved(effect.id))
+                        })
+                        .map(DamageReplacement::Redirect),
+                );
+            }
             if !roles.damage_doublers.is_empty() {
                 let recipient = self.damage_recipient_controller(event);
                 out.extend(roles.damage_doublers.iter().copied().filter_map(|effect| {
@@ -2521,6 +2575,9 @@ impl Game {
         match choice {
             DamageReplacement::Printed(effect) => self.modify_damage(effect, batch),
             DamageReplacement::Resolved(_) => Self::double_damage(&mut batch.events[batch.next]),
+            DamageReplacement::Redirect(effect) => {
+                batch.events[batch.next].target = Target::Card(effect.recipient.card)
+            }
             DamageReplacement::Increase(effect) => {
                 Self::add_damage(&mut batch.events[batch.next], u64::from(effect.amount));
             }
@@ -5737,6 +5794,7 @@ impl Game {
                 resolved_permanent_counter_effects: Vec::new(),
                 self_counter_effects: Vec::new(),
                 resolved_damage_effects: Vec::new(),
+                creature_damage_redirections: Vec::new(),
                 noncombat_damage_increases: Vec::new(),
                 player_or_battle_damage_increases: Vec::new(),
                 kind: "Proliferate",
@@ -5763,12 +5821,16 @@ impl Game {
                 let choosing_replacement = damage_event_order.is_empty();
                 let mut effects = Vec::new();
                 let mut resolved_damage_effects = Vec::new();
+                let mut creature_damage_redirections = Vec::new();
                 let mut noncombat_damage_increases = Vec::new();
                 let mut player_or_battle_damage_increases = Vec::new();
                 if choosing_replacement {
                     for choice in self.damage_replacements(&batch.events[batch.next], &batch.used) {
                         match choice {
                             DamageReplacement::Printed(effect) => effects.push(effect),
+                            DamageReplacement::Redirect(effect) => {
+                                creature_damage_redirections.push(effect)
+                            }
                             DamageReplacement::Resolved(effect) => {
                                 resolved_damage_effects.push(effect)
                             }
@@ -5800,6 +5862,7 @@ impl Game {
                     role_attachments: Vec::new(),
                     effects,
                     resolved_damage_effects,
+                    creature_damage_redirections,
                     noncombat_damage_increases,
                     player_or_battle_damage_increases,
                     damage: choosing_replacement.then_some(batch.events[batch.next]),
@@ -5820,6 +5883,7 @@ impl Game {
                 let (player, kind) = current_player_counter(batch, self.state.active).unwrap();
                 Some(ReplacementChoiceView {
                     resolved_damage_effects: Vec::new(),
+                    creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
                     player_or_battle_damage_increases: Vec::new(),
                     resolved_counter_effects: Vec::new(),
@@ -5910,6 +5974,7 @@ impl Game {
                     resolved_token_effects: Vec::new(),
                     resolved_permanent_counter_effects,
                     resolved_damage_effects: Vec::new(),
+                    creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
                     player_or_battle_damage_increases: Vec::new(),
                     damage: None,
@@ -5945,6 +6010,7 @@ impl Game {
                     resolved_permanent_counter_effects: Vec::new(),
                     self_counter_effects: Vec::new(),
                     resolved_damage_effects: Vec::new(),
+                    creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
                     player_or_battle_damage_increases: Vec::new(),
                     damage: None,

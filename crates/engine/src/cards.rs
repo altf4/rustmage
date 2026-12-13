@@ -4175,6 +4175,9 @@ pub enum Instruction {
     PreventCreatureDamageToControllerAndCreaturesThisTurn,
     /// Until your next turn, double damage to the damaged player or their permanents.
     DoubleDamageToDamagedPlayerUntilNextTurn,
+    /// Replace damage to the controller's current creatures until their next turn,
+    /// using the exact permanent selected by a preceding resolution choice.
+    RedirectControlledCreatureDamageToRememberedUntilNextTurn,
     DoubleControlledTokenCreationThisTurn,
     /// Until cleanup, increase the controller's noncombat damage by the paid X.
     IncreaseControlledNoncombatDamageThisTurn,
@@ -7877,6 +7880,10 @@ pub enum Instruction {
     },
     /// Return legal graveyard targets under your control with additional creature types on entry.
     ReturnGraveyardTargetsWithCreatureTypes(&'static [&'static str]),
+    ReturnGraveyardTargetsWithCreatureTypesAndCounter {
+        types: &'static [&'static str],
+        counter: CounterKind,
+    },
     /// Return exact exile targets tapped under the ability controller.
     ReturnLinkedCreatureCardsWithKeywords(Keywords),
     ReturnExiledTargetTappedWithCounters(&'static [(CounterKind, u64)]),

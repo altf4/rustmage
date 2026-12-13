@@ -8571,6 +8571,9 @@ impl Game {
                 Instruction::DoubleControlledTokenCreationThisTurn => {
                     self.double_controlled_token_creation_this_turn(&item)
                 }
+                Instruction::RedirectControlledCreatureDamageToRememberedUntilNextTurn => {
+                    self.redirect_damage_to_remembered_permanent(&item);
+                }
                 Instruction::DoubleDamageToDamagedPlayerUntilNextTurn => {
                     self.double_damage_to_damaged_player_until_next_turn(&item)
                 }
@@ -19101,7 +19104,10 @@ impl Game {
                 } => {
                     self.return_graveyard_targets_animated(&item, animation, x_counters);
                 }
-                Instruction::ReturnGraveyardTargetsWithCreatureTypes(types) => {
+                Instruction::ReturnGraveyardTargetsWithCreatureTypes(types)
+                | Instruction::ReturnGraveyardTargetsWithCreatureTypesAndCounter {
+                    types, ..
+                } => {
                     assert!(
                         types
                             .iter()
@@ -19122,6 +19128,9 @@ impl Game {
                             movement.controller = item.controller;
                             movement.return_modification =
                                 Some((ReturnKind::AdditionalCreatureTypes(types), source));
+                            if let Instruction::ReturnGraveyardTargetsWithCreatureTypesAndCounter { counter, .. } = instruction {
+                                movement.effect_counter = Some((counter, 1));
+                            }
                             movement
                         })
                         .collect();

@@ -90,6 +90,7 @@ pub(super) struct RoleState {
     pub player_damage_shields: Vec<return_links::PlayerDamageShieldView>,
     pub creature_damage_shields: Vec<CreatureDamageShieldView>,
     pub damage_doublers: Vec<DamageDoublerView>,
+    pub creature_damage_redirections: Option<SharedVec<CreatureDamageRedirectionView>>,
     pub token_doublers: Vec<TokenDoublerView>,
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
     pub player_or_battle_damage_increases: Vec<PlayerOrBattleDamageIncreaseView>,
@@ -167,6 +168,13 @@ impl RoleState {
                 * std::mem::size_of::<return_links::PlayerDamageShieldView>()
             + self.creature_damage_shields.len() * std::mem::size_of::<CreatureDamageShieldView>()
             + self.damage_doublers.len() * std::mem::size_of::<DamageDoublerView>()
+            + self
+                .creature_damage_redirections
+                .as_ref()
+                .map_or(0, |rows| {
+                    std::mem::size_of::<Vec<CreatureDamageRedirectionView>>()
+                        + rows.len() * std::mem::size_of::<CreatureDamageRedirectionView>()
+                })
             + self.token_doublers.len() * std::mem::size_of::<TokenDoublerView>()
             + self.noncombat_damage_increases.len()
                 * std::mem::size_of::<NoncombatDamageIncreaseView>()
