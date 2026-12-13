@@ -6730,6 +6730,8 @@ pub enum Instruction {
         own_end_step: bool,
     },
     ReturnGraveyardWithDelayedSacrifice(SearchFilter),
+    /// Each returned permanent gains these keywords until end of turn.
+    ReturnGraveyardTargetsWithKeywordsUntilEndTurn(Keywords),
     ReturnGraveyardTargetsWithHasteAndDelayedSacrifice {
         permanent_haste: bool,
     },

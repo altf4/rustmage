@@ -40,19 +40,20 @@ impl Game {
         self.stage_entries(moves, None);
     }
 
-    pub(super) fn return_targets_with_haste_and_delayed_sacrifice(
-        &mut self,
+    pub(super) fn graveyard_target_entries_with_keywords(
+        &self,
         item: &SpellView,
-        permanent_haste: bool,
-    ) {
+        keywords: Keywords,
+        permanent: bool,
+    ) -> Vec<entries::EntryMove> {
         let mut moves = self.target_entry_moves(item, Zone::Graveyard, false);
         if let Some(source) = item.source {
             for movement in &mut moves {
-                movement.keywords_after = Some((source.object, Keywords::HASTE));
-                movement.keywords_after_permanent = permanent_haste;
+                movement.keywords_after = Some((source.object, keywords));
+                movement.keywords_after_permanent = permanent;
             }
         }
-        self.stage_entries_with_delayed_sacrifice(moves, item);
+        moves
     }
 
     pub(super) fn return_equipment_targets_attached_to_source(&mut self, item: &SpellView) {
