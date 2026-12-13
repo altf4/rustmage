@@ -16,13 +16,21 @@ const REVEAL: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const BURY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        &[Instruction::OwnerLibraryNthFromTop(2)],
+    ),
+    ..CardRules::EMPTY
+};
+
 fn select(game: &mut Game, card: CardId) {
     act(game, Action::SelectLibrary { card });
 }
 
 #[test]
 fn remembered_private_tops_belong_to_the_players_who_witnessed_the_look() {
-    let _rules = fixture_rules::activate(&[(Card::Divination, &REVEAL)]);
+    let _rules = fixture_rules::activate(&[(Card::Divination, &REVEAL), (Card::Shock, &BURY)]);
     let owner = Player::P0;
     let other = owner.other();
     for controlled_when_looking in [true, false] {
@@ -70,6 +78,15 @@ fn remembered_private_tops_belong_to_the_players_who_witnessed_the_look() {
         if !controlled_when_looking {
             assert_eq!(game.actor(), Some(other));
         }
+        let caster = game.state.active;
+        game.state.players[caster.index()].mana = [8; 6];
+        let bear = spawn(&mut game, owner, Card::GrizzlyBears, Zone::Battlefield);
+        let bury = spawn(&mut game, caster, Card::Shock, Zone::Hand);
+        cast(&mut game, bury, Some(Target::Card(bear)));
+        settle(&mut game);
+        assert_eq!(game.state.players[owner.index()].library, [bear, forest]);
+        assert_eq!(known(&game, owner), Some(top));
+        assert_eq!(known(&game, other), controlled_when_looking.then_some(top));
         let before_move = game.snapshot();
         game.move_object(forest, Zone::Hand);
         game.move_object(forest, Zone::Library);

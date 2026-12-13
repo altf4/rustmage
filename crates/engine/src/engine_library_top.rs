@@ -435,10 +435,18 @@ impl Game {
         viewer: Player,
         object: ObjectRef,
     ) {
-        assert_eq!(self.top_library_card(owner), Some(object.card));
-        assert_eq!(self.object_ref(object.card), object);
         // Remember who witnessed this look, even after control of a turn changes.
         let mask = (1 << viewer.index()) | (1 << self.decision_controller(viewer).index());
+        self.remember_library_top_witnesses(owner, object, mask);
+    }
+    pub(super) fn remember_library_top_witnesses(
+        &mut self,
+        owner: Player,
+        object: ObjectRef,
+        mask: u8,
+    ) {
+        assert_eq!(self.top_library_card(owner), Some(object.card));
+        assert_eq!(self.object_ref(object.card), object);
         let tops = self
             .state
             .library_top
