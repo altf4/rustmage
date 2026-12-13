@@ -4,7 +4,7 @@
   "oracle_id": "70c268af-3fb4-42b8-a87a-d06d33c1c641",
   "facts_sha256": "46a18a83d60b91fd68bc61ce0f5ecd2f9d4898a8859dc6228963ddb46e62d529",
   "physical_metadata_sha256": "aeb61e4f735368ae38b1c1e4daaa3e542d03068f7e9bed07953ae201028d1e63",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CleavingReaper.java",
   "java_sha256": "987af90e61dfb35f4d6c43c2482776164b4c74be56df1d29967e8c2e4e8ee91e",

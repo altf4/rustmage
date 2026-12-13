@@ -4,7 +4,7 @@
   "oracle_id": "d72489b5-a213-4bd8-a519-8caeb1acea5f",
   "facts_sha256": "a1419a8c26efcc3c4de31975325178245e54e6031a623efcc05068b207ec97f9",
   "physical_metadata_sha256": "5d77c6b4aa1c07c3dedc8f830d0267181218ec0cb9a144d5faa85ebb8a56fc79",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RenegadeReaper.java",
   "java_sha256": "a2c85a252b3db1e4c44f4eb82915b05e4ee4ea42ac5a739f6f180a13682e1104",

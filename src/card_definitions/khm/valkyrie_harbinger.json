@@ -4,7 +4,7 @@
   "oracle_id": "18a5e71e-eb75-4ac7-bedd-2220aaa24f78",
   "facts_sha256": "81f9fa7a8d1578bd95b438559b3184037f81bb5435adc2c01a3a85758cd4d7c9",
   "physical_metadata_sha256": "6a10cc53c3a0d419d9d7b9ce205a481e9ad18ece034862d2cad7f43eef5a5c3d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/ValkyrieHarbinger.java",
   "java_sha256": "9c88cea08b067772fd2652aeff24a070735e19f5e0ab9f1c1112003eab88668f",

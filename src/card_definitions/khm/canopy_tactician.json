@@ -4,7 +4,7 @@
   "oracle_id": "8b20d6f4-6322-4435-92d5-acaae74774f4",
   "facts_sha256": "747c38d29be15fb705ad5871a2b707bf265dc177368c4ee4123b0a115475798b",
   "physical_metadata_sha256": "ba231263bcf382963ccf175c14cba7270933b1c88651ce3548f81ea3ec76a7c3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CanopyTactician.java",
   "java_sha256": "ce7c7406f5a51db5a56d90570b99d8844305633317b506893831969e3e6f1a41",

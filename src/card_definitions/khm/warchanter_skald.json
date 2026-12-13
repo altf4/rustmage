@@ -4,7 +4,7 @@
   "oracle_id": "dc7e259a-d965-4e25-8145-81ab3087f718",
   "facts_sha256": "516009e17b138fd2d6118f91076611ed00d4d4c61f3b87940bfd0f8f51415c89",
   "physical_metadata_sha256": "7347a72780cb223eda43adba645badb8135f9f0f7c26f65b56591cac2bae60a8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WarchanterSkald.java",
   "java_sha256": "aee4d1e109352673c81bd2f9d269baf64faa4fbd4e08d9ea365fe96f0c6d5970",

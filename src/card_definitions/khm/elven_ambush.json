@@ -4,7 +4,7 @@
   "oracle_id": "a2373025-20c1-4416-91f7-e51f68dbd146",
   "facts_sha256": "3e7609bace7b30691ac2a2a57fbf4cdcaa0b5a833d306f72975a40091dfe7c01",
   "physical_metadata_sha256": "502e2d62f97aa0dbce1540e6549f44740b313de6ee533d2b12ce4055b774b980",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElvenAmbush.java",
   "java_sha256": "8d359581663cc819ca27ce2abcdde371de622fbb242fdacec411c462d93b6afa",

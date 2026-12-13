@@ -4,7 +4,7 @@
   "oracle_id": "49039519-62db-4605-b600-cef6f34c893f",
   "facts_sha256": "a283ef1532f488eba265a35f2713c5a3849d196ce7c1ebfba39553fe7f9bdc40",
   "physical_metadata_sha256": "1233bf07ec4a909bd8cf87a96fa96d9b75f49c1e18a11207ee61cf326cf6270c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RampageOfTheValkyries.java",
   "java_sha256": "bdd1546f45486444df9d06694d7fc7abd242abe2f50099c9bd56e081e6d7b2a8",
