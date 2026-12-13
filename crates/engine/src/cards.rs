@@ -7667,6 +7667,8 @@ pub enum Instruction {
     ShuffleSourceAndTargetIntoLibraries,
     /// Exchange your entire hand and library as a single zone-change event.
     ExchangeHandAndLibrary,
+    /// Exchange all cards in the controller’s hand and graveyard in one event.
+    ExchangeHandAndGraveyard,
     ShuffleYourLibrary,
     ShuffleGraveyardIntoLibrary,
     /// Each selected player shuffles their controlled nonlands into their owners’ libraries.

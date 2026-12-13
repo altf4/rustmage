@@ -54,18 +54,19 @@ impl HandDeployment {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn exchange_hand_and_library(&mut self, player: Player) {
+    pub(super) fn exchange_hand_with(&mut self, player: Player, other_zone: Zone) {
+        debug_assert!(matches!(other_zone, Zone::Library | Zone::Graveyard));
         let moves: Vec<_> = self
             .state
             .objects
             .iter()
             .enumerate()
             .filter(|(_, object)| {
-                object.owner == player && matches!(object.zone, Zone::Hand | Zone::Library)
+                object.owner == player && (object.zone == Zone::Hand || object.zone == other_zone)
             })
             .map(|(id, object)| {
                 let destination = if object.zone == Zone::Hand {
-                    Zone::Library
+                    other_zone
                 } else {
                     Zone::Hand
                 };
@@ -85,6 +86,14 @@ impl Game {
             return;
         }
         if let Some(events) = self.commit_atomic_zone_cost(plans) {
+            for event in &events {
+                if event.moved
+                    && event.before.zone == Zone::Graveyard
+                    && event.destination == Zone::Hand
+                {
+                    self.remember_public_hand(event.after);
+                }
+            }
             self.finish_zone_events(&events, &[]);
         }
     }

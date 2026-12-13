@@ -7102,7 +7102,10 @@ impl Game {
                     self.shuffle_into_owners_libraries(&ids);
                 }
                 Instruction::ExchangeHandAndLibrary => {
-                    self.exchange_hand_and_library(item.controller)
+                    self.exchange_hand_with(item.controller, Zone::Library)
+                }
+                Instruction::ExchangeHandAndGraveyard => {
+                    self.exchange_hand_with(item.controller, Zone::Graveyard)
                 }
                 Instruction::ShuffleYourLibrary => {
                     self.forget_library_top(item.controller);
