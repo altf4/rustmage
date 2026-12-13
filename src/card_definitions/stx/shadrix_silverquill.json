@@ -4,7 +4,7 @@
   "oracle_id": "2143f413-7baa-4fd6-a7ca-32f52bfa553f",
   "facts_sha256": "ab118569e409ae2bddcde01af5a82e10d622ba0d210345cc848d863afb319ebb",
   "physical_metadata_sha256": "f42eb3098d54b610336af6c158d0dc661419ca3e4a7f1cd8aeff412fbf97ad32",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShadrixSilverquill.java",
   "java_sha256": "34b3afe32ef3997b1554f1264d8f443a04fab33c7611f42920fae1b53f31f89e",

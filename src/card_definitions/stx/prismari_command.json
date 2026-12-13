@@ -4,7 +4,7 @@
   "oracle_id": "fa3e28b1-131c-4223-81e0-18dfbab22c26",
   "facts_sha256": "f3966bef25453bfc0b83ee02deadf7ab2c7432bd4888e4a4e56c800f9b3d3404",
   "physical_metadata_sha256": "7e14645820cc02ef68e36651ce2aced00dafa5a302c7e8f99ea7c727acb03450",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PrismariCommand.java",
   "java_sha256": "06f5bb3dd2c62fa4684dbcc3b9a56eae61db353ac144e3f96eb89190d3b10611",
