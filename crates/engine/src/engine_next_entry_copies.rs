@@ -14,6 +14,26 @@ pub struct NextEntryCopyView {
     pub last_known: Option<CopyRecipe>,
 }
 
+impl NextEntryCopyView {
+    fn model_is_present<W: CharacteristicWorld + ?Sized>(self, world: &W) -> bool {
+        world.reference(self.model.card) == self.model
+            && world.object(self.model.card).zone == Zone::Battlefield
+    }
+
+    pub(super) fn blueprint<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        live: impl FnOnce(ObjectRef) -> CopyRecipe,
+    ) -> CopyRecipe {
+        if self.model_is_present(world) {
+            live(self.model)
+        } else {
+            self.last_known
+                .expect("the unavailable exact model was sampled before leaving")
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn rows<W: CharacteristicWorld + ?Sized>(world: &W) -> &[NextEntryCopyView] {
     world
@@ -107,17 +127,12 @@ pub(super) fn retire_used(roles: &mut roles::RoleState, moves: &[EntryMove]) {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn watches<W: CharacteristicWorld + ?Sized>(world: &W, object: ObjectRef) -> bool {
-    rows(world)
-        .iter()
-        .any(|row| row.model == object && row.last_known.is_none())
+    rows(world).iter().any(|row| row.model == object)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn freeze(roles: &mut roles::RoleState, object: ObjectRef, recipe: CopyRecipe) {
     if let Some(rows) = &mut roles.next_entry_copies {
-        for row in rows
-            .iter_mut()
-            .filter(|row| row.model == object && row.last_known.is_none())
-        {
+        for row in rows.iter_mut().filter(|row| row.model == object) {
             row.last_known = Some(recipe);
         }
     }
@@ -125,6 +140,18 @@ pub(super) fn freeze(roles: &mut roles::RoleState, object: ObjectRef, recipe: Co
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn next_entry_copy_view(&self) -> Vec<NextEntryCopyView> {
+        rows(self)
+            .iter()
+            .copied()
+            .map(|mut row| {
+                if row.model_is_present(self) {
+                    row.last_known = None;
+                }
+                row
+            })
+            .collect()
+    }
     pub(super) fn register_next_entry_copy(&mut self, model: ObjectRef, kinds: u16) {
         let roles = self.state.roles.get_or_insert_default();
         let effect = roles.next_acquisition();
@@ -146,9 +173,7 @@ impl Game {
     }
     pub(super) fn apply_next_entry_copy(&mut self, index: usize, effect: u64) {
         let row = *rows(self).iter().find(|row| row.effect == effect).unwrap();
-        let recipe = row
-            .last_known
-            .unwrap_or_else(|| self.copiable_recipe(row.model));
+        let recipe = row.blueprint(self, |object| self.copiable_recipe(object));
         apply(
             &mut self.state.entry_batch.as_mut().unwrap().moves[index],
             row,

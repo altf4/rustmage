@@ -13027,7 +13027,6 @@ impl Game {
         if before.zone == Zone::Exile {
             self.capture_public_hand_exiles();
         }
-        self.capture_next_entry_copy_departure(&before);
         self.capture_mana_copy_source_departure(&before);
         if before.zone == Zone::Stack {
             self.capture_stack_copy_departure(id);
@@ -15872,7 +15871,7 @@ impl Game {
             entry_replacement: self.entry_tap_view(viewer),
             entry_timestamps: self.entry_timestamp_view(viewer),
             entry_copy: self.entry_copy_view(viewer),
-            next_entry_copies: next_entry_copies::rows(self).to_vec(),
+            next_entry_copies: self.next_entry_copy_view(),
             entry_exile: self.entry_exile_view(viewer),
             entry_devour: self.entry_devour_view(viewer),
             entry_riot: self.entry_riot_view(viewer),

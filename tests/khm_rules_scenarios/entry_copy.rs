@@ -524,3 +524,54 @@ fn a_manifested_entry_masks_the_copy_until_it_turns_face_up() {
     );
     assert_eq!(stats(&g, physical), (3, 3));
 }
+
+#[test]
+fn simultaneous_departures_and_phasing_freeze_the_model_before_its_supporting_copy_layer_ends() {
+    let _scope = fixture_rules::activate(&[(Card::from_name("Giant Growth").unwrap(), &REFLECT)]);
+    let p = Player::P0;
+    let mut root = scenario(p);
+    // Lower-ID grantor leaves first in the mass destruction.
+    let grantor = put(&mut root, p.other(), "Llanowar Elves", Zone::Battlefield);
+    let model = put(&mut root, p, "Savannah Lions", Zone::Battlefield);
+    root.apply_temporary_copy(
+        root.object_ref(model),
+        CopyRecipe::new(Card::from_name("Hill Giant").unwrap()),
+        CopyDeadline::WhileSource {
+            source: root.object_ref(grantor),
+        },
+    );
+    register(&mut root, model);
+    for phase in [false, true] {
+        let mut g = root.clone();
+        if phase {
+            let phase_out = put(&mut g, p, "Slip Out the Back", Zone::Hand);
+            cast(&mut g, phase_out, Some(Target::Card(model)));
+            settle(&mut g);
+            assert_eq!(g.object_view(model).zone, Zone::PhasedOut);
+        }
+        let wrath = put(&mut g, p, "Day of Judgment", Zone::Hand);
+        cast(&mut g, wrath, None);
+        settle(&mut g);
+        assert_eq!(g.object_view(grantor).zone, Zone::Graveyard);
+        if phase {
+            let mut returned = g.clone();
+            returned.phase_in_for_untap(p);
+            assert!(
+                returned.observe(p).next_entry_copies[0]
+                    .last_known
+                    .is_none()
+            );
+            let entrant = put(&mut returned, p, "Grizzly Bears", Zone::Hand);
+            cast(&mut returned, entrant, None);
+            settle(&mut returned);
+            assert_eq!(stats(&returned, entrant), (2, 1));
+        } else {
+            assert_eq!(g.object_view(model).zone, Zone::Graveyard);
+        }
+        let entrant = put(&mut g, p, "Grizzly Bears", Zone::Hand);
+        cast(&mut g, entrant, None);
+        settle(&mut g);
+        assert_eq!(stats(&g, entrant), (3, 3));
+        assert_eq!(g.object_view(entrant).counters.plus_one, 0);
+    }
+}

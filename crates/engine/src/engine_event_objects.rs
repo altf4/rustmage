@@ -595,10 +595,19 @@ impl Game {
                 .as_ref()
                 .is_some_and(|batch| batch.replacement_resume.is_some())
             || self.state.delayed_returns.is_some();
-        if !ordinary && !cold {
+        let next_entry = !next_entry_copies::rows(self).is_empty();
+        if !ordinary && !cold && !next_entry {
             return;
         }
         let before = before.into_iter().collect::<Vec<_>>();
+        if next_entry {
+            for &view in &before {
+                self.capture_next_entry_copy_departure(view);
+            }
+            if !ordinary && !cold {
+                return;
+            }
+        }
         // A departing Aura uses its last attachment. Bind the exact recipient
         // while the entire pre-move batch is intact, including simultaneous departures.
         let departing_attachments: Vec<_> = self

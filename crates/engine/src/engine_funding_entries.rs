@@ -2895,9 +2895,9 @@ impl Game {
                 else {
                     return false;
                 };
-                let recipe = row
-                    .last_known
-                    .unwrap_or_else(|| entry_copies::blueprint_in_world(&world, row.model.card));
+                let recipe = row.blueprint(&world, |model| {
+                    entry_copies::blueprint_in_world(&world, model.card)
+                });
                 next_entry_copies::apply(&mut batch.moves[index], row, recipe);
             }
             Some(Action::ChooseEntryCopy { object }) => {
@@ -3878,9 +3878,9 @@ impl FundingState<'_> {
         let movement = &moves[index];
         for row in next_entry_copies::applicable(self, movement, |m| self.preview_entry_view(m)) {
             let mut branch = moves.clone();
-            let recipe = row
-                .last_known
-                .unwrap_or_else(|| entry_copies::blueprint_in_world(self, row.model.card));
+            let recipe = row.blueprint(self, |model| {
+                entry_copies::blueprint_in_world(self, model.card)
+            });
             next_entry_copies::apply(&mut branch[index], *row, recipe);
             if self.visit_entry_copy_choices(branch, seen, emit) {
                 return true;
