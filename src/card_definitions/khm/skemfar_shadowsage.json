@@ -4,7 +4,7 @@
   "oracle_id": "496ecb73-f508-4ac7-b101-23e03404580f",
   "facts_sha256": "3349672fd00ec53ae9f70e93128be180bf832d7a26ca22ba45ec6ea55061a94e",
   "physical_metadata_sha256": "dac63da512e57e7bcb1ebc81d709b48ae673670852f023baaab22208ae1cbdc0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkemfarShadowsage.java",
   "java_sha256": "4708b0ab10047faf76230bb76b51ea4995e5448d031b99cdddee82cb3b35360a",

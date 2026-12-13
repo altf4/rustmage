@@ -4,7 +4,7 @@
   "oracle_id": "ccdf3399-b836-47ab-802d-af5a9c24d759",
   "facts_sha256": "8d56af3194d2065ba63cfa153878df201a6aeef5db99ff5f4096ef7ee0235bdb",
   "physical_metadata_sha256": "23eb16086d652767d081585fd75e3585260e20a85cb2020b82b4f70439e951cc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DraugrNecromancer.java",
   "java_sha256": "37b87ddaea5e0398e48c78036322b9888943eada42c7830618db5c33ba64433c",

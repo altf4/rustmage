@@ -4,7 +4,7 @@
   "oracle_id": "294c1fed-9473-4fbe-b10e-71a7a432b98d",
   "facts_sha256": "a7624cc15d6737fc2c52b9f357b8c5cf8b4849ca1babb62723a582e01c31d3ba",
   "physical_metadata_sha256": "d7144f0c8eb1569345e7440ca67d4ffa4910fb73f91cef1eb1c256b224be2ac5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JarlOfTheForsaken.java",
   "java_sha256": "2a7eec3d175a48e8433a234d0b8c07aeb3403b6e638770de4c7b875830367f3e",

@@ -4,7 +4,7 @@
   "oracle_id": "2cde1ca7-d126-4d3a-82a6-0acfd7c85cdb",
   "facts_sha256": "b82fc0209f796f6b5622e59560d9346d69798a174fdf91bc4072e32be5077509",
   "physical_metadata_sha256": "98a672cf9a16632de32f7e8ae9596739058b69ae7f57112f2146105a00f61310",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KarfellKennelMaster.java",
   "java_sha256": "dfaa6cad3e67c3c97d1e2edce3111de0ba4779bd1318fdf9a2539b276bbb5440",

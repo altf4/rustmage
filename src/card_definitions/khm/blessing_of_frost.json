@@ -4,7 +4,7 @@
   "oracle_id": "240d650b-97ea-40ad-8c1b-fe1ea52d861f",
   "facts_sha256": "42ba867e12f1f0fd7570a9e3243a84f3a4b5b01fe63f27e55cec226310de02dc",
   "physical_metadata_sha256": "7fbb95d2673015633a364335a30c33ab65225476e11c328f9cac7004a5eb392b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlessingOfFrost.java",
   "java_sha256": "1c7528388db381c91d8278329f798e537beb82ff31fa63c2e96b8f2dfbafe53c",

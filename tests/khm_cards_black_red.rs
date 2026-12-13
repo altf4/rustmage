@@ -12,6 +12,8 @@ mod creatures_and_removal;
 mod graveyard;
 #[path = "khm_cards_black_red/red_magic.rs"]
 mod red_magic;
+#[path = "khm_cards_black_red/snow_and_triggers.rs"]
+mod snow_and_triggers;
 
 use rustmage_core::{cards::*, engine::*};
 use support::*;

@@ -4,7 +4,7 @@
   "oracle_id": "d42ecab7-f6ce-4e50-97de-7aa1ced64ebe",
   "facts_sha256": "0e50ba8ce83e0b87665b6fd00999bb277ade4a7b83a22e9e06252ef1709d7908",
   "physical_metadata_sha256": "c6871d79a2fd5463707d313e4262ca44e00610116c38a0c465b5e492dfda7e7b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HailstormValkyrie.java",
   "java_sha256": "f7e94bfdfe90fd96f81fcf08130f2d3da9ea28ea74ec5eb374ba15e7ea1c4593",

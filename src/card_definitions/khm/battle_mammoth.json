@@ -4,7 +4,7 @@
   "oracle_id": "7a6db509-7ef4-483c-b8a0-62a4f3e16ef9",
   "facts_sha256": "f76eabc6f8b2e8967d5ad560bd721666571217b679cf609b4575b25705f2c2a7",
   "physical_metadata_sha256": "b983db0632f3da617de2099ab4d03d844152cf0143b5cc00c346ac98105ba9ca",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BattleMammoth.java",
   "java_sha256": "b17b7d1b3236e47fc937c6ec8648f08e785585f78c2c75742f6c37399c83e9fb",

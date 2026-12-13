@@ -4,7 +4,7 @@
   "oracle_id": "0ff7440b-b831-40a9-81c4-99d77bf93b8d",
   "facts_sha256": "e81a11e327ec25a1f8aa6889ef13e6b699ff867b0d69b81cf60ace8ab590aaef",
   "physical_metadata_sha256": "99602cf0cb384ddf8d8b09de3539caad5b36de050a377b686e176111f47bfb66",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DreamDevourer.java",
   "java_sha256": "d27b5dc0d8cf5b79920ddef506e2c464866b78179ad0c3ee569c5bd4d66cf243",
