@@ -51,14 +51,19 @@ fn remembered_token_counts_are_sampled_after_all_as_entry_sacrifices() {
     cast(&mut game, spell, None);
     act(&mut game, Action::Pass);
     act(&mut game, Action::Pass);
+    assert_eq!(
+        game.observe(p).entry_devour.unwrap().candidates,
+        [game.object_ref(land)]
+    );
     let root = game.snapshot();
     for sacrifice in [false, true] {
         game.restore(&root).unwrap();
         if sacrifice {
             let object = game.object_ref(land);
             act(&mut game, Action::ChooseEntryDevour { object });
+        } else {
+            act(&mut game, Action::FinishEntryDevour);
         }
-        act(&mut game, Action::FinishEntryDevour);
         settle(&mut game);
         let entrant = game
             .state

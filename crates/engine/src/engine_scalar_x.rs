@@ -818,9 +818,7 @@ impl Game {
                 .cast_event
                 .as_ref()
                 .map_or(0, |e| u128::from(e.mana_value)),
-            AmountValue::ControllerLibrarySize => {
-                self.state.players[item.controller.index()].library.len() as u128
-            }
+            AmountValue::ControllerLibrarySize => self.library_card_count(item.controller) as u128,
             AmountValue::CastOrCopySpellManaValue => match item.event_object.as_deref() {
                 Some(EventObjectView {
                     facts: EventObjectFacts::InstantSorcerySpell { mana_value, .. },

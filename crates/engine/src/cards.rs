@@ -1921,6 +1921,12 @@ pub enum SearchDestination {
     OpponentChosenShuffleRestHand {
         shuffle: u16,
     },
+    /// The opponent chooses cards to shuffle. The other revealed cards enter together.
+    OpponentChosenShuffleRestBattlefield {
+        shuffle: u16,
+    },
+    /// Keep the revealed search results in their current zone for following instructions.
+    RememberRevealed,
     BattlefieldIfManaValueAtMostElseHand(u64),
     BattlefieldIfLandElseHand,
     /// An Aura may enter only attached to the effect's exact source.
@@ -2154,6 +2160,11 @@ pub enum EffectChoiceKind {
         life: u16,
     },
     RememberedEntrantCounter(CounterKind),
+    /// Assign a revealed library search result to the indicated battlefield controller.
+    DeployRevealedSearchResult {
+        to_opponent: bool,
+        tapped: bool,
+    },
     /// Sacrifice one controlled permanent of greatest mana value among matching kinds.
     SacrificeGreatestManaValue,
     ExileGraveyard,
@@ -3852,6 +3863,9 @@ pub enum Instruction {
     SearchTwoQualitiesToHand(&'static [SearchFilter; 2]),
     /// Distinct-name search capped by the triggering entry's chosen X.
     SearchDifferentNamesChosenX(SearchSpec),
+    /// Search library and graveyard for differently named creatures with mana value at most X.
+    SearchLibraryGraveyardCreaturesDifferentNamesUpToX(SearchSpec),
+    PutRemainingRevealedSearchInHand,
     /// One private search whose selected cards must fill distinct color roles.
     SearchDistinctColors {
         spec: SearchSpec,

@@ -532,6 +532,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GraveyardCardsCannotBeTargeted
                             | crate::cards::StaticAbilityFragment::GraveyardPermanentEntryProhibited
                             | crate::cards::StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
+                            | crate::cards::StaticAbilityFragment::ControllerCannotCastPermanentSpells
                             | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }
                             | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceLifeCost(_)
                             | crate::cards::StaticAbilityFragment::SpellCostPerTarget { .. }

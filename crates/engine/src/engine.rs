@@ -4606,6 +4606,8 @@ pub struct SearchChoiceView {
     pub distinct_colors: u8,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub distinct_powers: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub include_graveyard: bool,
     pub minimum: u64,
     pub maximum: u64,
     pub destination: crate::SearchDestination,
@@ -5271,6 +5273,8 @@ pub struct Observation {
     pub recovery_choice: Option<RecoveryChoiceView>,
     pub milled_choice: Option<MilledSelectionView>,
     pub search_choice: Option<SearchChoiceView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub revealed_search_cards: Vec<ObjectView>,
     pub search_distribution: Option<SearchDistributionView>,
     pub search_destination_choice: Option<SearchDestinationChoiceView>,
     pub effect_choice: Option<EffectChoiceView>,
@@ -7108,6 +7112,7 @@ impl Game {
                             | EffectChoiceKind::CounterDistribution { .. }
                             | EffectChoiceKind::CounterDistributionForPlayer { .. }
                             | EffectChoiceKind::RememberedEntrantCounter(_)
+                            | EffectChoiceKind::DeployRevealedSearchResult { .. }
                             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
                             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
                             | EffectChoiceKind::KeepNonlandThenReturnOthers
@@ -9105,7 +9110,7 @@ impl Game {
                 } else if let Some(selected) = &choice.distributed {
                     if let Some(cohort) = &choice.shuffle_cohort {
                         return cohort.iter().copied().any(|object| {
-                            self.exact_search_shuffle_card(player.other(), object)
+                            choice.exact_revealed_card(self, player.other(), object)
                                 && !selected.contains(&object.card)
                                 && emit(Action::ChooseSearchShuffle { object })
                         });
@@ -9131,7 +9136,7 @@ impl Game {
                     if u64::try_from(choice.selected.len()).expect("search length")
                         < choice.spec.maximum
                     {
-                        for &card in &s.players[player.index()].library {
+                        for card in choice.searchable_cards(self, player) {
                             if s.objects[card as usize].is_card()
                                 && self.card_search_filter_matches(choice.spec.filter, player, card)
                                 && !choice.selected.contains(&card)
@@ -10503,7 +10508,8 @@ impl Game {
                 if during_resolution {
                     let free = self.state.resolution_free_casts.as_mut().unwrap();
                     if free.casts_remaining.is_some() || free.remaining_mana_value.is_some() {
-                        free.pending_cast = Some((item.id, item.source.expect("casting source").object));
+                        free.pending_cast =
+                            Some((item.id, item.source.expect("casting source").object));
                     }
                     self.isolate_linked_paid_resolution_cast(&mut item);
                 }
@@ -16226,6 +16232,7 @@ impl Game {
                     }
                     sequence
                 }),
+            revealed_search_cards: self.revealed_search_cards().map(|r| query.object_view(r.card)).collect(),
             search_choice: if owns_choice && matches!(s.pending, Pending::EffectSearch { .. }) {
                 s.resolving
                     .as_ref()
@@ -16235,16 +16242,15 @@ impl Game {
                         filter: choice.spec.filter,
                         distinct_colors: choice.distinct_colors,
                         distinct_powers: choice.distinct_powers,
+                        include_graveyard: choice.include_graveyard,
                         minimum: choice.minimum,
                         maximum: choice.spec.maximum,
                         destination: choice.spec.destination,
                         tapped: choice.spec.tapped,
                         reveal: choice.spec.reveal,
-                        cards: s.players[choice_player.index()]
-                            .library
-                            .iter()
-                            .filter(|&&id| s.objects[id as usize].is_card())
-                            .map(|&id| query.object_view(id))
+                        cards: choice.searchable_cards(self, choice_player)
+                            .filter(|&id| s.objects[id as usize].is_card())
+                            .map(|id| query.object_view(id))
                             .collect(),
                         selected: choice.selected.clone(),
                     })
@@ -16273,18 +16279,20 @@ impl Game {
                 .and_then(|r| r.search.as_ref())
                 .and_then(|choice| {
                     let assigned = choice.distributed.as_ref()?;
-                    if let crate::SearchDestination::OpponentChosenShuffleRestHand { shuffle } =
+                    if let crate::SearchDestination::OpponentChosenShuffleRestHand { shuffle } | crate::SearchDestination::OpponentChosenShuffleRestBattlefield { shuffle } =
                         choice.spec.destination
                     {
                         let player = self.semantic_actor()?;
                         let cohort = choice.shuffle_cohort.as_ref()?;
                         return Some(SearchDistributionView {
                             player,
-                            battlefield_count: 0,
+                            battlefield_count: if matches!(choice.spec.destination, crate::SearchDestination::OpponentChosenShuffleRestBattlefield { .. }) {
+                                cohort.len().saturating_sub(usize::from(shuffle)) as u16
+                            } else { 0 },
                             candidates: cohort
                                 .iter()
                                 .filter(|&&object| {
-                                    self.exact_search_shuffle_card(player.other(), object)
+                                    choice.exact_revealed_card(self, player.other(), object)
                                 })
                                 .map(|object| query.object_view(object.card))
                                 .collect(),

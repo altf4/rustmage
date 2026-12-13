@@ -465,6 +465,13 @@ impl Game {
                     .iter()
                     .any(|&filter| self.battlefield_filter_matches(filter, subject, object.card));
         }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::DeployRevealedSearchResult { .. }
+        ) {
+            return !choice.selected[player.index()].contains(&object)
+                && self.revealed_search_cards().any(|r| r == object);
+        }
         if matches!(choice.kind, EffectChoiceKind::RememberedEntrantCounter(_)) {
             return self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object
@@ -2904,6 +2911,27 @@ impl Game {
                 self.state.pending = Pending::EffectChoice { player };
                 return true;
             }
+        }
+        if let EffectChoiceKind::DeployRevealedSearchResult {
+            to_opponent,
+            tapped,
+        } = choice.kind
+        {
+            let owner = self.state.resolving.as_ref().unwrap().item.controller;
+            let moves = choice.selected[owner.index()]
+                .iter()
+                .copied()
+                .filter(|&r| self.exact_search_shuffle_card(owner, r))
+                .map(|r| {
+                    let mut movement = self.entry_move(r.card, Zone::Battlefield, tapped);
+                    movement.controller = if to_opponent { owner.other() } else { owner };
+                    movement.public_origin = true;
+                    movement
+                })
+                .collect();
+            self.state.resolving.as_mut().unwrap().choice = None;
+            self.stage_entries(moves, None);
+            return false;
         }
         if choice.kind == EffectChoiceKind::OrderExiledTypeReplacements {
             let choice = self

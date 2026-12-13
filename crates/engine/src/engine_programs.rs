@@ -6622,7 +6622,8 @@ impl Game {
                         if matches!(instruction, Instruction::ProhibitPlayersCastingThisTurn(_)) {
                             self.state.player_casting_prohibited[player.index()] = true;
                         } else {
-                            self.state.players[player.index()].planeswalker_loyalty_prohibited = true;
+                            self.state.players[player.index()].planeswalker_loyalty_prohibited =
+                                true;
                         }
                     }
                 }
@@ -13395,6 +13396,7 @@ impl Game {
                             entry_counters: &[],
                             minimum: 0,
                             different_names: false,
+                            include_graveyard: false,
                             distinct_colors: 0,
                             distinct_powers: false,
                             paired_qualities: None,
@@ -13422,6 +13424,7 @@ impl Game {
                             entry_counters: &[],
                             minimum: 0,
                             different_names: false,
+                            include_graveyard: false,
                             distinct_colors: 0,
                             distinct_powers: false,
                             paired_qualities: Some(roles),
@@ -13452,7 +13455,8 @@ impl Game {
                 | Instruction::SearchTargetPlayerMovedCount(spec)
                 | Instruction::SearchRequired(spec)
                 | Instruction::SearchDifferentNames(spec)
-                | Instruction::SearchDifferentNamesChosenX(spec) => {
+                | Instruction::SearchDifferentNamesChosenX(spec)
+                | Instruction::SearchLibraryGraveyardCreaturesDifferentNamesUpToX(spec) => {
                     let mut spec = spec;
                     let distinct_colors =
                         if let Instruction::SearchDistinctColors { colors, .. } = instruction {
@@ -13463,7 +13467,13 @@ impl Game {
                         } else {
                             0
                         };
-                    if matches!(instruction, Instruction::SearchCreaturesUpToChosenX(_)) {
+                    let include_graveyard = matches!(
+                        instruction,
+                        Instruction::SearchLibraryGraveyardCreaturesDifferentNamesUpToX(_)
+                    );
+                    if include_graveyard
+                        || matches!(instruction, Instruction::SearchCreaturesUpToChosenX(_))
+                    {
                         assert_eq!(
                             spec.filter,
                             crate::SearchFilter::Creature,
@@ -13585,11 +13595,13 @@ impl Game {
                                 _ => &[],
                             },
                             minimum,
-                            different_names: matches!(
-                                instruction,
-                                Instruction::SearchDifferentNames(_)
-                                    | Instruction::SearchDifferentNamesChosenX(_)
-                            ),
+                            include_graveyard,
+                            different_names: include_graveyard
+                                || matches!(
+                                    instruction,
+                                    Instruction::SearchDifferentNames(_)
+                                        | Instruction::SearchDifferentNamesChosenX(_)
+                                ),
                             distinct_colors,
                             distinct_powers: matches!(
                                 instruction,
@@ -13603,6 +13615,9 @@ impl Game {
                         }));
                     self.state.pending = Pending::EffectSearch { player };
                     return;
+                }
+                Instruction::PutRemainingRevealedSearchInHand => {
+                    self.put_remaining_revealed_search_in_hand()
                 }
                 Instruction::ShuffleAfterSearches => {
                     if std::mem::take(
@@ -13644,6 +13659,7 @@ impl Game {
                             entry_counters: &[],
                             minimum: 0,
                             different_names: false,
+                            include_graveyard: false,
                             distinct_colors: 0,
                             distinct_powers: false,
                             paired_qualities: None,

@@ -1337,9 +1337,7 @@ impl Game {
             AmountValue::OpponentCreaturesExiledThisTurn => u128::from(
                 self.state.players[owner.other().index()].controlled_creatures_exiled_this_turn,
             ),
-            AmountValue::ControllerLibrarySize => {
-                self.state.players[owner.index()].library.len() as u128
-            }
+            AmountValue::ControllerLibrarySize => self.library_card_count(owner) as u128,
             AmountValue::ControllerHandDeficit(n) => {
                 u128::from(n).saturating_sub(self.hand_count(owner) as u128)
             }
