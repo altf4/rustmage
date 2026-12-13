@@ -521,7 +521,7 @@ fn ecl_copy_entry_back_face_mana_purpose_is_frozen_and_empty_copy_batches_do_not
     let mut request = item.clone();
     request.targets = vec![g.bind_target(Target::Card(native))];
     let saved = g.snapshot();
-    g.copy_target_to_controlled_cohort(&request, true);
+    g.copy_target_to_controlled_cohort(&request, temporary_copy::ControlledCopyCohort::Nonlands);
     assert_eq!(g.snapshot(), saved);
 }
 fn typed_permanent_spell_copy(
