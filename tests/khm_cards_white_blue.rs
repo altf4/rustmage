@@ -6,6 +6,8 @@ mod support;
 mod combat;
 #[path = "khm_cards_white_blue/foretell.rs"]
 mod foretell;
+#[path = "khm_cards_white_blue/snow.rs"]
+mod snow;
 
 fn until(
     g: &mut rustmage_core::engine::Game,

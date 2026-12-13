@@ -4,7 +4,7 @@
   "oracle_id": "c66dc0d3-b98c-40a2-be35-e455b4658828",
   "facts_sha256": "7f272f0a949e4a47c0e377a7fe9d002a6d3a94f9c46eae76e8062e5695bfd30c",
   "physical_metadata_sha256": "71885010cae96f17f4acaaa5709d2dfd003dacd01880d98f0694ad40bd9251fa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AvalancheCaller.java",
   "java_sha256": "54093b8f3a25d8fa91159918ea6b492691efc8061dd7257eea03cba22a6a55ec",
@@ -186,7 +186,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/snow.rs",
   "scryfall_reference": {
     "scryfall_id": "89cef049-6a47-4264-b2bc-b9d291a09c4c",
     "set": "khm",

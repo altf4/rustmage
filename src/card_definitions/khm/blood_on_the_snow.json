@@ -4,7 +4,7 @@
   "oracle_id": "45f386ba-ad62-4c0e-b6ad-ae02ca8f2bec",
   "facts_sha256": "b10207e9a5ab54b6958c6102a9142a1c2d7733b178ff7b15ba022ef088ec1279",
   "physical_metadata_sha256": "6d81801e02c70b48130bf7b1f53515089bde98e68638c5b7be69256277b6b775",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodOnTheSnow.java",
   "java_sha256": "39dc9870f232310f9929c15c3d7e6cf1f1fd9e3b7621a95cd09a6d29f318f472",
@@ -176,7 +176,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/snow.rs",
   "scryfall_reference": {
     "scryfall_id": "d8606f40-0af4-443b-a413-a88dc3e8f32e",
     "set": "khm",

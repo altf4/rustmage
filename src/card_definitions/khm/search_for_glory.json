@@ -4,7 +4,7 @@
   "oracle_id": "fab29bc7-1f0a-4df4-b8f1-c008ce5583d2",
   "facts_sha256": "b0162a797b55e2bcc2d1af4a24f1078cfd420db4229761e714c0a597ddef3e5d",
   "physical_metadata_sha256": "139588c79e676466ef26477e37ae87b1a0c83116b8fceefd7aa3c145e9af0bad",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SearchForGlory.java",
   "java_sha256": "efa61252e990d6414d08cb1daec1872d3da67b81589026b7c9c13050543c4347",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/snow.rs",
   "scryfall_reference": {
     "scryfall_id": "b65c215d-562d-4c7c-bc9f-b1d741050158",
     "set": "khm",

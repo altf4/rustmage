@@ -4,7 +4,7 @@
   "oracle_id": "85aedc9f-df35-49bc-88c8-23efda9a4b1b",
   "facts_sha256": "2f8e923917093a347b55e0317ca822de16c4c056f417075fe6d48935a3fd651b",
   "physical_metadata_sha256": "3a443345980dcad316958529c4f486cb2314ea26dee27074b890a09b13486855",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FrostAugur.java",
   "java_sha256": "2a8779dd675b9837fb59c235916f1ab907034bcd99f37b2b9a6d8024b594e595",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/snow.rs",
   "scryfall_reference": {
     "scryfall_id": "a2ae592f-caf6-445a-970b-f8101998e657",
     "set": "khm",

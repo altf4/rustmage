@@ -4,7 +4,7 @@
   "oracle_id": "9bdd68e7-7787-4579-a128-09e78fdbf0e2",
   "facts_sha256": "f3badb67d921815ac1e714ee51361a96a6486841e9496b2705be52d5d900246b",
   "physical_metadata_sha256": "29cff3b92420f264859e74da032f5f8c558bcc7451b1e958f8a4e094a5fc7dc0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BergStrider.java",
   "java_sha256": "dbfec1a5fd5e6753e9345a1ca37f4244372fc2f5b0dc3afd3151b20c1326cf59",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/snow.rs",
   "scryfall_reference": {
     "scryfall_id": "f3567bdc-450e-4481-9349-a80fe52fe431",
     "set": "khm",

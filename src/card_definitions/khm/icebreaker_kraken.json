@@ -4,7 +4,7 @@
   "oracle_id": "01590ff3-34fa-47aa-b5da-f0b8c1b031c6",
   "facts_sha256": "93fc70e51fd2f60bb66bb8738dfe4b79a022eb4d3d2f298be8348339ec072a23",
   "physical_metadata_sha256": "aab361fc04875678937f96125b3bac850d2b46bbc18dd2a2227066bb015f10ff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IcebreakerKraken.java",
   "java_sha256": "a7981b9b48852dee2cdbf56e1673b8b816a4183a4643ca427a8c5fbfccb186ac",
@@ -166,7 +166,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/snow.rs",
   "scryfall_reference": {
     "scryfall_id": "f1fdb9bb-09a2-4ff7-bcd4-35ea33c1b752",
     "set": "khm",

@@ -4,7 +4,7 @@
   "oracle_id": "784c039d-a9b2-4b22-a937-c8f7b475e96a",
   "facts_sha256": "825550de55cdea0366d155ddea1de72c819d7d2e83044dbf5672cdd96767ca1a",
   "physical_metadata_sha256": "f129fc8bf65b01e76ec72c4406a6596e207be7fa39e6c93977524153e963cda8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AscendantSpirit.java",
   "java_sha256": "53b04e511b8cca0d5e808f38cf6de3ffab4c5e5d65f14f69b8b3b18fb3931219",
@@ -316,7 +316,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/snow.rs",
   "scryfall_reference": {
     "scryfall_id": "ea56de43-c0fd-4627-846d-41a962b95f17",
     "set": "khm",

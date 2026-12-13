@@ -4,7 +4,7 @@
   "oracle_id": "0507a9d2-cbad-4a7b-b888-fbd5ac1ed02f",
   "facts_sha256": "bb3a12bae31c06b211706a25f9e8e1b8527236b597da4e49effc21eda5580098",
   "physical_metadata_sha256": "1d14eaa760a0c362530c2348dc9eebd435428fcae2870f391e7152b3bfb471db",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KarfellHarbinger.java",
   "java_sha256": "28c4bc26c1c39357ddeb2f2837b0ab0362a8a53d411001aed9451b88d2bfa706",
@@ -261,7 +261,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/snow.rs",
   "scryfall_reference": {
     "scryfall_id": "4911016c-b92a-47cc-9553-b424d7be196a",
     "set": "khm",

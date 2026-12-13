@@ -4,7 +4,7 @@
   "oracle_id": "0363363b-a538-4cf6-ae6b-6b45cdabd99a",
   "facts_sha256": "956e94c90d187382c643c4252f61725df06f8708517a6a10729d1cf9d9ae9112",
   "physical_metadata_sha256": "a02073d99621e8a76b4e947d53c35b1c23ae896fe8efcbc64b3bccf0a5673746",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FrostpeakYeti.java",
   "java_sha256": "f61387aa8cfcc59fb33a7017711238765bd89e8c2b7b68d39734df919e7cc96e",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/snow.rs",
   "scryfall_reference": {
     "scryfall_id": "3f406ce3-dce1-42d3-b76c-8e8c4b2770cb",
     "set": "khm",

@@ -4,7 +4,7 @@
   "oracle_id": "0d9df234-520c-40aa-a37d-070181cf695c",
   "facts_sha256": "2d2eeb857a5d38fc46628ce4906cf73771d311c29e5e99f7081780f48bc79084",
   "physical_metadata_sha256": "a4c72703612bc9a5dc4577bab3115bcde828659bd77fdd322384ad9c6bbcd1a3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GravenLore.java",
   "java_sha256": "8ae9c768795d8ba0613cea942f99a811902fcae8cb2479cd87598903108db9d2",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/snow.rs",
   "scryfall_reference": {
     "scryfall_id": "e4386e5c-32b1-4096-a93f-fedd1a4801fc",
     "set": "khm",
