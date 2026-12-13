@@ -244,6 +244,12 @@ fn kayas_emblem_offers_each_owned_zone_in_private_at_its_controllers_upkeep() {
         }
         let cast = branch.state.stack.last().unwrap().cast.unwrap();
         assert_eq!((cast.origin, cast.payment), (origin, [0; 6]));
+        assert!(
+            branch.legal_actions().iter().all(|action| {
+                matches!(action, Action::FinishResolutionCasts | Action::Concede)
+            })
+        );
+        replay(&mut branch, Action::FinishResolutionCasts);
         settle(&mut branch);
         assert_eq!(branch.object_view(id).zone, Zone::Battlefield);
     }
