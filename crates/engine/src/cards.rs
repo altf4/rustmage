@@ -1296,6 +1296,8 @@ pub enum ManaRestriction {
     ExceptNonArtifactSpells,
     /// Spells or activated abilities of any source with this subtype.
     SubtypeSpellOrActivation(&'static str),
+    /// Cast a spell of this subtype or activate an ability of a permanent of this subtype.
+    SubtypeSpellOrBattlefieldActivation(&'static str),
     InstantSorcery,
     /// Cast an instant, sorcery, or spell with at least one declared kicker cost.
     InstantSorceryOrKickedSpell,
