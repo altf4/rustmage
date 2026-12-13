@@ -142,6 +142,9 @@ pub struct LibrarySelectionView {
     pub available_colors: Option<u8>,
     pub reveal: bool,
     pub public: bool,
+    /// Each player privately sees their own cards while selection proceeds in turn order.
+    #[serde(skip_serializing_if = "is_false")]
+    pub simultaneous_look: bool,
     pub destination: &'static str,
     pub remainder: &'static str,
 }
@@ -2067,6 +2070,7 @@ impl Game {
             available_colors: f.available_colors,
             reveal: f.spec.reveal,
             public: f.public,
+            simultaneous_look: f.completion == LibrarySelectionCompletion::RevealHandsInTurnOrder,
             destination: match f.destination {
                 _ if f
                     .alternating

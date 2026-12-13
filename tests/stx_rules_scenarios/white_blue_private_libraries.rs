@@ -51,6 +51,13 @@ fn private_looks_are_simultaneous_and_earlier_reveals_are_public_before_either_h
     assert_eq!(game.actor(), Some(active));
     for (seat, group) in [(active, first), (caster, second)] {
         let observation = game.observe(seat);
+        assert!(
+            observation
+                .library_selection
+                .as_ref()
+                .unwrap()
+                .simultaneous_look
+        );
         assert_eq!(
             observation
                 .library_selection

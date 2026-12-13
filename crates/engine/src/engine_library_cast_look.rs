@@ -19,6 +19,9 @@ impl LibraryCastLook {
 #[derive(Clone, Debug, Serialize)]
 pub struct LibraryCastLookView {
     pub player: Player,
+    /// Every card in this casting offer was revealed to both players.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub public: bool,
     /// Zero when the offer uses a bound other than attacking power.
     pub greatest_attacking_power: i128,
     pub cards: Vec<ObjectView>,
@@ -209,6 +212,7 @@ impl Game {
         }
         Some(LibraryCastLookView {
             player: looked.player,
+            public: looked.public,
             greatest_attacking_power: looked.greatest_power,
             cards: looked
                 .objects

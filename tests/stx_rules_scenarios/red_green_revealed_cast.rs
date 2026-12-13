@@ -109,6 +109,7 @@ fn the_first_qualifying_card_is_public_and_only_revealed_uncast_cards_are_random
     let revealed = [legendary, land, costly, hit];
     for viewer in [p, p.other()] {
         let obs = game.observe(viewer);
+        assert!(obs.library_cast_look.as_ref().unwrap().public);
         assert_eq!(
             obs.library_cast_look
                 .unwrap()

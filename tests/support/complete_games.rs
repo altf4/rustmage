@@ -20,6 +20,8 @@ struct Deck {
     id: String,
     name: String,
     cards: Vec<DeckCard>,
+    #[serde(default)]
+    sideboard: Vec<DeckCard>,
 }
 
 #[derive(Deserialize)]
@@ -60,42 +62,61 @@ pub(super) fn members(manifest: &str, expected: usize) -> BTreeMap<String, Strin
     members
 }
 
+struct LoadedDeck<'a> {
+    name: &'a str,
+    cards: Vec<Card>,
+    sideboard: Vec<Card>,
+}
+
 fn load_decks<'a>(
     set: &str,
     workload: &'a Workload,
     members: &BTreeMap<String, String>,
-) -> BTreeMap<&'a str, (&'a str, Vec<Card>)> {
+) -> BTreeMap<&'a str, LoadedDeck<'a>> {
     let mut colors = 0;
+    let load_cards = |rows: &[DeckCard]| {
+        let mut seen = BTreeSet::new();
+        let mut cards = Vec::new();
+        for row in rows {
+            let name = row.name.as_str();
+            assert_eq!(
+                members.get(name),
+                Some(&row.oracle_id),
+                "outside {set}: {name}"
+            );
+            let card = Card::from_name(name).unwrap_or_else(|| panic!("missing {name}"));
+            assert!(card.is_supported(), "gated {name}");
+            assert_eq!(card.info().oracle_id, Some(row.oracle_id.as_str()));
+            assert!(
+                seen.insert(row.oracle_id.as_str()),
+                "duplicate row for {name}"
+            );
+            assert!(row.count > 0, "zero copies of {name}");
+            assert!(
+                card.info()
+                    .deck_limit
+                    .is_none_or(|limit| row.count <= usize::from(limit)),
+                "too many copies of {name}"
+            );
+            cards.extend(std::iter::repeat_n(card, row.count));
+        }
+        cards
+    };
     let decks: BTreeMap<_, _> = workload
         .decks
         .iter()
         .map(|deck| {
-            let mut seen = BTreeSet::new();
-            let mut cards = Vec::new();
-            for row in &deck.cards {
-                let name = row.name.as_str();
-                assert_eq!(
-                    members.get(name),
-                    Some(&row.oracle_id),
-                    "outside {set}: {name}"
-                );
-                let card = Card::from_name(name).unwrap_or_else(|| panic!("missing {name}"));
-                assert!(card.is_supported(), "gated {name}");
-                assert_eq!(card.info().oracle_id, Some(row.oracle_id.as_str()));
-                assert!(
-                    seen.insert(row.oracle_id.as_str()),
-                    "duplicate row for {name}"
-                );
-                assert!(row.count > 0, "zero copies of {name}");
-                assert!(
-                    card.is_basic_land() || row.count <= 4,
-                    "too many copies of {name}"
-                );
-                colors |= card.colors();
-                cards.extend(std::iter::repeat_n(card, row.count));
-            }
+            let cards = load_cards(&deck.cards);
             assert_eq!(cards.len(), 60, "{}", deck.name);
-            (deck.id.as_str(), (deck.name.as_str(), cards))
+            colors |= cards.iter().fold(0, |mask, card| mask | card.colors());
+            (
+                deck.id.as_str(),
+                LoadedDeck {
+                    name: &deck.name,
+                    cards,
+                    sideboard: load_cards(&deck.sideboard),
+                },
+            )
         })
         .collect();
     assert_eq!(colors, 31, "deck list spell colors");
@@ -112,9 +133,24 @@ fn normalized_views(game: &Game) -> Value {
     serde_json::to_value(views).unwrap()
 }
 
+fn private_cast_price(view: &Observation) -> bool {
+    view.resolution_free_casts.as_ref().is_some_and(|offer| {
+        offer.alternative_cost.is_some()
+            && !(offer.origin == Zone::Library
+                && view
+                    .last_library_reveal
+                    .as_ref()
+                    .is_some_and(|reveal| offer.remaining.as_slice() == [reveal.revealed.object]))
+    })
+}
+
 fn has_private_choice(view: &Observation) -> bool {
     view.library_choice.is_some()
-        || view.library_cast_look.is_some()
+        || view
+            .library_cast_look
+            .as_ref()
+            .is_some_and(|look| !look.public)
+        || view.decision == "learn"
         || view.search_choice.is_some()
         || view.hand_choice.is_some()
         || view.mana_payment.is_some()
@@ -126,17 +162,17 @@ fn has_private_choice(view: &Observation) -> bool {
             .library_selection
             .as_ref()
             .is_some_and(|choice| !choice.public)
-        || view
-            .resolution_free_casts
-            .as_ref()
-            .is_some_and(|offer| offer.alternative_cost.is_some())
+        || private_cast_price(view)
 }
 
 fn check_privacy(view: &Observation) {
     assert!(view.actions.is_empty(), "nonactor received legal actions");
     assert!(
         view.library_choice.is_none()
-            && view.library_cast_look.is_none()
+            && view
+                .library_cast_look
+                .as_ref()
+                .is_none_or(|look| look.public)
             && view.search_choice.is_none()
             && view.hand_choice.is_none()
             && view.mana_payment.is_none()
@@ -144,19 +180,43 @@ fn check_privacy(view: &Observation) {
                 .effect_choice
                 .as_ref()
                 .is_none_or(|choice| choice.inspected_cards.is_none())
-            && view
-                .resolution_free_casts
-                .as_ref()
-                .is_none_or(|offer| offer.alternative_cost.is_none()),
+            && !private_cast_price(view),
         "nonactor saw a private choice during {}",
         view.decision
     );
     if let Some(choice) = &view.library_selection
         && !choice.public
     {
-        assert!(
-            choice.remaining.is_empty() && choice.candidates.is_empty() && choice.bottom.is_empty()
-        );
+        if choice.simultaneous_look {
+            assert!(
+                choice
+                    .remaining
+                    .iter()
+                    .chain(&choice.bottom)
+                    .chain(&choice.selected)
+                    .all(|object| object.owner == view.viewer && object.zone == Zone::Library)
+            );
+            assert!(choice.candidates.iter().all(|candidate| {
+                choice
+                    .remaining
+                    .iter()
+                    .any(|card| card.reference == *candidate)
+            }));
+        } else {
+            assert!(
+                choice.remaining.is_empty()
+                    && choice.candidates.is_empty()
+                    && choice.bottom.is_empty()
+            );
+        }
+    }
+    if let Some(pools) = &view.owned_outside {
+        assert!(pools[view.viewer.other().index()].is_none());
+    }
+    if let Some(choice) = &view.outside_choice
+        && choice.owner != view.viewer
+    {
+        assert!(choice.pool.is_none() && choice.first.is_none());
     }
     assert!(
         view.objects.iter().all(|object| {
@@ -296,17 +356,37 @@ pub(super) fn run_pair<M: Mechanics>(
         } else {
             [&pairing.p0, &pairing.p1]
         };
-        let (left_name, left_cards) = &decks[left.as_str()];
-        let (right_name, right_cards) = &decks[right.as_str()];
+        let left = &decks[left.as_str()];
+        let right = &decks[right.as_str()];
         let config = Config {
-            decks: [left_cards.clone(), right_cards.clone()],
+            decks: [left.cards.clone(), right.cards.clone()],
             seed: run.seed,
             starting_player: [Player::P0, Player::P1][run.starting_player],
             deck_rules: DeckRules::Constructed,
         };
+        let outside = (!left.sideboard.is_empty() || !right.sideboard.is_empty()).then(|| {
+            OutsideGameConfig {
+                mode: OutsideGameMode::ConstructedSideboard,
+                pools: [left.sideboard.clone(), right.sideboard.clone()],
+            }
+        });
+        let new_game = || {
+            match &outside {
+                Some(pool) => Game::new_with_outside(config.clone(), pool.clone()),
+                None => Game::new(config.clone()),
+            }
+            .unwrap()
+        };
+        let evidence_inputs = |journal: &[(Player, Action)]| {
+            let mut record = json!({ "config": config, "actions": journal });
+            if let Some(pool) = &outside {
+                record["outside_game"] = json!(pool);
+            }
+            record
+        };
         let suffix = if run.swap_decks { "-swapped" } else { "" };
         let label = format!("{pair_index}-{}-{}{suffix}", run.seed, run.starting_player);
-        let mut game = Game::new(config.clone()).unwrap();
+        let mut game = new_game();
         for viewer in [Player::P0, Player::P1] {
             assert!(
                 game.observe(viewer)
@@ -402,23 +482,16 @@ pub(super) fn run_pair<M: Mechanics>(
         if let Err(payload) = played {
             if let Some(dir) = &evidence {
                 let path = dir.join(format!("{label}-failure.json"));
-                std::fs::write(
-                    &path,
-                    serde_json::to_vec_pretty(&json!({
-                        "config": config,
-                        "actions": journal,
-                        "observation": game.observe(game.actor().unwrap_or(Player::P0)),
-                    }))
-                    .unwrap(),
-                )
-                .unwrap();
+                let mut record = evidence_inputs(&journal);
+                record["observation"] = json!(game.observe(game.actor().unwrap_or(Player::P0)));
+                std::fs::write(&path, serde_json::to_vec_pretty(&record).unwrap()).unwrap();
                 eprintln!("{tag} {label} trace {}", path.display());
             }
             std::panic::resume_unwind(payload);
         }
 
         let started = Instant::now();
-        let mut replay = Game::new(config.clone()).unwrap();
+        let mut replay = new_game();
         for (actor, action) in &journal {
             replay.apply(*actor, action.clone()).unwrap();
         }
@@ -446,7 +519,7 @@ pub(super) fn run_pair<M: Mechanics>(
         }
         let mut summary = json!({
             "catalogue": CATALOGUE_VERSION,
-            "pairing": [left_name, right_name],
+            "pairing": [left.name, right.name],
             "seed": run.seed,
             "starting_player": run.starting_player,
             "outcome": game.outcome().unwrap(),
@@ -468,14 +541,11 @@ pub(super) fn run_pair<M: Mechanics>(
         }
         println!("{tag}_COMPLETE_GAME {summary}");
         if let Some(dir) = &evidence {
+            let mut record = evidence_inputs(&journal);
+            record["summary"] = summary;
             std::fs::write(
                 dir.join(format!("{label}.json")),
-                serde_json::to_vec_pretty(&json!({
-                    "summary": summary,
-                    "config": config,
-                    "actions": journal,
-                }))
-                .unwrap(),
+                serde_json::to_vec_pretty(&record).unwrap(),
             )
             .unwrap();
         }
