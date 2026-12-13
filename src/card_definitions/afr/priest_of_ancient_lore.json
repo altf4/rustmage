@@ -1,0 +1,70 @@
+{
+  "name": "Priest of Ancient Lore",
+  "catalogue_id": 8457,
+  "oracle_id": "a89b0fd5-84b2-487c-8b03-e78d97276fd3",
+  "facts_sha256": "4d5f0c2b7c6ea6cac95a2de092a99d87e92f0d10ffa92ed2399f17d972d202a9",
+  "physical_metadata_sha256": "9d4bfb4dd0585d17e26f25a07ca7878a5469078408510de05d8178aeff3f2c0d",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PriestOfAncientLore.java",
+  "java_sha256": "67613e28b6734544fd413dda5f39921d5590141920e4f290f9d33f80e1881155",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "b10caff0-701a-48d8-a943-f947482e795a",
+    "set": "afr",
+    "collector_number": "35",
+    "uri": "https://scryfall.com/card/afr/35/priest-of-ancient-lore?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b10caff0-701a-48d8-a943-f947482e795a",
+    "type_line": "Creature — Dwarf Cleric",
+    "oracle_text_sha256": "f2a379cdfd37db7edb7f142ed5686e28653b8d38de2eea34b7c5a1a77a7e98cd",
+    "response_sha256": "7254029c103a4749995d69eabbbedf9f7999ee2e0fd9f3d6f0e8f0b6fa8da0f7"
+  }
+}

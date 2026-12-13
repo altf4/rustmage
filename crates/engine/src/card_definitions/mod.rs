@@ -43,6 +43,34 @@ impl CardRules {
         static_groups: &[],
     };
     pub const fn checked_effect(&self) -> Effect {
+        let rooms = self.extras.dungeon_rooms;
+        assert!(
+            matches!(self.effect, Effect::Dungeon) != rooms.is_empty(),
+            "only a dungeon has a room graph, and every dungeon needs one"
+        );
+        if !rooms.is_empty() {
+            assert!(
+                rooms.len() == self.triggers.len(),
+                "each room needs its own trigger"
+            );
+            let mut i = 0;
+            while i < rooms.len() {
+                assert!(
+                    !rooms[i].name.is_empty()
+                        && matches!(self.triggers[i].condition, TriggerCondition::DungeonRoom)
+                );
+                let mut edge = 0;
+                while edge < rooms[i].exits.len() {
+                    let next = rooms[i].exits[edge] as usize;
+                    assert!(
+                        next > i && next < rooms.len(),
+                        "dungeon arrows must lead to a later room"
+                    );
+                    edge += 1;
+                }
+                i += 1;
+            }
+        }
         if let Some(copy) = self.extras.entry_copy_options {
             assert!(
                 self.extras.entry_copy.is_some(),
@@ -477,6 +505,7 @@ pub struct CardExtras {
     pub bound_face: Option<DayNight>,
     /// If the game has no designation, it becomes day as this permanent enters.
     pub establishes_day_as_enters: bool,
+    pub dungeon_rooms: &'static [DungeonRoom],
     pub room: Option<&'static RoomSpec>,
     /// Static ability lines that apply only while this exact source is solved.
     pub solved_static_groups: &'static [u16],
@@ -500,6 +529,8 @@ pub struct CardExtras {
     pub cast_graveyard_minimum: u8,
     /// Cannot cast this spell during the caster's first three turns.
     pub cast_after_first_three_turns: bool,
+    /// A restriction on casting this face from any zone, including during resolution.
+    pub self_cast_guard: StepGuard,
     pub prepared_spell: Option<Card>,
     pub enters_prepared: bool,
     pub prepared_identity: Option<&'static str>,
@@ -532,6 +563,8 @@ pub struct CardExtras {
     pub activation_subtype_discounts: &'static [(u16, &'static str)],
     pub activation_other_subtype_discounts: &'static [(u16, &'static str)],
     pub activation_put_counters: &'static [(u16, CounterKind, u64)],
+    /// Optionally reveal this hand subtype, or already control it, to enter with a counter.
+    pub entry_reveal_counter: Option<(&'static str, CounterKind)>,
     pub fixed_entry_counters: &'static [(CounterKind, u64)],
     pub battle_defense: u64,
     pub as_turned_face_up_counters: &'static [(CounterKind, TurnUpCounterAmount)],
@@ -690,6 +723,7 @@ impl CardExtras {
         as_transform: None,
         bound_face: None,
         establishes_day_as_enters: false,
+        dungeon_rooms: &[],
         room: None,
         solved_static_groups: &[],
         room_parent: None,
@@ -704,6 +738,7 @@ impl CardExtras {
         cast_controlled_subtype: None,
         cast_graveyard_minimum: 0,
         cast_after_first_three_turns: false,
+        self_cast_guard: StepGuard::Always,
         prepared_spell: None,
         enters_prepared: false,
         prepared_identity: None,
@@ -725,6 +760,7 @@ impl CardExtras {
         activation_subtype_discounts: &[],
         activation_other_subtype_discounts: &[],
         activation_put_counters: &[],
+        entry_reveal_counter: None,
         fixed_entry_counters: &[],
         battle_defense: 0,
         as_turned_face_up_counters: &[],

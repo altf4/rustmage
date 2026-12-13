@@ -47,8 +47,7 @@ pub(super) fn controlled_exile_group_candidate<W: ability_world::CharacteristicW
     actor: Player,
     source: ObjectRef,
     object: ObjectRef,
-    all_kinds: u16,
-    or_subtype: &str,
+    kind: EffectChoiceKind,
 ) -> bool {
     let controlled = |reference: ObjectRef| {
         let current = world.object(reference.card);
@@ -59,10 +58,49 @@ pub(super) fn controlled_exile_group_candidate<W: ability_world::CharacteristicW
     source != object
         && controlled(source)
         && controlled(object)
-        && (world.kinds(object.card) & all_kinds == all_kinds
-            || world
-                .subtypes(object.card)
-                .has(world.definition(object.card), or_subtype))
+        && match kind {
+            EffectChoiceKind::ExileSourceAndOtherPermanents {
+                all_kinds,
+                or_subtype,
+                ..
+            } => {
+                world.kinds(object.card) & all_kinds == all_kinds
+                    || world
+                        .subtypes(object.card)
+                        .has(world.definition(object.card), or_subtype)
+            }
+            EffectChoiceKind::ExileSourceAndNamedArtifacts(names) => {
+                world.kinds(object.card) & 16 != 0
+                    && names
+                        .iter()
+                        .any(|name| crate::card_names::same_name(world.name(object.card), name))
+            }
+            _ => false,
+        }
+}
+
+/// Match the reserved permanents to distinct required names. This also accepts a
+/// legal incomplete choice while another component of the activation is paid.
+pub(super) fn named_exile_group_matches<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    kind: EffectChoiceKind,
+    chosen: &[ObjectRef],
+) -> bool {
+    let EffectChoiceKind::ExileSourceAndNamedArtifacts([first, second]) = kind else {
+        return true;
+    };
+    let named =
+        |object: ObjectRef, name: &str| crate::card_names::same_name(world.name(object.card), name);
+    match chosen {
+        [] => true,
+        [one] => named(*one, first) || named(*one, second),
+        [one, two] => {
+            one != two
+                && ((named(*one, first) && named(*two, second))
+                    || (named(*one, second) && named(*two, first)))
+        }
+        _ => false,
+    }
 }
 
 pub(super) fn named_graveyard_exile_candidate<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -284,15 +322,11 @@ impl Game {
         if spec.kind.chooses_cost_creature() {
             return chosen_cost_creature_matches(world, actor, object, spec.kind);
         }
-        if let EffectChoiceKind::ExileSourceAndOtherPermanents {
-            all_kinds,
-            or_subtype,
-            ..
-        } = spec.kind
-        {
-            return controlled_exile_group_candidate(
-                world, actor, source, object, all_kinds, or_subtype,
-            );
+        if matches!(
+            spec.kind.payment_kind(),
+            EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
+        ) {
+            return controlled_exile_group_candidate(world, actor, source, object, spec.kind);
         }
         if let EffectChoiceKind::ExileSourceAndNamed { name, .. } = spec.kind {
             return named_graveyard_exile_candidate(world, actor, source, object, name);
@@ -895,6 +929,9 @@ impl Game {
         chosen: &[ObjectRef],
         amount: usize,
     ) -> bool {
+        if !named_exile_group_matches(self, spec.kind, chosen) {
+            return false;
+        }
         if chosen.len() == amount {
             return self.can_fund_cost_group(goal, purpose, spec, chosen);
         }
@@ -1581,12 +1618,14 @@ impl Game {
                 !group[..index].contains(&r)
                     && self.additional_candidate(spec, a.item.controller, source, r)
             }));
+            assert!(named_exile_group_matches(self, spec.kind, group));
             let mut cards = group.iter().map(|r| r.card).collect::<Vec<_>>();
-            if matches!(
-                spec.kind,
-                EffectChoiceKind::ExileSourceAndNamed { .. }
-                    | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
-            ) {
+            if matches!(spec.kind, EffectChoiceKind::ExileSourceAndNamed { .. })
+                || matches!(
+                    spec.kind.payment_kind(),
+                    EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
+                )
+            {
                 self.refresh_local_source_quantities(&mut a.item);
                 cards.insert(0, source.card);
             }
@@ -1598,15 +1637,16 @@ impl Game {
                 self.remember_linked_exile_events(&a.item, &events);
             }
             if matches!(
-                spec.kind,
+                spec.kind.payment_kind(),
                 EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
             ) {
+                let include_source =
+                    matches!(spec.kind, EffectChoiceKind::ExileSourceAndNamedArtifacts(_));
                 a.item.set_reflexive_action_objects(
                     events
                         .iter()
                         .filter(|event| {
-                            event.before.id != source.card
-                                && event.was_card
+                            (include_source || event.before.id != source.card && event.was_card)
                                 && event.moved
                                 && event.destination == Zone::Exile
                         })
@@ -1712,22 +1752,8 @@ impl Game {
         match spec.kind.payment_kind() {
             EffectChoiceKind::ChooseControlledOrWarpedCreature
             | EffectChoiceKind::ChooseControlledOrRevealCreature => {
-                let view = self.object_view(object.card);
-                let facts = if view.zone == Zone::Hand {
-                    EventObjectFacts::RevealedCostCreature {
-                        card: view.card,
-                        power: view.power,
-                    }
-                } else {
-                    EventObjectFacts::ChosenCostCreaturePower(view.power)
-                };
-                a.item.set_event_object(EventObjectView {
-                    object,
-                    facts,
-                    semantic_objects: None,
-                    conniver_creature: None,
-                    subtype_lki: None,
-                });
+                a.item
+                    .set_event_object(self.chosen_cost_power_event(object));
             }
             EffectChoiceKind::BlightCost(amount) => {
                 self.blight_counters(
@@ -1755,6 +1781,7 @@ impl Game {
             EffectChoiceKind::Blight(_)
             | EffectChoiceKind::BlightXCost
             | EffectChoiceKind::DrawChosenCreatureToxic
+            | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
             | EffectChoiceKind::KeepSharedCreatureTypes
             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
             | EffectChoiceKind::DeployAttachmentToSource
@@ -1829,6 +1856,7 @@ impl Game {
             | EffectChoiceKind::ExileGraveyardCards(_)
             | EffectChoiceKind::ExileGraveyardRange { .. }
             | EffectChoiceKind::ExileSourceAndNamed { .. }
+            | EffectChoiceKind::ExileSourceAndNamedArtifacts(_)
             | EffectChoiceKind::ExileGraveyardSymbols { .. }
             | EffectChoiceKind::ExileGreatestManaValue
             | EffectChoiceKind::SacrificeGreatestManaValue
@@ -1876,8 +1904,11 @@ impl Game {
             | EffectChoiceKind::OrderTransformations(_)
             | EffectChoiceKind::OrderExiledTypeReplacements
             | EffectChoiceKind::SacrificeMatchingCardTypes(_)
+            | EffectChoiceKind::SacrificeDistinctCardTypes(_)
+            | EffectChoiceKind::SacrificeUnlessLoseLife { .. }
             | EffectChoiceKind::HandCreatures { .. }
             | EffectChoiceKind::ReturnToHandCounting
+            | EffectChoiceKind::ReturnTargetPlayersCreatures
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
@@ -1912,15 +1943,7 @@ impl Game {
             EffectChoiceKind::ExileGraveyard
             | EffectChoiceKind::ExileControlled
             | EffectChoiceKind::ExileFromHand => {
-                if spec.kind == EffectChoiceKind::ExileGraveyard
-                    && a.item.program().is_some_and(|(_, program)| {
-                        program.iter().any(|instruction| match instruction {
-                            Instruction::DamageBattlefieldScaled { amount, .. } => {
-                                amount.any_leaf(|leaf| leaf == AmountValue::ChosenCostCreaturePower)
-                            }
-                            _ => false,
-                        })
-                    })
+                if spec.kind == EffectChoiceKind::ExileGraveyard && a.item.uses_chosen_cost_power()
                 {
                     a.item.set_event_object(EventObjectView {
                         object,

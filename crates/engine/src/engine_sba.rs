@@ -19,6 +19,7 @@ pub(super) struct SbaBatch {
     detached: Vec<ObjectRef>,
     pairs: Vec<(ObjectRef, u64)>,
     lost: [bool; 2],
+    completed_dungeons: [bool; 2],
     pub groups: Vec<LegendGroup>,
     pub roles: Vec<RoleGroupView>,
 }
@@ -33,6 +34,7 @@ impl SbaBatch {
             || !self.groups.is_empty()
             || !self.roles.is_empty()
             || self.lost.iter().any(|&lost| lost)
+            || self.completed_dungeons != [false; 2]
     }
 
     pub fn bytes(&self) -> usize {
@@ -180,6 +182,7 @@ impl Game {
             groups: Vec::new(),
             roles: Vec::new(),
             lost: self.state_based_game_losses(),
+            completed_dungeons: self.dungeons_ready_to_complete(),
         };
         // A batch observes one immutable battlefield. Reuse its layer evaluation
         // across creatures, but rebuild it after any batch changes the world.
@@ -627,6 +630,11 @@ impl Game {
                 self.cease_card_copy(self.object_ref(id));
             } else {
                 self.cease_token(id);
+            }
+        }
+        for player in [Player::P0, Player::P1] {
+            if batch.completed_dungeons[player.index()] {
+                self.complete_dungeon(player);
             }
         }
         self.finish_zone_events(&events, &sources);

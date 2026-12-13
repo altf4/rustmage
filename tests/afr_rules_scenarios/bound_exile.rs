@@ -1,0 +1,240 @@
+//! Per-card draw replacement piles, warded from both viewers, and one mass exile.
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::{cards::*, engine::*};
+const ABILITY: ActivatedAbility = ActivatedAbility {
+    origin: ActivationOrigin::Battlefield,
+    guard: ActivationGuard::Always,
+    cost: ActivationCost {
+        colored: [0, 0, 1, 0, 0, 0],
+        mana_component: true,
+        ..ActivationCost::ZERO
+    },
+    targets: TargetPlan::NONE,
+    program: &[],
+    sorcery: false,
+    once_per_turn: false,
+    cycling: false,
+    exhaust: false,
+};
+const ARCHFIEND: CardRules = CardRules {
+    effect: Effect::Creature(6, 6),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile],
+    }],
+    activated: &[
+        ActivatedAbility {
+            cost: ActivationCost {
+                colored: [0, 0, 3, 0, 0, 0],
+                ..ABILITY.cost
+            },
+            program: &[Instruction::Draw(PlayerSet::Controller, 7)],
+            ..ABILITY
+        },
+        ActivatedAbility {
+            program: &[
+                Instruction::ReturnLinkedExileToHandRememberCount,
+                Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            ],
+            ..ABILITY
+        },
+    ],
+    ..CardRules::EMPTY
+};
+const SPHERE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::ExileSourceAndMatchingBattlefieldAndGraveyards {
+                kinds: 1 | 64,
+                maximum: AmountValue::SourceCounterQuantity(CounterKind::Void),
+            },
+        ],
+    }],
+    extras: &CardExtras {
+        x_symbols: 1,
+        entry_counter_rules: &[EntryCounterRule {
+            guard: StepGuard::Always,
+            amount: EntryCounterAmount::ChosenX(CounterKind::Void),
+        }],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+fn passes(g: &mut Game) {
+    act(g, Action::Pass);
+    act(g, Action::Pass);
+}
+fn commit(g: &mut Game, card: CardId, ability: u16) {
+    act(
+        g,
+        Action::AnnounceActivate {
+            card,
+            ability,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(g);
+}
+fn branch(g: &mut Game, action: Action) {
+    let snap = g.snapshot();
+    let mut i = g.clone();
+    let index = g.legal_actions().iter().position(|a| *a == action).unwrap();
+    i.apply_index(g.actor().unwrap(), g.revision(), index)
+        .unwrap();
+    act(g, action.clone());
+    assert_eq!(i.snapshot(), g.snapshot());
+    i.restore(&snap).unwrap();
+    act(&mut i, action);
+    assert_eq!(i.snapshot(), g.snapshot());
+}
+#[test]
+fn each_draw_chooses_one_source_and_only_the_exact_activated_pile_returns_to_its_owners() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &ARCHFIEND),
+        (Card::GrizzlyBears, &ARCHFIEND),
+    ]);
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        let fiend = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let second = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+        let fiend_ref = g.object_ref(fiend);
+        let other_ref = g.object_ref(second);
+        let top = g.state.players[p.index()]
+            .library
+            .iter()
+            .rev()
+            .copied()
+            .take(7)
+            .collect::<Vec<_>>();
+        commit(&mut g, fiend, 0);
+        passes(&mut g);
+        for index in 0..7 {
+            let offers = g.observe(p.other()).draw_replacement.unwrap();
+            assert!(
+                offers.face_down_exile_sources.contains(&fiend_ref)
+                    && offers.face_down_exile_sources.contains(&other_ref)
+            );
+            let action = Action::ChooseFaceDownDrawExile {
+                source: if index % 2 == 0 { fiend_ref } else { other_ref },
+            };
+            if index == 0 {
+                branch(&mut g, action);
+            } else {
+                act(&mut g, action);
+            }
+        }
+        assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 0);
+        for v in [p, p.other()] {
+            let obs = g.observe(v);
+            assert_eq!(
+                obs.face_down_exile_links
+                    .iter()
+                    .filter(|r| r.source == fiend_ref)
+                    .count(),
+                4
+            );
+            assert_eq!(obs.face_down_exile_links.len(), 7);
+            assert!(obs.linked_exile.is_empty());
+            assert!(obs.exile_permissions.is_empty());
+            assert!(obs.objects.iter().all(|o| !top.contains(&o.id)));
+        }
+        commit(&mut g, fiend, 1);
+        g.move_object(fiend, Zone::Exile);
+        g.move_object(fiend, Zone::Battlefield);
+        passes(&mut g);
+        assert_eq!(g.state.players[p.index()].life, 16);
+        assert_eq!(g.hand_count(p), 4);
+        for (i, id) in top.iter().enumerate() {
+            assert_eq!(
+                g.object_view(*id).zone,
+                if i % 2 == 0 { Zone::Hand } else { Zone::Exile }
+            );
+        }
+        commit(&mut g, fiend, 1);
+        passes(&mut g);
+        assert_eq!(g.state.players[p.index()].life, 16);
+        assert_eq!(g.observe(p).face_down_exile_links.len(), 3);
+    }
+}
+#[test]
+fn an_empty_library_draw_is_replaced_seven_times_if_the_player_has_two_choices() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &ARCHFIEND),
+        (Card::GrizzlyBears, &ARCHFIEND),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let fiend = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let ids = g.state.players[p.index()].library.clone();
+    for id in ids {
+        g.move_object(id, Zone::Graveyard);
+    }
+    commit(&mut g, fiend, 0);
+    passes(&mut g);
+    let source = g.object_ref(fiend);
+    for _ in 0..7 {
+        act(&mut g, Action::ChooseFaceDownDrawExile { source });
+    }
+    assert!(g.state.pending == Pending::Priority && g.outcome().is_none());
+    assert!(g.observe(p).face_down_exile_links.is_empty());
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 0);
+}
+#[test]
+fn exile_sweep_samples_counters_on_resolution_or_the_exact_departure_and_moves_both_graveyards() {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &SPHERE)]);
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        let other = p.other();
+        let sphere = put(&mut g, p, "Short Bow", Zone::Hand);
+        act(&mut g, Action::AnnounceCast { card: sphere });
+        act(&mut g, Action::ChooseX { value: 2 });
+        pay(&mut g);
+        passes(&mut g);
+        assert_eq!(g.counter_count(sphere, CounterKind::Void), 2);
+        let bear = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+        let small = put(&mut g, p, "Bear Cub", Zone::Graveyard);
+        let enemy = put(&mut g, other, "Bear Cub", Zone::Graveyard);
+        let walker = put(
+            &mut g,
+            other,
+            "Ajani, Caller of the Pride",
+            Zone::Battlefield,
+        );
+        g.set_counters(walker, Counters::of(CounterKind::Loyalty, 4));
+        let big = put(&mut g, other, "Hill Giant", Zone::Graveyard);
+        let land = put(&mut g, p, "Forest", Zone::Battlefield);
+        let spell = put(&mut g, p, "Opt", Zone::Graveyard);
+        g.begin_step(Step::Upkeep);
+        g.give_priority();
+        g.prepare_triggers();
+        let mut live = g.clone();
+        g.add_counter(sphere, CounterKind::Void, 1);
+        g.move_object(sphere, Zone::Hand);
+        g.move_object(sphere, Zone::Battlefield);
+        assert_eq!(g.counter_count(sphere, CounterKind::Void), 0);
+        act(&mut g, Action::Pass);
+        branch(&mut g, Action::Pass);
+        for id in [bear, small, enemy, walker] {
+            assert_eq!(g.object_view(id).zone, Zone::Exile);
+        }
+        assert_eq!(g.object_view(sphere).zone, Zone::Battlefield);
+        assert_eq!(g.object_view(big).zone, Zone::Graveyard);
+        assert_eq!(g.object_view(land).zone, Zone::Battlefield);
+        assert_eq!(g.object_view(spell).zone, Zone::Graveyard);
+        passes(&mut live);
+        assert_eq!(live.object_view(sphere).zone, Zone::Exile);
+        assert_eq!(live.object_view(walker).zone, Zone::Battlefield);
+        assert_eq!(live.object_view(small).zone, Zone::Exile);
+    }
+}

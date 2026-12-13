@@ -306,6 +306,7 @@ impl Game {
                 choice: None,
                 pending_entry: None,
                 pool_versions: [0; 2],
+                plays_remaining: [0; 2],
                 next_choice_id: 0,
                 known: [Vec::new(), Vec::new()],
             })
@@ -1129,6 +1130,7 @@ impl Game {
             tapped: false,
             summoning_sick: false,
             flashback: false,
+            entered_from_cast_spell: false,
             cast_for_warp: false,
             cast_for_blitz: false,
             cast_for_impending: false,

@@ -130,6 +130,7 @@ impl Game {
                             granting_card: provider.card,
                             recipient: object,
                             defender: None,
+                            static_origin: None,
                             granted: true,
                             origin: self.copied_grant_origin(grantor),
                         })),
@@ -383,6 +384,14 @@ impl Game {
         };
         let definition = item.trigger_definition();
         let condition = definition.triggers()[usize::from(ability)].condition;
+        let grant = item
+            .attachment_trigger
+            .as_deref()
+            .filter(|grant| grant.granted);
+        let static_origin = grant.and_then(|grant| grant.static_origin);
+        if let Some(origin) = static_origin {
+            self.remember_static_trigger_provider(origin.provider);
+        }
         match condition.trigger_limit() {
             Some(TriggerLimit::Turn) => {
                 let used = TriggerUse {
@@ -390,11 +399,8 @@ impl Game {
                     ability,
                     origin: item.source_ability_origin,
                     acquired_link_cohort: item.acquired_link_cohort,
-                    grantor: item
-                        .attachment_trigger
-                        .as_deref()
-                        .filter(|grant| grant.granted)
-                        .map(|grant| grant.grantor),
+                    grantor: grant.map(|grant| grant.grantor),
+                    static_origin,
                     controller: None,
                     per_ability_optional: false,
                 };
@@ -409,6 +415,7 @@ impl Game {
                     ability,
                     origin: item.source_ability_origin,
                     acquired_link_cohort: item.acquired_link_cohort,
+                    static_origin,
                 });
             }
             None => {}

@@ -1,0 +1,70 @@
+{
+  "name": "Intrepid Outlander",
+  "catalogue_id": 8611,
+  "oracle_id": "ff8d3532-bf4f-4209-ac01-351ddc9b9423",
+  "facts_sha256": "8cff9cd277a0b8fab749b3aa8f0c2e930add28b4d62e9edb3633646827a23a67",
+  "physical_metadata_sha256": "fb27c808665f2daafe3825d697e6edf6fc706ec653080ed6d2869bb4eb0f070c",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IntrepidOutlander.java",
+  "java_sha256": "6934c20e8690b7b534c0e0133f7fadc5dbb235e67ac22ca154dd420099f7cb28",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/VentureIntoTheDungeonEffect.java",
+      "sha256": "e71f946192a907764a7b69946b02af23b0a2127ee3ba4549a63e91561134739b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/CurrentDungeonHint.java",
+      "sha256": "100e156c431440ccf1dc9879b054d641eb51f8dd420be2349d5a2b7f7c6c4678"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/PackTacticsAbility.java",
+      "sha256": "fea57a42f852e4322df45e3258d7c8c322eb632ce00a2bc0ab255962183e70fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "30b00777-d921-4264-9faf-5c048b656210",
+    "set": "afr",
+    "collector_number": "191",
+    "uri": "https://scryfall.com/card/afr/191/intrepid-outlander?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/30b00777-d921-4264-9faf-5c048b656210",
+    "type_line": "Creature — Orc Ranger",
+    "oracle_text_sha256": "396fbed51ddaaf4f0b620cbc4d3f692da4952c1429d1fe135ca8612f2157e446",
+    "response_sha256": "d8f802bb5a790758a5f03c823817d03ffc77d4cee6fda8c969fac82c8c1bc28b"
+  }
+}

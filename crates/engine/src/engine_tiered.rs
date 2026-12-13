@@ -78,7 +78,7 @@ impl Game {
             || !self.teamwork_mode_allowed(&a.item, index)
             || !self.blight_mode_allowed(&a.item, index)
             || !self.modal_choice_unused(&a.item, index)
-            || !kicker_changes_targets && !self.item_targets_available(&a.item, mode.targets)
+            || !kicker_changes_targets && !self.mode_targets_available(&a.item, index, mode)
         {
             return false;
         }

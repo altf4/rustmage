@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "1849e68aff551482391f23bc0b5b1b5218a12ddee6fdc1267fc8a16f3407461f",
+  "catalogue_version": "469b86cfb0cf56f26b91c439297a92b216630863c8529766a1b43f54075b9796",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 7594,
-  "token_definitions": 310,
-  "emblem_definitions": 24,
+  "implemented_total": 7851,
+  "token_definitions": 319,
+  "emblem_definitions": 28,
   "adventure_definitions": 75,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -60934,6 +60934,2062 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/mid/hostile_hostel_creeping_inn.rs",
       "set": "mid"
+    },
+    {
+      "name": "+2 Mace",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/plus_2_mace.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Arborea Pegasus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/arborea_pegasus.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Blink Dog",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/blink_dog.rs",
+      "set": "afr"
+    },
+    {
+      "name": "The Book of Exalted Deeds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/the_book_of_exalted_deeds.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Celestial Unicorn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/celestial_unicorn.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Cleric Class",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/cleric_class.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Cloister Gargoyle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/cloister_gargoyle.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Dancing Sword",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/dancing_sword.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Dawnbringer Cleric",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/dawnbringer_cleric.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Delver's Torch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/delver_s_torch.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Devoted Paladin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/devoted_paladin.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Divine Smite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/divine_smite.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Dragon's Disciple",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/dragon_s_disciple.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Dwarfhold Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/dwarfhold_champion.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Flumph",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/flumph.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Gloom Stalker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/gloom_stalker.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Grand Master of Flowers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/grand_master_of_flowers.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Guardian of Faith",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/guardian_of_faith.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Half-Elf Monk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/half_elf_monk.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Icingdeath, Frost Tyrant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/icingdeath_frost_tyrant.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Ingenious Smith",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/ingenious_smith.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Keen-Eared Sentry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/keen_eared_sentry.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Loyal Warhound",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/loyal_warhound.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Minimus Containment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/minimus_containment.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Monk of the Open Hand",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/monk_of_the_open_hand.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Moon-Blessed Cleric",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/moon_blessed_cleric.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Nadaar, Selfless Paladin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/nadaar_selfless_paladin.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Oswald Fiddlebender",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/oswald_fiddlebender.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Paladin Class",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/paladin_class.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Paladin's Shield",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/paladin_s_shield.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Planar Ally",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/planar_ally.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Plate Armor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/plate_armor.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Portable Hole",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/portable_hole.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Potion of Healing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/potion_of_healing.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Priest of Ancient Lore",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/priest_of_ancient_lore.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Rally Maneuver",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/rally_maneuver.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Ranger's Hawk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/ranger_s_hawk.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Steadfast Paladin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/steadfast_paladin.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Teleportation Circle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/teleportation_circle.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Veteran Dungeoneer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/veteran_dungeoneer.rs",
+      "set": "afr"
+    },
+    {
+      "name": "White Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/white_dragon.rs",
+      "set": "afr"
+    },
+    {
+      "name": "You Hear Something on Watch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/you_hear_something_on_watch.rs",
+      "set": "afr"
+    },
+    {
+      "name": "You're Ambushed on the Road",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/you_re_ambushed_on_the_road.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Aberrant Mind Sorcerer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/aberrant_mind_sorcerer.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Air-Cult Elemental",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/air_cult_elemental.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Arcane Investigator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/arcane_investigator.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Bar the Gate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/bar_the_gate.rs",
+      "set": "afr"
+    },
+    {
+      "name": "The Blackstaff of Waterdeep",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/the_blackstaff_of_waterdeep.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Blue Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/blue_dragon.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Clever Conjurer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/clever_conjurer.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Contact Other Plane",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/contact_other_plane.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Demilich",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/demilich.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Displacer Beast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/displacer_beast.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Djinni Windseer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/djinni_windseer.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Dragon Turtle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/dragon_turtle.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Eccentric Apprentice",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/eccentric_apprentice.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Feywild Trickster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/feywild_trickster.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Fly",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/fly.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Grazilaxx, Illithid Scholar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/grazilaxx_illithid_scholar.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Guild Thief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/guild_thief.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Iymrith, Desert Doom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/iymrith_desert_doom.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Mind Flayer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/mind_flayer.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Mordenkainen",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/mordenkainen.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Mordenkainen's Polymorph",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/mordenkainen_s_polymorph.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Pixie Guide",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/pixie_guide.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Power of Persuasion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/power_of_persuasion.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Ray of Frost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/ray_of_frost.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Rimeshield Frost Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/rimeshield_frost_giant.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Scion of Stygia",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/scion_of_stygia.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Secret Door",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/secret_door.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Shocking Grasp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/shocking_grasp.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Shortcut Seeker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/shortcut_seeker.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Silver Raven",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/silver_raven.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Soulknife Spy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/soulknife_spy.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Split the Party",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/split_the_party.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Sudden Insight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/sudden_insight.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Tasha's Hideous Laughter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/tasha_s_hideous_laughter.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Trickster's Talisman",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/trickster_s_talisman.rs",
+      "set": "afr"
+    },
+    {
+      "name": "True Polymorph",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/true_polymorph.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Wizard Class",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/wizard_class.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Wizard's Spellbook",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/wizard_s_spellbook.rs",
+      "set": "afr"
+    },
+    {
+      "name": "You Come to a River",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/you_come_to_a_river.rs",
+      "set": "afr"
+    },
+    {
+      "name": "You Find the Villains' Lair",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/you_find_the_villains_lair.rs",
+      "set": "afr"
+    },
+    {
+      "name": "You See a Guard Approach",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/you_see_a_guard_approach.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Yuan-Ti Malison",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/yuan_ti_malison.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Acererak the Archlich",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/acererak_the_archlich.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Asmodeus the Archfiend",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/asmodeus_the_archfiend.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Baleful Beholder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/baleful_beholder.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Black Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/black_dragon.rs",
+      "set": "afr"
+    },
+    {
+      "name": "The Book of Vile Darkness",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/the_book_of_vile_darkness.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Check for Traps",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/check_for_traps.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Clattering Skeletons",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/clattering_skeletons.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Deadly Dispute",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/deadly_dispute.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Death-Priest of Myrkul",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/death_priest_of_myrkul.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Demogorgon's Clutches",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/demogorgon_s_clutches.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Devour Intellect",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/devour_intellect.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Drider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/drider.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Dungeon Crawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/dungeon_crawler.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Ebondeath, Dracolich",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/ebondeath_dracolich.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Eyes of the Beholder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/eyes_of_the_beholder.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Fates' Reversal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/fates_reversal.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Feign Death",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/feign_death.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Forsworn Paladin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/forsworn_paladin.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Gelatinous Cube",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/gelatinous_cube.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Grim Bounty",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/grim_bounty.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Grim Wanderer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/grim_wanderer.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Herald of Hadar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/herald_of_hadar.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Hired Hexblade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/hired_hexblade.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Hoard Robber",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/hoard_robber.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Lightfoot Rogue",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/lightfoot_rogue.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Lolth, Spider Queen",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/lolth_spider_queen.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Manticore",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/manticore.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Power Word Kill",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/power_word_kill.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Precipitous Drop",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/precipitous_drop.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Ray of Enfeeblement",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/ray_of_enfeeblement.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Reaper's Talisman",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/reaper_s_talisman.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Sepulcher Ghoul",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/sepulcher_ghoul.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Shambling Ghast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/shambling_ghast.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Skullport Merchant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/skullport_merchant.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Sphere of Annihilation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/sphere_of_annihilation.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Thieves' Tools",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/thieves_tools.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Vorpal Sword",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/vorpal_sword.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Warlock Class",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/warlock_class.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Westgate Regent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/westgate_regent.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Wight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/wight.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Yuan-Ti Fang-Blade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/yuan_ti_fang_blade.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Zombie Ogre",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/zombie_ogre.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Armory Veteran",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/armory_veteran.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Barbarian Class",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/barbarian_class.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Battle Cry Goblin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/battle_cry_goblin.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Boots of Speed",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/boots_of_speed.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Brazen Dwarf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/brazen_dwarf.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Burning Hands",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/burning_hands.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Chaos Channeler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/chaos_channeler.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Critical Hit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/critical_hit.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Delina, Wild Mage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/delina_wild_mage.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Dragon's Fire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/dragon_s_fire.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Dueling Rapier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/dueling_rapier.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Earth-Cult Elemental",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/earth_cult_elemental.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Farideh's Fireball",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/farideh_s_fireball.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Flameskull",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/flameskull.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Goblin Javelineer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/goblin_javelineer.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Goblin Morningstar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/goblin_morningstar.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Hoarding Ogre",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/hoarding_ogre.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Hobgoblin Bandit Lord",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/hobgoblin_bandit_lord.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Hobgoblin Captain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/hobgoblin_captain.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Hulking Bugbear",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/hulking_bugbear.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Improvised Weaponry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/improvised_weaponry.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Inferno of the Star Mounts",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/inferno_of_the_star_mounts.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Jaded Sell-Sword",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/jaded_sell_sword.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Kick in the Door",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/kick_in_the_door.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Magic Missile",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/magic_missile.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Meteor Swarm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/meteor_swarm.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Minion of the Mighty",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/minion_of_the_mighty.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Orb of Dragonkind",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/orb_of_dragonkind.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Plundering Barbarian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/plundering_barbarian.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Price of Loyalty",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/price_of_loyalty.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Red Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/red_dragon.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Rust Monster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/rust_monster.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Swarming Goblins",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/swarming_goblins.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Tiger-Tribe Hunter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/tiger_tribe_hunter.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Unexpected Windfall",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/unexpected_windfall.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Valor Singer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/valor_singer.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Wish",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/wish.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Xorn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/xorn.rs",
+      "set": "afr"
+    },
+    {
+      "name": "You Come to the Gnoll Camp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/you_come_to_the_gnoll_camp.rs",
+      "set": "afr"
+    },
+    {
+      "name": "You Find Some Prisoners",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/you_find_some_prisoners.rs",
+      "set": "afr"
+    },
+    {
+      "name": "You See a Pair of Goblins",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/you_see_a_pair_of_goblins.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Zalto, Fire Giant Duke",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/zalto_fire_giant_duke.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Zariel, Archduke of Avernus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/zariel_archduke_of_avernus.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Bulette",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/bulette.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Bull's Strength",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/bull_s_strength.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Choose Your Weapon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/choose_your_weapon.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Circle of Dreams Druid",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/circle_of_dreams_druid.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Circle of the Moon Druid",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/circle_of_the_moon_druid.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Compelled Duel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/compelled_duel.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Dire Wolf Prowler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/dire_wolf_prowler.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Druid Class",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/druid_class.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Ellywick Tumblestrum",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/ellywick_tumblestrum.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Elturgard Ranger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/elturgard_ranger.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Find the Path",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/find_the_path.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Froghemoth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/froghemoth.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Gnoll Hunter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/gnoll_hunter.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Green Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/green_dragon.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Hill Giant Herdgorger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/hill_giant_herdgorger.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Hunter's Mark",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/hunter_s_mark.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Inspiring Bard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/inspiring_bard.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Instrument of the Bards",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/instrument_of_the_bards.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Intrepid Outlander",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/intrepid_outlander.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Loathsome Troll",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/loathsome_troll.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Long Rest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/long_rest.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Lurking Roper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/lurking_roper.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Neverwinter Dryad",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/neverwinter_dryad.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Ochre Jelly",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/ochre_jelly.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Old Gnawbone",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/old_gnawbone.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Owlbear",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/owlbear.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Prosperous Innkeeper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/prosperous_innkeeper.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Purple Worm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/purple_worm.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Ranger Class",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/ranger_class.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Ranger's Longbow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/ranger_s_longbow.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Scaled Herbalist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/scaled_herbalist.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Spoils of the Hunt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/spoils_of_the_hunt.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Sylvan Shepherd",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/sylvan_shepherd.rs",
+      "set": "afr"
+    },
+    {
+      "name": "The Tarrasque",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/the_tarrasque.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Underdark Basilisk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/underdark_basilisk.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Varis, Silverymoon Ranger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/varis_silverymoon_ranger.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Wandering Troubadour",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/wandering_troubadour.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Werewolf Pack Leader",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/werewolf_pack_leader.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Wild Shape",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/wild_shape.rs",
+      "set": "afr"
+    },
+    {
+      "name": "You Find a Cursed Idol",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/you_find_a_cursed_idol.rs",
+      "set": "afr"
+    },
+    {
+      "name": "You Happen On a Glade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/you_happen_on_a_glade.rs",
+      "set": "afr"
+    },
+    {
+      "name": "You Meet in a Tavern",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/you_meet_in_a_tavern.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Adult Gold Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/adult_gold_dragon.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Bard Class",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/bard_class.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Barrowin of Clan Undurr",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/barrowin_of_clan_undurr.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Bruenor Battlehammer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/bruenor_battlehammer.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Drizzt Do'Urden",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/drizzt_do_urden.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Farideh, Devil's Chosen",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/farideh_devil_s_chosen.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Fighter Class",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/fighter_class.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Gretchen Titchwillow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/gretchen_titchwillow.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Hama Pashar, Ruin Seeker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/hama_pashar_ruin_seeker.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Kalain, Reclusive Painter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/kalain_reclusive_painter.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Krydle of Baldur's Gate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/krydle_of_baldur_s_gate.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Minsc, Beloved Ranger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/minsc_beloved_ranger.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Monk Class",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/monk_class.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Orcus, Prince of Undeath",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/orcus_prince_of_undeath.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Rogue Class",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/rogue_class.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Shessra, Death's Whisper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/shessra_death_s_whisper.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Skeletal Swarming",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/skeletal_swarming.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Sorcerer Class",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/sorcerer_class.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Targ Nar, Demon-Fang Gnoll",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/targ_nar_demon_fang_gnoll.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Tiamat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/tiamat.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Trelasarra, Moon Dancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/trelasarra_moon_dancer.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Triumphant Adventurer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/triumphant_adventurer.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Volo, Guide to Monsters",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/volo_guide_to_monsters.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Xanathar, Guild Kingpin",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/xanathar_guild_kingpin.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Bag of Holding",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/bag_of_holding.rs",
+      "set": "afr"
+    },
+    {
+      "name": "The Deck of Many Things",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/the_deck_of_many_things.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Dungeon Map",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/dungeon_map.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Eye of Vecna",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/eye_of_vecna.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Fifty Feet of Rope",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/fifty_feet_of_rope.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Greataxe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/greataxe.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Hand of Vecna",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/hand_of_vecna.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Iron Golem",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/iron_golem.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Leather Armor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/leather_armor.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Mimic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/mimic.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Spare Dagger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/spare_dagger.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Spiked Pit Trap",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/spiked_pit_trap.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Treasure Chest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/treasure_chest.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Cave of the Frost Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/cave_of_the_frost_dragon.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Den of the Bugbear",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/den_of_the_bugbear.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Dungeon Descent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/dungeon_descent.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Hall of Storm Giants",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/hall_of_storm_giants.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Hive of the Eye Tyrant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/hive_of_the_eye_tyrant.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Lair of the Hydra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/lair_of_the_hydra.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Temple of the Dragon Queen",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/temple_of_the_dragon_queen.rs",
+      "set": "afr"
+    },
+    {
+      "name": "Treasure Vault",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/afr/treasure_vault.rs",
+      "set": "afr"
     }
   ]
 }

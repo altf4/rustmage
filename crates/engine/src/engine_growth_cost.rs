@@ -7,14 +7,7 @@ impl TriggerCondition {
     pub(super) fn is_growth_damage_event(self) -> bool {
         matches!(
             self,
-            Self::SourceDealtCombatDamage
-                | Self::SourceCombatDamagePlayerOrPlaneswalker
-                | Self::PlayerDamaged {
-                    subject: DamageSubject::Source,
-                    combat_only: true,
-                    opponent_only: false,
-                    one_or_more: false
-                }
+            Self::SourceDealtCombatDamage | Self::SourceCombatDamagePlayerOrPlaneswalker
         )
     }
 }
@@ -379,6 +372,7 @@ impl Game {
             granting_card: giver,
             recipient: source,
             defender: None,
+            static_origin: None,
             granted: true,
             origin: item.source_ability_origin,
         }));
@@ -560,6 +554,7 @@ impl Game {
             granting_card: giver,
             recipient,
             defender: None,
+            static_origin: None,
             granted: true,
             origin: item.source_ability_origin,
         }));

@@ -54,6 +54,7 @@ impl Game {
                                 granting_card: source.card,
                                 recipient: spell.source.expect("cast spell has source").object,
                                 defender: None,
+                                static_origin: None,
                                 granted: true,
                                 origin: self.copied_grant_origin(self.object_ref(id)),
                             },

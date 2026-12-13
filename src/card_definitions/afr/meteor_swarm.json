@@ -1,0 +1,55 @@
+{
+  "name": "Meteor Swarm",
+  "catalogue_id": 8575,
+  "oracle_id": "3e7bd846-7295-4590-a419-c97cd2526bc1",
+  "facts_sha256": "c0af4168d7ee44b855893c2cc6243b856f3a24ee651bd7fb67439e28c8f73cec",
+  "physical_metadata_sha256": "125d9e99e61572bd5f2eab3539c9cd805548e600f07031488dad350f9f08a997",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MeteorSwarm.java",
+  "java_sha256": "de9a967d059ec96a845fd90f8fbd0765c32e5b19d5baf198c019a1ee4b5cb78d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageMultiEffect.java",
+      "sha256": "8abe9d89813203699d21532058cc5a3ffb2fc4cd247dc3cd960a076863a96818"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreatureOrPlaneswalkerAmount.java",
+      "sha256": "22effaf0185ed12d77e89b2f029cc456c1d38a81e1e14b3883b8580d7aa9dc51"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/targetadjustment/XTargetsCountAdjuster.java",
+      "sha256": "0a0c03f91efb08ee51cbac58fc63d9f2c22d022e2fad1fcef7fd072a6143c217"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_black_red.rs",
+  "scryfall_reference": {
+    "scryfall_id": "b8f5e669-4e69-4763-bbb9-e9685bde912c",
+    "set": "afr",
+    "collector_number": "155",
+    "uri": "https://scryfall.com/card/afr/155/meteor-swarm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b8f5e669-4e69-4763-bbb9-e9685bde912c",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "c582f5d768c5f67fef48a379791d8882e0878b4d2fc8e732179e65141615b069",
+    "response_sha256": "7254029c103a4749995d69eabbbedf9f7999ee2e0fd9f3d6f0e8f0b6fa8da0f7"
+  }
+}

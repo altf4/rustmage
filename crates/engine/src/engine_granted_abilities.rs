@@ -6,23 +6,53 @@ use crate::cards::{StaticAbilityFragment, TriggeredAbility};
 // Trigger dispatch accepts both printed and acquired template slots. Owned
 // packets always retain the original index in their immutable definition.
 pub(super) const ACQUIRED_TRIGGER_INDEX: usize = u16::MAX as usize + 1;
+pub(super) const COPIED_TRIGGER_INDEX: usize = 2 * ACQUIRED_TRIGGER_INDEX;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn trigger_templates(
+pub(super) fn trigger_templates(
     printed: Card,
     acquired: Option<Card>,
+    copied: Option<CopiedTriggersView>,
 ) -> impl Iterator<Item = (usize, &'static TriggeredAbility)> {
-    printed.triggers().iter().enumerate().chain(
-        acquired
-            .into_iter()
-            .flat_map(|card| card.triggers().iter().enumerate())
-            .filter(|(_, ability)| !ability.condition.is_granted())
-            .map(|(index, ability)| (ACQUIRED_TRIGGER_INDEX + index, ability)),
-    )
+    printed
+        .triggers()
+        .iter()
+        .enumerate()
+        .filter(|(_, ability)| !matches!(ability.condition, TriggerCondition::CopiedTemplate(_)))
+        .chain(
+            acquired
+                .into_iter()
+                .flat_map(|card| card.triggers().iter().enumerate())
+                .filter(|(_, ability)| copied_triggers::is_donor_trigger(ability))
+                .map(|(index, ability)| (ACQUIRED_TRIGGER_INDEX + index, ability)),
+        )
+        .chain(
+            copied
+                .into_iter()
+                .flat_map(|view| view.slots())
+                .filter_map(|(slot, template)| {
+                    template
+                        .trigger()
+                        .map(|trigger| (COPIED_TRIGGER_INDEX + slot, trigger))
+                }),
+        )
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ObjectView {
+    pub(super) fn trigger_link_cohort(&self, index: usize) -> Option<u64> {
+        if let Some(slot) = index.checked_sub(COPIED_TRIGGER_INDEX) {
+            self.copied_triggers
+                .as_ref()?
+                .templates()
+                .get(slot)
+                .map(|template| template.cohort)
+        } else if index >= ACQUIRED_TRIGGER_INDEX {
+            self.acquired_triggers.as_ref().map(|grant| grant.cohort)
+        } else {
+            None
+        }
+    }
     pub(super) fn trigger_templates(
         &self,
     ) -> impl Iterator<Item = (usize, &'static TriggeredAbility)> + use<> {
@@ -33,15 +63,21 @@ impl ObjectView {
         &self,
         grant: Option<&AttachmentTriggerView>,
     ) -> impl Iterator<Item = (usize, &'static TriggeredAbility)> + use<> {
-        match grant.filter(|event| event.granted) {
-            Some(grant) => trigger_templates(grant.granting_card, None),
+        let grant = grant.filter(|event| event.granted);
+        let slot = grant
+            .and_then(|event| event.static_origin)
+            .map(|origin| usize::from(origin.ability));
+        match grant {
+            Some(grant) => trigger_templates(grant.granting_card, None, None),
             None => trigger_templates(
                 self.card,
                 self.acquired_triggers
                     .as_ref()
                     .map(|grant| grant.definition),
+                self.copied_triggers.clone(),
             ),
         }
+        .filter(move |(index, _)| slot.is_none_or(|slot| *index == slot))
     }
 }
 
@@ -57,13 +93,22 @@ impl Game {
             .card
             .triggers()
             .iter()
-            .any(&matches)
+            .any(|ability| {
+                !matches!(ability.condition, TriggerCondition::CopiedTemplate(_))
+                    && matches(ability)
+            })
+            || copied_triggers::templates(self, id).is_some_and(|view| {
+                view.templates()
+                    .iter()
+                    .filter_map(|template| template.trigger())
+                    .any(&matches)
+            })
             || borrowed_activations::chosen_trigger_donor(self, id).is_some_and(|grant| {
                 grant
                     .definition
                     .triggers()
                     .iter()
-                    .any(|ability| !ability.condition.is_granted() && matches(ability))
+                    .any(|ability| copied_triggers::is_donor_trigger(ability) && matches(ability))
             })
     }
     pub(super) fn attachment_recipient(&self, grantor: CardId) -> Option<ObjectRef> {
@@ -80,44 +125,27 @@ impl Game {
             })
         .then_some(recipient)
     }
-    /// Resolve an exact static trigger slot against the post-event battlefield.
+    /// Resolve every grant of an exact slot against the post-event battlefield.
     pub(super) fn attachment_trigger_source(
         &self,
         provider: &ObjectView,
         index: usize,
-    ) -> Option<(ObjectView, AttachmentTriggerView)> {
+    ) -> Option<(ObjectView, Vec<AttachmentTriggerView>)> {
         let recipient = self.attachment_recipient(provider.id)?;
         let world = self.characteristic_query();
-        let available = provider
-            .card
-            .static_ability_groups()
-            .iter()
-            .enumerate()
-            .any(|(group_index, group)| {
-                group.fragments.iter().any(|fragment| match *fragment {
-                    StaticAbilityFragment::AttachmentTrigger(slot) => usize::from(slot) == index,
-                    StaticAbilityFragment::AttachmentConditionalTrigger { ability, condition } => {
-                        usize::from(ability) == index
-                            && self.stat_value(condition, provider.reference, provider.controller)
-                                != 0
-                    }
-                    _ => false,
-                }) && world.continuous_group_available(provider.reference, group_index, group)
-            });
-        if !available {
-            return None;
-        }
-        Some((
-            world.object_view(recipient.card),
+        let grants = world.indexed_static_triggers(
             AttachmentTriggerView {
                 grantor: provider.reference,
                 granting_card: provider.card,
                 recipient,
                 defender: None,
+                static_origin: None,
                 granted: true,
                 origin: provider.copied_grant_origin(),
             },
-        ))
+            Some(index),
+        );
+        (!grants.is_empty()).then(|| (world.object_view(recipient.card), grants))
     }
 
     /// Only indexed observers are visited. Ordinary sources allocate no grant packet.
@@ -126,6 +154,7 @@ impl Game {
         ids: &[CardId],
     ) -> Vec<(ObjectView, Option<AttachmentTriggerView>)> {
         let mut out = Vec::new();
+        let query = std::cell::OnceCell::new();
         for &id in ids {
             if self.state.objects[id as usize].zone == Zone::PhasedOut {
                 continue;
@@ -165,6 +194,7 @@ impl Game {
                             | TriggerCondition::DiscoveredYou
                             | TriggerCondition::CaseSolved(_)
                             | TriggerCondition::PlayerDamaged { .. }
+                            | TriggerCondition::AttachedDealtCombatDamageToPlayer
                             | TriggerCondition::AttachedPlayerDamaged
                             | TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
                             | TriggerCondition::CombatDamageToController
@@ -182,6 +212,7 @@ impl Game {
                             | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                             | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                             | TriggerCondition::DayNightChanged
+                            | TriggerCondition::DungeonCompleted
                             | TriggerCondition::AtStep { .. }
                             | TriggerCondition::OwnUntapStepUntaps
                             | TriggerCondition::ControlledPermanentTransforms { .. }
@@ -199,46 +230,38 @@ impl Game {
             }) {
                 out.push((giver.clone(), None));
             }
-            if ability_world::CharacteristicWorld::harnessed(self, id)
-                && giver.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
-                        matches!(
-                            fragment,
-                            crate::cards::StaticAbilityFragment::HarnessedTrigger(_)
-                        )
-                    })
-                })
-            {
-                out.push((
-                    giver.clone(),
-                    Some(AttachmentTriggerView {
-                        grantor: giver.reference,
-                        granting_card: giver.card,
-                        recipient: giver.reference,
-                        defender: None,
-                        granted: true,
-                        origin: giver.copied_grant_origin(),
-                    }),
-                ));
-            }
-            if giver
+            if !giver
                 .card
                 .triggers()
                 .iter()
-                .any(|a| a.condition.is_granted())
-                && let Some(recipient) = self.attachment_recipient(id)
+                .any(|ability| ability.condition.is_granted())
             {
-                out.push((
-                    self.object_view(recipient.card),
-                    Some(AttachmentTriggerView {
+                continue;
+            }
+            let harnessed =
+                ability_world::CharacteristicWorld::harnessed(self, id).then_some(giver.reference);
+            for recipient in harnessed.into_iter().chain(self.attachment_recipient(id)) {
+                let world = query.get_or_init(|| self.characteristic_query());
+                let grants = world.indexed_static_triggers(
+                    AttachmentTriggerView {
                         grantor: giver.reference,
                         granting_card: giver.card,
                         recipient,
                         defender: None,
                         granted: true,
                         origin: giver.copied_grant_origin(),
-                    }),
-                ));
+                        static_origin: None,
+                    },
+                    None,
+                );
+                if !grants.is_empty() {
+                    let source = world.object_view(recipient.card);
+                    out.extend(
+                        grants
+                            .into_iter()
+                            .map(|grant| (source.clone(), Some(grant))),
+                    );
+                }
             }
         }
         out
@@ -308,6 +331,7 @@ impl Game {
                             granting_card,
                             recipient: source.reference,
                             defender: None,
+                            static_origin: None,
                             granted: true,
                             origin: self.copied_grant_origin(grantor),
                         };
@@ -358,6 +382,7 @@ impl Game {
                                 granting_card,
                                 recipient: source.reference,
                                 defender: None,
+                                static_origin: None,
                                 granted: true,
                                 origin: self.copied_grant_origin(grantor),
                             };
@@ -429,6 +454,7 @@ impl Game {
                                 granting_card,
                                 recipient: source.reference,
                                 defender: None,
+                                static_origin: None,
                                 granted: true,
                                 origin: self.copied_grant_origin(grantor),
                             },

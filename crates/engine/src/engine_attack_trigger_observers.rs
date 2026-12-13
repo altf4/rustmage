@@ -100,6 +100,7 @@ impl Game {
             | TriggerCondition::SelfAttacksWithOneCompanion
             | TriggerCondition::SelfAttacksWithOthers
             | TriggerCondition::SelfAttacksWithGreaterPower
+            | TriggerCondition::SelfAttacksWithTotalPowerAtLeast(_)
             | TriggerCondition::SelfAttacksWithCreatureToken
             | TriggerCondition::SelfAttacksWhileSaddled
             | TriggerCondition::SelfEntersOrAttacksWhileSaddled
@@ -259,6 +260,7 @@ impl Game {
                     granting_card: source.card,
                     recipient: source.reference,
                     defender: None,
+                    static_origin: None,
                     granted: true,
                     origin: source.copied_grant_origin(),
                 })),

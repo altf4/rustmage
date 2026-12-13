@@ -1,0 +1,579 @@
+{
+  "decks": [
+    {
+      "id": "venture",
+      "name": "Dungeons of Orzhov",
+      "cards": [
+        {
+          "name": "Triumphant Adventurer",
+          "oracle_id": "6aac0ae4-d9a7-4c40-a39e-229186c84d74",
+          "count": 4
+        },
+        {
+          "name": "Nadaar, Selfless Paladin",
+          "oracle_id": "0e3f9345-d986-4d60-a343-45598ab59aff",
+          "count": 4
+        },
+        {
+          "name": "Cloister Gargoyle",
+          "oracle_id": "e1e84b14-c521-4eb7-92ed-bde1131e8662",
+          "count": 4
+        },
+        {
+          "name": "Veteran Dungeoneer",
+          "oracle_id": "1ce7b966-2a10-4250-8c0d-525e73efe2f4",
+          "count": 4
+        },
+        {
+          "name": "Barrowin of Clan Undurr",
+          "oracle_id": "c16d5daf-4995-4342-815c-a6b29d594f26",
+          "count": 4
+        },
+        {
+          "name": "Precipitous Drop",
+          "oracle_id": "d60c8cfe-435c-419e-a44b-b47d49d1afef",
+          "count": 4
+        },
+        {
+          "name": "Delver's Torch",
+          "oracle_id": "a1c8b833-8c74-4f95-8a47-1dd41ef99361",
+          "count": 4
+        },
+        {
+          "name": "Dungeon Crawler",
+          "oracle_id": "26b53524-9ec5-4ec9-a1e2-73e78959481b",
+          "count": 4
+        },
+        {
+          "name": "Priest of Ancient Lore",
+          "oracle_id": "a89b0fd5-84b2-487c-8b03-e78d97276fd3",
+          "count": 4
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 11
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 9
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "dice",
+      "name": "Izzet Dice",
+      "cards": [
+        {
+          "name": "Pixie Guide",
+          "oracle_id": "b6003419-1a2a-46f3-b32c-47b825324f78",
+          "count": 4
+        },
+        {
+          "name": "Brazen Dwarf",
+          "oracle_id": "256ab1e2-0c6a-41c1-ba01-021f3c90cfa2",
+          "count": 4
+        },
+        {
+          "name": "Feywild Trickster",
+          "oracle_id": "b385edc3-c897-48e3-b251-242c77159fa0",
+          "count": 4
+        },
+        {
+          "name": "Scion of Stygia",
+          "oracle_id": "a73e1f0a-8895-4eb2-9780-94951a8f227b",
+          "count": 4
+        },
+        {
+          "name": "Farideh, Devil's Chosen",
+          "oracle_id": "faf5c18c-2642-4df3-a21f-3b237527e6a6",
+          "count": 4
+        },
+        {
+          "name": "Swarming Goblins",
+          "oracle_id": "6a038dec-2d9c-4422-a0f3-94bf70e55217",
+          "count": 4
+        },
+        {
+          "name": "Contact Other Plane",
+          "oracle_id": "a352cc67-eae8-4fa5-abba-507821c4cf47",
+          "count": 4
+        },
+        {
+          "name": "Barbarian Class",
+          "oracle_id": "59faa1b9-17aa-4f2c-a8f8-17ab50392b36",
+          "count": 4
+        },
+        {
+          "name": "Chaos Channeler",
+          "oracle_id": "ea9031de-6169-4b1c-9390-7fdaf876c7cd",
+          "count": 4
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "pack",
+      "name": "Gruul Pack Tactics",
+      "cards": [
+        {
+          "name": "Gnoll Hunter",
+          "oracle_id": "9e445336-8b1e-4642-b8bc-aa460ad79a3f",
+          "count": 4
+        },
+        {
+          "name": "Intrepid Outlander",
+          "oracle_id": "ff8d3532-bf4f-4209-ac01-351ddc9b9423",
+          "count": 4
+        },
+        {
+          "name": "Hobgoblin Captain",
+          "oracle_id": "4d92b3d3-d34b-430f-af6a-db512d204d06",
+          "count": 4
+        },
+        {
+          "name": "Werewolf Pack Leader",
+          "oracle_id": "086a911f-9ed4-4260-ae46-58c9333b95f5",
+          "count": 4
+        },
+        {
+          "name": "Targ Nar, Demon-Fang Gnoll",
+          "oracle_id": "d53ef172-8c26-4469-94c6-bf7fe4d48dbf",
+          "count": 4
+        },
+        {
+          "name": "Battle Cry Goblin",
+          "oracle_id": "e74c4001-d958-4d2b-b57d-c3601f01580c",
+          "count": 4
+        },
+        {
+          "name": "Ranger Class",
+          "oracle_id": "d1586808-efc2-469a-8384-ba4acf231e69",
+          "count": 4
+        },
+        {
+          "name": "Sylvan Shepherd",
+          "oracle_id": "ae9f4b85-46ed-4a1a-ada4-54ce56f41815",
+          "count": 4
+        },
+        {
+          "name": "Owlbear",
+          "oracle_id": "0fab815f-bccf-40ef-95e9-ba64b137fb8c",
+          "count": 4
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 11
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 7
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        },
+        {
+          "name": "Lair of the Hydra",
+          "oracle_id": "126e9140-2c05-4c00-8b01-5653456c736a",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "treasure",
+      "name": "Rakdos Treasure",
+      "cards": [
+        {
+          "name": "Shambling Ghast",
+          "oracle_id": "e5e6229a-3422-4afd-9a87-86daa2d31d3a",
+          "count": 4
+        },
+        {
+          "name": "Skullport Merchant",
+          "oracle_id": "64ed5c35-8185-4e68-8028-b7b632ef5828",
+          "count": 4
+        },
+        {
+          "name": "Kalain, Reclusive Painter",
+          "oracle_id": "4fca09ac-8134-43d9-a84b-686db5e2bf69",
+          "count": 4
+        },
+        {
+          "name": "Hoarding Ogre",
+          "oracle_id": "faeee3a7-c66c-48d8-a994-12377d3bb729",
+          "count": 4
+        },
+        {
+          "name": "Hoard Robber",
+          "oracle_id": "1a04f70c-288d-4010-a6d5-24e9778b9b45",
+          "count": 4
+        },
+        {
+          "name": "Grim Bounty",
+          "oracle_id": "8060dc97-9868-4846-85f4-0ef70da2b021",
+          "count": 4
+        },
+        {
+          "name": "Plundering Barbarian",
+          "oracle_id": "da2d27f7-cced-4118-bddc-41712e37e916",
+          "count": 4
+        },
+        {
+          "name": "Deadly Dispute",
+          "oracle_id": "457af74a-02b3-4659-846d-63e482667f34",
+          "count": 4
+        },
+        {
+          "name": "Improvised Weaponry",
+          "oracle_id": "fa5dad0b-8e23-4b88-b383-849f7318e01f",
+          "count": 4
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "armory",
+      "name": "Boros Equipment",
+      "cards": [
+        {
+          "name": "Fighter Class",
+          "oracle_id": "8a280ba8-6b7b-46dd-9c2b-6d0027cfff30",
+          "count": 4
+        },
+        {
+          "name": "Leather Armor",
+          "oracle_id": "7a6ce270-c261-422f-845f-11c22602a274",
+          "count": 4
+        },
+        {
+          "name": "Boots of Speed",
+          "oracle_id": "6f6601bc-cb12-4054-9027-e4a0ebdae1a3",
+          "count": 4
+        },
+        {
+          "name": "Dueling Rapier",
+          "oracle_id": "7ceec1fd-4af5-40d4-9d17-424e21889d64",
+          "count": 4
+        },
+        {
+          "name": "Plate Armor",
+          "oracle_id": "36082b5e-760b-4245-af59-00d308470d1a",
+          "count": 4
+        },
+        {
+          "name": "Armory Veteran",
+          "oracle_id": "2b51bbb3-1514-4a79-861f-b9cec9f0ec1b",
+          "count": 4
+        },
+        {
+          "name": "Dwarfhold Champion",
+          "oracle_id": "3db19689-73bb-48b2-a464-63615eb6bba0",
+          "count": 4
+        },
+        {
+          "name": "Bruenor Battlehammer",
+          "oracle_id": "ea7de96f-db69-421d-a951-ffaeac140379",
+          "count": 4
+        },
+        {
+          "name": "Goblin Morningstar",
+          "oracle_id": "61ff247e-a119-4f35-af62-2645d6762bba",
+          "count": 4
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 9
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 8
+        },
+        {
+          "name": "Evolving Wilds",
+          "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+          "count": 3
+        },
+        {
+          "name": "Den of the Bugbear",
+          "oracle_id": "f451b8f0-1ff5-4e8d-9f30-9352d83ed687",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "hydra",
+      "name": "Emerald Enclave Lands",
+      "cards": [
+        {
+          "name": "Neverwinter Dryad",
+          "oracle_id": "a6e654fb-3567-4b92-ae9b-d064bba7112a",
+          "count": 4
+        },
+        {
+          "name": "Ranger Class",
+          "oracle_id": "d1586808-efc2-469a-8384-ba4acf231e69",
+          "count": 4
+        },
+        {
+          "name": "Druid Class",
+          "oracle_id": "dcbcbf42-4654-487a-acad-21f2606d229b",
+          "count": 4
+        },
+        {
+          "name": "Scaled Herbalist",
+          "oracle_id": "6fd9ece7-366f-45c7-a8ea-edb4ca637a06",
+          "count": 4
+        },
+        {
+          "name": "Circle of Dreams Druid",
+          "oracle_id": "1c857fa4-e823-494d-9ea4-7eb9e719c9b6",
+          "count": 4
+        },
+        {
+          "name": "Intrepid Outlander",
+          "oracle_id": "ff8d3532-bf4f-4209-ac01-351ddc9b9423",
+          "count": 4
+        },
+        {
+          "name": "Sylvan Shepherd",
+          "oracle_id": "ae9f4b85-46ed-4a1a-ada4-54ce56f41815",
+          "count": 4
+        },
+        {
+          "name": "Owlbear",
+          "oracle_id": "0fab815f-bccf-40ef-95e9-ba64b137fb8c",
+          "count": 4
+        },
+        {
+          "name": "Elturgard Ranger",
+          "oracle_id": "27083627-a5d0-4fc6-9e66-fa44803ef080",
+          "count": 4
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 20
+        },
+        {
+          "name": "Lair of the Hydra",
+          "oracle_id": "126e9140-2c05-4c00-8b01-5653456c736a",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "venture",
+      "p1": "hydra",
+      "runs": [
+        {
+          "seed": 2026121500,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121500,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121501,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026121501,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ],
+      "focus": "Repeated venture against land ramp, and an actual activated Hydra attack."
+    },
+    {
+      "p0": "dice",
+      "p1": "armory",
+      "runs": [
+        {
+          "seed": 2026121510,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121510,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121511,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026121511,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ],
+      "focus": "Retained d20 outcomes and an Equipment ability attaching its exact source."
+    },
+    {
+      "p0": "pack",
+      "p1": "treasure",
+      "runs": [
+        {
+          "seed": 2026121520,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121520,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121521,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026121521,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ],
+      "focus": "Pack declaration thresholds and mana actually paid from Treasure."
+    },
+    {
+      "p0": "armory",
+      "p1": "venture",
+      "runs": [
+        {
+          "seed": 2026121530,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121530,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121531,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026121531,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ],
+      "focus": "Equipment and Classes against four-room dungeon progress."
+    },
+    {
+      "p0": "treasure",
+      "p1": "dice",
+      "runs": [
+        {
+          "seed": 2026121540,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121540,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121541,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026121541,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ],
+      "focus": "Treasure-funded casts, number-bearing dice outcomes and Classes."
+    },
+    {
+      "p0": "hydra",
+      "p1": "pack",
+      "runs": [
+        {
+          "seed": 2026121550,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121550,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 2026121551,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 2026121551,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ],
+      "focus": "Creature land attacks and actual pack-tactics trigger effects."
+    }
+  ],
+  "receipt_definitions": {
+    "Dungeon room resolved": "An actual Lost Mine room trigger creates its red Goblin or Treasure, drains one life each way, or draws its last card.",
+    "Dungeon completed": "The public owner history increments for the exact dungeon that occupied the final room.",
+    "D20 result table resolved": "A roll belonging to a real source packet produces the printed Goblin/Treasure quantity or printed life gain according to the retained face plus modifier.",
+    "Class gained a level": "A resolved Class activation changes the same enchantment’s visible level by exactly one.",
+    "Pack tactics resolved": "The same source attacked in a declaration with signed total power at least six and its printed pack trigger yields its counter, first strike, draw, venture, or attacking Goblin.",
+    "Treasure paid for a spell": "A new real spell on the stack reports a positive number of Treasure mana units in its cast payment.",
+    "Equipment attached": "A resolved ability on an Equipment attaches that exact permanent to the controlled creature it targeted.",
+    "Creature land attacked": "An actual animation turns the same land into a creature, then it participates in a committed attack declaration in that turn."
+  }
+}

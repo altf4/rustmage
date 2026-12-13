@@ -31,6 +31,7 @@ struct AlternatingLibraryPicks {
 pub(super) enum LibrarySelectionCompletion {
     None,
     RememberHandCount,
+    GainLifeForLegendary(u16),
     RememberEnteredCount(u16),
     MayTransform,
     ReflexiveEquipment(u16),
@@ -44,6 +45,13 @@ pub(super) enum LibrarySelectionCompletion {
 }
 
 impl LibrarySelectionCompletion {
+    fn tracks_hand_selection(self) -> bool {
+        matches!(
+            self,
+            Self::RememberHandCount | Self::GainLifeForLegendary(_)
+        )
+    }
+
     fn preserves_private_keep_look(self, spec: LibrarySelectionSpec, public: bool) -> bool {
         !public
             && spec.remainder == LibraryRemainder::Keep
@@ -174,6 +182,7 @@ impl Game {
             LibrarySelectionFilter::ExcludingKinds(mask) => self.current_kinds(id) & mask == 0,
             LibrarySelectionFilter::Subtype(subtype) => self.has_subtype(id, subtype),
             LibrarySelectionFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
+            LibrarySelectionFilter::Keyword(keyword) => self.keywords(id).contains(keyword),
             LibrarySelectionFilter::ColorCount(count) => {
                 count.matches(ability_world::CharacteristicWorld::colors(self, id))
             }
@@ -343,14 +352,15 @@ impl Game {
         effect: LibrarySelectionEffect,
         completion: LibrarySelectionCompletion,
     ) -> bool {
-        let remembers_hand = completion == LibrarySelectionCompletion::RememberHandCount;
+        let remembers_hand = completion.tracks_hand_selection();
         match completion {
             LibrarySelectionCompletion::None => {}
             LibrarySelectionCompletion::BattlefieldFallbackToHand { .. }
             | LibrarySelectionCompletion::TopLandFallbackToHand => {
                 unreachable!("assigned after the destination choice")
             }
-            LibrarySelectionCompletion::RememberHandCount => {
+            LibrarySelectionCompletion::RememberHandCount
+            | LibrarySelectionCompletion::GainLifeForLegendary(_) => {
                 assert_eq!(effect.destination, LibraryPickDestination::Hand);
             }
             LibrarySelectionCompletion::RememberEnteredCount(_) => {
@@ -1198,7 +1208,7 @@ impl Game {
             .unwrap();
         let owner = f.owner;
         let chooser = self.state.resolving.as_ref().unwrap().item.controller;
-        let remembers_hand = f.completion == LibrarySelectionCompletion::RememberHandCount;
+        let remembers_hand = f.completion.tracks_hand_selection();
         let private_top_pick = !f.public && f.destination == LibraryPickDestination::Top;
         let preserves_looked_top = private_top_pick
             && ((f.selected.is_empty() && f.spec.remainder == LibraryRemainder::Keep)
@@ -1382,6 +1392,11 @@ impl Game {
             }
         }
         self.finish_zone_events(&events, &[]);
+        if let LibrarySelectionCompletion::GainLifeForLegendary(life) = f.completion
+            && events.iter().any(|event| event.before.is_legendary())
+        {
+            self.gain_life(chooser, i128::from(life));
+        }
         if f.destination == LibraryPickDestination::ExilePlotted {
             for event in &events {
                 self.commit_plotted_move(event);

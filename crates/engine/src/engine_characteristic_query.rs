@@ -391,11 +391,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             }
             for group in object.card.static_ability_groups() {
                 for fragment in group.fragments {
-                    if let StaticAbilityFragment::ControlledCreatureScaling {
-                        subtype,
-                        value,
-                        stats: scale,
-                    } = *fragment
+                    let scaling = match *fragment {
+                        StaticAbilityFragment::ControlledCreatureScaling {
+                            subtype,
+                            value,
+                            stats,
+                        } => Some((source, subtype, value, stats)),
+                        StaticAbilityFragment::ControlledCreatureRecipientScaling {
+                            value,
+                            stats,
+                        } => Some((id, None, value, stats)),
+                        _ => None,
+                    };
+                    if let Some((subject, subtype, value, scale)) = scaling
                         && object.controller == self.object(id).controller
                         && subtype.is_none_or(|typ| self.subtypes(id).has(self.definition(id), typ))
                         && self.continuous_fragment_available(source, |candidate| {
@@ -403,7 +411,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         })
                     {
                         let value =
-                            self.stat_value(value, self.object_ref(source), object.controller);
+                            self.stat_value(value, self.object_ref(subject), object.controller);
                         stats += Stats {
                             power: scale
                                 .power
@@ -998,7 +1006,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let attacking = self.state.attackers.iter().any(|a| a.card == id);
         for source in CharacteristicWorld::static_source_candidates(self) {
             let object = self.object(source);
-            if object.zone != Zone::Battlefield {
+            if object.zone != Zone::Battlefield
+                && !(object.zone == Zone::Command && object.card.is_emblem())
+            {
                 continue;
             }
             if self.is_creature(id) && target.controller == object.controller {
@@ -1532,7 +1542,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         {
                             Some(ward)
                         }
-                        StaticAbilityFragment::ConditionalWard { .. }
+                        StaticAbilityFragment::SourceConditionalWard { .. }
+                        | StaticAbilityFragment::ConditionalWard { .. }
                         | StaticAbilityFragment::CounterBearingPermanentWard { .. }
                         | StaticAbilityFragment::ControlledPermanentWard { .. } => self
                             .world
@@ -1585,6 +1596,78 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             }
         }
         grants
+    }
+    /// The indexed attachment/harness observer may only dispatch a slot that
+    /// this static fragment actually grants to this recipient (CR 113.2c).
+    pub(super) fn indexed_static_triggers(
+        &self,
+        grant: AttachmentTriggerView,
+        only_slot: Option<usize>,
+    ) -> Vec<AttachmentTriggerView> {
+        let mut instances = Vec::new();
+        let attached = grant.recipient != grant.grantor;
+        let groups = grant.granting_card.static_ability_groups();
+        for (group_index, group) in groups.iter().enumerate() {
+            if !self.continuous_group_available(grant.grantor, group_index, group) {
+                continue;
+            }
+            for (fragment_index, fragment) in group.fragments.iter().enumerate() {
+                let slot = match *fragment {
+                    StaticAbilityFragment::HarnessedTrigger(ability) if !attached => ability,
+                    StaticAbilityFragment::AttachmentTrigger(ability) if attached => ability,
+                    StaticAbilityFragment::AttachmentConditionalTrigger { ability, condition }
+                        if attached && self.world.value(condition, grant.grantor.card) != 0 =>
+                    {
+                        ability
+                    }
+                    _ => continue,
+                };
+                if only_slot.is_some_and(|index| index != usize::from(slot)) {
+                    continue;
+                }
+                if let Some(instance) =
+                    self.static_trigger_instance(grant, slot, group.line, fragment_index)
+                {
+                    instances.push(instance);
+                }
+            }
+        }
+        instances
+    }
+    fn static_trigger_instance(
+        &self,
+        grant: AttachmentTriggerView,
+        slot: u16,
+        line: u16,
+        fragment: usize,
+    ) -> Option<AttachmentTriggerView> {
+        let fragment = u16::try_from(fragment).expect("static fragment index");
+        let timestamp = if let Some(evaluation) = &self.evaluation {
+            evaluation.result.objects[grant.recipient.card as usize]
+                .grants
+                .iter()
+                .find(|key| {
+                    key.source == grant.grantor
+                        && key.granting_card == grant.granting_card
+                        && key.kind == ability_order::GrantedAbilityKind::TriggeredTemplate(slot)
+                        && key.fragment == Some((line, fragment))
+                })?
+                .timestamp
+        } else {
+            ability_evaluation::timestamp(self.world, grant.grantor)
+        };
+        Some(AttachmentTriggerView {
+            static_origin: Some(StaticTriggerOrigin {
+                provider: grant.grantor,
+                line,
+                fragment,
+                // A copy provider retains its grant identity through a pure
+                // layer retimestamp and renews it on an actual reattachment.
+                timestamp: grant.origin.unwrap_or(timestamp),
+                ability: slot,
+            }),
+            ..grant
+        })
     }
     pub(super) fn self_grant_available(&self, source: ObjectRef, timestamp: u64) -> bool {
         self.on_battlefield(source.card)
@@ -1722,6 +1805,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             prepared: self.is_prepared(self.object_ref(id)),
             harnessed: CharacteristicWorld::harnessed(self, id).then_some(true),
             abilities: self.ability_availability(id),
+            copied_triggers: copied_triggers::templates(self, id),
             acquired_triggers: borrowed_activations::chosen_trigger_donor(self, id)
                 .filter(|_| self.printed_abilities_available(id))
                 .map(Box::new),
@@ -1750,6 +1834,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             phased_out: obj.zone == Zone::PhasedOut,
             tapped: obj.tapped,
             summoning_sick: obj.summoning_sick,
+            entered_from_cast_spell: obj.entered_from_cast_spell,
             cast_for_warp: obj.cast_for_warp,
             cast_for_impending: obj.cast_for_impending,
             exile_on_exit: self
@@ -1944,8 +2029,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
         self.world.damage_turn(player)
     }
-    fn lost_life(&self, player: Player) -> bool {
-        self.world.lost_life(player)
+    fn life_lost_amount(&self, player: Player) -> u128 {
+        self.world.life_lost_amount(player)
     }
     fn attacking(&self, id: CardId) -> bool {
         self.world.attacking(id)

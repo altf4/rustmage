@@ -630,6 +630,9 @@ impl FundingState<'_> {
                 self.controlled_creatures_died[player.other().index()] > 0
             }
             StepGuard::OpponentLostLife => self.lost_life(player.other()),
+            StepGuard::OpponentLifeLostLessThan(threshold) => {
+                self.life_lost[player.other().index()] < u128::from(threshold)
+            }
             StepGuard::CommittedCrimeThisTurn => state.committed_crime_this_turn,
             StepGuard::SourceSaddled => self.game.source_saddled(source),
             StepGuard::CardExiledThisTurn => {
@@ -1013,6 +1016,7 @@ impl FundingState<'_> {
                 .into_iter()
                 .all(|p| self.life(p) > 13),
             EntryTapped::UnlessAtMostTwo => land_count() > 2,
+            EntryTapped::IfOtherLandsAtLeast(minimum) => land_count() >= usize::from(minimum),
             EntryTapped::UnlessAtLeastTwo => land_count() < 2,
             EntryTapped::UnlessBasic => !self.resources.iter().any(|r| {
                 r.object.zone == Zone::Battlefield
@@ -1207,6 +1211,18 @@ impl FundingState<'_> {
                 });
                 m.counters = self.entry_counters(m);
                 if m.destination == Zone::Battlefield {
+                    if let Some(reveal) = entry_tap::EntryReveal::counter_for(m)
+                        && self
+                            .preview_entry_view(&m.replacement_preview())
+                            .is_none_or(|v| v.printed_abilities_available())
+                    {
+                        taps.push(entry_tap::EntryTapEvent {
+                            index,
+                            effects: Vec::new(),
+                            payment: None,
+                            reveal: Some(reveal),
+                        });
+                    }
                     let effects = self.initialize_entry_tap(m);
                     if !effects.is_empty() {
                         taps.push(entry_tap::EntryTapEvent {
@@ -1251,7 +1267,7 @@ impl FundingState<'_> {
                     continue;
                 }
                 let mut next = moves.clone();
-                next[event.index].tapped |= !pay && !already_controls;
+                rule.apply(&mut next[event.index], pay || already_controls);
                 let mut events = taps.clone();
                 events[at].reveal = None;
                 if self.visit_entry_taps(next, events, at, actual, emit) {
@@ -1657,6 +1673,17 @@ impl FundingState<'_> {
                 }
                 for group in provider.card.static_ability_groups() {
                     for fragment in group.fragments {
+                        if let StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(kind) =
+                            *fragment
+                            && self.fragment_available(id, |f| std::ptr::eq(f, fragment))
+                        {
+                            entries::add_legendary_creature_entry_counter(
+                                &mut moves,
+                                provider.controller,
+                                kind,
+                                |m| self.preview_entry_view(m),
+                            );
+                        }
                         if let crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue {
                             filter, kind, maximum, at_most, above,
                         } = *fragment
@@ -1672,6 +1699,12 @@ impl FundingState<'_> {
                                     movement.counters.add(kind, amount);
                                 }
                             }
+                        }
+                        if matches!(fragment, StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana)
+                            && self.fragment_available(id, |f| std::ptr::eq(f, fragment))
+                        {
+                            entries::add_treasure_mana_entry_counters(&mut moves, self.reference(id), provider.controller,
+                                |movement| self.preview_entry_view(movement));
                         }
                         if let StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat {
                             kind,
@@ -1967,6 +2000,9 @@ impl FundingState<'_> {
                 next.void_active_this_turn |= m.before.kinds & 2 == 0;
                 if m.destination == Zone::Graveyard && m.before.is_creature() {
                     next.zone_change_turn_history
+                        .death_names
+                        .record(m.before.name());
+                    next.zone_change_turn_history
                         .controlled_non_skeleton_creature_died[m.before.controller.index()] |=
                         !m.before.has_subtype("Skeleton");
                 }
@@ -2035,6 +2071,8 @@ impl FundingState<'_> {
             };
             o.summoning_sick = m.destination == Zone::Battlefield;
             o.flashback = false;
+            o.entered_from_cast_spell =
+                m.destination == Zone::Battlefield && m.cast_origin.is_some();
             o.cast_for_warp = m.destination == Zone::Battlefield
                 && m.warp_controller.is_some()
                 && m.cast_origin.is_some();
@@ -2921,9 +2959,10 @@ impl Game {
                 if object.is_some_and(|object| !options.contains(&object)) {
                     return false;
                 }
-                if object.is_none() && !already_controls {
-                    batch.moves[event.index].tapped = true;
-                }
+                rule.apply(
+                    &mut batch.moves[event.index],
+                    object.is_some() || already_controls,
+                );
             }
             Some(Action::ChooseEntryReplacement { source, intrinsic }) => {
                 let event = &mut batch.tap_events[batch.tap_next];

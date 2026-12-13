@@ -63,8 +63,13 @@ impl Game {
     ) {
         let objects = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
         for object in objects {
+            let beneficiary = if expiry == ExilePlayExpiry::WhileExiledAfterCastingSpell {
+                self.state.objects[object.card as usize].owner
+            } else {
+                player
+            };
             if let Some(permission) =
-                self.grant_exile_play_permission_with_expiry(player, object, None, expiry)
+                self.grant_exile_play_permission_with_expiry(beneficiary, object, None, expiry)
             {
                 permission.cast_only = cast_only;
                 permission.spend_any_mana = spend_any_mana;

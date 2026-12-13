@@ -131,21 +131,33 @@ impl Game {
                 .capacity("hidden card slot exhausted"),
         )
         .unwrap();
-        let mut card = card.clone();
-        // The new generation must carry no information about the old slot.
-        card.generation = 0;
-        let id = CardId::try_from(self.state.objects.len()).capacity("object capacity exhausted");
-        let fresh = ObjectRef {
-            card: id,
-            generation: 0,
-        };
-        self.state.objects.push(card);
+        let fresh = self.duplicate_hidden_slot(original, 0);
         if origin == Zone::Library {
             self.replace_hidden_library_slot(owner, original.card, fresh.card);
         }
         self.state.objects[original.card as usize].zone = Zone::Outside;
         self.copy_face_down_exile_knowledge(original, fresh);
         Some((fresh, old))
+    }
+
+    fn duplicate_hidden_slot(&mut self, original: ObjectRef, generation: u64) -> ObjectRef {
+        let mut card = self.state.objects[original.card as usize].clone();
+        debug_assert_eq!(card.generation, original.generation);
+        // The new generation cannot disclose the old object's movement history.
+        card.generation = generation;
+        let id = CardId::try_from(self.state.objects.len()).capacity("object capacity exhausted");
+        self.state.objects.push(card);
+        ObjectRef {
+            card: id,
+            generation,
+        }
+    }
+
+    pub(super) fn conceal_stack_arrival(&mut self, arrival: ObjectRef) -> ObjectRef {
+        debug_assert_eq!(self.state.objects[arrival.card as usize].zone, Zone::Stack);
+        let public = self.duplicate_hidden_slot(arrival, 1);
+        self.retire_hidden_slot(arrival);
+        public
     }
 
     fn replace_hidden_library_slot(&mut self, owner: Player, old: CardId, fresh: CardId) {
@@ -179,6 +191,10 @@ impl Game {
         } else {
             original
         };
+        self.retire_hidden_slot(retired);
+    }
+
+    fn retire_hidden_slot(&mut self, retired: ObjectRef) {
         self.reveal_hideaway_object(retired);
         // On an actual move, the old fresh exile reference remains hidden
         // through event dispatch, which then prunes the obsolete record.

@@ -462,6 +462,31 @@ impl Game {
             }
         }
         if ward_triggers(self) {
+            let temporary: Vec<_> = self
+                .state
+                .temporary_abilities
+                .as_deref()
+                .into_iter()
+                .flatten()
+                .copied()
+                .filter(|grant| {
+                    grant.recipient == reference
+                        && (grant.permanent || grant.expires_turn == self.state.turn)
+                        && grant.granting_card.triggers()[usize::from(grant.ability)]
+                            .condition
+                            .event()
+                            == TriggerCondition::Ward
+                        && source.grant_available(
+                            grant.grantor,
+                            grant.granting_card,
+                            grant.ability,
+                            Some(grant.timestamp),
+                        )
+                })
+                .collect();
+            for grant in temporary {
+                self.queue_granted_ward(&source, usize::from(grant.ability), grant.context(), item);
+            }
             // The active layer-one definition is materialized for copied providers.
             // Keep blank providers in this conservative gate: restored abilities
             // must work without reacquiring or rebuilding a derived ward cache.
@@ -477,7 +502,8 @@ impl Game {
                             group.fragments.iter().any(|fragment| {
                                 matches!(
                                     fragment,
-                                    crate::cards::StaticAbilityFragment::ConditionalWard { .. }
+                                    crate::cards::StaticAbilityFragment::SourceConditionalWard { .. }
+                                    | crate::cards::StaticAbilityFragment::ConditionalWard { .. }
                                     | crate::cards::StaticAbilityFragment::CounterBearingPermanentWard { .. }
                                     | crate::cards::StaticAbilityFragment::ControlledPermanentWard { .. }
                                         | crate::cards::StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
@@ -495,33 +521,21 @@ impl Game {
                 Vec::new()
             };
             for grant in static_grants {
-                let event = Box::new(AttachmentTriggerView {
+                let event = AttachmentTriggerView {
                     grantor: grant.grantor,
                     granting_card: grant.granting_card,
                     recipient: reference,
                     defender: None,
+                    static_origin: None,
                     granted: true,
                     origin: self.copied_grant_origin(grant.grantor),
-                });
-                if self.queue_trigger_from(
+                };
+                self.queue_granted_ward(
                     &source,
                     usize::from(grant.ability.expect("static ward has a trigger template")),
-                    Some(event),
-                ) {
-                    self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
-                        .refer_sources(item.semantic_stack_reference());
-                    self.state
-                        .pending_triggers
-                        .last_mut()
-                        .unwrap()
-                        .related_stack = Some(StackLink {
-                        id: item.id,
-                        controller: item.controller,
-                    });
-                }
+                    event,
+                    item,
+                );
             }
             let grants: Vec<_> = self
                 .state
@@ -534,35 +548,33 @@ impl Game {
                 for (index, ability) in giver.card.triggers().iter().enumerate() {
                     if ability.condition.is_granted()
                         && ability.condition.event() == TriggerCondition::Ward
+                        && let Some((_, grants)) = self.attachment_trigger_source(&giver, index)
                     {
-                        let grant = Box::new(AttachmentTriggerView {
-                            grantor: giver.reference,
-                            granting_card: giver.card,
-                            recipient: reference,
-                            defender: None,
-                            granted: true,
-                            origin: giver.copied_grant_origin(),
-                        });
-                        if self.queue_trigger_from(&source, index, Some(grant)) {
-                            self.state
-                                .pending_triggers
-                                .last_mut()
-                                .unwrap()
-                                .refer_sources(item.semantic_stack_reference());
-                            self.state
-                                .pending_triggers
-                                .last_mut()
-                                .unwrap()
-                                .related_stack = Some(StackLink {
-                                id: item.id,
-                                controller: item.controller,
-                            });
+                        for grant in grants {
+                            self.queue_granted_ward(&source, index, grant, item);
                         }
                     }
                 }
             }
         }
     }
+    fn queue_granted_ward(
+        &mut self,
+        bearer: &ObjectView,
+        ability: usize,
+        grant: AttachmentTriggerView,
+        item: &SpellView,
+    ) {
+        if self.queue_trigger_from(bearer, ability, Some(Box::new(grant))) {
+            let trigger = self.state.pending_triggers.last_mut().unwrap();
+            trigger.refer_sources(item.semantic_stack_reference());
+            trigger.related_stack = Some(StackLink {
+                id: item.id,
+                controller: item.controller,
+            });
+        }
+    }
+
     pub(super) fn start_ward_discard_or_mana(&mut self, item: &SpellView, cost: ManaCost) -> bool {
         let related = item.related_stack.expect("ward stack association");
         self.start_resolution_payment(item, cost, CounterSubject::Related, false, 0);

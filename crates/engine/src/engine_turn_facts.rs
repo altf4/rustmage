@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 /// Cumulative history. An arriving card need not still be in the graveyard.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub(super) struct ZoneChangeTurnHistory {
     pub(super) creature_card_arrivals: [u64; 2],
     pub(super) artifact_permanent_arrivals: u64,
@@ -13,9 +13,67 @@ pub(super) struct ZoneChangeTurnHistory {
     pub(super) permanent_put_into_graveyard: bool,
     pub(super) owned_permanent_graveyard_types: [u16; 2],
     pub(super) controlled_non_skeleton_creature_died: [bool; 2],
+    pub(super) death_names: DeathNames,
     pub(super) artifact_entries: [u64; 2],
     pub(super) removed_named_counters: [u128; 2],
     pub(super) graveyard_permanent_named_counters: u128,
+}
+
+/// Names borne by every creature that died so far. A single ordinary name
+/// needs no allocation, and two disjoint names settle every future query.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
+pub(super) enum DeathNames {
+    #[default]
+    NoDeaths,
+    One(&'static str),
+    Several(Arc<[&'static str]>),
+    NoCommonName,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl DeathNames {
+    pub(super) fn record(&mut self, name: &'static str) {
+        use crate::card_names::same_name;
+        match self {
+            Self::NoDeaths if name.is_empty() => *self = Self::NoCommonName,
+            Self::NoDeaths if !name.contains(" // ") => *self = Self::One(name),
+            Self::NoDeaths => {
+                *self = Self::from_names(name.split(" // ").filter(|part| !part.is_empty()))
+            }
+            Self::One(first) if !same_name(first, name) => *self = Self::NoCommonName,
+            Self::Several(names) => {
+                *self = Self::from_names(names.iter().copied().filter(|part| same_name(part, name)))
+            }
+            _ => {}
+        }
+    }
+
+    fn from_names(mut names: impl Iterator<Item = &'static str>) -> Self {
+        let Some(first) = names.next() else {
+            return Self::NoCommonName;
+        };
+        let Some(second) = names.next() else {
+            return Self::One(first);
+        };
+        Self::Several([first, second].into_iter().chain(names).collect())
+    }
+
+    pub(super) fn shared(&self) -> &[&'static str] {
+        match self {
+            Self::NoDeaths | Self::NoCommonName => &[],
+            Self::One(name) => std::slice::from_ref(name),
+            Self::Several(names) => names,
+        }
+    }
+
+    pub(super) fn creature_not_named_died(&self, name: &str) -> bool {
+        !matches!(self, Self::NoDeaths)
+            && !self
+                .shared()
+                .iter()
+                .any(|shared| crate::card_names::same_name(shared, name))
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -115,6 +173,10 @@ impl TurnEventHistory {
 
     pub(super) fn owned_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
+            + match &self.zone_changes.death_names {
+                DeathNames::Several(names) => std::mem::size_of_val(names.as_ref()),
+                _ => 0,
+            }
             + self
                 .damage_sources
                 .iter()
@@ -151,7 +213,7 @@ impl Game {
             .turn_event_history
             .as_ref()
             .map_or(ZoneChangeTurnHistory::default(), |history| {
-                history.zone_changes
+                history.zone_changes.clone()
             })
     }
 
@@ -185,6 +247,9 @@ impl Game {
             let history = &mut self.turn_event_history_mut().zone_changes;
             if permanent {
                 history.record_battlefield_departure(owner, before.kinds, Zone::Graveyard);
+                if before.is_creature() {
+                    history.death_names.record(before.name());
+                }
                 history.graveyard_permanent_named_counters |=
                     CounterAmounts::from(&before.counters).named_mask();
                 let non_skeleton_death =

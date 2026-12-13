@@ -27,6 +27,7 @@ impl TemporaryAbilityView {
             granting_card: self.granting_card,
             recipient: self.recipient,
             defender: None,
+            static_origin: None,
             granted: true,
             origin: self.origin,
         }
@@ -254,6 +255,7 @@ impl Game {
                 granting_card: grant.granting_card,
                 recipient: grant.recipient,
                 defender: None,
+                static_origin: None,
                 granted: true,
                 origin: grant.origin,
             });
@@ -339,6 +341,41 @@ impl Game {
             .get_or_insert_with(|| Box::new(Vec::new()))
             .push(grant);
     }
+    /// Preserve each grant's timestamp and recipient. The player-damage matcher
+    /// determines the dealer from that recipient's characteristics at the event.
+    pub(super) fn temporary_player_damage_trigger_sources(
+        &self,
+    ) -> Vec<(ObjectView, AttachmentTriggerView, usize)> {
+        self.state
+            .temporary_abilities
+            .iter()
+            .flat_map(|rows| rows.iter())
+            .filter_map(|grant| {
+                let index = usize::from(grant.ability);
+                let condition = grant.granting_card.triggers()[index].condition.event();
+                if !matches!(
+                    condition,
+                    TriggerCondition::PlayerDamaged { .. }
+                        | TriggerCondition::AttachedDealtCombatDamageToPlayer
+                ) || (!grant.permanent && grant.expires_turn != self.state.turn)
+                    || !self.on_battlefield(grant.recipient.card)
+                    || self.object_ref(grant.recipient.card) != grant.recipient
+                {
+                    return None;
+                }
+                let recipient = self.object_view(grant.recipient.card);
+                recipient
+                    .grant_available(
+                        grant.grantor,
+                        grant.granting_card,
+                        grant.ability,
+                        Some(grant.timestamp),
+                    )
+                    .then(|| (recipient, grant.context(), index))
+            })
+            .collect()
+    }
+
     pub(super) fn has_temporary_trigger(
         &self,
         context: &AttachmentTriggerView,
@@ -408,6 +445,7 @@ impl Game {
                     granting_card: grant.granting_card,
                     recipient: grant.recipient,
                     defender: None,
+                    static_origin: None,
                     granted: true,
                     origin: grant.origin,
                 })),
@@ -431,27 +469,31 @@ impl Game {
             .into_iter()
             .flatten()
             .copied()
-            .filter(|grant| {
-                (grant.permanent || grant.expires_turn == self.state.turn)
-                    && self.on_battlefield(grant.recipient.card)
-                    && self.object_ref(grant.recipient.card) == grant.recipient
-                    && self.state.objects[grant.recipient.card as usize].controller == actor
-                    && declared.iter().any(|attack| {
-                        attack.card == grant.recipient.card
-                            && match grant.granting_card.triggers()[usize::from(grant.ability)]
-                                .condition
-                                .event()
-                            {
-                                TriggerCondition::SelfAttacks => true,
-                                TriggerCondition::SelfAttacksBattle => {
-                                    self.is_battle_defender(attack.defender)
-                                }
-                                _ => false,
-                            }
-                    })
+            .filter_map(|grant| {
+                if !(grant.permanent || grant.expires_turn == self.state.turn)
+                    || !self.on_battlefield(grant.recipient.card)
+                    || self.object_ref(grant.recipient.card) != grant.recipient
+                    || self.state.objects[grant.recipient.card as usize].controller != actor
+                {
+                    return None;
+                }
+                let attack = declared
+                    .iter()
+                    .find(|attack| attack.card == grant.recipient.card)?;
+                let event = grant.granting_card.triggers()[usize::from(grant.ability)]
+                    .condition
+                    .event();
+                match event {
+                    TriggerCondition::SelfAttacks
+                    | TriggerCondition::SelfAttacksDefendingPlayer => {}
+                    TriggerCondition::SelfAttacksBattle
+                        if self.is_battle_defender(attack.defender) => {}
+                    _ => return None,
+                }
+                Some((grant, self.defending_player_for_attack(attack.defender)))
             })
             .collect::<Vec<_>>();
-        for grant in grants {
+        for (grant, defender) in grants {
             let source = self.object_view(grant.recipient.card);
             if !source.grant_available(
                 grant.grantor,
@@ -468,7 +510,8 @@ impl Game {
                     grantor: grant.grantor,
                     granting_card: grant.granting_card,
                     recipient: grant.recipient,
-                    defender: Some(actor.other()),
+                    defender: Some(defender),
+                    static_origin: None,
                     granted: true,
                     origin: grant.origin,
                 })),

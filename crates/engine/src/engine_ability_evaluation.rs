@@ -68,7 +68,7 @@ impl AbilityEvaluation {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn timestamp<W: CharacteristicWorld + ?Sized>(world: &W, source: ObjectRef) -> u64 {
+pub(super) fn timestamp<W: CharacteristicWorld + ?Sized>(world: &W, source: ObjectRef) -> u64 {
     world
         .roles()
         .and_then(|state| {
@@ -260,6 +260,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         }
         StaticAbilityFragment::LandMana { .. }
         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+        | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
         | StaticAbilityFragment::SourceConditionalTapMana { .. }
         | StaticAbilityFragment::ControlledTokenTapMana { .. }
         | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
@@ -296,7 +297,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
         }
-        StaticAbilityFragment::ConditionalWard { .. }
+        StaticAbilityFragment::SourceConditionalWard { .. }
+        | StaticAbilityFragment::ConditionalWard { .. }
         | StaticAbilityFragment::CounterBearingPermanentWard { .. }
         | StaticAbilityFragment::ControlledPermanentWard { .. } => {
             let ability = world.conditional_ward_ability(source, id, *fragment)?;
@@ -1211,6 +1213,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::HarnessedTrigger(..)
                         | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
                         | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
+                        | StaticAbilityFragment::SourceConditionalWard { .. }
                         | StaticAbilityFragment::ConditionalWard { .. }
                         | StaticAbilityFragment::CounterBearingPermanentWard { .. }
                         | StaticAbilityFragment::ControlledPermanentWard { .. }
@@ -1233,6 +1236,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::AttachmentSacrificeMana(..)
                         | StaticAbilityFragment::LandMana { .. }
                         | StaticAbilityFragment::ControlledPermanentTapMana { .. }
+                        | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
                         | StaticAbilityFragment::SourceConditionalTapMana { .. }
                         | StaticAbilityFragment::ControlledTokenTapMana { .. }
                         | StaticAbilityFragment::ControlledSubtypeTapMana { .. }

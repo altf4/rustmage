@@ -30,9 +30,12 @@ pub enum ManaRestrictionView {
     ArtifactSpellOrBattlefieldArtifactActivation,
     ExceptNonArtifactSpells,
     SubtypeSpellOrActivation(&'static str),
+    SubtypeSpellOrBattlefieldActivation(&'static str),
     InstantSorcery,
     InstantSorceryOrKickedSpell,
     InstantSorceryOrDisturb,
+    /// Cast an instant or sorcery spell, or activate a Class level bar (CR 716.2c).
+    InstantSorceryOrClassLevel,
     CastFromOwnGraveyard,
     NoncreatureSpell,
     CreatureSpells,
@@ -143,7 +146,7 @@ impl SpellManaProvenance {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SpendOutcome {
-    pub treasure_spent: bool,
+    pub treasure_units: u64,
     pub haste: bool,
     pub uncounterable: bool,
     #[allow(clippy::box_collection)]
@@ -265,7 +268,13 @@ impl Quality {
                 ManaRestriction::SubtypeSpellOrActivation(subtype) => {
                     ManaRestrictionView::SubtypeSpellOrActivation(subtype)
                 }
+                ManaRestriction::SubtypeSpellOrBattlefieldActivation(subtype) => {
+                    ManaRestrictionView::SubtypeSpellOrBattlefieldActivation(subtype)
+                }
                 ManaRestriction::InstantSorcery => ManaRestrictionView::InstantSorcery,
+                ManaRestriction::InstantSorceryOrClassLevel => {
+                    ManaRestrictionView::InstantSorceryOrClassLevel
+                }
                 ManaRestriction::InstantSorceryOrDisturb => {
                     ManaRestrictionView::InstantSorceryOrDisturb
                 }
@@ -431,12 +440,22 @@ impl Quality {
                 Purpose::Spell(facts) | Purpose::Activation(facts) => facts.has_subtype(subtype),
                 _ => false,
             },
+            ManaRestrictionView::SubtypeSpellOrBattlefieldActivation(subtype) => match purpose {
+                Purpose::Spell(facts) => facts.has_subtype(subtype),
+                Purpose::Activation(facts) => facts.on_battlefield && facts.has_subtype(subtype),
+                _ => false,
+            },
             ManaRestrictionView::InstantSorcery => {
                 matches!(purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0)
             }
             ManaRestrictionView::CastFromOwnGraveyard => {
                 matches!(purpose, Purpose::Spell(source) if source.cast_from_own_graveyard)
             }
+            ManaRestrictionView::InstantSorceryOrClassLevel => match purpose {
+                Purpose::Spell(facts) => facts.kinds & (4 | 8) != 0,
+                Purpose::Activation(facts) => facts.gains_class_level,
+                _ => false,
+            },
             ManaRestrictionView::InstantSorceryOrDisturb => {
                 matches!(purpose, Purpose::Spell(source) if source.kinds & (4 | 8) != 0 || source.disturbed)
             }
@@ -559,11 +578,14 @@ pub(super) struct Source {
     pub activation_slot: Option<u64>,
     pub on_battlefield: bool,
     pub equip: bool,
+    pub gains_class_level: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Source {
     pub(super) fn with_activation(mut self, ability: &ActivatedAbility) -> Self {
         self.equip = ability.is_equip();
+        self.gains_class_level = matches!(ability.guard, ActivationGuard::ClassLevelExactly(_))
+            && matches!(ability.program, [Instruction::GainClassLevel(_)]);
         self
     }
     pub(super) fn with_activation_slot(mut self, slot: Option<u64>) -> Self {
@@ -595,6 +617,7 @@ impl Source {
             activation_slot: None,
             on_battlefield: world.object(id).zone == Zone::Battlefield,
             equip: false,
+            gains_class_level: false,
         }
     }
     fn has_subtype(self, subtype: &str) -> bool {
@@ -622,6 +645,7 @@ impl Source {
             activation_slot: None,
             on_battlefield: false,
             equip: false,
+            gains_class_level: false,
         }
     }
 }
@@ -649,6 +673,7 @@ impl From<DamageFacts> for Source {
             activation_slot: None,
             on_battlefield: facts.battlefield,
             equip: false,
+            gains_class_level: false,
         }
     }
 }
@@ -1855,6 +1880,8 @@ impl Game {
                     && a.item.cast.is_some_and(|c| c.spend_any_mana)
             });
         source.spend_any_color = self.exile_cast_modifiers(actor, card).any_color
+            || (self.state.resolving.is_none()
+                && cast_origins::foreign_library_top(self, actor, card))
             || self.state.announcing.as_ref().is_some_and(|a| {
                 a.item.source.is_some_and(|source| source.id == card)
                     && a.item.cast.is_some_and(|cast| cast.spend_any_color)
@@ -1991,8 +2018,9 @@ impl Game {
                     });
                 }
             }
-            if allocation != [0; 6] && original.quality.treasure_source {
-                outcome.treasure_spent = true;
+            if original.quality.treasure_source {
+                let units = allocation.into_iter().map(u64::from).sum::<u64>();
+                outcome.treasure_units += units;
             }
             if allocation != [0; 6]
                 && original.quality.spell_bonus == ManaSpellBonusView::Uncounterable

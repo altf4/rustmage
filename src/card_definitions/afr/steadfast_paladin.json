@@ -1,0 +1,55 @@
+{
+  "name": "Steadfast Paladin",
+  "catalogue_id": 8460,
+  "oracle_id": "5e95618c-4f58-4ae9-9e5e-deffd5e210a4",
+  "facts_sha256": "21c6091126e6ba420ef24846362be8c25e778ff13dee43b556db298336bc1b36",
+  "physical_metadata_sha256": "ad8cf415114c95c37c34bd9f7ac39e45f3cea5a0daa858a9bf8883f356a0f698",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SteadfastPaladin.java",
+  "java_sha256": "c8d549346d12c5afcf709368553ee81cd30f8dfefd4b972d3381917ecdade270",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "a2c06b6e-faf5-467d-bfe1-9ff00be9e2f5",
+    "set": "afr",
+    "collector_number": "38",
+    "uri": "https://scryfall.com/card/afr/38/steadfast-paladin?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a2c06b6e-faf5-467d-bfe1-9ff00be9e2f5",
+    "type_line": "Creature — Dwarf Knight",
+    "oracle_text_sha256": "8701c4216ab0c9a70ce992c6ad633b95b7b22843efa55b31fd1400fc813569e2",
+    "response_sha256": "7254029c103a4749995d69eabbbedf9f7999ee2e0fd9f3d6f0e8f0b6fa8da0f7"
+  }
+}

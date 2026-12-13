@@ -1,0 +1,55 @@
+{
+  "name": "@token/afr-the-atropal",
+  "catalogue_id": 8683,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "b653c89c629fe55675d37083b18f831e119efba02700007f5810d0a5e4dbe6e9",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/TheAtropalToken.java",
+  "java_sha256": "6b53dee37258d55728905ee5c041300b0fb5d869418b565fea17baf1f235a9bb",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DeathtouchAbility.java",
+      "sha256": "91bcdfd332027572587c22810e00d6b86f80e5a336abb17687586c3ffedbe902"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "65f8e40f-fb5e-4ab8-add3-a8b87e7bcdd9",
+    "set": "tafr",
+    "collector_number": "5",
+    "uri": "https://scryfall.com/card/tafr/5/the-atropal?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/65f8e40f-fb5e-4ab8-add3-a8b87e7bcdd9",
+    "type_line": "Token Legendary Creature — God Horror",
+    "oracle_text_sha256": "344d4bec5f4050f7acd8e796cc64a31760610909ba3070b1b70f36a77aeb7afc",
+    "response_sha256": "dcbd651d907503d0e5db8531c1e6b0abc39d0a3020e5652f4a7303a2aa45ef9d"
+  }
+}

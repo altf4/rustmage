@@ -1,0 +1,65 @@
+{
+  "name": "Brazen Dwarf",
+  "catalogue_id": 8554,
+  "oracle_id": "256ab1e2-0c6a-41c1-ba01-021f3c90cfa2",
+  "facts_sha256": "1c3cb39d91dc6c5d33e5a56d8b60196ff137113f8d3f9d1af0f493959a0cf3fa",
+  "physical_metadata_sha256": "5bba28c8f16a34751880233325506b6a47e88b09b33c0878fe1716da6379daae",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BrazenDwarf.java",
+  "java_sha256": "e6bc81fee6a581c0e4b6939746c8365d984abfdaf529dba8f5bf866ff6f1ace7",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/OneOrMoreDiceRolledTriggeredAbility.java",
+      "sha256": "a13a51c7aad96de21f047a63ff538425feae0b18b292c133c510db03a0428139"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamagePlayersEffect.java",
+      "sha256": "ae765ca40d5968e18120a0ef35393677f0e96300ec0d174d3c070d0958410dfe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_black_red.rs",
+  "scryfall_reference": {
+    "scryfall_id": "3658e65b-df54-4327-9104-c2f3dd65df85",
+    "set": "afr",
+    "collector_number": "134",
+    "uri": "https://scryfall.com/card/afr/134/brazen-dwarf?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3658e65b-df54-4327-9104-c2f3dd65df85",
+    "type_line": "Creature — Dwarf Shaman",
+    "oracle_text_sha256": "9c3d3670bdc3db0d0831e9d869c9bd061883beb91adf5d746d62ce33ace3bbd9",
+    "response_sha256": "7254029c103a4749995d69eabbbedf9f7999ee2e0fd9f3d6f0e8f0b6fa8da0f7"
+  }
+}

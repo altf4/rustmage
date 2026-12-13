@@ -1,0 +1,50 @@
+{
+  "name": "@emblem/afr-mordenkainen",
+  "catalogue_id": 8691,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "6ae57900e08ee740cfc5fd52a9694f5b55b50bef6a85ad6d4f289d140c649634",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/MordenkainenEmblem.java",
+  "java_sha256": "d25d8545a2c521f159531ac39b54a26da7153df77c19c274bfc20780626c7bf0",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/MaximumHandSizeControllerEffect.java",
+      "sha256": "2ff5efca68eea0f1ed6e2f4d8365a2f7356727abd8f3485aaf07a91e6c4ed2c1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "7c63f14a-db47-46aa-addf-7c6fc40169b9",
+    "set": "tafr",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/tafr/18/mordenkainen-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7c63f14a-db47-46aa-addf-7c6fc40169b9",
+    "type_line": "Emblem — Mordenkainen",
+    "oracle_text_sha256": "3e8ec77233a81ecc949cbebfbc1157c952a3e4fa0a8de0a1a6c4ef6fe22b7858",
+    "response_sha256": "dcbd651d907503d0e5db8531c1e6b0abc39d0a3020e5652f4a7303a2aa45ef9d"
+  }
+}

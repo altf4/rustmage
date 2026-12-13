@@ -110,12 +110,23 @@ impl Game {
                 })
             })
     }
-    pub(super) fn spell_graveyard_requirement_holds(
+    pub(super) fn spell_cast_requirements_hold(
         &self,
         actor: Player,
         id: CardId,
         definition: Card,
     ) -> bool {
+        let guard = definition.self_cast_guard();
+        if guard != StepGuard::Always
+            && !self.step_guard(
+                guard,
+                actor,
+                self.object_ref(id),
+                self.state.objects[id as usize].tapped,
+            )
+        {
+            return false;
+        }
         if definition.cast_after_first_three_turns()
             && actor == self.state.active
             && (1..=3).contains(&self.state.players[actor.index()].turns_started)
@@ -1017,7 +1028,7 @@ impl Game {
             return false;
         }
         if self.spell_origin_prohibited(actor, card, definition)
-            || !self.spell_graveyard_requirement_holds(actor, card, definition)
+            || !self.spell_cast_requirements_hold(actor, card, definition)
         {
             return false;
         }
@@ -1136,6 +1147,7 @@ impl Game {
                     | CastMethod::Blitz
                     | CastMethod::BeamMeUp
                     | CastMethod::Miracle
+                    | CastMethod::ResolutionAlternative
                     | CastMethod::Madness
             );
         if fixed_x
@@ -1167,6 +1179,7 @@ impl Game {
                             | CastMethod::GrantedMayhem
                             | CastMethod::Mayhem
                             | CastMethod::Miracle
+                            | CastMethod::ResolutionAlternative
                             | CastMethod::Madness
                             | CastMethod::Sneak
                             | CastMethod::WebSlinging
@@ -1231,6 +1244,7 @@ impl Game {
             && method != CastMethod::LibraryLife
             && self.state.resolving.is_none()
             && !scalar_x
+            && !cast_origins::foreign_library_top(self, actor, card)
             && !cast_origins::library_spell_value_permission(
                 self,
                 actor,
@@ -1273,6 +1287,7 @@ impl Game {
             activation_choice: None,
             mana_output: None,
             activation_reductions: None,
+            spell_order_costs: None,
             limited_cast_permission: linked_exile_paid
                 .map(LimitedCastPermission::LinkedExilePaid)
                 .or_else(|| library_top.map(LimitedCastPermission::LibraryTop))

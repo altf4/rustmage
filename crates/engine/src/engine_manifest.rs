@@ -493,6 +493,16 @@ impl Game {
         let Some(definition) = self.disguise_cast_definition(id) else {
             return false;
         };
+        self.face_down_spell_fundable(player, id, definition, surcharge)
+    }
+
+    pub(super) fn face_down_spell_fundable(
+        &self,
+        player: Player,
+        id: CardId,
+        definition: Card,
+        surcharge: u32,
+    ) -> bool {
         !self.prohibited_cast_values(player).contains(&0)
             && self.spell_creature_type_limit_allows(player, definition, GrantedSubtypes::default)
             && 3u32.checked_add(surcharge).is_some_and(|generic| {
@@ -518,39 +528,29 @@ impl Game {
         let known = match origin {
             Zone::Graveyard => true,
             Zone::Exile => self.can_view_hideaway(player.other(), reference),
-            Zone::Library => self.public_library_top(object.owner) == Some(reference),
+            Zone::Library => {
+                self.visible_library_top(player.other(), object.owner) == Some(reference)
+            }
             _ => false,
         };
-        // Permission guards inspect the public card in its origin zone, so
-        // capture these before applying face-down spell characteristics.
-        let modifiers = self.exile_cast_modifiers(player, id);
-        let stash_origin = self.foreign_stash(player, id);
-        let id = if origin == Zone::Hand {
-            // Remaining known disguise candidates would identify the card by
-            // elimination. The cast checkpoint retains the pre-announcement
-            // hand knowledge if the proposed cast has to be reversed.
+        let private_handle = match origin {
+            Zone::Hand => true,
+            Zone::Library => self.public_library_top(object.owner) != Some(reference),
+            Zone::Exile => self.exiled_face_down(reference),
+            _ => false,
+        };
+        if origin == Zone::Hand {
+            // Distinguishing the remaining known disguise candidates would reveal
+            // which one was selected. A rollback restores pre-announcement knowledge.
             let objects = &self.state.objects;
             self.state.known_hand.retain(|known| {
                 let card = &objects[known.card as usize];
                 card.owner != player || card.card.disguise_spec().is_none()
             });
-            let (fresh, original) = self
-                .fresh_hidden_card_slot(reference)
-                .expect("validated private disguise origin");
-            self.finish_hidden_card_identity(original, fresh, Zone::Hand, true);
-            fresh.card
-        } else {
-            id
-        };
-        self.state.objects[id as usize].card =
-            Card::from_name("@face-down/disguise").expect("pinned catalogue identity");
-        let mut item = self.cast_item(player, id, [0; 6]);
-        if let Some(cast) = &mut item.cast {
-            cast.spend_any_mana = modifiers.any_type;
-            cast.spend_any_color = modifiers.any_color;
-            cast.exile_on_graveyard = modifiers.exile_on_graveyard;
-            cast.stash_origin = stash_origin;
         }
+        let definition = Card::from_name("@face-down/disguise").expect("pinned catalogue identity");
+        let item =
+            self.cast_item_with_face_down(player, id, [0; 6], Some((definition, private_handle)));
         let known_to = self.face_down_knowledge_mask(player);
         self.state
             .manifest

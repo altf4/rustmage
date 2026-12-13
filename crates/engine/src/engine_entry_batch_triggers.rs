@@ -191,22 +191,13 @@ impl Game {
             });
         });
     }
-    /// Preserve the contributor's power when phasing makes it absent.
-    pub(super) fn capture_phased_enlist_contributors(&mut self, before: &[&ObjectView]) {
+    /// Phasing makes a permanent absent without a zone change. Capture its
+    /// latest explore characteristics and the power of a chosen cost object.
+    pub(super) fn capture_phased_object_facts(&mut self, before: &[&ObjectView]) {
         self.visit_owned_entry_packets(|item| {
-            if item
-                .program()
-                .is_some_and(|(_, program)| program.contains(&Instruction::ResolveEnlistBonus))
-            {
-                item.capture_chosen_cost_creature_departure(before);
-            }
+            item.capture_entering_explorer_departure(before);
+            item.capture_chosen_cost_creature_departure(before);
         });
-    }
-
-    /// Phasing makes the entrant absent without a zone-change event. Retain its
-    /// latest controller and types for a queued explore, without recording a departure.
-    pub(super) fn capture_phased_entering_explorers(&mut self, before: &[&ObjectView]) {
-        self.visit_owned_entry_packets(|item| item.capture_entering_explorer_departure(before));
     }
     fn visit_owned_entry_packets(&mut self, mut capture: impl FnMut(&mut SpellView)) {
         self.state.stack.iter_mut().for_each(&mut capture);

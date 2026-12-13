@@ -322,6 +322,7 @@ impl Game {
             discard_event: None,
             draw_event: None,
             life_event: None,
+            dice_event: None,
             scried_to_bottom: None,
             source_counter_payment: None,
             mana_activation_life_increase: 0,
@@ -360,6 +361,7 @@ impl Game {
             }
             TriggerCondition::InZone { event, .. }
             | TriggerCondition::Granted(event)
+            | TriggerCondition::CopiedTemplate(event)
             | TriggerCondition::OncePerTurn(event)
             | TriggerCondition::OncePerIncarnation(event)
             | TriggerCondition::DuringOpponentsTurn(event)
@@ -389,12 +391,30 @@ impl Game {
             StepGuard::AttachedCreatureHasGreatestPower => {
                 attached_creature_has_greatest_power(self, source, attachment_lki)
             }
+            StepGuard::Expression {
+                value: StatValue::AttachedPermanentHasColor(color),
+                minimum,
+                maximum,
+            } => {
+                let attachment = equipment::current_or_last_attachment(
+                    &self.state.objects,
+                    source,
+                    attachment_lki,
+                );
+                let value = i128::from(attachment.is_some_and(|recipient| {
+                    self.on_battlefield(recipient.card)
+                        && self.object_ref(recipient.card) == recipient
+                        && self.colors(recipient.card) & (1 << color.index()) != 0
+                }));
+                minimum.is_none_or(|min| value >= min) && maximum.is_none_or(|max| value <= max)
+            }
             _ => self.step_guard(guard, player, source, tapped),
         };
         match condition {
             TriggerCondition::InZone { event, .. }
             | TriggerCondition::When { event, .. }
             | TriggerCondition::Granted(event)
+            | TriggerCondition::CopiedTemplate(event)
             | TriggerCondition::OncePerTurn(event)
             | TriggerCondition::OncePerIncarnation(event)
             | TriggerCondition::DuringOpponentsTurn(event)
@@ -444,6 +464,11 @@ impl Game {
         let Some(source) = item.source else {
             return false;
         };
+        if condition.event() == TriggerCondition::CreatureDiesWithPowerGreaterThanSource
+            && self.item_amount(AmountValue::DeathPowerAboveSource, item) == 0
+        {
+            return false;
+        }
         if matches!(
             condition.event(),
             TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(_)
@@ -901,6 +926,10 @@ impl Game {
             StepGuard::OpponentControlledCreatureDied => {
                 return self.state.players[player.other().index()]
                     .controlled_creature_died_this_turn;
+            }
+            StepGuard::OpponentLifeLostLessThan(threshold) => {
+                return self.state.players[player.other().index()].life_lost_this_turn
+                    < u128::from(threshold);
             }
             StepGuard::OpponentLostLife => {
                 return self.state.players[player.other().index()].life_lost_this_turn > 0;

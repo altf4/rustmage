@@ -1,0 +1,55 @@
+{
+  "name": "Compelled Duel",
+  "catalogue_id": 8598,
+  "oracle_id": "256cc907-2a13-4f43-9d37-2e52034cdaf4",
+  "facts_sha256": "d1e6ed245210d4f57dde9b43ac6ad7cf7d05d1f6f554d9af75f8c1244d7b4625",
+  "physical_metadata_sha256": "8abfcab59be5a9dd9d80f4bef52ef716c876e526db98ecd6a30ac0e9b4142ce3",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CompelledDuel.java",
+  "java_sha256": "dfddc4b89c23333ebc0da8508a3e48b69713fb58d15b4b2510d0583d43dc1347",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/MustBeBlockedByAtLeastOneTargetEffect.java",
+      "sha256": "a7b718f5db290094e2812e5ded044d13afd7d3eaf032b15b59204a2d050e7ef3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "2a7e501d-943e-4e6d-9d8e-6bedc32a0dd8",
+    "set": "afr",
+    "collector_number": "178",
+    "uri": "https://scryfall.com/card/afr/178/compelled-duel?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2a7e501d-943e-4e6d-9d8e-6bedc32a0dd8",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "32654afd808e1b3ed82e0c260176b55fff6cbc012f6520b3fda2e4c97e24693f",
+    "response_sha256": "d8f802bb5a790758a5f03c823817d03ffc77d4cee6fda8c969fac82c8c1bc28b"
+  }
+}

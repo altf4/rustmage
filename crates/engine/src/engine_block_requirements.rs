@@ -187,7 +187,10 @@ fn augment(graph: &mut [Vec<Edge>], sink: usize) -> Option<Score> {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn has_creature_block_requirements(&self) -> bool {
-        self.state.combat_rules.as_ref().is_some_and(|rules| {
+        self.state.static_sources.iter().any(|&id| {
+            self.state.objects[id as usize].controller == self.state.active.other()
+                && self.intrinsic_block_requirements(id) != 0
+        }) || self.state.combat_rules.as_ref().is_some_and(|rules| {
             rules.creature_requirements.iter().any(|row| {
                 let object = &self.state.objects[row.blocker.card as usize];
                 object.zone == Zone::Battlefield
@@ -205,23 +208,48 @@ impl Game {
         })
     }
 
+    fn intrinsic_block_requirements(&self, blocker: CardId) -> usize {
+        let object = &self.state.objects[blocker as usize];
+        if object.zone != Zone::Battlefield {
+            return 0;
+        }
+        let query = std::cell::OnceCell::new();
+        object
+            .card
+            .static_ability_groups()
+            .iter()
+            .enumerate()
+            .filter(|(index, group)| {
+                group.fragments.iter().any(|fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::BlocksEachCombat
+                    )
+                }) && query
+                    .get_or_init(|| self.characteristic_query())
+                    .continuous_group_available(self.object_ref(blocker), *index, group)
+            })
+            .count()
+    }
+
     pub(super) fn creature_block_requirement_weight(
         &self,
         blocker: CardId,
         attacker: CardId,
     ) -> usize {
-        self.state.combat_rules.as_ref().map_or(0, |rules| {
-            let blocker = self.object_ref(blocker);
-            let attacker = self.object_ref(attacker);
-            rules
-                .creature_requirements
-                .iter()
-                .filter(|row| {
-                    row.blocker == blocker
-                        && row.attacker.is_none_or(|required| required == attacker)
-                })
-                .count()
-        })
+        self.intrinsic_block_requirements(blocker)
+            + self.state.combat_rules.as_ref().map_or(0, |rules| {
+                let blocker = self.object_ref(blocker);
+                let attacker = self.object_ref(attacker);
+                rules
+                    .creature_requirements
+                    .iter()
+                    .filter(|row| {
+                        row.blocker == blocker
+                            && row.attacker.is_none_or(|required| required == attacker)
+                    })
+                    .count()
+            })
     }
 
     pub(super) fn maximum_weighted_block_requirements(

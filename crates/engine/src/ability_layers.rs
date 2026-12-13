@@ -99,6 +99,8 @@ pub enum StaticAbilityFragment {
     PlayLinkedExileOnOwnTurn,
     /// One play among all cards exiled with this source on each of its controller’s turns.
     PlayLinkedExileFreeOnceOnOwnTurn,
+    /// While this Class has the required level, its controller may play linked cards using any color.
+    PlayLinkedExileAnyColorAtClassLevel(u8),
     /// Instants and sorceries without this subtype gain printed-cost flashback.
     /// Instant and sorcery spell faces may be cast from your graveyard for their mana costs.
     GraveyardInstantSorceryFlashback,
@@ -124,12 +126,16 @@ pub enum StaticAbilityFragment {
     StartYourEngines,
     /// No player can draw cards while this rule ability is active.
     CantDrawCards,
+    /// Add one die to each numerical roll by the controller and ignore one lowest result.
+    RollExtraDieIgnoreLowest,
     /// Phased-out permanents cannot return while this permanent's rule is active.
     PermanentsCantPhaseIn,
     /// Skip a draw for this source's controller if their library is empty.
     SkipEmptyLibraryDraws,
     /// Each individual draw becomes a public batch exile with ordinary play rights this turn.
     ReplaceDrawWithTopExilePlay(u16),
+    /// Replace each individual draw by exiling the library top face down, linked to this exact source.
+    ReplaceDrawWithLinkedFaceDownExile,
     LinkedExileFreeCastBySubtypeUnion(&'static [&'static str]),
     LinkedExileCreatureCounterCasting(u16),
     /// This permanent has the activated and triggered abilities of its chosen linked card.
@@ -303,6 +309,8 @@ pub enum StaticAbilityFragment {
     AdditionalDrawWithAtMostOneCard,
     /// Increase opponents' noncreature spell costs by generic mana.
     OpponentNoncreatureSpellTax(u32),
+    /// Increase opposing spell costs during the source controller’s turn.
+    OpponentSpellTaxDuringOwnTurn(u32),
     /// Increase the cost of every noncreature spell independently of its controller.
     NoncreatureSpellTax(u32),
     /// Generic increase for opposing spells with the source's chosen name.
@@ -368,6 +376,7 @@ pub enum StaticAbilityFragment {
         ability: u16,
     },
     LookAtLibraryTop,
+    LookAtLibraryTopIf(StatValue),
     /// Nonland cards on top of this controller's library may be plotted, including for their mana cost.
     PlotFromLibraryTop,
     CastCreatureFromLibraryTop,
@@ -512,6 +521,10 @@ pub enum StaticAbilityFragment {
     /// Controlled creatures enter with an additional +1/+1 counter per land
     /// that previously entered under this provider controller this turn.
     ControlledCreatureEntryCountersForLandsEntered,
+    /// Each other controlled creature enters with a +1/+1 counter for each Treasure mana spent to cast it.
+    OtherControlledCreatureEntryCountersForTreasureMana,
+    /// One additional counter on each controlled creature entering as legendary.
+    ControlledLegendaryCreatureEntryCounter(CounterKind),
     /// Add a live quantity of counters to other controlled creatures as they enter.
     OtherControlledCreatureEntryCountersByStat {
         kind: CounterKind,
@@ -535,6 +548,11 @@ pub enum StaticAbilityFragment {
     /// Sample an earlier-layer quantity for each controlled creature's modifier.
     ControlledCreatureScaling {
         subtype: Option<&'static str>,
+        value: StatValue,
+        stats: Stats,
+    },
+    /// Evaluate the scaling quantity on each controlled creature receiving the bonus.
+    ControlledCreatureRecipientScaling {
         value: StatValue,
         stats: Stats,
     },
@@ -642,6 +660,8 @@ pub enum StaticAbilityFragment {
         keywords: Keywords,
     },
     PlayerHexproof,
+    OpponentsVentureOncePerTurn,
+    AdditionalOwnedDungeonRoomTrigger,
     PlayerProtectionFromOpponents,
     /// This permanent has protection from sources with the specified effective subtype.
     ProtectionFromSubtype(&'static str),
@@ -829,6 +849,7 @@ pub enum StaticAbilityFragment {
     },
     /// Replace creature subtypes while tapped, at this ability's existing timestamp.
     SourceTappedCreatureTypes(&'static [&'static str]),
+    SourceControllerTurnCreatureTypes(&'static [&'static str]),
     SourceGraveyardBonus {
         kind: u16,
         minimum: u16,
@@ -861,6 +882,8 @@ pub enum StaticAbilityFragment {
     AttachedAttackerMustBeBlocked,
     /// The attached creature cannot be blocked while it is the only attacker.
     AttachedCreatureUnblockableWhileAttackingAlone,
+    /// No creature can block the equipped attacker while its current power is at most this amount.
+    AttachedCreatureUnblockableWithPowerAtMost(i128),
     AttachmentRule(Keywords),
     /// Choose the grant by the attachment controller's turn.
     AttachmentTurnChoiceKeywords {
@@ -900,6 +923,11 @@ pub enum StaticAbilityFragment {
         ability: u16,
         other: bool,
         subtype: &'static str,
+    },
+    /// A separate Ward instance on this exact permanent while its condition holds.
+    SourceConditionalWard {
+        condition: StatValue,
+        ability: u16,
     },
     /// A real Ward instance granted by a live conditional static ability.
     ConditionalWard {
@@ -952,6 +980,13 @@ pub enum StaticAbilityFragment {
     /// Grant a tap mana ability to controlled permanents of the indicated card types.
     ControlledPermanentTapMana {
         kinds: u16,
+        production: ManaProduction,
+    },
+    /// Grant controlled permanents of these types a tap mana ability while the
+    /// granting permanent's statistic is nonzero.
+    ConditionalControlledPermanentTapMana {
+        kinds: u16,
+        condition: StatValue,
         production: ManaProduction,
     },
     /// Grant this permanent a tap mana ability while the live statistic is nonzero.
@@ -1104,6 +1139,11 @@ pub enum StaticAbilityFragment {
     EquipmentAbilityTargetReduction(u32),
     /// Generic reduction for equip activations of other Equipment by this source's controller.
     OtherEquipActivationReduction(u32),
+    /// Reduce the generic equip cost while this provider meets its condition.
+    EquipActivationReductionIf {
+        amount: u32,
+        condition: StatValue,
+    },
     /// Optional replacement of the first equip activation's whole cost.
     FirstEquipZeroCost {
         condition: StatValue,
@@ -1116,6 +1156,7 @@ pub enum StaticAbilityFragment {
     CantAttackAlone,
     /// Source attacks every combat when independently able to attack.
     AttacksEachCombat,
+    BlocksEachCombat,
     ControlledSubtypeAttacksEachCombat(&'static str),
     /// Flying creatures cannot attack this controller or block their creatures.
     FlyingCombatRestriction,
@@ -1239,6 +1280,8 @@ pub enum PermanentForm {
     Land,
     /// Replace card types with artifact and add Food, keeping artifact subtypes.
     FoodArtifact,
+    /// Become an artifact with only the Treasure subtype; retain existing colors.
+    TreasureArtifact,
     /// Add creature type without removing other card or creature types.
     AddCreature,
     /// Add creature and remove planeswalker without changing other types.

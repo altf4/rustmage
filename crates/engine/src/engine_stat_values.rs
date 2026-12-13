@@ -174,6 +174,15 @@ impl Game {
                             && kinds(recipient.card, world.object(recipient.card)) & 1 != 0
                     }),
             ),
+            StatValue::AttachedPermanentHasColor(color) => i128::from(
+                world
+                    .object(source.card)
+                    .attached_to
+                    .is_some_and(|recipient| {
+                        world.attachment_link(source, recipient)
+                            && world.colors(recipient.card) & (1 << color.index()) != 0
+                    }),
+            ),
             StatValue::AttachedPermanentHasSubtype(name) => i128::from(
                 world
                     .object(source.card)
@@ -565,6 +574,12 @@ impl Game {
             StatValue::NonZombieCreatureDiedThisTurn => {
                 i128::from(world.non_zombie_creature_died())
             }
+            StatValue::CreatureNotNamedDiedThisTurn(name) => i128::from(
+                world
+                    .zone_change_turn_history()
+                    .death_names
+                    .creature_not_named_died(name),
+            ),
             StatValue::CardLeftGraveyardThisTurn => i128::from(world.card_left_graveyard(owner)),
             StatValue::OpponentLostLifeThisTurn => i128::from(world.lost_life(owner.other())),
             StatValue::CardsLeftGraveyardThisTurn => {
@@ -639,6 +654,11 @@ impl Game {
             StatValue::AttachedToYourPermanent => {
                 i128::from(steps::attached_to_player_permanent(world, source, owner))
             }
+            StatValue::SourceWasCast => i128::from(
+                world.reference(source.card) == source
+                    && world.object(source.card).zone == Zone::Battlefield
+                    && world.object(source.card).entered_from_cast_spell,
+            ),
             StatValue::ControllerTurn => i128::from(self.state.active == owner),
             StatValue::ControllerEndStep => {
                 i128::from(self.state.step == Step::End && self.state.active == owner)
@@ -900,6 +920,8 @@ impl Game {
             }
             StatValue::CraftMaterialPower => self.craft_material_power(world, source),
             StatValue::LifeLostThisTurn => i128::from(world.lost_life(owner)),
+            StatValue::GrossLifeLostThisTurn => i128::try_from(world.life_lost_amount(owner))
+                .capacity("life loss count representation exhausted"),
             StatValue::LifeGainedThisTurn => i128::try_from(world.life_gained_amount(owner))
                 .capacity("life gain count representation exhausted"),
             StatValue::ControllerLife => world.life(owner),
@@ -915,6 +937,10 @@ impl Game {
                             .any(|row| row.placed_by == owner && row.plus_one_on_creature)
                     }),
             ),
+            StatValue::DungeonsCompleted(dungeon) => {
+                world.game().dungeons_completed(owner, dungeon)
+            }
+            StatValue::DistinctDungeonsCompleted => world.game().distinct_dungeons_completed(owner),
             StatValue::IsDayNight(designation) => {
                 i128::from(world.day_night() == Some(designation))
             }
@@ -1317,6 +1343,7 @@ impl Game {
             AmountValue::PaidSourceCounterQuantity(_)
             | AmountValue::TargetPlayerHandSize
             | AmountValue::TargetPlayerCounterDeficit { .. }
+            | AmountValue::TargetPermanentStat { .. }
             | AmountValue::TargetPermanentManaValue(_)
             | AmountValue::TargetCardManaValue(_)
             | AmountValue::TargetDamagedThisTurn(_)
@@ -1349,6 +1376,7 @@ impl Game {
             | AmountValue::OtherSpellsCastThisTurn
             | AmountValue::NoncreatureSpellsCastByCastingPlayer
             | AmountValue::CaveManaSpent
+            | AmountValue::TreasureManaSpent
             | AmountValue::ConvokingCreatures
             | AmountValue::DiscoverEventAmount
             | AmountValue::DiscoverManaValueShortfall
@@ -1372,6 +1400,7 @@ impl Game {
             | AmountValue::DeclaredAttackerCount
             | AmountValue::EventObjectTotalCounters
             | AmountValue::OtherZombieEntriesThisTurn
+            | AmountValue::SubtypeEntriesThisTurn(_)
             | AmountValue::LifeEventAmount
             | AmountValue::DiscardEventAmount
             | AmountValue::DiscardedCardManaValue
@@ -1385,6 +1414,7 @@ impl Game {
             | AmountValue::CreatureCombatDamageAmount
             | AmountValue::DepartureCounterCount(_)
             | AmountValue::DeathEventPower
+            | AmountValue::DeathPowerAboveSource
             | AmountValue::SacrificeEventManaValue
             | AmountValue::DeathEventCounterTotal
             | AmountValue::DeathEventToughness
@@ -1402,6 +1432,8 @@ impl Game {
             AmountValue::OpponentLifeLostThisTurn => {
                 self.state.players[owner.other().index()].life_lost_this_turn
             }
+            AmountValue::OpponentLifeLossShortfall(threshold) => u128::from(threshold)
+                .saturating_sub(self.state.players[owner.other().index()].life_lost_this_turn),
             AmountValue::Divided { value, divisor } => {
                 self.amount_value(*value, source, owner) / u128::from(divisor.get())
             }

@@ -121,6 +121,18 @@ test = false
 
 # Register suite entry points so individual scenario files keep their provenance paths.
 [[test]]
+name = "afr_card_scenarios"
+path = "tests/suite_afr_card_scenarios.rs"
+
+[[test]]
+name = "afr_complete_games"
+path = "tests/afr_complete_games.rs"
+
+[[test]]
+name = "afr_rules_scenarios"
+path = "tests/afr_rules_scenarios/main.rs"
+
+[[test]]
 name = "affordability_performance"
 path = "tests/affordability_performance.rs"
 

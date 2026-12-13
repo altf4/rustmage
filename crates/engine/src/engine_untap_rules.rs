@@ -67,7 +67,7 @@ impl Game {
     }
 
     fn has_untap_rules(&self) -> bool {
-        if self.state.exertions.is_some() {
+        if self.state.exertions.is_some() || self.has_waiting_tap_duration() {
             return true;
         }
         if self.state.roles.as_ref().is_some_and(|state| {
@@ -251,6 +251,7 @@ impl Game {
             }
         }
         if !untapped.is_empty() {
+            self.end_waiting_tap_durations(&untapped);
             self.forget_untapped_source_effects(&untapped);
             self.attached_untap_triggers(&untapped);
         }

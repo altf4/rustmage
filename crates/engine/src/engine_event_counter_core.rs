@@ -389,12 +389,15 @@ impl Game {
             .iter()
             .copied()
             .filter(|&id| {
-                self.on_battlefield(id)
+                let provider = &self.state.objects[id as usize];
+                (self.on_battlefield(id)
+                    || provider.zone == Zone::Command && provider.card.is_emblem())
                     && self.has_trigger(id, |ability| {
                         matches!(
                             ability.condition.event(),
                             TriggerCondition::ControlledCombatDamageCohort(_)
                                 | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
+                                | TriggerCondition::ControlledCreatureCombatDamageOpponentCohort
                                 | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
                                 | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
                         )
@@ -428,6 +431,7 @@ impl Game {
                     condition,
                     TriggerCondition::ControlledCombatDamageCohort(_)
                         | TriggerCondition::ControlledCreatureCombatDamagePlayerCohort
+                        | TriggerCondition::ControlledCreatureCombatDamageOpponentCohort
                         | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
                         | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
                 ) {
@@ -437,6 +441,9 @@ impl Game {
                 for &(recipient, event) in &hits {
                     let player_hit = matches!(recipient, CombatDamageRecipient::Player(_));
                     let qualifies = match condition {
+                        TriggerCondition::ControlledCreatureCombatDamageOpponentCohort => {
+                            recipient == CombatDamageRecipient::Player(source.controller.other())
+                        }
                         TriggerCondition::ControlledCombatDamageCohort(subtype) => {
                             event.source.facts.has_subtype(subtype)
                         }
@@ -575,21 +582,14 @@ impl Game {
             {
                 continue;
             }
-            let mut amount = 0u128;
-            let mut by_player = [0u128; 2];
-            for event in events.iter().filter(|event| {
-                event.amount > 0 && event.combat && event.source.reference == recipient
-            }) {
-                amount = amount
-                    .checked_add(event.amount as u128)
-                    .capacity("equipped combat damage exhausted");
-                if let Target::Player(player) = event.target {
-                    let dealt = &mut by_player[player.index()];
-                    *dealt = dealt
-                        .checked_add(event.amount as u128)
-                        .capacity("equipped combat damage to player exhausted");
-                }
-            }
+            let amount = events
+                .iter()
+                .filter(|event| {
+                    event.amount > 0 && event.combat && event.source.reference == recipient
+                })
+                .map(|event| event.amount as u128)
+                .try_fold(0u128, u128::checked_add)
+                .capacity("equipped combat damage exhausted");
             if amount == 0 {
                 continue;
             }
@@ -597,36 +597,28 @@ impl Game {
                 let event = ability.condition.event();
                 if event == TriggerCondition::SourceDealtCombatDamage
                     && ability.condition.is_granted()
-                    && let Some((wearer, grant)) = self.attachment_trigger_source(&source, index)
+                    && let Some((wearer, grants)) = self.attachment_trigger_source(&source, index)
                 {
-                    self.queue_trigger_from(&wearer, index, Some(Box::new(grant)));
-                    continue;
-                }
-                let amounts = match event {
-                    TriggerCondition::AttachedDealtCombatDamage => [amount, 0],
-                    TriggerCondition::AttachedDealtCombatDamageToPlayer => by_player,
-                    _ => continue,
-                };
-                for dealt in amounts.into_iter().filter(|&dealt| dealt > 0) {
-                    if !self.queue_trigger(&source, index) {
-                        continue;
+                    for grant in grants {
+                        self.queue_trigger_from(&wearer, index, Some(Box::new(grant)));
                     }
+                } else if event == TriggerCondition::AttachedDealtCombatDamage
+                    && self.queue_trigger(&source, index)
+                {
                     let trigger = self.state.pending_triggers.last_mut().unwrap();
                     trigger.refer_objects([recipient]);
-                    if event == TriggerCondition::AttachedDealtCombatDamageToPlayer
-                        || ability.program.iter().any(|instruction| {
-                            matches!(
-                                instruction,
-                                Instruction::PutCountersScaled {
-                                    amount: AmountValue::CreatureCombatDamageAmount,
-                                    ..
-                                }
-                            )
-                        })
-                    {
+                    if ability.program.iter().any(|instruction| {
+                        matches!(
+                            instruction,
+                            Instruction::PutCountersScaled {
+                                amount: AmountValue::CreatureCombatDamageAmount,
+                                ..
+                            }
+                        )
+                    }) {
                         trigger.creature_combat_event = Some(Box::new(CreatureCombatEventView {
                             dealer: recipient,
-                            amount: dealt,
+                            amount,
                         }));
                     }
                 }
@@ -672,6 +664,7 @@ impl Game {
                 granting_card: grant.granting_card,
                 recipient: grant.recipient,
                 defender: None,
+                static_origin: None,
                 granted: true,
                 origin: grant.origin,
             };
@@ -695,35 +688,6 @@ impl Game {
                         usize::from(grant.ability),
                         Some(Box::new(context)),
                     );
-                }
-            } else if let TriggerCondition::PlayerDamaged { .. } = event {
-                let mut hits = std::collections::BTreeMap::<Player, u128>::new();
-                for e in events {
-                    if e.amount > 0
-                        && e.combat
-                        && e.source.reference == grant.recipient
-                        && let Target::Player(player) = e.target
-                    {
-                        let n = hits.entry(player).or_default();
-                        *n = n
-                            .checked_add(e.amount as u128)
-                            .capacity("damage amount exhausted");
-                    }
-                }
-                for (player, amount) in hits {
-                    if self.queue_trigger_from(
-                        &source,
-                        usize::from(grant.ability),
-                        Some(Box::new(context)),
-                    ) {
-                        self.state.pending_triggers.last_mut().unwrap().damage_event =
-                            Some(DamageTriggerView {
-                                dealer: Some(grant.recipient),
-                                player,
-                                amount,
-                                combat: true,
-                            });
-                    }
                 }
             } else {
                 self.queue_trigger_from(

@@ -117,7 +117,9 @@ fn assemble_uses_the_proposed_face_and_tracks_each_exact_provider() {
         game.observe(player).face_down_spells[0].underlying,
         Card::from_name("Defenestrated Phantom")
     );
-    assert_eq!(game.observe(opponent).face_down_spells[0].underlying, None);
+    let spell = game.observe(opponent).face_down_spells[0];
+    assert_eq!(spell.underlying, None);
+    assert_ne!(spell.object.card, hidden);
 
     let mut restored = game.clone();
     restored.restore(&saved).unwrap();
@@ -125,15 +127,22 @@ fn assemble_uses_the_proposed_face_and_tracks_each_exact_provider() {
     pay(&mut game);
     settle(&mut game);
     assert_eq!(visible(&game, player), Some(game.object_ref(next)));
-    assert_eq!(stats(&game, hidden), (2, 2));
+    let permanent = game.observe(opponent).face_down_permanents[0];
+    assert_eq!(permanent.underlying, None);
+    assert_eq!(permanent.object.card, spell.object.card);
+    assert_ne!(permanent.object, spell.object);
+    assert_eq!(stats(&game, permanent.object.card), (2, 2));
+    assert!(!game.legal_actions().iter().any(|action| matches!(action,
+        Action::BeginFaceUp { object, .. } if object.card == hidden)));
+    turn_up(&mut game, permanent.object);
+    let revealed = game.object_view(permanent.object.card);
+    assert_eq!(revealed.reference, permanent.object);
     assert_eq!(
-        game.observe(opponent).face_down_permanents[0].underlying,
-        None
+        revealed.card,
+        Card::from_name("Defenestrated Phantom").unwrap()
     );
-    let object = game.object_ref(hidden);
-    turn_up(&mut game, object);
-    assert_eq!(stats(&game, hidden), (4, 3));
-    assert!(game.object_view(hidden).keywords.contains(Keywords::FLYING));
+    assert_eq!(stats(&game, permanent.object.card), (4, 3));
+    assert!(revealed.keywords.contains(Keywords::FLYING));
 
     let [remaining]: [Action; 1] = cast_from_top(&game, next).try_into().unwrap();
     assert!(matches!(&remaining, Action::AnnounceLibraryTop {

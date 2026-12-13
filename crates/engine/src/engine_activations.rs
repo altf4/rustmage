@@ -7,23 +7,26 @@ use crate::cards::ActivationManaCondition;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) struct ActivationManaPayment {
     colors: u8,
-    treasure: bool,
+    pub(super) treasure_units: u64,
 }
 
 impl ActivationManaPayment {
-    fn new(payment: Mana, treasure: bool) -> Self {
+    fn new(payment: Mana, treasure_units: u64) -> Self {
         let colors = payment[..5]
             .iter()
             .enumerate()
             .fold(0, |mask, (color, &amount)| {
                 mask | (u8::from(amount != 0) << color)
             });
-        Self { colors, treasure }
+        Self {
+            colors,
+            treasure_units,
+        }
     }
 
     pub(super) fn satisfies(self, condition: ActivationManaCondition) -> bool {
         match condition {
-            ActivationManaCondition::Treasure => self.treasure,
+            ActivationManaCondition::Treasure => self.treasure_units != 0,
             ActivationManaCondition::Colors(count) => count.matches(self.colors),
         }
     }
@@ -696,6 +699,7 @@ impl Game {
             granting_card: self.state.objects[grantor.card as usize].card,
             recipient: self.object_ref(card),
             defender: None,
+            static_origin: None,
             granted: true,
             origin: self.copy_ability_origin(grantor),
         }));
@@ -718,6 +722,7 @@ impl Game {
             granting_card: giver,
             recipient: source,
             defender: None,
+            static_origin: None,
             granted: true,
             origin,
         }));
@@ -940,6 +945,7 @@ impl Game {
                     // route it pays; expose the explicit announcement instead.
                     if ability.has_phyrexian_activation_cost()
                         || ability.equip_discard_alternative()
+                        || ability.equip_pays_life_for_hand()
                         || self.first_equip_zero_available(actor, ability)
                     {
                         return false;
@@ -1187,6 +1193,7 @@ impl Game {
                         granting_card: self.state.objects[card as usize].card,
                         recipient: self.object_ref(card),
                         defender: None,
+                        static_origin: None,
                         granted: true,
                         origin: self.copy_ability_origin(self.object_ref(card)),
                     })
@@ -1216,6 +1223,7 @@ impl Game {
             discard_event: None,
             draw_event: None,
             life_event: None,
+            dice_event: None,
             scried_to_bottom: None,
             source_counter_payment: None,
             mana_activation_life_increase:
@@ -1350,13 +1358,14 @@ impl Game {
             .mode
             .and_then(|mode| definition.modes()?.get(usize::from(mode)))
             .map_or(definition.program, |mode| mode.program);
-        if payment != [0; 6]
-            && program
-                .iter()
-                .any(|op| matches!(op, Instruction::IfActivationManaSpent { .. }))
+        if spent.treasure_units != 0
+            || payment != [0; 6]
+                && program
+                    .iter()
+                    .any(|op| matches!(op, Instruction::IfActivationManaSpent { .. }))
         {
             item.activation_mana_payment =
-                ActivationManaPayment::new(payment, spent.treasure_spent);
+                ActivationManaPayment::new(payment, spent.treasure_units);
         }
         if matches!(
             definition.program.first(),

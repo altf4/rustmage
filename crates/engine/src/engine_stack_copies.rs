@@ -761,6 +761,7 @@ impl Game {
             tapped: false,
             summoning_sick: false,
             flashback: false,
+            entered_from_cast_spell: false,
             cast_for_warp: false,
             cast_for_blitz: false,
             cast_for_impending: false,
@@ -797,7 +798,7 @@ impl Game {
         copy.controller = controller;
         copy.is_copy = true;
         if let Some(cast) = &mut copy.cast {
-            cast.payment = [0; 6];
+            cast.record_payment([0; 6], 0);
             cast.first_spell_cast_this_game = false;
             cast.cast_during_casters_main_phase = false;
             cast.controlled_subtype_at_cast = false;
@@ -1034,6 +1035,15 @@ impl Game {
     fn allocate_ability_copy(&mut self, template: &SpellView, controller: Player) -> SpellView {
         let mut copy = template.clone();
         copy.id = self.next_stack_id();
+        if let Some(facts) = &mut copy.source_quantity_lki
+            && facts.source_tap_duration_ended.is_some()
+        {
+            facts.source_tap_duration_ended = Some(copy.source.is_none_or(|source| {
+                !self.on_battlefield(source.id)
+                    || self.object_ref(source.id) != source.object
+                    || !self.state.objects[source.id as usize].tapped
+            }));
+        }
         if let Some(facts) = &mut copy.source_quantity_lki
             && facts.source_control_lost.is_some()
         {

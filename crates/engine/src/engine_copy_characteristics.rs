@@ -371,7 +371,12 @@ impl Game {
         {
             let recipe = facts.recipe.with_exceptions(exceptions);
             if recipe.can_create_token() {
-                self.stage_copy_creation(item.controller, recipe, 1);
+                let completion = facts
+                    .entry_counters
+                    .map_or(replacements::TokenCompletion::None, |(kind, amount)| {
+                        replacements::TokenCompletion::EntryCounters { kind, amount }
+                    });
+                self.stage_copy_creation_inner(item.controller, recipe, 1, completion);
             }
         }
     }

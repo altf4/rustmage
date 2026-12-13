@@ -6,7 +6,13 @@ use crate::cards::StaticAbilityFragment;
 pub(super) enum LinkedExilePaidUse {
     Allowance(u64),
     ControlledAllowance(u64),
-    Collection { ability_origin: Option<u64> },
+    Collection {
+        ability_origin: Option<u64>,
+    },
+    Class {
+        ability_origin: Option<u64>,
+        minimum_class_level: u8,
+    },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -117,9 +123,6 @@ impl Game {
         player: Player,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
-        if player != self.state.active {
-            return false;
-        }
         let Some(links) = self.state.linked_choices.as_ref() else {
             return false;
         };
@@ -134,16 +137,30 @@ impl Game {
                 || !self
                     .live_linked_source(player, source)
                     .is_some_and(|(_, origin)| origin == link.ability_origin)
-                || !self.active_rule_fragment(source.card, |f| {
+            {
+                continue;
+            }
+            let class =
+                cast_origins::linked_class_play_level(self, player, source, link.ability_origin)
+                    .is_some();
+            let free = player == self.state.active
+                && self.active_rule_fragment(source.card, |f| {
                     matches!(f, StaticAbilityFragment::PlayLinkedExileFreeOnceOnOwnTurn)
                 })
-                || links.free_cast_uses.iter().any(|used| {
+                && !links.free_cast_uses.iter().any(|used| {
                     used.source == source
                         && used.ability_origin == link.ability_origin
                         && used.player == player
                         && used.turn == self.state.turn
-                })
-            {
+                });
+            if !class && !free {
+                continue;
+            }
+            if class && self.can_view_hideaway(player, object) {
+                // Paid spells are enumerated by the regular linked casting routes.
+                if self.visit_linked_class_lands(player, source, object, emit) {
+                    return true;
+                }
                 continue;
             }
             if self.can_view_hideaway(player, object) {
@@ -160,16 +177,52 @@ impl Game {
                     return true;
                 }
             } else if *public_play_available.get_or_insert_with(|| {
-                self.can_play_linked_land_now(player)
+                self.can_play_land_now(player)
                     || (!self.casting_prohibited_for(player)
                         && !self.nonhand_cast_prohibited(player))
             }) && let Some(marker) = self.face_down_exile_marker(object)
-                && emit(Action::AttemptHiddenLinkedPlay { source, marker })
             {
-                return true;
+                if emit(Action::AttemptHiddenLinkedPlay { source, marker }) {
+                    return true;
+                }
+                // The controller must choose whether to propose a face-down spell
+                // before seeing the card. Only public restrictions may gate this action.
+                if class
+                    && !self.casting_prohibited_for(player)
+                    && !self.nonhand_cast_prohibited(player)
+                    && proposal
+                        .get_or_insert_with(|| self.clone())
+                        .can_propose_blind_disguise(player, object)
+                    && emit(Action::AttemptHiddenLinkedDisguise { source, marker })
+                {
+                    return true;
+                }
             }
         }
         false
+    }
+
+    fn can_propose_blind_disguise(&mut self, player: Player, object: ObjectRef) -> bool {
+        let anonymous = FaceDownCause::Disguise.definition();
+        if !self
+            .spell_cast_timing(
+                player,
+                anonymous,
+                self.linked_play_sorcery_timing(player),
+                false,
+                &[],
+            )
+            .available()
+        {
+            return false;
+        }
+        // The projection retains the pile's public origin and permission. Mask the
+        // printing even for nested funding queries, which can model zone changes.
+        let index = object.card as usize;
+        let physical = std::mem::replace(&mut self.state.objects[index].card, anonymous);
+        let fundable = self.face_down_spell_fundable(player, object.card, anonymous, 0);
+        self.state.objects[index].card = physical;
+        fundable
     }
 
     fn linked_play_sorcery_timing(&self, player: Player) -> bool {
@@ -178,7 +231,12 @@ impl Game {
             && self.state.stack.is_empty()
     }
 
-    fn can_play_linked_land_now(&self, player: Player) -> bool {
+    pub(super) fn can_play_modal_land_back(&self, player: Player, physical: Card) -> bool {
+        !physical.transforming_double_face()
+            && physical.back_face().is_some_and(|back| back.is_land())
+            && self.can_play_land_now(player)
+    }
+    pub(super) fn can_play_land_now(&self, player: Player) -> bool {
         self.linked_play_sorcery_timing(player)
             && (!self.state.land_played
                 || self
@@ -186,6 +244,28 @@ impl Game {
                     .checked_add(self.state.players[player.index()].extra_land_plays_granted)
                     .capacity("land allowance exhausted")
                     > self.state.continuous_land_plays_used)
+    }
+
+    fn visit_linked_class_lands(
+        &self,
+        player: Player,
+        source: ObjectRef,
+        object: ObjectRef,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        if !self.can_play_land_now(player) {
+            return false;
+        }
+        let physical = self.state.objects[object.card as usize].card;
+        [CastFace::Normal, CastFace::Back].into_iter().any(|face| {
+            (face == CastFace::Normal || !physical.transforming_double_face())
+                && face.definition(physical).is_some_and(|d| d.is_land())
+                && emit(Action::PlayLinkedPaidLand {
+                    object,
+                    source,
+                    face,
+                })
+        })
     }
 
     pub(super) fn visit_revealed_linked_play(
@@ -198,12 +278,49 @@ impl Game {
         let sorcery = self.linked_play_sorcery_timing(player);
         let card = object.card;
         let physical = self.state.objects[card as usize].card;
+        if cast_origins::linked_class_play_level(
+            self,
+            player,
+            source,
+            self.copy_ability_origin(source),
+        )
+        .is_some()
+        {
+            if self.visit_linked_class_lands(player, source, object, emit) {
+                return true;
+            }
+            if self.casting_prohibited_for(player) || self.nonhand_cast_prohibited(player) {
+                return false;
+            }
+            if self.visit_linked_alternatives(player, object, source, false, emit) {
+                return true;
+            }
+            let exile_zero = self.exile_zero_providers(player);
+            let alternatives = self.source_cast_alternatives(player);
+            for face in CastFace::choices(physical) {
+                if let Some(grant) = self.linked_paid_permission(player, source, object, face)
+                    && self.visit_linked_paid_face(
+                        player,
+                        object,
+                        face,
+                        sorcery,
+                        grant,
+                        &exile_zero,
+                        &alternatives,
+                        emit,
+                    )
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
         for face in CastFace::choices(physical) {
             let Some(definition) = face.definition(physical) else {
                 continue;
             };
             if definition.is_land() {
-                if self.can_play_linked_land_now(player)
+                if self.can_play_land_now(player)
                     && (face == CastFace::Normal
                         || face == CastFace::Back && !physical.transforming_double_face())
                     && emit(Action::PlayLinkedFreeLand {
@@ -239,26 +356,46 @@ impl Game {
         false
     }
 
-    pub(super) fn attempt_hidden_linked_play(
-        &mut self,
-        player: Player,
-        source: ObjectRef,
-        marker: u64,
-    ) {
-        // Each hand/upkeep instruction exiles a single card in its own publicly
-        // distinguishable pile (CR 406.4). Before commitment only its opaque marker is offered.
-        let object = self
-            .state
+    pub(super) fn hidden_linked_object(&self, source: ObjectRef, marker: u64) -> Option<ObjectRef> {
+        self.state
             .linked_choices
-            .as_ref()
-            .unwrap()
+            .as_ref()?
             .links
             .iter()
             .find(|link| {
                 link.source == source && self.face_down_exile_marker(link.exiled) == Some(marker)
             })
-            .unwrap()
-            .exiled;
+            .map(|link| link.exiled)
+    }
+
+    pub(super) fn attempt_hidden_linked_play(
+        &mut self,
+        player: Player,
+        source: ObjectRef,
+        marker: u64,
+        disguise: bool,
+    ) {
+        // Each hand/upkeep instruction exiles a single card in a publicly
+        // distinguishable pile (CR 406.4). Only its opaque marker is offered.
+        let object = self
+            .hidden_linked_object(source, marker)
+            .expect("approved blind proposal");
+        if disguise {
+            // Query the exact permission without publishing the hidden identity.
+            // Unlike a face-up proposal, CR 406.3a leaves this card face down.
+            let permission = self.with_exile_face_up(object, |game| {
+                game.permitted_linked_alternative(player, object, source, CastMethod::Disguise)
+            });
+            if let Some(permission) = permission {
+                self.start_permitted_linked_alternative(
+                    player,
+                    object,
+                    CastMethod::Disguise,
+                    permission,
+                );
+            }
+            return;
+        }
         if self.with_exile_face_up(object, |game| {
             game.visit_revealed_linked_play(player, source, object, &mut |_| true)
         }) {
@@ -410,6 +547,22 @@ impl Game {
             });
         }
         let provider = self.linked_source_definition(player, source, object.card, false)?;
+        let origin = self.copy_ability_origin(source);
+        if self.can_view_hideaway(player, object)
+            && let Some(level) = cast_origins::linked_class_play_level(self, player, source, origin)
+        {
+            return Some(LinkedExilePaidCast {
+                source,
+                entry_counter: None,
+                grants_flash: false,
+                spend_any_mana: false,
+                life_instead_of_mana: false,
+                usage: Some(LinkedExilePaidUse::Class {
+                    ability_origin: origin,
+                    minimum_class_level: level,
+                }),
+            });
+        }
         let exiled = &self.state.objects[object.card as usize];
         provider
             .static_ability_groups()
@@ -463,7 +616,6 @@ impl Game {
             .copy_recipes
             .as_ref()
             .into_iter()
-            .filter(|_| self.player_collected_exile(player, object))
             .flat_map(|rows| rows.iter().map(|row| row.object.card))
             .filter(|id| !self.state.static_sources.contains(id));
         for id in self.state.static_sources.iter().copied().chain(copied) {
@@ -495,64 +647,23 @@ impl Game {
                     }
                 }
             }
-            if self.state.active == player
-                && self.visit_linked_alternatives(player, object, source, emit)
-            {
+            if self.visit_linked_alternatives(player, object, source, true, emit) {
                 return true;
             }
             for face in CastFace::choices(self.state.objects[card as usize].card) {
                 if let Some(permission) = self.linked_paid_permission(player, source, object, face)
-                {
-                    if face == CastFace::Normal
-                        && matches!(
-                            permission.usage,
-                            Some(LinkedExilePaidUse::Collection { .. })
-                        )
-                        && self.exile_blitz_available(player, card, sorcery, permission)
-                        && emit(Action::AnnounceLinkedAlternative {
-                            object,
-                            source,
-                            method: CastMethod::Blitz,
-                        })
-                    {
-                        return true;
-                    }
-                    if self.visit_exile_zero_face(
+                    && self.visit_linked_paid_face(
                         player,
                         object,
                         face,
                         sorcery,
-                        ExileZeroOrigin::LinkedPaid { source },
+                        permission,
                         exile_zero,
-                        emit,
-                    ) || self.visit_paid_cast_alternative_face(
-                        player,
-                        card,
-                        face,
-                        sorcery,
-                        PaidCastOrigin::LinkedExilePaid { object, source },
                         cast_alternatives,
                         emit,
-                    ) {
-                        return true;
-                    }
-                    for flash_surcharge in [false, true] {
-                        if self.permitted_paid_exile_cast(
-                            player,
-                            card,
-                            face,
-                            sorcery,
-                            flash_surcharge,
-                            permission,
-                        ) && emit(Action::AnnounceLinkedPaid {
-                            object,
-                            source,
-                            face,
-                            flash_surcharge,
-                        }) {
-                            return true;
-                        }
-                    }
+                    )
+                {
+                    return true;
                 }
                 let Some(amount) = self.linked_counter_permission(player, source, card, face)
                 else {
@@ -599,6 +710,75 @@ impl Game {
         }
         false
     }
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "One selected face and its independent payment alternatives"
+    )]
+    fn visit_linked_paid_face(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        face: CastFace,
+        sorcery: bool,
+        permission: LinkedExilePaidCast,
+        exile_zero: &[ObjectRef],
+        cast_alternatives: &[PaidCastAlternative],
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        let card = object.card;
+        let source = permission.source;
+        if face == CastFace::Normal
+            && matches!(
+                permission.usage,
+                Some(LinkedExilePaidUse::Collection { .. } | LinkedExilePaidUse::Class { .. })
+            )
+            && self.exile_blitz_available(player, card, sorcery, permission)
+            && emit(Action::AnnounceLinkedAlternative {
+                object,
+                source,
+                method: CastMethod::Blitz,
+            })
+        {
+            return true;
+        }
+        if self.visit_exile_zero_face(
+            player,
+            object,
+            face,
+            sorcery,
+            ExileZeroOrigin::LinkedPaid { source },
+            exile_zero,
+            emit,
+        ) || self.visit_paid_cast_alternative_face(
+            player,
+            card,
+            face,
+            sorcery,
+            PaidCastOrigin::LinkedExilePaid { object, source },
+            cast_alternatives,
+            emit,
+        ) {
+            return true;
+        }
+        for flash_surcharge in [false, true] {
+            if self.permitted_paid_exile_cast(
+                player,
+                card,
+                face,
+                sorcery,
+                flash_surcharge,
+                permission,
+            ) && emit(Action::AnnounceLinkedPaid {
+                object,
+                source,
+                face,
+                flash_surcharge,
+            }) {
+                return true;
+            }
+        }
+        false
+    }
     fn linked_alternative_permission(
         &self,
         player: Player,
@@ -618,7 +798,9 @@ impl Game {
             }
             _ => None,
         }
-        .filter(|grant| grant.grants_flash)
+        .filter(|grant| {
+            grant.grants_flash || matches!(grant.usage, Some(LinkedExilePaidUse::Class { .. }))
+        })
     }
 
     fn visit_linked_alternatives(
@@ -626,41 +808,59 @@ impl Game {
         player: Player,
         object: ObjectRef,
         source: ObjectRef,
+        allow_disguise: bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let card = object.card;
-        let sneak = (self.state.step == Step::Blockers && self.has_sneak_cost(player, card))
-            .then_some(CastMethod::Sneak);
-        for method in std::iter::once(CastMethod::Disguise).chain(sneak) {
-            let Some(permission) =
-                self.linked_alternative_permission(player, object, source, method)
-            else {
-                continue;
-            };
-            if self.permitted_cast_with_alternative(
-                player,
-                card,
-                method,
-                CastFace::Normal,
-                false,
-                false,
-                None,
-                None,
-                None,
-                false,
-                cast_permissions::OriginAlternative {
-                    linked_exile_paid: Some(permission),
-                    ..Default::default()
-                },
-            ) && emit(Action::AnnounceLinkedAlternative {
-                object,
-                source,
-                method,
-            }) {
+        let sneak = (self.state.active == player
+            && self.state.step == Step::Blockers
+            && self.has_sneak_cost(player, card))
+        .then_some(CastMethod::Sneak);
+        for method in allow_disguise
+            .then_some(CastMethod::Disguise)
+            .into_iter()
+            .chain(sneak)
+        {
+            if self
+                .permitted_linked_alternative(player, object, source, method)
+                .is_some()
+                && emit(Action::AnnounceLinkedAlternative {
+                    object,
+                    source,
+                    method,
+                })
+            {
                 return true;
             }
         }
         false
+    }
+
+    fn permitted_linked_alternative(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        source: ObjectRef,
+        method: CastMethod,
+    ) -> Option<LinkedExilePaidCast> {
+        let permission = self.linked_alternative_permission(player, object, source, method)?;
+        self.permitted_cast_with_alternative(
+            player,
+            object.card,
+            method,
+            CastFace::Normal,
+            self.linked_play_sorcery_timing(player),
+            false,
+            None,
+            None,
+            None,
+            false,
+            cast_permissions::OriginAlternative {
+                linked_exile_paid: Some(permission),
+                ..Default::default()
+            },
+        )
+        .then_some(permission)
     }
 
     pub(super) fn start_linked_alternative(
@@ -673,14 +873,32 @@ impl Game {
         if method == CastMethod::Blitz {
             let permission = self
                 .linked_paid_permission(player, source, object, CastFace::Normal)
-                .filter(|grant| matches!(grant.usage, Some(LinkedExilePaidUse::Collection { .. })))
-                .expect("approved collection Blitz");
+                .filter(|grant| {
+                    matches!(
+                        grant.usage,
+                        Some(
+                            LinkedExilePaidUse::Collection { .. }
+                                | LinkedExilePaidUse::Class { .. }
+                        )
+                    )
+                })
+                .expect("approved linked Blitz");
             self.start_blitz_cast(player, object.card, Some(permission));
             return;
         }
         let permission = self
             .linked_alternative_permission(player, object, source, method)
             .expect("approved linked casting permission");
+        self.start_permitted_linked_alternative(player, object, method, permission);
+    }
+
+    fn start_permitted_linked_alternative(
+        &mut self,
+        player: Player,
+        object: ObjectRef,
+        method: CastMethod,
+        permission: LinkedExilePaidCast,
+    ) {
         let mut item = match method {
             CastMethod::Disguise => {
                 let mut item = self.cast_disguised_item(player, object.card);
@@ -708,6 +926,14 @@ impl Game {
         let cast = item.cast.as_mut().expect("paid spell");
         cast.spend_any_mana = permission.is_some_and(|grant| grant.spend_any_mana);
         cast.color_payment_source = permission.and_then(|grant| match grant.usage {
+            Some(LinkedExilePaidUse::Class {
+                ability_origin,
+                minimum_class_level,
+            }) => Some(CastColorPaymentSource::LinkedClass {
+                object: grant.source,
+                ability_origin,
+                minimum_class_level,
+            }),
             Some(LinkedExilePaidUse::Collection { ability_origin }) => {
                 Some(CastColorPaymentSource::Collection {
                     object: grant.source,

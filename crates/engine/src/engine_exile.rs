@@ -63,6 +63,8 @@ pub struct ExilePlayPermission {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum ExilePlayExpiry {
     WhileExiled,
+    /// Each turn, an earlier spell cast by the exact card's owner enables this permission.
+    WhileExiledAfterCastingSpell,
     /// A resolution-created allowance lasts only during uninterrupted control of its source.
     WhileSourceControlled,
     Turn(u32),
@@ -324,29 +326,27 @@ impl Game {
         row.spend_any_mana = true;
         row.expiry = ExilePlayExpiry::WhileExiled;
     }
-    pub(super) fn exile_until_mana_value_free_cast(
+    pub(super) fn exile_until_total_mana_value(
         &mut self,
         owner: Player,
-        player: Player,
         minimum: u16,
+        free_cast_for: Option<Player>,
     ) {
-        let ids = top_library_cards(self, owner, u128::MAX);
-        let mut total = 0u128;
-        for id in ids {
-            if total >= u128::from(minimum) {
+        let mut needed = u64::from(minimum);
+        while needed > 0 {
+            let Some(id) = self.top_library_card(owner) else {
+                break;
+            };
+            let event = self.move_object(id, Zone::Exile);
+            if !event.moved {
+                // The same card is still on top. The instruction cannot reach another card.
                 break;
             }
-            if self.state.objects[id as usize].zone != Zone::Library {
-                continue;
-            }
-            let event = self.move_object(id, Zone::Exile);
-            if event.moved && event.destination == Zone::Exile {
-                total = total
-                    .checked_add(u128::from(ability_world::CharacteristicWorld::mana_value(
-                        self, id,
-                    )))
-                    .capacity("exiled mana value exhausted");
-                self.grant_exile_free_permission_until_end(player, event.after);
+            if event.destination == Zone::Exile {
+                needed = needed.saturating_sub(self.object_mana_value(event.after.card));
+                if let Some(player) = free_cast_for {
+                    self.grant_exile_free_permission_until_end(player, event.after);
+                }
             }
         }
     }
@@ -475,6 +475,12 @@ impl Game {
             }
         }
         self.finish_zone_events(&events, &[]);
+    }
+
+    pub(super) fn return_random_graveyard_card_to_hand(&mut self, player: Player) {
+        if let Some(id) = self.random_graveyard_cards(player, 1, |_| true).pop() {
+            self.move_object(id, Zone::Hand);
+        }
     }
 
     pub(super) fn exile_random_graveyard_permanent(&mut self, player: Player) -> Option<Card> {
@@ -1739,6 +1745,9 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn exile_permission_guard(&self, permission: &ExilePlayPermission) -> bool {
+        if permission.expiry == ExilePlayExpiry::WhileExiledAfterCastingSpell {
+            return self.state.players[permission.player.index()].spells_cast_this_turn > 0;
+        }
         if permission.expiry == ExilePlayExpiry::SourceLoreTurns {
             return permission.source.is_some_and(|source| {
                 counter_placement_history::lore_placed(

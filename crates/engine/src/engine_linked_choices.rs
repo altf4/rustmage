@@ -172,6 +172,7 @@ pub struct CollectedExile {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct HiddenExile {
     public_marker: u64,
+    public_source: Option<ObjectRef>,
     viewers: u8,
     /// Only hideaway extends look permission to future controllers of the source.
     hideaway_source: Option<ObjectRef>,
@@ -724,7 +725,7 @@ impl Game {
         object: ObjectRef,
         viewers: u8,
         hideaway_source: Option<ObjectRef>,
-    ) {
+    ) -> &mut HiddenExile {
         let data = self.state.linked_choices.get_or_insert_default();
         let hidden = data.hidden.entry(object).or_insert_with(|| {
             data.last_public_exile_marker = data
@@ -733,11 +734,13 @@ impl Game {
                 .capacity("face-down exile marker exhausted");
             HiddenExile {
                 public_marker: data.last_public_exile_marker,
+                public_source: None,
                 viewers: 0,
                 hideaway_source,
             }
         });
         hidden.viewers |= viewers;
+        hidden
     }
     pub(super) fn copy_face_down_exile_knowledge(&mut self, from: ObjectRef, to: ObjectRef) {
         if let Some(hidden) = self
@@ -747,7 +750,8 @@ impl Game {
             .and_then(|data| data.hidden.get(&from))
             .copied()
         {
-            self.record_hidden_exile(to, hidden.viewers, hidden.hideaway_source);
+            self.record_hidden_exile(to, hidden.viewers, hidden.hideaway_source)
+                .public_source = hidden.public_source;
         }
     }
     /// Evaluate a proposed play with only this card turned face up (CR 406.3a).
@@ -777,6 +781,45 @@ impl Game {
         if let Some(data) = self.state.linked_choices.as_mut() {
             data.hidden.remove(&object);
         }
+    }
+    pub(super) fn remember_linked_face_down_exile(
+        &mut self,
+        source: ObjectRef,
+        origin: Option<u64>,
+        object: ObjectRef,
+    ) {
+        self.record_linked_face_down_pile(object, 0, Some(source));
+        self.link_exile_to_ability(source, origin, object);
+    }
+    pub(super) fn record_linked_face_down_pile(
+        &mut self,
+        object: ObjectRef,
+        viewers: u8,
+        source: Option<ObjectRef>,
+    ) {
+        self.record_hidden_exile(object, viewers, None)
+            .public_source = source;
+    }
+    pub(super) fn face_down_exile_links(&self) -> Vec<FaceDownExileLinkView> {
+        let mut links: Vec<_> = self
+            .state
+            .linked_choices
+            .iter()
+            .flat_map(|state| &state.hidden)
+            .filter_map(|(&object, hidden)| {
+                let source = hidden.public_source?;
+                let card = &self.state.objects[object.card as usize];
+                (card.zone == Zone::Exile && self.object_ref(object.card) == object).then_some(
+                    FaceDownExileLinkView {
+                        marker: hidden.public_marker,
+                        source,
+                        owner: card.owner,
+                    },
+                )
+            })
+            .collect();
+        links.sort_unstable_by_key(|link| link.marker);
+        links
     }
     pub(super) fn face_down_exile_counters(
         &self,
@@ -987,7 +1030,12 @@ impl Game {
         self.stage_entries(vec![movement], None);
         self.run_program();
     }
-    pub(super) fn return_linked_exile(&mut self, item: &SpellView, destination: Zone) {
+    pub(super) fn return_linked_exile(
+        &mut self,
+        item: &SpellView,
+        destination: Zone,
+        remember_count: bool,
+    ) {
         // A new copy effect acquires a new pair of linked abilities. The queued
         // packet retains its own acquisition identity after source departure.
         let linked = self.linked_exile_for_item(item);
@@ -1006,7 +1054,12 @@ impl Game {
                 Some(movement)
             })
             .collect();
-        self.stage_entries(moves, None);
+        if remember_count {
+            self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+            self.stage_entries_remembering_moves(moves, destination);
+        } else {
+            self.stage_entries(moves, None);
+        }
     }
     pub(super) fn prune_linked_exiles(&mut self) {
         self.prune_linked_evidence();

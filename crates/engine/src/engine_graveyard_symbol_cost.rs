@@ -115,7 +115,11 @@ impl Game {
 
     // CR707.12: the copy instruction does not depend on a successful exile.
     // Find the exact tracked object in the public zone where it actually wound up.
-    fn exile_exact_target_for_copy(&mut self, item: &SpellView) -> Option<(ObjectRef, Zone)> {
+    fn exile_exact_target_for_copy(
+        &mut self,
+        item: &SpellView,
+        link: bool,
+    ) -> Option<(ObjectRef, Zone)> {
         let [bound] = item.targets.as_slice() else {
             return None;
         };
@@ -127,23 +131,75 @@ impl Game {
             return None;
         }
         let event = self.move_object_raw(id, Zone::Exile);
+        if link {
+            self.remember_linked_exile_events(item, std::slice::from_ref(&event));
+        }
         self.finish_zone_events(std::slice::from_ref(&event), &[]);
         self.public_card_after_copy_instruction(&event)
     }
 
-    pub(super) fn exile_target_copy_offer_paid_cast(&mut self, item: &SpellView) -> bool {
-        let Some((original, origin)) = self.exile_exact_target_for_copy(item) else {
+    pub(super) fn exile_target_for_linked_copy(&mut self, item: &SpellView) {
+        let tracked = self.exile_exact_target_for_copy(item, true);
+        self.state.resolving.as_mut().unwrap().remembered_objects =
+            tracked.map(|(original, _)| vec![original].into());
+    }
+    pub(super) fn copy_remembered_card_may_cast(
+        &mut self,
+        item: &SpellView,
+        alternative: Option<ManaCost>,
+    ) -> bool {
+        let Some(original) = self
+            .state
+            .resolving
+            .as_ref()
+            .unwrap()
+            .remembered_objects
+            .as_ref()
+            .and_then(|objects| objects.first())
+            .copied()
+        else {
             return false;
         };
+        let zone = self.state.objects[original.card as usize].zone;
+        if self.object_ref(original.card) != original
+            || !matches!(zone, Zone::Graveyard | Zone::Exile | Zone::Command)
+        {
+            return false;
+        }
+        self.offer_copy_at_cost(item.controller, original, zone, alternative);
+        true
+    }
+    fn offer_copy_at_cost(
+        &mut self,
+        player: Player,
+        original: ObjectRef,
+        origin: Zone,
+        alternative: Option<ManaCost>,
+    ) {
         let recipe = self.copiable_recipe(original);
-        let copy = self.allocate_card_copy_in_zone(recipe.definition, item.controller, origin);
+        let copy = self.allocate_card_copy_in_zone(recipe.definition, player, origin);
         self.set_copy_recipe(copy, recipe);
-        self.offer_cards_paid_cast(item.controller, origin, vec![copy], Some(1));
+        if let Some(cost) = alternative {
+            self.offer_exact_free_cast(player, copy, origin, None);
+            self.state
+                .resolution_free_casts
+                .as_mut()
+                .unwrap()
+                .alternative_cost = Some(cost);
+        } else {
+            self.offer_cards_paid_cast(player, origin, vec![copy], Some(1));
+        }
+    }
+    pub(super) fn exile_target_copy_offer_paid_cast(&mut self, item: &SpellView) -> bool {
+        let Some((original, origin)) = self.exile_exact_target_for_copy(item, false) else {
+            return false;
+        };
+        self.offer_copy_at_cost(item.controller, original, origin, None);
         true
     }
 
     pub(super) fn exile_target_copy_offer_free_cast(&mut self, item: &SpellView) -> bool {
-        let Some((original, origin)) = self.exile_exact_target_for_copy(item) else {
+        let Some((original, origin)) = self.exile_exact_target_for_copy(item, false) else {
             return false;
         };
         let recipe = self.copiable_recipe(original);
@@ -167,7 +223,7 @@ impl Game {
             .max(0),
         )
         .capacity("repeated card-copy count exhausted");
-        let Some((original, origin)) = self.exile_exact_target_for_copy(item) else {
+        let Some((original, origin)) = self.exile_exact_target_for_copy(item, false) else {
             return false;
         };
         if count == 0 {

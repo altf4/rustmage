@@ -174,6 +174,53 @@ pub(super) fn apply_player_entry_counter_grants<W: ability_world::Characteristic
     }
 }
 
+/// Use the incoming spell's actual payment, even if the permanent's controller or
+/// copiable characteristics changed before entry. Uncast copies have no cast event.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn add_treasure_mana_entry_counters(
+    moves: &mut [EntryMove],
+    provider: ObjectRef,
+    controller: Player,
+    preview: impl Fn(&EntryMove) -> Option<ObjectView>,
+) {
+    for movement in moves {
+        if movement.skipped
+            || movement.destination != Zone::Battlefield
+            || movement.before.reference == provider
+        {
+            continue;
+        }
+        if let Some(event) = &movement.cast_event
+            && event.treasure_mana_units > 0
+            && preview(&movement.replacement_preview())
+                .is_some_and(|view| view.controller == controller && view.is_creature())
+        {
+            movement
+                .counters
+                .add(CounterKind::PlusOne, event.treasure_mana_units);
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn add_legendary_creature_entry_counter(
+    moves: &mut [EntryMove],
+    controller: Player,
+    kind: CounterKind,
+    preview: impl Fn(&EntryMove) -> Option<ObjectView>,
+) {
+    for movement in moves {
+        if !movement.skipped
+            && movement.destination == Zone::Battlefield
+            && preview(&movement.replacement_preview()).is_some_and(|view| {
+                view.controller == controller && view.is_creature() && view.is_legendary()
+            })
+        {
+            movement.counters.add(kind, 1);
+        }
+    }
+}
+
 /// Test the full library for eligibility, then skip cards already entering
 /// from it while collecting as much of the replaced payment as possible.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -223,6 +270,9 @@ pub(super) enum EntryCleanup {
     ReturnToHandAtNextEndStep {
         ability: u16,
     },
+    WatchDeath {
+        ability: u16,
+    },
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -243,6 +293,7 @@ enum EntryCompletion {
     LinkedExileReturns(Box<Vec<DelayedTargetTriggerView>>),
     RememberMovesTo(Zone),
     RememberMovedObjectsTo(Zone),
+    GainReturnedToughness(Player),
     ExiledTypeReplacements,
 }
 
@@ -805,6 +856,25 @@ impl Game {
     pub(super) fn stage_entries(&mut self, moves: Vec<EntryMove>, shuffle_after: Option<Player>) {
         self.stage_entries_inner(moves, shuffle_after, None, None, None, None);
     }
+    pub(super) fn return_target_and_gain_toughness(&mut self, item: &SpellView) {
+        let Some(target) = item.targets.first().and_then(|bound| bound.object) else {
+            return;
+        };
+        if self.object_ref(target.card) != target
+            || self.state.objects[target.card as usize].zone != Zone::Graveyard
+        {
+            return;
+        }
+        let movement = self.entry_move(target.card, Zone::Battlefield, false);
+        self.stage_entries_inner(
+            vec![movement],
+            None,
+            None,
+            None,
+            None,
+            Some(EntryCompletion::GainReturnedToughness(item.controller)),
+        );
+    }
     pub(super) fn stage_linked_exile_returns(
         &mut self,
         moves: Vec<EntryMove>,
@@ -1074,6 +1144,18 @@ impl Game {
             if movement.destination != Zone::Battlefield {
                 continue;
             }
+            if let Some(reveal) = entry_tap::EntryReveal::counter_for(movement)
+                && self
+                    .ghost_entry_preview(&movement.replacement_preview())
+                    .is_none_or(|v| v.printed_abilities_available())
+            {
+                tap_events.push(EntryTapEvent {
+                    index,
+                    effects: Vec::new(),
+                    payment: None,
+                    reveal: Some(reveal),
+                });
+            }
             let intrinsic_tapped = if movement.face_down.is_some() {
                 false
             } else {
@@ -1203,7 +1285,15 @@ impl Game {
         batch.counter_order = counter_order;
         batch.tap_events = tap_events;
         batch.copying = false;
-        if batch.choices.is_empty() && batch.riot.is_none() {
+        if batch.choices.is_empty()
+            && batch.riot.is_none()
+            && !batch.tap_events.iter().any(|event| {
+                matches!(
+                    event.reveal,
+                    Some(entry_tap::EntryReveal::CounterIfRevealOrControl(..))
+                )
+            })
+        {
             self.add_entry_counter_bonuses(&mut batch.moves);
             batch.entry_bonuses_ready = true;
             Self::rebuild_entry_counter_order(&mut batch, self.state.active);
@@ -1323,10 +1413,12 @@ impl Game {
         }
     }
     pub(super) fn has_entry_counter_replacements(&self, card: Card) -> bool {
-        self.state.roles.as_ref().is_some_and(|r| {
-            r.next_enchantment_creature_entry_counters != [0; 2]
-                || r.creature_flash_and_entry_counters != [0; 2]
-        }) || self.has_entry_counter_provider()
+        card.entry_reveal_counter().is_some()
+            || self.state.roles.as_ref().is_some_and(|r| {
+                r.next_enchantment_creature_entry_counters != [0; 2]
+                    || r.creature_flash_and_entry_counters != [0; 2]
+            })
+            || self.has_entry_counter_provider()
             || (card.enters_counters().total() > 0
                 || !card.entry_counter_rules().is_empty()
                 || card.x_complement_entry_counters().is_some()
@@ -1507,6 +1599,13 @@ impl Game {
         }
         // Apply quantities captured before this event's replacement choices.
         // No incoming permanent or same-event life payment changes those values.
+        let returned_toughness = match batch.completion {
+            Some(EntryCompletion::GainReturnedToughness(player)) => {
+                let before = &batch.moves[0].before;
+                Some((player, before.reference, before.toughness))
+            }
+            _ => None,
+        };
         let equipment_origin = batch
             .moves
             .iter()
@@ -1793,6 +1892,10 @@ impl Game {
             }
             event.was_cast = movement.cast_origin.is_some();
             event.cast_origin = movement.cast_origin;
+            if event.moved && event.destination == Zone::Battlefield {
+                self.state.objects[event.after.card as usize].entered_from_cast_spell =
+                    event.was_cast;
+            }
             event.evoked = movement.evoked;
             if event.moved
                 && event.destination == Zone::Battlefield
@@ -2115,6 +2218,9 @@ impl Game {
                 .filter(|event| event.moved && event.destination == Zone::Battlefield)
                 .map(|event| event.after);
             match packet.action {
+                EntryCleanup::WatchDeath { ability } => {
+                    self.watch_entered_creatures_dying(&packet.item, ability, recipients)
+                }
                 EntryCleanup::ReturnToHandAtNextEndStep { ability } => self.schedule_delayed_step(
                     &packet.item,
                     TriggerStep::End,
@@ -2197,6 +2303,25 @@ impl Game {
             self.attach_equipment(equipment, recipient);
         }
         self.refresh_controllers();
+        if let Some((player, original, previous_toughness)) = returned_toughness {
+            let target = events
+                .iter()
+                .find(|event| event.before.reference == original);
+            // CR 400.7j and 608.2h: follow the move to a public zone, or use
+            // graveyard LKI if an entry replacement put the card somewhere hidden.
+            let reference = target.map_or(original, |event| event.after);
+            let zone = self.state.objects[reference.card as usize].zone;
+            let visible = matches!(
+                zone,
+                Zone::Battlefield | Zone::Graveyard | Zone::Command | Zone::Stack
+            ) || zone == Zone::Exile && !self.exiled_face_down(reference);
+            let toughness = if self.object_ref(reference.card) == reference && visible {
+                self.stats(reference.card).toughness
+            } else {
+                previous_toughness
+            };
+            self.gain_life(player, toughness);
+        }
         for (reference, controller, subtype, amount) in life_results {
             if self.object_ref(reference.card) == reference
                 && self.on_battlefield(reference.card)
@@ -2935,6 +3060,8 @@ impl Game {
                                     | crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue { .. }
                                     | crate::cards::StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
                                     | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat { .. }
+                                    | crate::cards::StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
+                                    | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
                             )
                         })
                     })
@@ -2965,6 +3092,14 @@ impl Game {
             }
             for group in source.card.static_ability_groups() {
                 for fragment in group.fragments {
+                    if let StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(kind) =
+                        *fragment
+                        && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                    {
+                        add_legendary_creature_entry_counter(moves, source.controller, kind, |m| {
+                            self.ghost_entry_preview(m)
+                        });
+                    }
                     if let crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue {
                         filter, kind, maximum, at_most, above,
                     } = *fragment
@@ -2980,6 +3115,18 @@ impl Game {
                                 movement.counters.add(kind, amount);
                             }
                         }
+                    }
+                    if matches!(
+                        fragment,
+                        StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
+                    ) && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                    {
+                        add_treasure_mana_entry_counters(
+                            moves,
+                            self.object_ref(id),
+                            source.controller,
+                            |movement| self.ghost_entry_preview(movement),
+                        );
                     }
                     if let StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat {
                         kind,

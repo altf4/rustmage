@@ -1,6 +1,23 @@
 //! Exact-incarnation attachment links and continuous Equipment bonuses.
 use super::*;
 use crate::cards::TriggeredAbility;
+
+/// Phasing preserves the source's latest attachment, including a move since the trigger.
+pub(super) fn current_or_last_attachment(
+    objects: &[Object],
+    source: ObjectRef,
+    last_attachment: Option<ObjectRef>,
+) -> Option<ObjectRef> {
+    if let Some(object) = objects.get(source.card as usize)
+        && object.generation == source.generation
+        && matches!(object.zone, Zone::Battlefield | Zone::PhasedOut)
+    {
+        object.attached_to
+    } else {
+        last_attachment
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     /// CR303.4b: attachment, irrespective of Aura controller or pending SBA,
@@ -272,6 +289,7 @@ impl Game {
             granting_card: attachment.card,
             recipient,
             defender: None,
+            static_origin: None,
             granted: false,
             origin: Some(origin),
         };

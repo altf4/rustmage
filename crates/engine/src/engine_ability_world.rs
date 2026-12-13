@@ -385,7 +385,7 @@ pub(super) trait CharacteristicWorld {
             && self.object(source).zone == Zone::Battlefield
             && self.is_equipment(source)
         {
-            self.other_equip_activation_reduction(actor, source)
+            self.equip_activation_reduction(actor, source)
         } else {
             0
         };
@@ -426,14 +426,14 @@ pub(super) trait CharacteristicWorld {
         self.controlled_activation_discounts(actor, source)
             .with_ordinary(u64::from(ordinary))
     }
-    fn other_equip_activation_reduction(&self, actor: Player, source: CardId) -> u32 {
+    fn equip_activation_reduction(&self, actor: Player, source: CardId) -> u32 {
         let query = std::cell::OnceCell::new();
         self.static_sources()
             .iter()
             .copied()
             .filter(|&id| {
                 let provider = self.object(id);
-                id != source && provider.zone == Zone::Battlefield && provider.controller == actor
+                provider.zone == Zone::Battlefield && provider.controller == actor
             })
             .flat_map(|id| {
                 self.definition(id)
@@ -444,8 +444,23 @@ pub(super) trait CharacteristicWorld {
                     })
             })
             .filter_map(|(id, fragment)| {
-                let StaticAbilityFragment::OtherEquipActivationReduction(amount) = *fragment else {
-                    return None;
+                let amount = match *fragment {
+                    StaticAbilityFragment::OtherEquipActivationReduction(amount)
+                        if id != source =>
+                    {
+                        amount
+                    }
+                    StaticAbilityFragment::EquipActivationReductionIf { amount, condition }
+                        if self.game().stat_value_in_world(
+                            self,
+                            condition,
+                            self.reference(id),
+                            actor,
+                        ) != 0 =>
+                    {
+                        amount
+                    }
+                    _ => return None,
                 };
                 query
                     .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
@@ -935,8 +950,11 @@ pub(super) trait CharacteristicWorld {
     fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
         self.game().damage_turn_facts(player)
     }
+    fn life_lost_amount(&self, player: Player) -> u128 {
+        self.game().state.players[player.index()].life_lost_this_turn
+    }
     fn lost_life(&self, player: Player) -> bool {
-        self.game().state.players[player.index()].life_lost_this_turn > 0
+        self.life_lost_amount(player) > 0
     }
     fn attacking(&self, id: CardId) -> bool;
     /// Exact current combat subject in this actual or projected world.
@@ -1851,6 +1869,11 @@ pub(super) trait CharacteristicWorld {
             return None;
         }
         match fragment {
+            StaticAbilityFragment::SourceConditionalWard { condition, ability }
+                if self.reference(id) == source && self.value(condition, source.card) != 0 =>
+            {
+                Some(ability)
+            }
             StaticAbilityFragment::ConditionalWard {
                 condition,
                 filter,
@@ -1899,6 +1922,7 @@ pub(super) trait CharacteristicWorld {
             StaticAbilityFragment::LandMana { production, .. }
             | StaticAbilityFragment::OtherControlledPermanentTapMana(production)
             | StaticAbilityFragment::ControlledPermanentTapMana { production, .. }
+            | StaticAbilityFragment::ConditionalControlledPermanentTapMana { production, .. }
             | StaticAbilityFragment::SourceConditionalTapMana { production, .. }
             | StaticAbilityFragment::ControlledTokenTapMana { production, .. }
             | StaticAbilityFragment::ControlledSubtypeTapMana { production, .. }
@@ -1931,6 +1955,11 @@ pub(super) trait CharacteristicWorld {
             StaticAbilityFragment::ControlledPermanentTapMana { kinds, .. } => {
                 own && self.kinds(id) & kinds != 0
             }
+            StaticAbilityFragment::ConditionalControlledPermanentTapMana {
+                kinds,
+                condition,
+                ..
+            } => own && self.kinds(id) & kinds != 0 && self.value(condition, source.card) != 0,
             StaticAbilityFragment::SourceConditionalTapMana { condition, .. } => {
                 source.card == id && self.value(condition, id) != 0
             }
@@ -2256,6 +2285,10 @@ pub(super) trait CharacteristicWorld {
                 self.counter_count(id, counter) > 0
                     && !self.subtypes(id).has(self.definition(id), subtype)
             }
+            LiveStatRecipients::AttachedOfColor(color) => {
+                self.attachment_link(source, self.reference(id))
+                    && self.colors(id) & (1 << color.index()) != 0
+            }
             LiveStatRecipients::Attached => provider.attached_to == Some(self.reference(id)),
             LiveStatRecipients::CreaturesAttackingYou => {
                 self.attacking_defender(id) == Some(CombatDefender::Player(provider.controller))
@@ -2487,6 +2520,7 @@ pub(super) fn aura_kind_matches<W: CharacteristicWorld + ?Sized>(
                 .is_some_and(|subtype| world.subtypes(id).has(world.definition(id), subtype))
     };
     kind_match
+        && (kinds & 2 == 0 || !aura.enchant_nonland())
         && (!aura.enchant_basic() || world.definition(id).is_basic_land())
         && (!aura.enchant_legendary() || world.legendary(id))
         && aura_artifact_or_non_aura_enchantment(world, aura, id)
@@ -2793,8 +2827,8 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     fn damage_turn(&self, player: Player) -> turn_facts::PlayerDamageTurn<'_> {
         self.parent.damage_turn(player)
     }
-    fn lost_life(&self, p: Player) -> bool {
-        self.parent.lost_life(p)
+    fn life_lost_amount(&self, p: Player) -> u128 {
+        self.parent.life_lost_amount(p)
     }
     fn attacking(&self, id: CardId) -> bool {
         self.parent.attacking(id)

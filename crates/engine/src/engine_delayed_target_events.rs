@@ -65,6 +65,29 @@ impl Game {
                 });
         }
     }
+    pub(super) fn watch_entered_creatures_dying(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+        entrants: impl IntoIterator<Item = ObjectRef>,
+    ) {
+        let event = DelayedTargetEvent::DiesOnce;
+        Self::check_delayed_target_template(item, event, ability);
+        for subject in entrants {
+            let mut packet = self.delayed_target_packet(item, ability);
+            packet.refer_objects([subject]);
+            self.state
+                .delayed_target_events
+                .get_or_insert_default()
+                .push(DelayedTargetTriggerView {
+                    subject,
+                    event,
+                    expires_turn: None,
+                    packet,
+                });
+        }
+    }
+
     pub(super) fn delay_entrants_leaving(&mut self, item: &SpellView, ability: u16) {
         let event = DelayedTargetEvent::FirstRememberedEntrantLeaves;
         Self::check_delayed_target_template(item, event, ability);
@@ -343,6 +366,9 @@ impl Game {
                 let mut packet = row.packet;
                 packet.id = self.next_stack_id();
                 packet.refer_zone_event(event);
+                if row.event == DelayedTargetEvent::DiesOnce && row.expires_turn.is_none() {
+                    packet.event_player = Some(event.before.owner);
+                }
                 let program = packet.trigger_definition().triggers()[match packet.kind {
                     StackKind::TriggeredAbility { ability } => usize::from(ability),
                     _ => unreachable!(),
@@ -367,7 +393,7 @@ impl Game {
                 }
                 self.state.pending_triggers.push(packet);
                 self.capture_battlefield_departure_facts(event, program);
-            } else {
+            } else if row.event != DelayedTargetEvent::DiesOnce || row.expires_turn.is_some() {
                 // CR603.7b/c: now-inert exact subjects are still referred to by
                 // this turn-duration delayed ability; a new incarnation cannot
                 // match it, and the turn advance ends its lifetime.

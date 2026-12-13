@@ -1,0 +1,55 @@
+{
+  "name": "Magic Missile",
+  "catalogue_id": 8574,
+  "oracle_id": "e48b8d78-3f8b-4bf8-853a-76c435bc31f0",
+  "facts_sha256": "3ef81f1d66430857eece2e6b9976f0560073880e0b4bb72eb4ca291696cf5939",
+  "physical_metadata_sha256": "dea7e42c2ced32c17167e50a6f19551f1bb6f4a451ef1c596d58705fada657bc",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MagicMissile.java",
+  "java_sha256": "bf248e9e38328900e9fef5d4b99d1a978152e295989361ca7bda894f5f7b8b5f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/CantBeCounteredSourceAbility.java",
+      "sha256": "ab592d3d97f245e6b3ca9971e1c559a7063c8717a4a5963b64564a13abd768de"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageMultiEffect.java",
+      "sha256": "8abe9d89813203699d21532058cc5a3ffb2fc4cd247dc3cd960a076863a96818"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTargetAmount.java",
+      "sha256": "94951c7cb0e4950835abd2ac318730a5a91117712814c670fce37ab9d6e9302f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/adventures-forgotten-realms-release-notes-2021-07-09",
+  "rules_tests": "tests/afr_cards_black_red.rs",
+  "scryfall_reference": {
+    "scryfall_id": "c814ac58-8826-48cd-8209-4af6803866e3",
+    "set": "afr",
+    "collector_number": "154",
+    "uri": "https://scryfall.com/card/afr/154/magic-missile?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c814ac58-8826-48cd-8209-4af6803866e3",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "1a5471a7b333edb9d17bc438f48b68420daf163db120408d8b9fd5b24917b220",
+    "response_sha256": "7254029c103a4749995d69eabbbedf9f7999ee2e0fd9f3d6f0e8f0b6fa8da0f7"
+  }
+}

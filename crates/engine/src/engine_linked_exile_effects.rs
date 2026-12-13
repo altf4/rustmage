@@ -114,11 +114,7 @@ impl Game {
                 if ability.condition.event() != TriggerCondition::PlayCardExiledWithSource {
                     continue;
                 }
-                let cohort = if index >= granted_abilities::ACQUIRED_TRIGGER_INDEX {
-                    view.acquired_triggers.as_ref().map(|grant| grant.cohort)
-                } else {
-                    None
-                };
+                let cohort = view.trigger_link_cohort(index);
                 if links.iter().any(|candidate| {
                     candidate.source == source
                         && candidate.ability_origin == origin
@@ -268,7 +264,11 @@ impl Game {
             for event in &events {
                 if event.was_card && event.moved && event.destination == Zone::Exile {
                     for object in event.objects_after() {
-                        self.remember_face_down_exile(object, viewers, None);
+                        self.record_linked_face_down_pile(
+                            object,
+                            viewers,
+                            item.source.map(|source| source.object),
+                        );
                     }
                 }
             }

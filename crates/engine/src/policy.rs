@@ -200,6 +200,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::ChooseDrawReplacement { .. }
             | Action::ChooseDrawExileReplacement { .. }
             | Action::ChoosePersistentDrawExile { .. }
+            | Action::ChooseFaceDownDrawExile { .. }
             | Action::ChooseSkipEmptyDrawReplacement { .. }
             | Action::ChooseReplacement { .. }
             | Action::ChooseResolvedDamageReplacement { .. }
@@ -423,6 +424,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::AnnounceFreeCounterGraveyard { .. }
             | Action::AnnounceSourceGraveyard { .. }
             | Action::AnnounceSelectedOutsidePermanent { .. }
+            | Action::AnnounceSelectedOutsideSpell { .. }
             | Action::AnnounceFreeGraveyardPermanent { .. }
             | Action::AnnounceFreeGraveyardAdditionalCosts { .. }
             | Action::AnnounceFreeFromPermission { .. }
@@ -484,6 +486,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceSplit { .. } => 79,
             Action::AnnouncePlot { .. }
             | Action::SelectOutsideSourcePlay { .. }
+            | Action::SelectGrantedOutsidePlay { .. }
             | Action::AnnounceForetell { .. }
             | Action::AnnounceLibraryTopPlot { .. }
             | Action::BeginFaceUp { .. }
@@ -521,6 +524,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::PayAttackCost { .. }
             | Action::PayBlockCost { .. } => 100,
             Action::ChooseSpellCost { .. } | Action::ChooseActivationCost { .. } => 50,
+            Action::ChooseSpellReductionOrder { generic } => 50 - i128::from(*generic),
             Action::ChooseResolutionCost { .. } => {
                 if observation
                     .resolution_payment
@@ -532,7 +536,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     50
                 }
             }
-            Action::ChooseMode { .. } => 50,
+            Action::ChooseMode { .. }
+            | Action::ChooseDungeon { .. }
+            | Action::ChooseDungeonRoom { .. } => 50,
             Action::ChooseOutsideCard { .. }
             | Action::ChooseOutsideBasic { .. }
             | Action::ChooseOutsideRevealed { .. }
@@ -680,11 +686,15 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::Keep | Action::FinishOpeningHand => 100,
             Action::BeginOnBattlefield { .. } => 110,
             Action::Mulligan => -100,
+            Action::AttemptHiddenLinkedDisguise { .. } => -2,
             Action::PlayLand { .. }
             | Action::PlayTaxedExileLand { .. }
             | Action::PlayExileAllowanceLand { .. }
             | Action::AttemptHiddenLinkedPlay { .. }
             | Action::PlayLinkedFreeLand { .. }
+            | Action::PlayLinkedPaidLand { .. }
+            | Action::PlayLandBack { .. }
+            | Action::PlayResolutionLandBack { .. }
             | Action::PlayCollectedExileLand { .. }
             | Action::PlayGraveyardPermanent {
                 permanent_type: crate::PermanentType::Land,

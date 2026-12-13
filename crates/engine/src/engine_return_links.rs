@@ -328,6 +328,7 @@ impl Game {
                     granting_card: provider.card,
                     recipient: recipient.reference,
                     defender: None,
+                    static_origin: None,
                     granted: true,
                     origin: provider.copied_grant_origin(),
                 });

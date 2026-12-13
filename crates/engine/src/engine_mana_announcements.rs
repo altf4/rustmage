@@ -142,7 +142,7 @@ impl Game {
             .map(|frame| {
                 let a = &frame.announcement;
                 let owns = self.shares_information(viewer, a.item.controller);
-                let mut item = a.item.clone();
+                let mut item = a.item.observation_copy();
                 if !owns {
                     item.redact_uncommitted_targets();
                 }
@@ -175,6 +175,9 @@ impl Game {
                                 + f.pending.owned_bytes()
                                 + a.item.owned_bytes()
                                 + a.counter_payment.owned_bytes()
+                                + a.spell_order_costs
+                                    .as_deref()
+                                    .map_or(0, std::mem::size_of_val)
                                 + a.mana_output.as_ref().map_or(0, |o| o.bytes())
                                 + a.activation_choice.as_ref().map_or(0, |_| {
                                     std::mem::size_of::<targeting::ActivationCostChoice>()

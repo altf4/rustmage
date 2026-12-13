@@ -4,6 +4,18 @@ use crate::cards::StaticAbilityFragment;
 use ability_world::CharacteristicWorld;
 
 /// The immediate mana pipeline stores these trigger templates as rule fragments.
+pub(super) fn is_tap_mana_trigger(fragment: &StaticAbilityFragment) -> bool {
+    matches!(
+        fragment,
+        StaticAbilityFragment::ControlledLandTapManaBonus(_)
+            | StaticAbilityFragment::ControlledCreatureTapManaBonus(_)
+            | StaticAbilityFragment::ControlledLandColorlessTapManaBonus
+            | StaticAbilityFragment::ControlledArtifactTokenTapManaBonus
+            | StaticAbilityFragment::AttachmentManaBonus(_)
+            | StaticAbilityFragment::BasicLandTapManaBonus(_)
+    )
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn acquired_tap_mana_triggers<W: CharacteristicWorld + ?Sized>(
     world: &W,
@@ -13,17 +25,7 @@ pub(super) fn acquired_tap_mana_triggers<W: CharacteristicWorld + ?Sized>(
         .into_iter()
         .flat_map(|grant| grant.definition.static_ability_groups())
         .flat_map(|group| group.fragments)
-        .filter(|fragment| {
-            matches!(
-                fragment,
-                StaticAbilityFragment::ControlledLandTapManaBonus(_)
-                    | StaticAbilityFragment::ControlledCreatureTapManaBonus(_)
-                    | StaticAbilityFragment::ControlledLandColorlessTapManaBonus
-                    | StaticAbilityFragment::ControlledArtifactTokenTapManaBonus
-                    | StaticAbilityFragment::AttachmentManaBonus(_)
-                    | StaticAbilityFragment::BasicLandTapManaBonus(_)
-            )
-        })
+        .filter(|fragment| is_tap_mana_trigger(fragment))
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -140,7 +142,10 @@ impl ManaTapBonus {
                     })
                 })
                 .map(|fragment| (fragment, true));
-            for (fragment, acquired) in native.chain(acquired) {
+            let copied = copied_triggers::tap_mana_triggers(world, source)
+                .filter(|_| query.printed_abilities_available(source))
+                .map(|fragment| (fragment, true));
+            for (fragment, acquired) in native.chain(acquired).chain(copied) {
                 let available = || {
                     acquired
                         || query.continuous_fragment_available(source, |candidate| {

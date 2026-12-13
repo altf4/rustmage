@@ -54,6 +54,41 @@ impl HandDeployment {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn exchange_hand_and_library(&mut self, player: Player) {
+        let moves: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(_, object)| {
+                object.owner == player && matches!(object.zone, Zone::Hand | Zone::Library)
+            })
+            .map(|(id, object)| {
+                let destination = if object.zone == Zone::Hand {
+                    Zone::Library
+                } else {
+                    Zone::Hand
+                };
+                (self.object_ref(id as CardId), destination)
+            })
+            .collect();
+        // CR 701.12a,f: an empty zone can participate, but an impossible
+        // exchange never moves just the cards from its other half.
+        let Some(plans) = self.plan_atomic_zone_cost(&moves) else {
+            return;
+        };
+        if plans
+            .iter()
+            .zip(&moves)
+            .any(|((_, plan), (_, requested))| plan.prevented || plan.destination != *requested)
+        {
+            return;
+        }
+        if let Some(events) = self.commit_atomic_zone_cost(plans) {
+            self.finish_zone_events(&events, &[]);
+        }
+    }
+
     pub(super) fn exile_all_creatures_remember(&mut self) {
         let ids = self
             .state

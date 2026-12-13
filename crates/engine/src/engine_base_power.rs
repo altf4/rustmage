@@ -22,7 +22,7 @@ impl Game {
     }
 
     pub(super) fn spell_with_current_abilities(&self, item: &SpellView) -> SpellView {
-        let mut view = item.clone();
+        let mut view = item.observation_copy();
         view.split_second = self.spell_has_split_second(item);
         if self.spell_has_rebound(item) {
             view.source_keywords = view.source_keywords.union(Keywords::REBOUND);

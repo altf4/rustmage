@@ -81,6 +81,7 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             }
             Instruction::SelectLibraryTo(effect)
             | Instruction::SelectLibraryToHandRememberCount(effect)
+            | Instruction::SelectLibraryToHandGainLifeIfLegendary { effect, .. }
             | Instruction::SelectLibraryToExileRemember(effect)
             | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
             | Instruction::SelectLibraryThenMayTransform(effect)
@@ -116,8 +117,12 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::DamageBattlefieldScaled { amount: value, .. }
             | Instruction::DestroyManaValueExactly { amount: value, .. }
             | Instruction::DestroyNonlandsAtMostManaValue(value)
+            | Instruction::ExileSourceAndMatchingBattlefieldAndGraveyards {
+                maximum: value, ..
+            }
             | Instruction::DiscardScaled(_, value)
             | Instruction::AddCastEntryCounters { amount: value, .. }
+            | Instruction::SearchCreatureExactManaValueWithoutShuffle(value)
             | Instruction::SearchScaled { maximum: value, .. }
             | Instruction::DrawThenDiscardIfDrew { amount: value, .. }
             | Instruction::SetCreatureForm { base: value, .. }
@@ -322,6 +327,15 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn blocker_subtype_excluded(&self, attacker: CardId, blocker: CardId) -> bool {
+        let exact = self.object_ref(attacker);
+        if self.state.combat_rules.as_ref().is_some_and(|rules| {
+            rules
+                .blocker_subtype_prohibitions
+                .iter()
+                .any(|row| row.attacker == exact && self.has_subtype(blocker, row.subtype))
+        }) {
+            return true;
+        }
         self.state.objects[attacker as usize].card.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|fragment| {
                 let crate::cards::StaticAbilityFragment::CannotBeBlockedBySubtype(subtype) = *fragment else { return false; };

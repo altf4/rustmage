@@ -224,9 +224,12 @@ impl Game {
             || self.state.library_top.is_some()
             || self
                 .state
-                .players
-                .iter()
-                .any(|p| p.library_top_life_play || p.library_top_play)
+                .outside_game
+                .as_ref()
+                .is_some_and(|outside| outside.plays_remaining != [0; 2])
+            || self.state.players.iter().any(|p| {
+                p.library_top_life_play || p.library_top_play || p.opposing_library_top_play
+            })
             || self.state.zone_rules.is_some()
             || self.state.replacements.is_some()
             || self.state.temporary_abilities.is_some()

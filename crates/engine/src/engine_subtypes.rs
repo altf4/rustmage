@@ -174,6 +174,7 @@ pub struct GrantedSubtypes {
     added_vehicle: bool,
     effective_basic_lands: Option<u8>,
     suppress_printed_land: bool,
+    suppress_printed_equipment: bool,
     /// None retains printed types (including changeling); Some replaces only
     /// creature types, preserving e.g. Equipment, Aura, Forest and Lesson.
     creature_types: Option<&'static [&'static str]>,
@@ -199,6 +200,7 @@ impl GrantedSubtypes {
             added_vehicle: false,
             effective_basic_lands: None,
             suppress_printed_land: false,
+            suppress_printed_equipment: false,
             creature_types: Some(&[]),
             card_types: None,
         }
@@ -258,7 +260,9 @@ impl GrantedSubtypes {
         if self.suppress_printed_land && LAND_TYPES.contains(&subtype) {
             return self.contains(subtype);
         }
-        if self.flag(SUPPRESS_PRINTED_ARTIFACT) && subtype_card_types(subtype) == 16 {
+        if (self.suppress_printed_equipment && subtype == "Equipment")
+            || (self.flag(SUPPRESS_PRINTED_ARTIFACT) && subtype_card_types(subtype) == 16)
+        {
             return self.contains(subtype);
         }
         if LAND_TYPES.contains(&subtype)
@@ -477,6 +481,7 @@ impl Serialize for GrantedSubtypes {
                 + usize::from(self.added_basic_lands != 0)
                 + usize::from(self.effective_basic_lands.is_some())
                 + usize::from(self.suppress_printed_land)
+                + usize::from(self.suppress_printed_equipment)
                 + usize::from(self.flag(SUPPRESS_PRINTED_ARTIFACT))
                 + usize::from(!self.additional_creature_types.is_empty()),
         )?;
@@ -505,6 +510,9 @@ impl Serialize for GrantedSubtypes {
         }
         if self.suppress_printed_land {
             out.serialize_field("suppress_printed_land", &true)?;
+        }
+        if self.suppress_printed_equipment {
+            out.serialize_field("suppress_printed_equipment", &true)?;
         }
         if self.flag(SUPPRESS_PRINTED_ARTIFACT) {
             out.serialize_field("suppress_printed_artifact", &true)?;
@@ -885,6 +893,18 @@ fn add_chosen_creature_subtypes<W: super::ability_world::CharacteristicWorld + ?
     }
 }
 
+/// Subtypes of a copy token before any continuous battlefield effects apply.
+pub(super) fn token_recipe_has_subtype(recipe: CopyRecipe, subtype: &str) -> bool {
+    let kinds = recipe.kinds();
+    let mut types = GrantedSubtypes::default();
+    types.apply_copy_subtypes(Some(recipe));
+    types.card_types = Some(kinds);
+    if kinds & CREATURE_OR_KINDRED != 0 && recipe.has_copied_changeling() {
+        types.set_flag(ALL_CREATURE_TYPES, true);
+    }
+    types.has(recipe.definition, subtype)
+}
+
 /// Copy and cast-receipt subtypes, before live layer-four grants.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn initial_subtypes<W: super::ability_world::CharacteristicWorld + ?Sized>(
@@ -1146,6 +1166,7 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                     | characteristic_layers::SubtypeChange::BasicLand(_)
                     | characteristic_layers::SubtypeChange::AddBasicLand(_)
                     | characteristic_layers::SubtypeChange::EquipmentOnly
+                    | characteristic_layers::SubtypeChange::RemoveEquipment
                     | characteristic_layers::SubtypeChange::AddFood
                     | characteristic_layers::SubtypeChange::FilterByEffectiveCardTypes
             )
@@ -1204,6 +1225,10 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                 mask.added_vehicle = false;
                 mask.set_flag(ADDED_EQUIPMENT, true);
                 mask.set_flag(SUPPRESS_PRINTED_ARTIFACT, true);
+            }
+            characteristic_layers::SubtypeChange::RemoveEquipment => {
+                mask.set_flag(ADDED_EQUIPMENT, false);
+                mask.suppress_printed_equipment = true;
             }
             characteristic_layers::SubtypeChange::LandOnly => {
                 mask.added_vehicle = false;

@@ -121,6 +121,8 @@ pub enum EventObjectFacts {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct DeathCopyFacts {
     pub recipe: CopyRecipe,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entry_counters: Option<(CounterKind, u64)>,
     pub companion: Option<ObjectRef>,
 }
 
@@ -390,6 +392,17 @@ impl SpellView {
         if let Some(copy) = &mut self.copy_event {
             copy.spell.capture_chosen_cost_creature_departure(before);
         }
+    }
+    pub(super) fn uses_chosen_cost_power(&self) -> bool {
+        self.program().is_some_and(|(_, program)| {
+            program.iter().any(|instruction| match instruction {
+                Instruction::DamageScaled(amount)
+                | Instruction::DamageBattlefieldScaled { amount, .. } => {
+                    amount.any_leaf(|leaf| leaf == AmountValue::ChosenCostCreaturePower)
+                }
+                _ => false,
+            })
+        })
     }
     pub(super) fn bind_cast_spell_subtypes(
         &mut self,
@@ -897,6 +910,7 @@ impl Game {
             creature_comparison: Some(CreatureComparisonFacts::from_view(source)),
             explorer: None,
             source_control_lost: None,
+            source_tap_duration_ended: None,
         }));
         p.set_event_object(EventObjectView {
             object: entering.reference,
@@ -925,6 +939,25 @@ impl Game {
             }
         } else {
             saved
+        }
+    }
+    pub(super) fn chosen_cost_power_event(&self, object: ObjectRef) -> EventObjectView {
+        let view = self.object_view(object.card);
+        let power = if view.is_creature() { view.power } else { 0 };
+        let facts = if view.zone == Zone::Hand {
+            EventObjectFacts::RevealedCostCreature {
+                card: view.card,
+                power,
+            }
+        } else {
+            EventObjectFacts::ChosenCostCreaturePower(power)
+        };
+        EventObjectView {
+            object,
+            facts,
+            semantic_objects: None,
+            conniver_creature: None,
+            subtype_lki: None,
         }
     }
     pub(super) fn chosen_cost_creature_power(&self, item: &SpellView) -> i128 {
@@ -1106,7 +1139,8 @@ impl Game {
             return None;
         };
         Some(
-            if self.on_battlefield(event.object.card)
+            if (self.on_battlefield(event.object.card)
+                || self.state.objects[event.object.card as usize].zone == Zone::Stack)
                 && self.object_ref(event.object.card) == event.object
             {
                 self.damage_source(event.object.card)

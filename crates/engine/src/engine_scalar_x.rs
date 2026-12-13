@@ -199,7 +199,9 @@ impl Game {
                     cast.origin == Zone::Library && cast.method != CastMethod::LibraryLife
                 }) && a.library_top_cast_permission().is_none()
             },
-        ) && self.state.resolving.is_none();
+        ) && self.state.resolving.is_none()
+            && !(self.state.objects[id as usize].owner != actor
+                && self.state.players[actor.index()].opposing_library_top_play);
         let plan = current.map_or_else(
             || match card.effect() {
                 Effect::Spell(plan, _) | Effect::Aura(plan) => plan,
@@ -295,18 +297,7 @@ impl Game {
             if let Some(a) = current {
                 let mut candidate = a.clone();
                 candidate.item.x = Some(x);
-                if self.exact_x_target_group(&candidate.item).is_some()
-                    || card.targets_up_to_x()
-                    || candidate.item.program().is_some_and(|(_, program)| {
-                        matches!(
-                            program.first(),
-                            Some(Instruction::UpToTargets(AmountValue::ChosenX))
-                        )
-                    })
-                {
-                    candidate.plan = self.target_spec(&candidate.item);
-                }
-                candidate.plan = candidate.plan.bind_chosen_x_mana_ceiling(x);
+                candidate.plan = self.chosen_x_target_plan(&candidate, x);
                 return candidate
                     .cost_options()
                     .any(|cost| self.announcement_cost_fundable(&candidate, cost));
@@ -698,6 +689,18 @@ impl Game {
                     })
                     .unwrap_or(0)
             }
+            AmountValue::TargetPermanentStat { group, value } => item
+                .targets
+                .iter()
+                .filter(|bound| bound.group == group)
+                .filter_map(|bound| bound.object)
+                .find(|object| {
+                    self.on_battlefield(object.card) && self.object_ref(object.card) == *object
+                })
+                .map_or(0, |object| {
+                    let controller = self.state.objects[object.card as usize].controller;
+                    self.stat_value(value, object, controller).max(0) as u128
+                }),
             AmountValue::TargetPermanentManaValue(group)
             | AmountValue::TargetCardManaValue(group) => item
                 .targets
@@ -797,6 +800,13 @@ impl Game {
                     })
             }
             AmountValue::DiscoverManaValueShortfall => self.discover_mana_value_shortfall(),
+            AmountValue::TreasureManaSpent => u128::from(
+                item.cast_event
+                    .as_ref()
+                    .map(|event| event.treasure_mana_units)
+                    .or_else(|| item.cast.map(|cast| cast.treasure_mana_units))
+                    .unwrap_or(item.activation_mana_payment.treasure_units),
+            ),
             AmountValue::CaveManaSpent => item
                 .cast_event
                 .as_ref()
@@ -880,6 +890,15 @@ impl Game {
                 .as_deref()
                 .map_or(0, |value| u128::from(*value) + u128::from(bonus)),
             AmountValue::OtherZombieEntriesThisTurn => self.other_zombie_entries_this_turn(item),
+            AmountValue::SubtypeEntriesThisTurn(subtype) => self
+                .state
+                .entered_this_turn
+                .iter()
+                .flat_map(|entries| entries.iter())
+                .filter(|entry| {
+                    entry.controller == item.controller && entry.creature_types.contains(subtype)
+                })
+                .count() as u128,
             AmountValue::EventObjectTotalCounters => {
                 item.event_object.as_ref().map_or(0, |event| {
                     if self.on_battlefield(event.object.card)
@@ -977,6 +996,14 @@ impl Game {
                 .as_ref()
                 .and_then(|event| event.facts.departure_counters())
                 .map_or(0, |counters| u128::from(counters.get(kind))),
+            AmountValue::DeathPowerAboveSource => {
+                let source = self.signed_source_power(item);
+                item.event_object
+                    .as_ref()
+                    .and_then(|event| event.facts.departure_creature())
+                    .filter(|dead| dead.creature && dead.power > source)
+                    .map_or(0, |dead| dead.power.abs_diff(source))
+            }
             AmountValue::DeathEventPower => item
                 .event_object
                 .as_ref()

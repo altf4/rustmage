@@ -648,6 +648,7 @@ impl FundingState<'_> {
                                 | CostReduction(..)
                                 | TargetCostReduction(..)
                                 | OpponentNoncreatureSpellTax(_)
+                                | OpponentSpellTaxDuringOwnTurn(_)
                                 | NoncreatureSpellTax(_)
                                 | OpponentNamedSpellTax(_)
                                 | EnchantedPlayerNamedSpellTax(_)
@@ -859,14 +860,12 @@ impl FundingState<'_> {
             return r != source
                 && additional_costs::graveyard_exile_card_matches(self, self.actor, r, None);
         }
-        if let EffectChoiceKind::ExileSourceAndOtherPermanents {
-            all_kinds,
-            or_subtype,
-            ..
-        } = spec.kind
-        {
+        if matches!(
+            spec.kind.payment_kind(),
+            EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
+        ) {
             return additional_costs::controlled_exile_group_candidate(
-                self, self.actor, source, r, all_kinds, or_subtype,
+                self, self.actor, source, r, spec.kind,
             );
         }
         if let EffectChoiceKind::ExileSourceAndNamed { name, .. } = spec.kind {
@@ -1165,6 +1164,9 @@ impl FundingState<'_> {
                             .capacity("virtual death history exhausted");
                         n.non_zombie_creature_died |= non_zombie;
                         n.zone_change_turn_history
+                            .death_names
+                            .record(CharacteristicWorld::name(self, r.card));
+                        n.zone_change_turn_history
                             .controlled_non_skeleton_creature_died[controller.index()] |=
                             non_skeleton;
                     }
@@ -1285,6 +1287,7 @@ impl FundingState<'_> {
         object.used_abilities = 0;
         object.loyalty_usage = LoyaltyUsage::UNUSED;
         object.flashback = false;
+        object.entered_from_cast_spell = false;
         object.cast_for_warp = false;
         object.cast_for_blitz = false;
         object.cast_for_impending = false;
@@ -2478,6 +2481,9 @@ impl FundingState<'_> {
         at: usize,
         selected: &mut Vec<ObjectRef>,
     ) -> bool {
+        if !additional_costs::named_exile_group_matches(self, spec.kind, selected) {
+            return false;
+        }
         let craft_materials = spec.kind.craft_materials();
         if craft_materials.is_some_and(|materials| {
             materials
@@ -2525,6 +2531,7 @@ impl FundingState<'_> {
                 spec.kind,
                 EffectChoiceKind::ExileSourceAndNamed { .. }
                     | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
+                    | EffectChoiceKind::ExileSourceAndNamedArtifacts(_)
             ) {
                 let mut batch = selected.clone();
                 batch.push(c.source);
