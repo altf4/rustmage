@@ -305,6 +305,7 @@ fn a_printed_alternative_exiles_one_owned_creature_only_on_its_selected_face_and
     g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 1];
     reject(&mut g, Action::AnnounceBack { card: angel });
     replay(&mut g, physical);
+    replay(&mut g, Action::BeginOrderedCosts);
     choose_exile_clause(&mut g);
     let view = g.observe(p).additional_cost.unwrap();
     assert_eq!(view.kind, EffectChoiceKind::ExileGraveyard);
@@ -333,8 +334,7 @@ fn a_printed_alternative_exiles_one_owned_creature_only_on_its_selected_face_and
 }
 
 #[test]
-fn an_opponents_attachment_choice_restores_the_branch_only_exile_cost_when_it_prevents_final_payment()
- {
+fn a_hostile_mana_window_preserves_the_graveyard_and_a_funded_alternative_exiles_its_cost() {
     let identity = Card::from_name("Angel of Finality").unwrap();
     let _rules = fixture_rules::activate(&[(identity, &ANGEL)]);
     let opponent = Player::P0;
@@ -388,11 +388,9 @@ fn an_opponents_attachment_choice_restores_the_branch_only_exile_cost_when_it_pr
     let suppress = Action::ChooseAuraAttachment {
         object: g.object_ref(elf),
     };
-    replay(&mut g, cast.clone());
-    choose_exile_clause(&mut g);
-    choose_cost_card(&mut g, material);
-    assert_eq!(g.object_view(material).zone, Zone::Exile);
-    choose_clause(&mut g, CastCostClause::Mana);
+    replay(&mut g, cast);
+    // Mana abilities precede the ordered mana and nonmana payments (CR 601.2g-h).
+    reject(&mut g, Action::BeginOrderedCosts);
     let mut paid = g.clone();
     act(&mut g, sacrifice.clone());
     assert_eq!(g.actor(), Some(opponent));
@@ -414,6 +412,11 @@ fn an_opponents_attachment_choice_restores_the_branch_only_exile_cost_when_it_pr
     act(&mut paid, Action::TapMana { card: elf });
     act(&mut paid, sacrifice);
     act(&mut paid, suppress);
+    replay(&mut paid, Action::BeginOrderedCosts);
+    choose_exile_clause(&mut paid);
+    choose_cost_card(&mut paid, material);
+    assert_eq!(paid.object_view(material).zone, Zone::Exile);
+    choose_clause(&mut paid, CastCostClause::Mana);
     pay(&mut paid);
     settle(&mut paid);
     assert!(paid.on_battlefield(angel));
