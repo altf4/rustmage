@@ -4,7 +4,7 @@
   "oracle_id": "6f85c26e-3c87-4112-ad1a-8a5708555a93",
   "facts_sha256": "2a67cc40bf24004bb8103fd291424b9055ac37b015b27161b6a923c0b590eb7e",
   "physical_metadata_sha256": "753878ef163a5beaeaf70cace0c4b755ad278024f1ed1a023e9f30d60931f5f1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GatesOfIstfell.java",
   "java_sha256": "c5959556c667febe0d21a02d25c6ead7600eea2aff847278b4ed9fb150235fd4",

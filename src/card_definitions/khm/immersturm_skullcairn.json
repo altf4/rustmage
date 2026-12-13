@@ -4,7 +4,7 @@
   "oracle_id": "354a7376-fb4b-424d-8964-93727302dccb",
   "facts_sha256": "5d0d0e8e5eabee7d41a4f71c2a7a1ab509f0a8b445e7ffdf3abc9dbdfdd8f771",
   "physical_metadata_sha256": "b31284658febf266e973a563ceafdacccb8342cf8c6896d2455fe22d6bc7048d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/ImmersturmSkullcairn.java",
   "java_sha256": "a4ec7d7d585ed9cef09befa58e9b266d38560b3a31e61cde039a9ef9db5bf1cb",

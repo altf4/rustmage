@@ -4,7 +4,7 @@
   "oracle_id": "70965b80-c8ad-4718-ae20-12a4d8228898",
   "facts_sha256": "aa6311e7ee05735a989fab4888588fac9aa4d6f5a8c2955a307aaae2107cbdf5",
   "physical_metadata_sha256": "04024e287d9961e7ac57a4db64aebe5a20fc976f834273ba403840e7d9854e74",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkemfarElderhall.java",
   "java_sha256": "530e89b3aae2004bfd1e19417bc926572763ba2d89f7b9eccd3f4e5d0ef7452b",

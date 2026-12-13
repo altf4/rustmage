@@ -4,7 +4,7 @@
   "oracle_id": "965aa666-3919-4053-8584-b773bdd54f0b",
   "facts_sha256": "4885046f9e78d6cebb4179c80ec3e7d9087d20d8a1b2cde1ae931e80f4bf67c1",
   "physical_metadata_sha256": "420cbbaf52f87b3bbe2c865e9c1ae7230bf3e94801f2605f6ecf1d232319efeb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SurtlandFrostpyre.java",
   "java_sha256": "6c6b0765eb9ed15637b707f04715fd0a8ccd26420725c047ea43d3bd5a4c65a4",

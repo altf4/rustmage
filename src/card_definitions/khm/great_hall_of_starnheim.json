@@ -4,7 +4,7 @@
   "oracle_id": "75d8ef26-b745-448b-94b9-3c64668ce171",
   "facts_sha256": "8b03f299039294eaba674de930c9975ce3169c343661cdcc36cfd6483bab87ee",
   "physical_metadata_sha256": "ba01314cbfaa3976b285ae6117d8f1504bb73170169ba6c4ac15bce94137d001",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GreatHallOfStarnheim.java",
   "java_sha256": "da6463301a2610112b50ea86213d6517d630f2b6aa21a8305e8d25844550a826",

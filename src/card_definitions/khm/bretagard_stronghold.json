@@ -4,7 +4,7 @@
   "oracle_id": "c792229b-4a0f-48d5-93e5-60bd4cae9c42",
   "facts_sha256": "f45263d20f733e30e608410d3dd9cb70e8fe50e3ed6449e9e9ccb9b5653e3692",
   "physical_metadata_sha256": "af4dfdd7f38ca6b23002be65f044a716846177154273a761b11bec6617eb4f01",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BretagardStronghold.java",
   "java_sha256": "c5a400dca5199ab60ed3b090e109f8ca12fed8003e5c15619263a2eea2490809",

@@ -6,6 +6,8 @@ use support::*;
 
 #[path = "khm_cards_remaining/artifacts.rs"]
 mod artifacts;
+#[path = "khm_cards_remaining/lands.rs"]
+mod lands;
 
 #[test]
 fn every_snow_covered_basic_enters_untapped_and_produces_its_subtypes_snow_mana() {

@@ -4,7 +4,7 @@
   "oracle_id": "2e413d18-2c55-49be-9e49-54d170c978a2",
   "facts_sha256": "9094f2700d9cba56b944aa3c4b224a1093661dfed6b97f9dae2ff9b621f039d7",
   "physical_metadata_sha256": "6849747b4088763c655ad5c79effa6ffd8b43f7492e92a7342ab97f164fb8124",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GnottvoldSlumbermound.java",
   "java_sha256": "49439603c50f7c84a4b763df959f25ecd35c331bd84709011b062f46ba76072b",
