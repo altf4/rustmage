@@ -838,13 +838,27 @@ impl Game {
         item: &SpellView,
         amount: i32,
     ) {
-        self.damage_creatures_matching(item, amount, |_, _, object| {
-            !(object.is_token() && object.controller == item.controller)
+        self.damage_permanents_matching(item, amount, |game, id, object| {
+            game.is_creature(id) && !(object.is_token() && object.controller == item.controller)
         });
     }
 
     pub(super) fn damage_nontoken_creatures(&mut self, item: &SpellView, amount: i32) {
-        self.damage_creatures_matching(item, amount, |_, _, object| !object.is_token());
+        self.damage_permanents_matching(item, amount, |game, id, object| {
+            game.is_creature(id) && !object.is_token()
+        });
+    }
+
+    pub(super) fn damage_creatures_without_subtype_and_planeswalkers(
+        &mut self,
+        item: &SpellView,
+        subtype: &'static str,
+        amount: i32,
+    ) {
+        self.damage_permanents_matching(item, amount, |game, id, _| {
+            let kinds = game.current_kinds(id);
+            kinds & 64 != 0 || (kinds & 1 != 0 && !game.has_subtype(id, subtype))
+        });
     }
 
     pub(super) fn damage_creatures_by_outlaw(
@@ -853,16 +867,17 @@ impl Game {
         outlaw: bool,
         amount: i32,
     ) {
-        self.damage_creatures_matching(item, amount, |game, id, _| {
-            crate::cards::OUTLAW_SUBTYPES
-                .iter()
-                .any(|subtype| game.has_subtype(id, subtype))
-                == outlaw
+        self.damage_permanents_matching(item, amount, |game, id, _| {
+            game.is_creature(id)
+                && crate::cards::OUTLAW_SUBTYPES
+                    .iter()
+                    .any(|subtype| game.has_subtype(id, subtype))
+                    == outlaw
         });
     }
 
     /// Freeze the complete recipients before the simultaneous damage event.
-    fn damage_creatures_matching(
+    fn damage_permanents_matching(
         &mut self,
         item: &SpellView,
         amount: i32,
@@ -875,16 +890,15 @@ impl Game {
             .iter()
             .enumerate()
             .filter_map(|(id, o)| {
-                (o.zone == Zone::Battlefield
-                    && self.is_creature(id as CardId)
-                    && matches(self, id as CardId, o))
-                .then_some(DamageEvent {
-                    source,
-                    target: Target::Card(id as CardId),
-                    amount: i128::from(amount),
-                    combat: false,
-                    preventable: true,
-                })
+                (o.zone == Zone::Battlefield && matches(self, id as CardId, o)).then_some(
+                    DamageEvent {
+                        source,
+                        target: Target::Card(id as CardId),
+                        amount: i128::from(amount),
+                        combat: false,
+                        preventable: true,
+                    },
+                )
             })
             .collect();
         self.apply_damage_batch(&events);

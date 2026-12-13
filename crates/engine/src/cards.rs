@@ -3397,6 +3397,7 @@ pub enum TurnCallbackEvent {
     /// One event for each creature actually declared as a blocker.
     AnyCreatureBlocks,
     SpellCast,
+    SpellCastManaValueAtLeast(u64),
     NoncreatureCast,
     CreatureEntry,
     /// Each permanent of any listed kind entering under this delayed ability’s controller.
@@ -5949,6 +5950,10 @@ pub enum Instruction {
     DamageCreaturesExceptControlledTokens(i32),
     /// Deal damage to every nontoken creature simultaneously.
     DamageNontokenCreatures(i32),
+    DamageCreaturesWithoutSubtypeAndPlaneswalkers {
+        subtype: &'static str,
+        amount: i32,
+    },
     DamageCreaturesByOutlaw {
         outlaw: bool,
         amount: i32,

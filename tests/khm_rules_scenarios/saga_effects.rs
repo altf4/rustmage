@@ -593,3 +593,255 @@ fn adding_a_token_to_the_creation_event_applies_once_across_mixed_copy_groups() 
     assert_eq!(tokens_of(&g, p, Card::DrakeToken).len(), 4);
     assert_eq!(tokens_of(&g, p, Card::SosPestToken).len(), 1);
 }
+
+const FROST_CHAPTERS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 1 },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::DamageCreaturesWithoutSubtypeAndPlaneswalkers {
+                subtype: "Giant",
+                amount: 4,
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 2 },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::Scry(3)],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 3 },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::ScheduleTurnTrigger {
+                event: TurnCallbackEvent::SpellCastManaValueAtLeast(5),
+                ability: 3,
+                once: false,
+            }],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::DelayedTargetEvent,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::Draw(PlayerSet::Controller, 2),
+                Instruction::Discard(PlayerSet::Controller, 1),
+            ],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+const ADD_LORE: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(object(32)),
+        &[Instruction::PutCounters {
+            subject: Subject::Targets,
+            kind: CounterKind::Lore,
+            amount: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const DUPLICATE_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Spell),
+        &[Instruction::CopyTargetSpell {
+            group: 0,
+            retarget: false,
+            exceptions: CopyExceptions::NONE,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const GAIN_ONE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn the_sweep_hits_every_planeswalker_once_and_leaves_giant_creatures_alone() {
+    const fn animate(subtype: &'static [&'static str]) -> Instruction {
+        Instruction::AnimateTargets(AnimationSpec {
+            artifact: false,
+            creature_types: AnimationCreatureTypes::Additional(subtype),
+            base: Some((7, 7)),
+            keywords: Keywords::NONE,
+            duration: AnimationDuration::EndOfTurn,
+        })
+    }
+    const GIANT: CardRules = CardRules {
+        effect: Effect::Spell(one(object(64)), &[animate(&["Giant"])]),
+        ..CardRules::EMPTY
+    };
+    const KNIGHT: CardRules = CardRules {
+        effect: Effect::Spell(one(object(64)), &[animate(&["Knight"])]),
+        ..CardRules::EMPTY
+    };
+    let saga_card = Card::from_name("Gadwick's First Duel").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (saga_card, &FROST_CHAPTERS),
+        (Card::GiantGrowth, &GIANT),
+        (Card::Shock, &KNIGHT),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let giant = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let dinosaur = put(&mut g, p.other(), "Colossal Dreadmaw", Zone::Battlefield);
+    let bear = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let walker = put(&mut g, p, "Liliana of the Veil", Zone::Battlefield);
+    let giant_walker = put(&mut g, p, "Jace, the Perfected Mind", Zone::Battlefield);
+    let knight_walker = put(
+        &mut g,
+        p.other(),
+        "Jace, the Perfected Mind",
+        Zone::Battlefield,
+    );
+    for id in [walker, giant_walker, knight_walker] {
+        g.add_counter(id, CounterKind::Loyalty, 8);
+    }
+    for (spell, recipient) in [
+        (Card::GiantGrowth, giant_walker),
+        (Card::Shock, knight_walker),
+    ] {
+        let id = spawn(&mut g, p, spell, Zone::Hand);
+        cast(&mut g, id, Some(Target::Card(recipient)));
+        settle(&mut g);
+    }
+    assert!(g.object_view(giant_walker).has_subtype("Giant"));
+    assert_eq!(g.object_view(knight_walker).kinds & 65, 65);
+    let saga = spawn(&mut g, p, saga_card, Zone::Hand);
+    cast(&mut g, saga, None);
+    settle(&mut g);
+    assert_eq!(g.object_view(giant).damage, 0);
+    assert_eq!(g.object_view(dinosaur).damage, 4);
+    assert_eq!(g.object_view(bear).zone, Zone::Graveyard);
+    for id in [walker, giant_walker, knight_walker] {
+        assert_eq!(g.counter_count(id, CounterKind::Loyalty), 4);
+    }
+    for id in [giant_walker, knight_walker] {
+        assert_eq!(g.object_view(id).damage, 4);
+    }
+}
+
+fn cast_lore(g: &mut Game, p: Player, saga: CardId) {
+    let spell = spawn(g, p, Card::GiantGrowth, Zone::Hand);
+    cast(g, spell, Some(Target::Card(saga)));
+}
+fn announce_light(g: &mut Game, p: Player, value: u32) {
+    let spell = put(g, p, "Light Up the Night", Zone::Hand);
+    act(g, Action::AnnounceCast { card: spell });
+    act(g, Action::ChooseX { value });
+    act(
+        g,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(g, Action::FinishTargets);
+    }
+    pay(g);
+}
+fn draw_then_discard(g: &mut Game, p: Player) {
+    let before = g.state.players[p.index()].cards_drawn_this_turn;
+    let drawn = *g.state.players[p.index()].library.last().unwrap();
+    let discard = Action::Discard { card: drawn };
+    reach(g, &discard);
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, before + 2);
+    assert_eq!(g.object_view(drawn).zone, Zone::Hand);
+    act(g, discard);
+    settle(g);
+    assert_eq!(g.object_view(drawn).zone, Zone::Graveyard);
+}
+
+#[test]
+fn the_final_chapter_observes_each_actual_qualifying_cast_after_the_saga_leaves() {
+    let saga_card = Card::from_name("Gadwick's First Duel").unwrap();
+    let five_mana_instant = Card::from_name("Arcane Epiphany").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (saga_card, &FROST_CHAPTERS),
+        (Card::GiantGrowth, &ADD_LORE),
+        (Card::Counterspell, &DUPLICATE_SPELL),
+        (five_mana_instant, &GAIN_ONE),
+    ]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let saga = spawn(&mut g, p, saga_card, Zone::Hand);
+    cast(&mut g, saga, None);
+    settle(&mut g);
+    cast_lore(&mut g, p, saga);
+    passes(&mut g);
+    passes(&mut g);
+    let scry = g.observe(p).library_choice.unwrap().remaining;
+    assert_eq!(scry.len(), 3);
+    assert!(g.observe(p.other()).library_choice.is_none());
+    for (card, destination) in scry.iter().zip([
+        LibraryDestination::Bottom,
+        LibraryDestination::Top,
+        LibraryDestination::Top,
+    ]) {
+        act(
+            &mut g,
+            Action::ArrangeLibrary {
+                card: card.id,
+                destination,
+            },
+        );
+    }
+    settle(&mut g);
+    assert_eq!(
+        g.state.players[p.index()].library.first(),
+        Some(&scry[0].id)
+    );
+    cast_lore(&mut g, p, saga);
+    settle(&mut g);
+    assert_eq!(g.object_view(saga).zone, Zone::Graveyard);
+    let registrations = g.observe(p).turn_callbacks.unwrap();
+    assert_eq!(registrations.len(), 1);
+    assert_eq!(
+        registrations[0].event,
+        TurnCallbackEvent::SpellCastManaValueAtLeast(5)
+    );
+    let origin = g.snapshot();
+
+    let mut below = g.clone();
+    announce_light(&mut below, p, 3);
+    assert_eq!(below.state.stack.len(), 1);
+    settle(&mut below);
+    assert_eq!(below.state.players[p.index()].cards_drawn_this_turn, 0);
+    below.restore(&origin).unwrap();
+    announce_light(&mut below, p, 4);
+    assert_eq!(below.state.stack.len(), 2);
+    draw_then_discard(&mut below, p);
+    let angel = put(&mut below, p, "Serra Angel", Zone::Hand);
+    cast(&mut below, angel, None);
+    draw_then_discard(&mut below, p);
+    assert_eq!(below.object_view(angel).zone, Zone::Battlefield);
+    assert_eq!(below.state.players[p.index()].cards_drawn_this_turn, 4);
+
+    act(&mut g, Action::Pass);
+    let foreign = spawn(&mut g, p.other(), five_mana_instant, Zone::Hand);
+    cast(&mut g, foreign, None);
+    assert_eq!(g.state.stack.len(), 1);
+    if g.actor() != Some(p) {
+        act(&mut g, Action::Pass);
+    }
+    let copier = spawn(&mut g, p, Card::Counterspell, Zone::Hand);
+    cast(&mut g, copier, Some(Target::Spell(foreign)));
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 0);
+    assert_eq!(g.state.players[p.index()].life, 21);
+    assert_eq!(g.state.players[p.other().index()].life, 21);
+    g.state.step = Step::End;
+    passes(&mut g);
+    assert_eq!(g.state.active, p.other());
+    assert!(g.observe(p).turn_callbacks.unwrap_or_default().is_empty());
+    g.state.players[p.index()].mana = [8; 6];
+    act(&mut g, Action::Pass);
+    let later = spawn(&mut g, p, five_mana_instant, Zone::Hand);
+    cast(&mut g, later, None);
+    assert_eq!(g.state.stack.len(), 1);
+    settle(&mut g);
+}

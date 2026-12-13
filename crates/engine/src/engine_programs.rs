@@ -3614,11 +3614,7 @@ impl Game {
             self.queue_hand_cascade(index);
             self.queue_instant_sorcery_storm(index);
         }
-        self.queue_cast_turn_callbacks(
-            caster,
-            cast_event.as_ref().map(|event| event.object),
-            card.kind_mask() & 1 == 0,
-        );
+        self.queue_cast_turn_callbacks(caster, cast_event.as_ref(), card.kind_mask() & 1 == 0);
         self.temporary_cast_triggers(caster, card, stack, spell_traits);
         self.capture_cast_creature_subjects(stack, first_trigger);
         self.capture_cast_callbacks(stack, first_trigger, cast_event, spell_subtypes);
@@ -6453,6 +6449,7 @@ impl Game {
                         event,
                         TurnCallbackEvent::AnyCreatureBlocks
                             | TurnCallbackEvent::OpponentCreatureDealtDamage
+                            | TurnCallbackEvent::SpellCastManaValueAtLeast(_)
                     )
                     .then_some(TurnCallbackExpiry::EndOfTurn(self.state.turn));
                     self.schedule_turn_callback(&item, event, ability, once, expiry);
@@ -9596,6 +9593,9 @@ impl Game {
                 }
                 Instruction::DamageNontokenCreatures(amount) => {
                     self.damage_nontoken_creatures(&item, amount);
+                }
+                Instruction::DamageCreaturesWithoutSubtypeAndPlaneswalkers { subtype, amount } => {
+                    self.damage_creatures_without_subtype_and_planeswalkers(&item, subtype, amount);
                 }
                 Instruction::DamageCreaturesByOutlaw { outlaw, amount } => {
                     self.damage_creatures_by_outlaw(&item, outlaw, amount);

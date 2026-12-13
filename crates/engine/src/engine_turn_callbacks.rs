@@ -209,13 +209,16 @@ impl Game {
     pub(super) fn queue_cast_turn_callbacks(
         &mut self,
         caster: Player,
-        object: Option<ObjectRef>,
+        cast: Option<&CastPaymentEvent>,
         noncreature: bool,
     ) {
-        self.queue_matching_turn_callbacks(object, None, |row| {
+        self.queue_matching_turn_callbacks(cast.map(|event| event.object), None, |row| {
             row.item.controller == caster
                 && match row.event {
-                    TurnCallbackEvent::SpellCast => object.is_some(),
+                    TurnCallbackEvent::SpellCast => cast.is_some(),
+                    TurnCallbackEvent::SpellCastManaValueAtLeast(minimum) => {
+                        cast.is_some_and(|event| event.mana_value >= minimum)
+                    }
                     TurnCallbackEvent::NoncreatureCast => noncreature,
                     _ => false,
                 }
