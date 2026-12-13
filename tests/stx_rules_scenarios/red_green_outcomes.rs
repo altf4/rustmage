@@ -4,7 +4,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const ELIGIBLE: u16 = 1 | 64;
+const ELIGIBLE: u8 = 1 | 64;
 
 const KEEP: CardRules = CardRules {
     effect: Effect::Spell(
@@ -26,7 +26,7 @@ const KEEP: CardRules = CardRules {
                 amount: 1,
                 optional_skip: None,
             },
-            Instruction::DestroyKindsExceptRemembered(ELIGIBLE),
+            Instruction::DestroyKindsExceptRemembered(ELIGIBLE as u16),
         ],
     ),
     ..CardRules::EMPTY
