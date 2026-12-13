@@ -10579,6 +10579,14 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::RevealOpponentHandExileUntilSourceLeaves { kinds } => {
+                    if self.start_revealed_hand_kind_choice(
+                        &item,
+                        hand_choices::HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { kinds },
+                    ) {
+                        return;
+                    }
+                }
                 Instruction::RevealTargetHandExileUntilSourceLeaves => {
                     if self.start_revealed_hand_exile(&item) {
                         return;
@@ -11972,6 +11980,15 @@ impl Game {
                         .map(|object| self.copiable_recipe(object));
                     if let Some(recipe) = recipe {
                         self.stage_copy_creation(item.controller, recipe, 1);
+                    }
+                }
+                Instruction::CopyLinkedExiledCreatureAtChosenX => {
+                    let value = u64::from(item.x.unwrap_or(0));
+                    if self.start_linked_exile_effect(
+                        &item,
+                        linked_exile_effects::LinkedExileMode::CopyCreatureAtManaValue(value),
+                    ) {
+                        return;
                     }
                 }
                 Instruction::MayCopyLinkedExiledCreatureUntilEndOfTurn => {

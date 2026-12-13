@@ -3995,6 +3995,8 @@ pub enum Instruction {
     CreateCapturedCopy,
     CopyLinkedExiledAsMutant,
     MayCopyLinkedExiledCreatureUntilEndOfTurn,
+    /// Choose a matching face-up creature card linked to this ability as it resolves.
+    CopyLinkedExiledCreatureAtChosenX,
     /// Copy one creature card exiled by the attached source's linked ability
     /// for the remainder of the attachment that caused this trigger.
     CopyUntilDetachedFromLinkedExile,
@@ -6242,6 +6244,8 @@ pub enum Instruction {
     },
     RevealTargetHandSubsetDiscard(AmountValue),
     RevealTargetHandExileUntilSourceLeaves,
+    /// Reveal the opponent's hand, then exile a matching card until this exact source leaves.
+    RevealOpponentHandExileUntilSourceLeaves { kinds: u16 },
     RevealTargetHandExileLinked,
     /// Reveal the full target hand, then optionally link one nonland exile.
     RevealTargetHandMayExileLinked,

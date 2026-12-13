@@ -41,6 +41,10 @@ pub enum HandChoiceKind {
     ExileRevealedKinds {
         kinds: u16,
     },
+    /// A required choice from the revealed hand, with an exact source-linked return.
+    ExileRevealedKindsUntilSourceLeaves {
+        kinds: u16,
+    },
     /// Mandatory sequential choices from one player's two zones, followed by one exile event.
     ExileHandThenGraveyard {
         kinds: u16,
@@ -590,19 +594,38 @@ impl Game {
         item: &SpellView,
         kind: HandChoiceKind,
     ) -> bool {
+        let victim = if matches!(
+            kind,
+            HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { .. }
+        ) {
+            item.controller.other()
+        } else if let Some(player) = self.program_players(PlayerSet::Targeted, item).next() {
+            player
+        } else {
+            return false;
+        };
         let kinds = match kind {
-            HandChoiceKind::DiscardRevealedKinds { kinds }
+            HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { kinds }
+            | HandChoiceKind::DiscardRevealedKinds { kinds }
             | HandChoiceKind::MayDiscardRevealedKinds { kinds }
             | HandChoiceKind::ExileRevealedKinds { kinds }
             | HandChoiceKind::ExileHandThenGraveyard { kinds, .. } => kinds,
             _ => unreachable!("revealed hand kind choice"),
         };
-        let Some(victim) = self.program_players(PlayerSet::Targeted, item).next() else {
-            return false;
-        };
         let hand = self.exact_hand(victim);
-        // Revealing is mandatory even when the whole hand fails the filter.
+        // Revealing is mandatory even if there is no eligible card or the source already left.
         self.reveal_hand_refs(&hand);
+        let source = item
+            .source
+            .expect("object-backed revealed hand choice")
+            .object;
+        if matches!(
+            kind,
+            HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { .. }
+        ) && !self.has_not_left_battlefield(source)
+        {
+            return false;
+        }
         let candidates: Vec<_> = hand
             .into_iter()
             .filter(|r| self.current_kinds(r.card) & kinds != 0)
@@ -612,10 +635,7 @@ impl Game {
             actor: item.controller,
             controller: item.controller,
             victim: Some(victim),
-            source: item
-                .source
-                .expect("object-backed revealed hand choice")
-                .object,
+            source,
             required: usize::from(!kind.optional()),
             selected: Vec::new(),
             candidates,
@@ -760,6 +780,7 @@ impl Game {
             | HandChoiceKind::DiscardRevealed => in_hand,
             HandChoiceKind::DiscardRevealedKinds { kinds }
             | HandChoiceKind::MayDiscardRevealedKinds { kinds }
+            | HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { kinds }
             | HandChoiceKind::ExileOwnWithCountdown { kinds, .. }
             | HandChoiceKind::ExileRevealedKinds { kinds } => {
                 o.zone == Zone::Hand
@@ -1048,6 +1069,15 @@ impl Game {
                         permission.cast_only = true;
                         permission.spend_any_mana = true;
                     }
+                }
+                HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { .. } => {
+                    let item = self.state.resolving.as_ref().unwrap().item.clone();
+                    let events = self.exile_objects_until_source_leaves_origin(
+                        interaction.source,
+                        &[object],
+                        item.source_ability_origin,
+                    );
+                    self.remember_linked_exile_events(&item, &events);
                 }
                 HandChoiceKind::ExileRevealedOrCreature
                 | HandChoiceKind::LookMayExileUntilSourceLeaves => {

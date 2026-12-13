@@ -1246,13 +1246,22 @@ impl Game {
         events
     }
 
+    /// Phasing preserves both the battlefield incarnation and the unexpired one-shot return.
+    pub(super) fn has_not_left_battlefield(&self, source: ObjectRef) -> bool {
+        self.object_ref(source.card) == source
+            && matches!(
+                self.state.objects[source.card as usize].zone,
+                Zone::Battlefield | Zone::PhasedOut
+            )
+    }
+
     fn link_exiled_objects(
         &mut self,
         source: ObjectRef,
         objects: &[ObjectRef],
         ability_origin: Option<u64>,
     ) -> Option<Vec<ZoneChange>> {
-        if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
+        if !self.has_not_left_battlefield(source) {
             return None;
         }
         let ids: Vec<_> = objects
