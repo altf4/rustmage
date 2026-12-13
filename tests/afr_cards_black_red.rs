@@ -20,6 +20,8 @@ mod equipment;
 mod levels;
 #[path = "afr_cards_black_red/linked_zones.rs"]
 mod linked_zones;
+#[path = "afr_cards_black_red/modal_creatures.rs"]
+mod modal_creatures;
 #[path = "afr_cards_black_red/public_contract.rs"]
 mod public_contract;
 #[path = "afr_cards_black_red/red_spells.rs"]
@@ -79,4 +81,20 @@ fn order_triggers(game: &mut Game) {
         support::act(game, action);
     }
     panic!("trigger ordering did not finish");
+}
+
+fn finish_targets(game: &mut Game) {
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        support::act(game, Action::FinishTargets);
+    }
+}
+
+fn pay_if_offered(game: &mut Game) {
+    if game
+        .legal_actions()
+        .iter()
+        .any(|a| matches!(a, Action::PayCosts { .. }))
+    {
+        support::pay(game);
+    }
 }
