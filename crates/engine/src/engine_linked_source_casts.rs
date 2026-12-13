@@ -652,8 +652,7 @@ impl Game {
             }
             for face in CastFace::choices(self.state.objects[card as usize].card) {
                 if let Some(permission) = self.linked_paid_permission(player, source, object, face)
-                {
-                    if self.visit_linked_paid_face(
+                    && self.visit_linked_paid_face(
                         player,
                         object,
                         face,
@@ -662,9 +661,9 @@ impl Game {
                         exile_zero,
                         cast_alternatives,
                         emit,
-                    ) {
-                        return true;
-                    }
+                    )
+                {
+                    return true;
                 }
                 let Some(amount) = self.linked_counter_permission(player, source, card, face)
                 else {
