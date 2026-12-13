@@ -49,7 +49,7 @@ fn replacing_learning_recovers_one_exact_owned_card_after_the_preceding_spell_in
         assert!(
             g.object_view(phoenix)
                 .keywords
-                .contains(Keywords::FLYING | Keywords::HASTE)
+                .contains(Keywords::FLYING.union(Keywords::HASTE))
         );
     }
 }
