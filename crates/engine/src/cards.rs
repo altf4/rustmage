@@ -9515,6 +9515,8 @@ pub enum ReplacementSpec {
     SpellDamageToOpponentPlus(u16),
     /// Damage from any spell to the provider’s controller or another permanent they control.
     PreventSpellDamageToYouOrOtherPermanent,
+    /// Prevent this much damage from each opposing source to the controller or their permanents.
+    PreventOpposingDamageToControllerOrPermanent(u32),
     ConditionalNoncombatDamageToOpponentPlus {
         condition: StatValue,
         amount: u16,

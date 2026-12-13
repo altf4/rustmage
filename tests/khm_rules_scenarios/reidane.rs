@@ -217,3 +217,170 @@ fn an_expensive_noncreature_reverse_face_pays_the_increase_even_at_a_zero_altern
     assert_eq!(original.mana_value(), 4);
     assert_eq!(original.cast.unwrap().payment, [0, 0, 0, 0, 0, 4]);
 }
+
+const WARD_DAMAGE: ReplacementSpec =
+    ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(1);
+const SHIELD: CardRules = CardRules {
+    effect: Effect::Creature(3, 6),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(0, WARD_DAMAGE)],
+    }],
+    extras: &CardExtras {
+        replacement_effects: &[WARD_DAMAGE],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const SWEEP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::DamagePlayersAndTheirCreatures {
+            players: PlayerSet::Each,
+            amount: AmountValue::Fixed(3),
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const NO_PREVENTION: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::DamageCannotBePreventedThisTurn],
+    ),
+    ..CardRules::EMPTY
+};
+const MULTIPLY: ReplacementSpec = ReplacementSpec::MultiplyControlledDamage(2);
+const AMPLIFIER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(0, MULTIPLY)],
+    }],
+    extras: &CardExtras {
+        replacement_effects: &[MULTIPLY],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn each_recipient_including_the_shield_itself_prevents_only_opposing_preventable_damage() {
+    let shield = Card::from_name("Serra Angel").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (shield, &SHIELD),
+        (Card::Divination, &SWEEP),
+        (Card::from_name("Opt").unwrap(), &NO_PREVENTION),
+    ]);
+    let owner = Player::P0;
+    for caster in [owner, owner.other()] {
+        let mut base = scenario(caster);
+        let source = spawn(&mut base, owner, shield, Zone::Battlefield);
+        let friendly = put(&mut base, owner, "Shivan Dragon", Zone::Battlefield);
+        let enemy = put(&mut base, owner.other(), "Shivan Dragon", Zone::Battlefield);
+        let sweep = put(&mut base, caster, "Divination", Zone::Hand);
+        let forbid = put(&mut base, caster, "Opt", Zone::Hand);
+        for unpreventable in [false, true] {
+            let mut g = base.clone();
+            if unpreventable {
+                cast(&mut g, forbid, None);
+                settle(&mut g);
+            }
+            cast(&mut g, sweep, None);
+            settle(&mut g);
+            let expected = if caster != owner && !unpreventable {
+                2
+            } else {
+                3
+            };
+            assert_eq!(g.state.players[owner.index()].life, 20 - expected);
+            assert_eq!(g.state.players[owner.other().index()].life, 17);
+            assert_eq!(g.object_view(source).damage, expected);
+            assert_eq!(g.object_view(friendly).damage, expected);
+            assert_eq!(g.object_view(enemy).damage, 3);
+        }
+    }
+}
+
+#[test]
+fn the_damaged_player_orders_the_shield_and_a_damage_multiplier_independently() {
+    let shield = Card::from_name("Serra Angel").unwrap();
+    let amp = Card::from_name("Anthem of Champions").unwrap();
+    let _rules = fixture_rules::activate(&[(shield, &SHIELD), (amp, &AMPLIFIER)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(p);
+    let ward = spawn(&mut game, q, shield, Zone::Battlefield);
+    let doubler = spawn(&mut game, p, amp, Zone::Battlefield);
+    let shock = put(&mut game, p, "Shock", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Player(q)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let saved = game.snapshot();
+    for (first, life) in [(ward, 18), (doubler, 17)] {
+        assert_eq!(game.actor(), Some(q));
+        let choice = Action::ChooseReplacement {
+            source: game.object_ref(first),
+            ability: 0,
+        };
+        let position = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == choice)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(q, indexed.revision(), position)
+            .unwrap();
+        act(&mut game, choice);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        settle(&mut game);
+        assert_eq!(game.state.players[q.index()].life, life);
+        game.restore(&saved).unwrap();
+    }
+}
+
+#[test]
+fn simultaneous_attackers_each_lose_one_damage_and_lifelink_uses_the_amount_dealt() {
+    let shield = Card::from_name("Serra Angel").unwrap();
+    let _rules = fixture_rules::activate(&[(shield, &SHIELD)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(p);
+    spawn(&mut game, q, shield, Zone::Battlefield);
+    let attackers = ["Grizzly Bears", "Vampire Nighthawk", "Healer's Hawk"]
+        .map(|name| put(&mut game, p, name, Zone::Battlefield));
+    for _ in 0..32 {
+        if game.state.pending == Pending::Attackers {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    for card in attackers {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    for _ in 0..48 {
+        if game.state.players[q.index()].life < 20 {
+            break;
+        }
+        match game.state.pending {
+            Pending::Blockers => act(&mut game, Action::FinishBlockers),
+            Pending::Damage => {
+                let range = game.damage_assignment_range().unwrap();
+                act(
+                    &mut game,
+                    Action::AssignDamage {
+                        target: range.target,
+                        amount: range.maximum,
+                    },
+                );
+            }
+            Pending::Priority => act(&mut game, Action::Pass),
+            _ => panic!("unexpected combat decision {:?}", game.state.pending),
+        }
+    }
+    assert_eq!(game.state.players[q.index()].life, 18);
+    assert_eq!(game.state.players[p.index()].life, 21);
+}

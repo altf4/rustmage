@@ -2048,6 +2048,12 @@ impl Game {
                         event.source.facts.spell
                             && self.damage_recipient_controller(event) != object.controller
                     }
+                    ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount) => {
+                        amount != 0
+                            && event.source.controller != object.controller
+                            && self.damage_recipient_controller(event) == object.controller
+                            && self.damage_prevention_allowed(event)
+                    }
                     ReplacementSpec::PreventSpellDamageToYouOrOtherPermanent => {
                         event.source.facts.spell
                             && self.damage_prevention_allowed(event)
@@ -2464,6 +2470,9 @@ impl Game {
                     None,
                     &mut batch.prevention_triggers,
                 );
+            }
+            ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount) => {
+                event.amount = (event.amount - i128::from(amount)).max(0);
             }
             ReplacementSpec::PreventOtherCreatureNoncombatDamage
             | ReplacementSpec::PreventSpellDamageToYouOrOtherPermanent
