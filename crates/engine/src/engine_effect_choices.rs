@@ -3480,8 +3480,9 @@ impl Game {
                 | EffectChoiceKind::HandPermanent { .. }
                 | EffectChoiceKind::HandLand { .. }
         ) {
-            let player = self.state.resolving.as_ref().unwrap().item.controller;
-            let Some(reference) = choice.selected[player.index()].first().copied() else {
+            let Some((player, reference)) = [Player::P0, Player::P1].into_iter().find_map(|player| {
+                choice.selected[player.index()].first().copied().map(|reference| (player, reference))
+            }) else {
                 if let Some(frame) = self
                     .state
                     .resolving
