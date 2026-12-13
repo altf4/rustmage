@@ -4,7 +4,7 @@
   "oracle_id": "829a4110-9209-45e9-b1a5-25e005711118",
   "facts_sha256": "6f72b4ab027acaa64dbb41ea8922e8808efde11712af0733040c7833a3c3ff56",
   "physical_metadata_sha256": "a0c81fe5051a0d37d389cc1a15c17b1cfa645546572638e77c0c989746c2957b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RuneOfFlight.java",
   "java_sha256": "e5199100c09e2e8ffedc71c60f638dfffabaf4545a180414c5d7f4987317efa6",
@@ -401,7 +401,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/attachments.rs",
   "scryfall_reference": {
     "scryfall_id": "d5c1a271-2107-462a-9d4a-9c7fbcfa8d77",
     "set": "khm",

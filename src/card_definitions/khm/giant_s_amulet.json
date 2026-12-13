@@ -4,7 +4,7 @@
   "oracle_id": "016a6ec3-f4f6-4b47-9931-e0b14a25bd5e",
   "facts_sha256": "add5990feac688d0589c9277949bb0b72850df96f98e3e32136b0e402497107c",
   "physical_metadata_sha256": "250da8f9185ddc5d201fbb815f03a2dcc07545c43d5c2b53b5e7a79ebc8aa326",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GiantsAmulet.java",
   "java_sha256": "5deadf0a08e33a2a1eab2a99ae095461a8a6867b9275a1634e41224ca506de8f",
@@ -501,7 +501,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/attachments.rs",
   "scryfall_reference": {
     "scryfall_id": "ab8b1ec2-9303-4722-8644-b3bc1a5c387f",
     "set": "khm",

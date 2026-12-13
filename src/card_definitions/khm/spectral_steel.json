@@ -4,7 +4,7 @@
   "oracle_id": "95f74c0d-3f89-4944-997e-1bdc408bae71",
   "facts_sha256": "59dcfa675d64131a55eb50d32ccfcbdbc22b277925ae0df8c5a9685cfef5057f",
   "physical_metadata_sha256": "eca1e181d6f24ad3fb3aec461a1a81a763dcbae1bc4c71f27df3ed52f2af80ed",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpectralSteel.java",
   "java_sha256": "9be03ba0208dc0c8ce5dab432da7ac79fed1c90f1648654edea8c29a70cdf825",
@@ -131,7 +131,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/attachments.rs",
   "scryfall_reference": {
     "scryfall_id": "cf036489-ef9e-40ee-a1bb-24ee37c554f1",
     "set": "khm",

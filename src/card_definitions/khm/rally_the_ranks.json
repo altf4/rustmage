@@ -4,7 +4,7 @@
   "oracle_id": "eeb07c8a-21d1-43fa-a5f3-ee3fe328a671",
   "facts_sha256": "0f57dc2f5d6dca6d62ed58c78a3cafb3bdc799a6c017b59f4d6b9c06fd8c912a",
   "physical_metadata_sha256": "5f6ed90d6c73024beb2ebba6962351734a784f96de6b3a5686873c51b1eb3a21",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RallyTheRanks.java",
   "java_sha256": "96c83d3e12edf29d5c4f695b7108ff26325c4b50b41debd4fdee1e47d041e375",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/attachments.rs",
   "scryfall_reference": {
     "scryfall_id": "03595195-3be2-4d18-b5c0-43b2dcc1c0f5",
     "set": "khm",

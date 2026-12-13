@@ -4,7 +4,7 @@
   "oracle_id": "2705a288-3b9d-4452-a320-28b86331aa09",
   "facts_sha256": "5f487ab0f072815932e6db4f16cabbe9e1339dc29e187c140a433764c1e2cf32",
   "physical_metadata_sha256": "d93b25786d1091a611d903edf789591513787b0695000cb55d60e90ddbdee150",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RuneforgeChampion.java",
   "java_sha256": "fc3f22b7970aa0baee71422def01624fb6f9acf795a0a6a35987150c824efb9b",
@@ -156,7 +156,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/attachments.rs",
   "scryfall_reference": {
     "scryfall_id": "4368b087-05a0-4a88-ab43-0cd16446239b",
     "set": "khm",

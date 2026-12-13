@@ -4,7 +4,7 @@
   "oracle_id": "87bd0fdb-c5b9-46ea-9858-1a870960351f",
   "facts_sha256": "6f515b4fdb2f548b1b74dd7734a332ceade2d60fd6f9c206cbf971cbd696e426",
   "physical_metadata_sha256": "31f8ee42c1c4e5ba9b2bd48a57705dccb7aefe78e839e68017a69f4db388c490",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InvokeTheDivine.java",
   "java_sha256": "246a49ac5dfede1b74c4378763ebe4bf6975eb431ee944982322605b11eefa98",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/attachments.rs",
   "scryfall_reference": {
     "scryfall_id": "7213d9e1-e9c6-45d8-bb7f-336c41e7b6f7",
     "set": "khm",

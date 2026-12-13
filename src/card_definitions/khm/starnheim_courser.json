@@ -4,7 +4,7 @@
   "oracle_id": "01317d6c-8c11-40e1-8f7b-d36050973ada",
   "facts_sha256": "4ba7dc361a3d5bd919387a2fa90335eaf883f370cbd70d6b00f2463113141dad",
   "physical_metadata_sha256": "e4a3129d9fa279175edb3ac3184bff08c8b0162d7e27ce2dcadb5021f64d6526",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StarnheimCourser.java",
   "java_sha256": "bd4c282de21ee4fe25f5862484f145ef18adae61bbd9e4ee65f6f089c0476fae",
@@ -131,7 +131,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/attachments.rs",
   "scryfall_reference": {
     "scryfall_id": "5c5373dd-4aec-4e93-97fb-a639aa096764",
     "set": "khm",

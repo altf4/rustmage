@@ -4,7 +4,7 @@
   "oracle_id": "b42bdf54-9055-405c-87e6-0912dbe2bd68",
   "facts_sha256": "5442f71c580acaef80d8f9d49565602482e3877175ad10defd47f4b9f5d8b232",
   "physical_metadata_sha256": "9d80697448c3dd342bafcb5c845ee8ee98d0a1d541ef6ac045d1740fd298ff67",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GiantOx.java",
   "java_sha256": "5b05cd102d579f3816525f95236464dcb07387812d2ce6c1e3f21f064fc25f40",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/attachments.rs",
   "scryfall_reference": {
     "scryfall_id": "fc71d8ca-c613-4534-bc9d-bc1e13202a2c",
     "set": "khm",

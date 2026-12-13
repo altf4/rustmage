@@ -4,7 +4,7 @@
   "oracle_id": "8d1a3935-8a8c-4754-b474-189611188bc5",
   "facts_sha256": "b423bef4ae8064fa922e21c00550ba9cac3c35811e18cad9735a33ca6aa7f9a6",
   "physical_metadata_sha256": "a10a94ca3786b4c4ff1a663fb8ab7ef5d28acac06412f22c54f17b6aedc7c446",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BindTheMonster.java",
   "java_sha256": "6e0a2a05bcec170a6cbcb67e9b5406336f49b5ac752d076e7d5bd53b7ab3ff5a",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/attachments.rs",
   "scryfall_reference": {
     "scryfall_id": "080be8d1-e453-4250-b917-f0eb26644895",
     "set": "khm",

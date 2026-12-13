@@ -4,7 +4,7 @@
   "oracle_id": "ca597a0d-b510-4b25-9a83-4d4e613546f5",
   "facts_sha256": "770840f60e94c0912c966765dd591b13779a53104e957ead8daf905e351dc0e3",
   "physical_metadata_sha256": "db41d8cc8ae773d91189b0a9bc9bac30da2811c794c20f593024f12c7e176e87",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BoundInGold.java",
   "java_sha256": "6926d33eb4fe0e9f0ba9904a7046d5fae84ab453aaff3f383184131b3c2f4443",
@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/attachments.rs",
   "scryfall_reference": {
     "scryfall_id": "074d526a-1eef-4045-bd38-f6d68c4bc4b9",
     "set": "khm",

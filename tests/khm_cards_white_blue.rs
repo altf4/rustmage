@@ -2,6 +2,9 @@ use rustmage as _;
 
 mod support;
 
+#[path = "khm_cards_white_blue/attachments.rs"]
+mod attachments;
+
 #[path = "khm_cards_white_blue/combat.rs"]
 mod combat;
 #[path = "khm_cards_white_blue/foretell.rs"]

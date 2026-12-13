@@ -4,7 +4,7 @@
   "oracle_id": "03ea5632-7d90-4390-8df7-686f63f6b1a3",
   "facts_sha256": "a87bb8bd9ac3bd6911affd6d48fb87c44fa30549458555acf7603cf6d227ec43",
   "physical_metadata_sha256": "46a35102e182b5299a2601959e2e10774efa2937077854fae8759910a5ad48e8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RuneOfSustenance.java",
   "java_sha256": "c73a98a4ecc8806dc32250a64519677cbedf397c1fc4ba5e1c123f47856fbf44",
@@ -401,7 +401,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/attachments.rs",
   "scryfall_reference": {
     "scryfall_id": "0e31b716-f325-445a-9098-9ca75d7b35a4",
     "set": "khm",

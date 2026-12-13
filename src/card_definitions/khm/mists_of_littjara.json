@@ -4,7 +4,7 @@
   "oracle_id": "c0162a6c-12d9-4b84-811a-ee6e39401863",
   "facts_sha256": "51c388a799607959c5005fc6d6fa3050fa93c92cda9fc36c0721ab429771c871",
   "physical_metadata_sha256": "9bf2bc191389fdc255c0bb9ba16b47e77255e8581313a84cb8725a5856149181",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MistsOfLittjara.java",
   "java_sha256": "498f4b40fd9c3cad8db1401959a90dc2d8c4e438c4fad2431085a9f4330507d4",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/attachments.rs",
   "scryfall_reference": {
     "scryfall_id": "6cfd4944-790f-4835-a8a1-c23ef7047648",
     "set": "khm",
