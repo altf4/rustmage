@@ -642,7 +642,7 @@ impl DonorInventories {
                             .is_some_and(|grant| inventory.grant_has_activation(grant, filter)))
             }
             LayerSixAction::SelfGrantedKeywords { .. }
-            | LayerSixAction::EquippedCreatureBonus { .. } => false,
+            | LayerSixAction::AcquiredStaticKeywords { .. } => false,
             LayerSixAction::GrantEach(rows)
             | LayerSixAction::RemoveKeywordsAndGrant { grants: rows, .. } => grants_abilities(rows),
             LayerSixAction::Grant { abilities, .. } => {

@@ -262,7 +262,7 @@
     "crates/engine/src/engine_hand_size.rs": "87d31203e280d29f87a35a84d56ca6f06ea6bf29e394a8880e77f785c30477fb",
     "crates/engine/src/engine_harmonize.rs": "bea96ee13f3b2aa0797dfe2bb94d0e04e33c4fc5b34a5aa7d59682be98e77a10",
     "crates/engine/src/engine_improvise.rs": "a314065c469fc720364433faa571e7b453e2cd1fd997840ae03b028b9b709c7e",
-    "crates/engine/src/engine_inherited_activations.rs": "e34c95773886b7641f2af440621c5a1b3ed4de7536233f286cfe7bab5bf2d43a",
+    "crates/engine/src/engine_inherited_activations.rs": "a4fa37020c2797218623f05c7d6eaa991924f769aa4066577d0d6c78cda20cab",
     "crates/engine/src/engine_jump_start.rs": "3fc32a74378a5f40ee8007c823a7bf61835b29316e712f90652d47bcd4ac02dc",
     "crates/engine/src/engine_keyword_counters.rs": "1caf544fc7243ffb29e69888fc1dd40e800527d33b0e7895d3ac23ae97cc192d",
     "crates/engine/src/engine_legendary_split_search.rs": "f0a09f4a09d368cf202fb58c2aa684f0da2b4017b08547a163129231ba6705c4",
