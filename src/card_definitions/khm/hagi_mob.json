@@ -4,7 +4,7 @@
   "oracle_id": "c19aaf86-b098-4e7d-af50-9e02ae3cda55",
   "facts_sha256": "282c745101b8a3cbc5029456291300a90c657db910d9f0a33d4a0fc0a099f22b",
   "physical_metadata_sha256": "9a697d9d7d3af381686d39250de14513a19d7225830c5d3fc303e751acc5fc34",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HagiMob.java",
   "java_sha256": "ecbcba4fdc28931269257a6e2257003e2ccc6a690b90e3dc4aaf661b4bdbf3a8",

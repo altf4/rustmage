@@ -4,7 +4,7 @@
   "oracle_id": "61295adf-9a58-479a-b6e5-403aa0876c22",
   "facts_sha256": "69410b054c916f32b662d812b626381885ad9807b148bdef68361879d71e1050",
   "physical_metadata_sha256": "eba1e4f666baf568df2cf8e76104711938ae3151353cfe57930d35373fd44df2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FearlessPup.java",
   "java_sha256": "0b1e65a668cb19416de5ca75331f9f4e020cd8729812ee05b746a45fd79a41a2",

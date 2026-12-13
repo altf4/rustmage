@@ -4,7 +4,7 @@
   "oracle_id": "68b41a04-8cb0-4edf-b488-a219494453ae",
   "facts_sha256": "e468dfabd3bab7abf1199ef4384d811283d57148ab74771eec5f18957bfc201f",
   "physical_metadata_sha256": "5a0fe633a8435e4bd58036159ae777fa450e737cd00b82bf3d01463313c5e691",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VarragothBloodskySire.java",
   "java_sha256": "106ba79e74d24efb90890b804b687d32a8daa42ee746fc4d08f61cf2ce9227b5",

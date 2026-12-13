@@ -4,7 +4,7 @@
   "oracle_id": "3dce6c6c-599f-4e35-ae15-728c5e78dee1",
   "facts_sha256": "79e721576013552f0ee4b7850f22f468cf95b5798a0da9bb3f7e3712c582b118",
   "physical_metadata_sha256": "5b1ddcfeadb23bf662e82e81bafbe5816b1d28d520957e00238530620684c826",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArniBrokenbrow.java",
   "java_sha256": "86488ee57fbddf64fae25808a6ad8a46f6e1888eab314b840d340751d6c775a8",

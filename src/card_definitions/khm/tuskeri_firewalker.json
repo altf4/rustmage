@@ -4,7 +4,7 @@
   "oracle_id": "36dda03b-a3c1-4ef4-ae62-da318028a39e",
   "facts_sha256": "133ffd0c1e27ce86b507bd8303ec927354abfd119180e81067ec877f6d2c55c5",
   "physical_metadata_sha256": "af603539306cd19e7e8c4d90d3f783a013739c5904ef7205fe15fea5c543fda1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TuskeriFirewalker.java",
   "java_sha256": "8cefb101ddc7683486d18e5dc613d4aa21761b50c6cdfc8e192bc3163bfcc7c5",

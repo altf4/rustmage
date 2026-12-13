@@ -4,7 +4,7 @@
   "oracle_id": "06b7987d-c876-4369-9c2d-ce1d35a01097",
   "facts_sha256": "09f26dc017349bea74a4682e01146ed0abb7d4a0de094b2e5e11388bfec10ebc",
   "physical_metadata_sha256": "0167ceb7de6866dd981b970411b9ce327ba3c203bacec00b67d4fbaa58cce247",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EradicatorValkyrie.java",
   "java_sha256": "7cdf3e6a3c6dadd6a5634aa1b71a50731f4cab1ba4ff6724011cf6cce194f483",

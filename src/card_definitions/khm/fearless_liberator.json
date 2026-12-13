@@ -4,7 +4,7 @@
   "oracle_id": "b0b93253-6432-401e-9a01-94c41fb72c10",
   "facts_sha256": "3b1dfd7d88d5e2549fddd48043c707cab105e8dd161a3e25a44356b31e81854b",
   "physical_metadata_sha256": "c49ffe643e8f5b953e43c8706fb32915c9ec03cfb05539cacd2a3352e1398057",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FearlessLiberator.java",
   "java_sha256": "08a8cbafdfc7c9a843402db6204a8c5f511cf2440cf6ebc33c97b58e21dc31ad",

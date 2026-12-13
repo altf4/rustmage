@@ -4,7 +4,7 @@
   "oracle_id": "f854ea0d-aae3-4b6a-9767-6ac1788f2190",
   "facts_sha256": "2b87a010c5c57427d678ced2eb34e98f06e579e122ea7417515a46f25f4535cc",
   "physical_metadata_sha256": "b1346437db0d31417740b3950deb5b593fb39767cce72cf6e33a1cb5bb6b1db9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DraugrRecruiter.java",
   "java_sha256": "67193e5ca1202d04acdbd1c3962c5df5d9cb727dde2c9a5e56a341dbf200eaad",

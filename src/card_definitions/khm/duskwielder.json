@@ -4,7 +4,7 @@
   "oracle_id": "b9227f38-7db7-4ea1-9482-94e5de3984fe",
   "facts_sha256": "853c0c59cc5f47ef28346f4762e02622530a42214ea58f36fa1072a5d2721ad0",
   "physical_metadata_sha256": "7fdea763677bf25dafe6e595e69e8db7afb69533ed473404856d33c73c5a6c25",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/Duskwielder.java",
   "java_sha256": "84ea8d008d6a291aec820093e14a0c671c7c93e9ba07b78d648887c4da21b860",

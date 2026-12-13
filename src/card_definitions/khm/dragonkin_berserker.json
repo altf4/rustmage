@@ -4,7 +4,7 @@
   "oracle_id": "06b77a80-4968-4385-960a-fb66bb4faa94",
   "facts_sha256": "bc5031dfaa1bcc9ad51423e9c84744bfcb0211109c0117e654c97cf1a84b69bd",
   "physical_metadata_sha256": "079e442996b4b37b06559ac8d5c918d382bb843e945052cb49503f0ea98e3622",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DragonkinBerserker.java",
   "java_sha256": "83e7754159b9467d766bf9c3c8120b2aa96c59b468ed97753ce57ebd68836654",

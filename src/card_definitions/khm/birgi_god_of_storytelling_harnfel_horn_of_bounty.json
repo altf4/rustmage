@@ -4,7 +4,7 @@
   "oracle_id": "fb81e4d3-1d8c-4779-be62-87cf49277e51",
   "facts_sha256": "d6f9cdb36bc438357c2368f4758209c89ffb0628128456e2d7e4a0f037f0d1f2",
   "physical_metadata_sha256": "b876430bedf40e9e535cf2d484cdc2d0f9f0fa0b9a5492f6b238e0e48245409e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BirgiGodOfStorytelling.java",
   "java_sha256": "646a2bc0a1154e18e1290b885839e40e433cf30d7fe9233799fd38ff9e121f1d",

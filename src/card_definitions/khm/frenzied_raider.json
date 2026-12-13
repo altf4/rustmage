@@ -4,7 +4,7 @@
   "oracle_id": "1207881c-4c03-48e1-9ca7-a2330e8053d1",
   "facts_sha256": "f7aa35b0d420af5a027a783c380eef6669492a2ab4cc920cc481932d1e3341ee",
   "physical_metadata_sha256": "39e81c55ac635c6847c135b1d6ed6793c2df28586f9080e6b35577fca6ec3282",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FrenziedRaider.java",
   "java_sha256": "edb88279a58ff8d3dacb8eba940eec5a62299328edf4110807f0861d71fa75f7",
