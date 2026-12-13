@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "0bc17639f26d972680a5b74ba5907a8b964305490ef29d3d447a985c62059101",
+  "catalogue_version": "7040d3e46e6333b9bbc59bc71fcaa7f1e56bc6f945a924f69a80122e55102cf4",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8121,
+  "implemented_total": 8198,
   "token_definitions": 334,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -65154,32 +65154,32 @@
     {
       "name": "Axgard Braggart",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/axgard_braggart.rs",
       "set": "khm"
     },
     {
       "name": "Battershield Warrior",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/battershield_warrior.rs",
       "set": "khm"
     },
     {
       "name": "Battlefield Raptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/battlefield_raptor.rs",
       "set": "khm"
     },
     {
       "name": "Beskir Shieldmate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/beskir_shieldmate.rs",
       "set": "khm"
     },
@@ -65194,16 +65194,16 @@
     {
       "name": "Clarion Spirit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/clarion_spirit.rs",
       "set": "khm"
     },
     {
       "name": "Codespell Cleric",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/codespell_cleric.rs",
       "set": "khm"
     },
@@ -65218,16 +65218,16 @@
     {
       "name": "Doomskar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/doomskar.rs",
       "set": "khm"
     },
     {
       "name": "Doomskar Oracle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/doomskar_oracle.rs",
       "set": "khm"
     },
@@ -65250,16 +65250,16 @@
     {
       "name": "Gods' Hall Guardian",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/gods_hall_guardian.rs",
       "set": "khm"
     },
     {
       "name": "Goldmaw Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/goldmaw_champion.rs",
       "set": "khm"
     },
@@ -65282,16 +65282,16 @@
     {
       "name": "Iron Verdict",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/iron_verdict.rs",
       "set": "khm"
     },
     {
       "name": "Kaya's Onslaught",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/kaya_s_onslaught.rs",
       "set": "khm"
     },
@@ -65330,8 +65330,8 @@
     {
       "name": "Revitalize",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/revitalize.rs",
       "set": "khm"
     },
@@ -65410,24 +65410,24 @@
     {
       "name": "Starnheim Unleashed",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/starnheim_unleashed.rs",
       "set": "khm"
     },
     {
       "name": "Story Seeker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/story_seeker.rs",
       "set": "khm"
     },
     {
       "name": "Usher of the Fallen",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/usher_of_the_fallen.rs",
       "set": "khm"
     },
@@ -65450,16 +65450,16 @@
     {
       "name": "Warhorn Blast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/warhorn_blast.rs",
       "set": "khm"
     },
     {
       "name": "Wings of the Cosmos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/wings_of_the_cosmos.rs",
       "set": "khm"
     },
@@ -65490,8 +65490,8 @@
     {
       "name": "Augury Raven",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/augury_raven.rs",
       "set": "khm"
     },
@@ -65506,8 +65506,8 @@
     {
       "name": "Behold the Multiverse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/behold_the_multiverse.rs",
       "set": "khm"
     },
@@ -65562,8 +65562,8 @@
     {
       "name": "Depart the Realm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/depart_the_realm.rs",
       "set": "khm"
     },
@@ -65706,8 +65706,8 @@
     {
       "name": "Ravenform",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/ravenform.rs",
       "set": "khm"
     },
@@ -65738,8 +65738,8 @@
     {
       "name": "Saw It Coming",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/saw_it_coming.rs",
       "set": "khm"
     },
@@ -65770,8 +65770,8 @@
     {
       "name": "Bloodsky Berserker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/bloodsky_berserker.rs",
       "set": "khm"
     },
@@ -65786,16 +65786,16 @@
     {
       "name": "Crippling Fear",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/crippling_fear.rs",
       "set": "khm"
     },
     {
       "name": "Deathknell Berserker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/deathknell_berserker.rs",
       "set": "khm"
     },
@@ -65810,8 +65810,8 @@
     {
       "name": "Dogged Pursuit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/dogged_pursuit.rs",
       "set": "khm"
     },
@@ -65826,8 +65826,8 @@
     {
       "name": "Draugr Recruiter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/draugr_recruiter.rs",
       "set": "khm"
     },
@@ -65858,8 +65858,8 @@
     {
       "name": "Duskwielder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/duskwielder.rs",
       "set": "khm"
     },
@@ -65874,32 +65874,32 @@
     {
       "name": "Elderfang Disciple",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/elderfang_disciple.rs",
       "set": "khm"
     },
     {
       "name": "Eradicator Valkyrie",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/eradicator_valkyrie.rs",
       "set": "khm"
     },
     {
       "name": "Feed the Serpent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/feed_the_serpent.rs",
       "set": "khm"
     },
     {
       "name": "Grim Draugr",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/grim_draugr.rs",
       "set": "khm"
     },
@@ -65922,8 +65922,8 @@
     {
       "name": "Infernal Pet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/infernal_pet.rs",
       "set": "khm"
     },
@@ -65946,8 +65946,8 @@
     {
       "name": "Koma's Faithful",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/koma_s_faithful.rs",
       "set": "khm"
     },
@@ -66002,8 +66002,8 @@
     {
       "name": "Skemfar Avenger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/skemfar_avenger.rs",
       "set": "khm"
     },
@@ -66050,16 +66050,16 @@
     {
       "name": "Varragoth, Bloodsky Sire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/varragoth_bloodsky_sire.rs",
       "set": "khm"
     },
     {
       "name": "Vengeful Reaper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/vengeful_reaper.rs",
       "set": "khm"
     },
@@ -66090,8 +66090,8 @@
     {
       "name": "Arni Brokenbrow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/arni_brokenbrow.rs",
       "set": "khm"
     },
@@ -66106,24 +66106,24 @@
     {
       "name": "Birgi, God of Storytelling // Harnfel, Horn of Bounty",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/birgi_god_of_storytelling_harnfel_horn_of_bounty.rs",
       "set": "khm"
     },
     {
       "name": "Breakneck Berserker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/breakneck_berserker.rs",
       "set": "khm"
     },
     {
       "name": "Calamity Bearer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/calamity_bearer.rs",
       "set": "khm"
     },
@@ -66138,8 +66138,8 @@
     {
       "name": "Craven Hulk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/craven_hulk.rs",
       "set": "khm"
     },
@@ -66154,8 +66154,8 @@
     {
       "name": "Demon Bolt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/demon_bolt.rs",
       "set": "khm"
     },
@@ -66170,8 +66170,8 @@
     {
       "name": "Dragonkin Berserker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/dragonkin_berserker.rs",
       "set": "khm"
     },
@@ -66202,32 +66202,32 @@
     {
       "name": "Fearless Liberator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/fearless_liberator.rs",
       "set": "khm"
     },
     {
       "name": "Fearless Pup",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/fearless_pup.rs",
       "set": "khm"
     },
     {
       "name": "Frenzied Raider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/frenzied_raider.rs",
       "set": "khm"
     },
     {
       "name": "Frost Bite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/frost_bite.rs",
       "set": "khm"
     },
@@ -66242,8 +66242,8 @@
     {
       "name": "Hagi Mob",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/hagi_mob.rs",
       "set": "khm"
     },
@@ -66370,8 +66370,8 @@
     {
       "name": "Tuskeri Firewalker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/tuskeri_firewalker.rs",
       "set": "khm"
     },
@@ -66418,16 +66418,16 @@
     {
       "name": "Boreal Outrider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/boreal_outrider.rs",
       "set": "khm"
     },
     {
       "name": "Elderleaf Mentor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/elderleaf_mentor.rs",
       "set": "khm"
     },
@@ -66474,24 +66474,24 @@
     {
       "name": "Gnottvold Recluse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/gnottvold_recluse.rs",
       "set": "khm"
     },
     {
       "name": "Grizzled Outrider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/grizzled_outrider.rs",
       "set": "khm"
     },
     {
       "name": "Guardian Gladewalker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/guardian_gladewalker.rs",
       "set": "khm"
     },
@@ -66506,8 +66506,8 @@
     {
       "name": "Icehide Troll",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/icehide_troll.rs",
       "set": "khm"
     },
@@ -66522,8 +66522,8 @@
     {
       "name": "Jaspera Sentinel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/jaspera_sentinel.rs",
       "set": "khm"
     },
@@ -66562,8 +66562,8 @@
     {
       "name": "Mammoth Growth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/mammoth_growth.rs",
       "set": "khm"
     },
@@ -66594,8 +66594,8 @@
     {
       "name": "Ravenous Lindwurm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/ravenous_lindwurm.rs",
       "set": "khm"
     },
@@ -66634,16 +66634,16 @@
     {
       "name": "Sarulf's Packmate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/sarulf_s_packmate.rs",
       "set": "khm"
     },
     {
       "name": "Sculptor of Winter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/sculptor_of_winter.rs",
       "set": "khm"
     },
@@ -66698,48 +66698,48 @@
     {
       "name": "Arni Slays the Troll",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/arni_slays_the_troll.rs",
       "set": "khm"
     },
     {
       "name": "Ascent of the Worthy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/ascent_of_the_worthy.rs",
       "set": "khm"
     },
     {
       "name": "Battle for Bretagard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/battle_for_bretagard.rs",
       "set": "khm"
     },
     {
       "name": "Battle of Frost and Fire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/battle_of_frost_and_fire.rs",
       "set": "khm"
     },
     {
       "name": "The Bears of Littjara",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/the_bears_of_littjara.rs",
       "set": "khm"
     },
     {
       "name": "Binding the Old Gods",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/binding_the_old_gods.rs",
       "set": "khm"
     },
@@ -66754,8 +66754,8 @@
     {
       "name": "Fall of the Impostor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/fall_of_the_impostor.rs",
       "set": "khm"
     },
@@ -66794,16 +66794,16 @@
     {
       "name": "Harald Unites the Elves",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/harald_unites_the_elves.rs",
       "set": "khm"
     },
     {
       "name": "Invasion of the Giants",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/invasion_of_the_giants.rs",
       "set": "khm"
     },
@@ -66986,8 +66986,8 @@
     {
       "name": "Funeral Longboat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/funeral_longboat.rs",
       "set": "khm"
     },
@@ -67282,40 +67282,40 @@
     {
       "name": "Snow-Covered Plains",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/snow_covered_plains.rs",
       "set": "khm"
     },
     {
       "name": "Snow-Covered Island",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/snow_covered_island.rs",
       "set": "khm"
     },
     {
       "name": "Snow-Covered Swamp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/snow_covered_swamp.rs",
       "set": "khm"
     },
     {
       "name": "Snow-Covered Mountain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/snow_covered_mountain.rs",
       "set": "khm"
     },
     {
       "name": "Snow-Covered Forest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/snow_covered_forest.rs",
       "set": "khm"
     },
