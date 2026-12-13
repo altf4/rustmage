@@ -1019,6 +1019,16 @@ impl Game {
             self.state.delayed_returns = Some(Box::new(retained));
         }
     }
+    pub(super) fn event_card_can_return_from_graveyard(&self, item: &SpellView) -> bool {
+        item.return_link.as_ref().is_some_and(|link| {
+            link.cards().any(|card| {
+                card.zone == Zone::Graveyard
+                    && self.can_follow_return(card)
+                    && self.can_offer_permanent_entry(card.object.card, item.controller)
+            })
+        })
+    }
+
     pub(super) fn return_event_card_under_control(&mut self, item: &SpellView) {
         if let Some(mut link) = item.return_link.as_deref().cloned() {
             link.set_recipient_values(item.controller, None);

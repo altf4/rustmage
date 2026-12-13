@@ -343,6 +343,9 @@ impl Game {
                     TriggerCondition::DiscardedKinds { relation, kinds } => {
                         (relation, false, kinds)
                     }
+                    TriggerCondition::NontokenSacrificedOrPermanentDiscarded(relation) => {
+                        (relation, false, crate::cards::PERMANENT_KINDS)
+                    }
                     TriggerCondition::DiscardedKindsOneOrMore { relation, kinds } => {
                         (relation, true, kinds)
                     }
@@ -453,6 +456,19 @@ impl Game {
                             for event in group {
                                 packet.refer_objects([event.before.reference]);
                                 packet.refer_zone_event(event);
+                            }
+                            if matches!(
+                                condition,
+                                TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
+                            ) && group[0].destination == Zone::Graveyard
+                            {
+                                packet.return_link = Some(Box::new(ReturnLinkView::from_event(
+                                    group[0],
+                                    source.controller,
+                                    None,
+                                    false,
+                                    false,
+                                )));
                             }
                             if ability.program.iter().any(|instruction| {
                                 matches!(

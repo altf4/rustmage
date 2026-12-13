@@ -8254,6 +8254,8 @@ pub enum Instruction {
         repetitions: AmountValue,
         life: u16,
     },
+    /// The targeted player may sacrifice a nonland permanent or discard a card to avoid life loss.
+    TargetSacrificeDiscardOrLoseLife(u16),
     MayDiscardOrLoseLife {
         players: PlayerSet,
         amount: u16,
@@ -8340,6 +8342,10 @@ pub enum Instruction {
         skip: usize,
     },
     MayIfEventPermanentOnBattlefield {
+        skip: usize,
+    },
+    /// The exact graveyard arrival must still be able to enter for this controller.
+    MayIfEventCardCanReturnFromGraveyard {
         skip: usize,
     },
     /// Offer this block only while the exact attachment that triggered it is uninterrupted.
@@ -11380,6 +11386,8 @@ pub enum TriggerCondition {
     SacrificedByOpponent {
         filter: SacrificeFilter,
     },
+    /// A single ability watching each payment, including sacrifices by a nonowner.
+    NontokenSacrificedOrPermanentDiscarded(CastRelation),
     /// Either player sacrifices a permanent matching its pre-departure characteristics.
     SacrificedByAny {
         filter: SacrificeFilter,

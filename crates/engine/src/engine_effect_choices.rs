@@ -27,6 +27,7 @@ pub(super) struct DiscardDrawChoice {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct RepeatedLifeChoice {
+    payer: Player,
     remaining: u128,
     life: u16,
 }
@@ -1268,10 +1269,16 @@ impl Game {
             }
     }
 
-    pub(super) fn start_repeated_life_choice(&mut self, repetitions: u128, life: u16) {
+    pub(super) fn start_repeated_life_choice(
+        &mut self,
+        payer: Player,
+        repetitions: u128,
+        life: u16,
+    ) {
         if repetitions != 0 {
             self.state.resolving.as_mut().unwrap().repeated_life_choice =
                 Some(Box::new(RepeatedLifeChoice {
+                    payer,
                     remaining: repetitions,
                     life,
                 }));
@@ -1287,11 +1294,16 @@ impl Game {
             return false;
         }
         sequence.remaining -= 1;
+        let payer = sequence.payer;
         let item = resolution.item.clone();
         self.start_effect_choice(
             &item,
             EffectChoiceKind::SacrificeOrDiscard { nonland: false },
-            PlayerSet::Opponent,
+            if payer == item.controller {
+                PlayerSet::Controller
+            } else {
+                PlayerSet::Opponent
+            },
             SacrificeFilter {
                 nonland: true,
                 ..evidence::cost(0).filter

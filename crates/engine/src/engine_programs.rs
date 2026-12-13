@@ -1000,6 +1000,7 @@ impl Game {
                             TriggerCondition::Sacrificed { .. }
                                 | TriggerCondition::SacrificedByOpponent { .. }
                                 | TriggerCondition::SacrificedByAny { .. }
+                                | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
                         )
                     {
                         continue;
@@ -1105,6 +1106,10 @@ impl Game {
                                         || !event.before.is_token())
                                     && event.before.has_subtype(subtype))
                         }
+                        TriggerCondition::NontokenSacrificedOrPermanentDiscarded(relation) => {
+                            !event.before.is_token()
+                                && event.sacrificed_by.is_some_and(|actor| relation.matches(source.controller, actor))
+                        }
                         TriggerCondition::Sacrificed { filter: f, .. }
                         | TriggerCondition::SacrificedByOpponent { filter: f }
                         | TriggerCondition::SacrificedByAny { filter: f } => {
@@ -1201,14 +1206,18 @@ impl Game {
                                     | Instruction::ReturnEventCardToBattlefieldTappedUnderControl
                             )
                         });
-                        if return_tapped
+                        if (return_tapped
                             || ability.program.iter().any(|instruction| {
                                 matches!(
                                     instruction,
                                     Instruction::ReturnEventCardToHand
                                         | Instruction::ReturnEventCardToBattlefieldUnderControl
                                 )
-                            })
+                            }))
+                            && (!matches!(
+                                ability.condition.event(),
+                                TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
+                            ) || event.destination == Zone::Graveyard)
                         {
                             self.state.pending_triggers.last_mut().unwrap().return_link =
                                 Some(Box::new(ReturnLinkView::from_event(
@@ -1585,6 +1594,7 @@ impl Game {
                     | TriggerCondition::Sacrificed { .. }
                     | TriggerCondition::SacrificedByOpponent { .. }
                     | TriggerCondition::SacrificedByAny { .. }
+                    | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
                     | TriggerCondition::LifeGained { .. }
                     | TriggerCondition::LifeLost { .. }
                     | TriggerCondition::LifeLostExactly { .. }
@@ -1959,6 +1969,7 @@ impl Game {
                 TriggerCondition::Sacrificed { .. }
                     | TriggerCondition::SacrificedByOpponent { .. }
                     | TriggerCondition::SacrificedByAny { .. }
+                    | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
             ) {
                 self.add_event_trigger_multiplicity(source.additional_creature_death_triggers);
             }
@@ -15786,6 +15797,7 @@ impl Game {
                 | Instruction::MayTransformSource { skip }
                 | Instruction::MayIfSourceInZone { skip, .. }
                 | Instruction::MayIfEventPermanentOnBattlefield { skip }
+                | Instruction::MayIfEventCardCanReturnFromGraveyard { skip }
                 | Instruction::MayIfEventEquipmentCanAttach { skip }
                 | Instruction::MayIfAttachmentEventLive { skip }
                 | Instruction::MayIfCombatDamageDealerOnBattlefield { skip }
@@ -15813,6 +15825,9 @@ impl Game {
                         }
                         Instruction::MayIfEventPermanentOnBattlefield { .. } => {
                             self.entering_subject(&item).is_some()
+                        }
+                        Instruction::MayIfEventCardCanReturnFromGraveyard { .. } => {
+                            self.event_card_can_return_from_graveyard(&item)
                         }
                         Instruction::MayIfEventEquipmentCanAttach { .. } => {
                             self.event_equipment_for_source(&item).is_some()
@@ -16193,7 +16208,16 @@ impl Game {
                 }
                 Instruction::OpponentSacrificeDiscardOrLoseLife { repetitions, life } => {
                     let count = self.item_amount(repetitions, &item);
-                    self.start_repeated_life_choice(count, life);
+                    self.start_repeated_life_choice(item.controller.other(), count, life);
+                }
+                Instruction::TargetSacrificeDiscardOrLoseLife(life) => {
+                    if let Some(player) = self
+                        .program_players(PlayerSet::Targeted, &item)
+                        .into_iter()
+                        .next()
+                    {
+                        self.start_repeated_life_choice(player, 1, life);
+                    }
                 }
                 Instruction::MayDiscardOrLoseLife { players, amount } => {
                     let mut affected = [false; 2];

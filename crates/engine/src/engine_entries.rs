@@ -2714,6 +2714,11 @@ impl Game {
     pub(super) fn entry_candidate(&self, target: ObjectRef) -> bool {
         let batch = self.state.entry_batch.as_ref().unwrap();
         let movement = &batch.moves[batch.choices[batch.next]];
+        self.aura_entry_can_enchant(movement, target)
+            && batch.moves.iter().all(|m| m.before.id != target.card)
+    }
+
+    fn aura_entry_can_enchant(&self, movement: &EntryMove, target: ObjectRef) -> bool {
         ability_world::aura_can_enchant(
             self,
             movement.before.card,
@@ -2721,7 +2726,35 @@ impl Game {
             movement.before.colors,
             || Self::entry_choice_subtypes(movement),
             target,
-        ) && batch.moves.iter().all(|m| m.before.id != target.card)
+        )
+    }
+
+    /// A resolving optional return cannot choose an impossible entry. Include
+    /// the prospective controller when checking an Aura's enchant restriction.
+    pub(super) fn can_offer_permanent_entry(&self, id: CardId, controller: Player) -> bool {
+        if self.current_kinds(id) & crate::cards::PERMANENT_KINDS == 0
+            || ability_world::CharacteristicWorld::direct_entry_prohibited(self, id)
+        {
+            return false;
+        }
+        let mut movement = self.entry_move(id, Zone::Battlefield, false);
+        movement.controller = controller;
+        if !movement.needs_aura_attachment() {
+            return true;
+        }
+        if movement.before.card.enchants_player() {
+            [Player::P0, Player::P1].into_iter().any(|player| {
+                ability_world::player_aura_can_enchant(
+                    self,
+                    movement.before.card,
+                    controller,
+                    player,
+                )
+            })
+        } else {
+            (0..self.state.objects.len())
+                .any(|id| self.aura_entry_can_enchant(&movement, self.object_ref(id as CardId)))
+        }
     }
     pub(super) fn entry_player_candidate(&self, player: Player) -> bool {
         let batch = self.state.entry_batch.as_ref().unwrap();

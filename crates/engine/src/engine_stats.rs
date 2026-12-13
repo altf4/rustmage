@@ -81,6 +81,7 @@ impl Game {
                         | TriggerCondition::Sacrificed { .. }
                         | TriggerCondition::SacrificedByAny { .. }
                         | TriggerCondition::SacrificedByOpponent { .. }
+                        | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
                 )
         }) {
             self.state.death_sources.push(id);
@@ -318,6 +319,7 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::Discarded { .. }
                     | TriggerCondition::DiscardedKinds { .. }
+                    | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
                     | TriggerCondition::DiscardedSubtypeOrDisturb(_)
                     | TriggerCondition::DiscardedKindsOneOrMore { .. }
                     | TriggerCondition::DiscardedOneOrMoreExcludingKinds { .. }
@@ -431,6 +433,7 @@ impl Game {
                     | TriggerCondition::FoodsSacrificed
                     | TriggerCondition::Sacrificed { .. }
                     | TriggerCondition::SacrificedByOpponent { .. }
+                    | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
                     | TriggerCondition::SacrificedByAny { .. }
             )
         }) {
