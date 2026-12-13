@@ -15,6 +15,78 @@ fn await_dungeon(game: &mut Game) {
 }
 
 #[test]
+fn barrowin_checks_dungeon_completion_and_chooses_a_creature_when_its_attack_trigger_resolves() {
+    use crate::observed::{pass_pair, reach_action};
+    for player in [Player::P0, Player::P1] {
+        let mut root = scenario(player);
+        let land = put(&mut root, player, "Forest", Zone::Battlefield);
+        for room in 0..3 {
+            let aura = put(&mut root, player, "Find the Path", Zone::Hand);
+            cast(&mut root, aura, Some(Target::Card(land)));
+            if room == 0 {
+                await_dungeon(&mut root);
+                choose(
+                    &mut root,
+                    Action::ChooseDungeon {
+                        dungeon: Card::from_catalogue_id(8694),
+                    },
+                );
+            }
+            finish_resolution(&mut root);
+        }
+        assert_eq!(root.dungeons_completed(player, None), 0);
+        let cleric = put(
+            &mut root,
+            player,
+            "Barrowin of Clan Undurr",
+            Zone::Battlefield,
+        );
+        let skeletons = put(&mut root, player, "Clattering Skeletons", Zone::Battlefield);
+        let bear = put(&mut root, player, "Grizzly Bears", Zone::Battlefield);
+        let foreign = put(&mut root, player.other(), "Bear Cub", Zone::Graveyard);
+        let shock = put(&mut root, player, "Shock", Zone::Hand);
+        let murder = put(&mut root, player, "Murder", Zone::Hand);
+        root.state.step = Step::Attackers;
+        root.state.pending = Pending::Attackers;
+        choose(&mut root, Action::Attack { card: cleric });
+        choose(&mut root, Action::FinishAttackers);
+        let stack = root.observe(player).stack;
+        assert_eq!(stack.len(), 1);
+        assert_eq!(stack[0].source().unwrap().object, root.object_ref(cleric));
+        assert!(stack[0].targets.is_empty());
+
+        cast(&mut root, shock, Some(Target::Card(bear)));
+        pass_pair(&mut root);
+        assert_eq!(root.object_view(bear).zone, Zone::Graveyard);
+        let mut incomplete = root.clone();
+        pass_pair(&mut incomplete);
+        assert_eq!(incomplete.object_view(bear).zone, Zone::Graveyard);
+        assert!(incomplete.observe(player).stack.is_empty());
+
+        // The Skeletons' death completes the fourth room while Barrowin's ability waits.
+        cast(&mut root, murder, Some(Target::Card(skeletons)));
+        let selected = Action::ChooseEffectObject {
+            object: root.object_ref(bear),
+        };
+        reach_action(&mut root, selected.clone());
+        assert_eq!(root.dungeons_completed(player, None), 1);
+        let view = root.observe(player);
+        for id in [foreign, skeletons] {
+            assert!(!view.actions.contains(&Action::ChooseEffectObject {
+                object: root.object_ref(id)
+            }));
+        }
+        let mut declined = root.clone();
+        choose(&mut declined, Action::FinishGraveyardReturn);
+        finish_resolution(&mut declined);
+        assert_eq!(declined.object_view(bear).zone, Zone::Graveyard);
+        choose(&mut root, selected);
+        finish_resolution(&mut root);
+        assert_eq!(root.object_view(bear).zone, Zone::Battlefield);
+    }
+}
+
+#[test]
 fn each_dungeon_identity_places_a_public_command_object_and_counts_its_owners_room_abilities() {
     let player = Player::P1;
     for provider in [player, player.other()] {

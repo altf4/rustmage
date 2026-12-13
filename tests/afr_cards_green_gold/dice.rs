@@ -66,7 +66,7 @@ fn a_replayed_roll_has_one_public_receipt_and_only_its_rollers_observer_responds
         assert!(
             game.object_view(own)
                 .keywords
-                .contains(Keywords::FLYING | Keywords::MENACE)
+                .contains(Keywords::FLYING.union(Keywords::MENACE))
         );
         assert!(
             !game

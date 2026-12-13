@@ -406,6 +406,21 @@ fn hand_of_vecna_can_equip_for_hand_size_in_life_or_two_generic_mana() {
                 },
             );
             pay(&mut branch);
+            if ability == 0 {
+                let view = branch.observe(player);
+                let costs = view.cast_costs.as_ref().unwrap();
+                let life = costs
+                    .clauses
+                    .iter()
+                    .position(|row| !row.paid && row.clause == CastCostClause::Life(3))
+                    .unwrap() as u16;
+                assert!(
+                    view.actions
+                        .contains(&Action::ChooseCastCost { clause: life })
+                );
+                assert_eq!(view.players[player.index()].life, 20);
+                act(&mut branch, Action::ChooseCastCost { clause: life });
+            }
             assert_eq!(branch.state.players[player.index()].life, expected_life);
             assert_eq!(branch.state.players[player.index()].mana[5], expected_mana);
             assert_eq!(branch.object_view(hand).attached_to, None);
