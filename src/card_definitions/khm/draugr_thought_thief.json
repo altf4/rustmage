@@ -4,7 +4,7 @@
   "oracle_id": "0952cfaf-8031-4df7-b276-dcb0b8f19ab7",
   "facts_sha256": "299cab840b9f9ae34f78654acc4406f345a4709828121df83d12f3757f15df0d",
   "physical_metadata_sha256": "0f948b06c0133464524fda1c26b159ca9c3dfadbe43400c4c2431179df097346",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DraugrThoughtThief.java",
   "java_sha256": "7e8e871bfa6f71da6a0d81572fea1ee5a57c5275b38399ef8cb0a68b67532a75",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "31da60a2-d4d3-4954-be59-c7ff61fa2905",
     "set": "khm",

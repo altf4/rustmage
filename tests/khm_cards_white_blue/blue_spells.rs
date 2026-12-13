@@ -33,6 +33,65 @@ fn scry(g: &mut Game, n: usize) {
         );
     }
 }
+
+#[test]
+fn thought_thief_privately_keeps_or_buries_the_top_of_either_players_library() {
+    let p = Player::P1;
+    for owner in [p, p.other()] {
+        let mut game = scenario(p);
+        put(&mut game, p, "The Water Crystal", Zone::Battlefield);
+        let under = put(&mut game, owner, "Island", Zone::Library);
+        let top = put(&mut game, owner, "Opt", Zone::Library);
+        let exact = game.object_ref(top);
+        let thief = put(&mut game, p, "Draugr Thought-Thief", Zone::Hand);
+        cast(&mut game, thief, None);
+        pass_pair(&mut game);
+        let creature_target = target(thief);
+        reject(&mut game, creature_target);
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(owner),
+            },
+        );
+        pass_pair(&mut game);
+        assert_eq!(stats(&game, thief), (3, 2));
+        assert_eq!(game.actor(), Some(p));
+        assert_eq!(
+            game.observe(p).library_selection.unwrap().candidates,
+            [exact]
+        );
+        assert!(game.observe(p.other()).library_selection.is_none());
+        assert!(game.observe(p.other()).known_library_top[owner.index()].is_none());
+        reject(&mut game, Action::SelectLibrary { card: under });
+
+        let mut kept = game.clone();
+        act(&mut kept, Action::FinishLibrarySelection);
+        settle(&mut kept);
+        assert_eq!(kept.state.players[owner.index()].library.last(), Some(&top));
+        assert_eq!(
+            kept.observe(p).known_library_top[owner.index()]
+                .unwrap()
+                .object,
+            exact
+        );
+        assert!(kept.observe(p.other()).known_library_top[owner.index()].is_none());
+
+        let before = game.state.players[owner.index()].library.len();
+        act(&mut game, Action::SelectLibrary { card: top });
+        act(&mut game, Action::FinishLibrarySelection);
+        settle(&mut game);
+        assert_eq!(
+            (game.object_view(top).zone, game.object_view(top).owner),
+            (Zone::Graveyard, owner)
+        );
+        assert_eq!(game.state.players[owner.index()].library.len(), before - 1);
+        assert_eq!(
+            game.state.players[owner.index()].library.last(),
+            Some(&under)
+        );
+    }
+}
 #[test]
 fn the_flash_creatures_obey_their_entry_conditions_and_charger_changes_only_the_special_action() {
     let q = Player::P0;
