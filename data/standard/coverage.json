@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "3109900bdda53341442dd9fbe82fbaaf895435b94aee36da851061d84576e7fb",
+  "catalogue_version": "ed3cfe6f903c3bed2148ce7c1ce2dd9bb010ce47487929c76ad7b58d0cb0cc80",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8237,
+  "implemented_total": 8282,
   "token_definitions": 334,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -65186,8 +65186,8 @@
     {
       "name": "Bound in Gold",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/bound_in_gold.rs",
       "set": "khm"
     },
@@ -65234,8 +65234,8 @@
     {
       "name": "Giant Ox",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/giant_ox.rs",
       "set": "khm"
     },
@@ -65274,8 +65274,8 @@
     {
       "name": "Invoke the Divine",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/invoke_the_divine.rs",
       "set": "khm"
     },
@@ -65306,8 +65306,8 @@
     {
       "name": "Rally the Ranks",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/rally_the_ranks.rs",
       "set": "khm"
     },
@@ -65346,16 +65346,16 @@
     {
       "name": "Rune of Sustenance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/rune_of_sustenance.rs",
       "set": "khm"
     },
     {
       "name": "Runeforge Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/runeforge_champion.rs",
       "set": "khm"
     },
@@ -65386,8 +65386,8 @@
     {
       "name": "Spectral Steel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/spectral_steel.rs",
       "set": "khm"
     },
@@ -65402,8 +65402,8 @@
     {
       "name": "Starnheim Courser",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/starnheim_courser.rs",
       "set": "khm"
     },
@@ -65434,8 +65434,8 @@
     {
       "name": "Valkyrie's Sword",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/valkyrie_s_sword.rs",
       "set": "khm"
     },
@@ -65522,8 +65522,8 @@
     {
       "name": "Bind the Monster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/bind_the_monster.rs",
       "set": "khm"
     },
@@ -65602,8 +65602,8 @@
     {
       "name": "Giant's Amulet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/giant_s_amulet.rs",
       "set": "khm"
     },
@@ -65666,8 +65666,8 @@
     {
       "name": "Mists of Littjara",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/mists_of_littjara.rs",
       "set": "khm"
     },
@@ -65730,8 +65730,8 @@
     {
       "name": "Rune of Flight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/rune_of_flight.rs",
       "set": "khm"
     },
@@ -65834,8 +65834,8 @@
     {
       "name": "Draugr's Helm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/draugr_s_helm.rs",
       "set": "khm"
     },
@@ -65994,8 +65994,8 @@
     {
       "name": "Rune of Mortality",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/rune_of_mortality.rs",
       "set": "khm"
     },
@@ -66082,8 +66082,8 @@
     {
       "name": "Withercrown",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/withercrown.rs",
       "set": "khm"
     },
@@ -66130,8 +66130,8 @@
     {
       "name": "Cinderheart Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/cinderheart_giant.rs",
       "set": "khm"
     },
@@ -66146,8 +66146,8 @@
     {
       "name": "Crush the Weak",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/crush_the_weak.rs",
       "set": "khm"
     },
@@ -66162,8 +66162,8 @@
     {
       "name": "Doomskar Titan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/doomskar_titan.rs",
       "set": "khm"
     },
@@ -66178,24 +66178,24 @@
     {
       "name": "Dual Strike",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/dual_strike.rs",
       "set": "khm"
     },
     {
       "name": "Dwarven Hammer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/dwarven_hammer.rs",
       "set": "khm"
     },
     {
       "name": "Dwarven Reinforcements",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/dwarven_reinforcements.rs",
       "set": "khm"
     },
@@ -66250,8 +66250,8 @@
     {
       "name": "Immersturm Raider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/immersturm_raider.rs",
       "set": "khm"
     },
@@ -66266,104 +66266,104 @@
     {
       "name": "Open the Omenpaths",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/open_the_omenpaths.rs",
       "set": "khm"
     },
     {
       "name": "Provoke the Trolls",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/provoke_the_trolls.rs",
       "set": "khm"
     },
     {
       "name": "Quakebringer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/quakebringer.rs",
       "set": "khm"
     },
     {
       "name": "Reckless Crew",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/reckless_crew.rs",
       "set": "khm"
     },
     {
       "name": "Run Amok",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/run_amok.rs",
       "set": "khm"
     },
     {
       "name": "Rune of Speed",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/rune_of_speed.rs",
       "set": "khm"
     },
     {
       "name": "Shackles of Treachery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/shackles_of_treachery.rs",
       "set": "khm"
     },
     {
       "name": "Smashing Success",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/smashing_success.rs",
       "set": "khm"
     },
     {
       "name": "Squash",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/squash.rs",
       "set": "khm"
     },
     {
       "name": "Tibalt's Trickery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/tibalt_s_trickery.rs",
       "set": "khm"
     },
     {
       "name": "Toralf, God of Fury // Toralf's Hammer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/toralf_god_of_fury_toralf_s_hammer.rs",
       "set": "khm"
     },
     {
       "name": "Tormentor's Helm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/tormentor_s_helm.rs",
       "set": "khm"
     },
     {
       "name": "Tundra Fumarole",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/tundra_fumarole.rs",
       "set": "khm"
     },
@@ -66386,8 +66386,8 @@
     {
       "name": "Arachnoform",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/arachnoform.rs",
       "set": "khm"
     },
@@ -66410,8 +66410,8 @@
     {
       "name": "Blizzard Brawl",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/blizzard_brawl.rs",
       "set": "khm"
     },
@@ -66466,8 +66466,8 @@
     {
       "name": "Glittering Frost",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/glittering_frost.rs",
       "set": "khm"
     },
@@ -66498,8 +66498,8 @@
     {
       "name": "Horizon Seeker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/horizon_seeker.rs",
       "set": "khm"
     },
@@ -66514,8 +66514,8 @@
     {
       "name": "In Search of Greatness",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/in_search_of_greatness.rs",
       "set": "khm"
     },
@@ -66538,8 +66538,8 @@
     {
       "name": "King Harald's Revenge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/king_harald_s_revenge.rs",
       "set": "khm"
     },
@@ -66554,8 +66554,8 @@
     {
       "name": "Littjara Glade-Warden",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/littjara_glade_warden.rs",
       "set": "khm"
     },
@@ -66570,8 +66570,8 @@
     {
       "name": "Masked Vandal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/masked_vandal.rs",
       "set": "khm"
     },
@@ -66602,32 +66602,32 @@
     {
       "name": "Realmwalker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/realmwalker.rs",
       "set": "khm"
     },
     {
       "name": "Rootless Yew",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/rootless_yew.rs",
       "set": "khm"
     },
     {
       "name": "Roots of Wisdom",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/roots_of_wisdom.rs",
       "set": "khm"
     },
     {
       "name": "Rune of Might",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/rune_of_might.rs",
       "set": "khm"
     },
@@ -66658,8 +66658,8 @@
     {
       "name": "Struggle for Skemfar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/struggle_for_skemfar.rs",
       "set": "khm"
     },
@@ -67082,16 +67082,16 @@
     {
       "name": "Barkchannel Pathway // Tidechannel Pathway",
       "standard_legal": false,
-      "implemented": true,
-      "implementation": "typed_rust",
+      "implemented": false,
+      "implementation": null,
       "definition": "src/card_definitions/khm/barkchannel_pathway_tidechannel_pathway.rs",
       "set": "khm"
     },
     {
       "name": "Blightstep Pathway // Searstep Pathway",
       "standard_legal": false,
-      "implemented": true,
-      "implementation": "typed_rust",
+      "implemented": false,
+      "implementation": null,
       "definition": "src/card_definitions/khm/blightstep_pathway_searstep_pathway.rs",
       "set": "khm"
     },
@@ -67106,8 +67106,8 @@
     {
       "name": "Darkbore Pathway // Slitherbore Pathway",
       "standard_legal": false,
-      "implemented": true,
-      "implementation": "typed_rust",
+      "implemented": false,
+      "implementation": null,
       "definition": "src/card_definitions/khm/darkbore_pathway_slitherbore_pathway.rs",
       "set": "khm"
     },
@@ -67154,8 +67154,8 @@
     {
       "name": "Hengegate Pathway // Mistgate Pathway",
       "standard_legal": false,
-      "implemented": true,
-      "implementation": "typed_rust",
+      "implemented": false,
+      "implementation": null,
       "definition": "src/card_definitions/khm/hengegate_pathway_mistgate_pathway.rs",
       "set": "khm"
     },
