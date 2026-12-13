@@ -11425,16 +11425,7 @@ impl Game {
             }
             Action::ChooseSacrificeNumber { value } => {
                 let item = self.state.resolving.as_ref().unwrap().item.clone();
-                let mut filter = evidence::cost(0).filter;
-                filter.kinds = 1;
-                if !self.start_effect_choice(
-                    &item,
-                    EffectChoiceKind::Sacrifice,
-                    PlayerSet::Each,
-                    filter,
-                    value,
-                    None,
-                ) {
+                if !self.start_each_player_creature_sacrifice(&item, value) {
                     self.run_program();
                 }
             }

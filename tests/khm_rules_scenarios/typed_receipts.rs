@@ -62,6 +62,117 @@ const BLOCK_WITH_COMPANY: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const CHOSEN_TYPE_DEBUFF: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ChooseCreatureType,
+            Instruction::GrowCreaturesExceptChosenType {
+                power: -3,
+                toughness: -3,
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+const SIGNED_BOAST: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Boast,
+        cost: ActivationCost::ZERO,
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::May { skip: 1 },
+            Instruction::SetResolvedBaseStats {
+                subject: Subject::Source,
+                power: Some(ResolvedStatValue::GreatestOtherControlledCreaturePowerPlusOne),
+                toughness: None,
+            },
+        ],
+        sorcery: false,
+        cycling: false,
+        exhaust: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn the_resolution_type_choice_preserves_all_members_and_only_affects_present_nonmembers() {
+    let spell = Card::from_name("Day of Judgment").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &CHOSEN_TYPE_DEBUFF)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, spell.name(), Zone::Hand);
+    let bear = put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+    let changeling = put(&mut game, player, "Three Tree Mascot", Zone::Battlefield);
+    let changeling_stats = stats(&game, changeling);
+    let giant = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    let choice = Action::ChooseCreatureType {
+        creature_type: CreatureType::from_name("Bear").unwrap(),
+    };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == choice)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, choice);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.object_view(giant).zone, Zone::Graveyard);
+    assert_eq!(stats(&game, bear), (2, 2));
+    assert_eq!(stats(&game, changeling), changeling_stats);
+    let late = put(&mut game, player.other(), "Hill Giant", Zone::Hand);
+    assert!(game.move_object(late, Zone::Battlefield).moved);
+    assert_eq!(stats(&game, late), (3, 3));
+}
+
+#[test]
+fn optional_base_power_uses_the_greatest_signed_other_power_and_preserves_counters() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &SIGNED_BOAST)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let other = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    game.state.objects[other as usize].growth.power = -5;
+    game.add_counter(source, CounterKind::PlusOne, 1);
+    game.begin_step(Step::BeginCombat);
+    pass_pair(&mut game);
+    act(&mut game, Action::Attack { card: source });
+    act(&mut game, Action::FinishAttackers);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    if game
+        .legal_actions()
+        .iter()
+        .any(|action| matches!(action, Action::PayCosts { .. }))
+    {
+        pay(&mut game);
+    }
+    pass_pair(&mut game);
+    let mut unchanged = game.clone();
+    act(&mut unchanged, Action::ChooseOptional { accept: false });
+    assert_eq!(stats(&unchanged, source), (4, 4));
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(stats(&game, source), (-1, 4));
+}
+
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);

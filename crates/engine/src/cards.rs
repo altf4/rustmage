@@ -3538,6 +3538,7 @@ pub enum Instruction {
         minimum: u16,
         maximum: u16,
     },
+    EachPlayerSacrificesCreatures(u16),
     DestroyCreaturesWithPowerAtLeast(u16),
     DestroyCreaturesWithPowerAtMost(i32),
     SetColors {
@@ -7143,6 +7144,7 @@ pub enum Instruction {
     },
     RevealUntilLandToGraveyard(PlayerSet),
     Damage(i32),
+    DamageRandomOpposingCreature(i32),
     /// Grant to still-live targets in this group other than the preceding damage choice.
     GrantKeywordsToUnchosenTargets {
         group: u16,
@@ -7597,6 +7599,10 @@ pub enum Instruction {
     },
     GrowCreatures {
         filter: CreatureFilter,
+        power: i32,
+        toughness: i32,
+    },
+    GrowCreaturesExceptChosenType {
         power: i32,
         toughness: i32,
     },
@@ -8829,6 +8835,8 @@ pub enum ResolvedStatValue {
     SourceToughness,
     /// Highest signed power among other creatures currently attacking.
     GreatestOtherAttackingCreaturePower,
+    /// One plus the greatest signed power of another controlled creature. An empty set gives one.
+    GreatestOtherControlledCreaturePowerPlusOne,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -11713,6 +11721,7 @@ pub enum TriggerCondition {
     ControlledPermanentBecomesTapped {
         kinds: u16,
     },
+    ControlledPermanentOfSubtypeBecomesTapped(&'static str),
     /// One actual simultaneous tap group, including noncreature permanents of the subtype.
     ControlledPermanentsOfSubtypeTapped {
         subtype: &'static str,

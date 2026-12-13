@@ -215,6 +215,7 @@ impl Game {
                 TriggerCondition::AttachedCreatureBecomesTapped
                     | TriggerCondition::ControlledCreaturesBecomeTapped
                     | TriggerCondition::ControlledPermanentBecomesTapped { .. }
+                    | TriggerCondition::ControlledPermanentOfSubtypeBecomesTapped(_)
                     | TriggerCondition::ControlledPermanentsOfSubtypeTapped { .. }
                     | TriggerCondition::ControlledCreatureFirstTapOwnTurn
                     | TriggerCondition::OpponentCreatureTappedByYou { .. }

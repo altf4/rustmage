@@ -1672,6 +1672,7 @@ impl Game {
                     | TriggerCondition::ControlledCreaturesBecomeTapped
                     | TriggerCondition::ControlledPermanentBecomesTapped { .. }
                     | TriggerCondition::ControlledPermanentsOfSubtypeTapped { .. }
+                    | TriggerCondition::ControlledPermanentOfSubtypeBecomesTapped(_)
                     | TriggerCondition::ControlledCreatureFirstTapOwnTurn
                     | TriggerCondition::OpponentCreatureTappedByYou { .. }
                     | TriggerCondition::SelfCast
@@ -3698,12 +3699,22 @@ impl Game {
         for source in sources {
             for (index, ability) in source.trigger_templates() {
                 match ability.condition.event() {
-                    TriggerCondition::ControlledPermanentBecomesTapped { kinds } => {
+                    condition @ (TriggerCondition::ControlledPermanentBecomesTapped { .. }
+                    | TriggerCondition::ControlledPermanentOfSubtypeBecomesTapped(_)) => {
                         for &(_, id) in changed {
-                            if self.state.objects[id as usize].controller == source.controller
-                                && (kinds == 0 || self.current_kinds(id) & kinds != 0)
-                                && self.queue_trigger(&source, index)
-                            {
+                            if self.state.objects[id as usize].controller != source.controller {
+                                continue;
+                            }
+                            let matches = match condition {
+                                TriggerCondition::ControlledPermanentBecomesTapped { kinds } => {
+                                    kinds == 0 || self.current_kinds(id) & kinds != 0
+                                }
+                                TriggerCondition::ControlledPermanentOfSubtypeBecomesTapped(
+                                    subtype,
+                                ) => self.has_subtype(id, subtype),
+                                _ => unreachable!(),
+                            };
+                            if matches && self.queue_trigger(&source, index) {
                                 let object = self.object_ref(id);
                                 self.state
                                     .pending_triggers
@@ -11183,6 +11194,11 @@ impl Game {
                     };
                     return;
                 }
+                Instruction::EachPlayerSacrificesCreatures(amount) => {
+                    if self.start_each_player_creature_sacrifice(&item, amount) {
+                        return;
+                    }
+                }
                 Instruction::ChooseNumberDestroyPowerAtLeast { minimum, maximum } => {
                     assert!(minimum <= maximum, "empty resolution number range");
                     self.state.pending = Pending::PowerThreshold {
@@ -17117,6 +17133,32 @@ impl Game {
                         self.grant_keyword_effects(&recipients, source.object, keywords);
                     }
                 }
+                Instruction::DamageRandomOpposingCreature(amount) => {
+                    let query = self.characteristic_query();
+                    let choices: Vec<_> = self
+                        .state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(id, object)| {
+                            let id = id as CardId;
+                            (object.zone == Zone::Battlefield
+                                && object.controller != item.controller
+                                && query.kinds(id) & 1 != 0)
+                                .then_some(id)
+                        })
+                        .collect();
+                    if !choices.is_empty() {
+                        let index = self.state.rng.below(choices.len() as u64) as usize;
+                        self.apply_damage_batch(&[DamageEvent {
+                            source: self.program_damage_source(&item),
+                            target: Target::Card(choices[index]),
+                            amount: i128::from(amount),
+                            combat: false,
+                            preventable: true,
+                        }]);
+                    }
+                }
                 Instruction::Damage(_)
                 | Instruction::DamageRememberPlayers(_)
                 | Instruction::DamageRememberPermanents(_)
@@ -18108,6 +18150,34 @@ impl Game {
                                     .object,
                                 id,
                             )
+                        })
+                        .collect();
+                    for id in affected {
+                        self.state.objects[id as usize].growth += Stats {
+                            power: i128::from(power),
+                            toughness: i128::from(toughness),
+                        };
+                    }
+                }
+                Instruction::GrowCreaturesExceptChosenType { power, toughness } => {
+                    let chosen = self
+                        .state
+                        .resolving
+                        .as_ref()
+                        .unwrap()
+                        .chosen_creature_type
+                        .expect("preceding creature-type choice");
+                    let query = self.characteristic_query();
+                    let affected: Vec<_> = self
+                        .state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .map(|(id, _)| id as CardId)
+                        .filter(|&id| {
+                            self.on_battlefield(id)
+                                && query.kinds(id) & 1 != 0
+                                && !query.subtypes(id).has(query.definition(id), chosen.name())
                         })
                         .collect();
                     for id in affected {

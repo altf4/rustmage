@@ -269,6 +269,26 @@ impl Game {
                         .unwrap_or(0),
                 )
             }
+            ResolvedStatValue::GreatestOtherControlledCreaturePowerPlusOne => {
+                let source = item.source?.object;
+                let query = self.characteristic_query();
+                let greatest = self
+                    .state
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(id, object)| {
+                        let id = id as CardId;
+                        (object.controller == item.controller
+                            && self.on_battlefield(id)
+                            && self.object_ref(id) != source
+                            && query.kinds(id) & 1 != 0)
+                            .then(|| query.stats(id).power)
+                    })
+                    .max()
+                    .unwrap_or(0);
+                Some(greatest.checked_add(1).capacity("power overflow"))
+            }
         }
     }
     pub(super) fn set_permanent_group_base_stats(

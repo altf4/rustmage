@@ -1320,6 +1320,23 @@ impl Game {
         )
     }
 
+    pub(super) fn start_each_player_creature_sacrifice(
+        &mut self,
+        item: &SpellView,
+        amount: u16,
+    ) -> bool {
+        let mut filter = evidence::cost(0).filter;
+        filter.kinds = 1;
+        self.start_effect_choice(
+            item,
+            EffectChoiceKind::Sacrifice,
+            PlayerSet::Each,
+            filter,
+            amount,
+            None,
+        )
+    }
+
     pub(super) fn start_effect_choice(
         &mut self,
         item: &SpellView,

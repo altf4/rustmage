@@ -4,6 +4,7 @@ mod support;
 mod attachments;
 mod boast;
 mod casting_rules;
+mod cohorts;
 mod counters;
 mod damage;
 mod departures;
