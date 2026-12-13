@@ -2518,6 +2518,7 @@ pub(super) fn aura_kind_matches<W: CharacteristicWorld + ?Sized>(
                 .is_some_and(|subtype| world.subtypes(id).has(world.definition(id), subtype))
     };
     kind_match
+        && (kinds & 2 == 0 || !aura.enchant_nonland())
         && (!aura.enchant_basic() || world.definition(id).is_basic_land())
         && (!aura.enchant_legendary() || world.legendary(id))
         && aura_artifact_or_non_aura_enchantment(world, aura, id)

@@ -12915,6 +12915,19 @@ impl Card {
     pub(crate) fn enchant_basic(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.enchant_basic)
     }
+    pub(crate) fn enchant_nonland(self) -> bool {
+        matches!(
+            self.effect(),
+            Effect::Aura(TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Object {
+                    zone: TargetZone::Battlefield,
+                    nonland: true,
+                    ..
+                },
+                ..
+            }))
+        )
+    }
     pub(crate) fn aura_kind_or_subtype(self) -> Option<&'static str> {
         authored::rules(self).and_then(|rules| rules.extras.aura_kind_or_subtype)
     }
