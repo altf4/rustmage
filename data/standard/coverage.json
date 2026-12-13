@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "6f4eded7eb5064cc96e022ffcb6d717521a87c38af94a2fcf99ced72c58c9d9f",
+  "catalogue_version": "e80d573072f766e196593a7967d25644f9a22ed6aef80de2a5fc421489fe52e7",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8410,
+  "implemented_total": 8411,
   "token_definitions": 334,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -67386,8 +67386,8 @@
     {
       "name": "Absorb Identity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/khm/absorb_identity.rs",
       "set": "khm"
     },
