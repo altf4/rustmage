@@ -71,17 +71,22 @@ impl SpellView {
             }
         }
     }
-    pub(super) fn retarget_allocation(&mut self, index: usize, new: BoundTarget) {
+    pub(super) fn retarget_allocation(
+        &mut self,
+        template: &SpellView,
+        index: usize,
+        new: BoundTarget,
+    ) {
+        // Targets are sorted when the spell is committed. Shares remain in declaration
+        // order. Identify the slot on the original packet even if two edits temporarily
+        // give it the same recipient as a different slot.
         if let Some(rows) = &mut self.target_allocations
-            && rows
-                .first()
-                .is_some_and(|row| row.target.group == new.group)
-        {
-            let occurrence = self.targets[..index]
+            && let Some(original) = &template.target_allocations
+            && let Some(share) = original
                 .iter()
-                .filter(|b| b.group == new.group)
-                .count();
-            rows[occurrence].target = new;
+                .position(|row| row.target == template.targets[index])
+        {
+            rows[share].target = new;
         }
     }
 }

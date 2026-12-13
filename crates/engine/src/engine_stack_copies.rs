@@ -1499,7 +1499,7 @@ impl Game {
             .as_mut()
             .unwrap();
         bound.group = r.item.targets[index].group;
-        r.item.retarget_allocation(index, bound);
+        r.item.retarget_allocation(&r.template, index, bound);
         r.item.targets[index] = bound;
     }
     pub(super) fn restore_stack_target(&mut self, index: u32) {
@@ -1513,7 +1513,7 @@ impl Game {
             .unwrap();
         let index = index as usize;
         let restored = r.template.targets[index];
-        r.item.retarget_allocation(index, restored);
+        r.item.retarget_allocation(&r.template, index, restored);
         r.item.targets[index] = restored;
     }
     pub(super) fn finish_stack_targets(&mut self) {
@@ -1640,7 +1640,7 @@ impl Game {
                 object: Some(source),
                 group: previous.group,
             };
-            copy.retarget_allocation(index, bound);
+            copy.retarget_allocation(&template, index, bound);
             copy.targets[index] = bound;
         }
         Some(copy)

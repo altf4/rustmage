@@ -125,8 +125,16 @@ fn copied_division_retains_its_two_shares_when_either_occurrence_is_retargeted()
     act(&mut g, Action::Pass);
     let checkpoint = g.snapshot();
     let mut unchanged = g.clone();
+    let mut small_share = g.clone();
+    let original_targets = g.observe(p).retarget.unwrap().original;
+    let occurrence = |group, target| {
+        original_targets
+            .iter()
+            .position(|b| b.group == group && b.target == target)
+            .unwrap() as u32
+    };
     let change = Action::SetStackTarget {
-        index: 0,
+        index: occurrence(0, Target::Card(giant)),
         target: Target::Card(other),
     };
     let index = g.legal_actions().iter().position(|a| *a == change).unwrap();
@@ -137,7 +145,7 @@ fn copied_division_retains_its_two_shares_when_either_occurrence_is_retargeted()
     act(
         &mut g,
         Action::SetStackTarget {
-            index: 2,
+            index: occurrence(1, Target::Card(giant)),
             target: Target::Player(p),
         },
     );
@@ -147,10 +155,38 @@ fn copied_division_retains_its_two_shares_when_either_occurrence_is_retargeted()
     assert_eq!(g.state.players[p.other().index()].life, 18);
     assert_eq!(g.object_view(giant).damage, 3);
     assert!(g.object_view(other).tapped);
+    // The unchanged large share follows the creature even when the original
+    // player slot, which sorts first on the stack, is assigned elsewhere.
+    let player_slot = occurrence(1, Target::Player(p.other()));
+    act(
+        &mut small_share,
+        Action::SetStackTarget {
+            index: player_slot,
+            target: Target::Player(p),
+        },
+    );
+    act(
+        &mut small_share,
+        Action::RestoreStackTarget { index: player_slot },
+    );
+    act(
+        &mut small_share,
+        Action::SetStackTarget {
+            index: player_slot,
+            target: Target::Player(p),
+        },
+    );
+    act(&mut small_share, Action::FinishStackTargets);
+    settle(&mut small_share);
+    assert_eq!(small_share.state.players[p.index()].life, 19);
+    assert_eq!(small_share.state.players[p.other().index()].life, 19);
+    assert_eq!(small_share.object_view(giant).damage, 6);
+
     unchanged.restore(&checkpoint).unwrap();
     act(&mut unchanged, Action::FinishStackTargets);
     settle(&mut unchanged);
     assert_eq!(unchanged.state.players[p.index()].life, 20);
+    assert_eq!(unchanged.state.players[p.other().index()].life, 18);
     assert_eq!(unchanged.object_view(giant).damage, 6);
     assert!(!unchanged.object_view(other).tapped);
 }
