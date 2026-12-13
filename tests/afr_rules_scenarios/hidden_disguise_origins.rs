@@ -103,17 +103,13 @@ fn library_with_known_candidates(player: Player) -> (Game, [CardId; 2]) {
     (g, [first, second])
 }
 
-fn shuffled_top(root: &Game, owner: Player, expected: CardId) -> Game {
-    for seed in 0..64 {
-        let mut branch = root.clone();
-        branch.state.rng = Rng(seed);
-        branch.forget_library_top(owner);
-        branch.shuffle_library_cards(owner);
-        if branch.top_library_card(owner) == Some(expected) {
-            return branch;
-        }
-    }
-    panic!("both two-card shuffle orders must be reachable");
+fn shuffled_top(root: &Game, owner: Player, seed: u64, expected: CardId) -> Game {
+    let mut branch = root.clone();
+    branch.state.rng = Rng(seed);
+    branch.forget_library_top(owner);
+    branch.shuffle_library_cards(owner);
+    assert_eq!(branch.top_library_card(owner), Some(expected));
+    branch
 }
 
 fn grant_foreign_top(g: &mut Game, p: Player) {
@@ -147,8 +143,8 @@ fn foreign_library_disguise_obscures_the_old_card_slot_after_either_hidden_shuff
         let (mut root, candidates) = library_with_known_candidates(p);
         grant_foreign_top(&mut root, p);
         let mut views = Vec::new();
-        for original in candidates {
-            let mut g = shuffled_top(&root, p.other(), original);
+        for (seed, original) in [2, 0].into_iter().zip(candidates) {
+            let mut g = shuffled_top(&root, p.other(), seed, original);
             let physical = g.object_view(original).card;
             assert!(g.observe(p.other()).known_library_top[p.other().index()].is_none());
             assert_eq!(
@@ -238,8 +234,8 @@ fn linked_class_disguise_consumes_the_exact_original_exile_and_transfer_keeps_ac
         let source = root.object_ref(class);
         let attacker = put(&mut root, p, "Grizzly Bears", Zone::Battlefield);
         let mut views = Vec::new();
-        for original in candidates {
-            let mut g = shuffled_top(&root, p.other(), original);
+        for (seed, original) in [2, 0].into_iter().zip(candidates) {
+            let mut g = shuffled_top(&root, p.other(), seed, original);
             let physical = g.object_view(original).card;
             exile_through_combat(&mut g, p, attacker);
             g.state.step = Step::Main2;
