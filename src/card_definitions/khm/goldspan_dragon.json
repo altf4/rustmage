@@ -4,7 +4,7 @@
   "oracle_id": "716b3ea2-45b7-4a8f-af72-de7f4e510eff",
   "facts_sha256": "d89c7e060c027d29f5aaa70f4c1f83ac342c3345e33151fcc58473af3e43e5e4",
   "physical_metadata_sha256": "1dd527c5305b2c0b9312fb5a09c9858b6540ed8e1f191c07763818e8640c31a8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoldspanDragon.java",
   "java_sha256": "daf28e7acf4b45a3f4a698ab8b77ee1d497f1b2cf5408ba5aa62a9449305696e",

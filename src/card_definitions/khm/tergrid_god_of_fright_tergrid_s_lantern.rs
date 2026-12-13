@@ -1,1 +1,13 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(4, 5),
+    keywords: Keywords::MENACE,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::NontokenSacrificedOrPermanentDiscarded(CastRelation::Opponent),
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::MayIfEventCardCanReturnFromGraveyard { skip: 1 },
+            Instruction::ReturnEventCardToBattlefieldUnderControl,
+        ],
+    }],
+    ..CardRules::EMPTY
+};

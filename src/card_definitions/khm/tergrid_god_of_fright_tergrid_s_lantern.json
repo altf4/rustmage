@@ -4,7 +4,7 @@
   "oracle_id": "8485cfaa-1dbf-432b-b5d0-92a6aa6a329b",
   "facts_sha256": "3b3c605f78b69680886bfc38dd04d63b71033abb7a006ecbfc4bc13165d7c0eb",
   "physical_metadata_sha256": "3625369dd11e33a83e09e6695382be1943e57c10243c7007f7da3417f3f848af",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TergridGodOfFright.java",
   "java_sha256": "fb014b0a878a8383cc1f3d81ab26d6d3268f58f2dd3db86b4a6ac1db065f81d3",

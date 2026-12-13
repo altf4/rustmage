@@ -4,7 +4,7 @@
   "oracle_id": "3d268e48-3004-4384-bf52-e63243fb5e02",
   "facts_sha256": "fe0e187f356b68a4d7bb2430765df116d48d136367a843d068bc7cee39a19b64",
   "physical_metadata_sha256": "716ac18f9bf084b75bd5ee51f9f43b83ae89a802edbfda652b840df5e906ce53",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MagdaBrazenOutlaw.java",
   "java_sha256": "5d79745091484db8bc3a4f3d1afe8e823f5b8d428d48bbf9b09cdfd124464774",

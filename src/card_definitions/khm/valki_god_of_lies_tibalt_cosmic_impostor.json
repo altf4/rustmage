@@ -4,7 +4,7 @@
   "oracle_id": "907ae517-22d5-4ac7-bc3a-3f4d5eaeeb57",
   "facts_sha256": "68242a3137019de9efb951e1743779c6adbae6327cdbf083258035aa2802dfe1",
   "physical_metadata_sha256": "9b1c8bd9d1fff8654ba954e07cd545f50b4c632ecf8231ed6016b3f3d38a6276",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/ValkiGodOfLies.java",
   "java_sha256": "c725604123a5ac256a771074a0b3b35ac2ea93b60e4cc1d5375ffa414d9bc8cc",
