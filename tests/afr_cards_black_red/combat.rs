@@ -7,7 +7,7 @@ use rustmage_core::{
 
 const TREASURE: Card = Card::from_catalogue_id(5302);
 
-fn declare(game: &mut Game, attackers: &[CardId]) {
+pub(super) fn declare(game: &mut Game, attackers: &[CardId]) {
     game.state.step = Step::Attackers;
     game.state.pending = Pending::Attackers;
     for &card in attackers {

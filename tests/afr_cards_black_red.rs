@@ -18,6 +18,8 @@ mod dungeon_entries;
 mod equipment;
 #[path = "afr_cards_black_red/levels.rs"]
 mod levels;
+#[path = "afr_cards_black_red/linked_zones.rs"]
+mod linked_zones;
 #[path = "afr_cards_black_red/public_contract.rs"]
 mod public_contract;
 #[path = "afr_cards_black_red/red_spells.rs"]
@@ -58,4 +60,23 @@ fn replay_observed_choice(game: &mut Game, action: Action) {
     );
     indexed.apply(actor, action).unwrap();
     assert_eq!(indexed.snapshot(), game.snapshot());
+}
+
+fn pass_pair(game: &mut Game) {
+    support::act(game, Action::Pass);
+    support::act(game, Action::Pass);
+}
+
+fn order_triggers(game: &mut Game) {
+    for _ in 0..12 {
+        let actions = game.observe(game.actor().unwrap()).actions;
+        let Some(action) = actions
+            .into_iter()
+            .find(|a| matches!(a, Action::PutTrigger { .. }))
+        else {
+            return;
+        };
+        support::act(game, action);
+    }
+    panic!("trigger ordering did not finish");
 }

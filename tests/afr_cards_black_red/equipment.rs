@@ -131,3 +131,44 @@ fn a_goblin_lord_modifies_the_created_goblin_independently_of_whether_equipment_
         assert_eq!(view.objects.iter().find(|o| o.id == lord).unwrap().power, 2);
     }
 }
+
+#[test]
+fn attacking_alone_drains_the_defender_for_the_equipment_controller() {
+    use crate::{combat::declare, order_triggers};
+    for attacking in [Player::P0, Player::P1] {
+        let defending = attacking.other();
+        let mut root = scenario(attacking);
+        let bearer = spawn(&mut root, attacking, VETERAN, Zone::Battlefield);
+        let ally = put(&mut root, attacking, "Grizzly Bears", Zone::Battlefield);
+        let equipment = spawn(&mut root, attacking, TALISMAN, Zone::Battlefield);
+        equip(&mut root, equipment, bearer);
+        for controller in [attacking, defending] {
+            for alone in [false, true] {
+                let mut game = root.clone();
+                if controller != attacking {
+                    game.record_control(game.object_ref(equipment), controller, None);
+                }
+                assert_eq!(game.object_view(equipment).controller, controller);
+                let attackers = [bearer, ally];
+                declare(&mut game, &attackers[..if alone { 1 } else { 2 }]);
+                order_triggers(&mut game);
+                settle(&mut game);
+                for viewer in [attacking, defending] {
+                    let view = game.observe(viewer);
+                    let stats = &view.players;
+                    let object = view.objects.iter().find(|o| o.id == bearer).unwrap();
+                    assert!(object.keywords.contains(Keywords::DEATHTOUCH));
+                    assert_eq!(
+                        stats[defending.index()].life_lost_this_turn,
+                        if alone { 2 } else { 0 }
+                    );
+                    assert_eq!(
+                        stats[controller.index()].life_gained_this_turn,
+                        if alone { 2 } else { 0 }
+                    );
+                    assert_eq!(stats[controller.other().index()].life_gained_this_turn, 0);
+                }
+            }
+        }
+    }
+}

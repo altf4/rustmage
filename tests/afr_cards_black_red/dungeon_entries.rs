@@ -8,7 +8,7 @@ const MAD_MAGE: Card = Card::from_catalogue_id(8693);
 const LOST_MINE: Card = Card::from_catalogue_id(8694);
 const TOMB: Card = Card::from_catalogue_id(8695);
 
-fn reach_dungeon_choice(game: &mut Game, player: Player) {
+pub(super) fn reach_dungeon_choice(game: &mut Game, player: Player) {
     for _ in 0..12 {
         if game.observe(player).dungeon_choice.is_some() {
             return;
