@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::creature_you_control()),
             program: &[
                 Instruction::GrantTargetSelfAbilityUntilEndOfTurn(
-                    SelfGrantedAbilityKind::ExileOnLeavingBattlefield,
+                    crate::engine::SelfGrantedAbilityKind::ExileOnLeavingBattlefield,
                 ),
                 Instruction::GrantTargetTriggerUntilEndOfTurn(1),
             ],
