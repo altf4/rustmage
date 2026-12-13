@@ -16,6 +16,7 @@ mod esika;
 mod foretell;
 mod graveyard_rules;
 mod green_library;
+mod kardur;
 mod mana_routes;
 mod orvar;
 mod permissions;

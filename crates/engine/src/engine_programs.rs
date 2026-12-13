@@ -12814,6 +12814,9 @@ impl Game {
                 Instruction::RequireAllAttacksUntilNextTurn => {
                     self.require_all_attacks_until_next_turn(item.controller);
                 }
+                Instruction::RequireOpposingAttacksUntilNextTurn => {
+                    self.require_opposing_attacks_until_next_turn(item.controller);
+                }
                 Instruction::ProhibitAttacksOnControllerOrPlaneswalkersThisTurn(players) => {
                     self.prohibit_attacks_on_controller_or_planeswalkers_this_turn(&item, players);
                 }

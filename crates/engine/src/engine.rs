@@ -5077,6 +5077,9 @@ pub struct Observation {
     /// Resolving-controller counts, expiring at each controller's next turn.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub require_all_attack_until_next_turn: Option<[usize; 2]>,
+    /// Resolving-controller counts applying to current creatures of their opponents.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub require_opposing_attack_until_next_turn: Option<[usize; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cannot_block_this_turn: Option<[bool; 2]>,
     pub combat_damaged_players: Vec<combat_allocations::CombatDamagePlayerView>,
@@ -8659,7 +8662,7 @@ impl Game {
                     return true;
                 }
                 if !s.selected_attackers.is_empty()
-                    && (self.global_attack_requirements() != [0; 2]
+                    && (self.has_global_attack_requirement(actor)
                         || self.has_player_attack_requirements(actor)
                         || self.has_attack_tax_provider()
                         || self.has_planeswalker_attack_limit_provider())
@@ -8668,6 +8671,7 @@ impl Game {
                     return true;
                 }
                 let check_completion = self.has_combat_company_rule(actor)
+                    || self.opposing_attack_requirements(actor) != 0
                     || self.has_player_attack_requirements(actor);
                 let can_add = |card, defender| {
                     self.can_attack_defender(card, defender)
@@ -15620,6 +15624,10 @@ impl Game {
             require_all_attack_until_next_turn: s.combat_rules.as_ref().and_then(|rules| {
                 (rules.require_all_attack_until_next_turn != [0; 2])
                     .then_some(rules.require_all_attack_until_next_turn)
+            }),
+            require_opposing_attack_until_next_turn: s.combat_rules.as_ref().and_then(|rules| {
+                (rules.require_opposing_attack_until_next_turn != [0; 2])
+                    .then_some(rules.require_opposing_attack_until_next_turn)
             }),
             cannot_block_this_turn: s.combat_rules.as_ref().and_then(|rules| {
                 (rules.cannot_block_this_turn != [false; 2]).then_some(rules.cannot_block_this_turn)

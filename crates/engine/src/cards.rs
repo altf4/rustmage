@@ -8321,6 +8321,9 @@ pub enum Instruction {
     /// Every creature must attack if able, preferring a player other than
     /// this effect's controller, until that controller's next turn.
     RequireAllAttacksUntilNextTurn,
+    /// Creatures currently controlled by opponents must attack if able each combat
+    /// until the resolving controller's next turn.
+    RequireOpposingAttacksUntilNextTurn,
     /// The specified players can't attack this ability's controller or their planeswalkers this turn.
     ProhibitAttacksOnControllerOrPlaneswalkersThisTurn(PlayerSet),
     /// The specified players cannot declare attackers at all this turn.

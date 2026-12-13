@@ -53,6 +53,7 @@ pub(super) struct CombatRulesState {
     pub must_attack_this_combat: Vec<ObjectRef>,
     pub must_attack_next_combat: Vec<ObjectRef>,
     pub require_all_attack_until_next_turn: [usize; 2],
+    pub require_opposing_attack_until_next_turn: [usize; 2],
     /// Protected player seats, indexed by the attacking player.
     pub player_attack_prohibitions: [u8; 2],
     /// An optional draw-for-peace choice forbids every attack declaration.
