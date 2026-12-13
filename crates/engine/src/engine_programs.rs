@@ -7550,10 +7550,30 @@ impl Game {
                     }) {
                         let value = u32::try_from(self.object_mana_value(exiled.card))
                             .capacity("exiled card mana value exhausted");
+                        let program =
+                            item.trigger_definition().triggers()[usize::from(ability)].program;
+                        let types = program
+                            .iter()
+                            .any(|op| {
+                                matches!(
+                                    op,
+                                    Instruction::PutCountersOnOtherCreaturesSharingExiledType { .. }
+                                )
+                            })
+                            .then(|| self.damage_facts(exiled.card));
                         let queued_at = self.state.pending_triggers.len();
                         self.queue_reflexive_objects(&item, ability, [exiled]);
                         if let Some(trigger) = self.state.pending_triggers.get_mut(queued_at) {
                             trigger.reflexive_target_limit = Some(value);
+                            if let Some(facts) = types {
+                                trigger.set_event_object(EventObjectView {
+                                    object: exiled,
+                                    facts: EventObjectFacts::Identity,
+                                    semantic_objects: None,
+                                    conniver_creature: None,
+                                    subtype_lki: Some(facts),
+                                });
+                            }
                         }
                     }
                 }
@@ -7819,6 +7839,9 @@ impl Game {
                     self.put_counters_on_attack_bearer_and_shared_creature_types(
                         &item, kind, amount,
                     );
+                }
+                Instruction::PutCountersOnOtherCreaturesSharingExiledType { kind, amount } => {
+                    self.put_counters_on_other_creatures_sharing_exiled_type(&item, kind, amount);
                 }
                 Instruction::SkipIfFaceDownEntryOrTurnUp(skip) => {
                     if self.state.players[item.controller.index()]

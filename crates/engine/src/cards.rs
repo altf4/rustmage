@@ -5743,6 +5743,12 @@ pub enum Instruction {
         kind: CounterKind,
         amount: u64,
     },
+    /// Put counters on the controller's other creatures that share a creature type
+    /// with the exact card exiled for this reflexive ability.
+    PutCountersOnOtherCreaturesSharingExiledType {
+        kind: CounterKind,
+        amount: u64,
+    },
     /// Skip if a face-down permanent entered under your control or you turned one face up this turn.
     SkipIfFaceDownEntryOrTurnUp(usize),
     /// When this exact target dies this turn, its controller's spell manifests dread.

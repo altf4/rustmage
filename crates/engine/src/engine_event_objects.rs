@@ -1115,6 +1115,56 @@ impl Game {
                 .granted_subtypes
                 .creature_type_set(saved.facts.card)
         };
+        self.put_shared_type_counters(
+            item.controller,
+            types,
+            bearer,
+            true,
+            Counters::of(kind, amount),
+        );
+    }
+
+    pub(super) fn put_counters_on_other_creatures_sharing_exiled_type(
+        &mut self,
+        item: &SpellView,
+        kind: CounterKind,
+        amount: u64,
+    ) {
+        use ability_world::CharacteristicWorld;
+        let (Some(event), Some(source)) = (item.event_object.as_deref(), item.source) else {
+            return;
+        };
+        let Some(saved) = event.subtype_lki else {
+            return;
+        };
+        let id = event.object.card;
+        let types = if self.object_ref(id) == event.object
+            && self.state.objects[id as usize].zone == Zone::Exile
+        {
+            let query = self.characteristic_query();
+            query.subtypes(id).creature_type_set(query.definition(id))
+        } else {
+            saved.granted_subtypes.creature_type_set(saved.card)
+        };
+        self.put_shared_type_counters(
+            item.controller,
+            types,
+            source.object,
+            false,
+            Counters::of(kind, amount),
+        );
+    }
+
+    fn put_shared_type_counters(
+        &mut self,
+        controller: Player,
+        types: subtypes::CreatureTypeSet,
+        exception: ObjectRef,
+        include_exception: bool,
+        counters: Counters,
+    ) {
+        use ability_world::CharacteristicWorld;
+        let query = self.characteristic_query();
         let changes = self
             .state
             .objects
@@ -1126,14 +1176,16 @@ impl Game {
                 }
                 let id = id as CardId;
                 let recipient = self.object_ref(id);
-                (recipient == bearer
-                    || (!types.is_empty()
-                        && permanent.controller == item.controller
+                let receives = if recipient == exception {
+                    include_exception
+                } else {
+                    !types.is_empty()
+                        && permanent.controller == controller
                         && query.kinds(id) & 1 != 0
-                        && types.intersects(
-                            query.subtypes(id).creature_type_set(query.definition(id)),
-                        )))
-                .then(|| (recipient, Counters::of(kind, amount)))
+                        && types
+                            .intersects(query.subtypes(id).creature_type_set(query.definition(id)))
+                };
+                receives.then(|| (recipient, counters.clone()))
             })
             .collect();
         self.effect_counters(changes, replacements::ResumeMode::Program);

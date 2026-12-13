@@ -697,6 +697,13 @@ impl Game {
                     || subtype.is_some_and(|subtype| self.has_subtype(object.card, subtype)))
                 && !choice.selected[player.index()].contains(&object);
         }
+        let allowed_other_graveyard_card = || {
+            !choice.filter.other
+                || !self.state.resolving.as_ref().is_some_and(|resolution| {
+                    self.departed_source_in_graveyard(&resolution.item)
+                        .any(|id| id == object.card)
+                })
+        };
         if matches!(
             choice.kind,
             EffectChoiceKind::MoveOwnedGraveyardCard { .. }
@@ -713,6 +720,7 @@ impl Game {
             return match choice.kind {
                 EffectChoiceKind::MoveOwnedGraveyardCard { kinds, to_bottom } => {
                     (kinds == 0 || self.current_kinds(object.card) & kinds != 0)
+                        && allowed_other_graveyard_card()
                         && (to_bottom || !ability_world::CharacteristicWorld::graveyard_exile_prohibited(self, object.card))
                 }
                 _ => self.state.resolving.as_ref().and_then(|r| r.item.event_object.as_ref()).is_some_and(|e| {
@@ -735,11 +743,7 @@ impl Game {
                     || (!ability_world::CharacteristicWorld::graveyard_exile_prohibited(
                         self,
                         object.card,
-                    ) && (!choice.filter.other
-                        || !self.state.resolving.as_ref().is_some_and(|resolving| {
-                            self.departed_source_in_graveyard(&resolving.item)
-                                .any(|id| id == object.card)
-                        }))));
+                    ) && allowed_other_graveyard_card()));
         }
         if matches!(
             choice.kind.payment_kind(),
@@ -2472,6 +2476,10 @@ impl Game {
             kind,
             EffectChoiceKind::ExileCardFromAnyGraveyardRemember
                 | EffectChoiceKind::ExileFaceUpDisguiseCreatures
+                | EffectChoiceKind::MoveOwnedGraveyardCard {
+                    to_bottom: false,
+                    ..
+                }
         ) {
             self.state.resolving.as_mut().unwrap().remembered_objects = None;
         }
@@ -3708,12 +3716,9 @@ impl Game {
                             permission.cast_only = true;
                         }
                     } else {
-                        self.state
-                            .resolving
-                            .as_mut()
-                            .unwrap()
-                            .milled
-                            .push(event.after);
+                        let resolution = self.state.resolving.as_mut().unwrap();
+                        resolution.milled.push(event.after);
+                        resolution.remembered_objects = Some(vec![event.after].into());
                     }
                 }
                 moved
