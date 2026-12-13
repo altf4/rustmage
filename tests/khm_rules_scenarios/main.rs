@@ -2,6 +2,7 @@
 mod support;
 
 mod alrund;
+mod amulet;
 mod arcanist;
 mod attachments;
 mod boast;
