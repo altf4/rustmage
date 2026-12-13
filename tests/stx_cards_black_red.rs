@@ -3,6 +3,7 @@ use rustmage_core::{cards::*, engine::*};
 
 mod classroom;
 mod college_spells;
+mod combat_and_graveyards;
 mod green_interactions;
 mod modal_exile;
 mod red_payments;
