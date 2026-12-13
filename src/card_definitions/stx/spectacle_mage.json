@@ -4,7 +4,7 @@
   "oracle_id": "71920c05-7061-4ba5-8903-cffd3d2f85f4",
   "facts_sha256": "fe21d9076aab1bb2bbb2006d89bb68295548bf04e57f857c747d1cea77466a1b",
   "physical_metadata_sha256": "e665d2e3bdc18402c033530366a08624ffdfa84400a2bd844dbbb36e91109a6a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpectacleMage.java",
   "java_sha256": "1bc8dedfdd714e65055e33f50ab989dc2b6742cc430f1b5bb784103cc91e3549",

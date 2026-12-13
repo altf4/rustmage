@@ -4,7 +4,7 @@
   "oracle_id": "43832745-5d7d-4957-8e30-2072ad012564",
   "facts_sha256": "24652792831183e79e438668924b97a725bceef51373f1c148ba398a607b62f5",
   "physical_metadata_sha256": "8accf9e53bfa914f90544b5b3ae1d199f80aafbf7e4fe1319480650cf6086d5a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VelomachusLorehold.java",
   "java_sha256": "79ef60e62dec5d24761229dcb4385640852bb1458621a592a7ac644638ce5bef",

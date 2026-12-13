@@ -4,7 +4,7 @@
   "oracle_id": "5b8f0cdf-572d-4025-b930-79291f7c35be",
   "facts_sha256": "39880b612c7eb5b2abcd7cb5680b8ec5843a517eea13eb542d5461a4607d16bb",
   "physical_metadata_sha256": "c99aecde3ca187d0a834e186e33b9da8ca1f912c6ffbf6d8aa51a44b0faf0dcc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VanishingVerse.java",
   "java_sha256": "81a2f36f444c141eb63fea2d22f1dfefad682505049779ce8bd66ddea689375d",

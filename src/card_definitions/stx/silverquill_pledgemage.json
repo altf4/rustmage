@@ -4,7 +4,7 @@
   "oracle_id": "ff72b900-ce3c-4cc4-a50e-e501e17631ca",
   "facts_sha256": "37d68afb4819b0690481c127f8b526c5671db3b6e5fe8e309bd369fa1815f1fe",
   "physical_metadata_sha256": "eb499a08b3af5ff6485050dbe3668bff0ca02cd3bb817ba451548d894c3ecf62",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SilverquillPledgemage.java",
   "java_sha256": "af1625eedfb339b406cae0830a6e0ac4a2ca08cc03e35ce1cc414b4c6d42fdb3",

@@ -4,7 +4,7 @@
   "oracle_id": "50c477c1-8457-40f6-bba9-1a4ba0862178",
   "facts_sha256": "9d7e375d485ac9829ed26f0c18e18359c579fda5620d4e1e27c1113ee5908a1d",
   "physical_metadata_sha256": "4fb5a20b8aac872515e58a7f3bf01a142f2827604ea2da28a9daa0d742a3316f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OwlinShieldmage.java",
   "java_sha256": "b1213c98934930a1854b43c3dd4fff9759aaac1ee1c4d96e5194a790483df25c",

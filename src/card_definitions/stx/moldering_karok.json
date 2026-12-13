@@ -4,7 +4,7 @@
   "oracle_id": "5d95db27-53bb-4a20-9fb8-24998b03e767",
   "facts_sha256": "d3ca915a006b4e11b618caf35b83115ce49e55fe8148e024b89d3d443272a19c",
   "physical_metadata_sha256": "452532798640a20b2ffee00682dc2821d271d6e964337afc5afade7c591ae342",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MolderingKarok.java",
   "java_sha256": "a85814a367baf17326b55a6901bb6f7414075273b204d9d70b6948dd275ca58d",

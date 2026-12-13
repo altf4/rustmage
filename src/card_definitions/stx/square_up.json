@@ -4,7 +4,7 @@
   "oracle_id": "013a465b-7034-45fe-bf62-c3d273131ec5",
   "facts_sha256": "dfdf1c558ba850a1972aecf23513cfa910d72a2b929fcd1fe29fc0a9421bd61a",
   "physical_metadata_sha256": "f692505b12aa857c2a668b2e34f1e3d2ffa1a807752b845fa7957351de49dbaa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SquareUp.java",
   "java_sha256": "af9c96c4017f84f54f64b9409c45b2addc775573503e106acb5d4a5b4c20b490",

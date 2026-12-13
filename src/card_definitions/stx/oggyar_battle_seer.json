@@ -4,7 +4,7 @@
   "oracle_id": "645005dd-3438-4b88-bb19-561f9679a022",
   "facts_sha256": "ba411e572492a7dbc2a832d9cbd22dec4f8641b4122804f7afa7a32fac8674ce",
   "physical_metadata_sha256": "84731a8117f7c5a5a404c30e83e48e13fae42bd9887c0c4c38127db9dce78fd7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OggyarBattleSeer.java",
   "java_sha256": "c4353468d7e4f6b7cd00cf8a7ec192bde032e5fb517b2eb1eb63ea0acbed3424",

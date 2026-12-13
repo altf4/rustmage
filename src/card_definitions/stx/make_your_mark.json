@@ -4,7 +4,7 @@
   "oracle_id": "1c7ca399-7d85-452b-97c0-5d7f6c0eeb12",
   "facts_sha256": "c81f6f286cad4a90614d95d29645bb21c6b0153501788ca71680e833402d9d7a",
   "physical_metadata_sha256": "beeb224a71bb5f41ff9f9579c326e2ff22299819a9cbb47b27cab21c50247bd5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MakeYourMark.java",
   "java_sha256": "bfb21737d6a5b040a77627e84574ed4dcec958f9081e30b1a1dcef50f334c1b6",

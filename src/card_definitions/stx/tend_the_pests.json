@@ -4,7 +4,7 @@
   "oracle_id": "9ffce1d5-e29c-4dab-8b97-6b32655785d4",
   "facts_sha256": "da7dd31bdddf27243abe135e6f247d63ed5602133d28389360bcc12548b4fa9d",
   "physical_metadata_sha256": "1b3ea8ccb80df245d8fc141b37d7304310c597798d6963d02e46007ae2a81673",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TendThePests.java",
   "java_sha256": "612f644ac892b2cb99a7e6e9c187ac44f696f67feae138e9a70e71b339fbd2c6",

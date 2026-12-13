@@ -4,7 +4,7 @@
   "oracle_id": "8ee64f9d-54c4-4a75-a8ac-6bb0a060b960",
   "facts_sha256": "d051a42605a72d1ab6d9db634ca7e9004fe8c4f03839f95529f57f903024be02",
   "physical_metadata_sha256": "4d76adb41853d2b0623c5f31547bd696bb57f78be1cfcbec59e04a934eb602a0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RushedRebirth.java",
   "java_sha256": "32dc58b938d9a640621f1266925ca549eef4c05a24b984a6345451c0f7462b45",

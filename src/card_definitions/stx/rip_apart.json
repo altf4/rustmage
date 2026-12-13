@@ -4,7 +4,7 @@
   "oracle_id": "cbdbf18f-0180-4ade-a79e-1e644dd42d6f",
   "facts_sha256": "a5c38245d4fe9f3576d911e1363da1a7ee1fda92993e3fe2505478fe2fd54b87",
   "physical_metadata_sha256": "61f23832537adb8b990bc7ec8292beb6744a02c090cdc1ae04cd36c039e13ffe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RipApart.java",
   "java_sha256": "ad4f26088ccb699102c837bd5a078ed03bc08dfd10a1dcfd8854f2decebcd427",

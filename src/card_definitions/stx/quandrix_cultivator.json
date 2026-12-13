@@ -4,7 +4,7 @@
   "oracle_id": "73a63c92-6dce-4804-bcd4-3fcc942cf270",
   "facts_sha256": "4e57058818a066bbceb529ccbc45c3fd1693a85b66a5d0f79b6be775636305a0",
   "physical_metadata_sha256": "e074f49a20ef153126fedd826738f873d09c18f0ff61129c9b6d7a854e5acc93",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/q/QuandrixCultivator.java",
   "java_sha256": "852765ff152ef927aaf5eee9cad4d32b7b76d22e4b7711fbcd6441448d8b83a7",

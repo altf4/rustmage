@@ -4,7 +4,7 @@
   "oracle_id": "c5f5a234-c751-4976-a3e1-fbd52b3255c9",
   "facts_sha256": "4326abe90cc38cf1d2c659e7348125075147a8ae2b9f148ef3c70957eb105799",
   "physical_metadata_sha256": "50c280522e4bf0650bb4b0f8bcedcf63d4ebf049727c882b4f7248d475a476ce",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThrillingDiscovery.java",
   "java_sha256": "882126aeb2a2d72455ba4b01e38cb11357ec6ae79778136493c6f3aea5a70dbe",

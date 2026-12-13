@@ -4,7 +4,7 @@
   "oracle_id": "df9ab83c-850a-4be7-89cd-5122353081f6",
   "facts_sha256": "31db7822245083e827cc236cfbec154d3de134e9d72895b28d8f196f0f8cd08c",
   "physical_metadata_sha256": "93b1b61c044270222f72fcc2c5f8b94be89d15b1e8e14b5eb8fbaa99b4ae7fc7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SilverquillSilencer.java",
   "java_sha256": "5d192e52abe336750102192bb55fa7bcdf679c93dd94d001f2494c97d643ac51",

@@ -4,7 +4,7 @@
   "oracle_id": "544acde0-850d-4c4f-8389-e22930d87345",
   "facts_sha256": "99077ee1f3f6fc3f0285c408cbc32dc17c7c46b535576222a5e7b365eb5beb78",
   "physical_metadata_sha256": "a51e580a972e0a187434cc9561ae62ced18a4cd727b3bcb5283938b3fc426cbe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MortalitySpear.java",
   "java_sha256": "21e5f1ee117f2dd0c21133fadfaa2401ff74c662227b71718f48cd5d0221736a",

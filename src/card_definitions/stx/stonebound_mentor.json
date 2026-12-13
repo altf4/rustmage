@@ -4,7 +4,7 @@
   "oracle_id": "7c4b4dd4-4a80-436a-8526-5c58c1751ccd",
   "facts_sha256": "ce6f387253a4fba3f2206c579394b1449d8050fd0fee860e42e93ddb63160856",
   "physical_metadata_sha256": "b4cfc2fa9246302215c0c2d9a4d8a268bd5867210be99c7332ccfa5e4ca38ecc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StoneboundMentor.java",
   "java_sha256": "6b4a49991d2f8bad0ffb82c4d2a2352d56fed65a15d5b28063d3f341ff4eff33",

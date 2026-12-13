@@ -4,7 +4,7 @@
   "oracle_id": "30b03dda-409f-4615-b392-477d66eb49f4",
   "facts_sha256": "e68ee1cfe4d19cc5b55f1fed3f892938dbefeafd0bf310cf0c61c3e341123283",
   "physical_metadata_sha256": "4a2c58afd8b98de1770494cd1aac104d31e47426717edd953cd87b5e12a7a0f1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MaelstromMuse.java",
   "java_sha256": "9e25cdcb442ede04fb21c4c03030b32f8ad67b56684fe0985b4a1118aef14d55",
