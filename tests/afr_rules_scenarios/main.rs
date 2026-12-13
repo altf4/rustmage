@@ -10,6 +10,7 @@ mod bound_exile;
 mod class_rules;
 mod conditional_mana;
 mod combat_and_lands;
+mod combat_damage_life_threshold;
 mod copy_triggers;
 mod creature_lands;
 mod death_permissions;

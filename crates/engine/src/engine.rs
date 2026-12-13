@@ -14323,7 +14323,6 @@ impl Game {
         self.opposing_damage_to_you_or_permanent_triggers(events);
         self.source_combat_damage_player_or_battle_triggers(events);
         self.attached_combat_damage_player_or_battle_triggers(events);
-        self.controlled_combat_damage_cohort_triggers(events);
         self.controlled_spell_target_damage_triggers(events);
         self.controlled_spell_damage_triggers(events);
         self.controlled_spell_player_or_battle_damage_triggers(events);
@@ -14438,6 +14437,8 @@ impl Game {
             self.commit_life_gain(gain.player, gain.amount);
         }
         self.record_combat_and_excess_damage(events);
+        // Cohort guards see the actual life lost to this completed damage batch.
+        self.controlled_combat_damage_cohort_triggers(events);
         self.state.excess_damage_controllers |= results.excess_damage_controllers;
         if capture_damage && results.excess_damage_controllers != 0 {
             self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::ExcessControllers(
