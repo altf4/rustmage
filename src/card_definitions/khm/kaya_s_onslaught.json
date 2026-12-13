@@ -4,7 +4,7 @@
   "oracle_id": "230811bf-52e7-451e-96ec-9d57c864ac5d",
   "facts_sha256": "18073ce1e22bbf8536cac547686ed8096181fd658003b6a48f0a123b886e4982",
   "physical_metadata_sha256": "1a11aae7425da1c7cc3cc7b32f3dafaaad732e77098737f2eff17f7ce983af9f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KayasOnslaught.java",
   "java_sha256": "536286b4aaff23be925ff20aa3c171daeb1bae2c0ebdc722b10bceb9e3b5ecf4",
@@ -241,7 +241,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/foretell.rs",
   "scryfall_reference": {
     "scryfall_id": "f28e151f-b61b-486f-b7f8-7abde207c442",
     "set": "khm",

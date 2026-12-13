@@ -4,7 +4,7 @@
   "oracle_id": "90edaf33-d0ab-47e0-8f6a-6fba38286e6e",
   "facts_sha256": "cf76771c4011dc78a7e57889bd86f8d3b0bc27fa0550afdba39c2a53a79675c5",
   "physical_metadata_sha256": "76450815a6f9889d88f378369eab01bf26f8a9b90536a1ceba5751376c373e21",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SawItComing.java",
   "java_sha256": "203c08475137b4067858e534b5fedd3956c7d24a4d4565e7e0339da31248166a",
@@ -191,7 +191,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/foretell.rs",
   "scryfall_reference": {
     "scryfall_id": "877a1bb9-5eae-453a-bec0-a9de20ea6815",
     "set": "khm",

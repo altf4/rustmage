@@ -4,7 +4,7 @@
   "oracle_id": "ee05fc58-1356-4b2f-b9ce-bda8cc716aee",
   "facts_sha256": "cf36affb4232fc5733e3ee07dcc50be2f4118e9d395e0074d381e1bd04f79528",
   "physical_metadata_sha256": "4d6a720e06f6985109c25eba6862527b1fbd26f3f717632c84857cd000f5be28",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AuguryRaven.java",
   "java_sha256": "f9d3ecde834c0534bbd43233d3fd378db0ac67e340c58523a7f256a58efc9d63",
@@ -226,7 +226,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/foretell.rs",
   "scryfall_reference": {
     "scryfall_id": "a9947cfd-91d6-479e-a7f6-2a2050f020f3",
     "set": "khm",

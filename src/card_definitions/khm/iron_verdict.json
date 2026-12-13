@@ -4,7 +4,7 @@
   "oracle_id": "70528ca9-195c-49a5-9d83-d51df3b0591f",
   "facts_sha256": "fc002b8848de188f53a7731b3992021940e1b4c55ab5e09bc720fbb5b65d496c",
   "physical_metadata_sha256": "1b5618a6cd72ebe0d2a67ff0aa8410f6ac7ca591dfc754159b9f72d6f4bf6125",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IronVerdict.java",
   "java_sha256": "023e396b2d96f1f1b3a8b783c10fd2849d6c260589df4df4539419473517d6c7",
@@ -211,7 +211,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/foretell.rs",
   "scryfall_reference": {
     "scryfall_id": "2fb38f5b-a2c2-4b06-8c9c-9615475a43e7",
     "set": "khm",

@@ -4,7 +4,7 @@
   "oracle_id": "7d22e071-4af4-4182-b387-ecca873d00cc",
   "facts_sha256": "f1bcd3f94d3b2e554bd6a3def2e7aece34b347456b5605e625b7ef276b7299ff",
   "physical_metadata_sha256": "504ab2939f449122f0549ee0addf1e2222a1117ce50c32c954478dc24e5f7e11",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GodsHallGuardian.java",
   "java_sha256": "b965564951ff803320ea44b050e2ea1584c85895d2815f1b1e34220d1c0bb8ed",
@@ -221,7 +221,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/foretell.rs",
   "scryfall_reference": {
     "scryfall_id": "e8e645c8-90ac-4865-b441-e64251d6c9a8",
     "set": "khm",

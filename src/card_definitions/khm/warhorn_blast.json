@@ -4,7 +4,7 @@
   "oracle_id": "8106606c-9a1c-44b2-a9bf-3f189ce050ef",
   "facts_sha256": "9e02cd3fe908143ae9802696eac09e139a6902599e52898eacc2de224d70804f",
   "physical_metadata_sha256": "d256b4d8583c9200e36a019d9259407841abedf5c80d7b70dac9f4e00ecf24e1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WarhornBlast.java",
   "java_sha256": "ff2c72cadec81b41160f0356e3489aa78d5da453150f923b5e171916885fcc59",
@@ -196,7 +196,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/foretell.rs",
   "scryfall_reference": {
     "scryfall_id": "3fc98aff-edc0-4f78-ae4f-e08735c9e512",
     "set": "khm",

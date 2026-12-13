@@ -4,7 +4,7 @@
   "oracle_id": "495ebe60-f0e5-4f0f-9d99-b2c64c95dbf4",
   "facts_sha256": "2790e5c57c15d67820f6142b296f46c4fea62ec3a8a4991d973c56e047914ecf",
   "physical_metadata_sha256": "d0d8ccacbf254b2301ccc8c972083cab01927bb928386acb730d0aa2f31eaf06",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StarnheimUnleashed.java",
   "java_sha256": "4ca7e48d38dc188658e52a2ad196c986c88138fed11696b5909f88709e20697b",
@@ -426,7 +426,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/foretell.rs",
   "scryfall_reference": {
     "scryfall_id": "ea660d42-a441-48d8-98c1-00933cde94a4",
     "set": "khm",

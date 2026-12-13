@@ -4,7 +4,7 @@
   "oracle_id": "d7d2f701-77df-4169-bf98-0d51d6886e9b",
   "facts_sha256": "e52ae7db3ad1bccacb7bcf985264d241a90d805d9c77687166e656e22a6d5fbf",
   "physical_metadata_sha256": "89141d3e6913c15922dba366632ea201f5119997db5a7341b97c4e67b63de57c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BeholdTheMultiverse.java",
   "java_sha256": "cc26a1df2676ec6189c7a7ccaa7a9dc0406863470110f00f183c5da4e250f91b",
@@ -196,7 +196,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
-  "rules_tests": "tests/khm_cards_white_blue.rs",
+  "rules_tests": "tests/khm_cards_white_blue/foretell.rs",
   "scryfall_reference": {
     "scryfall_id": "27855a38-a682-4f97-ad22-ac625e86faec",
     "set": "khm",
