@@ -73,7 +73,7 @@ const SWEEP: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::CreateTokens {
-                token: Card::GrizzlyBears,
+                token: Card::from_catalogue_id(5472),
                 amount: 1,
                 tapped: false,
             },
