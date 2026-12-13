@@ -3275,6 +3275,7 @@ impl Game {
             Some((spell, subtypes))
         } else if self.state.objects.get(source.card as usize).is_some()
             && world.reference(source.card) == source
+            && world.object(source.card).zone != Zone::PhasedOut
         {
             Some((world.definition(source.card), world.subtypes(source.card)))
         } else {

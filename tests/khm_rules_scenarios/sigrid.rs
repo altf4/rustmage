@@ -368,3 +368,102 @@ fn eater_of_virtue_grants_the_exiled_bearers_qualified_protection_to_its_current
     assert_eq!(g.object_view(first).damage, 2);
     assert_eq!(g.object_view(donor).zone, Zone::Exile);
 }
+
+#[test]
+fn a_source_that_gains_god_after_payment_uses_its_predeparture_type_even_when_it_phases_out() {
+    const GRANT: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::Creature),
+            &[
+                Instruction::ChangeCreatureTypesUntilEndTurn {
+                    subject: Subject::Targets,
+                    types: &["God"],
+                    additional: true,
+                },
+                Instruction::Grow {
+                    subject: Subject::Targets,
+                    power: 3,
+                    toughness: 3,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &PROTECTED),
+        (Card::GoblinPiker, &GOD),
+        (Card::GiantGrowth, &GRANT),
+    ]);
+    let p = Player::P0;
+    for ability in [0, 1] {
+        let mut game = scenario(p);
+        let shielded = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+        let collateral = put(&mut game, p.other(), "Serra Angel", Zone::Battlefield);
+        let goblin = put(&mut game, p, "Goblin Piker", Zone::Battlefield);
+        let exact = game.object_ref(goblin);
+        assert!(!game.object_view(goblin).has_subtype("God"));
+        start(&mut game, goblin, ability);
+        if ability == 0 {
+            select(&mut game, shielded);
+        }
+        finish_payment(&mut game);
+        let checkpoint = game.snapshot();
+        for add_god in [false, true] {
+            for phase in [false, true] {
+                game.restore(&checkpoint).unwrap();
+                if add_god {
+                    let spell = put(&mut game, p, "Giant Growth", Zone::Hand);
+                    cast(&mut game, spell, Some(Target::Card(goblin)));
+                    passes(&mut game);
+                    assert!(game.object_view(goblin).has_subtype("God"));
+                    assert_eq!(game.stats(goblin).power, 5);
+                }
+                if phase {
+                    let march = put(&mut game, p, "March of Swirling Mist", Zone::Hand);
+                    act(&mut game, Action::AnnounceCast { card: march });
+                    act(&mut game, Action::ChooseX { value: 1 });
+                    if game.x_choice().is_some() {
+                        act(&mut game, Action::ChooseX { value: 0 });
+                    }
+                    select(&mut game, goblin);
+                    pay(&mut game);
+                    passes(&mut game);
+                    assert_eq!(game.object_ref(goblin), exact);
+                    assert_eq!(game.object_view(goblin).zone, Zone::PhasedOut);
+                    assert_eq!(
+                        game.state.stack.last().unwrap().source.unwrap().facts.power,
+                        2
+                    );
+                } else {
+                    let removal = put(&mut game, p, "Murder", Zone::Hand);
+                    cast(&mut game, removal, Some(Target::Card(goblin)));
+                    passes(&mut game);
+                    assert_ne!(game.object_ref(goblin), exact);
+                    assert_eq!(game.object_view(goblin).zone, Zone::Graveyard);
+                }
+                if ability == 0 {
+                    assert_eq!(
+                        game.item_target_matches(
+                            game.state.stack.last().unwrap(),
+                            TargetRule::Creature,
+                            Target::Card(shielded)
+                        ),
+                        !add_god
+                    );
+                }
+                let mut replay = game.clone();
+                settle(&mut replay);
+                settle(&mut game);
+                assert_eq!(game.snapshot(), replay.snapshot());
+                assert_eq!(
+                    game.object_view(shielded).damage,
+                    if add_god { 0 } else { 2 }
+                );
+                assert_eq!(
+                    game.object_view(collateral).damage,
+                    if ability == 1 { 2 } else { 0 }
+                );
+            }
+        }
+    }
+}

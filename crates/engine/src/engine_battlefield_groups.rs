@@ -621,16 +621,22 @@ impl Game {
     }
     pub(super) fn program_damage_source(&self, item: &SpellView) -> DamageSource {
         let source = item.source.expect("damage instruction requires a source");
+        let mut facts = source.facts;
         if self.object_ref(source.id) == source.object {
-            self.damage_source(source.id)
-        } else {
-            DamageSource {
-                facts: source.facts,
-                object: source.id,
-                reference: source.object,
-                controller: source.facts.controller,
-                keywords: item.source_keywords,
+            if self.state.objects[source.id as usize].zone != Zone::PhasedOut {
+                return self.damage_source(source.id);
             }
+            if let Some(last) = source.target_lki {
+                facts.colors = last.colors;
+                facts.controller = last.controller;
+            }
+        }
+        DamageSource {
+            facts,
+            object: source.id,
+            reference: source.object,
+            controller: facts.controller,
+            keywords: item.source_keywords,
         }
     }
     pub(super) fn damage_with_target_controller(

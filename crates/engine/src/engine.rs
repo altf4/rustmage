@@ -12923,7 +12923,7 @@ impl Game {
 
     /// Waiting abilities may reach the stack after their exact sources leave.
     /// Preserve event facts while retaining source targeting LKI.
-    pub(super) fn capture_waiting_source_types(&mut self, before: &ObjectView) {
+    pub(super) fn capture_waiting_source_types(&mut self, before: &ObjectView, phasing_out: bool) {
         let state = &mut self.state;
         for item in state
             .stack
@@ -12942,6 +12942,11 @@ impl Game {
             )
         {
             item.visit_with_captured_copies_mut(|packet| {
+                // Phasing skips the zone-change hooks that normally retain source types
+                // and keywords. Capture them before any permanent in the batch phases out.
+                if phasing_out && packet.remember_source_types_at_departure(before) {
+                    packet.source_keywords = before.keywords;
+                }
                 packet.remember_source_target_lki_at_departure(before);
             });
         }
@@ -13475,7 +13480,7 @@ impl Game {
                 .retain(|link| link.exiled != before.reference);
         }
         if before.zone == Zone::Stack {
-            self.capture_waiting_source_types(&before);
+            self.capture_waiting_source_types(&before, false);
             if let Some(index) = self.state.stack.iter().position(|spell| {
                 spell.kind == StackKind::Spell
                     && spell
@@ -13488,7 +13493,7 @@ impl Game {
         }
         if before.zone == Zone::Battlefield {
             self.capture_delayed_copy_source_departure(&before);
-            self.capture_waiting_source_types(&before);
+            self.capture_waiting_source_types(&before, false);
             self.forget_temporary_control(before.reference);
             self.forget_role(before.reference);
             self.forget_attachment_origin(before.reference);

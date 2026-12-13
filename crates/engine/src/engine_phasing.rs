@@ -61,7 +61,7 @@ impl Game {
         }
         self.capture_source_quantities(&before);
         for source in &before {
-            self.capture_waiting_source_types(source);
+            self.capture_waiting_source_types(source, true);
         }
         let control_watch = self.freeze_control_watch();
         let phased_defenders: Vec<_> = affected
