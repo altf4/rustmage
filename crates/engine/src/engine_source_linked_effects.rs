@@ -379,6 +379,7 @@ impl Game {
                     spend_any_mana: false,
                     spend_any_color: false,
                     cast_only: true,
+                    land_only: false,
                     exile_on_graveyard: false,
                     bottom_on_graveyard: false,
                     life_instead_of_mana: false,

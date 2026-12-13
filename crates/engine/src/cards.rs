@@ -3867,6 +3867,8 @@ pub enum Instruction {
     GrantExiledResultAnyColorCastTo(PlayerSet),
     /// Use this ability's exact, still-exiled source cohort as the next exile result.
     RememberSourceLinkedExiles,
+    /// Land faces of the remembered cards may be played while those exact cards remain exiled.
+    GrantExiledResultLandPlayWhileExiled,
     /// Allow casting the preceding exact exile results until the end of your next turn.
     GrantExiledResultCastUntilEndOfNextTurn,
     /// Allow a single ordinary instant or sorcery cast from the exact remembered

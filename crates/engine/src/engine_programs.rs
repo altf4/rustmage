@@ -9681,6 +9681,9 @@ impl Game {
                 Instruction::GrantExiledResultPlay { next_turn } => {
                     self.grant_exiled_result_play(item.controller, next_turn, None);
                 }
+                Instruction::GrantExiledResultLandPlayWhileExiled => {
+                    self.grant_remembered_exile_land_play(item.controller);
+                }
                 Instruction::GrantExiledResultPlayWithFreeSubtype(subtype) => {
                     self.grant_exiled_result_play(item.controller, false, Some(subtype));
                 }

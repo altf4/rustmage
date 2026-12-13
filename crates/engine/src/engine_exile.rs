@@ -28,6 +28,8 @@ pub struct ExilePlayPermission {
     /// A cast permission never authorizes a land play.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cast_only: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub land_only: bool,
     pub exile_on_graveyard: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub bottom_on_graveyard: bool,
@@ -198,6 +200,7 @@ impl Game {
         let object = self.object_ref(card);
         self.state.exile_permissions.iter().any(|p| {
             p.play_surcharge.is_none()
+                && !p.land_only
                 && !p.life_instead_of_mana
                 && !p.without_paying_mana_cost
                 && !p.airbend
@@ -262,6 +265,25 @@ impl Game {
     pub(super) fn can_play_exiled_land(&self, player: Player, card: CardId) -> bool {
         self.can_play_exiled_land_independently(player, card)
             || self.linked_exile_play(player, card).is_some()
+    }
+    pub(super) fn grant_remembered_exile_land_play(&mut self, player: Player) {
+        let cards = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        for object in cards {
+            let card = self.state.objects[object.card as usize].card;
+            let has_land_face = card.is_land()
+                || !card.transforming_double_face()
+                    && card.back_face().is_some_and(|back| back.is_land());
+            if has_land_face
+                && let Some(permission) = self.grant_exile_play_permission_with_expiry(
+                    player,
+                    object,
+                    None,
+                    ExilePlayExpiry::WhileExiled,
+                )
+            {
+                permission.land_only = true;
+            }
+        }
     }
     pub(super) fn can_play_exiled_land_independently(&self, player: Player, card: CardId) -> bool {
         self.can_play_foreign_stash(player, card)
@@ -801,6 +823,7 @@ impl Game {
                 spend_any_mana: false,
                 spend_any_color: false,
                 cast_only: false,
+                land_only: false,
                 exile_on_graveyard: false,
                 bottom_on_graveyard: false,
                 life_instead_of_mana: false,
@@ -1711,6 +1734,7 @@ impl Game {
                 spend_any_mana: false,
                 spend_any_color: false,
                 cast_only,
+                land_only: false,
                 exile_on_graveyard: false,
                 bottom_on_graveyard,
                 life_instead_of_mana: false,
@@ -1906,6 +1930,7 @@ impl Game {
                     spend_any_mana: false,
                     spend_any_color: false,
                     cast_only: false,
+                    land_only: false,
                     exile_on_graveyard: false,
                     bottom_on_graveyard: false,
                     life_instead_of_mana: false,
@@ -2141,6 +2166,7 @@ impl Game {
                 spend_any_mana: false,
                 spend_any_color: false,
                 cast_only: true,
+                land_only: false,
                 exile_on_graveyard: false,
                 bottom_on_graveyard: false,
                 life_instead_of_mana: false,

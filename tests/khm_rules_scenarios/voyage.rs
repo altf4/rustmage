@@ -46,6 +46,153 @@ const COUNTER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const VEHICLE_OBSERVER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::ControlledSubtypes(&["Vehicle"]),
+            combat_only: true,
+            opponent_only: false,
+            one_or_more: false,
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::ExileTopLibraryRemember {
+                players: PlayerSet::DamagedPlayer,
+                amount: AmountValue::DamageEventAmount,
+            },
+            Instruction::GrantExiledResultLandPlayWhileExiled,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn reach(game: &mut Game, stop: impl Fn(&Game) -> bool) {
+    for _ in 0..72 {
+        if stop(game) {
+            return;
+        }
+        match game.state.pending {
+            Pending::Priority => act(game, Action::Pass),
+            Pending::Attackers => act(game, Action::FinishAttackers),
+            Pending::Blockers => act(game, Action::FinishBlockers),
+            Pending::OrderTriggers { .. } => {
+                choose(game, |a| matches!(a, Action::PutTrigger { .. }))
+            }
+            Pending::Damage => {
+                let range = game.damage_assignment_range().unwrap();
+                act(
+                    game,
+                    Action::AssignDamage {
+                        target: range.target,
+                        amount: range.maximum,
+                    },
+                );
+            }
+            _ => panic!("unexpected pending choice {:?}", game.state.pending),
+        }
+    }
+    panic!("expected turn boundary");
+}
+
+#[test]
+fn each_vehicle_combat_hit_grants_only_land_faces_and_only_at_ordinary_land_timing() {
+    let rules =
+        fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &VEHICLE_OBSERVER)]);
+    rules.pair_faces(Card::Divination, Card::from_name("Tranquil Cove").unwrap());
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(p);
+    let observer = put(&mut game, p, "Short Bow", Zone::Battlefield);
+    let walker = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let mut vehicles = vec![];
+    for _ in 0..2 {
+        let rider = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+        let bike = put(&mut game, p, "High-Speed Hoverbike", Zone::Battlefield);
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: bike,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        let object = game.object_ref(rider);
+        act(&mut game, Action::ChooseCrewer { object });
+        act(&mut game, Action::FinishCrew);
+        if game
+            .legal_actions()
+            .iter()
+            .any(|a| matches!(a, Action::PayCosts { .. }))
+        {
+            pay(&mut game);
+        }
+        settle(&mut game);
+        assert_eq!(stats(&game, bike), (2, 2));
+        vehicles.push(bike);
+    }
+    let spell = put(&mut game, q, "Shock", Zone::Library);
+    let modal = put(&mut game, q, "Divination", Zone::Library);
+    let land = put(&mut game, q, "Forest", Zone::Library);
+    let stale = put(&mut game, q, "Island", Zone::Library);
+    reach(&mut game, |g| g.state.pending == Pending::Attackers);
+    for attacker in [vehicles[0], vehicles[1], walker] {
+        act(&mut game, Action::Attack { card: attacker });
+    }
+    act(&mut game, Action::FinishAttackers);
+    reach(&mut game, |g| {
+        g.state.stack.len() == 2 && g.state.pending == Pending::Priority
+    });
+    assert_eq!(game.state.players[q.index()].life, 14);
+    for hit in &game.state.stack {
+        assert_eq!(hit.source.unwrap().id, observer);
+        assert_eq!(hit.damage_event.as_ref().unwrap().amount, 2);
+    }
+    pair(&mut game);
+    assert_eq!(game.object_view(stale).zone, Zone::Exile);
+    assert_eq!(game.object_view(land).zone, Zone::Exile);
+    assert_eq!(game.object_view(modal).zone, Zone::Library);
+    game.move_object(observer, Zone::Graveyard);
+    pair(&mut game);
+    for card in [stale, land, modal, spell] {
+        assert_eq!(game.object_view(card).zone, Zone::Exile);
+    }
+    assert_eq!(game.observe(q).exile_permissions.len(), 3);
+    assert!(
+        game.observe(q)
+            .exile_permissions
+            .iter()
+            .all(|permission| permission.land_only && permission.player == p)
+    );
+    reject(&mut game, Action::PlayLandBack { card: modal });
+    let old = game.object_ref(stale);
+    game.move_object(stale, Zone::Hand);
+    game.move_object(stale, Zone::Exile);
+    assert_ne!(old, game.object_ref(stale));
+    reach(&mut game, |g| {
+        g.state.step == Step::Main2 && g.state.pending == Pending::Priority
+    });
+    game.state.players[p.index()].mana = [8; 6];
+    for card in [spell, modal] {
+        reject(&mut game, Action::AnnounceExile { card });
+    }
+    reject(&mut game, Action::PlayLand { card: stale });
+    replay(&mut game, Action::PlayLand { card: land });
+    assert_eq!(game.object_view(land).controller, p);
+    reject(&mut game, Action::PlayLandBack { card: modal });
+    let turn = game.state.turn;
+    reach(&mut game, |g| {
+        g.state.turn > turn
+            && g.state.active == p
+            && g.state.step == Step::Main1
+            && g.state.pending == Pending::Priority
+    });
+    replay(&mut game, Action::PlayLandBack { card: modal });
+    assert_eq!(game.object_view(modal).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(modal).controller, p);
+    assert_ne!(game.object_view(modal).kinds & 2, 0);
+}
+
 fn replay(game: &mut Game, action: Action) {
     let saved = game.snapshot();
     let mut indexed = game.clone();
