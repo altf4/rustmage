@@ -7059,6 +7059,8 @@ pub enum Instruction {
     SearchHandAndOrLibrary(SearchFilter),
     /// Choose one or more of your graveyard, hand, and library for one battlefield result.
     SearchGraveyardHandAndOrLibrary(SearchFilter),
+    /// The found card enters attached to this ability's exact source.
+    SearchGraveyardHandAndOrLibraryAttachedToSource(SearchFilter),
     /// Optionally search any of your graveyard, hand and library for one of each name.
     /// Put the chosen cards onto the battlefield together, then shuffle if you searched the library.
     SearchGraveyardHandLibraryForNames([&'static str; 2]),

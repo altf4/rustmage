@@ -12,6 +12,7 @@ enum Selection {
     One {
         filter: SearchFilter,
         object: Option<ObjectRef>,
+        attach_to: Option<ObjectRef>,
     },
     Names {
         names: [&'static str; 2],
@@ -63,6 +64,7 @@ impl Game {
         player: Player,
         filter: SearchFilter,
         include_graveyard: bool,
+        attach_to: Option<ObjectRef>,
     ) {
         self.begin_hand_library_search(
             player,
@@ -70,6 +72,7 @@ impl Game {
             Selection::One {
                 filter,
                 object: None,
+                attach_to,
             },
         );
     }
@@ -199,7 +202,7 @@ impl Game {
                 continue;
             }
             let selectable = match s.selection {
-                Selection::One { filter, object } => {
+                Selection::One { filter, object, .. } => {
                     object != Some(self.object_ref(id))
                         && self.card_search_filter_matches(filter, s.player, id)
                 }
@@ -260,6 +263,10 @@ impl Game {
         if searched_library {
             self.library_searched(s.player);
         }
+        let attach_to = match s.selection {
+            Selection::One { attach_to, .. } => attach_to,
+            Selection::Names { .. } => None,
+        };
         let moves = selected
             .into_iter()
             .flatten()
@@ -268,7 +275,12 @@ impl Game {
                 self.state.objects[r.card as usize].card.kind_mask() & (1 | 2 | 16 | 32 | 64 | 256)
                     != 0
             })
-            .map(|r| self.entry_move(r.card, Zone::Battlefield, false))
+            .map(|r| {
+                let mut movement = self.entry_move(r.card, Zone::Battlefield, false);
+                movement.specified_attachment =
+                    attach_to.map(entries::EntryAttachmentTarget::Permanent);
+                movement
+            })
             .collect();
         self.stage_entries(moves, searched_library.then_some(s.player));
         self.run_program();

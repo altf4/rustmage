@@ -13756,10 +13756,25 @@ impl Game {
                     return;
                 }
                 Instruction::SearchHandAndOrLibrary(filter)
-                | Instruction::SearchGraveyardHandAndOrLibrary(filter) => {
+                | Instruction::SearchGraveyardHandAndOrLibrary(filter)
+                | Instruction::SearchGraveyardHandAndOrLibraryAttachedToSource(filter) => {
                     let include_graveyard =
-                        matches!(instruction, Instruction::SearchGraveyardHandAndOrLibrary(_));
-                    self.start_hand_library_search(item.controller, filter, include_graveyard);
+                        !matches!(instruction, Instruction::SearchHandAndOrLibrary(_));
+                    let attach_to = matches!(
+                        instruction,
+                        Instruction::SearchGraveyardHandAndOrLibraryAttachedToSource(_)
+                    )
+                    .then(|| {
+                        item.source
+                            .expect("attachment search requires a source")
+                            .object
+                    });
+                    self.start_hand_library_search(
+                        item.controller,
+                        filter,
+                        include_graveyard,
+                        attach_to,
+                    );
                     return;
                 }
                 Instruction::SearchGraveyardHandLibraryForNames(names) => {

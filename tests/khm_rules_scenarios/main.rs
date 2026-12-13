@@ -29,6 +29,7 @@ mod provoke;
 mod pyre;
 mod raven;
 mod reidane;
+mod runed_crown;
 mod saga_effects;
 mod saga_powers;
 mod search_top;
