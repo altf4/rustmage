@@ -51,6 +51,38 @@ impl Game {
             self.assign_static_source_timestamp(source);
             return;
         }
+        let recorded = self.state.roles.as_ref().is_some_and(|r| {
+            r.ability_timestamps
+                .iter()
+                .any(|entry| entry.source == source)
+        });
+        if !recorded
+            && self.state.attachment_sources.iter().any(|&id| {
+                let aura = &self.state.objects[id as usize];
+                aura.attached_to == Some(source)
+                    && aura.card.static_ability_groups().iter().any(|group| {
+                        group.fragments.iter().any(|fragment| {
+                            matches!(
+                                fragment,
+                                crate::cards::StaticAbilityFragment::EnchantedEquipmentGrantsBonus(
+                                    _
+                                )
+                            )
+                        })
+                    })
+            })
+        {
+            // Equipment with only activated abilities first needs an object timestamp
+            // when an attached Aura gives it a static effect and it is re-equipped.
+            self.state
+                .roles
+                .get_or_insert_default()
+                .ability_timestamps
+                .push(ability_timeline::AbilitySourceTimestampView {
+                    source,
+                    timestamp: 0,
+                });
+        }
         if !self.state.roles.as_ref().is_some_and(|r| {
             r.live_static.iter().any(|e| e.source == source)
                 || r.ability_timestamps.iter().any(|e| e.source == source)

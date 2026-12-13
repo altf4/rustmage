@@ -1631,6 +1631,7 @@ impl Game {
                     | TriggerCondition::SelfBecomesBlockedByCreature
                     | TriggerCondition::SelfBecomesBlocked
                     | TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
+                    | TriggerCondition::EquippedCreatureBecomesBlocked
                     | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureBecomesBlocked
                     | TriggerCondition::ControlledCreatureAttacks
@@ -4592,6 +4593,7 @@ impl Game {
                         matches!(
                             ability.condition.event(),
                             TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
+                                | TriggerCondition::EquippedCreatureBecomesBlocked
                                 | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                                 | TriggerCondition::ControlledCreatureBecomesBlocked
                         )
@@ -4601,14 +4603,23 @@ impl Game {
             .collect();
         for source in sources {
             for (index, ability) in source.trigger_templates() {
-                if ability.condition.event()
-                    == TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
-                {
+                let event = ability.condition.event();
+                if matches!(
+                    event,
+                    TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
+                        | TriggerCondition::EquippedCreatureBecomesBlocked
+                ) {
                     for &id in newly_blocked {
                         let object = self.object_ref(id);
-                        if (object == source.reference || source.attached_to == Some(object))
-                            && self.queue_trigger(&source, index)
-                        {
+                        let matches = match event {
+                            TriggerCondition::EquippedCreatureBecomesBlocked => {
+                                ability_world::CharacteristicWorld::equipment_attached_to(
+                                    self, source.id, object,
+                                )
+                            }
+                            _ => object == source.reference || source.attached_to == Some(object),
+                        };
+                        if matches && self.queue_trigger(&source, index) {
                             self.bind_trigger_damage_actor(object);
                             let trigger = self.state.pending_triggers.last_mut().unwrap();
                             // The opponent of the attacking player defends players, planeswalkers, and battles.

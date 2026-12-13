@@ -273,6 +273,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
                     | TriggerCondition::OpponentCreatureBlocksSmall
                     | TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
+                    | TriggerCondition::EquippedCreatureBecomesBlocked
                     | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureBecomesBlocked
                     | TriggerCondition::ControlledEquippedCreatureAttacks
@@ -724,6 +725,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | crate::cards::StaticAbilityFragment::AttachmentToxic(_)
                             | crate::cards::StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
+                            | crate::cards::StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
                             | crate::cards::StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
                             | crate::cards::StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                             | crate::cards::StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }

@@ -173,6 +173,7 @@ impl Card {
                             | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
                             | StaticAbilityFragment::AttachmentKeywords(..)
                             | StaticAbilityFragment::AttachmentConditionalBonus { .. }
+                            | StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
                             | StaticAbilityFragment::AttachmentEntryTurnKeywords(..)
                             | StaticAbilityFragment::AttachmentAttackingKeywords(..)
                             | StaticAbilityFragment::AdditionalTriggers {

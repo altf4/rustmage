@@ -11,6 +11,7 @@ pub(super) enum GrantedAbilityKind {
     LinkedExileActivations,
     PlaneswalkerAttackLimit,
     EquippedCreatureDeathMultiplier,
+    EquippedCreatureBonus,
     LookAtLibraryTop,
     ProtectionFromSubtype(&'static str),
 }
@@ -143,6 +144,11 @@ pub(super) enum LayerSixAction {
     SelfGrantedMana {
         acquisition: u64,
         mana: GrantedManaAbility,
+    },
+    EquippedCreatureBonus {
+        equipment: CardId,
+        acquisition: GrantedAbilityKey,
+        keywords: Keywords,
     },
     RemoveAndGrant(Vec<LayerSixGrant>),
     /// CR305.7 removes rules-text/copiable abilities, but not grants from other effects.
@@ -338,9 +344,18 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 } => Some((source, acquisition)),
                 _ => None,
             };
+            let equipment_grant = match effect.action {
+                LayerSixAction::EquippedCreatureBonus {
+                    equipment,
+                    acquisition,
+                    ..
+                } => Some((equipment, acquisition)),
+                _ => None,
+            };
             let Some(source) = effect
                 .provider
                 .or_else(|| acquired.map(|(source, _)| source))
+                .or_else(|| equipment_grant.map(|(equipment, _)| equipment))
             else {
                 continue;
             };
@@ -352,12 +367,20 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                     && other.recipients.contains(&source)
                     && match other.action {
                         LayerSixAction::Remove | LayerSixAction::RemoveAndGrant(_) => true,
-                        LayerSixAction::RemovePrintedAndGrant(_) => acquired.is_none(),
+                        LayerSixAction::RemovePrintedAndGrant(_) => {
+                            acquired.is_none() && equipment_grant.is_none()
+                        }
                         LayerSixAction::GrantSelf(timestamp) => {
                             acquired.is_some_and(|(_, acquisition)| timestamp == acquisition)
                         }
                         _ => false,
                     };
+                let gains_static_ability = equipment_grant.is_some_and(|(equipment, grant)| {
+                    other
+                        .grants()
+                        .iter()
+                        .any(|row| row.recipient == equipment && row.abilities.contains(&grant))
+                });
                 let donor_dependency = match &effect.action {
                     LayerSixAction::InheritActivations {
                         donors: observed,
@@ -376,7 +399,8 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                             &objects[row.recipient as usize],
                         )
                 });
-                if source_dependency || donor_dependency || toxic_dependency {
+                if source_dependency || gains_static_ability || donor_dependency || toxic_dependency
+                {
                     dependencies[i].push(j);
                 }
             }
@@ -384,6 +408,20 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         let next = next_effect(&pending, &dependencies, &times);
         let effect = &effects[next];
         pending[next] = false;
+        if let LayerSixAction::EquippedCreatureBonus {
+            equipment,
+            acquisition,
+            keywords,
+        } = effect.action
+        {
+            if objects[equipment as usize].grants.contains(&acquisition) {
+                started[next] = true;
+                for &recipient in &effect.recipients {
+                    objects[recipient as usize].grant_keywords(keywords);
+                }
+            }
+            continue;
+        }
         started[next] = true;
         if let LayerSixAction::InheritActivations {
             line,
@@ -504,6 +542,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 | LayerSixAction::RemoveKeywordsAndGrant { .. }
                 | LayerSixAction::InheritActivations { .. }
                 | LayerSixAction::SelfGrantedMana { .. }
+                | LayerSixAction::EquippedCreatureBonus { .. }
                 | LayerSixAction::SelfGrantedKeywords { .. } => unreachable!(),
                 LayerSixAction::RemoveSubtypeMana => {
                     object.mana.retain(|ability| !ability.subtype_derived);

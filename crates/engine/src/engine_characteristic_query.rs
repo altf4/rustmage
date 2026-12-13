@@ -747,6 +747,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         let mut stats = self.self_granted_equipment_bonus(id);
         let evaluation = self.evaluation.as_ref();
+        if let Some(evaluation) = evaluation {
+            stats += evaluation.equipped_creature_bonus(id);
+        }
         let scale = |value: Stats, count: i128| Stats {
             power: value
                 .power
@@ -1765,6 +1768,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         _ => None,
                     },
                     static_rule: match grant.kind {
+                        ability_order::GrantedAbilityKind::EquippedCreatureBonus => {
+                            Some(ability_evaluation::GrantedStaticRule::EquippedCreatureBonus)
+                        }
                         ability_order::GrantedAbilityKind::EquippedCreatureDeathMultiplier => Some(
                             ability_evaluation::GrantedStaticRule::EquippedCreatureDeathMultiplier,
                         ),

@@ -892,6 +892,8 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         bonus: EquipmentSpec,
     },
+    /// Give enchanted Equipment a static ability modifying the creature it equips.
+    EnchantedEquipmentGrantsBonus(EquipmentSpec),
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,

@@ -11474,6 +11474,8 @@ pub enum TriggerCondition {
     SelfBecomesBlocked,
     /// Once for each newly blocked attacker that is this source or the creature it equips.
     SourceOrEquippedCreatureBecomesBlocked,
+    /// The object wearing this Equipment becomes blocked, once for all its blockers.
+    EquippedCreatureBecomesBlocked,
     /// One event for each controlled attacker of this subtype newly blocked.
     ControlledSubtypeBecomesBlocked(&'static str),
     ControlledCreatureBecomesBlocked,

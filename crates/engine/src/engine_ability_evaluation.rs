@@ -7,7 +7,7 @@ use super::ability_order::{
 };
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{AbilityLayer, StaticAbilityFragment};
+use crate::cards::{AbilityLayer, EquipmentSpec, StaticAbilityFragment};
 
 /// One live qualifier for actual, full-layer, and projected funding queries.
 pub(super) fn controlled_subtype_keywords<W: CharacteristicWorld + ?Sized>(
@@ -51,9 +51,21 @@ pub(super) struct EvaluatedAbilityGroup {
 pub(super) struct AbilityEvaluation {
     pub result: LayerSixResult,
     pub groups: Vec<EvaluatedAbilityGroup>,
+    /// Layer-seven portions of static abilities acquired by Equipment.
+    equipped_bonuses: Vec<(CardId, usize, Stats)>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl AbilityEvaluation {
+    pub fn equipped_creature_bonus(&self, recipient: CardId) -> Stats {
+        let mut total = Stats::default();
+        for &(bearer, effect, stats) in &self.equipped_bonuses {
+            if bearer == recipient && self.result.started[effect] {
+                total += stats;
+            }
+        }
+        total
+    }
+
     pub fn group_available(&self, source: ObjectRef, group: usize) -> bool {
         let row = self
             .groups
@@ -79,6 +91,39 @@ pub(super) fn timestamp<W: CharacteristicWorld + ?Sized>(world: &W, source: Obje
                 .map(|row| row.timestamp)
         })
         .expect("layer6 static provider has a shared entry/attachment timestamp")
+}
+
+fn equipped_creature_effect<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    grant: &LayerSixGrant,
+    bonus: EquipmentSpec,
+) -> Option<(CardId, LayerSixEffect)> {
+    let equipment = world.reference(grant.recipient);
+    let bearer = world.object(equipment.card).attached_to?;
+    if !world.attached(equipment, bearer.card) || world.kinds(bearer.card) & 1 == 0 {
+        return None;
+    }
+    let acquisition = grant.abilities[0];
+    // CR 613.7a: the granted static ability uses the later of its source's
+    // current timestamp and the timestamp of the granting effect.
+    let equipment_time = world.roles().and_then(|roles| {
+        roles.ability_timestamps.iter().find(|row| row.source == equipment).map(|row| row.timestamp)
+    }).or_else(|| {
+        world.temporary_copy_rows_state().as_ref()?.iter()
+            .find(|row| row.object == equipment)?.layers.last()
+            .map(|layer| layer.value.provider_timestamp)
+    });
+    Some((bearer.card, LayerSixEffect {
+        provider: None,
+        started_earlier: false,
+        timestamp: equipment_time.unwrap_or(0).max(acquisition.timestamp),
+        recipients: vec![bearer.card],
+        action: LayerSixAction::EquippedCreatureBonus {
+            equipment: equipment.card,
+            acquisition,
+            keywords: bonus.keywords,
+        },
+    }))
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn grant_fragment<W: CharacteristicWorld + ?Sized>(
@@ -113,6 +158,16 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
     };
     let activated = |index| key(GrantedAbilityKind::ActivatedTemplate(index));
     let triggered = |index| key(GrantedAbilityKind::TriggeredTemplate(index));
+    if let StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_) = fragment {
+        return (world.attached(source, id) && world.is_equipment(id)).then(|| LayerSixGrant {
+            recipient: id,
+            toxic: 0,
+            requires_toxic: false,
+            keywords: Keywords::NONE,
+            abilities: vec![key(GrantedAbilityKind::EquippedCreatureBonus)],
+            mana: Vec::new(),
+        });
+    }
     let toxic = match *fragment {
         StaticAbilityFragment::OtherControlledSubtypeToxic { subtype, amount }
             if own
@@ -926,6 +981,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                     group.fragments.iter().any(|fragment| matches!(
                         fragment,
                         StaticAbilityFragment::SourceEntryModeActivation { .. }
+                            | StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
                             | StaticAbilityFragment::ControlledCreatureCounterRule { .. }
                             | StaticAbilityFragment::SourceMaxSpeedActivation(_)
                             | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
@@ -1039,6 +1095,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     let game = world.game();
     let mut effects = Vec::new();
     let mut groups = Vec::new();
+    let mut equipped_bonuses = Vec::new();
     let objects = game
         .state
         .objects
@@ -1200,6 +1257,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
                         | StaticAbilityFragment::AttachmentKeywords(..)
                         | StaticAbilityFragment::AttachmentConditionalBonus { .. }
+                        | StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
                         | StaticAbilityFragment::AttachmentEntryTurnKeywords(..)
                         | StaticAbilityFragment::AttachmentAttackingKeywords(..)
                         | StaticAbilityFragment::AdditionalTriggers {
@@ -1370,6 +1428,12 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                                     timestamp: time,
                                 },
                             ) {
+                                if let StaticAbilityFragment::EnchantedEquipmentGrantsBonus(bonus) = fragment
+                                    && let Some((bearer, effect)) = equipped_creature_effect(world, &row, *bonus)
+                                {
+                                    equipped_bonuses.push((bearer, effects.len(), bonus.stats));
+                                    effects.push(effect);
+                                }
                                 rows.push(row);
                             }
                         }
@@ -1685,6 +1749,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     let mut evaluation = AbilityEvaluation {
         result: apply_layer_six(world, objects, &effects),
         groups,
+        equipped_bonuses,
     };
     apply_rule_effects(world, &mut evaluation);
     evaluation
@@ -1761,6 +1826,7 @@ pub(super) fn apply_rule_effects<W: CharacteristicWorld + ?Sized>(
 pub enum GrantedStaticRule {
     PlaneswalkerAttackLimit,
     EquippedCreatureDeathMultiplier,
+    EquippedCreatureBonus,
     LookAtLibraryTop,
     ProtectionFromSubtype(&'static str),
 }
