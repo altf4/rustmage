@@ -4,7 +4,7 @@
   "oracle_id": "73c44cf5-a601-4625-9550-e722fba2ec0b",
   "facts_sha256": "a0070b8cf04186a2c4ad7008d920ed43b690c406a8b00891569eff8ed999a18b",
   "physical_metadata_sha256": "5e1d53fd3fc0a5d1d0f04b1f4e2dd13372eeef8e8aeedee9e86470c25dea5198",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TanazirQuandrix.java",
   "java_sha256": "4c7b5c205ba5189756f9c9b8e37256aa40fca11f01a40c9461d8fa22732ca4e4",

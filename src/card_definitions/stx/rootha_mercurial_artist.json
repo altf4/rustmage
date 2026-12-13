@@ -4,7 +4,7 @@
   "oracle_id": "3735559f-efe5-43ad-9b3e-3ef127c0ceda",
   "facts_sha256": "f4cdebe6886530454f60531ea1418d1da932fea74977f774e63116ad110b89a9",
   "physical_metadata_sha256": "f0c76a2cfc7889b934795a259d09ea98f4b2103cc69977cbafa7ad71f9f3d686",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RoothaMercurialArtist.java",
   "java_sha256": "efb34432fa61152ee7e778d4968641192059ee8b5dbb1af8997f871287ffd9f9",

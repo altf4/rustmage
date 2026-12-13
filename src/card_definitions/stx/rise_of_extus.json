@@ -4,7 +4,7 @@
   "oracle_id": "810f2b50-59c7-490a-8e6a-00f982cd16a0",
   "facts_sha256": "d559d2321d51efe1625f6e8535d93f3603c4cfa33fb0cf65b9a20bb3fb14f149",
   "physical_metadata_sha256": "9ab459b922706196358f82510cf26ac693be1df632539b8a5094196756225230",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RiseOfExtus.java",
   "java_sha256": "e933c22715644203a42c68fe5b96d52163202238da19baaa2403ed1caf479741",

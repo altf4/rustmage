@@ -4,7 +4,7 @@
   "oracle_id": "28b64167-b7ea-4b4f-8434-061298050366",
   "facts_sha256": "92576b609f1984069aad047e1e7d58c00f56c6ce6de4ada881de5c5f6e72756f",
   "physical_metadata_sha256": "8f624127af5e946938df026fcb49686efb7ab7d2e82a13cff3376e4947cfa252",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/q/QuintoriusFieldHistorian.java",
   "java_sha256": "b6e6406ee426ab66207f697db225de75aa83e0375a7989f825648dbbf3da2095",

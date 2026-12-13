@@ -4,7 +4,7 @@
   "oracle_id": "8f5ef838-839a-4eb0-8d65-c8c8def0a233",
   "facts_sha256": "3d6a78b836497cd71fc520562b3af0cb848cf551676f3e54f1b575f59956aa90",
   "physical_metadata_sha256": "3cf04522db8508aea524be782a4bfc59584a38a01955121b6828f228867aa291",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RadiantScrollwielder.java",
   "java_sha256": "d2e5b4f88aabfd1d447df9ebf42f1f411b4bedb5619e35e34f9ee4aca6752667",

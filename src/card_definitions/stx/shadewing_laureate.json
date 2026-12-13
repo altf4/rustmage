@@ -4,7 +4,7 @@
   "oracle_id": "53a17d4f-cdbc-4669-a30e-5d5a334cc3c0",
   "facts_sha256": "214eac27f987a59aa7bd0ae1983bfdfa23c127acf4b0970dba3f28f18a4e8ecd",
   "physical_metadata_sha256": "66f07baaecf3bfbc2f3651d983c5339ba97964c4bd3d3ba8d9bd4ee97671853f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShadewingLaureate.java",
   "java_sha256": "de9db575e765f999d5fa651ab7ac3ad00c14b087a872fddb43509f62e80a1157",

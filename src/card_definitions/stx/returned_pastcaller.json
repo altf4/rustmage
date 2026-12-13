@@ -4,7 +4,7 @@
   "oracle_id": "58b9f933-7b13-4335-996c-4722ab9e08b2",
   "facts_sha256": "c63ef04422f823164412e9427497f35e1b8d2a920dc8438da00470c379922b65",
   "physical_metadata_sha256": "ef3a22b56cc6455a39c9873f729bee30104ac15b9b48de04e408f5da9ad3d934",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReturnedPastcaller.java",
   "java_sha256": "4002db3c9061e70922594877c1891c60c1df835b4a1da152ae28c22316257067",

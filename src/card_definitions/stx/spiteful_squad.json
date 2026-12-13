@@ -4,7 +4,7 @@
   "oracle_id": "41ee78ce-a5ef-4f88-b479-2eb6651123f7",
   "facts_sha256": "8f9a40bee6b8d945e80a44738bcf70a3e7689a9baa76f08b11836bc8a1cf8d91",
   "physical_metadata_sha256": "0193719cdad724eda07b55209dcfad7071665ee5d98529cf9119903413ebc6f6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpitefulSquad.java",
   "java_sha256": "031e9ba63cb82b8a9c533ddfd29aae7da361ff4c09b12052bf9f5d1ade52778f",
