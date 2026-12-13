@@ -14,7 +14,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sorcery: false,
             once_per_turn: false,
             cost: ActivationCost {
-                generic: 2,
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
@@ -39,7 +38,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sorcery: false,
             once_per_turn: false,
             cost: ActivationCost {
-                generic: 3,
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
@@ -73,7 +71,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sorcery: false,
             once_per_turn: false,
             cost: ActivationCost {
-                generic: 4,
                 mana_component: true,
                 ..ActivationCost::ZERO
             },

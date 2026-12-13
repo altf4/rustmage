@@ -383,10 +383,10 @@ fn blood_on_the_snow_chooses_the_destroyed_type_and_recovers_an_exact_post_sweep
             }
         );
         let too_big = g.object_ref(large);
-        reject(&mut g, Action::ChooseEffectObject { object: too_big });
+        reject(&mut g, Action::SelectGraveyardReturn { object: too_big });
         let wanted = if mode == 0 { small } else { dead };
         let r = g.object_ref(wanted);
-        act(&mut g, Action::ChooseEffectObject { object: r });
+        act(&mut g, Action::SelectGraveyardReturn { object: r });
         settle(&mut g);
         assert_eq!(g.object_view(wanted).zone, Zone::Battlefield);
         assert!(!g.object_view(wanted).tapped);

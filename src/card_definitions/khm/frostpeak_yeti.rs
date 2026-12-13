@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
         cost: ActivationCost {
-            generic: 2,
+            generic: 1,
             mana_component: true,
             ..ActivationCost::ZERO
         },
