@@ -1,0 +1,65 @@
+{
+  "name": "Resculpt",
+  "catalogue_id": 8745,
+  "oracle_id": "814e321d-16fd-4f7b-a8d8-2b089be76f2c",
+  "facts_sha256": "924a915f9167b602b6c8a7eefba23ca979ece2e474399fda8cd71b6d5c0ef952",
+  "physical_metadata_sha256": "822aecc04c1bd4ddd291c557d4b7c262f31f8d37f9a7ee0d26f36a21109c9122",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/Resculpt.java",
+  "java_sha256": "9180c095c9b02251129039d56956edb43c1398ae7466a9161716d13b76eecf60",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenControllerTargetEffect.java",
+      "sha256": "ee33348ac4782cb614e73ec2dfab077cbf80dd86c9d71f5fdb7cd45c6c0c7139"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/Elemental44Token.java",
+      "sha256": "dcfd2432cbff6d2c6172daaed031273cd99ce83d350e0af062ddfa232d9dfc03"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "1bfb1fcb-a411-4c1c-b8fc-496242ae3a9b",
+    "set": "stx",
+    "collector_number": "51",
+    "uri": "https://scryfall.com/card/stx/51/resculpt?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1bfb1fcb-a411-4c1c-b8fc-496242ae3a9b",
+    "type_line": "Instant",
+    "oracle_text_sha256": "2fdb04017160773a83374e2a25130bad5798888f03798f1cce52e5ac55ac975f",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

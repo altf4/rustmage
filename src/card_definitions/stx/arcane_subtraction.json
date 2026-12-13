@@ -1,0 +1,60 @@
+{
+  "name": "Arcane Subtraction",
+  "catalogue_id": 8732,
+  "oracle_id": "4b5806fa-430f-4b78-b874-63d01a8a9de5",
+  "facts_sha256": "a72928db71790edbe4066d2ef9f1eb19eceb24cd67b734c7b9e680a02bb86878",
+  "physical_metadata_sha256": "9adec4bb3c9785ca2a28c0e0d0946f9a81f935c59a92e2dd6b0bc62635352ef8",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/ArcaneSubtraction.java",
+  "java_sha256": "4c67cc5ebc6cfb5b219b23315c55fedac70219371fe155c09bb51a8282a6be54",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LearnEffect.java",
+      "sha256": "9109bc2c6a46486757d0ff61e58c5ac5c8688d19ffcafe474f0348070dbbd9a5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/OpenSideboardHint.java",
+      "sha256": "bb32deb56fbb33da531a10de25630498df826bb287d3e28413d2817e9c627f99"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "68cdb00c-ea86-4b72-8f62-570820edfa1b",
+    "set": "stx",
+    "collector_number": "36",
+    "uri": "https://scryfall.com/card/stx/36/arcane-subtraction?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/68cdb00c-ea86-4b72-8f62-570820edfa1b",
+    "type_line": "Instant",
+    "oracle_text_sha256": "dbf765b53c6afd0b6bdabbe052521715550356dc0a9e66524e718b41e5935b8d",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

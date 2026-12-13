@@ -1,0 +1,65 @@
+{
+  "name": "Tend the Pests",
+  "catalogue_id": 8949,
+  "oracle_id": "9ffce1d5-e29c-4dab-8b97-6b32655785d4",
+  "facts_sha256": "da7dd31bdddf27243abe135e6f247d63ed5602133d28389360bcc12548b4fa9d",
+  "physical_metadata_sha256": "1b3ea8ccb80df245d8fc141b37d7304310c597798d6963d02e46007ae2a81673",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TendThePests.java",
+  "java_sha256": "612f644ac892b2cb99a7e6e9c187ac44f696f67feae138e9a70e71b339fbd2c6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/SacrificeTargetCost.java",
+      "sha256": "4fd1acbd8ec238f778f4d2863fd170e9bba51cf22364caff12efdcd2a7bc0f04"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/SacrificeCostCreaturesPower.java",
+      "sha256": "4bfce77ee2feec0f550125de1fcc86ce1a31a5fa17024b776321e7e8d66b39a4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/PestBlackGreenDiesToken.java",
+      "sha256": "7f8b742e2d47d51e887a9ad6f64b260358d2584ec489061dca6e820de826353f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "8f43ed93-008d-44db-8204-ef2cc3b7cf8a",
+    "set": "stx",
+    "collector_number": "242",
+    "uri": "https://scryfall.com/card/stx/242/tend-the-pests?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8f43ed93-008d-44db-8204-ef2cc3b7cf8a",
+    "type_line": "Instant",
+    "oracle_text_sha256": "31304a518b60a5a192811510d3cc13eb836afb91f237faa1e4e29becc87a348b",
+    "response_sha256": "86dd8f5a0910b7212307a400eb856e9180f5c3a2f7685f309071fb5ff7e02a31"
+  }
+}

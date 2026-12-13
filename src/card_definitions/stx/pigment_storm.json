@@ -1,0 +1,50 @@
+{
+  "name": "Pigment Storm",
+  "catalogue_id": 8805,
+  "oracle_id": "89abdf4c-ba9d-4602-ae50-cf79c68ea08d",
+  "facts_sha256": "51dced7d73596fadae030b40a4885e43b3dc40f775904959263f8aa7848475fd",
+  "physical_metadata_sha256": "c147a6b2f22ae1fb1974de6bd427ad3d642a638997dd70e0f5d561719b36f1d4",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PigmentStorm.java",
+  "java_sha256": "e5da1286c86551479529e01b2a9577b52b330ef35549f5afbad71281e246e41f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageWithExcessEffect.java",
+      "sha256": "d006553e1837e653ece12c3666683f5879664a64879e655e7c9d48b0955e146a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_black_red.rs",
+  "scryfall_reference": {
+    "scryfall_id": "d285a7a1-bb7e-4a78-a49f-c2add62b829a",
+    "set": "stx",
+    "collector_number": "111",
+    "uri": "https://scryfall.com/card/stx/111/pigment-storm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d285a7a1-bb7e-4a78-a49f-c2add62b829a",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "c7748e6b63e99f819c71b73aaa14ab955c5ddee9ca016c6fa21aecc942aa626e",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

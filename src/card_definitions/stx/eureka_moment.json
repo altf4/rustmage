@@ -1,0 +1,55 @@
+{
+  "name": "Eureka Moment",
+  "catalogue_id": 8892,
+  "oracle_id": "0e2c11b2-d95f-4402-9a4a-afd3f7ffb8be",
+  "facts_sha256": "b77734bf3f20252b648b16e7366d524115796695584bf8bba29b2cf70391cd83",
+  "physical_metadata_sha256": "0e6630f7130d388559ebb23a995a87ff8aaa174e07f68fd6684d1c1dae6eec99",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EurekaMoment.java",
+  "java_sha256": "511b268fdad86708c479d8defc182af5a5634cea02eee36d4302e05d96cf86a3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutCardFromHandOntoBattlefieldEffect.java",
+      "sha256": "60ead6e7cba07c849019361189b61b541490b8f4ec1bdda1e91b3315a673788a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "e400c9b7-c789-49dd-9f72-b9d1df03fcca",
+    "set": "stx",
+    "collector_number": "184",
+    "uri": "https://scryfall.com/card/stx/184/eureka-moment?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e400c9b7-c789-49dd-9f72-b9d1df03fcca",
+    "type_line": "Instant",
+    "oracle_text_sha256": "dad4f3913cdfb0d0b8e3f288961e20ed57c1df227f964450529d4ab795d387d7",
+    "response_sha256": "86dd8f5a0910b7212307a400eb856e9180f5c3a2f7685f309071fb5ff7e02a31"
+  }
+}

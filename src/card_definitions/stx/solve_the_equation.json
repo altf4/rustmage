@@ -1,0 +1,55 @@
+{
+  "name": "Solve the Equation",
+  "catalogue_id": 8748,
+  "oracle_id": "f02682f0-26c0-4032-9df3-273b6a45d0a8",
+  "facts_sha256": "1bc1bf80f21a1443b1a9a907c9ab117ee027ae9bc1166d707872bdfc4228b1c0",
+  "physical_metadata_sha256": "d0acb92c2e333dca4c276b87b143133313850d05ffeb76efbb952f700872fbd3",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SolveTheEquation.java",
+  "java_sha256": "c06b2c65ac15233e911f06de67b3849808e2c5e7954fd53b0d52786f02cf8d18",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "66c04ee2-c1e0-45fb-aaf5-1b4459df80fc",
+    "set": "stx",
+    "collector_number": "54",
+    "uri": "https://scryfall.com/card/stx/54/solve-the-equation?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/66c04ee2-c1e0-45fb-aaf5-1b4459df80fc",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "e2129284aa47575a50786643af3c842b1690171537b5f0222db270740091555e",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "name": "Divide by Zero",
+  "catalogue_id": 8735,
+  "oracle_id": "7b1c1a0c-f443-4eb5-a430-9eea886361ca",
+  "facts_sha256": "0206228270dea6053e7d1e4546baa4362357662ca6cbee1ccc69dc6dfcb4a8c1",
+  "physical_metadata_sha256": "31258d497315a8f631396028445dc9edd140c1471d32c4535d9e4cfb9528800d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DivideByZero.java",
+  "java_sha256": "ece96315a9e90a8cd07a5bfaa9581b16dfd65cb7c652d310d97748f482e2143f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LearnEffect.java",
+      "sha256": "9109bc2c6a46486757d0ff61e58c5ac5c8688d19ffcafe474f0348070dbbd9a5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToHandTargetEffect.java",
+      "sha256": "188af7aa10129fa989431310176164a8309fdb40a104dc4f29970b99377879fd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/OpenSideboardHint.java",
+      "sha256": "bb32deb56fbb33da531a10de25630498df826bb287d3e28413d2817e9c627f99"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/ComparisonType.java",
+      "sha256": "33b0abc2b4214ece7d2f842b9f000d967dd8fb4e6cb073cb34eeab7e304731ef"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterSpellOrPermanent.java",
+      "sha256": "ec349b8f848781296552d6e7a254b5b32fb4fdac3ac5f0294c2eb4bf427b09fd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicate.java",
+      "sha256": "e00854875b3162d31ffbc065fc0e727d467506afe1e97b0e6ca6b2e7b36e00f0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/ManaValuePredicate.java",
+      "sha256": "d3da4263d5b58245e80ab5ed54f19bd8d0ca5ade58cb6360e49a40747c075262"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetSpellOrPermanent.java",
+      "sha256": "f4fde3baee915c47ef06d6b71eb32c64243958f8c65497765fe6e0bed068f807"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "1958d96e-ec44-48ab-80b1-5b01a24ac7b8",
+    "set": "stx",
+    "collector_number": "41",
+    "uri": "https://scryfall.com/card/stx/41/divide-by-zero?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1958d96e-ec44-48ab-80b1-5b01a24ac7b8",
+    "type_line": "Instant",
+    "oracle_text_sha256": "ce468a2f9c1a00390d1bc70ab018d26cc714b12a29256794aa949eccc3a73225",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

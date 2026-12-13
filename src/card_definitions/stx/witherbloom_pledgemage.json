@@ -1,0 +1,60 @@
+{
+  "name": "Witherbloom Pledgemage",
+  "catalogue_id": 8956,
+  "oracle_id": "f10039ae-2695-4b0a-82b2-82ee79a992c7",
+  "facts_sha256": "bc0d56ccdb46fcd00a11b3feec67816ca0c5a982b9b69c649897a791194c980e",
+  "physical_metadata_sha256": "e43022295147e36cf0dbbd65db823b566869a439441ee694a093f90a17e1e52b",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WitherbloomPledgemage.java",
+  "java_sha256": "95901ec1700515750c17ce2dfe4b25015e53246bc52f4f52edbc3f6ab2904d6d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/MagecraftAbility.java",
+      "sha256": "30214e127df3a6d9a9b2916ac662ff42afe3db4e6e1c06a349b7335c23f36e17"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_artifacts_lands.rs",
+  "scryfall_reference": {
+    "scryfall_id": "a6cc6914-2dcb-411d-90a5-01853ff2d5b8",
+    "set": "stx",
+    "collector_number": "249",
+    "uri": "https://scryfall.com/card/stx/249/witherbloom-pledgemage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a6cc6914-2dcb-411d-90a5-01853ff2d5b8",
+    "type_line": "Creature — Treefolk Warlock",
+    "oracle_text_sha256": "f9b36241ce82b5f8e42baa886ffd03397a829bba5c24ff3aaf323c86d93365de",
+    "response_sha256": "86dd8f5a0910b7212307a400eb856e9180f5c3a2f7685f309071fb5ff7e02a31"
+  }
+}

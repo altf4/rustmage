@@ -1,0 +1,55 @@
+{
+  "name": "Leyline Invocation",
+  "catalogue_id": 8830,
+  "oracle_id": "9f2e713f-c7d5-4c91-9934-9e36888244fd",
+  "facts_sha256": "2a2b73025401684b0867aba16bfc38e4bb0c8c96c2f6c498de420812d47a36eb",
+  "physical_metadata_sha256": "0315913d82012d056ff1c1a45cb031b4a82a4338460e8393785c122a8e6905db",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LeylineInvocation.java",
+  "java_sha256": "1f967616ffb7ec8716ded4884a30041af7dd255d01a7e7480cfecc67765cb3c3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/LandsYouControlCount.java",
+      "sha256": "5d39300c382c862538f44ba6be1565cb60cfed952c2a95515f3d4b9daee3483e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/LandsYouControlHint.java",
+      "sha256": "0d426836c0b651641885b7eda5ea89a55a831428ea003df44497a81ae2f608d0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/FractalToken.java",
+      "sha256": "a2fb727f70793c0f7f0df80d2aaf8dcb077477de6db48576aef59606b1c2248b"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_black_red.rs",
+  "scryfall_reference": {
+    "scryfall_id": "4edfbed0-0c0d-4aa5-bfe0-5268aff0f958",
+    "set": "stx",
+    "collector_number": "136",
+    "uri": "https://scryfall.com/card/stx/136/leyline-invocation?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4edfbed0-0c0d-4aa5-bfe0-5268aff0f958",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "622545667df2e5170d7553dc07d179ca5d94b83575a040c8360da21572926c73",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

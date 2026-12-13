@@ -3034,9 +3034,51 @@ use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/dungeon_afr_tomb_of_annihilation.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
 }
+pub(super) mod card_8982 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_stx_blood_avatar.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_8983 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_stx_elemental.rs"));
+const _: () = assert!(matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_8984 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_stx_inkling.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_8985 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/token_stx_pest.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_8986 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/emblem_stx_lukka_wayward_bonder.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
+pub(super) mod card_8987 {
+use crate::cards::*;
+use crate::cards::InitialCounters as Counters;
+use super::{CardRules, CardExtras, generic, one, object};
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/synthetic/emblem_stx_rowan_scholar_of_sparks.rs"));
+const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+}
 }
 #[rustfmt::skip]
-pub static ENTRIES: [CatalogueEntry; 432] = [
+pub static ENTRIES: [CatalogueEntry; 438] = [
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Meager Meal", oracle_id: Some("0296d57e-e5b9-456f-bb21-eb584adefb4c"), mana_cost: "{B}", type_line: "Sorcery — Adventure", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_5183::RULES.keywords, deck_limit: authored::card_5183::RULES.deck_limit }, effect: authored::card_5183::RULES.checked_effect(), triggers: authored::card_5183::RULES.triggers, activated: authored::card_5183::RULES.activated, enters: authored::card_5183::RULES.enters, entry: authored::card_5183::RULES.entry, kind: 4, basic: false, mana_color: None, colored: [0, 0, 1, 0, 0, 0], generic: 0 }, rules: &authored::card_5183::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Seek Thrills", oracle_id: Some("06374e6d-62fa-4833-81cd-b4d0a35e7365"), mana_cost: "{2}{G}{U}{R}", type_line: "Instant — Adventure", oracle_keywords: &["Mill"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_5184::RULES.keywords, deck_limit: authored::card_5184::RULES.deck_limit }, effect: authored::card_5184::RULES.checked_effect(), triggers: authored::card_5184::RULES.triggers, activated: authored::card_5184::RULES.activated, enters: authored::card_5184::RULES.enters, entry: authored::card_5184::RULES.entry, kind: 8, basic: false, mana_color: None, colored: [0, 1, 0, 1, 1, 0], generic: 2 }, rules: &authored::card_5184::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Twice the Rage", oracle_id: Some("0f222f3d-f02b-42b9-aedf-fb7ed92d4889"), mana_cost: "{1}{R}", type_line: "Instant — Adventure", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_5185::RULES.keywords, deck_limit: authored::card_5185::RULES.deck_limit }, effect: authored::card_5185::RULES.checked_effect(), triggers: authored::card_5185::RULES.triggers, activated: authored::card_5185::RULES.activated, enters: authored::card_5185::RULES.enters, entry: authored::card_5185::RULES.entry, kind: 8, basic: false, mana_color: None, colored: [0, 0, 0, 1, 0, 0], generic: 1 }, rules: &authored::card_5185::RULES },
@@ -3469,6 +3511,12 @@ CatalogueEntry { definition: Definition { info: CardInfo { name: "@emblem/afr-za
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Dungeon of the Mad Mage", oracle_id: None, mana_cost: "", type_line: "Dungeon", oracle_keywords: &["Treasure", "Scry"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_8693::RULES.keywords, deck_limit: authored::card_8693::RULES.deck_limit }, effect: authored::card_8693::RULES.checked_effect(), triggers: authored::card_8693::RULES.triggers, activated: authored::card_8693::RULES.activated, enters: authored::card_8693::RULES.enters, entry: authored::card_8693::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_8693::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Lost Mine of Phandelver", oracle_id: None, mana_cost: "", type_line: "Dungeon", oracle_keywords: &["Treasure", "Scry"], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_8694::RULES.keywords, deck_limit: authored::card_8694::RULES.deck_limit }, effect: authored::card_8694::RULES.checked_effect(), triggers: authored::card_8694::RULES.triggers, activated: authored::card_8694::RULES.activated, enters: authored::card_8694::RULES.enters, entry: authored::card_8694::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_8694::RULES },
 CatalogueEntry { definition: Definition { info: CardInfo { name: "Tomb of Annihilation", oracle_id: None, mana_cost: "", type_line: "Dungeon", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: true, keywords: authored::card_8695::RULES.keywords, deck_limit: authored::card_8695::RULES.deck_limit }, effect: authored::card_8695::RULES.checked_effect(), triggers: authored::card_8695::RULES.triggers, activated: authored::card_8695::RULES.activated, enters: authored::card_8695::RULES.enters, entry: authored::card_8695::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_8695::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/stx-blood-avatar", oracle_id: None, mana_cost: "", type_line: "Creature — Avatar", oracle_keywords: &["Haste"], standard_legal: false, legendary: false, implemented: false, keywords: authored::card_8982::RULES.keywords, deck_limit: authored::card_8982::RULES.deck_limit }, effect: authored::card_8982::RULES.effect, triggers: authored::card_8982::RULES.triggers, activated: authored::card_8982::RULES.activated, enters: authored::card_8982::RULES.enters, entry: authored::card_8982::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_8982::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/stx-elemental", oracle_id: None, mana_cost: "", type_line: "Creature — Elemental", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: false, keywords: authored::card_8983::RULES.keywords, deck_limit: authored::card_8983::RULES.deck_limit }, effect: authored::card_8983::RULES.effect, triggers: authored::card_8983::RULES.triggers, activated: authored::card_8983::RULES.activated, enters: authored::card_8983::RULES.enters, entry: authored::card_8983::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_8983::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/stx-inkling", oracle_id: None, mana_cost: "", type_line: "Creature — Inkling", oracle_keywords: &["Flying"], standard_legal: false, legendary: false, implemented: false, keywords: authored::card_8984::RULES.keywords, deck_limit: authored::card_8984::RULES.deck_limit }, effect: authored::card_8984::RULES.effect, triggers: authored::card_8984::RULES.triggers, activated: authored::card_8984::RULES.activated, enters: authored::card_8984::RULES.enters, entry: authored::card_8984::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_8984::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@token/stx-pest", oracle_id: None, mana_cost: "", type_line: "Creature — Pest", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: false, keywords: authored::card_8985::RULES.keywords, deck_limit: authored::card_8985::RULES.deck_limit }, effect: authored::card_8985::RULES.effect, triggers: authored::card_8985::RULES.triggers, activated: authored::card_8985::RULES.activated, enters: authored::card_8985::RULES.enters, entry: authored::card_8985::RULES.entry, kind: 1, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_8985::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@emblem/stx-lukka-wayward-bonder", oracle_id: None, mana_cost: "", type_line: "", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: false, keywords: authored::card_8986::RULES.keywords, deck_limit: authored::card_8986::RULES.deck_limit }, effect: authored::card_8986::RULES.effect, triggers: authored::card_8986::RULES.triggers, activated: authored::card_8986::RULES.activated, enters: authored::card_8986::RULES.enters, entry: authored::card_8986::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_8986::RULES },
+CatalogueEntry { definition: Definition { info: CardInfo { name: "@emblem/stx-rowan-scholar-of-sparks", oracle_id: None, mana_cost: "", type_line: "", oracle_keywords: &[], standard_legal: false, legendary: false, implemented: false, keywords: authored::card_8987::RULES.keywords, deck_limit: authored::card_8987::RULES.deck_limit }, effect: authored::card_8987::RULES.effect, triggers: authored::card_8987::RULES.triggers, activated: authored::card_8987::RULES.activated, enters: authored::card_8987::RULES.enters, entry: authored::card_8987::RULES.entry, kind: 0, basic: false, mana_color: None, colored: [0, 0, 0, 0, 0, 0], generic: 0 }, rules: &authored::card_8987::RULES },
 ];
 }
 pub use cards::ENTRIES;

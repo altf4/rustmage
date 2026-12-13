@@ -1,0 +1,46 @@
+{
+  "name": "@token/stx-elemental",
+  "catalogue_id": 8983,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "288be72d6fbcc713d06b8e8070fee2e2dca76cac8387027d89fe90770b429c56",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/Elemental44Token.java",
+  "java_sha256": "dcfd2432cbff6d2c6172daaed031273cd99ce83d350e0af062ddfa232d9dfc03",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "3d0b9b88-705e-4df0-8a93-3e240b81355b",
+    "set": "tstx",
+    "collector_number": "2",
+    "uri": "https://scryfall.com/card/tstx/2/elemental?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3d0b9b88-705e-4df0-8a93-3e240b81355b",
+    "type_line": "Token Creature — Elemental",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "0ea72899fb3a4fffd6db194982dba41cdb53c4e9215c4844d3d039091b31b282"
+  },
+  "has_rules_abilities": false
+}

@@ -1,0 +1,60 @@
+{
+  "name": "Vanishing Verse",
+  "catalogue_id": 8951,
+  "oracle_id": "5b8f0cdf-572d-4025-b930-79291f7c35be",
+  "facts_sha256": "39880b612c7eb5b2abcd7cb5680b8ec5843a517eea13eb542d5461a4607d16bb",
+  "physical_metadata_sha256": "c99aecde3ca187d0a834e186e33b9da8ca1f912c6ffbf6d8aa51a44b0faf0dcc",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VanishingVerse.java",
+  "java_sha256": "81a2f36f444c141eb63fea2d22f1dfefad682505049779ce8bd66ddea689375d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/MonocoloredPredicate.java",
+      "sha256": "835bc73217b3146431580e47c5bc93d55896253f64b490d59d8e9972df2180e4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "e12573fe-aee3-49db-93e2-d00972cbb3b1",
+    "set": "stx",
+    "collector_number": "244",
+    "uri": "https://scryfall.com/card/stx/244/vanishing-verse?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e12573fe-aee3-49db-93e2-d00972cbb3b1",
+    "type_line": "Instant",
+    "oracle_text_sha256": "bf596f23600c046edcd2c8e8d5a4051e39fc8d0b3b3aa1599cdc4367cda004ac",
+    "response_sha256": "86dd8f5a0910b7212307a400eb856e9180f5c3a2f7685f309071fb5ff7e02a31"
+  }
+}

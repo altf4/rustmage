@@ -1,0 +1,55 @@
+{
+  "name": "Pop Quiz",
+  "catalogue_id": 8743,
+  "oracle_id": "dda9ac6c-1ab2-4f77-b499-f03d587163d8",
+  "facts_sha256": "7adab610bbb02eceb7f439941319275ea16fa44c4117ac4d6453507b0ce02784",
+  "physical_metadata_sha256": "d605b62386a8a9ec2083e76b0fe10547b4203687b79dd8fd7c803ae7f114301a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PopQuiz.java",
+  "java_sha256": "4a67a4a5a00b694ef6bd636c347d732005bb2846248f8ee13dab428a4a963d5b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LearnEffect.java",
+      "sha256": "9109bc2c6a46486757d0ff61e58c5ac5c8688d19ffcafe474f0348070dbbd9a5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/OpenSideboardHint.java",
+      "sha256": "bb32deb56fbb33da531a10de25630498df826bb287d3e28413d2817e9c627f99"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "d16892d8-9d10-45de-ab79-0e645c4b5588",
+    "set": "stx",
+    "collector_number": "49",
+    "uri": "https://scryfall.com/card/stx/49/pop-quiz?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d16892d8-9d10-45de-ab79-0e645c4b5588",
+    "type_line": "Instant",
+    "oracle_text_sha256": "d3c979646d8447f4c28de26a40d1317e5b8352da1759a0cbb2b6fb8aa62d1c96",
+    "response_sha256": "164158274336897ff01bec422e6defbc2b0dff3682c108d03a3208970af1e96b"
+  }
+}

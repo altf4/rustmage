@@ -1,0 +1,55 @@
+{
+  "name": "Inkling Summoning",
+  "catalogue_id": 8903,
+  "oracle_id": "999a9310-d145-4c1a-8518-9d96602ca672",
+  "facts_sha256": "b24f39d6a7c878715ae9d1570c2b6cd4a52c6d6b09b986abd69b5b058b88afd4",
+  "physical_metadata_sha256": "3e9145761b64838ba6440d806b22123f4d66a628b7685d85e7f40a2fb9b8d5ae",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/InklingSummoning.java",
+  "java_sha256": "9385b83ef926de1af211de60ce86d70672d3f3057c7c419832b24d309eed8ad2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/InklingToken.java",
+      "sha256": "0f01d4232c26c5ea63d8b6de3d0c4b736b79b5ce0e5ccb680b4830851048bb63"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16",
+  "rules_tests": "tests/stx_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "04a8a5b8-9743-4d1a-89e9-61bdf180b2e0",
+    "set": "stx",
+    "collector_number": "195",
+    "uri": "https://scryfall.com/card/stx/195/inkling-summoning?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/04a8a5b8-9743-4d1a-89e9-61bdf180b2e0",
+    "type_line": "Sorcery — Lesson",
+    "oracle_text_sha256": "2b8387370367118c562c951ae4d6b1198adbd0a817b6b83bbf9fbb01446c187a",
+    "response_sha256": "86dd8f5a0910b7212307a400eb856e9180f5c3a2f7685f309071fb5ff7e02a31"
+  }
+}
