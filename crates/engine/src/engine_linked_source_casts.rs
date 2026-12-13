@@ -340,6 +340,18 @@ impl Game {
         false
     }
 
+    pub(super) fn hidden_linked_object(&self, source: ObjectRef, marker: u64) -> Option<ObjectRef> {
+        self.state
+            .linked_choices
+            .as_ref()?
+            .links
+            .iter()
+            .find(|link| {
+                link.source == source && self.face_down_exile_marker(link.exiled) == Some(marker)
+            })
+            .map(|link| link.exiled)
+    }
+
     pub(super) fn attempt_hidden_linked_play(
         &mut self,
         player: Player,
@@ -347,20 +359,11 @@ impl Game {
         marker: u64,
         disguise: bool,
     ) {
-        // Each hand/upkeep instruction exiles a single card in its own publicly
-        // distinguishable pile (CR 406.4). Before commitment only its opaque marker is offered.
+        // Each hand/upkeep instruction exiles a single card in a publicly
+        // distinguishable pile (CR 406.4). Only its opaque marker is offered.
         let object = self
-            .state
-            .linked_choices
-            .as_ref()
-            .unwrap()
-            .links
-            .iter()
-            .find(|link| {
-                link.source == source && self.face_down_exile_marker(link.exiled) == Some(marker)
-            })
-            .unwrap()
-            .exiled;
+            .hidden_linked_object(source, marker)
+            .expect("approved blind proposal");
         if disguise {
             // Query the exact permission without publishing the hidden identity.
             // Unlike a face-up proposal, CR 406.3a leaves this card face down.

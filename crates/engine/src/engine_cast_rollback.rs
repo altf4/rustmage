@@ -299,6 +299,11 @@ impl Game {
             return;
         }
         let card = match *action {
+            Action::AttemptHiddenLinkedDisguise { source, marker } => {
+                self.hidden_linked_object(source, marker)
+                    .expect("approved blind proposal")
+                    .card
+            }
             Action::AnnounceCast { card }
             | Action::AnnounceExile { card }
             | Action::AnnounceAirbend { card, .. }
