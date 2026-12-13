@@ -30,8 +30,9 @@ fn pass_to(g: &mut Game, ready: impl Fn(&Game) -> bool) {
         if ready(g) {
             return;
         }
-        assert_eq!(g.state.pending, Pending::Priority);
-        act(g, Action::Pass);
+        choose(g, |action| {
+            matches!(action, Action::Pass | Action::PutTrigger { .. })
+        });
     }
     panic!("missing resolution choice");
 }
@@ -100,6 +101,12 @@ fn owner_upkeep_and_external_last_counter_use_counterable_separate_triggers() {
         g.state.active = p;
         g.begin_step(Step::Upkeep);
         g.give_priority();
+        pass_to(&mut g, |g| {
+            g.state
+                .stack
+                .iter()
+                .any(|item| matches!(item.kind, StackKind::ExileCounterTick { .. }))
+        });
         let tick = g.state.stack.last().unwrap();
         assert_eq!(
             tick.kind,
@@ -114,6 +121,12 @@ fn owner_upkeep_and_external_last_counter_use_counterable_separate_triggers() {
 
         g.pay_counters(card, &Counters::of(CounterKind::Page, 2));
         g.give_priority();
+        pass_to(&mut g, |g| {
+            g.state
+                .stack
+                .iter()
+                .any(|item| matches!(item.kind, StackKind::ExileCounterCast { .. }))
+        });
         let trigger = g.state.stack.last().unwrap();
         assert_eq!(
             trigger.kind,
@@ -123,7 +136,8 @@ fn owner_upkeep_and_external_last_counter_use_counterable_separate_triggers() {
         );
         let id = trigger.id;
         let mut countered = g.clone();
-        let counter = put(&mut countered, p, "Negate", Zone::Hand);
+        let responder = countered.actor().unwrap();
+        let counter = put(&mut countered, responder, "Negate", Zone::Hand);
         cast(&mut countered, counter, Some(Target::Stack(id)));
         settle(&mut countered);
         assert!(countered.observe(p).resolution_free_casts.is_none());
@@ -134,6 +148,12 @@ fn owner_upkeep_and_external_last_counter_use_counterable_separate_triggers() {
             StackKind::ExileCounterTick { .. }
         ));
         countered.give_priority();
+        pass_to(&mut countered, |g| {
+            g.state
+                .stack
+                .iter()
+                .any(|item| matches!(item.kind, StackKind::ExileCounterTick { .. }))
+        });
         settle(&mut countered);
         assert_eq!(countered.counter_count(card, CounterKind::Page), 0);
 
