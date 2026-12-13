@@ -29,3 +29,5 @@ mod private_zones;
 #[path = "afr_cards_green_gold/resources.rs"]
 mod resources;
 mod support;
+#[path = "afr_cards_green_gold/turn_triggers.rs"]
+mod turn_triggers;

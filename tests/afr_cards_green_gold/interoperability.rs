@@ -236,7 +236,10 @@ fn every_hand_spell_checks_funding_and_replays_to_the_same_public_cost_and_desti
             continue_decision(&mut game, &view);
         }
         assert!(committed && settled, "{physical:?} did not finish");
-        let expected = if physical.info().type_line.contains("Sorcery") || physical.is_instant() {
+        let expected = if id == 8613 {
+            // Long Rest exiles itself after resolving, including with X equal to zero.
+            Zone::Exile
+        } else if physical.info().type_line.contains("Sorcery") || physical.is_instant() {
             Zone::Graveyard
         } else {
             Zone::Battlefield
