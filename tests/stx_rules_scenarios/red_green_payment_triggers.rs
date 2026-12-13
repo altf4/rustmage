@@ -182,3 +182,114 @@ fn returning_the_mana_source_requires_sorcery_timing_and_finishes_before_priorit
     g.restore(&saved).unwrap();
     assert!(g.on_battlefield(source));
 }
+
+#[test]
+fn mixed_deaths_match_projected_costs_and_only_the_chosen_physical_replacement_can_be_paid() {
+    use rustmage_core::engine::ability_world::CharacteristicWorld;
+    use rustmage_core::engine::funding::{FundingGoal, FundingState};
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &DEATH)]);
+    let p = Player::P0;
+    let mut starting = scenario(p);
+    let provider = spawn(
+        &mut starting,
+        p.other(),
+        Card::GrizzlyBears,
+        Zone::Battlefield,
+    );
+    let physical = put(&mut starting, p, "Bear Cub", Zone::Battlefield);
+    starting.create_tokens(p, Card::DrakeToken, 1, false);
+    let token = starting.controlled_token_ids(p).next().unwrap();
+    let creature = starting.object_ref(physical);
+    let token = starting.object_ref(token);
+    let provider = starting.object_ref(provider);
+    let goal = FundingGoal {
+        actor: p,
+        required: [0; 6],
+        generic: 0,
+        source: None,
+        reserve: Some((
+            creature,
+            AdditionalCost {
+                kind: EffectChoiceKind::Sacrifice,
+                filter: SacrificeFilter {
+                    source_only: false,
+                    other: false,
+                    kinds: 1,
+                    tokens: None,
+                    nonland: false,
+                    keywords: Keywords::NONE,
+                    subtype: None,
+                    artifact_enchantment_or_token: false,
+                },
+            },
+        )),
+    };
+    for competing in [false, true] {
+        let mut g = starting.clone();
+        if competing {
+            put(&mut g, p, "Rest in Peace", Zone::Battlefield);
+        }
+        let saved = g.snapshot();
+        let world = FundingState::from_game(&g, &goal);
+        let mut seen = 0;
+        world.cost_departures(&[creature, token], Zone::Graveyard, &mut |next| {
+            assert_eq!(next.object(physical).zone, Zone::Exile);
+            assert_eq!(
+                next.object(token.card).zone,
+                if competing {
+                    Zone::Exile
+                } else {
+                    Zone::Graveyard
+                }
+            );
+            assert_eq!(next.controlled_creatures_died(p), u64::from(!competing));
+            seen += 1;
+            false
+        });
+        assert!(seen > 0);
+        assert_eq!(g.snapshot(), saved);
+        let wipe = put(&mut g, p, "Day of Judgment", Zone::Hand);
+        cast(&mut g, wipe, None);
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::Pass);
+        if competing {
+            let option = Action::ChooseZoneReplacement {
+                effect: ZoneReplacementKind::ExileReflexive {
+                    source: provider,
+                    ability: 0,
+                },
+            };
+            assert_eq!(g.actor(), Some(p));
+            assert_eq!(
+                g.observe(p).zone_replacement_choice.unwrap().card,
+                Card::from_name("Bear Cub")
+            );
+            let mut plain = g.clone();
+            act(
+                &mut plain,
+                Action::ChooseZoneReplacement {
+                    effect: ZoneReplacementKind::Exile,
+                },
+            );
+            settle(&mut plain);
+            assert_eq!(plain.controlled_token_ids(p.other()).count(), 0);
+            act(&mut g, option);
+        }
+        for _ in 0..12 {
+            if g.legal_actions().contains(&Action::DeclineResolutionMana) {
+                break;
+            }
+            choose(&mut g, |action| {
+                matches!(action, Action::Pass | Action::PutTrigger { .. })
+            });
+        }
+        assert_eq!(g.actor(), Some(p.other()));
+        assert_eq!(g.object_view(physical).zone, Zone::Exile);
+        assert_eq!(g.controlled_token_ids(p).count(), 0);
+        choose(&mut g, |action| {
+            matches!(action, Action::PayResolutionMana { .. })
+        });
+        settle(&mut g);
+        assert_eq!(g.controlled_token_ids(p.other()).count(), 1);
+    }
+}
