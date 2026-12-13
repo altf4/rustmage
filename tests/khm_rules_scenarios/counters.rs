@@ -85,9 +85,9 @@ const PLAYER_COUNTERS: CardRules = CardRules {
 };
 const WALKER: CardRules = CardRules {
     effect: Effect::Permanent,
-    enters: InitialCounters {
-        loyalty: 5,
-        ..CardRules::EMPTY.enters
+    extras: &CardExtras {
+        starting_loyalty: 5,
+        ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {
         guard: ActivationGuard::Always,
@@ -549,11 +549,26 @@ fn thornmantle_counts_current_elves_at_resolution_and_demands_all_available_coun
         );
         let mut selected = Counters::of(CounterKind::PlusOne, 1);
         selected.add(CounterKind::Shield, 1);
+        assert!(game.counter_removal_domain().unwrap().contains(&selected));
         let action = Action::ChooseCounterRemoval { counters: selected };
-        let v = game.observe(p);
-        let ix = v.actions.iter().position(|a| a == &action).unwrap();
         let mut indexed = game.clone();
-        indexed.apply_index(p, v.revision, ix).unwrap();
+        for choice in [
+            Action::SelectTargetCounter {
+                counter: CounterKind::Shield,
+            },
+            Action::SelectTargetCounter {
+                counter: CounterKind::PlusOne,
+            },
+            Action::FinishTargetCounterRemoval,
+        ] {
+            let view = indexed.observe(p);
+            let index = view
+                .actions
+                .iter()
+                .position(|candidate| candidate == &choice)
+                .unwrap();
+            indexed.apply_index(p, view.revision, index).unwrap();
+        }
         act(&mut game, action);
         assert_eq!(game.snapshot(), indexed.snapshot());
         settle(&mut game);
