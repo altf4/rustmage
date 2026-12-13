@@ -13349,6 +13349,7 @@ impl Game {
                 }
                 Instruction::SearchCreatureManaValue { .. }
                 | Instruction::SearchCreatureBelowDepartureManaValueTapped
+                | Instruction::SearchSharingSourceColor { .. }
                 | Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
                 | Instruction::SearchUniquelyNamedAuraForSourceAtMostEventManaValue => {
                     let defer_shuffle = matches!(
@@ -13367,6 +13368,24 @@ impl Game {
                                 },
                                 crate::SearchDestination::Hand,
                                 true,
+                            )
+                        }
+                        Instruction::SearchSharingSourceColor { kinds, destination } => {
+                            let source = item.source.expect("source color search");
+                            let colors = if self.on_battlefield(source.id)
+                                && self.object_ref(source.id) == source.object
+                            {
+                                self.object_view(source.id).colors
+                            } else {
+                                item.source_quantity_lki
+                                    .as_ref()
+                                    .and_then(|facts| facts.colors)
+                                    .unwrap_or(source.facts.colors)
+                            };
+                            (
+                                crate::SearchFilter::KindsSharingColors { kinds, colors },
+                                destination,
+                                false,
                             )
                         }
                         Instruction::SearchCreatureBelowDepartureManaValueTapped => {

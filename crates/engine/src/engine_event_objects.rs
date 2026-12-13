@@ -911,6 +911,7 @@ impl Game {
         p.source_quantity_lki = Some(Box::new(SourceQuantityView {
             noted_life: None,
             chosen_creature_type: None,
+            colors: None,
             power: None,
             toughness: None,
             equipment_count: None,

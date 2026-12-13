@@ -952,9 +952,7 @@ impl Game {
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         if (!self.state.objects[card as usize].card.borrows_activations()
-            && !self.state.objects[card as usize]
-                .card
-                .inherits_creature_activations()
+            && !inherited_activations::may_receive(self, card)
             && !has_shared_links(self))
             || CharacteristicWorld::activation_prohibited(self, actor, card)
         {

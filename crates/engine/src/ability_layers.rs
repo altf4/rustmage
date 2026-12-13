@@ -270,6 +270,8 @@ pub enum StaticAbilityFragment {
     BorrowAllGraveyardLandActivations,
     /// Gain the activated abilities of controlled creatures with no name in common.
     InheritControlledCreatureActivations,
+    /// Other controlled planeswalkers gain each currently effective loyalty ability of this source.
+    GrantOtherPlaneswalkersSourceLoyaltyAbilities,
     /// Gain opposing creatures' activations and spend mana as any color on those instances.
     InheritOpposingCreatureActivationsWithAnyColor,
     /// Gain the chosen exact permanent's nonloyalty activations, with flexible colors.

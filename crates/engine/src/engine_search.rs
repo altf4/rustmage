@@ -190,6 +190,9 @@ impl Game {
     ) -> bool {
         use crate::cards::SearchFilter;
         match filter {
+            SearchFilter::KindsSharingColors { kinds, colors } => {
+                self.current_kinds(id) & kinds != 0 && self.object_view(id).colors & colors != 0
+            }
             SearchFilter::BasicLandWithoutControlledLandType => {
                 let card = self.state.objects[id as usize].card;
                 card.is_basic_land()

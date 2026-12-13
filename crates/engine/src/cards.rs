@@ -1789,6 +1789,10 @@ pub enum SearchFilter {
     Colorless,
     /// Cards containing at least one requested WUBRG color.
     Colors(u8),
+    KindsSharingColors {
+        kinds: u16,
+        colors: u8,
+    },
     Nonland,
     ManaValue {
         minimum: u64,
@@ -1834,6 +1838,10 @@ impl SearchFilter {
             Self::NoAbilities => !card.has_rules_abilities(),
             Self::HasManaAbility => card.has_printed_mana_ability(),
             Self::Colorless => card.colors() == 0,
+            Self::KindsSharingColors {
+                kinds: allowed,
+                colors,
+            } => kinds() & allowed != 0 && card.colors() & colors != 0,
             Self::Colors(colors) => card.colors() & colors != 0,
             Self::Nonland => kinds() & 2 == 0,
             Self::ManaValue { minimum, maximum } => {
@@ -6737,6 +6745,11 @@ pub enum Instruction {
     SearchUniquelyNamedAuraForSourceAtMostEventManaValue,
     /// Search for a creature of strictly lesser mana value than the departing event object.
     SearchCreatureBelowDepartureManaValueTapped,
+    /// Search for a card of these kinds sharing at least one current or last-known source color.
+    SearchSharingSourceColor {
+        kinds: u16,
+        destination: SearchDestination,
+    },
     /// Reveal one creature with exactly this mana value into hand, deferring shuffle to ShuffleAfterSearches.
     SearchCreatureExactManaValueWithoutShuffle(AmountValue),
     SearchCreatureManaValue {
@@ -13293,6 +13306,13 @@ impl Card {
     }
     pub(crate) fn borrows_activations(self) -> bool {
         self.borrows_exiled_activations() || self.graveyard_activation_scope().is_some()
+    }
+    pub(crate) fn grants_other_walkers_loyalty(self) -> bool {
+        self.static_ability_groups().iter().any(|group| {
+            group
+                .fragments
+                .contains(&StaticAbilityFragment::GrantOtherPlaneswalkersSourceLoyaltyAbilities)
+        })
     }
     pub(crate) fn inherits_creature_activations(self) -> bool {
         self.static_ability_groups().iter().any(|group| {

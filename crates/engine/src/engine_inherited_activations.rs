@@ -113,6 +113,26 @@ struct Template {
     attachment: Option<AttachmentTriggerView>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum AbilityFilter {
+    All,
+    Nonloyalty,
+    Loyalty,
+}
+
+impl AbilityFilter {
+    fn includes(self, loyalty: bool) -> bool {
+        match self {
+            Self::All => true,
+            Self::Nonloyalty => !loyalty,
+            Self::Loyalty => loyalty,
+        }
+    }
+    fn permits(self, template: Template) -> bool {
+        self == Self::All || self.includes(template.is_loyalty())
+    }
+}
+
 impl Template {
     fn new(definition: Card, ability: u16, origin: DonorAbility) -> Self {
         Self {
@@ -125,11 +145,13 @@ impl Template {
     }
 
     fn is_loyalty(self) -> bool {
-        self.definition
-            .activation(self.ability)
-            .cost
-            .loyalty
-            .is_some()
+        self.mana.is_none()
+            && self
+                .definition
+                .activation(self.ability)
+                .cost
+                .loyalty
+                .is_some()
     }
 }
 
@@ -163,8 +185,24 @@ pub(super) fn donors<W: CharacteristicWorld + ?Sized>(
 pub(super) fn has_provider<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
     world.static_sources().iter().any(|&id| {
         let object = world.object(id);
-        object.zone == Zone::Battlefield && object.card.inherits_creature_activations()
+        object.zone == Zone::Battlefield
+            && (object.card.inherits_creature_activations()
+                || object.card.grants_other_walkers_loyalty())
     })
+}
+
+pub(super) fn may_receive<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
+    let object = world.object(id);
+    if object.zone != Zone::Battlefield {
+        return false;
+    }
+    world.definition(id).inherits_creature_activations()
+        || (world.static_sources().iter().any(|&source| {
+            source != id
+                && world.object(source).controller == object.controller
+                && world.object(source).zone == Zone::Battlefield
+                && world.definition(source).grants_other_walkers_loyalty()
+        }) && world.kinds(id) & 64 != 0)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -173,7 +211,7 @@ pub(super) fn abilities<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> Vec<BorrowedDescriptor> {
     let object = world.object(id);
-    if object.zone != Zone::Battlefield || !object.card.inherits_creature_activations() {
+    if object.zone != Zone::Battlefield || !may_receive(world, id) {
         return Vec::new();
     }
     let mut evaluation = ability_evaluation::evaluate_inherited(world);
@@ -366,27 +404,27 @@ impl DonorInventory {
         }
     }
 
-    fn grant_has_activation(&self, grant: &GrantedAbilityKey, exclude_loyalty: bool) -> bool {
+    fn grant_has_activation(&self, grant: &GrantedAbilityKey, filter: AbilityFilter) -> bool {
         match grant.kind {
             GrantedAbilityKind::ActivatedTemplate(index) => {
-                !exclude_loyalty || grant.granting_card.activation(index).cost.loyalty.is_none()
+                filter.includes(grant.granting_card.activation(index).cost.loyalty.is_some())
             }
             GrantedAbilityKind::LinkedExileActivations => self.borrowed.iter().any(|ability| {
                 ability.grantor == Some(grant.source)
-                    && (!exclude_loyalty || ability.rules().cost.loyalty.is_none())
+                    && filter.includes(ability.rules().cost.loyalty.is_some())
             }),
             _ => false,
         }
     }
 
-    fn has_printed_activation(&self, state: &LayerSixObject, exclude_loyalty: bool) -> bool {
+    fn has_printed_activation(&self, state: &LayerSixObject, filter: AbilityFilter) -> bool {
         state.printed
             && (self
                 .printed
                 .iter()
-                .any(|template| !exclude_loyalty || !template.is_loyalty())
+                .any(|template| filter.permits(*template))
                 || self.borrowed.iter().any(|a| {
-                    a.grantor.is_none() && (!exclude_loyalty || a.rules().cost.loyalty.is_none())
+                    a.grantor.is_none() && filter.includes(a.rules().cost.loyalty.is_some())
                 }))
     }
 
@@ -543,33 +581,32 @@ impl DonorInventories {
         effect: &LayerSixEffect,
         donor: CardId,
         objects: &[LayerSixObject],
-        exclude_loyalty: bool,
+        filter: AbilityFilter,
     ) -> bool {
         let inventory = &self.0[&donor];
         let state = &objects[donor as usize];
         let recipient = effect.recipients.contains(&donor);
-        let eligible = |template: Template| !exclude_loyalty || !template.is_loyalty();
+        let eligible = |template: Template| filter.permits(template);
         let grants_abilities = |rows: &[ability_order::LayerSixGrant]| {
             rows.iter().any(|row| {
                 row.recipient == donor
-                    && (!row.mana.is_empty()
+                    && (filter.includes(false) && !row.mana.is_empty()
                         || row
                             .abilities
                             .iter()
-                            .any(|grant| inventory.grant_has_activation(grant, exclude_loyalty)))
+                            .any(|grant| inventory.grant_has_activation(grant, filter)))
             })
         };
         match &effect.action {
             LayerSixAction::InheritActivations {
                 donors,
-                exclude_loyalty: provider_excludes_loyalty,
+                filter: provider_filter,
                 ..
             } => {
                 recipient
                     && donors.iter().any(|&id| {
                         self.0[&id].visit(world, &objects[id as usize], |template| {
-                            !(exclude_loyalty || *provider_excludes_loyalty)
-                                || !template.is_loyalty()
+                            filter.permits(template) && provider_filter.permits(template)
                         })
                     })
             }
@@ -579,12 +616,15 @@ impl DonorInventories {
             }
             LayerSixAction::RemovePrintedAndGrant(rows) => {
                 recipient
-                    && (inventory.has_printed_activation(state, exclude_loyalty)
-                        || state.mana.iter().any(|mana| mana.subtype_derived))
+                    && (inventory.has_printed_activation(state, filter)
+                        || filter.includes(false)
+                            && state.mana.iter().any(|mana| mana.subtype_derived))
                     || grants_abilities(rows)
             }
             LayerSixAction::RemoveSubtypeMana => {
-                recipient && state.mana.iter().any(|mana| mana.subtype_derived)
+                recipient
+                    && filter.includes(false)
+                    && state.mana.iter().any(|mana| mana.subtype_derived)
             }
             LayerSixAction::GrantSelf(time) => {
                 recipient
@@ -593,7 +633,7 @@ impl DonorInventories {
                         .iter()
                         .any(|(timestamp, template)| timestamp == time && eligible(*template))
             }
-            LayerSixAction::SelfGrantedMana { .. } => recipient,
+            LayerSixAction::SelfGrantedMana { .. } => recipient && filter.includes(false),
             LayerSixAction::SelfGrantedKeywords { .. } => false,
             LayerSixAction::GrantEach(rows)
             | LayerSixAction::RemoveKeywordsAndGrant { grants: rows, .. } => grants_abilities(rows),
@@ -601,7 +641,7 @@ impl DonorInventories {
                 recipient
                     && abilities
                         .iter()
-                        .any(|grant| inventory.grant_has_activation(grant, exclude_loyalty))
+                        .any(|grant| inventory.grant_has_activation(grant, filter))
             }
         }
     }
@@ -611,17 +651,16 @@ impl DonorInventories {
         world: &W,
         recipient: CardId,
         donors: &[CardId],
-        (line, spend_any_color, exclude_loyalty): (u16, bool, bool),
+        (line, spend_any_color, filter, borrower_origin): (u16, bool, AbilityFilter, Option<u64>),
         objects: &mut [LayerSixObject],
         slots: &mut Vec<borrowed_activations::SlotRow>,
     ) {
         let source = world.reference(recipient);
-        let borrower_origin = world.ability_origin(recipient);
         let mut inherited = Vec::new();
         for &id in donors {
             let donor = world.reference(id);
             self.0[&id].visit(world, &objects[id as usize], |template| {
-                if exclude_loyalty && template.is_loyalty() {
+                if !filter.permits(template) {
                     return false;
                 }
                 let mut ability = BorrowedDescriptor {
