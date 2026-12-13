@@ -6721,6 +6721,11 @@ pub enum Instruction {
     IfSearchedCardLegendary {
         skip: usize,
     },
+    /// Test the first card found by the captured search, as it was in the library.
+    IfSearchedCardHasKinds {
+        kinds: u16,
+        skip: usize,
+    },
     IfSearchPutInHand {
         skip: usize,
     },
@@ -7753,6 +7758,12 @@ pub enum Instruction {
         kind: CounterKind,
         amount: u16,
     },
+    /// Remove up to a resolved amount of the named counter from each exact subject.
+    RemoveCountersOfKindScaled {
+        subject: Subject,
+        kind: CounterKind,
+        amount: AmountValue,
+    },
     SnapshotDoubleCreatures(CreatureFilter),
     PutCounters {
         subject: Subject,
@@ -8284,6 +8295,8 @@ pub enum AmountValue {
     OpponentCreaturesExiledThisTurn,
     ControllerHandDeficit(u16),
     ControllerLibrarySize,
+    /// How many more cards the opponent has in hand than this player.
+    OpponentHandSizeExcess,
     /// Current hand size of the spell's surviving targeted player.
     TargetPlayerHandSize,
     /// The nonnegative difference between the specified total and the target's counters.

@@ -9,6 +9,7 @@ pub(super) struct SearchResult {
     /// Mana value before the first selected library card moves.
     pub found_mana_value: Option<u64>,
     pub found_legendary: bool,
+    pub found_kinds: u16,
     pub entered: Option<ObjectRef>,
     pub entered_controller: Option<Player>,
     pub exiled: Option<ObjectRef>,
@@ -474,6 +475,7 @@ impl Game {
                     self.object_ref(id),
                     self.object_mana_value(id),
                     ability_world::CharacteristicWorld::legendary(self, id),
+                    self.current_kinds(id),
                 ))
             });
         if choice.defer_shuffle {
@@ -491,9 +493,10 @@ impl Game {
             .search_result
             .as_mut()
         {
-            frame.origin = found.map(|(object, _, _)| object);
-            frame.found_mana_value = found.map(|(_, value, _)| value);
-            frame.found_legendary = found.is_some_and(|(_, _, legendary)| legendary);
+            frame.origin = found.map(|(object, ..)| object);
+            frame.found_mana_value = found.map(|(_, value, ..)| value);
+            frame.found_legendary = found.is_some_and(|(_, _, legendary, _)| legendary);
+            frame.found_kinds = found.map_or(0, |(_, _, _, kinds)| kinds);
             frame.exiled = None;
             frame.closed = false;
         }

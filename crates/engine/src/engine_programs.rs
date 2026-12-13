@@ -13774,6 +13774,16 @@ impl Game {
                         resolution.pc += skip;
                     }
                 }
+                Instruction::IfSearchedCardHasKinds { kinds, skip } => {
+                    let resolution = self.state.resolving.as_mut().unwrap();
+                    if !resolution
+                        .search_result
+                        .as_ref()
+                        .is_some_and(|frame| frame.found_kinds & kinds != 0)
+                    {
+                        resolution.pc += skip;
+                    }
+                }
                 Instruction::IfSearchPutInHand { skip } => {
                     let resolution = self.state.resolving.as_mut().unwrap();
                     if !resolution
@@ -17990,9 +18000,13 @@ impl Game {
                     self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
                 Instruction::RemoveCounter { subject, kind }
-                | Instruction::RemoveCountersOfKind { subject, kind, .. } => {
+                | Instruction::RemoveCountersOfKind { subject, kind, .. }
+                | Instruction::RemoveCountersOfKindScaled { subject, kind, .. } => {
                     let requested = match instruction {
                         Instruction::RemoveCountersOfKind { amount, .. } => u64::from(amount),
+                        Instruction::RemoveCountersOfKindScaled { amount, .. } => {
+                            u64::try_from(self.item_amount(amount, &item)).unwrap_or(u64::MAX)
+                        }
                         _ => 1,
                     };
                     for id in self.keyword_subjects(&item, subject) {
