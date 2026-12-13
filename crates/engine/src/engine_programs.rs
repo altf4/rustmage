@@ -13872,7 +13872,7 @@ impl Game {
                             paired_qualities: None,
                             selected: Vec::new(),
                             distributed: None,
-                            shuffle_cohort: None,
+                            revealed_cohort: None,
                             destination_pending: false,
                         }));
                     self.state.pending = Pending::EffectSearch {
@@ -13900,7 +13900,7 @@ impl Game {
                             paired_qualities: Some(roles),
                             selected: Vec::new(),
                             distributed: None,
-                            shuffle_cohort: None,
+                            revealed_cohort: None,
                             destination_pending: false,
                         }));
                     self.state.pending = Pending::EffectSearch {
@@ -14080,7 +14080,7 @@ impl Game {
                             paired_qualities: None,
                             selected: Vec::new(),
                             distributed: None,
-                            shuffle_cohort: None,
+                            revealed_cohort: None,
                             destination_pending: false,
                         }));
                     self.state.pending = Pending::EffectSearch { player };
@@ -14142,7 +14142,7 @@ impl Game {
                             paired_qualities: None,
                             selected: Vec::new(),
                             distributed: None,
-                            shuffle_cohort: None,
+                            revealed_cohort: None,
                             destination_pending: false,
                         }));
                     self.state.pending = Pending::EffectSearch {

@@ -554,6 +554,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseCombinedOutsideCard { .. }
             | Action::ChooseSearchBattlefield { .. }
             | Action::ChooseSearchGraveyard { .. }
+            | Action::ChooseSearchHand { .. }
             | Action::ChooseSearchShuffle { .. }
             | Action::ChooseLegendaryFound { .. } => 60,
             Action::ChooseLegendarySearchZones { library, outside } => {

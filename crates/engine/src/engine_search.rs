@@ -46,7 +46,7 @@ pub(super) struct SearchChoice {
     pub selected: Vec<CardId>,
     /// Revealed cards assigned by the active distribution chooser.
     pub distributed: Option<Vec<CardId>>,
-    pub shuffle_cohort: Option<Box<[ObjectRef]>>,
+    pub revealed_cohort: Option<Box<[ObjectRef]>>,
     pub destination_pending: bool,
 }
 
@@ -299,6 +299,7 @@ impl Game {
         let choice = resolution.search.as_mut().unwrap();
         let (player, count) = match choice.spec.destination {
             SearchDestination::BattlefieldThenHand { battlefield } => (chooser, battlefield),
+            SearchDestination::OpponentChosenHandRestGraveyard => (chooser.other(), 1),
             SearchDestination::BattlefieldAndOpponentChosenGraveyard { graveyard } => {
                 (chooser.other(), graveyard)
             }
@@ -333,9 +334,18 @@ impl Game {
             return;
         }
         match choice.spec.destination {
+            SearchDestination::OpponentChosenHandRestGraveyard => {
+                if choice.revealed_cohort.is_some() {
+                    // No original candidate remains for the opponent to assign.
+                    self.commit_search(player.other());
+                } else {
+                    self.reveal_search_partition(player, 1);
+                }
+                return;
+            }
             SearchDestination::OpponentChosenShuffleRestHand { shuffle }
             | SearchDestination::OpponentChosenShuffleRestBattlefield { shuffle } => {
-                self.reveal_shuffle_search(player, shuffle);
+                self.reveal_search_partition(player, shuffle);
                 return;
             }
             SearchDestination::BattlefieldThenHand { battlefield } => {
@@ -376,7 +386,7 @@ impl Game {
         self.commit_search(player);
     }
 
-    fn reveal_shuffle_search(&mut self, player: Player, shuffle: u16) {
+    fn reveal_search_partition(&mut self, player: Player, count: u16) {
         let choice = self
             .state
             .resolving
@@ -403,13 +413,13 @@ impl Game {
             .search
             .as_mut()
             .unwrap();
-        let needs_choice = shuffle != 0 && cohort.len() > usize::from(shuffle);
-        choice.distributed = Some(if needs_choice || shuffle == 0 {
+        let needs_choice = count != 0 && cohort.len() > usize::from(count);
+        choice.distributed = Some(if needs_choice || count == 0 {
             Vec::new()
         } else {
             choice.selected.clone()
         });
-        choice.shuffle_cohort = Some(cohort);
+        choice.revealed_cohort = Some(cohort);
         if needs_choice {
             self.state.pending = Pending::EffectSearch {
                 player: player.other(),
@@ -478,7 +488,7 @@ impl Game {
             SearchDestination::OpponentChosenShuffleRestBattlefield { .. }
         );
         let cohort = choice
-            .shuffle_cohort
+            .revealed_cohort
             .as_ref()
             .expect("revealed search cohort");
         let to_library: Vec<_> = cohort
@@ -576,7 +586,7 @@ impl Game {
     }
     fn commit_search(&mut self, player: Player) {
         self.library_searched(player);
-        let choice = self
+        let mut choice = self
             .state
             .resolving
             .as_mut()
@@ -716,11 +726,12 @@ impl Game {
             self.run_program();
             return;
         }
-        let already_revealed = matches!(
-            choice.spec.destination,
-            SearchDestination::BattlefieldAndOpponentChosenGraveyard { graveyard }
-                if graveyard != 0 && choice.selected.len() > usize::from(graveyard)
-        );
+        let already_revealed = choice.revealed_cohort.is_some()
+            || matches!(
+                choice.spec.destination,
+                SearchDestination::BattlefieldAndOpponentChosenGraveyard { graveyard }
+                    if graveyard != 0 && choice.selected.len() > usize::from(graveyard)
+            );
         if (choice.spec.reveal || choice.spec.destination == SearchDestination::RememberRevealed)
             && !already_revealed
         {
@@ -747,6 +758,14 @@ impl Game {
             }
             self.run_program();
             return;
+        }
+        if let Some(cohort) = &choice.revealed_cohort {
+            choice.selected = cohort
+                .iter()
+                .copied()
+                .filter(|&object| choice.exact_revealed_card(self, player, object))
+                .map(|object| object.card)
+                .collect();
         }
         let moves = choice
             .selected
@@ -815,6 +834,13 @@ impl Game {
                             Zone::Graveyard
                         } else {
                             Zone::Battlefield
+                        }
+                    }
+                    SearchDestination::OpponentChosenHandRestGraveyard => {
+                        if choice.distributed.as_ref().unwrap().contains(&id) {
+                            Zone::Hand
+                        } else {
+                            Zone::Graveyard
                         }
                     }
                     SearchDestination::BattlefieldThenHand { .. } => {
@@ -1075,7 +1101,7 @@ impl Game {
                 paired_qualities: None,
                 selected: Vec::new(),
                 distributed: None,
-                shuffle_cohort: None,
+                revealed_cohort: None,
                 destination_pending: false,
             }));
             self.state.pending = Pending::EffectSearch { player };

@@ -1491,6 +1491,7 @@ define_actions! {
     FinishSearch,
     ChooseSearchBattlefield { card: CardId },
     ChooseSearchGraveyard { card: CardId },
+    ChooseSearchHand { object: ObjectRef },
     ChooseSearchShuffle { object: ObjectRef },
     ChooseSearchDestination { destination: crate::SearchDestination },
     SelectLibrary { card: CardId },
@@ -4709,6 +4710,8 @@ pub struct SearchDestinationChoiceView {
 pub struct SearchDistributionView {
     pub player: Player,
     pub battlefield_count: u16,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hand_count: Option<u16>,
     pub candidates: Vec<ObjectView>,
     pub battlefield: Vec<CardId>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -9267,12 +9270,26 @@ impl Game {
                         }
                     }
                 } else if let Some(selected) = &choice.distributed {
-                    if let Some(cohort) = &choice.shuffle_cohort {
-                        return cohort.iter().copied().any(|object| {
-                            choice.exact_revealed_card(self, player.other(), object)
+                    if let Some(cohort) = &choice.revealed_cohort {
+                        let to_hand = choice.spec.destination
+                            == crate::SearchDestination::OpponentChosenHandRestGraveyard;
+                        let mut has_candidate = false;
+                        for &object in cohort.iter() {
+                            if choice.exact_revealed_card(self, player.other(), object)
                                 && !selected.contains(&object.card)
-                                && emit(Action::ChooseSearchShuffle { object })
-                        });
+                            {
+                                has_candidate = true;
+                                let action = if to_hand {
+                                    Action::ChooseSearchHand { object }
+                                } else {
+                                    Action::ChooseSearchShuffle { object }
+                                };
+                                if emit(action) {
+                                    return true;
+                                }
+                            }
+                        }
+                        return to_hand && !has_candidate && emit(Action::FinishSearch);
                     }
                     for &card in &choice.selected {
                         let action = match choice.spec.destination {
@@ -11893,7 +11910,7 @@ impl Game {
             Action::ChooseSearchBattlefield { card } | Action::ChooseSearchGraveyard { card } => {
                 self.choose_search_distribution(actor, card);
             }
-            Action::ChooseSearchShuffle { object } => {
+            Action::ChooseSearchShuffle { object } | Action::ChooseSearchHand { object } => {
                 self.choose_search_distribution(actor, object.card);
             }
             Action::ChooseSearchDestination { destination } => {
@@ -16570,34 +16587,45 @@ impl Game {
                 .and_then(|r| r.search.as_ref())
                 .and_then(|choice| {
                     let assigned = choice.distributed.as_ref()?;
-                    if let crate::SearchDestination::OpponentChosenShuffleRestHand { shuffle } | crate::SearchDestination::OpponentChosenShuffleRestBattlefield { shuffle } =
-                        choice.spec.destination
-                    {
+                    if let Some(cohort) = &choice.revealed_cohort {
                         let player = self.semantic_actor()?;
-                        let cohort = choice.shuffle_cohort.as_ref()?;
+                        let candidates: Vec<_> = cohort
+                            .iter()
+                            .filter(|&&object| choice.exact_revealed_card(self, player.other(), object))
+                            .map(|object| query.object_view(object.card))
+                            .collect();
+                        let shuffle = match choice.spec.destination {
+                            crate::SearchDestination::OpponentChosenShuffleRestHand { shuffle }
+                            | crate::SearchDestination::OpponentChosenShuffleRestBattlefield { shuffle } => Some(shuffle),
+                            crate::SearchDestination::OpponentChosenHandRestGraveyard => None,
+                            _ => return None,
+                        };
+                        let graveyard_count = shuffle.is_none().then(|| {
+                            u16::try_from(candidates.len().saturating_sub(1)).capacity("search distribution count exhausted")
+                        });
+                        let hand_count = shuffle.is_none().then_some(u16::from(!candidates.is_empty()));
+                        let battlefield_count = match choice.spec.destination {
+                            crate::SearchDestination::OpponentChosenShuffleRestBattlefield { shuffle } => {
+                                cohort.len().saturating_sub(usize::from(shuffle)) as u16
+                            }
+                            _ => 0,
+                        };
                         return Some(SearchDistributionView {
                             player,
-                            battlefield_count: if matches!(choice.spec.destination, crate::SearchDestination::OpponentChosenShuffleRestBattlefield { .. }) {
-                                cohort.len().saturating_sub(usize::from(shuffle)) as u16
-                            } else { 0 },
-                            candidates: cohort
-                                .iter()
-                                .filter(|&&object| {
-                                    choice.exact_revealed_card(self, player.other(), object)
-                                })
-                                .map(|object| query.object_view(object.card))
-                                .collect(),
+                            battlefield_count,
+                            hand_count,
+                            candidates,
                             battlefield: Vec::new(),
-                            graveyard_count: None,
+                            graveyard_count,
                             graveyard: None,
-                            shuffle_count: Some(shuffle),
-                            shuffled: Some(
+                            shuffle_count: shuffle,
+                            shuffled: shuffle.map(|_| {
                                 cohort
                                     .iter()
                                     .copied()
                                     .filter(|object| assigned.contains(&object.card))
-                                    .collect(),
-                            ),
+                                    .collect()
+                            }),
                         });
                     }
                     let (battlefield_count, graveyard_count) = match choice.spec.destination {
@@ -16616,6 +16644,7 @@ impl Game {
                     Some(SearchDistributionView {
                         player: self.semantic_actor().unwrap(),
                         battlefield_count,
+                        hand_count: None,
                         candidates: choice
                             .selected
                             .iter()
@@ -17170,7 +17199,7 @@ impl Game {
                                         + choice.distributed.as_ref().map_or(0, Vec::len))
                                         * std::mem::size_of::<CardId>()
                                     + choice
-                                        .shuffle_cohort
+                                        .revealed_cohort
                                         .as_deref()
                                         .map_or(0, std::mem::size_of_val)
                             })

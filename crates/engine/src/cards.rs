@@ -2013,6 +2013,8 @@ pub enum SearchDestination {
     OpponentChosenShuffleRestHand {
         shuffle: u16,
     },
+    /// The opponent assigns one revealed card to hand. Put the others in the graveyard, then shuffle.
+    OpponentChosenHandRestGraveyard,
     /// The opponent chooses cards to shuffle. The other revealed cards enter together.
     OpponentChosenShuffleRestBattlefield {
         shuffle: u16,
