@@ -841,6 +841,7 @@ impl Game {
             kinds,
             maximum,
             total_mana_value,
+            filter,
         } = choice.kind.payment_kind()
         {
             let selected = &choice.selected[player.index()];
@@ -856,6 +857,10 @@ impl Game {
                     .subtype
                     .is_none_or(|subtype| self.has_subtype(object.card, subtype))
                 && self.object_ref(object.card) == object
+                && filter.is_none_or(|filter| {
+                    self.card_search_filter_matches(*filter, player, object.card)
+                        && self.graveyard_target_can_enter(object, player, u64::MAX)
+                })
                 && !selected.contains(&object)
                 && selected.len() < maximum as usize
                 && o.card.fixed_mana_value() <= total_mana_value.saturating_sub(spent);
@@ -1807,6 +1812,7 @@ impl Game {
                 kinds,
                 maximum,
                 total_mana_value: mana_budget,
+                filter: None,
             },
             PlayerSet::Controller,
             filter,
@@ -2036,9 +2042,9 @@ impl Game {
                 if let EffectChoiceKind::GraveyardPermanentFromEachPlayer { kinds } = choice.kind {
                     return self.graveyard_return_kind_matches(**r, kinds);
                 }
-                let kinds = match choice.kind {
-                    EffectChoiceKind::GraveyardCreatures { kinds, .. } => kinds,
-                    _ => 1,
+                let (kinds, filter) = match choice.kind {
+                    EffectChoiceKind::GraveyardCreatures { kinds, filter, .. } => (kinds, filter),
+                    _ => (1, None),
                 };
                 self.object_ref(r.card) == **r
                     && self.state.objects[r.card as usize].zone == Zone::Graveyard
@@ -2049,6 +2055,9 @@ impl Game {
                         .filter
                         .subtype
                         .is_none_or(|subtype| self.has_subtype(r.card, subtype))
+                    && filter.is_none_or(|filter| {
+                        self.card_search_filter_matches(*filter, player, r.card)
+                    })
             })
             .map(|r| {
                 let mut movement = self.entry_move(r.card, Zone::Battlefield, tapped);
@@ -2751,6 +2760,7 @@ impl Game {
                 kinds,
                 maximum,
                 total_mana_value,
+                filter,
             } = kind
                 && optional_skip.is_none()
             {
@@ -2774,6 +2784,7 @@ impl Game {
                     kinds,
                     maximum: count,
                     total_mana_value,
+                    filter,
                 };
                 continue;
             }

@@ -1636,6 +1636,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks
                     | TriggerCondition::DelayedCreatureAttacksAlone
                     | TriggerCondition::DelayedCreatureAttacksSubtypeAny(_)
+                    | TriggerCondition::DelayedControlledCreatureAttacksSubtypeAny(_)
                     | TriggerCondition::SelfAttacksOrBlocks
                     | TriggerCondition::SelfBlocksCreatureWithKeyword(_)
                     | TriggerCondition::SelfBlocksOrBecomesBlockedByCreature
@@ -3932,11 +3933,20 @@ impl Game {
                 })
                 .collect();
             for (mut packet, event) in packets {
-                if let TriggerCondition::DelayedCreatureAttacksSubtypeAny(subtypes) = event {
+                if let TriggerCondition::DelayedCreatureAttacksSubtypeAny(subtypes)
+                | TriggerCondition::DelayedControlledCreatureAttacksSubtypeAny(subtypes) = event
+                {
                     for attack in declared {
-                        if subtypes
-                            .iter()
-                            .any(|name| self.has_subtype(attack.card, name))
+                        let controlled = self.state.objects[attack.card as usize].controller
+                            == packet.controller;
+                        if (controlled
+                            || matches!(
+                                event,
+                                TriggerCondition::DelayedCreatureAttacksSubtypeAny(_)
+                            ))
+                            && subtypes
+                                .iter()
+                                .any(|name| self.has_subtype(attack.card, name))
                         {
                             let mut trigger = packet.clone();
                             trigger.id = self.next_stack_id();
@@ -9290,6 +9300,23 @@ impl Game {
                         u32::from(maximum),
                         total_mana_value,
                         true,
+                    ) {
+                        return;
+                    }
+                }
+                Instruction::MayReturnGraveyardPermanentMatching(filter) => {
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::GraveyardCreatures {
+                            kinds: crate::cards::PERMANENT_KINDS,
+                            maximum: 1,
+                            total_mana_value: u64::MAX,
+                            filter: Some(filter),
+                        },
+                        PlayerSet::Controller,
+                        evidence::cost(0).filter,
+                        0,
+                        Some(0),
                     ) {
                         return;
                     }

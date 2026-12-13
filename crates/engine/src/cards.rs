@@ -2482,6 +2482,8 @@ pub enum EffectChoiceKind {
         kinds: u16,
         maximum: u32,
         total_mana_value: u64,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        filter: Option<&'static SearchFilter>,
     },
     /// Choose one of the legal targeted cards in the controller's graveyard for their hand.
     GraveyardTargetForHand,
@@ -5868,6 +5870,8 @@ pub enum Instruction {
     },
     /// Choose exactly this many of your graveyard creature cards, or all if fewer.
     ChooseGraveyardReturnCount(AmountValue),
+    /// Optionally put a matching card from your graveyard onto the battlefield.
+    MayReturnGraveyardPermanentMatching(&'static SearchFilter),
     /// If possible, choose one creature card within the sampled mana value to return tapped.
     ChooseGraveyardCreatureReturnTappedAtMost(AmountValue),
     /// Return a card of an allowed permanent kind within the sampled mana value.
@@ -11838,6 +11842,8 @@ pub enum TriggerCondition {
     DelayedCreatureAttacksAlone,
     /// One delayed trigger per qualifying declared attacker of either player.
     DelayedCreatureAttacksSubtypeAny(&'static [&'static str]),
+    /// One delayed trigger per matching attacker controlled by the registered player.
+    DelayedControlledCreatureAttacksSubtypeAny(&'static [&'static str]),
     /// One event for each creature declared attacking by the source controller.
     ControlledCreatureAttacks,
     /// One declaration event per other controlled attacker with positive effective toxic.
