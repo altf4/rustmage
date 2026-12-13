@@ -91,6 +91,20 @@ impl Game {
         {
             return true;
         }
+        if self.state.static_sources.iter().any(|&source| {
+            self.state.objects[source as usize].controller == actor
+                && self.active_rule_fragment(source, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::ControllerCannotCastPermanentSpells
+                    )
+                })
+        }) && self.spell_face_kinds_for(actor, self.object_ref(card), definition)
+            & crate::cards::PERMANENT_KINDS
+            != 0
+        {
+            return true;
+        }
         let restricted_origin = matches!(
             self.state.objects[card as usize].zone,
             Zone::Graveyard | Zone::Exile

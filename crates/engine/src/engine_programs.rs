@@ -5954,6 +5954,9 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::ExileUntilLesserInstantSorceryCastFreeThisTurn => {
+                    self.exile_until_lesser_instant_sorcery(&item);
+                }
                 Instruction::ExileUntilLesserLegendaryCastFree => {
                     if self.exile_until_lesser_legendary_cast_free(&item) {
                         return;
@@ -6467,8 +6470,19 @@ impl Game {
                 Instruction::SuspendCapturedSpell { time } => {
                     self.suspend_captured_spell(&item, time)
                 }
-                Instruction::MayExileHandCardWithCountdown { kinds, counter, amount, generic_reduction } => {
-                    self.start_exile_hand_countdown(&item, kinds, counter, amount, generic_reduction);
+                Instruction::MayExileHandCardWithCountdown {
+                    kinds,
+                    counter,
+                    amount,
+                    generic_reduction,
+                } => {
+                    self.start_exile_hand_countdown(
+                        &item,
+                        kinds,
+                        counter,
+                        amount,
+                        generic_reduction,
+                    );
                     return;
                 }
                 Instruction::ResolveExileCounterTick => self.resolve_exile_counter_tick(&item),

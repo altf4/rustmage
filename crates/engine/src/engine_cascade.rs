@@ -163,6 +163,30 @@ impl Game {
         )
     }
 
+    pub(super) fn exile_until_lesser_instant_sorcery(&mut self, item: &SpellView) {
+        let Some(captured) = &item.copy_event else {
+            return;
+        };
+        let limit = captured.spell.mana_value();
+        let mut remainder = Vec::new();
+        let mut found = None;
+        self.exile_library_prefix(item.controller, |game, object, definition| {
+            game.record_zone_reveal(definition, item.controller, Zone::Library);
+            if CastFilter::InstantSorcery.matches(definition)
+                && definition.fixed_mana_value() < limit
+            {
+                found = Some(object);
+                return true;
+            }
+            remainder.push(object);
+            false
+        });
+        if let Some(object) = found {
+            self.grant_exile_free_permission_until_end(item.controller, object);
+        }
+        self.bottom_exact_library_exiles(item.controller, &remainder);
+    }
+
     pub(super) fn counter_target_then_discover(&mut self, item: &SpellView) -> bool {
         let Some((id, amount)) = item.targets.iter().find_map(|bound| {
             let target = self.bound_stack_item(bound)?;

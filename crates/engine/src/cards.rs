@@ -3635,6 +3635,8 @@ pub enum Instruction {
     Cascade,
     /// Exile to a legendary nonland below the triggering spell's mana value.
     ExileUntilLesserLegendaryCastFree,
+    /// Use the triggering spell's stack mana value. Grant the exact exiled hit until cleanup.
+    ExileUntilLesserInstantSorceryCastFreeThisTurn,
     /// Exile until a nonland card at or below this value; cast it or take it.
     Discover(u16),
     DiscoverScaled(AmountValue),
@@ -12197,7 +12199,9 @@ impl ActivatedAbility {
             [Instruction::AddMana(production)]
             | [
                 Instruction::AddMana(production),
-                Instruction::Reflexive { .. } | Instruction::CopyNextInstantSorcery { .. },
+                Instruction::Reflexive { .. }
+                | Instruction::CopyNextInstantSorcery { .. }
+                | Instruction::CopyNextSpell { .. },
             ] if !self.targets.has_targets() => Some(*production),
             [Instruction::AddMana(production), _]
                 if !self.targets.has_targets() && self.mana_followup().is_some() =>
