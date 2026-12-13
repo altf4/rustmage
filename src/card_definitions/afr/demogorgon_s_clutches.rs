@@ -1,1 +1,14 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Player {
+            opponent_only: true,
+        }),
+        &[
+            Instruction::Discard(PlayerSet::Targeted, 2),
+            Instruction::Mill(PlayerSet::Targeted, 2),
+            Instruction::LoseLife(PlayerSet::Targeted, 2),
+        ],
+    ),
+
+    ..CardRules::EMPTY
+};
