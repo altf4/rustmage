@@ -4,7 +4,7 @@
   "oracle_id": "f21d0319-0509-4ac1-b6e3-10955a26fd7a",
   "facts_sha256": "15dafca95289d6444ebb45a14f765ea5f31c5c724bd3f6f1b0fdd9e9bfd4fd15",
   "physical_metadata_sha256": "7c0d905290c3619752d127a7eef21398b2b4cf4bd8c0b7ff7a6822a23e688c3e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/Fracture.java",
   "java_sha256": "f506ebb9991985e3998dbdd8d91ffc5d02561f4f55d137256c79927d28faa1bc",

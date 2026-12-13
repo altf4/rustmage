@@ -4,7 +4,7 @@
   "oracle_id": "6799217a-030c-4c1b-9de3-99725c6ef4cf",
   "facts_sha256": "8f2b59bcd6226ca92715f793ee0efc01060caf2d49b78418794c5d6a491781ef",
   "physical_metadata_sha256": "e4dc98f23fabb1814ce5545eeb229153dd7db609425837b2c96a133196f7f103",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InfuseWithVitality.java",
   "java_sha256": "2cb4121ae7721b94f9cd4001264d052a21ba47cc86c586af3896d0393f439aec",

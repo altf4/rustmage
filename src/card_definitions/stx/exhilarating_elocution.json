@@ -4,7 +4,7 @@
   "oracle_id": "58acd10d-d81e-49ae-9e08-cff4c6f0c6a1",
   "facts_sha256": "45100868ca3d9a484faab642f7d0ebf42e3d32f702396c98fdb4927e7e4595f8",
   "physical_metadata_sha256": "e7756f2c77b8a12463ae27b08518499f947002bcb79da44b40eaf0a675672328",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExhilaratingElocution.java",
   "java_sha256": "2edae94e844659cd0b4cbc06948be13bb91662241e61c0d948640233fe086f87",

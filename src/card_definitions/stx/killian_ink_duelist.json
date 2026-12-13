@@ -4,7 +4,7 @@
   "oracle_id": "e233cb5b-7237-4271-8157-9179cc897b6c",
   "facts_sha256": "d8284a135b6b9467767f003741b2074d43abc13827c64351d2cf74423ede3be9",
   "physical_metadata_sha256": "e2cb24abdc597696e306ce0b6f483101d86850e2e8ba025e563ee0e2b455aa9c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KillianInkDuelist.java",
   "java_sha256": "1d9c03e80c2a6602826f329c45dccf33ac594f1d26ea286031b719ee1549addb",

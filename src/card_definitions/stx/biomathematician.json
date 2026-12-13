@@ -4,7 +4,7 @@
   "oracle_id": "70868667-a843-4954-863f-990854188c53",
   "facts_sha256": "282b02d828a75c16887f39179ef9542af4f25c65ceb153d464c490d73fb422ee",
   "physical_metadata_sha256": "96ef247eb8579a9d0cc212df034dcf7caed9735264499a0eba340741f99c714a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/Biomathematician.java",
   "java_sha256": "fe203f1f025d8530be2d2ccd511354ab2cf6c270e7157fecc1e19c4b3be37508",

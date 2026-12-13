@@ -4,7 +4,7 @@
   "oracle_id": "a465ba74-615a-4261-b4a0-fcb0819f10b3",
   "facts_sha256": "bb6ee8cb72047051cec6090ae193b8dbe88837776aabd4797574dac220662b1e",
   "physical_metadata_sha256": "682b9e415964385be962f2e4a66cd21fd2ea53a74a5f5b6aac2820a968bd3376",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodResearcher.java",
   "java_sha256": "9664740eef4736ea3403a2c2f37514c49cfd03548104ec089e817909f50081be",

@@ -4,7 +4,7 @@
   "oracle_id": "0e2c11b2-d95f-4402-9a4a-afd3f7ffb8be",
   "facts_sha256": "b77734bf3f20252b648b16e7366d524115796695584bf8bba29b2cf70391cd83",
   "physical_metadata_sha256": "0e6630f7130d388559ebb23a995a87ff8aaa174e07f68fd6684d1c1dae6eec99",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EurekaMoment.java",
   "java_sha256": "511b268fdad86708c479d8defc182af5a5634cea02eee36d4302e05d96cf86a3",

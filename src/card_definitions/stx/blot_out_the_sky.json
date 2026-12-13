@@ -4,7 +4,7 @@
   "oracle_id": "ded78090-c6a1-4c9d-b7b9-b433b1d963b6",
   "facts_sha256": "3c9a5e9eb631c12d9c2dcdbb0112c589445ed85f45b83d577f923ff03b0e3033",
   "physical_metadata_sha256": "26030bd07dda9326bbcf879cde7ecc7da687fedacd1ec6fa22e6db9f490cbad0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlotOutTheSky.java",
   "java_sha256": "80813cf5c6a666f4a81e10f8d808d535b44becb5ed01178f517bebceac61a9e1",

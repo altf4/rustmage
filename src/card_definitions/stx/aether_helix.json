@@ -4,7 +4,7 @@
   "oracle_id": "9c83979a-b354-4e20-9638-85e8f354da81",
   "facts_sha256": "06cffc5261c869b9e84827b1b56361e78843306a23e9af7867808bb2d81bbaab",
   "physical_metadata_sha256": "6a3307c4dac62481f5d3715c77d956e4ef135e4062f03d3f6311ee6ca86b0d5a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AetherHelix.java",
   "java_sha256": "a31ec236bebb1a89c0b80b168a709b4ad5be169721e9c2a3db9aa63eb28d5a4a",

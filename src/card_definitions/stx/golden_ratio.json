@@ -4,7 +4,7 @@
   "oracle_id": "724700ad-1e4e-4cbc-af7f-0b3b87ed4bc8",
   "facts_sha256": "1353ef4e40604bc2166439ccaae2fec7eede4df865c1235be071c53b004d28c6",
   "physical_metadata_sha256": "9e961491abb8be1ceec7e63a06437db7c947b4381218c2ad48a74273406f432b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoldenRatio.java",
   "java_sha256": "18246468b636a847c003a57717c1395f37abc7f3b4469365e645febf06754708",
