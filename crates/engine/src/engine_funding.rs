@@ -1692,6 +1692,7 @@ impl<'g> FundingState<'g> {
                         EffectChoiceKind::TapPermanents(_)
                             | EffectChoiceKind::SacrificeRange { .. }
                             | EffectChoiceKind::SacrificePermanents(_)
+                            | EffectChoiceKind::ReturnSnowLands(_)
                             | EffectChoiceKind::ExileGraveyardRange { .. }
                             | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                             | EffectChoiceKind::ExileGraveyardCards(_)
@@ -1894,6 +1895,14 @@ impl<'g> FundingState<'g> {
                                 self, goal.actor, *source, object, name,
                             )
                         })
+                    });
+                }
+                if matches!(
+                    spec.kind.payment_kind(),
+                    EffectChoiceKind::ReturnSnowLands(_)
+                ) {
+                    return group.iter().all(|&object| {
+                        additional_costs::snow_land_return_candidate(self, goal.actor, object)
                     });
                 }
                 group.iter().all(|r| {
@@ -6894,6 +6903,7 @@ impl Game {
             if matches!(
                 spec.kind.payment_kind(),
                 EffectChoiceKind::TapPermanents(_)
+                    | EffectChoiceKind::ReturnSnowLands(_)
                     | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                     | EffectChoiceKind::ExileGraveyardCards(_)
                     | EffectChoiceKind::ExileHandCardsOfColor { .. }

@@ -271,6 +271,20 @@ fn records_sacrifice_outcome(a: &Announcement) -> bool {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn snow_land_return_candidate<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    actor: Player,
+    object: ObjectRef,
+) -> bool {
+    let live = world.object(object.card);
+    world.reference(object.card) == object
+        && live.zone == Zone::Battlefield
+        && live.controller == actor
+        && world.kinds(object.card) & 2 != 0
+        && world.snow(object.card)
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn craft_material_selection_complete(&self) -> bool {
         let Some(a) = self.state.announcing.as_ref() else {
@@ -321,6 +335,12 @@ impl Game {
         }
         if spec.kind.chooses_cost_creature() {
             return chosen_cost_creature_matches(world, actor, object, spec.kind);
+        }
+        if matches!(
+            spec.kind.payment_kind(),
+            EffectChoiceKind::ReturnSnowLands(_)
+        ) {
+            return snow_land_return_candidate(world, actor, object);
         }
         if matches!(
             spec.kind.payment_kind(),
@@ -800,6 +820,7 @@ impl Game {
                 | EffectChoiceKind::ExileGraveyardRange { .. }
                 | EffectChoiceKind::ExileGraveyardSymbols { .. }
                 | EffectChoiceKind::SacrificePermanents(_)
+                | EffectChoiceKind::ReturnSnowLands(_)
         ) {
             return self.group_cost_fundable(base, purpose, spec, self.object_ref(card), &[]);
         }
@@ -890,6 +911,7 @@ impl Game {
             | EffectChoiceKind::DiscardXCards(Some(_))) => kind.discard_group_size().unwrap(),
             EffectChoiceKind::TapPermanents(n)
             | EffectChoiceKind::SacrificePermanents(n)
+            | EffectChoiceKind::ReturnSnowLands(n)
             | EffectChoiceKind::ExileHandCardsOfColor { count: n, .. } => n as usize,
             _ => unreachable!("group cost"),
         };
@@ -1064,6 +1086,7 @@ impl Game {
                 | EffectChoiceKind::ExileGraveyardRange { .. }
                 | EffectChoiceKind::ExileGraveyardSymbols { .. }
                 | EffectChoiceKind::SacrificePermanents(_)
+                | EffectChoiceKind::ReturnSnowLands(_)
         ) {
             let purpose = self.funding_purpose(&goal);
             return self.group_cost_fundable(goal, purpose, spec, source, &[]);
@@ -1138,6 +1161,7 @@ impl Game {
                         | EffectChoiceKind::ExileCraftNonlands(_)
                         | EffectChoiceKind::SacrificeDifferentNames(_)
                         | EffectChoiceKind::SacrificePermanents(_)
+                        | EffectChoiceKind::ReturnSnowLands(_)
                 )
             {
                 let mut selected = a.additional_group.as_deref().cloned().unwrap_or_default();
@@ -1204,6 +1228,7 @@ impl Game {
                 | EffectChoiceKind::ExileGraveyardRange { .. }
                 | EffectChoiceKind::ExileGraveyardSymbols { .. }
                 | EffectChoiceKind::SacrificePermanents(_)
+                | EffectChoiceKind::ReturnSnowLands(_)
         ) {
             let mut selected = a
                 .additional_group
@@ -1334,6 +1359,7 @@ impl Game {
             | EffectChoiceKind::DiscardXCards(Some(_))) => kind.discard_group_size(),
             EffectChoiceKind::SacrificePermanents(n)
             | EffectChoiceKind::TapPermanents(n)
+            | EffectChoiceKind::ReturnSnowLands(n)
             | EffectChoiceKind::ExileHandCardsOfColor { count: n, .. } => Some(n as usize),
             _ => None,
         };
@@ -1545,6 +1571,19 @@ impl Game {
                     && counter_cost_bearer(self, a.item.controller, object, requirement)
             }));
             self.pay_selected_creature_counters(&mut a.item, selected);
+            a.additional_paid = true;
+            return;
+        }
+        if let EffectChoiceKind::ReturnSnowLands(amount) = spec.kind.payment_kind() {
+            let group = a.additional_group.as_deref().expect("selected snow lands");
+            assert_eq!(group.len(), amount as usize);
+            assert!(group.iter().enumerate().all(|(i, &object)| {
+                !group[..i].contains(&object)
+                    && snow_land_return_candidate(self, a.item.controller, object)
+            }));
+            let ids: Vec<_> = group.iter().map(|object| object.card).collect();
+            let events = self.move_objects_raw(&ids, Zone::Hand);
+            self.finish_zone_events(&events, &[]);
             a.additional_paid = true;
             return;
         }
@@ -1865,6 +1904,7 @@ impl Game {
             | EffectChoiceKind::SacrificeGreatestManaValue
             | EffectChoiceKind::SacrificeDifferentNames(_)
             | EffectChoiceKind::SacrificePermanents(_)
+            | EffectChoiceKind::ReturnSnowLands(_)
             | EffectChoiceKind::SacrificeForGenericReduction
             | EffectChoiceKind::SacrificeForGenericReductionBy(_)
             | EffectChoiceKind::TapForGenericReduction

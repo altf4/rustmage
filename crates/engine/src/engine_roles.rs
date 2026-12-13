@@ -74,6 +74,7 @@ pub(super) struct RoleState {
     pub keyword_effects: Vec<KeywordEffectView>,
     pub source_linked_effects: Vec<SourceLinkedEffectView>,
     pub next_controller_untap_locks: Vec<ObjectRef>,
+    pub next_untap_kind_locks: [u16; 2],
     /// Exact paid exile objects cast while their grant activation is still pending.
     pub exile_grant_cast_history: Vec<ObjectRef>,
     pub resolved_ability_modifications: Vec<ResolvedAbilityModificationView>,

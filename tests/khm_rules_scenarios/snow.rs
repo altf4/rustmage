@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const SNOW_FOREST: CardRules = CardRules {
@@ -10,6 +10,196 @@ const SNOW_FOREST: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
+
+const SNOW_AFFINITY: SpellReduction = SpellReduction {
+    source_only: true,
+    filter: CastFilter::Any,
+    amount: SpellReductionAmount::Stat {
+        value: StatValue::ControlledSnow(2),
+        factor: 1,
+    },
+    turn: CostTurn::Any,
+    guard: StepGuard::Always,
+};
+const SNOW_BOUNCER: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    extras: &CardExtras {
+        snow: true,
+        cost_reductions: &[SNOW_AFFINITY],
+        ..CardExtras::EMPTY
+    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(0, SNOW_AFFINITY)],
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: one(TargetRule::Player {
+            opponent_only: true,
+        }),
+        program: &[Instruction::PreventKindsUntapInTargetPlayersNextStep(
+            1 | 16,
+        )],
+    }],
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        cost: ActivationCost {
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::ReturnSnowLands(3),
+                filter: SacrificeFilter {
+                    keywords: Keywords::NONE,
+                    source_only: false,
+                    kinds: 2,
+                    nonland: false,
+                    other: false,
+                    tokens: None,
+                    artifact_enchantment_or_token: false,
+                    subtype: None,
+                },
+            }),
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
+        sorcery: false,
+        cycling: false,
+        exhaust: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn snow_land_return_cost_is_exact_owned_and_follows_live_land_types() {
+    let _rules = fixture_rules::activate(&[
+        (Card::Forest, &SNOW_FOREST),
+        (Card::HillGiant, &SNOW_BOUNCER),
+    ]);
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    let first = put(&mut game, actor, "Forest", Zone::Battlefield);
+    let second = put(&mut game, actor, "Forest", Zone::Battlefield);
+    let borrowed = put(&mut game, actor.other(), "Forest", Zone::Battlefield);
+    let enemy = put(&mut game, actor.other(), "Forest", Zone::Battlefield);
+    let plain = put(&mut game, actor, "Mountain", Zone::Battlefield);
+    let giant = put(&mut game, actor, "Hill Giant", Zone::Battlefield);
+    let activate = Action::AnnounceActivate {
+        card: giant,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    reject(&mut game, activate.clone());
+    game.record_control(game.object_ref(borrowed), actor, None);
+    let select = |game: &Game, card| Action::ChooseAdditionalCost {
+        object: game.object_ref(card),
+    };
+    act(&mut game, activate);
+    for invalid in [enemy, plain, giant] {
+        let action = select(&game, invalid);
+        reject(&mut game, action);
+    }
+    for land in [first, second] {
+        let choice = select(&game, land);
+        act(&mut game, choice.clone());
+        reject(&mut game, choice);
+        assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    }
+    let third = select(&game, borrowed);
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == third)
+        .unwrap();
+    let revision = game.revision();
+    let saved = game.snapshot();
+    let mut indexed = game.clone();
+    indexed.apply_index(actor, revision, index).unwrap();
+    act(&mut game, third.clone());
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, third);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    if game
+        .legal_actions()
+        .iter()
+        .any(|action| matches!(action, Action::PayCosts { .. }))
+    {
+        pay(&mut game);
+    }
+    for land in [first, second, borrowed] {
+        assert_eq!(game.object_view(land).zone, Zone::Hand);
+    }
+    assert_eq!(game.object_view(borrowed).owner, actor.other());
+    settle(&mut game);
+    assert_eq!(game.object_view(giant).zone, Zone::Hand);
+}
+
+#[test]
+fn snow_affinity_reduces_generic_and_the_next_untap_uses_live_types_and_control() {
+    let _rules = fixture_rules::activate(&[
+        (Card::Forest, &SNOW_FOREST),
+        (Card::HillGiant, &SNOW_BOUNCER),
+    ]);
+    let actor = Player::P0;
+    let opponent = actor.other();
+    let mut game = scenario(actor);
+    let giant = put(&mut game, actor, "Hill Giant", Zone::Hand);
+    game.state.players[actor.index()].mana = [0, 0, 0, 1, 0, 0];
+    let announce = Action::AnnounceCast { card: giant };
+    reject(&mut game, announce.clone());
+    for _ in 0..3 {
+        put(&mut game, actor, "Forest", Zone::Battlefield);
+    }
+    act(&mut game, announce);
+    let payment = Action::PayCosts {
+        payment: [0, 0, 0, 1, 0, 0],
+    };
+    assert!(game.legal_actions().contains(&payment));
+    act(&mut game, payment);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    settle(&mut game);
+    assert!(game.move_object(giant, Zone::Graveyard).moved);
+    assert_eq!(
+        game.observe(opponent).next_untap_kind_locks,
+        Some([0, 1 | 16])
+    );
+
+    let late_creature = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let late_artifact = put(&mut game, opponent, "Goldvein Pick", Zone::Battlefield);
+    let land = put(&mut game, opponent, "Mountain", Zone::Battlefield);
+    let stolen = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    game.record_control(game.object_ref(stolen), actor, None);
+    for id in [late_creature, late_artifact, land, stolen] {
+        game.state.objects[id as usize].tapped = true;
+    }
+    game.untap_objects(&[late_artifact], untap_rules::UntapCause::Effect);
+    assert!(!game.object_view(late_artifact).tapped);
+    game.state.objects[late_artifact as usize].tapped = true;
+    for next in [opponent, actor, opponent] {
+        game.begin_step(Step::End);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.state.active, next);
+        assert!(game.observe(next).next_untap_kind_locks.is_none());
+        if next == actor || game.state.turn == 4 {
+            assert!(game.object_view(late_creature).tapped);
+            assert!(game.object_view(late_artifact).tapped);
+            assert!(!game.object_view(land).tapped);
+        }
+    }
+    assert!(!game.object_view(stolen).tapped);
+    assert!(!game.object_view(late_creature).tapped);
+    assert!(!game.object_view(late_artifact).tapped);
+}
 
 const ICE_KEEPER: CardRules = CardRules {
     effect: Effect::Creature(4, 4),

@@ -484,7 +484,9 @@ impl FundingState<'_> {
             EffectChoiceKind::SacrificePermanents(n) => {
                 battlefield.saturating_add(self.game.state.exile_links.len()) >= n as usize
             }
-            EffectChoiceKind::TapPermanents(n) => battlefield >= n as usize,
+            EffectChoiceKind::TapPermanents(n) | EffectChoiceKind::ReturnSnowLands(n) => {
+                battlefield >= n as usize
+            }
             EffectChoiceKind::UntapCreatures(n) => battlefield >= usize::from(n.get()),
             EffectChoiceKind::ExileGraveyard => potential_graveyard > 0,
             EffectChoiceKind::ExileGraveyardCards(n) => potential_graveyard >= n as usize,
@@ -861,6 +863,12 @@ impl FundingState<'_> {
     ) -> bool {
         if spec.kind.chooses_cost_creature() {
             return additional_costs::chosen_cost_creature_matches(self, self.actor, r, spec.kind);
+        }
+        if matches!(
+            spec.kind.payment_kind(),
+            EffectChoiceKind::ReturnSnowLands(_)
+        ) {
+            return additional_costs::snow_land_return_candidate(self, self.actor, r);
         }
         if evidence::threshold(spec).is_some() {
             return r != source
@@ -2392,6 +2400,10 @@ impl FundingState<'_> {
             }
             EffectChoiceKind::ReturnUnblockedAttacker | EffectChoiceKind::ReturnToHand => {
                 destination = Zone::Hand
+            }
+            EffectChoiceKind::ReturnSnowLands(count) => {
+                destination = Zone::Hand;
+                amount = count as usize;
             }
             EffectChoiceKind::Behold
             | EffectChoiceKind::ChooseControlledOrWarpedCreature

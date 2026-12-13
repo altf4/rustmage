@@ -5197,6 +5197,9 @@ pub struct Observation {
     /// Exact permanents that will skip their current controller's next untap.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub next_controller_untap_locks: Vec<ObjectRef>,
+    /// The live kinds each player's next untap step will leave tapped.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub next_untap_kind_locks: Option<[u16; 2]>,
     pub warped_cards: Vec<WarpedCard>,
     pub delayed_warp_exiles: Vec<DelayedWarpExileView>,
     pub plot_payment: Option<PlotPaymentView>,
@@ -15951,6 +15954,9 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.next_controller_untap_locks.clone()),
+            next_untap_kind_locks: s.roles.as_ref().and_then(|roles| {
+                (roles.next_untap_kind_locks != [0; 2]).then_some(roles.next_untap_kind_locks)
+            }),
             crewed_vehicles: s.crew.as_ref().map_or_else(Vec::new, |c| c.history.clone()),
             warped_cards: s.warp.as_ref().map_or_else(Vec::new, |w| w.cards.clone()),
             delayed_warp_exiles: s

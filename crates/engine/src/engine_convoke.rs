@@ -346,6 +346,7 @@ impl Game {
                 a.item.controller,
                 self.purpose_for_item(&a.item),
                 pool.map(u128::from),
+                self.mana_lots(a.item.controller),
                 f.remaining.colored,
                 f.remaining.generic,
                 &[0; 32],

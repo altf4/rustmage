@@ -2275,6 +2275,7 @@ pub enum EffectChoiceKind {
     ExileFaceUpDisguiseCreatures,
     SacrificeDifferentNames(u16),
     SacrificePermanents(u32),
+    ReturnSnowLands(u32),
     /// Declare how many permanents to sacrifice. Each reduces the generic spell cost by one.
     SacrificeForGenericReduction,
     /// Each declared sacrifice reduces this spell's generic cost by the chosen rate.
@@ -7877,6 +7878,8 @@ pub enum Instruction {
     PreventTargetUntapWhileSourceControlled,
     /// These exact permanents skip the next actual untap of their controllers.
     PreventNextControllerUntap(Subject),
+    /// During each chosen player's next actual untap, check the kinds they then control.
+    PreventKindsUntapInTargetPlayersNextStep(u16),
     /// The target's triggered abilities trigger one more time until this exact
     /// source first untaps or leaves the battlefield.
     DoubleTargetTriggersWhileSourceTapped,

@@ -18767,6 +18767,9 @@ impl Game {
                 Instruction::PreventNextControllerUntap(subject) => {
                     self.prevent_next_controller_untap(&item, subject);
                 }
+                Instruction::PreventKindsUntapInTargetPlayersNextStep(kinds) => {
+                    self.prevent_kinds_untap_in_target_players_next_step(&item, kinds);
+                }
                 Instruction::DoubleTargetTriggersWhileSourceTapped => {
                     self.resolve_source_linked_effect(
                         &item,

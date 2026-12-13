@@ -28,6 +28,21 @@ impl UntapStepChoice {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn prevent_kinds_untap_in_target_players_next_step(
+        &mut self,
+        item: &SpellView,
+        kinds: u16,
+    ) {
+        for bound in &item.targets {
+            if let Target::Player(player) = bound.target {
+                self.state
+                    .roles
+                    .get_or_insert_with(Default::default)
+                    .next_untap_kind_locks[player.index()] |= kinds;
+            }
+        }
+    }
+
     pub(super) fn prevent_next_controller_untap(&mut self, item: &SpellView, subject: Subject) {
         for id in self.keyword_subjects(item, subject) {
             if !self.on_battlefield(id) {
@@ -72,6 +87,7 @@ impl Game {
         }
         if self.state.roles.as_ref().is_some_and(|state| {
             !state.next_controller_untap_locks.is_empty()
+                || state.next_untap_kind_locks != [0; 2]
                 || state.source_linked_effects.iter().any(|row| {
                     matches!(
                         row.kind,
@@ -135,6 +151,10 @@ impl Game {
         if world.roles().is_some_and(|state| {
             (matches!(cause, UntapCause::ControllerStep(player) if player == world.object(id).controller)
                 && state.next_controller_untap_locks.binary_search(&recipient).is_ok())
+                || matches!(cause, UntapCause::ControllerStep(player)
+                    if state.next_untap_kind_locks[player.index()] != 0
+                        && world.object(id).controller == player
+                        && world.kinds(id) & state.next_untap_kind_locks[player.index()] != 0)
                 || state.source_linked_effects.iter().any(|row| {
                 row.recipient == recipient
                     && row.kind == SourceLinkedEffectKind::PreventUntap
@@ -420,6 +440,9 @@ impl Game {
         // These duration effects follow the current controller and end even
         // when the recipient was untapped or phased out during this step.
         self.expire_next_controller_untap_locks(active);
+        if let Some(roles) = &mut self.state.roles {
+            roles.next_untap_kind_locks[active.index()] = 0;
+        }
         self.queue_untap_step_triggers(active, count);
     }
 
