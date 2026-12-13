@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[Instruction::AnimateSource(AnimationSpec {
                 artifact: true,
-                creature_types: AnimationCreatureTypes::Additional(&["Shapeshifter"]),
+                creature_types: AnimationCreatureTypes::Named(&["Shapeshifter"]),
                 base: Some((3, 3)),
                 keywords: Keywords::NONE,
                 duration: AnimationDuration::EndOfTurn,

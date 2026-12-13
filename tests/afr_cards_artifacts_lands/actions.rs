@@ -203,6 +203,30 @@ fn treasure_vault_pays_double_x_and_mimic_can_fund_a_spell_after_animation() {
     assert_eq!(g.object_view(spell).zone, Zone::Stack);
 }
 #[test]
+fn mimic_replaces_the_earlier_dragon_type_and_keeps_treasure_and_flying() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let mimic = put(&mut game, player, "Mimic", Zone::Battlefield);
+    let polymorph = put(&mut game, player, "Mordenkainen's Polymorph", Zone::Hand);
+
+    activate(&mut game, mimic, 1, None);
+    settle(&mut game);
+    cast(&mut game, polymorph, Some(Target::Card(mimic)));
+    settle(&mut game);
+    assert!(game.has_subtype(mimic, "Dragon"));
+    assert!(!game.has_subtype(mimic, "Shapeshifter"));
+    assert_eq!(stats(&game, mimic), (4, 4));
+
+    activate(&mut game, mimic, 1, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, mimic), (3, 3));
+    assert!(game.has_subtype(mimic, "Shapeshifter"));
+    assert!(!game.has_subtype(mimic, "Dragon"));
+    assert!(game.has_subtype(mimic, "Treasure"));
+    assert!(game.object_view(mimic).keywords.contains(Keywords::FLYING));
+}
+
+#[test]
 fn gear_checks_equip_prices_attachment_ward_and_the_once_per_turn_limit() {
     let p = Player::P0;
     for (name, price, delta) in [
