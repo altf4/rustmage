@@ -18,6 +18,100 @@ fn level(game: &Game, viewer: Player, card: CardId) -> u8 {
 }
 
 #[test]
+fn sorcerer_class_loots_then_funds_its_own_levels_and_makes_each_spell_deal_damage() {
+    use crate::interoperability::take;
+    use crate::observed::{pay, reach_action};
+    use crate::support::reject;
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let class = put(&mut game, player, "Sorcerer Class", Zone::Hand);
+        let first = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let second = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let drawn = ["Island", "Mountain"].map(|n| put(&mut game, player, n, Zone::Library));
+        cast(&mut game, class, None);
+        reach_action(&mut game, Action::Discard { card: drawn[0] });
+        assert_eq!(game.hand_count(player), 2);
+        assert!(
+            game.observe(player.other())
+                .objects
+                .iter()
+                .all(|o| !drawn.contains(&o.id))
+        );
+        take(&mut game, Action::Discard { card: drawn[0] });
+        finish_resolution(&mut game);
+        assert!(
+            drawn
+                .iter()
+                .all(|&id| game.object_view(id).zone == Zone::Graveyard)
+        );
+        let activate_level = |ability| Action::AnnounceActivate {
+            card: class,
+            ability,
+            counter_payment: Counters::default(),
+        };
+        let grantor = game.object_ref(class);
+        let red = Action::TapGrantedMana {
+            card: first,
+            grantor,
+            production: [0, 0, 0, 1, 0, 0],
+        };
+        let blue = Action::TapGrantedMana {
+            card: second,
+            grantor,
+            production: [0, 1, 0, 0, 0, 0],
+        };
+        reject(&mut game, red.clone());
+        take(&mut game, activate_level(0));
+        pay(&mut game);
+        finish_resolution(&mut game);
+        assert_eq!(level(&game, player, class), 2);
+        let shocks = [0, 1].map(|_| put(&mut game, player, "Shock", Zone::Hand));
+        let ordinary = put(&mut game, player, "Goblin Piker", Zone::Hand);
+        game.state.players[player.index()].mana = [0; 6];
+        reject(&mut game, Action::AnnounceCast { card: ordinary });
+        let mut before = game.clone();
+        take(&mut before, red.clone());
+        cast(&mut before, shocks[0], Some(Target::Player(player.other())));
+        finish_resolution(&mut before);
+        assert_eq!(
+            before.observe(player).players[player.other().index()].life,
+            18
+        );
+        game.state.players[player.index()].mana[5] = 3;
+        take(&mut game, activate_level(1));
+        take(&mut game, red);
+        take(&mut game, blue);
+        pay(&mut game);
+        finish_resolution(&mut game);
+        assert_eq!(level(&game, player, class), 3);
+        assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+
+        game.state.players[player.index()].mana[3] = 2;
+        let spell_sources = shocks.map(|id| {
+            cast(&mut game, id, Some(Target::Player(player.other())));
+            game.object_ref(id)
+        });
+        let stack = game.observe(player).stack;
+        assert_eq!(stack.len(), 4);
+        assert_eq!(
+            stack
+                .iter()
+                .filter(|s| s.source().unwrap().object == grantor)
+                .count(),
+            2
+        );
+        finish_resolution(&mut game);
+        assert_eq!(
+            game.observe(player).players[player.other().index()].life,
+            12
+        );
+        let damage = game.damage_turn_facts(player);
+        assert!(spell_sources.iter().all(|s| damage.sources.contains(s)));
+        assert!(!damage.sources.contains(&grantor));
+    }
+}
+
+#[test]
 fn every_class_levels_only_its_paid_incarnation_at_sorcery_timing() {
     let classes: Vec<_> = PHYSICAL_IDS
         .map(Card::from_catalogue_id)
