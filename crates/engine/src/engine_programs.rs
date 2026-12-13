@@ -5438,7 +5438,11 @@ impl Game {
                 None,
             ],
             PlayerSet::EventPlayer => [
-                Some(item.event_player.expect("event player must be captured")),
+                Some(
+                    item.event_player
+                        .or_else(|| item.attachment_trigger.as_ref()?.defender)
+                        .expect("event player must be captured"),
+                ),
                 None,
             ],
             PlayerSet::EventObjectController => [self.event_object_controller(item), None],

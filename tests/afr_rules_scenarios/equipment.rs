@@ -159,6 +159,56 @@ fn activate(card: CardId, ability: u16) -> Action {
         counter_payment: Counters::default(),
     }
 }
+
+#[test]
+fn an_equipment_attack_trigger_remembers_the_defending_player_after_its_source_leaves() {
+    const DRAIN: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::EquippedAttacksAlone,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::LoseLife(PlayerSet::EventPlayer, 2),
+                Instruction::GainLife(PlayerSet::Controller, 2),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let gear = Card::from_name("Short Bow").unwrap();
+    let _fixture = fixture_rules::activate(&[(gear, &DRAIN)]);
+    for attacker in [Player::P0, Player::P1] {
+        let defender = attacker.other();
+        for owner in [attacker, defender] {
+            let mut g = scenario(attacker);
+            let bearer = put(&mut g, attacker, "Grizzly Bears", Zone::Battlefield);
+            let equipment = spawn(&mut g, owner, gear, Zone::Battlefield);
+            assert!(g.attach_equipment(g.object_ref(equipment), g.object_ref(bearer)));
+            g.state.step = Step::Attackers;
+            g.state.pending = Pending::Attackers;
+            act(&mut g, Action::Attack { card: bearer });
+            act(&mut g, Action::FinishAttackers);
+            assert_eq!(g.state.stack.len(), 1);
+            let checkpoint = g.snapshot();
+            for depart in [true, false] {
+                g.restore(&checkpoint).unwrap();
+                if depart {
+                    g.move_object(equipment, Zone::Graveyard);
+                    g.move_object(bearer, Zone::Graveyard);
+                }
+                settle(&mut g);
+                for (i, p) in g.state.players.iter().enumerate() {
+                    assert_eq!(p.life_lost_this_turn, u128::from(i == defender.index()) * 2);
+                    assert_eq!(p.life_gained_this_turn, u128::from(i == owner.index()) * 2);
+                    assert_eq!(
+                        p.life,
+                        20 + 2 * i128::from(i == owner.index())
+                            - 2 * i128::from(i == defender.index())
+                    );
+                }
+            }
+        }
+    }
+}
 fn target(id: CardId) -> Action {
     Action::ChooseTarget {
         target: Target::Card(id),
