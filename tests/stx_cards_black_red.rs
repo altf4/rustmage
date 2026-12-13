@@ -2,6 +2,7 @@ use crate::support::*;
 use rustmage_core::{cards::*, engine::*};
 
 mod classroom;
+mod green_interactions;
 mod red_payments;
 mod searches_and_payments;
 
