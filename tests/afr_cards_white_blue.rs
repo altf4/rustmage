@@ -2,10 +2,14 @@ use rustmage::{Action, CardId, Counters, Game, ObjectView, Player, Target};
 
 mod support;
 
+#[path = "afr_cards_white_blue/combat.rs"]
+mod combat;
 #[path = "afr_cards_white_blue/dice.rs"]
 mod dice;
 #[path = "afr_cards_white_blue/dungeons.rs"]
 mod dungeons;
+#[path = "afr_cards_white_blue/forms.rs"]
+mod forms;
 #[path = "afr_cards_white_blue/libraries.rs"]
 mod libraries;
 #[path = "afr_cards_white_blue/modes.rs"]
@@ -74,6 +78,21 @@ fn advance_to(game: &mut Game, action: &Action) {
     panic!("no opportunity for {action:?}");
 }
 
+fn equip(game: &mut Game, equipment: CardId, creature: CardId) {
+    support::act(game, activate(equipment, 0));
+    support::act(game, target(creature));
+    finish_announcement(game);
+    support::settle(game);
+}
+
+fn attack(game: &mut Game, attackers: &[CardId]) {
+    advance_to(game, &Action::Attack { card: attackers[0] });
+    for &card in attackers {
+        support::act(game, Action::Attack { card });
+    }
+    support::act(game, Action::FinishAttackers);
+}
+
 fn next_main(game: &mut Game, player: Player) {
     for _ in 0..80 {
         let view = game.observe(player);
@@ -86,6 +105,8 @@ fn next_main(game: &mut Game, player: Player) {
                 Action::Pass
                     | Action::FinishAttackers
                     | Action::FinishBlockers
+                    | Action::AssignDamage { .. }
+                    | Action::PutTrigger { .. }
                     | Action::Discard { .. }
             )
         });
