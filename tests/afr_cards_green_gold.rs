@@ -2,6 +2,10 @@ use rustmage as _;
 
 #[path = "afr_cards_green_gold/classes.rs"]
 mod classes;
+#[path = "afr_cards_green_gold/dice.rs"]
+mod dice;
+#[path = "afr_cards_green_gold/exact_objects.rs"]
+mod exact_objects;
 #[path = "afr_cards_green_gold/interoperability.rs"]
 mod interoperability;
 #[path = "afr_cards_green_gold/modes.rs"]
