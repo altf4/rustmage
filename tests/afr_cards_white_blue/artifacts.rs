@@ -182,6 +182,72 @@ fn minimus_containment_turns_a_creature_into_the_only_mana_that_funds_a_pending_
 }
 
 #[test]
+fn a_returned_minimus_containment_enchants_hexproof_and_falls_off_a_new_land() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let aura = put(&mut game, p, "Minimus Containment", Zone::Graveyard);
+    let restoration = put(&mut game, p, "Brilliant Restoration", Zone::Hand);
+    let toph = put(&mut game, p, "Toph, the First Metalbender", Zone::Hand);
+    let forest = put(&mut game, p, "Forest", Zone::Battlefield);
+    let artifact_land = put(&mut game, p, "Scene of the Crime", Zone::Battlefield);
+
+    let mut no_host = game.clone();
+    cast(&mut no_host, restoration, None);
+    settle(&mut no_host);
+    assert_eq!(visible(&no_host, p, aura).zone, Zone::Graveyard);
+
+    let sphinx = put(
+        &mut game,
+        p.other(),
+        "Sphinx of the Final Word",
+        Zone::Battlefield,
+    );
+    let mace = put(&mut game, p, "+2 Mace", Zone::Battlefield);
+    let sphinx_ref = visible(&game, p, sphinx).reference;
+    let mace_ref = visible(&game, p, mace).reference;
+    cast(&mut game, restoration, None);
+    pass_pair(&mut game);
+    let choices = game.observe(p).aura_entry.unwrap().candidates;
+    for id in [forest, artifact_land] {
+        let object = visible(&game, p, id).reference;
+        assert!(!choices.contains(&object));
+        reject(&mut game, Action::ChooseAuraAttachment { object });
+    }
+    assert!(choices.contains(&sphinx_ref) && choices.contains(&mace_ref));
+    let saved = game.snapshot();
+    act(
+        &mut game,
+        Action::ChooseAuraAttachment { object: sphinx_ref },
+    );
+    settle(&mut game);
+    assert_eq!(visible(&game, p, aura).attached_to, Some(sphinx_ref));
+    assert!(visible(&game, p, sphinx).has_subtype("Treasure"));
+    assert!(
+        !visible(&game, p, sphinx)
+            .keywords
+            .contains(Keywords::HEXPROOF)
+    );
+
+    game.restore(&saved).unwrap();
+    let attach = Action::ChooseAuraAttachment { object: mace_ref };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| a == &attach)
+        .unwrap();
+    game.apply_index(p, game.revision(), index).unwrap();
+    settle(&mut game);
+    assert!(visible(&game, p, mace).has_subtype("Treasure"));
+    cast(&mut game, toph, None);
+    settle(&mut game);
+    assert_eq!(visible(&game, p, aura).zone, Zone::Graveyard);
+    let restored = visible(&game, p, mace);
+    assert_eq!(restored.kinds, 16 | 2);
+    assert!(restored.has_subtype("Equipment"));
+    assert!(!restored.has_subtype("Treasure"));
+}
+
+#[test]
 fn a_circle_blinks_the_exact_hole_returning_its_first_creature_before_the_new_entry_targets() {
     let p = Player::P0;
     let mut game = scenario(p);

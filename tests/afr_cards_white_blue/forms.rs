@@ -215,3 +215,36 @@ fn ray_of_frost_taps_red_on_entry_but_stops_ordinary_untaps_on_either_color() {
         assert!(visible(&game, p, target_creature).tapped);
     }
 }
+
+#[test]
+fn ray_of_frost_taps_its_former_host_only_if_that_permanent_is_still_red() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let dragon = put(&mut game, p.other(), "Shivan Dragon", Zone::Battlefield);
+    let blue = put(&mut game, p, "Faerie Vandal", Zone::Battlefield);
+    let ray = put(&mut game, p, "Ray of Frost", Zone::Hand);
+    let removal = put(&mut game, p, "Disenchant", Zone::Hand);
+    let change = put(&mut game, p, "True Polymorph", Zone::Hand);
+    let host = visible(&game, p, dragon).reference;
+    cast(&mut game, ray, Some(Target::Card(dragon)));
+    pass_pair(&mut game);
+    assert_eq!(visible(&game, p, ray).attached_to, Some(host));
+    cast(&mut game, removal, Some(Target::Card(ray)));
+    pass_pair(&mut game);
+    assert_eq!(visible(&game, p, ray).zone, Zone::Graveyard);
+    assert!(!visible(&game, p, dragon).tapped);
+    let saved = game.snapshot();
+    settle(&mut game);
+    assert!(visible(&game, p, dragon).tapped);
+
+    game.restore(&saved).unwrap();
+    act(&mut game, Action::AnnounceCast { card: change });
+    act(&mut game, target(dragon));
+    act(&mut game, target(blue));
+    finish_announcement(&mut game);
+    settle(&mut game);
+    let changed = visible(&game, p, dragon);
+    assert_eq!(changed.reference, host);
+    assert_eq!(changed.name, "Faerie Vandal");
+    assert!(!changed.tapped);
+}
