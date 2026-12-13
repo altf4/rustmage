@@ -437,13 +437,14 @@ impl Game {
     ) {
         assert_eq!(self.top_library_card(owner), Some(object.card));
         assert_eq!(self.object_ref(object.card), object);
+        // Remember who witnessed this look, even after control of a turn changes.
+        let mask = (1 << viewer.index()) | (1 << self.decision_controller(viewer).index());
         let tops = self
             .state
             .library_top
             .get_or_insert_default()
             .private_known_top
             .get_or_insert_with(|| Box::new([None; 2]));
-        let mask = 1 << viewer.index();
         if let Some((prior, viewers)) = &mut tops[owner.index()]
             && *prior == object
         {
@@ -459,7 +460,7 @@ impl Game {
             .as_ref()?
             .private_known_top
             .as_ref()?[owner.index()]?;
-        (mask & self.information_mask(viewer) != 0
+        (mask & (1 << viewer.index()) != 0
             && self.top_library_card(owner) == Some(object.card)
             && self.object_ref(object.card) == object
             && self.state.objects[object.card as usize].zone == Zone::Library)

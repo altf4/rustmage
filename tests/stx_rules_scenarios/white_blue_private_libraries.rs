@@ -21,6 +21,68 @@ fn select(game: &mut Game, card: CardId) {
 }
 
 #[test]
+fn remembered_private_tops_belong_to_the_players_who_witnessed_the_look() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &REVEAL)]);
+    let owner = Player::P0;
+    let other = owner.other();
+    for controlled_when_looking in [true, false] {
+        let mut game = scenario(owner);
+        while let Some(id) = game.top_library_card(owner) {
+            game.move_object(id, Zone::Graveyard);
+        }
+        let forest = spawn(&mut game, owner, Card::Forest, Zone::Library);
+        let top = game.object_ref(forest);
+        if controlled_when_looking {
+            game.schedule_player_control(owner, other, false);
+            game.begin_player_control_turn();
+        }
+        let spell = spawn(&mut game, owner, Card::Divination, Zone::Hand);
+        cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::FinishLibrarySelection);
+        act(&mut game, Action::FinishLibrarySelection);
+        settle(&mut game);
+        let known = |g: &Game, viewer| {
+            g.observe(viewer).known_library_top[owner.index()]
+                .as_ref()
+                .map(|v| v.object)
+        };
+        assert_eq!(known(&game, owner), Some(top));
+        assert_eq!(known(&game, other), controlled_when_looking.then_some(top));
+        if !controlled_when_looking {
+            game.schedule_player_control(owner, other, false);
+        }
+        // Cross the end of the controlled turn, or begin a later controlled
+        // turn before its draw step, without changing the observed library.
+        for next in [other, owner]
+            .into_iter()
+            .take(if controlled_when_looking { 1 } else { 2 })
+        {
+            game.state.step = Step::End;
+            act(&mut game, Action::Pass);
+            act(&mut game, Action::Pass);
+            assert_eq!(game.state.active, next);
+            assert_eq!(game.state.step, Step::Upkeep);
+            assert_eq!(known(&game, owner), Some(top));
+            assert_eq!(known(&game, other), controlled_when_looking.then_some(top));
+        }
+        if !controlled_when_looking {
+            assert_eq!(game.actor(), Some(other));
+        }
+        let before_move = game.snapshot();
+        game.move_object(forest, Zone::Hand);
+        game.move_object(forest, Zone::Library);
+        assert_ne!(game.object_ref(forest), top);
+        assert_eq!(known(&game, owner), None);
+        assert_eq!(known(&game, other), None);
+        game.restore(&before_move).unwrap();
+        assert_eq!(known(&game, owner), Some(top));
+        assert_eq!(known(&game, other), controlled_when_looking.then_some(top));
+    }
+}
+
+#[test]
 fn the_player_controlling_both_choices_sees_both_private_looks_before_committing_either() {
     let _rules = fixture_rules::activate(&[(Card::Divination, &REVEAL)]);
     let active = Player::P0;
