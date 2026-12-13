@@ -175,3 +175,40 @@ fn temporary_dragon_form_keeps_double_strike_and_counts_for_the_disciples_entry_
     assert!(!normal.keywords.contains(Keywords::FLYING));
     assert!(normal.keywords.contains(Keywords::DOUBLE_STRIKE));
 }
+
+#[test]
+fn ray_of_frost_taps_red_on_entry_but_stops_ordinary_untaps_on_either_color() {
+    let p = Player::P1;
+    for red in [false, true] {
+        let mut game = scenario(p.other());
+        let target_creature = put(
+            &mut game,
+            p.other(),
+            if red { "Shivan Dragon" } else { "Blink Dog" },
+            Zone::Battlefield,
+        );
+        let tapper = put(&mut game, p.other(), "Half-Elf Monk", Zone::Battlefield);
+        let aura = put(&mut game, p, "Ray of Frost", Zone::Hand);
+        act(&mut game, Action::Pass);
+        cast(&mut game, aura, Some(Target::Card(target_creature)));
+        settle(&mut game);
+        let affected = visible(&game, p, target_creature);
+        assert_eq!(affected.tapped, red);
+        if red {
+            assert!(!affected.keywords.contains(Keywords::FLYING));
+            reject(&mut game, activate(target_creature, 0));
+        } else {
+            assert!(affected.keywords.contains(Keywords::DOUBLE_STRIKE));
+            if game.actor() != Some(p.other()) {
+                act(&mut game, Action::Pass);
+            }
+            act(&mut game, activate(tapper, 0));
+            act(&mut game, target(target_creature));
+            finish_announcement(&mut game);
+            settle(&mut game);
+        }
+        next_main(&mut game, p);
+        next_main(&mut game, p.other());
+        assert!(visible(&game, p, target_creature).tapped);
+    }
+}

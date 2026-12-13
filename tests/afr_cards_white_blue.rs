@@ -2,6 +2,8 @@ use rustmage::{Action, CardId, Counters, Game, ObjectView, Player, Target};
 
 mod support;
 
+#[path = "afr_cards_white_blue/artifacts.rs"]
+mod artifacts;
 #[path = "afr_cards_white_blue/combat.rs"]
 mod combat;
 #[path = "afr_cards_white_blue/dice.rs"]
