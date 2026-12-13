@@ -207,7 +207,7 @@ fn finish_and_check_bottom(game: &mut Game, p: Player, remaining: &[CardId], unt
     rng.shuffle(&mut bottom);
     act(game, Action::FinishResolutionCasts);
     bottom.extend_from_slice(untouched);
-    assert_eq!(game.state.players[p.index()].library, bottom);
+    assert_eq!(&game.state.players[p.index()].library[..], bottom.as_slice());
     assert_eq!(game.state.rng, rng);
     for viewer in [p, p.other()] {
         assert!(game.observe(viewer).library_cast_look.is_none());
