@@ -344,18 +344,17 @@ fn ranger_requires_another_creature_but_allows_a_newly_cast_helper() {
     if game.legal_actions().contains(&Action::BeginOrderedCosts) {
         act(&mut game, Action::BeginOrderedCosts);
     }
-    if let Some(costs) = game.observe(p).cast_costs {
-        if let Some(clause) = costs
+    if let Some(costs) = game.observe(p).cast_costs
+        && let Some(clause) = costs
             .clauses
             .iter()
             .position(|c| c.clause == CastCostClause::Additional)
-        {
-            let choose_clause = Action::ChooseCastCost {
-                clause: clause as u16,
-            };
-            if game.legal_actions().contains(&choose_clause) {
-                act(&mut game, choose_clause);
-            }
+    {
+        let choose_clause = Action::ChooseCastCost {
+            clause: clause as u16,
+        };
+        if game.legal_actions().contains(&choose_clause) {
+            act(&mut game, choose_clause);
         }
     }
     let choice = |id| Action::ChooseAdditionalCost {

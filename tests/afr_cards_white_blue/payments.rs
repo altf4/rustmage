@@ -147,7 +147,7 @@ fn ward_payments_branch_independently_and_counter_only_the_related_spell() {
         let before = mana(&paid, caster);
         choose(&mut paid, |a| matches!(a, Action::PayResolutionMana { .. }));
         settle(&mut paid);
-        assert_eq!(before - mana(&paid, caster), u32::from(price));
+        assert_eq!(before - mana(&paid, caster), price);
         assert_eq!(visible(&paid, caster.other(), defender).zone, Zone::Hand);
         indexed.restore(&save).unwrap();
         assert_eq!(indexed.snapshot(), save);

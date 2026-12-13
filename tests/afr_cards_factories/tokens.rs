@@ -3,7 +3,8 @@ use rustmage_core::{cards::*, engine::*};
 
 #[test]
 fn token_creatures_keep_their_color_types_size_and_abilities_in_either_players_game() {
-    let specs: &[(u16, u8, i128, i128, &[&str], Keywords, bool)] = &[
+    type TokenCase<'a> = (u16, u8, i128, i128, &'a [&'a str], Keywords, bool);
+    let specs: &[TokenCase<'_>] = &[
         (5313, 1, 3, 3, &["Angel"], Keywords::FLYING, false),
         (8681, 2, 4, 4, &["Dog", "Illusion"], Keywords::NONE, false),
         (
