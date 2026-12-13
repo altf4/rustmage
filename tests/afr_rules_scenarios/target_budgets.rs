@@ -101,6 +101,161 @@ fn reach_entry_mode(game: &mut Game) {
     panic!("entry never offered a mode");
 }
 
+const GROUP_TOTAL_X: TargetRule = TargetRule::Grouped {
+    base: &OWN_GRAVE,
+    constraint: TargetGroupConstraint::TotalManaValueAtMostX,
+};
+const BUDGETED_ENTRY: CardRules = CardRules {
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Modal(&[
+            SpellMode {
+                text: "Gain life",
+                targets: TargetPlan::NONE,
+                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            },
+            SpellMode {
+                text: "Return one card within the total",
+                targets: TargetPlan::Single(TargetSpec::one(GROUP_TOTAL_X)),
+                program: &[Instruction::ReturnAllTargetsToHand],
+            },
+            SpellMode {
+                text: "Return two cards within the total",
+                targets: TargetPlan::Single(TargetSpec {
+                    rule: GROUP_TOTAL_X,
+                    min: 2,
+                    max: 2,
+                }),
+                program: &[Instruction::ReturnAllTargetsToHand],
+            },
+            SpellMode {
+                text: "Return exactly X cards within the total",
+                targets: grave_targets(TargetGroupConstraint::TotalManaValueAtMostX),
+                program: &[
+                    Instruction::TargetsExactlyX,
+                    Instruction::ReturnAllTargetsToHand,
+                ],
+            },
+        ])],
+    }],
+    ..MODAL_ENTRY
+};
+
+fn cast_to_entry_mode(game: &mut Game, card: CardId, x: u32) {
+    act(game, Action::AnnounceCast { card });
+    act(game, Action::ChooseX { value: x });
+    pay(game);
+    reach_entry_mode(game);
+}
+
+#[test]
+fn mandatory_total_checks_the_cheapest_distinct_completion_before_and_after_each_pick() {
+    let _fixture = fixture_rules::activate(&[(Card::GrizzlyBears, &BUDGETED_ENTRY)]);
+    let p = Player::P1;
+    let mut root = scenario(p);
+    let entrant = put(&mut root, p, "Grizzly Bears", Zone::Hand);
+    let two = put(&mut root, p, "Goblin Piker", Zone::Graveyard);
+    put(&mut root, p.other(), "Forest", Zone::Graveyard);
+
+    let mut too_expensive = root.clone();
+    cast_to_entry_mode(&mut too_expensive, entrant, 1);
+    for mode in [1, 2, 3] {
+        reject(&mut too_expensive, Action::ChooseMode { mode });
+    }
+    act(&mut too_expensive, Action::ChooseMode { mode: 0 });
+    settle(&mut too_expensive);
+    assert_eq!(too_expensive.observe(p).players[p.index()].life, 21);
+
+    let mut pair_over_budget = root.clone();
+    put(&mut pair_over_budget, p, "Goblin Piker", Zone::Graveyard);
+    put(&mut pair_over_budget, p, "Goblin Piker", Zone::Graveyard);
+    cast_to_entry_mode(&mut pair_over_budget, entrant, 3);
+    reject(&mut pair_over_budget, Action::ChooseMode { mode: 2 });
+    reject(&mut pair_over_budget, Action::ChooseMode { mode: 3 });
+    act(&mut pair_over_budget, Action::ChooseMode { mode: 1 });
+    act(&mut pair_over_budget, select(two));
+    settle(&mut pair_over_budget);
+    assert_eq!(pair_over_budget.object_view(two).zone, Zone::Hand);
+
+    let three = put(&mut root, p, "Murder", Zone::Graveyard);
+    let cheap =
+        ["Llanowar Elves", "Opt", "Shock"].map(|name| put(&mut root, p, name, Zone::Graveyard));
+    cast_to_entry_mode(&mut root, entrant, 3);
+    let mut pair = root.clone();
+    act(&mut pair, Action::ChooseMode { mode: 2 });
+    reject(&mut pair, select(three));
+    act(&mut pair, select(two));
+    reject(&mut pair, Action::FinishTargets);
+    reject(&mut pair, select(two));
+    act(&mut pair, select(cheap[0]));
+    settle(&mut pair);
+    assert_eq!(pair.object_view(two).zone, Zone::Hand);
+    assert_eq!(pair.object_view(cheap[0]).zone, Zone::Hand);
+
+    act(&mut root, Action::ChooseMode { mode: 3 });
+    reject(&mut root, select(two));
+    reject(&mut root, select(three));
+    act(&mut root, select(cheap[0]));
+    reject(&mut root, select(two));
+    act(&mut root, select(cheap[1]));
+    reject(&mut root, Action::FinishTargets);
+    act(&mut root, select(cheap[2]));
+    settle(&mut root);
+    assert!(
+        cheap
+            .iter()
+            .all(|&id| root.object_view(id).zone == Zone::Hand)
+    );
+    assert_eq!(root.object_view(two).zone, Zone::Graveyard);
+}
+
+const PAID_EXACT_MODE: CardRules = CardRules {
+    effect: Effect::Modal(&[SpellMode {
+        text: "Return up to one card with mana value X",
+        targets: TargetPlan::Single(TargetSpec {
+            rule: TargetRule::ManaValueExactly {
+                base: &OWN_GRAVE,
+                amount: AmountValue::ChosenX,
+                value: None,
+            },
+            min: 0,
+            max: 1,
+        }),
+        program: &[Instruction::ReturnAllTargetsToHand],
+    }]),
+    extras: &X,
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_paid_mode_binds_its_optional_exact_mana_value_after_the_x_declaration() {
+    let _fixture = fixture_rules::activate(&[(Card::Shock, &PAID_EXACT_MODE)]);
+    let p = Player::P0;
+    let mut declared = scenario(p);
+    declared.state.players[p.index()].mana = [0, 0, 0, 3, 0, 0];
+    let candidates = ["Forest", "Llanowar Elves", "Goblin Piker"]
+        .map(|name| put(&mut declared, p, name, Zone::Graveyard));
+    let spell = put(&mut declared, p, "Shock", Zone::Hand);
+    act(&mut declared, Action::AnnounceCast { card: spell });
+    act(&mut declared, Action::ChooseMode { mode: 0 });
+    for x in 0..=2 {
+        let mut branch = declared.clone();
+        act(&mut branch, Action::ChooseX { value: x });
+        for (value, &id) in candidates.iter().enumerate() {
+            if value != x as usize {
+                reject(&mut branch, select(id));
+            }
+        }
+        let chosen = candidates[x as usize];
+        act(&mut branch, select(chosen));
+        pay(&mut branch);
+        assert_eq!(branch.state.players[p.index()].mana[3], 2 - x);
+        settle(&mut branch);
+        assert_eq!(branch.object_view(chosen).zone, Zone::Hand);
+    }
+}
+
 #[test]
 fn modal_entry_binds_both_cast_x_budgets_before_the_first_target() {
     let _fixture = fixture_rules::activate(&[(Card::GrizzlyBears, &MODAL_ENTRY)]);

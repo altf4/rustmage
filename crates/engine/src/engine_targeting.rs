@@ -2,7 +2,41 @@
 use super::*;
 use crate::cards::StaticAbilityFragment;
 use ability_world::CharacteristicWorld;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, BinaryHeap};
+
+/// Distinct candidates contribute nonnegative mana values. A completion exists
+/// exactly when the cheapest remaining required cards fit the unused budget.
+fn mana_value_group_available(
+    required: usize,
+    budget: u64,
+    visit: impl FnOnce(&mut dyn FnMut(u64) -> bool) -> bool,
+) -> bool {
+    if required == 0 {
+        return true;
+    }
+    if required == 1 {
+        return visit(&mut |value| value <= budget);
+    }
+    let mut cheapest = BinaryHeap::new();
+    let mut total = 0u128;
+    visit(&mut |value| {
+        if value > budget {
+            return false;
+        }
+        if cheapest.len() == required {
+            let mut highest = cheapest.peek_mut().expect("nonempty target group");
+            if value >= *highest {
+                return false;
+            }
+            total -= u128::from(*highest);
+            *highest = value;
+        } else {
+            cheapest.push(value);
+        }
+        total += u128::from(value);
+        cheapest.len() == required && total <= u128::from(budget)
+    })
+}
 
 // Disjoint target groups need enough candidates in each pool and in their union.
 // Count only remaining slots and exclude exact choices already made in either group.
@@ -1595,6 +1629,9 @@ impl Game {
                     rule: TargetRule::Grouped {
                         constraint: TargetGroupConstraint::TotalManaValueAtMostX,
                         ..
+                    } | TargetRule::ManaValueExactly {
+                        amount: AmountValue::ChosenX,
+                        ..
                     },
                     ..
                 })
@@ -1662,10 +1699,10 @@ impl Game {
         if count >= required || a.group > group || a.group == group && finished {
             return count == required;
         }
-        self.has_remaining_x_targets(&a.item, spec.rule, group, extra, required - count)
+        self.has_remaining_group_targets(&a.item, spec.rule, group, extra, required - count)
     }
 
-    fn has_remaining_x_targets(
+    fn has_remaining_group_targets(
         &self,
         item: &SpellView,
         rule: TargetRule,
@@ -1673,6 +1710,34 @@ impl Game {
         extra: Option<Target>,
         mut needed: usize,
     ) -> bool {
+        let selected = || {
+            item.targets
+                .iter()
+                .filter(|bound| bound.group == group)
+                .map(|bound| bound.target)
+                .chain(extra)
+        };
+        let remaining = |target| !selected().any(|chosen| chosen == target);
+        if let TargetRule::Grouped {
+            constraint: TargetGroupConstraint::TotalManaValueAtMost(budget),
+            ..
+        } = rule
+        {
+            let Some(unused) = selected().try_fold(budget, |unused, target| {
+                let Target::Card(id) = target else {
+                    return None;
+                };
+                unused.checked_sub(self.object_mana_value(id))
+            }) else {
+                return false;
+            };
+            return mana_value_group_available(needed, unused, |emit| {
+                self.visit_item_targets(item, rule, |target| {
+                    remaining(target)
+                        && matches!(target, Target::Card(id) if emit(self.object_mana_value(id)))
+                })
+            });
+        }
         let distinct_values = matches!(
             rule,
             TargetRule::Grouped {
@@ -1682,25 +1747,16 @@ impl Game {
         );
         let mut values = std::collections::BTreeSet::new();
         if distinct_values {
-            for target in item
-                .targets
-                .iter()
-                .filter(|b| b.group == group)
-                .map(|b| b.target)
-                .chain(extra)
-            {
+            for target in selected() {
                 if let Target::Card(id) = target {
                     values.insert(self.object_mana_value(id));
                 }
             }
         }
         self.visit_item_targets(item, rule, |target| {
-            if extra != Some(target)
-                && !item
-                    .targets
-                    .iter()
-                    .any(|b| b.group == group && b.target == target)
-                && (!distinct_values || matches!(target, Target::Card(id) if values.insert(self.object_mana_value(id))))
+            if remaining(target)
+                && (!distinct_values
+                    || matches!(target, Target::Card(id) if values.insert(self.object_mana_value(id))))
             {
                 needed -= 1;
             }
@@ -1842,7 +1898,7 @@ impl Game {
             let chosen = item.targets.iter().filter(|b| b.group == group).count();
             if required > spec.max
                 || (required > chosen
-                    && !self.has_remaining_x_targets(
+                    && !self.has_remaining_group_targets(
                         item,
                         spec.rule,
                         group,
@@ -1881,6 +1937,25 @@ impl Game {
         let available = |spec: TargetSpec| {
             if spec.min == 0 {
                 return true;
+            }
+            if let TargetRule::Grouped {
+                constraint: TargetGroupConstraint::TotalManaValueAtMost(budget),
+                ..
+            } = spec.rule
+            {
+                return mana_value_group_available(usize::from(spec.min), budget, |emit| {
+                    self.visit_targets_in_world(
+                        world,
+                        spec.rule,
+                        actor,
+                        source,
+                        qualification,
+                        |target| {
+                            matches!(target, Target::Card(id)
+                            if (!exclude_source || id != source.card) && emit(world.mana_value(id)))
+                        },
+                    )
+                });
             }
             if matches!(
                 spec.rule,
@@ -2313,17 +2388,33 @@ impl Game {
         }
     }
 
-    pub(super) fn paired_target_completion(&self, a: &Announcement, target: Target) -> bool {
+    pub(super) fn can_complete_target_group_after(
+        &self,
+        a: &Announcement,
+        target: Target,
+        count: usize,
+    ) -> bool {
         let TargetRule::Grouped { constraint, .. } = a.spec.rule else {
             return true;
         };
+        if matches!(constraint, TargetGroupConstraint::TotalManaValueAtMost(_)) {
+            let needed = usize::from(a.spec.min).saturating_sub(count + 1);
+            return needed == 0
+                || self.has_remaining_group_targets(
+                    &a.item,
+                    a.spec.rule,
+                    a.group,
+                    Some(target),
+                    needed,
+                );
+        }
         if !matches!(
             constraint,
             TargetGroupConstraint::SharedCardType
                 | TargetGroupConstraint::SharedCreatureType
                 | TargetGroupConstraint::SameController
         ) || a.spec.min < 2
-            || a.item.targets.iter().any(|bound| bound.group == a.group)
+            || count != 0
         {
             return true;
         }

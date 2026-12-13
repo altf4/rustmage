@@ -8973,7 +8973,7 @@ impl Game {
                                 announcement.group,
                                 &announcement.item.targets,
                                 target,
-                            ) && self.paired_target_completion(announcement, target)
+                            ) && self.can_complete_target_group_after(announcement, target, count)
                                 && !announcement.item.targets.iter().any(|bound| {
                                     bound.group == announcement.group && bound.target == target
                                 })
