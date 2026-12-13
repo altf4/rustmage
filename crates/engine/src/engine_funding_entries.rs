@@ -508,6 +508,7 @@ impl FundingState<'_> {
                 self.game.opponent_cast_spell_with_any_color(player, colors)
             }
             StepGuard::OpponentPermanentDealtExcessDamageThisTurn
+            | StepGuard::ControlsPermanentSubtype(_)
             | StepGuard::ControlsCreatureWithPowerAboveBase => {
                 self.game
                     .step_guard_in_world(self, guard, player, source, movement.tapped)
