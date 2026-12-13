@@ -4,7 +4,7 @@
   "oracle_id": "a6365f98-f652-492b-81de-5f8cd6fe0a1c",
   "facts_sha256": "b85eb551fbdda14cc84eb334d385a930696419062127317f9f50725f10929c29",
   "physical_metadata_sha256": "8bfe37c7e75209505ed163109053050185904179db6ecd7775953cbbce59d3fb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DwarvenHammer.java",
   "java_sha256": "2c5d181dad09d76104dfdb37a7a55dd3ed68ce07fb0d85bbda44377538404215",

@@ -4,7 +4,7 @@
   "oracle_id": "4f5f0988-0b1f-4f4b-bcee-cc76fa484d9e",
   "facts_sha256": "89e69a74410c5915d10a688d4724f6aaf0750c1cb74df8f0c2749f13b16e3fd8",
   "physical_metadata_sha256": "a5ca7911397632bb4579e8af2a1cdc7e5ddf0d2405931143354c52720719c740",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TormentorsHelm.java",
   "java_sha256": "fcd8d429fbccff07126e3b9c131d0df4e9c2d00214ec3bdf008b8d4cdfa60447",

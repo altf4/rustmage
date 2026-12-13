@@ -2,6 +2,8 @@ use rustmage as _;
 
 mod support;
 
+#[path = "khm_cards_black_red/attachments.rs"]
+mod attachments;
 #[path = "khm_cards_black_red/boast.rs"]
 mod boast;
 #[path = "khm_cards_black_red/creatures_and_removal.rs"]

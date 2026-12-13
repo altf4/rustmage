@@ -4,7 +4,7 @@
   "oracle_id": "bc700a38-7467-41fd-861f-940e0e5982bd",
   "facts_sha256": "356b8daecc570b2e77da6995cbb18e588e6062cb5ff6b14102e3d221458dfb9f",
   "physical_metadata_sha256": "9174f7bfcd533bd2d7cf8579014c7c7bd2274cfaba5853992ff4625388b20f36",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/Withercrown.java",
   "java_sha256": "54f20d86fd73236602a32c030540c0b2502f1ad89ddc42e372c869b51565cce4",

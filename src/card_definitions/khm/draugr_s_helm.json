@@ -4,7 +4,7 @@
   "oracle_id": "8762e9ec-e026-45aa-9c7b-d894d17c75a2",
   "facts_sha256": "cabb8184b347f6356604d8c2e26bdea09c6c60dde5b00c98f4c7abc195e7f08f",
   "physical_metadata_sha256": "4900c37618d72c1078edf47f5a1b3811edf1f701b3bb4e3454715885633ee2a1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DraugrsHelm.java",
   "java_sha256": "a21e22d80505dc23e95836b54450c34a200c2e90a59e3cd42d54e8c3a1c8dbfc",

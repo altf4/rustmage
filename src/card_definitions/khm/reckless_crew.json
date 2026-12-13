@@ -4,7 +4,7 @@
   "oracle_id": "ced584a8-7548-4b4e-8ccf-04b66d255539",
   "facts_sha256": "b0e8735153f306ff55f91ff142fd1fc8a90513ada95df25c787545d6e352e049",
   "physical_metadata_sha256": "73cc3574ac4f965fe3067ceea7d69a92ae4da5083736ce658212d61e3a628197",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RecklessCrew.java",
   "java_sha256": "ccfd73f735dd44450cb984671284bd4e4479e8f8ea137755094048057f42ca46",

@@ -4,7 +4,7 @@
   "oracle_id": "b827f8d2-07da-4358-9496-a68f8ccdbfe5",
   "facts_sha256": "30f2e9f2caa884ff33da71ec26265c459d45062da31bbd9fcb53d21ae0513f40",
   "physical_metadata_sha256": "095189eb4855a8a8eec14b87485a7af4a33572de152035e5a7671ac71cda41cb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RuneOfMortality.java",
   "java_sha256": "f7eda3412d7cd7045d52418fa62df52065645bd9985f0290b4245e50914420d3",

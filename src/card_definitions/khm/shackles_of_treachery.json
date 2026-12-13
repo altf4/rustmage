@@ -4,7 +4,7 @@
   "oracle_id": "3466e0be-3e59-4f5e-812e-3250c8bf19aa",
   "facts_sha256": "9d58c38d539b316b6bd66c8ebcb874075c3efec4d7272c0f47430d026c0f86a9",
   "physical_metadata_sha256": "23e44cf974c9f46fa520ce1151c446e38072e5d387fce1dd054dd123e8252c4c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShacklesOfTreachery.java",
   "java_sha256": "34061ada809d5332697122934f6a3da5ad521c163b022ab69d66b7be99a1694c",

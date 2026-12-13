@@ -4,7 +4,7 @@
   "oracle_id": "fffcb71f-e802-436e-917d-eaa6607ab74f",
   "facts_sha256": "3ddc0378da82dce2c5c8ddbdf7e53e58addea658b2826678fd82e85c23d84581",
   "physical_metadata_sha256": "2fdce16906738eccc5229638f60b5c93d897cd1d605909372bc50c62b71e6b04",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ToralfGodOfFury.java",
   "java_sha256": "465c12b38969768aedc86a068adc42f8361474af4d8465c86d8dd2eced8e47a1",

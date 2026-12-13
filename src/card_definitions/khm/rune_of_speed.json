@@ -4,7 +4,7 @@
   "oracle_id": "94d57b98-0f96-43c6-bf04-441339c89063",
   "facts_sha256": "12b7571ba9f313d0e07d4ab02f2e97333655ccc88a905754689c8734d76e582a",
   "physical_metadata_sha256": "dfbc9d95c86ff0a8ae76289f47ca6f7bc273f4853db1ace774068e1b2f2b4e7c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RuneOfSpeed.java",
   "java_sha256": "0fcd7fdd11b4dd4a9dbf1ea398aaff974bed650935b9f5332dc40eb4a7c3215e",
