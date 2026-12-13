@@ -4,7 +4,7 @@
   "oracle_id": "90194ff1-db61-463f-b5a3-15cd85311d0e",
   "facts_sha256": "1cb36a10d2cfbcd7a5d3f6123cc393dcc66f036426f5f8ac178354a6a7ace579",
   "physical_metadata_sha256": "a2cfd2eaea1f6f323014c0807b1efd1c749dcef209882665d9f1a83a72a9ec51",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BeledrosWitherbloom.java",
   "java_sha256": "7c635f36abed35a65ad0cf5583a3d44987c39e7408d2a719df4823bc0ca81348",

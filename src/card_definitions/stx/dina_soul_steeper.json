@@ -4,7 +4,7 @@
   "oracle_id": "2121bcb4-f5fe-447f-9112-c7e5b5c45baf",
   "facts_sha256": "d23bcdde1a71adb136e0314876651abbf3b0a0dea49f0304112886d854197dec",
   "physical_metadata_sha256": "d0de9ca16c80e1a04e9bc7c835320ab70c46ece16f65f3720b8e86043a6da8be",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DinaSoulSteeper.java",
   "java_sha256": "ae738db1a48f40d692258c835b47688eb17dcfc3fd832c538ca69ab8f856a48a",

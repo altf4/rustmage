@@ -4,7 +4,7 @@
   "oracle_id": "314f0a96-5e91-42a3-9d75-3f641f22a9ee",
   "facts_sha256": "f1873ca8eb0d97d24b41ead888e9c8b45957b5e03c641a320fb4ca73e6b5b512",
   "physical_metadata_sha256": "2257879f8cbb894d9418057754777cf67f2151bed0ecd0aee2087b562fb6ce03",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BladeHistorian.java",
   "java_sha256": "64ef9df5b475f5a60a390bb0236293015f09e78cb889bd223a2a0c2a0467f899",

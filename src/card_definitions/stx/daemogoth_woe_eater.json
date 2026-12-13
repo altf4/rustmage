@@ -4,7 +4,7 @@
   "oracle_id": "290323d7-d8cb-4706-87d9-b920a4e2f680",
   "facts_sha256": "325ecaaf245cfc0f83bde9b142d1641b85ee79edf6c6b8841606357f754a2803",
   "physical_metadata_sha256": "ab9c0882ce0d95cacbbfb4c288985215d237232bf898c207ebfb423596193cbe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DaemogothWoeEater.java",
   "java_sha256": "588b24677d7de0a91c79f5843ed33b519778cd687550711b06865c859a6c65ea",

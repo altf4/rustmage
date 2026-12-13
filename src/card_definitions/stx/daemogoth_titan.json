@@ -4,7 +4,7 @@
   "oracle_id": "a52e73bb-47cb-4912-9b81-4ae40641eabb",
   "facts_sha256": "912943104562c480dc0ada3461ae7aa9a347008f91c05ac7bc26c39ae5744b0c",
   "physical_metadata_sha256": "5063cd4e4957c634f189e6d82a93e9898b9664aca3a3f7d85892b84b522a0e3b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DaemogothTitan.java",
   "java_sha256": "82c082c5965d1372ad08cc334a7790a715ec6a5b9d868a579bdf1f2ccd0071a8",

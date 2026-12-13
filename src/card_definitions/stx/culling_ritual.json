@@ -4,7 +4,7 @@
   "oracle_id": "15e5136e-ed15-49a8-b027-e09436673fb4",
   "facts_sha256": "0bc4fbed30f99195d81753ea81c206fd34cfb31b4017b9b44fa7738b5779ce78",
   "physical_metadata_sha256": "1b3eb932e2b714ced31855a721988621aaecb93ada26f0ea11f6f69939518364",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CullingRitual.java",
   "java_sha256": "46c3bda67bf8d361820545a25f0271c75678958f2f3d220e1fa216bdae283b7e",
