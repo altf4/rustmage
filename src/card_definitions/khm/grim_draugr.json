@@ -4,7 +4,7 @@
   "oracle_id": "793fe164-6c57-4fe0-a955-d5f7ffe388a9",
   "facts_sha256": "ac6ac1c894ab561e39ebb14935687fef34bb1af31b6ca8fb49ea258b15c4a312",
   "physical_metadata_sha256": "837c26d75c05236a2c7f8433a0ab5d456d712b123e0efd4d8f73780078184e95",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GrimDraugr.java",
   "java_sha256": "a9464db31cbba4eaa4ee0d873b09ba6b3001685c812309fde6f8ff218aaf3e31",

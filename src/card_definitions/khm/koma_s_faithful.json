@@ -4,7 +4,7 @@
   "oracle_id": "1d705d77-4b1a-4a17-b3b7-e502f2f6f6e6",
   "facts_sha256": "cc1458449b4cdbb78e9da710c828cb63b2eab05e59fd36032c10f3f2bdacb003",
   "physical_metadata_sha256": "897ffbd416f90484802b6eb5be0a825eb9aa684eabe039a5c9fea0a12ad1da95",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KomasFaithful.java",
   "java_sha256": "ddb3586dbe87c4fd33792151e1503e7a7a9811dd635dbec6e3eb7a8e30f107e9",

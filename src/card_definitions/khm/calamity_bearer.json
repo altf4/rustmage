@@ -4,7 +4,7 @@
   "oracle_id": "b3f7c4ac-b788-4307-9bc3-d99ce310e07c",
   "facts_sha256": "2e07bcbbe9f9d4d0c140a7622ce1d21eb33e96ef8eb314f06c1df9829f7b62c5",
   "physical_metadata_sha256": "c7438c01b6c1e9621d4404e4dca5d163d30d5a95d996fb04c213155b50129091",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CalamityBearer.java",
   "java_sha256": "cad333ddaf5d1d03a1931b78f064cfaef964cbfbecfd002cf81f0356abd283cb",

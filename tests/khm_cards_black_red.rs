@@ -4,6 +4,8 @@ mod support;
 
 #[path = "khm_cards_black_red/boast.rs"]
 mod boast;
+#[path = "khm_cards_black_red/creatures_and_removal.rs"]
+mod creatures_and_removal;
 
 use rustmage_core::{cards::*, engine::*};
 use support::*;
@@ -44,6 +46,54 @@ fn activate(game: &mut Game, card: CardId, ability: u16, targets: &[Target]) {
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);
+}
+
+fn settle_choices(game: &mut Game) {
+    for _ in 0..50 {
+        if game.state.pending == Pending::Priority
+            && game.state.stack.is_empty()
+            && game.state.resolving.is_none()
+        {
+            return;
+        }
+        match game.state.pending {
+            Pending::Priority => act(game, Action::Pass),
+            Pending::OrderTriggers { .. } => {
+                choose(game, |a| matches!(a, Action::PutTrigger { .. }))
+            }
+            _ => panic!("unexpected resolving choice {:?}", game.state.pending),
+        }
+    }
+    panic!("resolution budget exhausted");
+}
+
+fn foretell_for_next_turn(game: &mut Game, card: CardId, mana: Mana) {
+    let p = game.state.active;
+    let object = game.object_ref(card);
+    act(game, Action::AnnounceForetell { object });
+    choose(game, |a| matches!(a, Action::PayForetell { .. }));
+    assert!(
+        !game
+            .observe(p.other())
+            .objects
+            .iter()
+            .any(|view| view.id == card)
+    );
+    for _ in 0..2 {
+        game.begin_step(Step::End);
+        pass_pair(game);
+    }
+    game.begin_step(Step::Main1);
+    game.state.players[p.index()].mana = mana;
+    let object = game.object_ref(card);
+    act(
+        game,
+        Action::AnnounceForetold {
+            object,
+            face: CastFace::Normal,
+            flash_surcharge: false,
+        },
+    );
 }
 
 fn declare(game: &mut Game, card: CardId) {

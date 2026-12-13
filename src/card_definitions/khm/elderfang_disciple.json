@@ -4,7 +4,7 @@
   "oracle_id": "8db63f1a-0d63-4b11-966d-818d83a082f9",
   "facts_sha256": "ad355dade26cfc0c7d021fef94272dceee96c933b18bdc66d24186ab85b9de2d",
   "physical_metadata_sha256": "f51d5ca6934a99a28cfd684ca9af3b0c02e6b3a86cb481a42e62696d720193d2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElderfangDisciple.java",
   "java_sha256": "f7ebbf84937ae05cdcf999b2157a50d43ac8259a92709445bf88cd12b11c5b29",

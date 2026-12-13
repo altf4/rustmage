@@ -4,7 +4,7 @@
   "oracle_id": "987f8c13-0164-4536-b505-d9fa799222fb",
   "facts_sha256": "97fef46e8b1efcdf51b1b2a084d55caa75aef72c0014e4edcb871e683674fedb",
   "physical_metadata_sha256": "55f149d4282e8d5503a47a281474c5ae97741a6f49579f7dd5e641fd4c0eb3a7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DoggedPursuit.java",
   "java_sha256": "c5bba8322ec9a1e3aecdff4f8b56921fca53bb9ac5d43e34039711b583f4fcfe",

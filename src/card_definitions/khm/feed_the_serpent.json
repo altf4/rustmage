@@ -4,7 +4,7 @@
   "oracle_id": "ad404b46-dee7-41bb-969d-35b4cbaadece",
   "facts_sha256": "44785a83bbf6e9b85620ad7ec8436fe47e44ca41e079558014c5a273ef36f073",
   "physical_metadata_sha256": "674786295437047464114487bff21ac15f3720a595e123ae945345c8a61b0ea2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FeedTheSerpent.java",
   "java_sha256": "6a07a43b64e9e5ef14a51e51b47d1e400a47709aa7816368e5b540c76c268ae6",

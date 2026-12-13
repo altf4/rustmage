@@ -4,7 +4,7 @@
   "oracle_id": "831b7dad-ab5a-4980-a52d-65c5633d474a",
   "facts_sha256": "402086aa7fc00ddd393f7f040ed018cbe7a4d97eab1c47d78261330af5da1f5a",
   "physical_metadata_sha256": "821da2876f97d02917a3d1c561641aa48b082cbc9a0a79815847b3b0ede0e533",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InfernalPet.java",
   "java_sha256": "6724c3fe1412e94c2076266b5926f831e01dd5872b1d482f02816ca85568851e",

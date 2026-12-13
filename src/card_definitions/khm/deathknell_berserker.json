@@ -4,7 +4,7 @@
   "oracle_id": "4658ae19-d203-4c12-b56e-42cd8f0db91d",
   "facts_sha256": "2e376ed9af58c3005f6e11a34aca961f78bdeda77e5d9a502be018ae48a24e48",
   "physical_metadata_sha256": "3d6cd710dc2a850636d8dc14f9643a21fb480659da39df6f89b5bc20bb4f9ee6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DeathknellBerserker.java",
   "java_sha256": "5188cb2d75e8ecee64fd6398b6aaa636740cfbf519603bac60e8a4d3af4bf81b",

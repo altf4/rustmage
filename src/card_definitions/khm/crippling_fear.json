@@ -4,7 +4,7 @@
   "oracle_id": "e7a7ba65-ad14-41d5-889b-9bbeae9ab3f7",
   "facts_sha256": "deff54ba7a33951680b7758635690aec470ca502054e52124554d54b3cc1ac54",
   "physical_metadata_sha256": "50c83113f1536eae6280d45e949a7e60a2977e28d132c5a7bb5301c3e88678ba",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CripplingFear.java",
   "java_sha256": "4c133259994d8fd707bc1b45e14d5a016f135c489d83ddd975637ab3fd0f6f3a",

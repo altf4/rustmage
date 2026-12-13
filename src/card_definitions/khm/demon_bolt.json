@@ -4,7 +4,7 @@
   "oracle_id": "6e786f0b-e2cb-40ee-96bc-81945a0b35a3",
   "facts_sha256": "b0bed872f2462773db15d61ca1dea8fa879e58abf64522f7bea7d2ce3cc34c51",
   "physical_metadata_sha256": "5ce72699ea17597a59a143e6011a8ab5bebc4d6c0f8793693e6b67a1d0cb4c5d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DemonBolt.java",
   "java_sha256": "e63632abab7f6987062be07674443b0ad02de84f3f639961ccebe99d0ca8c565",

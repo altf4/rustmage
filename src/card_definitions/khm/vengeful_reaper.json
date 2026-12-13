@@ -4,7 +4,7 @@
   "oracle_id": "5d776be0-cece-4496-a3b0-b7424eca77fd",
   "facts_sha256": "fd68ac15e17916cd6a99f69cb20c4e9e476bf4ff9d52f549693518b4d9879cb9",
   "physical_metadata_sha256": "5c9b84dfd9926f78fc5a3f8d764122d8f76f6c4d4cfdb5d1b37f40982d732d68",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VengefulReaper.java",
   "java_sha256": "ed9d77e9237a52413943e028df400240fbdaa49e0619e005c71832ba2dd0a1b2",

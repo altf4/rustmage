@@ -4,7 +4,7 @@
   "oracle_id": "128170ed-c86a-4f02-9244-28197be90c10",
   "facts_sha256": "6b539e9b58c19ebfaea8c36ee211710b74a06ec17fe05994f762ed0d18fb1a92",
   "physical_metadata_sha256": "241ea12a8e52d342e0a6ee69ee2d3f15015717920d3868512f8125df77dd5ee4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FrostBite.java",
   "java_sha256": "431cf109368ddca349114d7d66d07fec885f6c74a55739c0b5f80b454837b320",

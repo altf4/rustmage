@@ -4,7 +4,7 @@
   "oracle_id": "47c67df1-52f5-459f-b83e-6b971be9b294",
   "facts_sha256": "d8722fa08de8547708c09a59659b7cc22878e8f9dc5ba04838c2303b6eadccbc",
   "physical_metadata_sha256": "d10132051440eae471f0902049f3d4111e379ffca1c3f67f9e40a35d810ed852",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkemfarAvenger.java",
   "java_sha256": "80f06366ec4e8b1fde20a7b0a520f03ab2779babe93a9be45f57eca63af9d6e7",

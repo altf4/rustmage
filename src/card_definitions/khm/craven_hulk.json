@@ -4,7 +4,7 @@
   "oracle_id": "3cd13364-3ee8-4a00-986a-489b0ccf90c7",
   "facts_sha256": "8205799f1ecec61b85eac7e6aa25ae7aa51a5ad213cc05faed8218af95cd6e28",
   "physical_metadata_sha256": "8b06458cdb064a961feda4384c97b9fa1a450c43bd0226ee2e86d50e716745a9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CravenHulk.java",
   "java_sha256": "b83c4c6378e1dd76eec6b68a83dd8c69ff3818158ae101a6e46a4db04ff3bf82",

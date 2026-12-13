@@ -4,7 +4,7 @@
   "oracle_id": "9f18a580-1c30-4f97-be06-098a763dfda8",
   "facts_sha256": "e71691c5ede6dbba2184e22b9fa1ad3123e2f637a436a9f3c7e9fb6e20373404",
   "physical_metadata_sha256": "80a51fc91a6f9f4fd7d282b65a11c5651da051c2cf8519c5872af95ae1bd499e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BreakneckBerserker.java",
   "java_sha256": "d5fba7964129e364fe85adf0ee9c87da4e6d2662cabe7a828abde388421c0f4a",
