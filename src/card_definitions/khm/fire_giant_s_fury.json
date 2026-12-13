@@ -4,7 +4,7 @@
   "oracle_id": "e5f83bfc-ff74-4bb9-82c8-a07fedc6e916",
   "facts_sha256": "5ac6173252cafdbe57a88eb0b477e996bc232937a3a3235e46b7532db30a078c",
   "physical_metadata_sha256": "04e52d87546e43744e50c0c7ff3a0de8659542cc3112a63a0c260009667dd041",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FireGiantsFury.java",
   "java_sha256": "f3d1bbfe2ccb821bbd69db84efe59e1f630b20568d08ef01d15f6f162dcd5b18",

@@ -4,7 +4,7 @@
   "oracle_id": "73da9297-4c7c-4388-820f-1189b5aa0b98",
   "facts_sha256": "c4ecfe2daa1c307425a1dfbe26ffcc6dab1485442f81d0e38a3ef7960a72c8af",
   "physical_metadata_sha256": "7a2ff1dae516b92364ff103196af1b2ddf7661a30eaed333548c43e1d8ba4bd2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GildedAssaultCart.java",
   "java_sha256": "8d1df1171f9eff8486aa0ee66a710dea36e4a377a6894550c9d22b193312c1fa",

@@ -429,3 +429,176 @@ fn elderfang_ritualist_cannot_return_itself_but_can_return_another_copy_or_a_cha
         assert_eq!(branch.object_view(source).zone, Zone::Graveyard);
     }
 }
+
+#[test]
+fn thornmantle_allocates_counter_kinds_or_weakens_an_opponent_using_the_live_elf_count() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let elf = put(&mut game, p, "Llanowar Elves", Zone::Battlefield);
+    put(&mut game, p.other(), "Llanowar Elves", Zone::Battlefield);
+    let bear = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let gear = put(&mut game, p, "Short Bow", Zone::Battlefield);
+    game.add_counter(gear, CounterKind::Charge, 1);
+    game.add_counter(gear, CounterKind::PlusOne, 2);
+    let source = put(&mut game, p, "Thornmantle Striker", Zone::Hand);
+    cast(&mut game, source, None);
+    passes(&mut game);
+    let mut weaken = game.clone();
+    act(&mut weaken, Action::ChooseMode { mode: 1 });
+    reject(
+        &mut weaken,
+        Action::ChooseTarget {
+            target: Target::Card(elf),
+        },
+    );
+    target(&mut weaken, bear);
+    weaken.move_object(elf, Zone::Exile);
+    settle(&mut weaken);
+    assert_eq!(stats(&weaken, bear), (2, 2));
+    weaken.finish_cleanup();
+    assert_eq!(stats(&weaken, bear), (3, 3));
+
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    target(&mut game, gear);
+    passes(&mut game);
+    let allocation = game.counter_removal_domain().unwrap();
+    assert_eq!((allocation.minimum, allocation.maximum), (2, Some(2)));
+    let mut selected = Counters::of(CounterKind::PlusOne, 1);
+    selected.add(CounterKind::Charge, 1);
+    act(
+        &mut game,
+        Action::ChooseCounterRemoval { counters: selected },
+    );
+    settle(&mut game);
+    assert_eq!(game.counter_count(gear, CounterKind::Charge), 0);
+    assert_eq!(game.counter_count(gear, CounterKind::PlusOne), 1);
+}
+
+#[test]
+fn bearded_axe_counts_itself_and_an_equipment_vehicle_once_as_the_board_changes() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let axe = put(&mut game, p, "Bearded Axe", Zone::Battlefield);
+    let host = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let dwarf = put(&mut game, p, "Fearless Liberator", Zone::Battlefield);
+    let both_types = put(&mut game, p, "Rover Blades", Zone::Battlefield);
+    put(&mut game, p.other(), "Funeral Longboat", Zone::Battlefield);
+    game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 1];
+    reject(&mut game, activate(axe, 0));
+    game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
+    act(&mut game, activate(axe, 0));
+    target(&mut game, host);
+    pay_if_needed(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, host), (5, 5));
+    game.move_object(both_types, Zone::Hand);
+    assert_eq!(stats(&game, host), (4, 4));
+    game.change_controller(game.object_ref(dwarf), p.other());
+    assert_eq!(stats(&game, host), (3, 3));
+    game.move_object(axe, Zone::Graveyard);
+    assert_eq!(stats(&game, host), (2, 2));
+}
+
+#[test]
+fn fire_giants_fury_exiles_the_actual_combat_damage_for_normal_play_through_the_next_turn() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let giant = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let foreign = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let spell = put(&mut game, p, "Fire Giant's Fury", Zone::Hand);
+    let known: Vec<_> = ["Plains", "Island", "Swamp", "Mountain", "Grizzly Bears"]
+        .into_iter()
+        .map(|name| put(&mut game, p, name, Zone::Library))
+        .collect();
+    act(&mut game, Action::AnnounceCast { card: spell });
+    for wrong in [foreign, bear] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(wrong),
+            },
+        );
+    }
+    target(&mut game, giant);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(stats(&game, giant), (5, 5));
+    assert!(game.object_view(giant).keywords.contains(Keywords::TRAMPLE));
+    declare(&mut game, giant);
+    passes(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    for _ in 0..12 {
+        if game.object_view(known[0]).zone == Zone::Exile {
+            break;
+        }
+        if let Some(assignment) = game.damage_assignment_range() {
+            act(
+                &mut game,
+                Action::AssignDamage {
+                    target: assignment.target,
+                    amount: assignment.maximum,
+                },
+            );
+        } else {
+            act(&mut game, Action::Pass);
+        }
+    }
+    assert_eq!(game.state.players[p.other().index()].life, 15);
+    let permissions = game.observe(p).exile_permissions;
+    assert_eq!(permissions.len(), 5);
+    for card in &known {
+        let exact = game.object_ref(*card);
+        assert_eq!(game.object_view(*card).zone, Zone::Exile);
+        assert!(permissions.iter().any(|grant| grant.object == exact
+            && grant.player == p
+            && grant.expiry == ExilePlayExpiry::EndOfNextTurn
+            && !grant.cast_only));
+    }
+    game.begin_step(Step::Main2);
+    let creature = *known.last().unwrap();
+    game.state.players[p.index()].mana = [0; 6];
+    reject(&mut game, Action::AnnounceExile { card: creature });
+    act(&mut game, Action::PlayLand { card: known[0] });
+    reject(&mut game, Action::PlayLand { card: known[1] });
+    game.finish_cleanup();
+    assert_eq!(stats(&game, giant), (3, 3));
+    assert!(!game.object_view(giant).keywords.contains(Keywords::TRAMPLE));
+}
+
+#[test]
+fn the_assault_cart_needs_two_power_to_crew_and_two_distinct_friendly_treasures_to_return() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let cart = put(&mut game, p, "Gilded Assault Cart", Zone::Battlefield);
+    let [a, b] = [(); 2].map(|_| put(&mut game, p, "Llanowar Elves", Zone::Battlefield));
+    act(&mut game, activate(cart, 0));
+    let first = game.object_ref(a);
+    act(&mut game, Action::ChooseCrewer { object: first });
+    reject(&mut game, Action::FinishCrew);
+    let second = game.object_ref(b);
+    act(&mut game, Action::ChooseCrewer { object: second });
+    act(&mut game, Action::FinishCrew);
+    settle(&mut game);
+    assert_eq!(stats(&game, cart), (5, 1));
+    assert!(game.object_view(cart).keywords.contains(Keywords::TRAMPLE));
+    game.move_object(cart, Zone::Graveyard);
+    game.create_tokens(p, Card::from_catalogue_id(5302), 1, false);
+    game.create_tokens(p.other(), Card::from_catalogue_id(5302), 1, false);
+    reject(&mut game, activate(cart, 1));
+    game.create_tokens(p, Card::from_catalogue_id(5302), 1, false);
+    let treasury = tokens(&game, p, 5302);
+    let foreign = game.object_ref(tokens(&game, p.other(), 5302)[0]);
+    act(&mut game, activate(cart, 1));
+    reject(&mut game, Action::ChooseAdditionalCost { object: foreign });
+    let first = game.object_ref(treasury[0]);
+    let second = game.object_ref(treasury[1]);
+    act(&mut game, Action::ChooseAdditionalCost { object: first });
+    reject(&mut game, Action::ChooseAdditionalCost { object: first });
+    both(&mut game, Action::ChooseAdditionalCost { object: second });
+    pay_if_needed(&mut game);
+    assert!(tokens(&game, p, 5302).is_empty());
+    assert_eq!(game.object_view(cart).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.object_view(cart).zone, Zone::Hand);
+}

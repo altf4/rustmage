@@ -4,7 +4,7 @@
   "oracle_id": "a231319d-5d72-4aa6-8868-5987694791cd",
   "facts_sha256": "bca76608b228b7d1a9904ff47c225dcb55d88c2c6f400e9a622972e7501c2034",
   "physical_metadata_sha256": "03dd9edb7f775dd3f55c8f84ed9f83fb97b55b306f08b20f38e99c2d9e75ca4e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BeardedAxe.java",
   "java_sha256": "ce89a13ccf21173195b630b8c804a20b5a9479f52db18f9d241f61ec763b4efc",

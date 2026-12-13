@@ -4,7 +4,7 @@
   "oracle_id": "39f17e13-018c-4a00-ab25-1ac5a904de63",
   "facts_sha256": "04b913afda975cbd76ccbfbc933aba7c1fee464143b076b853ddb3207756c73e",
   "physical_metadata_sha256": "bc7d42867d2fcd2e85891acf1bce74aaa132321213a71f9fc1d33a98a4dff2db",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThornmantleStriker.java",
   "java_sha256": "03939c5a7533f5c01e86849cdb0654535629d30c65f9116ec0772c39b6f212ed",
