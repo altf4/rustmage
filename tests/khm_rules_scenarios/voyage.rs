@@ -532,7 +532,7 @@ fn a_snow_land_play_tracks_timing_quota_exact_incarnation_and_its_independent_un
     let rules = fixture_rules::activate(&[
         (Card::from_name("Short Bow").unwrap(), &STAFF),
         (Card::Forest, &SNOW_LAND),
-        (Card::from_name("Ornithopter").unwrap(), &INDEPENDENT_LANDS),
+        (Card::from_name("Spare Dagger").unwrap(), &INDEPENDENT_LANDS),
         (Card::GrizzlyBears, &SNOW_CREATURE),
     ]);
     rules.pair_faces(Card::GrizzlyBears, Card::from_name("Island").unwrap());
@@ -540,7 +540,7 @@ fn a_snow_land_play_tracks_timing_quota_exact_incarnation_and_its_independent_un
     let mut game = scenario(p);
     let staff = put(&mut game, p, "Short Bow", Zone::Battlefield);
     let land = put(&mut game, p, "Forest", Zone::Graveyard);
-    put(&mut game, p, "Ornithopter", Zone::Battlefield);
+    put(&mut game, p, "Spare Dagger", Zone::Battlefield);
     activate_staff(&mut game, staff, land, &[]);
     settle(&mut game);
     let grant = game.observe(p).paid_graveyard_cast_permissions[0];
