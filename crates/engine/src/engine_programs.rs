@@ -13112,12 +13112,21 @@ impl Game {
                 Instruction::PermanentsDealPowerDamage {
                     filters,
                     exclude_source,
-                } => self.permanents_deal_damage(&item, filters, exclude_source, None),
+                } => self.permanents_deal_damage(&item, filters, exclude_source, None, None),
+                Instruction::PermanentsDealPowerDamageAtLeast {
+                    filters,
+                    exclude_source,
+                    minimum,
+                } => {
+                    self.permanents_deal_damage(&item, filters, exclude_source, None, Some(minimum))
+                }
                 Instruction::PermanentsDealFixedDamage {
                     filters,
                     exclude_source,
                     amount,
-                } => self.permanents_deal_damage(&item, filters, exclude_source, Some(amount)),
+                } => {
+                    self.permanents_deal_damage(&item, filters, exclude_source, Some(amount), None)
+                }
                 Instruction::SacrificeTarget { group } => {
                     let id = item.targets.iter().find_map(|bound| {
                         (bound.group == group && self.same_target_object(*bound))
@@ -17673,13 +17682,24 @@ impl Game {
                     self.grant_target_activation(&item, ability);
                 }
                 Instruction::GrantControlledCreatureActivationUntilEndOfTurn(ability) => {
-                    self.grant_controlled_creature_activation(&item, ability, None);
+                    self.grant_controlled_permanent_activation(&item, ability, None, true);
                 }
                 Instruction::GrantControlledSubtypeCreatureActivationUntilEndOfTurn {
                     subtype,
                     ability,
                 } => {
-                    self.grant_controlled_creature_activation(&item, ability, Some(subtype));
+                    self.grant_controlled_permanent_activation(&item, ability, Some(subtype), true);
+                }
+                Instruction::GrantControlledSubtypeActivationUntilEndOfTurn {
+                    subtype,
+                    ability,
+                } => {
+                    self.grant_controlled_permanent_activation(
+                        &item,
+                        ability,
+                        Some(subtype),
+                        false,
+                    );
                 }
                 Instruction::GrantSourceTriggerUntilEndOfTurn(ability) => {
                     if self.on_battlefield(

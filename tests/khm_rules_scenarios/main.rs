@@ -17,6 +17,7 @@ mod permissions;
 mod provoke;
 mod reidane;
 mod saga_effects;
+mod saga_powers;
 mod snow;
 mod trickery;
 mod typed_receipts;

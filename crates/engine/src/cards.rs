@@ -4360,7 +4360,9 @@ pub enum Instruction {
     /// Grant the exact card leaving the battlefield a land-entry ability in exile.
     ExileSourceWithLandfallReturn(CounterKind),
     OfferExileLandfallCounter,
-    ApplyExileLandfallCounter { return_source: bool },
+    ApplyExileLandfallCounter {
+        return_source: bool,
+    },
     ResolveExileCounterCast,
     ResolveSuspendTick,
     ResolveSuspendCast,
@@ -6658,6 +6660,12 @@ pub enum Instruction {
         filters: &'static [BattlefieldFilter],
         exclude_source: bool,
     },
+    /// As above, using only sources with at least this much effective power.
+    PermanentsDealPowerDamageAtLeast {
+        filters: &'static [BattlefieldFilter],
+        exclude_source: bool,
+        minimum: i32,
+    },
     /// Each matching permanent deals a fixed amount in the same damage batch.
     PermanentsDealFixedDamage {
         filters: &'static [BattlefieldFilter],
@@ -7545,6 +7553,11 @@ pub enum Instruction {
     GrantControlledCreatureActivationUntilEndOfTurn(u16),
     /// Freeze only controlled creatures with the indicated effective subtype.
     GrantControlledSubtypeCreatureActivationUntilEndOfTurn {
+        subtype: &'static str,
+        ability: u16,
+    },
+    /// Grant a template to the current group, including noncreature permanents.
+    GrantControlledSubtypeActivationUntilEndOfTurn {
         subtype: &'static str,
         ability: u16,
     },

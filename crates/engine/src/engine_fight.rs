@@ -153,6 +153,7 @@ impl Game {
         filters: &[BattlefieldFilter],
         exclude_source: bool,
         fixed: Option<u16>,
+        minimum_power: Option<i32>,
     ) {
         let targets: Vec<_> = item
             .targets
@@ -175,7 +176,10 @@ impl Game {
             .filter_map(|id| {
                 let source = self.damage_source(id);
                 let amount = fixed.map_or(source.facts.power, i128::from);
-                (amount > 0).then_some((source, amount))
+                (amount > 0
+                    && minimum_power
+                        .is_none_or(|minimum| source.facts.power >= i128::from(minimum)))
+                .then_some((source, amount))
             })
             .flat_map(|(source, amount)| {
                 targets.iter().map(move |&target| DamageEvent {
