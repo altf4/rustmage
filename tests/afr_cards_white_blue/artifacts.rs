@@ -214,7 +214,7 @@ fn a_circle_blinks_the_exact_hole_returning_its_first_creature_before_the_new_en
     assert_eq!(visible(&game, p, first).zone, Zone::Battlefield);
 }
 
-fn cost_clause(game: &mut Game, kind: CastCostClause) {
+pub(super) fn cost_clause(game: &mut Game, kind: CastCostClause) {
     let actor = game.actor().unwrap();
     let rows = game.observe(actor).cast_costs.unwrap();
     let index = rows

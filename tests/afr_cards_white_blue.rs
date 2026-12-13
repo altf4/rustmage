@@ -20,6 +20,8 @@ mod modes;
 mod payments;
 #[path = "afr_cards_white_blue/resolution.rs"]
 mod resolution;
+#[path = "afr_cards_white_blue/walkers.rs"]
+mod walkers;
 
 fn visible(game: &Game, player: Player, id: CardId) -> ObjectView {
     game.observe(player)
