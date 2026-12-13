@@ -385,6 +385,7 @@ impl Game {
                 }
                 DelayedTargetEvent::CombatDamageToPlayer
                 | DelayedTargetEvent::CombatDamage
+                | DelayedTargetEvent::DealsDamage
                 | DelayedTargetEvent::LinkedExileReturnUnderController
                 | DelayedTargetEvent::ControlLostWhileAttached => false,
             };
@@ -457,27 +458,34 @@ impl Game {
             self.state.pending_triggers.push(packet);
         }
     }
-    pub(super) fn delayed_target_combat_damage(&mut self, events: &[DamageEvent]) {
+    pub(super) fn delayed_target_damage(&mut self, events: &[DamageEvent]) {
         let Some(rows) = self.state.delayed_target_events.as_ref() else {
             return;
         };
-        let watch_any = rows
+        let watch_combat = rows
             .iter()
             .any(|row| row.event == DelayedTargetEvent::CombatDamage);
+        let watch_any = rows
+            .iter()
+            .any(|row| row.event == DelayedTargetEvent::DealsDamage);
+        let mut dealers = std::collections::BTreeSet::new();
         let mut player_hits = std::collections::BTreeMap::<(ObjectRef, Player), u128>::new();
         let mut amounts = std::collections::BTreeMap::<ObjectRef, u128>::new();
-        for event in events
-            .iter()
-            .filter(|event| event.combat && event.amount > 0)
-        {
+        for event in events.iter().filter(|event| event.amount > 0) {
             let dealer = event.source.reference;
+            if watch_any {
+                dealers.insert(dealer);
+            }
+            if !event.combat {
+                continue;
+            }
             if let Target::Player(player) = event.target {
                 let amount = player_hits.entry((dealer, player)).or_default();
                 *amount = amount
                     .checked_add(event.amount as u128)
                     .capacity("combat damage amount exhausted");
             }
-            if watch_any {
+            if watch_combat {
                 let amount = amounts.entry(dealer).or_default();
                 *amount = amount
                     .checked_add(event.amount as u128)
@@ -517,6 +525,9 @@ impl Game {
                         }));
                         packets.push(packet);
                     }
+                }
+                DelayedTargetEvent::DealsDamage if dealers.contains(&row.subject) => {
+                    packets.push(row.packet.clone());
                 }
                 _ => (),
             }

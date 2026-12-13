@@ -8,6 +8,7 @@ mod casting_rules;
 mod cohorts;
 mod counters;
 mod damage;
+mod delayed_damage;
 mod departures;
 mod entry_copy;
 mod entry_grants;

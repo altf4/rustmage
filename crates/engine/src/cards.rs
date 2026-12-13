@@ -2063,6 +2063,8 @@ pub enum DelayedTargetEvent {
     CombatDamage,
     /// Each loss this turn, if the subject is attached to a creature you control.
     ControlLostWhileAttached,
+    /// Each batch in which this exact permanent actually deals positive damage.
+    DealsDamage,
 }
 
 /// Physical fronts and the single combined face for a meld instruction.

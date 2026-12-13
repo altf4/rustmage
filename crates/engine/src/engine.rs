@@ -14776,7 +14776,7 @@ impl Game {
         self.creature_received_damage_triggers(events);
         self.per_source_damage_received_triggers(events);
         self.player_damage_triggers(events);
-        self.delayed_target_combat_damage(events);
+        self.delayed_target_damage(events);
         // Trigger events are recorded before SBAs, after the whole damage batch.
     }
 
