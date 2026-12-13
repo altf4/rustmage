@@ -4,7 +4,7 @@
   "oracle_id": "f701ada1-e9e1-42ce-9a62-c11bcec03da7",
   "facts_sha256": "84c4a1ca27fe46ba6adf0681b5b5d90cabb71c7c8157b15c7e552ab0f4ac6ef7",
   "physical_metadata_sha256": "5c2924af6301a791d206717eb5b614149abccc983d6c8a5399af3419a57f3e2a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SurtlandFlinger.java",
   "java_sha256": "28f30c66f7d57ef1498de8bb68ac73b494a3863a956b8661540e9619d91f4b0d",

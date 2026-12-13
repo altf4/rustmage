@@ -4,7 +4,7 @@
   "oracle_id": "29c1f80e-f7e2-425e-a225-e88351fcbaab",
   "facts_sha256": "142d11234e0fa729b2634c8ecf0b71d96f4a1b9be842d11c13a1cb318e6889a1",
   "physical_metadata_sha256": "63e06ed51695a4527099e2023f7b55eb1375bebacbf28cdcef1bb7be43151706",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElderfangRitualist.java",
   "java_sha256": "b4c5aecb5cc0c4f2038b49edce0d6a9ed537e72112918b532c220e29940e3247",

@@ -4,7 +4,7 @@
   "oracle_id": "3d5b6151-d985-423b-8ade-f00958bbd3f6",
   "facts_sha256": "4e9dee595e9a2594d0df0bc6f2ce63fc4259d694d6e397ae979009559e811599",
   "physical_metadata_sha256": "7ea8b1d151b54b3f439d636ebbc25845f9f823140eff35f2f1cca8c8e7e6d36c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArmedAndArmored.java",
   "java_sha256": "9d15fc1d6b27b7ac6feb7587ffa4e86b5575f27ef3666bb3208a83195a37bf59",

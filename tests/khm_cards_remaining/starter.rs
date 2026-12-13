@@ -56,6 +56,24 @@ fn check_angel(game: &Game, player: Player) -> CardId {
     angels[0]
 }
 
+fn both(game: &mut Game, action: Action) {
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|offered| *offered == action)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(game.actor().unwrap(), game.revision(), index)
+        .unwrap();
+    act(game, action.clone());
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, action);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+}
+
 #[test]
 fn harbinger_counts_four_gross_life_on_either_players_end_step() {
     let owner = Player::P1;
@@ -235,5 +253,179 @@ fn rampage_makes_a_vigilant_angel_and_its_token_death_makes_the_opponent_choose(
                 .zone,
             Zone::Battlefield
         );
+    }
+}
+
+#[test]
+fn elementalist_reveals_another_giant_or_pays_two_then_offers_only_a_hand_spell_on_attack() {
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Surtland Elementalist", Zone::Hand);
+    let divination = put(&mut game, p, "Divination", Zone::Hand);
+    let base = [0, 2, 0, 0, 0, 5];
+    game.state.players[p.index()].mana = base;
+    reject(&mut game, Action::AnnounceCast { card: source });
+    let mut cash = game.clone();
+    let total = [0, 2, 0, 0, 0, 7];
+    cash.state.players[p.index()].mana = total;
+    act(&mut cash, Action::AnnounceCast { card: source });
+    act(&mut cash, Action::ChooseCastBehold { pay: false });
+    act(&mut cash, Action::PayCosts { payment: total });
+    assert!(cash.observe(q).known_hand.is_empty());
+    settle(&mut cash);
+    assert_eq!(stats(&cash, source), (8, 8));
+
+    let giant = put(&mut game, p, "Hill Giant", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: source });
+    act(&mut game, Action::ChooseCastBehold { pay: true });
+    pay(&mut game);
+    choose(&mut game, |action| {
+        matches!(action, Action::ChooseCastCost { .. })
+    });
+    let exact = game.object_ref(giant);
+    assert_eq!(game.observe(p).behold_cost.unwrap().candidates, [exact]);
+    assert!(game.observe(q).behold_cost.is_none());
+    both(&mut game, Action::ChooseBeholdCost { object: exact });
+    assert_eq!(game.observe(q).known_hand, [exact]);
+    settle(&mut game);
+    game.state.objects[source as usize].summoning_sick = false;
+    declare(&mut game, source);
+    passes(&mut game);
+    let cast_giant = Action::CastFreeDuringResolution {
+        object: game.object_ref(giant),
+        face: CastFace::Normal,
+    };
+    reject(&mut game, cast_giant);
+    assert!(game.observe(q).resolution_free_casts.is_none());
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishResolutionCasts);
+    assert_eq!(decline.object_view(divination).zone, Zone::Hand);
+    let spell = game.object_ref(divination);
+    act(
+        &mut game,
+        Action::CastFreeDuringResolution {
+            object: spell,
+            face: CastFace::Normal,
+        },
+    );
+    if game.state.announcing.is_some() {
+        pay(&mut game);
+    }
+    let cast = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(
+        (cast.origin, cast.method, cast.payment),
+        (Zone::Hand, CastMethod::Free, [0; 6])
+    );
+    act(&mut game, Action::FinishResolutionCasts);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 2);
+}
+
+#[test]
+fn flinger_targets_only_after_an_actual_sacrifice_and_doubles_a_giants_last_power() {
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let flinger = put(&mut game, p, "Surtland Flinger", Zone::Battlefield);
+    let cub = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let giant = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    game.add_counter(giant, CounterKind::PlusOne, 1);
+    declare(&mut game, flinger);
+    passes(&mut game);
+    let illegal = game.object_ref(flinger);
+    reject(&mut game, Action::Sacrifice { object: illegal });
+    let mut declined = game.clone();
+    act(&mut declined, Action::DeclineEffectPayment);
+    assert!(declined.state.stack.is_empty());
+    for (id, damage) in [(cub, 2), (giant, 8)] {
+        let mut branch = game.clone();
+        let object = branch.object_ref(id);
+        act(&mut branch, Action::Sacrifice { object });
+        assert_eq!(branch.object_view(id).zone, Zone::Graveyard);
+        act(
+            &mut branch,
+            Action::ChooseTarget {
+                target: Target::Player(p.other()),
+            },
+        );
+        branch.move_object(flinger, Zone::Graveyard);
+        settle(&mut branch);
+        assert_eq!(branch.state.players[p.other().index()].life, 20 - damage);
+    }
+}
+
+#[test]
+fn armed_and_armored_animates_current_vehicles_and_attaches_only_the_chosen_equipment() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let dwarf = put(&mut game, p, "Fearless Liberator", Zone::Battlefield);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let foreign = put(
+        &mut game,
+        p.other(),
+        "Fearless Liberator",
+        Zone::Battlefield,
+    );
+    let car = put(&mut game, p, "Funeral Longboat", Zone::Battlefield);
+    let foreign_car = put(&mut game, p.other(), "Funeral Longboat", Zone::Battlefield);
+    let pick = put(&mut game, p, "Goldvein Pick", Zone::Battlefield);
+    let loose = put(&mut game, p, "Kor Halberd", Zone::Battlefield);
+    let spell = put(&mut game, p, "Armed and Armored", Zone::Hand);
+    cast(&mut game, spell, None);
+    passes(&mut game);
+    assert!(game.is_creature(car) && !game.is_creature(foreign_car));
+    assert_eq!(stats(&game, car), (3, 3));
+    for id in [foreign, bear] {
+        let recipient = game.object_ref(id);
+        reject(&mut game, Action::ChooseEquipmentRecipient { recipient });
+    }
+    let recipient = game.object_ref(dwarf);
+    act(&mut game, Action::ChooseEquipmentRecipient { recipient });
+    let mut none = game.clone();
+    act(
+        &mut none,
+        Action::ChooseEquipmentAttachment { equipment: None },
+    );
+    assert!(none.object_view(pick).attached_to.is_none());
+    let equipment = Some(game.object_ref(pick));
+    act(&mut game, Action::ChooseEquipmentAttachment { equipment });
+    act(
+        &mut game,
+        Action::ChooseEquipmentAttachment { equipment: None },
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(pick).attached_to, Some(recipient));
+    assert!(game.object_view(loose).attached_to.is_none());
+    game.finish_cleanup();
+    assert!(!game.is_creature(car));
+    assert_eq!(game.object_view(pick).attached_to, Some(recipient));
+}
+
+#[test]
+fn elderfang_ritualist_cannot_return_itself_but_can_return_another_copy_or_a_changeling() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let source = put(&mut game, p, "Elderfang Ritualist", Zone::Battlefield);
+    let other = put(&mut game, p, "Elderfang Ritualist", Zone::Graveyard);
+    let changeling = put(&mut game, p, "Nameless Inversion", Zone::Graveyard);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
+    let foreign = put(&mut game, p.other(), "Llanowar Elves", Zone::Graveyard);
+    let removal = put(&mut game, p, "Murder", Zone::Hand);
+    cast(&mut game, removal, Some(Target::Card(source)));
+    passes(&mut game);
+    for id in [source, bear, foreign] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(id),
+            },
+        );
+    }
+    for id in [other, changeling] {
+        let mut branch = game.clone();
+        target(&mut branch, id);
+        settle(&mut branch);
+        assert_eq!(branch.object_view(id).zone, Zone::Hand);
+        assert_eq!(branch.object_view(source).zone, Zone::Graveyard);
     }
 }

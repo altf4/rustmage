@@ -1,1 +1,27 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::AnimatePermanentGroup {
+                filters: &[BattlefieldFilter {
+                    kinds: 0,
+                    relation: 0,
+                    nonland: false,
+                    tapped: None,
+                    without: Keywords::NONE,
+                    subtype: Some("Vehicle"),
+                    max_mana: u32::MAX,
+                }],
+                spec: AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Unchanged,
+                    base: None,
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            },
+            Instruction::AttachAnyEquipmentToChosenSubtype("Dwarf"),
+        ],
+    ),
+    ..CardRules::EMPTY
+};

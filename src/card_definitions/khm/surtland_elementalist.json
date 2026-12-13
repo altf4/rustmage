@@ -4,7 +4,7 @@
   "oracle_id": "b1a3b2ab-d9f8-4a0a-b2e2-aaa9989b2e41",
   "facts_sha256": "99629aca86059a82817c0caafa3a2936d8c8a16afb314171249f90506ad4e46a",
   "physical_metadata_sha256": "a86aa46d0a52bfed2c632817be37dc6aabf9c94945532e5c20bf9aa0f93638dc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SurtlandElementalist.java",
   "java_sha256": "903486debea61c9a125ab656d8db67dc90be30e34bc081829acdcbf10de63d2d",
