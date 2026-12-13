@@ -71,7 +71,7 @@ fn delayed_search_uses_the_dead_copys_last_mana_value_and_zero_still_shuffles() 
         if value == 0 {
             reject(&mut g, Action::ChooseSearch { card: zero_card });
             reject(&mut g, Action::ChooseSearch { card: eligible });
-            assert_eq!(g.legal_actions(), vec![Action::FinishSearch]);
+            assert_eq!(g.legal_actions(), [Action::Concede, Action::FinishSearch]);
         } else {
             assert!(
                 g.legal_actions()
