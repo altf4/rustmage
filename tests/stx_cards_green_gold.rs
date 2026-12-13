@@ -1,6 +1,7 @@
 use crate::support::{act, choose, pay};
 use rustmage_core::{cards::*, engine::*};
 
+mod ordinary_spells;
 mod payments_tokens;
 
 fn begin_cast(g: &mut Game, card: CardId, mode: Option<u16>, x: Option<u32>, targets: &[Target]) {
@@ -83,4 +84,42 @@ fn checked(g: &mut Game, a: Action) {
         .apply_index(actor, indexed.revision(), index)
         .unwrap();
     assert_eq!(indexed.snapshot(), g.snapshot());
+}
+
+fn reach(g: &mut Game, stop: impl Fn(&Game) -> bool) {
+    for _ in 0..100 {
+        if stop(g) {
+            return;
+        }
+        choose(g, |a| {
+            matches!(
+                a,
+                Action::Pass
+                    | Action::PutTrigger { .. }
+                    | Action::ChooseEntryTimestamp { .. }
+                    | Action::FinishAttackers
+                    | Action::FinishBlockers
+            )
+        });
+    }
+    panic!("decision not reached at {:?}", g.state.pending);
+}
+fn next_main(g: &mut Game) {
+    let turn = g.state.turn;
+    reach(g, |g| {
+        g.state.turn > turn && g.state.step == Step::Main1 && g.state.pending == Pending::Priority
+    });
+}
+fn priority(g: &mut Game, p: Player) {
+    if g.actor() != Some(p) {
+        act(g, Action::Pass);
+    }
+    assert_eq!(g.actor(), Some(p));
+}
+fn ability(card: CardId, slot: u16) -> Action {
+    Action::AnnounceActivate {
+        card,
+        ability: slot,
+        counter_payment: Counters::default(),
+    }
 }
