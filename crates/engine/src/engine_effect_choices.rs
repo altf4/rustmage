@@ -860,6 +860,14 @@ impl Game {
                 && self.object_ref(object.card) == object
                 && !choice.selected[player.index()].contains(&object);
         }
+        if let EffectChoiceKind::ReturnOwnedCounteredExileToHand(counter) = choice.kind {
+            return o.zone == Zone::Exile
+                && o.owner == player
+                && o.is_card()
+                && self.object_ref(object.card) == object
+                && self.counter_count(object.card, counter) > 0
+                && choice.selected[player.index()].is_empty();
+        }
         if let EffectChoiceKind::MoveFaceUpExileToGraveyard { owner } = choice.kind {
             return o.zone == Zone::Exile
                 && o.owner == owner
@@ -3565,13 +3573,18 @@ impl Game {
             self.return_effect_choice_to_hand(*choice);
             return false;
         }
-        if matches!(
-            choice.kind,
-            EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
-        ) {
+        let exile_destination = match choice.kind {
+            EffectChoiceKind::MoveFaceUpExileToGraveyard { .. } => Some(Zone::Graveyard),
+            EffectChoiceKind::ReturnOwnedCounteredExileToHand(_) => Some(Zone::Hand),
+            _ => None,
+        };
+        if let Some(destination) = exile_destination {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
-            if let Some(object) = choice.selected[player.index()].first() {
-                self.move_object(object.card, Zone::Graveyard);
+            if let Some(&object) = choice.selected[player.index()].first()
+                && self.object_ref(object.card) == object
+                && self.state.objects[object.card as usize].zone == Zone::Exile
+            {
+                self.move_object(object.card, destination);
             }
             return false;
         }

@@ -1911,6 +1911,7 @@ impl Game {
             | EffectChoiceKind::ReturnTargetPlayersCreatures
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
+            | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
             | EffectChoiceKind::GraveyardCreatures { .. }
             | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }

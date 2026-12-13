@@ -572,6 +572,21 @@ impl Game {
         self.exile_batch_play_until_next_end_step(&cards, controller);
     }
 
+    pub(super) fn put_counters_on_remembered_exiles(&mut self, kind: CounterKind, amount: u16) {
+        let objects = self.state.resolving.as_ref().unwrap().milled.clone();
+        for object in objects {
+            let current = &self.state.objects[object.card as usize];
+            if current.zone == Zone::Exile
+                && current.is_card()
+                && self.object_ref(object.card) == object
+            {
+                // This is a card in exile. Replacement effects on permanent counter placements
+                // are restricted to the battlefield.
+                self.add_counter(object.card, kind, u64::from(amount));
+            }
+        }
+    }
+
     pub(super) fn exile_each_top_with_collection_counter(&mut self, controller: Player) {
         let cards = [self.state.active, self.state.active.other()]
             .into_iter()

@@ -2062,6 +2062,8 @@ pub enum EffectChoiceKind {
     MoveFaceUpExileToGraveyard {
         owner: Player,
     },
+    /// Choose an owned exile with this public counter, independently of who exiled it.
+    ReturnOwnedCounteredExileToHand(CounterKind),
     KeepSharedCreatureTypes,
     /// The ability controller saves one qualifying creature per controlling player.
     KeepCreaturesByPowerForEachPlayer(i128),
@@ -3792,6 +3794,13 @@ pub enum Instruction {
         players: PlayerSet,
         amount: AmountValue,
     },
+    /// Put counters on the physical cards still in the exact exile batch remembered by this effect.
+    PutCountersOnRememberedExiles {
+        kind: CounterKind,
+        amount: u16,
+    },
+    /// Optionally move one owned card in exile with this counter to hand.
+    MayReturnOwnedCounteredExileToHand(CounterKind),
     /// Append the actual top-card exiles to the earlier exact exiles of this resolution.
     AppendTopLibraryToRememberedExile {
         players: PlayerSet,
@@ -8797,6 +8806,10 @@ pub enum StatValue {
         subtype: &'static str,
     },
     DistinctManaValues(CountFilter),
+    DistinctManaValuesWithCounter {
+        filter: CountFilter,
+        counter: CounterKind,
+    },
     /// Controlled creatures with the source's exact chosen creature type.
     CreaturesOfChosenType,
     CountUnion(&'static [CountFilter]),

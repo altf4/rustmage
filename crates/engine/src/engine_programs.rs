@@ -14045,6 +14045,21 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::PutCountersOnRememberedExiles { kind, amount } => {
+                    self.put_counters_on_remembered_exiles(kind, amount);
+                }
+                Instruction::MayReturnOwnedCounteredExileToHand(counter) => {
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::ReturnOwnedCounteredExileToHand(counter),
+                        PlayerSet::Controller,
+                        evidence::cost(0).filter,
+                        1,
+                        Some(0),
+                    ) {
+                        return;
+                    }
+                }
                 Instruction::IfExiledLibraryCard { land, skip } => {
                     let resolution = self.state.resolving.as_mut().unwrap();
                     let matched = if land {

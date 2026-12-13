@@ -1059,10 +1059,16 @@ impl Game {
                     })
                     .count() as i128
             }
-            StatValue::DistinctManaValues(filter) => {
+            StatValue::DistinctManaValues(filter)
+            | StatValue::DistinctManaValuesWithCounter { filter, .. } => {
+                let counter = match value {
+                    StatValue::DistinctManaValuesWithCounter { counter, .. } => Some(counter),
+                    _ => None,
+                };
                 let mut values: Vec<_> = objects()
                     .filter(|&(id, o)| {
                         Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
+                            && counter.is_none_or(|kind| counter_count(id, kind) > 0)
                     })
                     .map(|(id, _)| mana_value(id))
                     .collect();
