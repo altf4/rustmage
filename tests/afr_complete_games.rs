@@ -171,8 +171,7 @@ impl AfrMechanics {
         before: &Observation,
         after: &Observation,
         packet: &SpellView,
-        source: ObjectRef,
-        card: Card,
+        (source, card): (ObjectRef, Card),
         index: u16,
     ) {
         if card.name() != "Lost Mine of Phandelver" {
@@ -518,7 +517,7 @@ impl Mechanics for AfrMechanics {
         match packet.kind {
             StackKind::TriggeredAbility { ability } => {
                 self.record_roll(coverage, before, after, packet, card);
-                self.record_room(coverage, before, after, packet, source, card, ability);
+                self.record_room(coverage, before, after, packet, (source, card), ability);
                 self.record_pack(coverage, before, after, packet, source, card);
             }
             StackKind::ActivatedAbility { .. } => {
