@@ -1063,6 +1063,12 @@ pub enum StaticAbilityFragment {
         keywords: Keywords,
     },
     StaticModifier(u16, StaticModifier),
+    /// Choose the live layer-seven modifier using the recipient's current tap status.
+    CreatureGroupTapStateBonus {
+        filters: &'static [CreatureFilter],
+        tapped: Stats,
+        untapped: Stats,
+    },
     /// One layer-7c effect applies once to the union of its live creature groups.
     CreatureGroupBonus {
         filters: &'static [CreatureFilter],

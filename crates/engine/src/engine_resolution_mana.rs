@@ -386,7 +386,7 @@ impl Game {
     pub(super) fn target_becomes_bound(&mut self, item: &SpellView, bound: BoundTarget) {
         self.controlled_ability_target_acquired(item, bound);
         self.backup_target_acquired(item, bound);
-        self.controlled_creature_target_acquired(item, bound);
+        self.controlled_target_acquired(item, bound);
         let Target::Card(id) = bound.target else {
             return;
         };

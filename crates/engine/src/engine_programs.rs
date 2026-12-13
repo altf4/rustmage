@@ -1410,6 +1410,7 @@ impl Game {
                     | TriggerCondition::NoncreaturePermanentsReturnedToHand
                     | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
                     | TriggerCondition::OpponentTargetsControlledCreature
+                    | TriggerCondition::OpponentTargetsControlledPermanent
                     | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
                     | TriggerCondition::ControlledCreatureTargetedByBackup
                     | TriggerCondition::ControlledCreatureTargetedBySpell
@@ -1578,6 +1579,7 @@ impl Game {
                     }
                     | TriggerCondition::CreatureAttacksYou { .. }
                     | TriggerCondition::CreaturesAttackYou
+                    | TriggerCondition::OpponentAttacksYourPlaneswalkers
                     | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
                     | TriggerCondition::PlayerAttacksWithAtLeast(_)
                     | TriggerCondition::OpponentAttacked
@@ -4372,6 +4374,7 @@ impl Game {
                         matches!(
                             ability.condition.event(),
                             TriggerCondition::CreaturesAttackYou
+                                | TriggerCondition::OpponentAttacksYourPlaneswalkers
                                 | TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(_)
                                 | TriggerCondition::PlayerAttacksWithAtLeast(_)
                                 | TriggerCondition::OpponentAttacked
@@ -4405,6 +4408,17 @@ impl Game {
                         let packet = self.state.pending_triggers.last_mut().unwrap();
                         packet.event_player = Some(actor);
                         packet.refer_objects(cohort);
+                    }
+                    TriggerCondition::OpponentAttacksYourPlaneswalkers if source.controller != actor => {
+                        let cohort: Vec<_> = declared.iter().filter(|attack| {
+                            matches!(attack.defender, Some(CombatDefender::Planeswalker(_)))
+                                && self.attack_threatens_player_or_planeswalker(attack, source.controller)
+                        }).map(|attack| self.object_ref(attack.card)).collect();
+                        if !cohort.is_empty() && self.queue_attack_trigger(&source, index) {
+                            let packet = self.state.pending_triggers.last_mut().unwrap();
+                            packet.event_player = Some(actor);
+                            packet.refer_objects(cohort);
+                        }
                     }
                     TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(minimum)
                         if source.controller != actor
@@ -14505,29 +14519,18 @@ impl Game {
                     self.cast_paradigm_copy(&item);
                     return;
                 }
-                Instruction::ExileResolvingSpell => {
+                Instruction::ExileResolvingSpell | Instruction::ReturnResolvingSpellToHand => {
                     if item.kind == StackKind::Spell
-                        && self.object_ref(
-                            item.source
-                                .expect("instruction requires an object source")
-                                .id,
-                        ) == item
-                            .source
-                            .expect("instruction requires an object source")
-                            .object
-                        && self.state.objects[item
-                            .source
-                            .expect("instruction requires an object source")
-                            .id as usize]
-                            .zone
-                            == Zone::Stack
+                        && let Some(source) = item.source
+                        && self.object_ref(source.id) == source.object
+                        && self.state.objects[source.id as usize].zone == Zone::Stack
                     {
-                        self.move_object(
-                            item.source
-                                .expect("instruction requires an object source")
-                                .id,
-                            Zone::Exile,
-                        );
+                        let destination = if instruction == Instruction::ExileResolvingSpell {
+                            Zone::Exile
+                        } else {
+                            Zone::Hand
+                        };
+                        self.move_object(source.id, destination);
                     }
                 }
                 Instruction::PlayHideawayIfCoven | Instruction::PlayHideaway => {

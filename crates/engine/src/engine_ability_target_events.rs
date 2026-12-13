@@ -87,6 +87,7 @@ impl Game {
                                 | TriggerCondition::ControlledCreatureTargetedBySpell
                                 | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
                                 | TriggerCondition::OpponentTargetsControlledCreature
+                                | TriggerCondition::OpponentTargetsControlledPermanent
                         )
                 }
                 Zone::Graveyard => {
@@ -241,12 +242,8 @@ impl Game {
         }
     }
 
-    /// Spell or ability acquiring a controlled creature permanent or spell.
-    pub(super) fn controlled_creature_target_acquired(
-        &mut self,
-        item: &SpellView,
-        bound: BoundTarget,
-    ) {
+    /// Dispatch each newly acquired permanent or creature-spell target to its controller’s observers.
+    pub(super) fn controlled_target_acquired(&mut self, item: &SpellView, bound: BoundTarget) {
         if self.state.ability_target_sources.is_none()
             || item
                 .targets
@@ -255,13 +252,16 @@ impl Game {
         {
             return;
         }
-        let target_controller = match bound.target {
+        let target = match bound.target {
             Target::Card(id)
-                if bound.object.is_some_and(|r| {
-                    self.on_battlefield(id) && self.object_ref(id) == r && self.is_creature(id)
-                }) =>
+                if bound
+                    .object
+                    .is_some_and(|r| self.on_battlefield(id) && self.object_ref(id) == r) =>
             {
-                Some(self.state.objects[id as usize].controller)
+                Some((
+                    self.state.objects[id as usize].controller,
+                    self.is_creature(id),
+                ))
             }
             Target::Spell(_) | Target::Stack(_) => self
                 .bound_stack_item(&bound)
@@ -271,10 +271,10 @@ impl Game {
                             .source
                             .is_some_and(|source| source.card.is_creature())
                 })
-                .map(|target| target.controller),
+                .map(|target| (target.controller, true)),
             _ => None,
         };
-        let Some(controller) = target_controller else {
+        let Some((controller, creature)) = target else {
             return;
         };
         let opponent = item.controller != controller;
@@ -298,10 +298,15 @@ impl Game {
                 let event = ability.condition.event();
                 let matched = match event {
                     TriggerCondition::ControlledCreatureTargetedBySpell => {
-                        permanent && item.kind == StackKind::Spell
+                        creature && permanent && item.kind == StackKind::Spell
                     }
-                    TriggerCondition::OpponentTargetsControlledCreature => opponent && permanent,
-                    TriggerCondition::OpponentTargetsControlledCreatureOrSpell => opponent,
+                    TriggerCondition::OpponentTargetsControlledCreature => {
+                        opponent && creature && permanent
+                    }
+                    TriggerCondition::OpponentTargetsControlledCreatureOrSpell => {
+                        opponent && creature
+                    }
+                    TriggerCondition::OpponentTargetsControlledPermanent => opponent && permanent,
                     _ => false,
                 };
                 if matched && self.queue_trigger(&source, index) {

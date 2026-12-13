@@ -7023,6 +7023,8 @@ pub enum Instruction {
     /// Apply while the resolving controller continuously controls this exact source.
     NoMaximumHandSizeWhileSourceControlled,
     ExileResolvingSpell,
+    /// Return the exact resolving spell to its owner's hand.
+    ReturnResolvingSpellToHand,
     UntapLands(u16),
     /// Choose up to this many controlled lands to untap without targeting them.
     UntapControlledLandsUpTo(u16),
@@ -10831,6 +10833,8 @@ pub enum TriggerCondition {
     OpponentTargetsControlledCreatureOrSpell,
     /// An opponent's spell or ability acquires a controlled creature permanent.
     OpponentTargetsControlledCreature,
+    /// One event for each distinct controlled permanent acquired as a target.
+    OpponentTargetsControlledPermanent,
     /// A completed cast used at least one mana unit from this exact permanent.
     SpellCastUsingSourceMana(CastFilter),
     /// Each completed instant or sorcery cast or each new copy put onto the stack.
@@ -11443,6 +11447,8 @@ pub enum TriggerCondition {
     /// One opposing declaration with at least this many attackers directed at
     /// you or your planeswalkers. Recheck those exact attackers at resolution.
     CreaturesAttackYouOrPlaneswalkersAtLeast(u16),
+    /// Once for the entire opposing declaration against any of your planeswalkers.
+    OpponentAttacksYourPlaneswalkers,
     OpponentAttacked,
     /// Declaration-time condition; not a resolution-time intervening if.
     SelfAttacksAlone,
