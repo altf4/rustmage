@@ -4447,6 +4447,8 @@ pub enum Instruction {
         spell_kinds: u8,
         maximum_mana_value: u64,
     },
+    /// Offer one matching spell face from the player's hand, graveyard, or owned exile cards they can look at.
+    CastOwnedHandGraveyardExileFree(CastFilter),
     /// Offer spells from the controller's hand and graveyard under one count and mana-value budget.
     CastHandOrGraveyardFree {
         spell_kinds: u8,

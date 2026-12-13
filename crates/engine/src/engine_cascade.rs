@@ -262,6 +262,7 @@ impl Game {
         if let Some(object) = eligible {
             self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
                 additional_origin: None,
+                include_owned_viewable_exile: false,
                 discard_instead_of_mana: false,
                 permanent_type: None,
                 permanent_spell_only: false,
@@ -427,6 +428,7 @@ impl Game {
         }
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
             additional_origin: None,
+            include_owned_viewable_exile: false,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,

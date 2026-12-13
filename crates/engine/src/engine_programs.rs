@@ -9732,6 +9732,10 @@ impl Game {
                     );
                     return;
                 }
+                Instruction::CastOwnedHandGraveyardExileFree(_) => {
+                    self.offer_owned_hand_graveyard_exile_free(item.controller);
+                    return;
+                }
                 Instruction::CastHandOrGraveyardFree {
                     spell_kinds,
                     maximum_casts,
