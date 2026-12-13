@@ -11,6 +11,7 @@ mod damage;
 mod departures;
 mod entry_copy;
 mod entry_grants;
+mod esika;
 mod foretell;
 mod graveyard_rules;
 mod mana_routes;
