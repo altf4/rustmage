@@ -180,6 +180,15 @@ fn paid_dragon_power_tracks_current_or_last_power_for_both_the_spell_and_its_cop
         act(&mut g, Action::Pass);
         act(&mut g, Action::Pass);
         assert!(g.state.stack.last().unwrap().is_copy);
+        let mut phased = g.clone();
+        let slip = put(&mut phased, p, "Slip Out the Back", Zone::Hand);
+        cast(&mut phased, slip, Some(Target::Card(dragon)));
+        act(&mut phased, Action::Pass);
+        owned_choice(&mut phased, Action::Pass);
+        assert_eq!(phased.object_ref(dragon), chosen);
+        assert_eq!(phased.object_view(dragon).zone, Zone::PhasedOut);
+        settle(&mut phased);
+        assert_eq!(phased.object_view(victim).damage, 12);
         g.add_counter(dragon, CounterKind::PlusOne, 1);
         let mut departed = g.clone();
         departed.move_object(dragon, Zone::Hand);
