@@ -113,6 +113,11 @@ pub enum StaticAbilityFragment {
     ExileCastForZeroOncePerTurn,
     /// Optional fixed mana base for spells the controller can already cast.
     SpellAlternativeManaCost(ManaCost),
+    /// Independently authorized spells of this subtype may use the fixed mana base.
+    SubtypeSpellAlternativeManaCost {
+        subtype: &'static str,
+        cost: ManaCost,
+    },
     /// This spell may be cast for the specified fixed alternative mana cost.
     SelfAlternativeManaCost(ManaCost),
     /// While in its owner's graveyard, this card may return instead of learning.

@@ -87,8 +87,15 @@ pub(super) enum PaidCastAlternative {
     BeamMeUp(ManaCost),
     Printed(ManaCost),
     Treasure(ManaCost),
-    Source { provider: ObjectRef, cost: ManaCost },
-    Evidence { provider: ObjectRef, threshold: u64 },
+    Source {
+        provider: ObjectRef,
+        cost: ManaCost,
+        subtype: Option<&'static str>,
+    },
+    Evidence {
+        provider: ObjectRef,
+        threshold: u64,
+    },
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -209,7 +216,18 @@ impl Game {
                 let provider = self.object_ref(id);
                 let row = match *fragment {
                     StaticAbilityFragment::SpellAlternativeManaCost(cost) => {
-                        PaidCastAlternative::Source { provider, cost }
+                        PaidCastAlternative::Source {
+                            provider,
+                            cost,
+                            subtype: None,
+                        }
+                    }
+                    StaticAbilityFragment::SubtypeSpellAlternativeManaCost { subtype, cost } => {
+                        PaidCastAlternative::Source {
+                            provider,
+                            cost,
+                            subtype: Some(subtype),
+                        }
                     }
                     StaticAbilityFragment::SpellAlternativeEvidenceCost(threshold) => {
                         PaidCastAlternative::Evidence {
@@ -585,13 +603,43 @@ impl Game {
                 .map(PaidCastAlternative::BeamMeUp)
                 .collect()
         } else {
-            web.into_iter()
+            let mut choices: Vec<_> = web
+                .into_iter()
                 .map(PaidCastAlternative::WebSlinging)
                 .chain(blitz.map(PaidCastAlternative::Blitz))
                 .chain(cleave.map(|spec| PaidCastAlternative::Cleave(spec.mana)))
                 .chain(intrinsic)
-                .chain(cast_alternatives.iter().copied())
-                .collect()
+                .collect();
+            if offers_normal_mana {
+                for &choice in cast_alternatives {
+                    let choice = match choice {
+                        PaidCastAlternative::Source {
+                            provider,
+                            cost,
+                            subtype: Some(subtype),
+                        } => {
+                            if !self.proposed_spell_has_subtype(
+                                actor,
+                                self.object_ref(card),
+                                definition,
+                                subtype,
+                            ) {
+                                continue;
+                            }
+                            PaidCastAlternative::Source {
+                                provider,
+                                cost,
+                                subtype: None,
+                            }
+                        }
+                        other => other,
+                    };
+                    if !choices.contains(&choice) {
+                        choices.push(choice);
+                    }
+                }
+            }
+            choices
         };
         for choice in choices {
             let method = choice.method(origin);

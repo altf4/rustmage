@@ -9715,7 +9715,11 @@ impl Game {
                 actor,
                 object.card,
                 face,
-                PaidCastAlternative::Source { provider, cost },
+                PaidCastAlternative::Source {
+                    provider,
+                    cost,
+                    subtype: None,
+                },
                 flash_surcharge,
                 origin,
             ),

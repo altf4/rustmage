@@ -893,6 +893,36 @@ fn add_chosen_creature_subtypes<W: super::ability_world::CharacteristicWorld + ?
     }
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
+    /// Subtypes of the chosen face, including copiable exceptions and current spell grants.
+    pub(super) fn proposed_spell_has_subtype(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        face: Card,
+        subtype: &str,
+    ) -> bool {
+        let mut types = GrantedSubtypes::default();
+        let kinds = if let Some(mut recipe) = self.copy_recipe(object) {
+            recipe.definition = face;
+            types.apply_copy_subtypes(Some(recipe));
+            let kinds = recipe.kinds();
+            if kinds & CREATURE_OR_KINDRED != 0 && recipe.has_copied_changeling() {
+                types.set_flag(ALL_CREATURE_TYPES, true);
+            }
+            kinds
+        } else {
+            face.kind_mask()
+        };
+        types.card_types = Some(kinds);
+        if kinds & 1 != 0 {
+            add_chosen_creature_subtypes(self, player, &mut types);
+        }
+        types.has(face, subtype)
+    }
+}
+
 /// Subtypes of a copy token before any continuous battlefield effects apply.
 pub(super) fn token_recipe_has_subtype(recipe: CopyRecipe, subtype: &str) -> bool {
     let kinds = recipe.kinds();

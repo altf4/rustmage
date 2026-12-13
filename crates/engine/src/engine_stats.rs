@@ -538,6 +538,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentGraveyardOrExileSpellTax(_)
                             | crate::cards::StaticAbilityFragment::ExileCastForZeroOncePerTurn
                             | crate::cards::StaticAbilityFragment::SpellAlternativeManaCost(_)
+                            | crate::cards::StaticAbilityFragment::SubtypeSpellAlternativeManaCost { .. }
                             | crate::cards::StaticAbilityFragment::SpellAlternativeEvidenceCost(_)
                             | crate::cards::StaticAbilityFragment::GrantGraveyardBeamMeUp
                             | crate::cards::StaticAbilityFragment::AttachedCannotBeBeamedUp
