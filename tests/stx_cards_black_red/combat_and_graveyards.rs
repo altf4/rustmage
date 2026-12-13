@@ -281,6 +281,87 @@ fn an_attacking_dustspeaker_can_buy_a_land_play_by_putting_an_owned_spell_on_the
 }
 
 #[test]
+fn the_theorists_attack_spends_mana_and_the_private_discard_together_before_offering_the_discarded_spell()
+ {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let attacker = spawn(&mut g, p, identity(8788), Zone::Battlefield);
+    let held = put(&mut g, p, "Shock", Zone::Hand);
+    let foreign = put(&mut g, p.other(), "Shock", Zone::Hand);
+    let payment = [0, 0, 0, 0, 0, 1];
+    g.state.players[p.index()].mana = payment;
+    declare(&mut g, &[attacker]);
+    until(&mut g, |g| {
+        g.legal_actions().contains(&Action::DeclineResolutionMana)
+    });
+    let mut declined = g.clone();
+    act(&mut declined, Action::DeclineResolutionMana);
+    settle(&mut declined);
+    assert_eq!(declined.object_view(held).zone, Zone::Hand);
+    assert_eq!(declined.state.players[p.index()].mana, payment);
+    assert_eq!(declined.state.players[p.index()].cards_drawn_this_turn, 0);
+    let wrong = g.object_ref(foreign);
+    reject(&mut g, Action::ChooseAdditionalCost { object: wrong });
+    let object = g.object_ref(held);
+    act(&mut g, Action::ChooseAdditionalCost { object });
+    assert_eq!(g.object_view(held).zone, Zone::Hand);
+    assert!(!g.observe(p.other()).objects.iter().any(|o| o.id == held));
+    branch_choice(&mut g, Action::PayResolutionMana { payment });
+    until(&mut g, |g| {
+        matches!(g.state.pending, Pending::EffectChoice { .. })
+    });
+    assert_eq!(g.object_view(held).zone, Zone::Graveyard);
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 1);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    let arrival = choose_object(&g, held);
+    act(&mut g, arrival);
+    settle(&mut g);
+    assert_eq!(g.object_view(held).zone, Zone::Exile);
+    let permit = g
+        .observe(p.other())
+        .exile_permissions
+        .into_iter()
+        .find(|grant| grant.object == g.object_ref(held))
+        .unwrap();
+    assert_eq!(permit.player, p);
+    assert!(permit.cast_only);
+}
+
+#[test]
+fn ward_charges_an_opponent_two_and_heated_debate_still_resolves_after_declining() {
+    let p = Player::P0;
+    let mut g = scenario(p.other());
+    let sculptor = spawn(&mut g, p, identity(8865), Zone::Battlefield);
+    let removal = put(&mut g, p.other(), "Murder", Zone::Hand);
+    let uncounterable = spawn(&mut g, p.other(), identity(8800), Zone::Hand);
+    for spell in [removal, uncounterable] {
+        let mut branch = g.clone();
+        cast(&mut branch, spell, Some(Target::Card(sculptor)));
+        until(&mut branch, |g| {
+            g.legal_actions().contains(&Action::DeclineResolutionMana)
+        });
+        assert_eq!(branch.actor(), Some(p.other()));
+        let insufficient = [0, 0, 0, 0, 0, 1];
+        reject(
+            &mut branch,
+            Action::PayResolutionMana {
+                payment: insufficient,
+            },
+        );
+        let mut paid = branch.clone();
+        choose(
+            &mut paid,
+            |a| matches!(a,Action::PayResolutionMana{payment} if payment.iter().sum::<u32>() == 2),
+        );
+        settle(&mut paid);
+        assert_eq!(paid.object_view(sculptor).zone, Zone::Graveyard);
+        branch_choice(&mut branch, Action::DeclineResolutionMana);
+        settle(&mut branch);
+        assert_eq!(branch.on_battlefield(sculptor), spell == removal);
+    }
+}
+
+#[test]
 fn both_combat_hits_can_offer_a_graveyard_spell_and_only_the_cast_card_leaves_for_exile() {
     let p = Player::P0;
     let mut g = scenario(p);
