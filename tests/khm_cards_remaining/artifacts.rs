@@ -1,4 +1,79 @@
 use super::*;
+
+#[test]
+fn runed_crown_attaches_its_found_rune_and_both_bonuses_follow_the_equipped_creature() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let crown = put(&mut game, p, "Runed Crown", Zone::Hand);
+    let rune = put(&mut game, p, "Rune of Might", Zone::Graveyard);
+    let first = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let next = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let wrong = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+    cast(&mut game, crown, None);
+    for _ in 0..4 {
+        act(&mut game, Action::Pass);
+    }
+    let mut skip = game.clone();
+    act(&mut skip, Action::ChooseOptional { accept: false });
+    assert_eq!(skip.object_view(rune).zone, Zone::Graveyard);
+
+    act(&mut game, Action::ChooseOptional { accept: true });
+    act(
+        &mut game,
+        Action::ChooseGraveyardHandLibrarySearchZones {
+            graveyard: true,
+            hand: false,
+            library: false,
+        },
+    );
+    let rng = game.state.rng;
+    act(&mut game, Action::ChooseSearch { card: rune });
+    act(&mut game, Action::FinishSearch);
+    settle(&mut game);
+    assert_eq!(game.state.rng, rng);
+    assert_eq!(
+        game.object_view(rune).attached_to,
+        Some(game.object_ref(crown))
+    );
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
+
+    for (bearer, other) in [(first, next), (next, first)] {
+        game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 2];
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: crown,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(wrong),
+            },
+        );
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(bearer),
+            },
+        );
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(stats(&game, bearer), (4, 4));
+        assert_eq!(stats(&game, other), (2, 2));
+        assert!(
+            game.object_view(bearer)
+                .keywords
+                .contains(Keywords::TRAMPLE)
+        );
+        assert!(!game.object_view(other).keywords.contains(Keywords::TRAMPLE));
+    }
+}
 use rustmage_core::cards::authored::CardRules;
 
 fn activation(card: CardId, ability: u16) -> Action {

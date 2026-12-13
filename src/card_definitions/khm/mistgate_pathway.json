@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "80c8b2ef93d98f7c867ee74d412a388bc4a862a34faf86fca1e85b126693b963",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HengegatePathway.java",
   "java_sha256": "d8eb1eb4ee0b6b92d920eef714e1b8be8da98fbda47998b36475958d463e9e8e",

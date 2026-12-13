@@ -4,7 +4,7 @@
   "oracle_id": "b8739fc4-6308-4e49-be2e-d9d92d890ee1",
   "facts_sha256": "c24ac98e2c768ac118d229a9cd6e0f124c26d1e2490e13b4237b25543ca4cad1",
   "physical_metadata_sha256": "2f44a24d6bf33d57935bec8ab8328f45f0fe76e9e87e1bcf312df8bff5a5ad1a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RunedCrown.java",
   "java_sha256": "3f07c0cd86c579c638c2641923d02b82126b1bff7aaaa92dfa3b72d3a847013d",
