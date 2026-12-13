@@ -6,6 +6,10 @@ mod support;
 mod dice;
 #[path = "afr_cards_white_blue/dungeons.rs"]
 mod dungeons;
+#[path = "afr_cards_white_blue/libraries.rs"]
+mod libraries;
+#[path = "afr_cards_white_blue/modes.rs"]
+mod modes;
 #[path = "afr_cards_white_blue/payments.rs"]
 mod payments;
 #[path = "afr_cards_white_blue/resolution.rs"]
@@ -49,6 +53,25 @@ fn finish_announcement(game: &mut Game) {
 fn pass_pair(game: &mut Game) {
     support::act(game, Action::Pass);
     support::act(game, Action::Pass);
+}
+
+fn advance_to(game: &mut Game, action: &Action) {
+    for _ in 0..80 {
+        if game.legal_actions().contains(action) {
+            return;
+        }
+        support::choose(game, |a| {
+            matches!(
+                a,
+                Action::Pass
+                    | Action::PutTrigger { .. }
+                    | Action::FinishAttackers
+                    | Action::FinishBlockers
+                    | Action::AssignDamage { .. }
+            )
+        });
+    }
+    panic!("no opportunity for {action:?}");
 }
 
 fn next_main(game: &mut Game, player: Player) {
