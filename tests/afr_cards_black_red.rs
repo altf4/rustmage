@@ -4,6 +4,8 @@ use rustmage_core::{
     engine::{Action, Error, Game, ObjectView, Observation, Player, Zone},
 };
 
+#[path = "afr_cards_black_red/black_payments.rs"]
+mod black_payments;
 #[path = "afr_cards_black_red/combat.rs"]
 mod combat;
 #[path = "afr_cards_black_red/costs.rs"]
@@ -18,6 +20,8 @@ mod equipment;
 mod levels;
 #[path = "afr_cards_black_red/public_contract.rs"]
 mod public_contract;
+#[path = "afr_cards_black_red/red_spells.rs"]
+mod red_spells;
 #[path = "afr_cards_black_red/removal_and_timing.rs"]
 mod removal_and_timing;
 mod support;
