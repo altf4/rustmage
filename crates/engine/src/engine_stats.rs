@@ -381,6 +381,7 @@ impl Game {
                     | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                     | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
+                    | TriggerCondition::CardsPutIntoExile
                     | TriggerCondition::OtherControlledNonlandReturnedToOwnersHand
                     | TriggerCondition::NoncreaturePermanentsReturnedToHand
                     | TriggerCondition::DamagedCreatureDies

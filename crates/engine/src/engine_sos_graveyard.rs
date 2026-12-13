@@ -5,6 +5,23 @@ impl Game {
     /// One triggered packet for the entire simultaneous exile event.
     pub(super) fn creatures_exiled_batch_triggers(&mut self, events: &[ZoneChange]) {
         self.cards_exiled_from_public_zones_triggers(events);
+        // "Put into exile from anywhere" observes the battlefield after the event
+        // (CR 603.6c). The trigger needs no identity from a face-down pile.
+        if !self.state.death_sources.is_empty()
+            && events
+                .iter()
+                .any(|event| event.moved && event.was_card && event.destination == Zone::Exile)
+        {
+            for (source, grant) in self.indexed_trigger_sources(&self.state.death_sources) {
+                if source.zone == Zone::Battlefield {
+                    for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                        if ability.condition.event() == TriggerCondition::CardsPutIntoExile {
+                            self.queue_trigger_from(&source, index, grant.map(Box::new));
+                        }
+                    }
+                }
+            }
+        }
         if !events
             .iter()
             .any(|event| event.moved && event.destination == Zone::Exile)

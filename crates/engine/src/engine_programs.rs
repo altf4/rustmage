@@ -1439,6 +1439,7 @@ impl Game {
                     | TriggerCondition::CardsLeaveGraveyard
                     | TriggerCondition::CardsLeaveGraveyardKinds(_)
                     | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
+                    | TriggerCondition::CardsPutIntoExile
                     | TriggerCondition::CreatureCardLeavesYourGraveyard
                     | TriggerCondition::PermanentCardsEnterYourGraveyard
                     | TriggerCondition::CreatureCardsEnterYourGraveyard

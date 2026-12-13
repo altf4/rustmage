@@ -10730,6 +10730,8 @@ pub enum TriggerCondition {
     CardsLeaveGraveyardKinds(u16),
     /// One physical-card batch from either battlefield or graveyard to exile.
     CardsExiledFromBattlefieldOrGraveyard,
+    /// One or more physical cards entered exile from any zone in the same event.
+    CardsPutIntoExile,
     /// One trigger per actual creature CARD departing its owner's graveyard.
     CreatureCardLeavesYourGraveyard,
     /// One post-event batch of creature cards entering the controller's graveyard.
