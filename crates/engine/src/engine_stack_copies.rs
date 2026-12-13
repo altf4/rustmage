@@ -138,6 +138,23 @@ impl Game {
             return;
         }
         let retain = |packet: &mut SpellView| {
+            if packet
+                .related_stack
+                .is_some_and(|link| link.id == departed.id)
+                && packet.program().is_some_and(|(_, program)| {
+                    program.iter().any(|instruction| {
+                        matches!(
+                            instruction,
+                            Instruction::CounterUnlessPay {
+                                subject: crate::cards::CounterSubject::RelatedAbilityController,
+                                ..
+                            }
+                        )
+                    })
+                })
+            {
+                packet.related_stack.as_mut().unwrap().controller = departed.controller;
+            }
             if let Some(event) = packet.copy_event.as_mut()
                 && event.spell.id == departed.id
             {

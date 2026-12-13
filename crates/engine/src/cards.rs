@@ -3156,6 +3156,8 @@ pub struct CounterPlacementChoice {
 pub enum CounterSubject {
     Targets,
     Related,
+    /// The associated ability's current controller, or its last known controller.
+    RelatedAbilityController,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -10706,6 +10708,8 @@ pub enum TriggerCondition {
     BendsYou,
     /// This player’s declared attacker caused its own ability to trigger.
     OwnAttackerAbilityTriggered,
+    /// A permanent entering caused another ability to trigger.
+    PermanentEntryCausedAbilityToTrigger,
     /// One event for each completed proliferate, even when no object was chosen.
     #[allow(dead_code, reason = "Gated typed proliferate foundation")]
     Proliferated(CastRelation),

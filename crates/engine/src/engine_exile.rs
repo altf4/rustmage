@@ -1397,7 +1397,9 @@ impl Game {
         } else {
             entry_batch_triggers::EntryTriggerRules::default()
         };
+        let first_batch_trigger = self.state.pending_triggers.len();
         self.batch_entry_triggers(events, &sources, entry_rules);
+        self.observe_entry_triggers(first_batch_trigger, &sources);
         for event in events {
             self.queue_room_entry_unlock(event);
         }
@@ -1423,6 +1425,7 @@ impl Game {
                 }
             }
         }
+        let first_token_trigger = self.state.pending_triggers.len();
         for source in &sources {
             let tokens = &token_entered[source.controller.index()];
             let opponent_tokens = &token_entered[source.controller.other().index()];
@@ -1452,6 +1455,7 @@ impl Game {
                 }
             }
         }
+        self.observe_entry_triggers(first_token_trigger, &sources);
         for event in events {
             // These zones are public in the supported rules subset (all exile
             // is face up). Preserve the exact new hand incarnation for both

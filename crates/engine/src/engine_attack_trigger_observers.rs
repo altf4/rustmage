@@ -5,7 +5,13 @@ use crate::cards::StaticAbilityFragment;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
     pub(super) fn observes_trigger(&self) -> bool {
-        self.trigger_event() == Some(TriggerCondition::OwnAttackerAbilityTriggered)
+        matches!(
+            self.trigger_event(),
+            Some(
+                TriggerCondition::OwnAttackerAbilityTriggered
+                    | TriggerCondition::PermanentEntryCausedAbilityToTrigger
+            )
+        )
     }
 
     pub(super) fn copies_related_trigger(&self) -> bool {

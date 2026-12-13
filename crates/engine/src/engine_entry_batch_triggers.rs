@@ -388,6 +388,64 @@ impl Game {
         }
     }
 
+    /// Capture genuine entry-trigger occurrences at the event, before later
+    /// instructions or state-based actions can remove an observing permanent.
+    pub(super) fn observe_entry_triggers(&mut self, first: usize, sources: &[ObjectView]) {
+        let end = self.state.pending_triggers.len();
+        if first == end {
+            return;
+        }
+        let observers: Vec<_> = sources
+            .iter()
+            .filter(|source| source.zone == Zone::Battlefield)
+            .flat_map(|source| {
+                source
+                    .trigger_templates()
+                    .filter_map(move |(index, ability)| {
+                        (ability.condition.event()
+                            == TriggerCondition::PermanentEntryCausedAbilityToTrigger)
+                            .then_some((source, index))
+                    })
+            })
+            .collect();
+        if observers.is_empty() {
+            return;
+        }
+        let mut causes = Vec::new();
+        for index in first..end {
+            let packet = &mut self.state.pending_triggers[index];
+            let controller = packet.controller;
+            causes.push(StackLink {
+                id: packet.id,
+                controller,
+            });
+            let extra = std::mem::take(&mut packet.additional_triggers);
+            if extra > 0 {
+                let template = packet.clone();
+                for _ in 0..extra {
+                    let mut occurrence = template.clone();
+                    occurrence.id = self.next_stack_id();
+                    causes.push(StackLink {
+                        id: occurrence.id,
+                        controller,
+                    });
+                    self.state.pending_triggers.push(occurrence);
+                }
+            }
+        }
+        for cause in causes {
+            for &(source, index) in &observers {
+                if self.queue_trigger(source, index) {
+                    self.state
+                        .pending_triggers
+                        .last_mut()
+                        .unwrap()
+                        .related_stack = Some(cause);
+                }
+            }
+        }
+    }
+
     pub(super) fn batch_entry_triggers(
         &mut self,
         events: &[ZoneChange],

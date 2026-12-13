@@ -1262,6 +1262,7 @@ impl Game {
         if entry_rules.suppresses_entrant(&entered) {
             return;
         }
+        let first_entry_trigger = self.state.pending_triggers.len();
         self.temporary_land_entry_triggers(event, &entered, entry_rules);
         for provider in sources {
             for (index, ability) in provider.trigger_templates() {
@@ -1466,6 +1467,7 @@ impl Game {
                     | TriggerCondition::GiftGiven
                     | TriggerCondition::BendsYou
                     | TriggerCondition::OwnAttackerAbilityTriggered
+                    | TriggerCondition::PermanentEntryCausedAbilityToTrigger
                     | TriggerCondition::FoodsSacrificed
                     | TriggerCondition::Reflexive
                     | TriggerCondition::DelayedSpellCastAny
@@ -1873,6 +1875,7 @@ impl Game {
                 }
             }
         }
+        self.observe_entry_triggers(first_entry_trigger, sources);
     }
 
     pub(super) fn queue_zone_trigger(
