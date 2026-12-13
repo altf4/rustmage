@@ -6682,9 +6682,7 @@ impl Game {
                 .cast
                 .is_some_and(|cast| matches!(cast.method, CastMethod::Warp | CastMethod::Foretell))
                 && (a.payment_x_symbols() > 0
-                    || a.item
-                        .cast
-                        .is_some_and(|cast| cast.foretell_reduction.is_some())
+                    || a.foretold_face.is_some()
                     || a.item
                         .source
                         .is_some_and(|source| source.card.mana_additional_alternative().is_some()))

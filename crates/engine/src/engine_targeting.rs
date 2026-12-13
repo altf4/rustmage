@@ -195,6 +195,8 @@ pub(super) struct Announcement {
     pub activation_choice: Option<Box<ActivationCostChoice>>,
     pub activation_reductions: Option<Box<power_up::ActivationCostReductions>>,
     pub spell_order_costs: Option<Box<[ManaCost]>>,
+    /// Exact frozen alternative on the selected face, shared by owned funding branches.
+    pub foretold_face: Option<std::sync::Arc<plot::GrantedForetellCost>>,
     /// The selected independent use becomes spent only when this cast commits.
     pub limited_cast_permission: Option<Box<LimitedCastPermission>>,
     /// Mandatory nonmana cost belonging to the selected origin permission.
@@ -306,7 +308,7 @@ impl Announcement {
         // A granted printed-cost ability replaces only the base mana cost.
         // Keep either printed additional payment independently selectable.
         match cast.method {
-            CastMethod::Foretell if cast.foretell_reduction.is_some() => {
+            CastMethod::Foretell if self.foretold_face.is_some() => {
                 card.mana_additional_alternative()
             }
             CastMethod::GrantedFlashback | CastMethod::GrantedHarmonize => {
@@ -328,13 +330,8 @@ impl Announcement {
                 self.origin_alternative_cost
             }
             CastMethod::Disturb => self.item.cast?.physical_card?.disturb_cost(),
-            CastMethod::Foretell => match c.foretell_reduction {
-                Some(reduction) => {
-                    Game::granted_foretell_costs(self.item.source?.card, reduction, self.item.x)?
-                        .options
-                        .first()
-                        .copied()
-                }
+            CastMethod::Foretell => match &self.foretold_face {
+                Some(face) => face.mana_options(self.item.x).next(),
                 None => self.item.source?.card.foretell_cost(),
             },
             CastMethod::GrantedFixedFlashback(cost) => Some(cost),
@@ -723,7 +720,7 @@ impl Announcement {
         }
         let cast = self.item.cast?;
         match cast.method {
-            CastMethod::Foretell if cast.foretell_reduction.is_some() => {}
+            CastMethod::Foretell if self.foretold_face.is_some() => {}
             CastMethod::Normal
             | CastMethod::GrantedFlashback
             | CastMethod::GraveyardCounterCost
@@ -842,11 +839,7 @@ impl Announcement {
             {
                 // A granted foretell route supplies its expanded payment options
                 // below, including an empty domain when announced X overflows.
-                let cost = if self
-                    .item
-                    .cast
-                    .is_some_and(|cast| cast.foretell_reduction.is_some())
-                {
+                let cost = if self.foretold_face.is_some() {
                     ManaCost::ZERO
                 } else {
                     self.fixed_alternative_cost().expect("exile cast cost")
@@ -905,12 +898,10 @@ impl Announcement {
         let mayhem = self.item.cast.is_some_and(|cast| cast.method.is_mayhem());
         let options = if mayhem {
             self.mayhem_cost_options()
-        } else if let Some(reduction) = self.item.cast.and_then(|c| c.foretell_reduction) {
-            let card = self.item.source.expect("granted foretell source").card;
+        } else if let Some(face) = &self.foretold_face {
             crate::cards::mana_symbols::ManaOptions::Printed(
-                Game::granted_foretell_costs(card, reduction, self.item.x)
-                    .expect("castable foretold face")
-                    .options
+                face.mana_options(self.item.x)
+                    .collect::<Vec<_>>()
                     .into_iter(),
             )
         } else if let StackKind::ActivatedAbility { ability } = self.item.kind {
@@ -1009,11 +1000,7 @@ impl Announcement {
             .chain(impending)
             .chain(self.phyrexian_spell().into_iter().flat_map(|card| {
                 let (colored, generic) = card.cost();
-                let base = if self
-                    .item
-                    .cast
-                    .is_some_and(|cast| cast.foretell_reduction.is_some())
-                {
+                let base = if self.foretold_face.is_some() {
                     self.fixed_alternative_cost()
                 } else {
                     Some(ManaCost { colored, generic })
@@ -4296,7 +4283,6 @@ impl Game {
                 caster: actor,
                 first_spell_cast_this_game: false,
                 was_foretold: origin == Zone::Exile && self.is_foretold(object),
-                foretell_reduction: None,
                 cast_during_casters_main_phase: false,
                 gift: None,
                 physical_card: None,
@@ -4453,6 +4439,7 @@ impl Game {
             mana_output: None,
             activation_reductions,
             spell_order_costs: None,
+            foretold_face: None,
             limited_cast_permission: None,
             origin_counter_cost: None,
             origin_additional_cost: None,
@@ -4706,6 +4693,7 @@ impl Game {
             mana_output,
             activation_reductions,
             spell_order_costs: None,
+            foretold_face: None,
             limited_cast_permission: None,
             origin_counter_cost,
             origin_additional_cost: None,

@@ -2044,9 +2044,6 @@ pub struct CastInfo {
     /// This spell was the exact exiled foretold card immediately before it was cast.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub was_foretold: bool,
-    /// Terms granted in hand remain available after their provider leaves.
-    #[serde(skip)]
-    pub(super) foretell_reduction: Option<u32>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cast_during_casters_main_phase: bool,
     /// A non-targeted promise, declared before targets; absent until chosen.
@@ -10610,11 +10607,22 @@ impl Game {
                 face,
                 flash_surcharge,
             } => {
-                let reduction = self.foretold_reduction(object);
+                let definition = face
+                    .definition(self.state.objects[object.card as usize].card)
+                    .expect("validated foretold face");
+                let granted = self
+                    .foretold_face_cost(object, face, definition)
+                    .expect("validated foretell permission");
                 let mut item = self.cast_item(actor, object.card, [0; 6]);
                 self.set_cast_face(&mut item, face);
-                Self::configure_foretold_cast(&mut item, flash_surcharge, reduction);
-                self.open_payment_announcement(item, Counters::default(), None);
+                Self::configure_foretold_cast(&mut item, flash_surcharge, granted.is_some());
+                self.open_payment_announcement_configured(
+                    item,
+                    Counters::default(),
+                    None,
+                    None,
+                    |a| a.foretold_face = granted,
+                );
             }
             Action::BeginFaceUp { object, cost } => self.begin_face_up(actor, object, cost, None),
             Action::BeginFaceUpX {
@@ -16709,6 +16717,7 @@ impl Game {
                 .map_or(0, |r| r.bytes())
             + s.announcing.as_ref().map_or(0, |a| {
                 a.counter_payment.owned_bytes()
+                    + a.foretold_face.as_ref().map_or(0, |cost| cost.bytes())
                     + a.spell_order_costs
                         .as_deref()
                         .map_or(0, std::mem::size_of_val)

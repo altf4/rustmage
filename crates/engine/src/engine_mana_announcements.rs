@@ -176,6 +176,7 @@ impl Game {
                                 + f.pending.owned_bytes()
                                 + a.item.owned_bytes()
                                 + a.counter_payment.owned_bytes()
+                                + a.foretold_face.as_ref().map_or(0, |cost| cost.bytes())
                                 + a.spell_order_costs
                                     .as_deref()
                                     .map_or(0, std::mem::size_of_val)

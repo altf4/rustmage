@@ -91,16 +91,75 @@ pub struct ForetoldCardView {
     pub object: Option<ObjectRef>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Immutable alternative granted to one face while the physical card was in hand.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct GrantedForetellCost {
+    printed: crate::cards::mana_symbols::PrintedManaCost,
+    reduction: u32,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl GrantedForetellCost {
+    fn for_face(definition: Card, reduction: u32) -> Option<Self> {
+        if definition.is_land() {
+            return None;
+        }
+        let printed = definition.info().mana_cost;
+        // CardInfo uses the shared title's front and inset mana strings on some Adventures.
+        let mana = printed
+            .split_once(" // ")
+            .map_or(printed, |(front, _)| front);
+        let terms = crate::cards::mana_symbols::printed_cost(mana).or_else(|| {
+            // Phyrexian declarations, including life, are handled by the normal
+            // announcement route using the selected face's authored symbols.
+            if !definition.has_phyrexian_spell_cost() {
+                return None;
+            }
+            let (colored, generic) = definition.cost();
+            Some(crate::cards::mana_symbols::PrintedManaCost {
+                options: vec![ManaCost { colored, generic }],
+                x_symbols: u32::from(definition.x_symbols()),
+            })
+        })?;
+        Some(Self {
+            printed: terms,
+            reduction,
+        })
+    }
+
+    pub(super) fn x_symbols(&self) -> u32 {
+        self.printed.x_symbols
+    }
+
+    pub(super) fn bytes(&self) -> usize {
+        std::mem::size_of::<Self>() + self.printed.options.len() * std::mem::size_of::<ManaCost>()
+    }
+
+    pub(super) fn mana_options(&self, x: Option<u32>) -> impl Iterator<Item = ManaCost> + '_ {
+        // CR 702.1b determines X in the alternative before reducing its generic
+        // component. Additional costs and taxes are applied to the result.
+        let variable = u64::from(self.printed.x_symbols) * u64::from(x.unwrap_or(0));
+        self.printed.options.iter().filter_map(move |cost| {
+            let total =
+                (u64::from(cost.generic) + variable).saturating_sub(u64::from(self.reduction));
+            Some(ManaCost {
+                generic: u32::try_from(total).ok()?,
+                ..*cost
+            })
+        })
+    }
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+type GrantedFaces = Box<[(CastFace, std::sync::Arc<GrantedForetellCost>)]>;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 struct ForetoldCard {
     serial: u64,
     object: ObjectRef,
     owner: Player,
     foretold_turn: u32,
-    // The exact card's immutable face definitions and this frozen reduction
-    // determine each granted alternative, independently of later providers.
-    granted_reduction: Option<u32>,
+    granted_faces: Option<GrantedFaces>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -116,6 +175,15 @@ impl PlotState {
         std::mem::size_of::<Self>()
             + self.cards.len() * std::mem::size_of::<PlottedCard>()
             + self.foretold.len() * std::mem::size_of::<ForetoldCard>()
+            + self
+                .foretold
+                .iter()
+                .flat_map(|row| row.granted_faces.iter().flat_map(|faces| faces.iter()))
+                .map(|(_, cost)| {
+                    std::mem::size_of::<(CastFace, std::sync::Arc<GrantedForetellCost>)>()
+                        + cost.bytes()
+                })
+                .sum::<usize>()
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -490,9 +558,19 @@ impl Game {
                     object: event.after,
                     owner: request.controller,
                     foretold_turn: self.state.turn,
-                    granted_reduction: request
+                    granted_faces: request
                         .hand_foretell_grant
-                        .filter(|_| request.source_card.foretell_cost().is_none()),
+                        .filter(|_| request.source_card.foretell_cost().is_none())
+                        .map(|reduction| {
+                            CastFace::choices(request.source_card)
+                                .filter_map(|face| {
+                                    let definition = face.definition(request.source_card)?;
+                                    let cost =
+                                        GrantedForetellCost::for_face(definition, reduction)?;
+                                    Some((face, std::sync::Arc::new(cost)))
+                                })
+                                .collect()
+                        }),
                 });
             for (source, grant) in self.indexed_trigger_sources(&self.state.step_sources) {
                 if source.controller != request.controller {
@@ -526,14 +604,28 @@ impl Game {
         })
     }
 
-    pub(super) fn foretold_reduction(&self, object: ObjectRef) -> Option<u32> {
-        self.state
+    /// The marker either grants this particular face, or preserves intrinsic
+    /// foretell. Absence of both means this face has no casting permission.
+    pub(super) fn foretold_face_cost(
+        &self,
+        object: ObjectRef,
+        face: CastFace,
+        definition: Card,
+    ) -> Option<Option<std::sync::Arc<GrantedForetellCost>>> {
+        let row = self
+            .state
             .plot
             .as_ref()?
             .foretold
             .iter()
-            .find(|row| row.object == object)?
-            .granted_reduction
+            .find(|row| row.object == object)?;
+        match &row.granted_faces {
+            Some(faces) => faces
+                .iter()
+                .find(|(choice, _)| *choice == face)
+                .map(|(_, cost)| Some(cost.clone())),
+            None => (!definition.is_land() && definition.foretell_cost().is_some()).then_some(None),
+        }
     }
 
     pub(super) fn is_foretold(&self, object: ObjectRef) -> bool {
@@ -594,57 +686,19 @@ impl Game {
         })
     }
 
-    pub(super) fn granted_foretell_costs(
-        definition: Card,
-        reduction: u32,
-        x: Option<u32>,
-    ) -> Option<crate::cards::mana_symbols::PrintedManaCost> {
-        let printed = definition.info().mana_cost;
-        // CardInfo uses the shared title's front and inset mana strings on some Adventures.
-        let mana = printed
-            .split_once(" // ")
-            .map_or(printed, |(front, _)| front);
-        let mut terms = crate::cards::mana_symbols::printed_cost(mana).or_else(|| {
-            // Phyrexian declarations, including life, are handled by the normal
-            // announcement route using the selected face's authored symbols.
-            if !definition.has_phyrexian_spell_cost() {
-                return None;
-            }
-            let (colored, generic) = definition.cost();
-            Some(crate::cards::mana_symbols::PrintedManaCost {
-                options: vec![ManaCost { colored, generic }],
-                x_symbols: u32::from(definition.x_symbols()),
-            })
-        })?;
-        // Only the granted base is reduced. Numerical X is part of that base
-        // (CR 702.1b), while taxes and additional costs are imposed afterwards.
-        let variable = u64::from(terms.x_symbols) * u64::from(x.unwrap_or(0));
-        terms.options.retain_mut(|cost| {
-            let amount = (u64::from(cost.generic) + variable).saturating_sub(u64::from(reduction));
-            let Ok(generic) = u32::try_from(amount) else {
-                return false;
-            };
-            cost.generic = generic;
-            true
-        });
-        Some(terms)
-    }
-
     pub(super) fn configure_foretold_cast(
         item: &mut SpellView,
         flash_surcharge: bool,
-        reduction: Option<u32>,
+        granted: bool,
     ) {
         let cast = item.cast.as_mut().expect("foretold spell");
         cast.method = CastMethod::Foretell;
-        cast.foretell_reduction = reduction;
         cast.flash_surcharge = flash_surcharge;
         cast.spend_any_mana = false;
         cast.exile_on_graveyard = false;
         cast.stash_origin = false;
         let definition = item.source.expect("foretold spell source").card;
-        if reduction.is_none() && definition.foretell_x_symbols() == 0 && definition.x_symbols() > 0
-        {
+        if !granted && definition.foretell_x_symbols() == 0 && definition.x_symbols() > 0 {
             item.x = Some(0);
         }
     }

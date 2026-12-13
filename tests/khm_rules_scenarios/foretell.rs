@@ -455,3 +455,98 @@ fn restricted_units_distinguish_the_private_action_from_plot_and_the_selected_sp
         }
     }
 }
+
+#[test]
+fn foretelling_a_spell_front_grants_no_land_play_and_graveyard_targets_need_their_own_ability() {
+    const RECOVER: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::Filtered {
+                base: &TargetRule::Object {
+                    zone: TargetZone::Graveyard,
+                    kinds: 0,
+                    relation: 0,
+                    other: false,
+                    nonland: false,
+                    tapped: false,
+                    min_mana: 0,
+                    max_mana: u32::MAX,
+                },
+                predicate: &TargetPredicate::HasForetell,
+            }),
+            &[Instruction::ReturnToHand],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Negate").unwrap();
+    let native = Card::from_name("Day of Judgment").unwrap();
+    let rules = fixture_rules::activate(&[
+        (Card::HillGiant, &GRANT),
+        (native, &VARIABLE),
+        (spell, &RECOVER),
+    ]);
+    rules.pair_faces(Card::Divination, Card::Island);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let modal = put(&mut game, p, "Divination", Zone::Hand);
+    let marked = foretell_card(&mut game, modal);
+    settle(&mut game);
+    let turn = game.state.turn;
+    later_main(&mut game, p, turn);
+    game.state.players[p.index()].mana = BLUE.colored;
+    reject(&mut game, Action::PlayLandBack { card: modal });
+    reject(&mut game, from_exile(marked, CastFace::Back));
+    act(&mut game, from_exile(marked, CastFace::Normal));
+    pay(&mut game);
+    settle(&mut game);
+    let recover = spawn(&mut game, p, spell, Zone::Hand);
+    let eligible = spawn(&mut game, p, native, Zone::Graveyard);
+    let enemy = spawn(&mut game, p.other(), native, Zone::Graveyard);
+    game.state.players[p.index()].mana = [0, 2, 0, 0, 0, 0];
+    act(&mut game, Action::AnnounceCast { card: recover });
+    for invalid in [modal, enemy] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(invalid),
+            },
+        );
+    }
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(eligible),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(eligible).zone, Zone::Hand);
+    assert_eq!(game.object_view(modal).zone, Zone::Graveyard);
+}
+
+#[test]
+fn a_granted_x_discount_covers_the_variable_base_but_never_an_exile_tax() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &GRANT)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let scrutiny = put(&mut game, p, "Silver Scrutiny", Zone::Hand);
+    let marked = foretell_card(&mut game, scrutiny);
+    settle(&mut game);
+    let turn = game.state.turn;
+    later_main(&mut game, p, turn);
+    put(&mut game, p.other(), "Aven Interrupter", Zone::Battlefield);
+    game.state.players[p.index()].mana = [0, 2, 0, 0, 0, 1];
+    reject(&mut game, from_exile(marked, CastFace::Normal));
+    game.state.players[p.index()].mana = [0, 2, 0, 0, 0, 2];
+    act(&mut game, from_exile(marked, CastFace::Normal));
+    reject(&mut game, Action::ChooseX { value: 3 });
+    act(&mut game, Action::ChooseX { value: 2 });
+    pay(&mut game);
+    let spell = game.state.stack.last().unwrap();
+    assert_eq!(spell.x, Some(2));
+    assert_eq!(spell.cast.unwrap().payment, [0, 2, 0, 0, 0, 2]);
+}
