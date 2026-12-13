@@ -728,7 +728,7 @@ pub struct CardExtras {
     pub uncounterable: bool,
     /// This Aura may enchant an artifact or a non-Aura enchantment.
     pub aura_artifact_or_non_aura_enchantment: bool,
-    /// Additional live subtype accepted by this Aura’s ordinary kind union.
+    /// Live subtype accepted in addition to the listed kinds, or alone when the kind mask is zero.
     pub aura_kind_or_subtype: Option<&'static str>,
     /// This Aura can enchant only an object that is currently legendary.
     pub enchant_legendary: bool,

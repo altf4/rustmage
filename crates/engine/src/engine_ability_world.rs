@@ -2625,13 +2625,12 @@ pub(super) fn aura_kind_matches<W: CharacteristicWorld + ?Sized>(
         return false;
     };
     let kinds = world.kinds(id);
-    let kind_match = if spec.kinds == 0 {
-        kinds & (1 | 2 | 16 | 32 | 64 | 256) != 0
-    } else {
-        kinds & u16::from(spec.kinds) != 0
-            || aura
-                .aura_kind_or_subtype()
-                .is_some_and(|subtype| world.subtypes(id).has(world.definition(id), subtype))
+    let kind_match = match (spec.kinds, aura.aura_kind_or_subtype()) {
+        (0, None) => kinds & (1 | 2 | 16 | 32 | 64 | 256) != 0,
+        (mask, subtype) => {
+            kinds & u16::from(mask) != 0
+                || subtype.is_some_and(|name| world.subtypes(id).has(world.definition(id), name))
+        }
     };
     kind_match
         && (kinds & 2 == 0 || !aura.enchant_nonland())

@@ -9505,7 +9505,7 @@ pub struct LandAuraSpec {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AuraSpec {
     /// Enchant object-kind union, evaluated using live characteristics.
-    /// Zero means any permanent, including Battles outside the narrow mask.
+    /// With zero, use the subtype restriction alone when supplied, or allow any permanent.
     pub kinds: u8,
     pub relation: i8,
     pub bonus: EquipmentSpec,
