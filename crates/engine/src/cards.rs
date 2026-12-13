@@ -2235,6 +2235,8 @@ pub enum EffectChoiceKind {
     ExileCardFromAnyGraveyard,
     /// Choose without targeting, and retain only cards actually moved to exile.
     ExileCardFromAnyGraveyardRemember,
+    /// Choose up to one matching card per graveyard, then exile and link the group.
+    ExileOnePerGraveyardLinked { kinds: u16 },
     /// Select one owned graveyard card of a matching kind. Exile remembers the actual arrival.
     MoveOwnedGraveyardCard {
         kinds: u16,
@@ -2627,6 +2629,7 @@ impl EffectChoiceKind {
                 | Self::TapAnyUntappedPermanents
                 | Self::BottomHandRememberCount
                 | Self::ExileGraveyardCreaturesReflexive { .. }
+                | Self::ExileOnePerGraveyardLinked { .. }
                 | Self::SaddleRider(SaddleRiderEffect::ReturnAnyToHand)
                 | Self::ReturnDiscardedByManaValue { .. }
                 | Self::BlinkControlledCreatures
@@ -2751,6 +2754,7 @@ impl EffectChoiceKind {
                 Self::ExileGraveyard
             }
             Self::ExileCardFromAnyGraveyardRemember
+            | Self::ExileOnePerGraveyardLinked { .. }
             | Self::ExileNoncreatureNonlandFromGraveyard { .. } => Self::ExileCardFromAnyGraveyard,
             Self::SacrificeAsCost
             | Self::SacrificeCreatureCost { .. }
@@ -3856,6 +3860,8 @@ pub enum Instruction {
     GrantExiledResultAnyColorPlayTo(PlayerSet),
     /// Only spells may be cast. Specific colorless costs still require colorless mana.
     GrantExiledResultAnyColorCastTo(PlayerSet),
+    /// Use this ability's exact, still-exiled source cohort as the next exile result.
+    RememberSourceLinkedExiles,
     /// Allow casting the preceding exact exile results until the end of your next turn.
     GrantExiledResultCastUntilEndOfNextTurn,
     /// Allow a single ordinary instant or sorcery cast from the exact remembered

@@ -279,3 +279,307 @@ fn a_targeted_copy_uses_its_own_controller_and_bottoms_every_exile_when_no_card_
     assert_eq!(game.state.rng, expected);
     assert!(game.observe(copier).resolution_free_casts.is_none());
 }
+
+const GRAVE_CARDS: SacrificeFilter = SacrificeFilter {
+    kinds: 0,
+    keywords: Keywords::NONE,
+    source_only: false,
+    nonland: false,
+    other: false,
+    tokens: None,
+    artifact_enchantment_or_token: false,
+    subtype: None,
+};
+const CAST_CHAPTER: &[Instruction] = &[
+    Instruction::RememberSourceLinkedExiles,
+    Instruction::GrantExiledResultAnyColorCastTo(PlayerSet::Controller),
+];
+const SAGA: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 1 },
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(4)),
+                Instruction::ChooseObjects {
+                    kind: EffectChoiceKind::ExileOnePerGraveyardLinked { kinds: 1 | 64 },
+                    players: PlayerSet::Controller,
+                    filter: GRAVE_CARDS,
+                    amount: 0,
+                    optional_skip: None,
+                },
+            ],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 2 },
+            targets: TargetPlan::NONE,
+            program: CAST_CHAPTER,
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::Chapter { number: 3 },
+            targets: TargetPlan::NONE,
+            program: CAST_CHAPTER,
+        },
+    ],
+    ..CardRules::EMPTY
+};
+const NO_GRAVE_EXILE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::GraveyardCardsCannotBeExiled],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn saga(game: &mut Game, player: Player) -> CardId {
+    let saga = put(game, player, "Three Blind Mice", Zone::Hand);
+    cast(game, saga, None);
+    resolve_one(game);
+    resolve_one(game);
+    saga
+}
+
+fn select_exile(game: &mut Game, card: CardId) {
+    let object = game.object_ref(card);
+    replay(game, Action::SelectResolutionExile { object });
+}
+
+fn chapter(game: &mut Game) {
+    game.begin_step(Step::Main1);
+    game.prepare_triggers();
+}
+
+#[test]
+fn each_graveyard_offers_its_whole_matching_pool_and_selections_are_private_until_the_batch_moves()
+{
+    let _rules = fixture_rules::activate(&[(Card::from_name("Three Blind Mice").unwrap(), &SAGA)]);
+    for p in [Player::P0, Player::P1] {
+        let mut game = scenario(p);
+        let walker = put(&mut game, p, "Liliana of the Veil", Zone::Graveyard);
+        let duplicate_owner = put(&mut game, p, "Hill Giant", Zone::Graveyard);
+        let foreign = put(&mut game, p.other(), "Grizzly Bears", Zone::Library);
+        let instant = put(&mut game, p.other(), "Shock", Zone::Graveyard);
+        let land = put(&mut game, p, "Island", Zone::Library);
+        let source = saga(&mut game, p);
+        assert_eq!(game.state.players[p.index()].library.len(), 5);
+        assert_eq!(game.state.players[p.other().index()].library.len(), 5);
+        let candidates = game.observe(p).effect_choice.unwrap();
+        assert!(candidates.optional);
+        assert_eq!(candidates.amount, 2);
+        for card in [walker, duplicate_owner, foreign] {
+            assert!(candidates.candidates.contains(&game.object_ref(card)));
+        }
+        for card in [instant, land] {
+            let object = game.object_ref(card);
+            reject(&mut game, Action::SelectResolutionExile { object });
+        }
+        let mut left = game.clone();
+        let mut right = game.clone();
+        select_exile(&mut left, walker);
+        select_exile(&mut right, foreign);
+        let left_view = left.observe(p.other());
+        let right_view = right.observe(p.other());
+        assert_eq!(
+            serde_json::to_value(&left_view).unwrap(),
+            serde_json::to_value(&right_view).unwrap()
+        );
+        assert_eq!(format!("{left_view:?}"), format!("{right_view:?}"));
+        assert!(left.observe(p.other()).effect_choice.is_none());
+        assert_eq!(left.object_view(walker).zone, Zone::Graveyard);
+        let second_own = left.object_ref(duplicate_owner);
+        reject(
+            &mut left,
+            Action::SelectResolutionExile { object: second_own },
+        );
+        for mask in 0..4 {
+            let mut selected = game.clone();
+            for (bit, card) in [(1, walker), (2, foreign)] {
+                if mask & bit != 0 {
+                    select_exile(&mut selected, card);
+                }
+            }
+            replay(&mut selected, Action::FinishEffectChoice);
+            for (bit, card) in [(1, walker), (2, foreign)] {
+                let wanted = mask & bit != 0;
+                assert_eq!(selected.object_view(card).zone == Zone::Exile, wanted);
+                for viewer in [p, p.other()] {
+                    let view = selected.observe(viewer);
+                    assert_eq!(
+                        view.linked_exile
+                            .iter()
+                            .any(|row| row.source == selected.object_ref(source)
+                                && row.exiled == selected.object_ref(card)),
+                        wanted,
+                    );
+                    assert!(view.exile_permissions.is_empty());
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn each_chapter_grants_the_live_cards_until_cleanup_and_can_resolve_after_its_saga_leaves() {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Three Blind Mice").unwrap(), &SAGA)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let walker = put(&mut game, p, "Liliana of the Veil", Zone::Graveyard);
+    let foreign = put(
+        &mut game,
+        p.other(),
+        "Flamescroll Celebrant",
+        Zone::Graveyard,
+    );
+    let unrelated = put(&mut game, p.other(), "Grizzly Bears", Zone::Exile);
+    let source = saga(&mut game, p);
+    select_exile(&mut game, foreign);
+    select_exile(&mut game, walker);
+    replay(&mut game, Action::FinishEffectChoice);
+    chapter(&mut game);
+    assert!(game.observe(p).exile_permissions.is_empty());
+    resolve_one(&mut game);
+    for viewer in [p, p.other()] {
+        let observed = game.observe(viewer);
+        assert_eq!(observed.exile_permissions.len(), 2);
+        for card in [walker, foreign] {
+            let permission = observed
+                .exile_permissions
+                .iter()
+                .find(|row| row.object == game.object_ref(card))
+                .unwrap();
+            assert_eq!(permission.player, p);
+            assert!(
+                permission.spend_any_color && permission.cast_only && !permission.spend_any_mana
+            );
+        }
+    }
+    reject(&mut game, Action::AnnounceExile { card: unrelated });
+    let mut cast_back = game.clone();
+    let shock = put(&mut cast_back, p, "Shock", Zone::Hand);
+    cast(&mut cast_back, shock, Some(Target::Player(p.other())));
+    cast_back.state.players[p.index()].mana = [0, 0, 0, 2, 0, 0];
+    reject(&mut cast_back, Action::AnnounceExile { card: foreign });
+    replay(&mut cast_back, Action::AnnounceBack { card: foreign });
+    pay(&mut cast_back);
+    let back = cast_back.state.stack.last().unwrap();
+    assert_eq!(back.controller, p);
+    assert_eq!(back.source.unwrap().card.name(), "Revel in Silence");
+    assert_eq!(back.cast.unwrap().payment, [0, 0, 0, 2, 0, 0]);
+
+    let first_turn = game.state.turn;
+    game.begin_step(Step::End);
+    for _ in 0..48 {
+        if game.state.turn > first_turn {
+            assert!(game.observe(p).exile_permissions.is_empty());
+        }
+        if game.state.turn > first_turn && game.state.active == p && !game.state.stack.is_empty() {
+            break;
+        }
+        choose(&mut game, |a| {
+            matches!(
+                a,
+                Action::Pass
+                    | Action::FinishAttackers
+                    | Action::FinishBlockers
+                    | Action::PutTrigger { .. }
+            )
+        });
+    }
+    assert_eq!(game.counter_count(source, CounterKind::Lore), 3);
+    assert_eq!(game.state.stack.len(), 1);
+    if game.actor() != Some(p.other()) {
+        act(&mut game, Action::Pass);
+    }
+    let destroy = put(&mut game, p.other(), "Naturalize", Zone::Hand);
+    game.state.players[p.other().index()].mana = [0, 0, 0, 0, 2, 0];
+    cast(&mut game, destroy, Some(Target::Card(source)));
+    resolve_one(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    game.move_object(walker, Zone::Graveyard);
+    game.move_object(walker, Zone::Exile);
+    resolve_one(&mut game);
+    let permissions = game.observe(p).exile_permissions;
+    assert_eq!(permissions.len(), 1);
+    assert_eq!(permissions[0].object, game.object_ref(foreign));
+    assert_eq!(permissions[0].player, p);
+    assert!(permissions[0].cast_only);
+    reject(&mut game, Action::AnnounceExile { card: walker });
+    game.state.players[p.index()].mana = [0, 2, 0, 0, 0, 0];
+    replay(&mut game, Action::AnnounceExile { card: foreign });
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(foreign).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(foreign).owner, p.other());
+    assert_eq!(game.object_view(foreign).controller, p);
+}
+
+#[test]
+fn a_different_saga_incarnation_cannot_borrow_old_links_and_exile_prohibitions_apply_after_milling()
+{
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Three Blind Mice").unwrap(), &SAGA),
+        (Card::from_name("Short Bow").unwrap(), &NO_GRAVE_EXILE),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let victim = put(&mut game, p.other(), "Grizzly Bears", Zone::Graveyard);
+    let first = saga(&mut game, p);
+    select_exile(&mut game, victim);
+    replay(&mut game, Action::FinishEffectChoice);
+    let first_incarnation = game.object_ref(first);
+    game.move_object(first, Zone::Hand);
+    let newly_milled = put(&mut game, p, "Hill Giant", Zone::Library);
+    put(&mut game, p.other(), "Short Bow", Zone::Battlefield);
+    cast(&mut game, first, None);
+    resolve_one(&mut game);
+    resolve_one(&mut game);
+    assert_ne!(game.object_ref(first), first_incarnation);
+    assert_eq!(game.object_view(newly_milled).zone, Zone::Graveyard);
+    assert!(game.observe(p).effect_choice.is_none());
+    assert!(
+        game.observe(p)
+            .linked_exile
+            .iter()
+            .all(|link| link.source == first_incarnation)
+    );
+    chapter(&mut game);
+    resolve_one(&mut game);
+    assert!(game.observe(p).exile_permissions.is_empty());
+    reject(&mut game, Action::AnnounceExile { card: victim });
+}
+
+#[test]
+fn the_chapter_controller_can_cast_a_card_the_previous_controller_exiled() {
+    let _rules = fixture_rules::activate(&[(Card::from_name("Three Blind Mice").unwrap(), &SAGA)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let linked = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
+    let source = saga(&mut game, p);
+    select_exile(&mut game, linked);
+    replay(&mut game, Action::FinishEffectChoice);
+    game.begin_step(Step::End);
+    for _ in 0..26 {
+        if game.state.active == p.other()
+            && game.state.step == Step::Main1
+            && game.state.pending == Pending::Priority
+        {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    assert_eq!(game.actor(), Some(p.other()));
+    let aura = put(&mut game, p.other(), "Confiscate", Zone::Hand);
+    game.state.players[p.other().index()].mana = [0, 6, 0, 0, 0, 0];
+    cast(&mut game, aura, Some(Target::Card(source)));
+    settle(&mut game);
+    assert_eq!(game.object_view(source).controller, p.other());
+    chapter(&mut game);
+    resolve_one(&mut game);
+    let permissions = game.observe(p).exile_permissions;
+    assert_eq!(permissions.len(), 1);
+    assert_eq!(permissions[0].player, p.other());
+    assert_eq!(permissions[0].object, game.object_ref(linked));
+}

@@ -9684,6 +9684,10 @@ impl Game {
                         );
                     }
                 }
+                Instruction::RememberSourceLinkedExiles => {
+                    let linked = self.linked_exile_for_item(&item);
+                    self.state.resolving.as_mut().unwrap().milled = linked;
+                }
                 Instruction::GrantExiledResultCastAfterCastingSpell => {
                     self.grant_remembered_exile_permission(
                         item.controller,

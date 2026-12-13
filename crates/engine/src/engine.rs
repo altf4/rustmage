@@ -11629,8 +11629,9 @@ impl Game {
                         self.finish_transform_chosen_permanents(actor)
                     }
                     EffectChoiceKind::ExileControlledPermanentsRemember
-                    | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. } => {
-                        self.finish_exile_controlled_permanents();
+                    | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
+                    | EffectChoiceKind::ExileOnePerGraveyardLinked { .. } => {
+                        self.finish_selected_exile();
                     }
                     EffectChoiceKind::ExileFaceUpDisguiseCreatures => {
                         self.finish_exiling_face_up_disguise_creatures();

@@ -1825,6 +1825,7 @@ impl Game {
             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
             | EffectChoiceKind::DeployAttachmentToSource
             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
+            | EffectChoiceKind::ExileOnePerGraveyardLinked { .. }
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
             | EffectChoiceKind::KeepNonlandThenReturnOthers
