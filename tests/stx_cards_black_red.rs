@@ -6,6 +6,7 @@ mod college_spells;
 mod combat_and_graveyards;
 mod green_interactions;
 mod modal_exile;
+mod modal_permanents;
 mod red_payments;
 mod searches_and_payments;
 
