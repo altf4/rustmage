@@ -6094,6 +6094,11 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::CounterTargetThenMillAndCastDifferentName => {
+                    if self.counter_target_then_mill_and_cast_different_name(&item) {
+                        return;
+                    }
+                }
                 Instruction::ShuffleTargetThenDiscover => {
                     if self.shuffle_target_then_discover(&item) {
                         return;

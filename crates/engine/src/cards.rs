@@ -3739,6 +3739,9 @@ pub enum Instruction {
     DiscoverScaled(AmountValue),
     /// Use the target spell's stack mana value, even if the counter is prohibited.
     CounterTargetThenDiscover,
+    /// The targeted spell's controller mills one to three at random, then may cast
+    /// the first differently named nonland from their library without paying its mana cost.
+    CounterTargetThenMillAndCastDifferentName,
     /// Its owner discovers using the target's battlefield mana value before shuffling it in.
     ShuffleTargetThenDiscover,
     CreateCopyTokenForPlayer {
