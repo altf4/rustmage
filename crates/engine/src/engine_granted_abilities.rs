@@ -177,6 +177,7 @@ impl Game {
                             | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary
                             | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                             | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
+                            | TriggerCondition::CardsPutIntoExile
                             | TriggerCondition::SpellCast { .. }
                             | TriggerCondition::InstantSorceryCastOrCopied(_)
                             | TriggerCondition::SpellCastUsingSourceMana(_)
