@@ -1004,6 +1004,7 @@ define_actions! {
     ChooseTargetExistingCounterKindToPut { counter: CounterKind },
     AdjustTargetCounter { target: ObjectRef, counter: CounterKind, add: bool },
     ChooseResolutionColor { color: crate::cards::ChoiceColor },
+    ChooseResolutionCardType { card_type: crate::cards::CardTypeChoice },
     ChooseBasicLandType { land_type: crate::cards::BasicLandType },
     ChoosePermanentType { permanent_type: PermanentType },
     ChoosePowerThreshold { value: u16 },
@@ -3846,6 +3847,9 @@ enum Pending {
         player: Player,
         tokens: &'static [Card],
     },
+    ResolutionCardType {
+        player: Player,
+    },
     ResolutionColor {
         player: Player,
     },
@@ -5341,6 +5345,8 @@ pub struct Observation {
     pub library_choice: Option<LibraryChoiceView>,
     pub library_selection: Option<LibrarySelectionView>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub resolution_card_type: Option<crate::cards::CardTypeChoice>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_transform: Option<EntryTransformChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub equipment_attachment: Option<EquipmentAttachmentView>,
@@ -6004,6 +6010,7 @@ impl Game {
             | Pending::EntrantCounterKind { player, .. }
             | Pending::TargetExistingCounterKindToPut { player, .. }
             | Pending::AdjustTargetCounters { player, .. }
+            | Pending::ResolutionCardType { player }
             | Pending::ResolutionColor { player }
             | Pending::ResolutionBasicLandType { player }
             | Pending::ResolutionPermanentType { player }
@@ -6926,6 +6933,13 @@ impl Game {
             } => {
                 for value in minimum..=maximum {
                     if emit(Action::ChoosePowerThreshold { value }) {
+                        return true;
+                    }
+                }
+            }
+            Pending::ResolutionCardType { .. } => {
+                for card_type in crate::cards::CardTypeChoice::all() {
+                    if emit(Action::ChooseResolutionCardType { card_type }) {
                         return true;
                     }
                 }
@@ -11463,6 +11477,16 @@ impl Game {
                 self.set_target_basic_land_type_until_cleanup(land_type);
                 self.run_program();
             }
+            Action::ChooseResolutionCardType { card_type } => {
+                self.state
+                    .resolving
+                    .as_mut()
+                    .unwrap()
+                    .facts
+                    .get_or_insert_default()
+                    .card_type = Some(card_type);
+                self.run_program();
+            }
             Action::ChooseResolutionColor { color } => {
                 let resolution = self
                     .state
@@ -15801,6 +15825,7 @@ impl Game {
                 Pending::TargetExistingCounterKindToPut { .. } => {
                     "target_existing_counter_kind_to_put"
                 }
+                Pending::ResolutionCardType { .. } => "resolution_card_type",
                 Pending::ResolutionColor { .. } => "resolution_color",
                 Pending::ResolutionBasicLandType { .. } => "resolution_basic_land_type",
                 Pending::ResolutionPermanentType { .. } => "resolution_permanent_type",
@@ -16391,6 +16416,7 @@ impl Game {
                 options
             },
             library_selection: self.library_selection_view(viewer),
+            resolution_card_type: self.resolution_card_type(),
             entry_transform: self.entry_transform_choice_view(),
             equipment_attachment: self.equipment_attachment_view(),
             target_library: self.target_library_view(viewer),

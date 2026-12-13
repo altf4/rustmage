@@ -163,6 +163,9 @@ pub struct EntryTransformChoiceView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn resolution_card_type(&self) -> Option<crate::cards::CardTypeChoice> {
+        self.state.resolving.as_ref()?.facts.as_ref()?.card_type
+    }
     pub(super) fn library_selection_matches(
         &self,
         filter: LibrarySelectionFilter,
@@ -171,6 +174,9 @@ impl Game {
     ) -> bool {
         let c = self.state.objects[id as usize].card;
         match filter {
+            LibrarySelectionFilter::ResolutionChosenCardType => self
+                .resolution_card_type()
+                .is_some_and(|kind| kind.matches(self.current_kinds(id), c)),
             LibrarySelectionFilter::SourceChosenCreatureType => {
                 chosen_type.is_some_and(|kind| self.has_subtype(id, kind.name()))
             }
@@ -2010,6 +2016,8 @@ impl Game {
             && f.spec.count == LibrarySelectionCount::DistinctPower
             && !f.ordering
             && matches!(self.state.pending, Pending::EffectLibrarySelection { .. });
+        let private_order =
+            !chooser && f.public && f.ordering && f.spec.remainder == LibraryRemainder::BottomAny;
         let revealed_pick = matches!(
             f.completion,
             LibrarySelectionCompletion::BattlefieldFallbackToHand { .. }
@@ -2023,11 +2031,16 @@ impl Game {
                 && (f.alternating.is_none()
                     || exact_library_card(&self.state.objects, f.owner, **object))
         };
-        let remaining = if private_picks {
-            // The cards have been revealed, but the player has not committed a pick.
-            // Keep the entire exact cohort in library order for the other viewer.
+        let remaining = if private_picks || private_order {
+            // CR 401.4 keeps a chosen bottom order private even when the cards
+            // were revealed. Show the revealed cohort in its original order.
+            let hidden_choices = if private_order {
+                &f.bottom
+            } else {
+                &f.selected
+            };
             let revealed: std::collections::HashSet<_> =
-                f.remaining.iter().chain(&f.selected).copied().collect();
+                f.remaining.iter().chain(hidden_choices).copied().collect();
             self.state.players[f.owner.index()]
                 .library
                 .iter()
@@ -2048,7 +2061,7 @@ impl Game {
             candidates: f
                 .remaining
                 .iter()
-                .filter(|r| !private_picks && visible(r))
+                .filter(|r| !private_picks && !private_order && visible(r))
                 .copied()
                 .filter(|&r| self.library_selection_candidate(f, r))
                 .collect(),
@@ -2061,7 +2074,7 @@ impl Game {
             bottom: f
                 .bottom
                 .iter()
-                .filter(visible)
+                .filter(|object| !private_order && visible(object))
                 .map(|r| self.object_view(r.card))
                 .collect(),
             minimum: f.minimum,

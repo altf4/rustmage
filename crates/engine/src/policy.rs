@@ -904,6 +904,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseTargetExistingCounterKindToPut { .. }
             | Action::AdjustTargetCounter { .. }
             | Action::ChooseResolutionColor { .. }
+            | Action::ChooseResolutionCardType { .. }
             | Action::ChooseBasicLandType { .. }
             | Action::ChoosePermanentType { .. }
             | Action::ChoosePowerThreshold { .. }

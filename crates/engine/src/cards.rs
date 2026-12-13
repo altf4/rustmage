@@ -1138,6 +1138,30 @@ pub enum NoncreatureCardType {
     Vanguard,
 }
 
+/// A card type chosen independently of a particular battlefield object.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum CardTypeChoice {
+    Creature,
+    Noncreature(NoncreatureCardType),
+}
+
+impl CardTypeChoice {
+    pub(crate) fn all() -> impl Iterator<Item = Self> {
+        std::iter::once(Self::Creature)
+            .chain(NoncreatureCardType::ALL.into_iter().map(Self::Noncreature))
+    }
+
+    pub(crate) fn matches(self, kinds: u16, card: Card) -> bool {
+        match self {
+            Self::Creature => kinds & 1 != 0,
+            Self::Noncreature(NoncreatureCardType::Land) => kinds & 2 != 0,
+            Self::Noncreature(NoncreatureCardType::Dungeon) => card.is_dungeon(),
+            Self::Noncreature(kind) => kinds & kind.spell_mask() != 0,
+        }
+    }
+}
+
 impl NoncreatureCardType {
     pub const ALL: [Self; 14] = [
         Self::Artifact,
@@ -1623,6 +1647,7 @@ pub enum LibraryRemainder {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LibrarySelectionFilter {
+    ResolutionChosenCardType,
     SourceChosenCreatureType,
     Legendary,
     Snow,
@@ -3536,6 +3561,7 @@ pub enum Instruction {
     /// Grow the exact current attack/block event creature by its absolute stat difference.
     GrowEventPowerToughnessDifference,
     ChooseColor,
+    ChooseCardType,
     /// Choose a permanent type on resolution, then destroy that entire group at once.
     DestroyAllOfChosenPermanentType(&'static [PermanentType]),
     /// Choose a number on resolution, then simultaneously destroy creatures with at least that power.

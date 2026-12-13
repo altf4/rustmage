@@ -65,6 +65,7 @@ pub(super) struct RememberedDamage {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ResolutionFacts {
+    pub card_type: Option<crate::cards::CardTypeChoice>,
     pub targets: Vec<TargetCardFacts>,
     pub damage: Option<RememberedDamage>,
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
@@ -11255,6 +11256,15 @@ impl Game {
                 }
                 Instruction::DestroyCreaturesWithPowerAtMost(maximum) => {
                     self.destroy_creatures_by_power(|power| power <= i128::from(maximum));
+                }
+                Instruction::ChooseCardType => {
+                    if let Some(facts) = self.state.resolving.as_mut().unwrap().facts.as_mut() {
+                        facts.card_type = None;
+                    }
+                    self.state.pending = Pending::ResolutionCardType {
+                        player: item.controller,
+                    };
+                    return;
                 }
                 Instruction::ChooseColor => {
                     self.state.resolving.as_mut().unwrap().chosen_color = None;
