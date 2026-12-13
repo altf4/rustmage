@@ -62,12 +62,12 @@ fn a_journey_can_bring_its_front_face_back_and_its_oracle_uses_one_mana_for_a_re
     act(&mut decline, Action::FinishResolutionCasts);
     settle(&mut decline);
     assert_eq!(decline.top_library_card(p), Some(top));
-    let cast = Action::CastRevealedDuringResolution {
+    let cast_revealed = Action::CastRevealedDuringResolution {
         object: g.object_ref(top),
         face: CastFace::Normal,
     };
     g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 1];
-    branch_choice(&mut g, cast);
+    branch_choice(&mut g, cast_revealed);
     pay(&mut g);
     let paid = g.state.stack.last().unwrap().cast.unwrap();
     assert_eq!(
