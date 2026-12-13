@@ -4,7 +4,7 @@
   "oracle_id": "bca3f496-ce2a-4715-ae47-5641c33d629e",
   "facts_sha256": "c1cdee61be0a75661e7f1d95a334f47a57bb2ce04a788d02ca74743b85881a33",
   "physical_metadata_sha256": "7755b0b131862d72e9bd64d847064d8edd4a144a4b97ee7685341c8c3eb005a6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GiantsGrasp.java",
   "java_sha256": "53af2a056d01929d187501e9088dc56bcef90ada2aaac6628796e9d4efcfa2ff",

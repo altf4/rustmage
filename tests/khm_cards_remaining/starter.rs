@@ -602,3 +602,83 @@ fn the_assault_cart_needs_two_power_to_crew_and_two_distinct_friendly_treasures_
     settle(&mut game);
     assert_eq!(game.object_view(cart).zone, Zone::Hand);
 }
+
+#[test]
+fn giants_grasp_can_enchant_a_kindred_giant_and_keeps_control_only_while_the_aura_remains() {
+    let p = Player::P1;
+    let q = p.other();
+    let mut game = scenario(p);
+    let grasp = put(&mut game, p, "Giant's Grasp", Zone::Hand);
+    let giant = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let foreign = put(&mut game, q, "Hill Giant", Zone::Battlefield);
+    let land = put(&mut game, q, "Mountain", Zone::Battlefield);
+    let prize = put(&mut game, q, "Hedron Archive", Zone::Battlefield);
+    let remove = put(&mut game, p, "Disenchant", Zone::Hand);
+    let host = game.object_ref(giant);
+    let kindred = CopyRecipe {
+        overrides: Some(CopyOverrides {
+            kinds: Some(16 | 128),
+            ..CopyOverrides::NONE
+        }),
+        ..CopyRecipe::new(Card::HillGiant)
+    };
+    game.apply_temporary_copy(host, kindred, CopyDeadline::EndOfTurn);
+    assert!(!game.is_creature(giant) && game.has_subtype(giant, "Giant"));
+    act(&mut game, Action::AnnounceCast { card: grasp });
+    for wrong in [foreign, bear] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(wrong),
+            },
+        );
+    }
+    both(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(giant),
+        },
+    );
+    pay(&mut game);
+    passes(&mut game);
+    assert_eq!(game.object_view(grasp).attached_to, Some(host));
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(land),
+        },
+    );
+    assert!(game.legal_actions().contains(&Action::ChooseTarget {
+        target: Target::Card(bear)
+    }));
+    both(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(prize),
+        },
+    );
+    let mut removed_early = game.clone();
+    cast(&mut removed_early, remove, Some(Target::Card(grasp)));
+    settle(&mut removed_early);
+    assert_eq!(removed_early.object_view(grasp).zone, Zone::Graveyard);
+    assert_eq!(removed_early.object_view(prize).controller, q);
+
+    settle(&mut game);
+    assert_eq!(game.object_view(prize).controller, p);
+    let mut host_stolen = game.clone();
+    host_stolen.record_fixed_control_batch([(host, q)]);
+    host_stolen.state_based_actions();
+    assert_eq!(host_stolen.object_view(grasp).zone, Zone::Graveyard);
+    assert_eq!(host_stolen.object_view(prize).controller, q);
+
+    let aura = game.object_ref(grasp);
+    game.record_fixed_control_batch([(host, q), (aura, q)]);
+    game.state_based_actions();
+    assert_eq!(game.object_view(grasp).attached_to, Some(host));
+    assert_eq!(game.object_view(grasp).controller, q);
+    assert_eq!(game.object_view(prize).controller, p);
+    cast(&mut game, remove, Some(Target::Card(grasp)));
+    settle(&mut game);
+    assert_eq!(game.object_view(prize).controller, q);
+}
