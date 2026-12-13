@@ -1,6 +1,7 @@
 //! Controller-relative snow effects use current characteristics and exact object identity.
 use crate::support::*;
 use rustmage as _;
+use rustmage_core::ability_world::CharacteristicWorld;
 use rustmage_core::cards::authored::{CardExtras, CardRules, object, one};
 use rustmage_core::{cards::*, engine::*};
 
