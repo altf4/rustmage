@@ -170,9 +170,14 @@ fn kayas_granted_departure_belongs_to_the_creature_and_the_emblem_casts_owned_le
     g.state.players[p.index()].mana = [0; 6];
     g.begin_step(Step::Upkeep);
     g.prepare_triggers();
-    let free = |game: &Game, card| Action::CastFreeDuringResolution {
-        object: game.object_ref(card),
-        face: CastFace::Normal,
+    let free = |game: &Game, card| {
+        let object = game.object_ref(card);
+        let face = CastFace::Normal;
+        match game.object_view(card).zone {
+            Zone::Hand => Action::CastFreeDuringResolution { object, face },
+            Zone::Graveyard | Zone::Exile => Action::CastExiledDuringResolution { object, face },
+            zone => panic!("unexpected legendary cast origin {zone:?}"),
+        }
     };
     let a = free(&g, options[0]);
     reach(&mut g, &a);
@@ -184,9 +189,15 @@ fn kayas_granted_departure_belongs_to_the_creature_and_the_emblem_casts_owned_le
     act(&mut decline, Action::FinishResolutionCasts);
     for card in options {
         let mut branch = g.clone();
+        let origin = branch.object_view(card).zone;
         let a = free(&branch, card);
         act(&mut branch, a);
         finish_payment(&mut branch);
+        let cast = branch.state.stack.last().unwrap().cast.unwrap();
+        assert_eq!(
+            (cast.origin, cast.method, cast.payment),
+            (origin, CastMethod::Free, [0; 6])
+        );
         if branch
             .legal_actions()
             .contains(&Action::FinishResolutionCasts)

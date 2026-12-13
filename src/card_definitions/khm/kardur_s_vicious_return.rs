@@ -6,7 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::SacrificeAsCost,
+                    kind: EffectChoiceKind::SacrificeCreatureCost {
+                        except_subtype: None,
+                    },
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter {
                         kinds: 1,
