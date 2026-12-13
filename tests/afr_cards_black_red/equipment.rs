@@ -1,6 +1,6 @@
 use crate::{replay_observed_choice, support::*, tokens};
 use rustmage_core::{
-    cards::{Card, Keywords},
+    cards::{Card, Counters, Keywords},
     engine::*,
     rng::Rng,
 };
