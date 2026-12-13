@@ -7122,6 +7122,8 @@ pub enum Instruction {
         keywords: Keywords,
         permanent: bool,
     },
+    /// Grant keywords to the exact successful entrant until the resolving controller’s next turn.
+    GrantEntryResultKeywordsUntilNextTurn(Keywords),
     /// Give the exact successful entrant the listed trigger templates indefinitely.
     GrantEntryResultTriggers(&'static [u16]),
     /// Give the exact successful entrant the ability until it leaves the battlefield.

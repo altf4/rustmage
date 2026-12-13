@@ -14239,6 +14239,18 @@ impl Game {
                         );
                     }
                 }
+                Instruction::GrantEntryResultKeywordsUntilNextTurn(keywords) => {
+                    if let (Some(recipient), Some(source)) =
+                        (self.captured_entry_result(), item.source)
+                    {
+                        self.grant_keywords_until_next_turn(
+                            &[recipient.card],
+                            source.object,
+                            item.controller,
+                            keywords,
+                        );
+                    }
+                }
                 Instruction::GrantEntryResultKeywords {
                     keywords,
                     permanent,
