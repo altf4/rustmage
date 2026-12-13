@@ -590,3 +590,128 @@ fn thornmantle_counts_current_elves_at_resolution_and_demands_all_available_coun
     settle(&mut game);
     assert_eq!(game.counter_count(sparse, CounterKind::Charge), 0);
 }
+
+const RING_TOKEN: Card = Card::from_catalogue_id(5302);
+const RING: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[
+            Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::Night,
+                amount: 1,
+            },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::SourceCounterQuantity(CounterKind::Night),
+                minimum: 8,
+                skip: 2,
+            },
+            Instruction::RemoveAllSourceCounters(CounterKind::Night),
+            Instruction::CreateTokens {
+                token: RING_TOKEN,
+                amount: 8,
+                tapped: false,
+            },
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+fn created_rings(game: &Game, player: Player) -> usize {
+    game.observe(player)
+        .objects
+        .iter()
+        .filter(|object| {
+            object.zone == Zone::Battlefield
+                && object.controller == player
+                && object.is_token()
+                && object.card == RING_TOKEN
+        })
+        .count()
+}
+
+#[test]
+fn the_ring_checks_replaced_night_counters_and_removes_them_all_only_during_its_own_upkeep_trigger()
+{
+    let p = Player::P1;
+    let ring = identity("Spare Dagger");
+    let provider = identity("Short Bow");
+    let _rules = fixture_rules::activate(&[(ring, &RING), (provider, &PRAETOR)]);
+    for owner in [p, p.other()] {
+        let mut game = scenario(p);
+        let source = spawn(&mut game, p, ring, Zone::Battlefield);
+        spawn(&mut game, owner, provider, Zone::Battlefield);
+        game.add_counter(source, CounterKind::Night, 7);
+        game.add_counter(source, CounterKind::Charge, 4);
+        game.state.active = p.other();
+        begin_upkeep(&mut game);
+        assert!(game.state.stack.is_empty());
+        game.state.active = p;
+        begin_upkeep(&mut game);
+        settle(&mut game);
+        assert_eq!(
+            game.counter_count(source, CounterKind::Night),
+            if owner == p { 0 } else { 7 }
+        );
+        assert_eq!(created_rings(&game, p), if owner == p { 8 } else { 0 });
+        assert_eq!(game.counter_count(source, CounterKind::Charge), 4);
+    }
+}
+
+#[test]
+fn a_returned_ring_uses_the_departed_incarnations_last_counter_total_without_changing_the_new_ring()
+{
+    let p = Player::P0;
+    let ring = identity("Spare Dagger");
+    let opt = identity("Opt");
+    const BLINK: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(ANY_PERMANENT),
+            &[Instruction::BlinkImmediately {
+                counter: None,
+                tapped: false,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    const NIGHT: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(ANY_PERMANENT),
+            &[Instruction::PutCounters {
+                subject: Subject::Targets,
+                kind: CounterKind::Night,
+                amount: 1,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(ring, &RING), (opt, &BLINK), (Card::Shock, &NIGHT)]);
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, ring, Zone::Battlefield);
+    let old = game.object_ref(source);
+    let blink = spawn(&mut game, p, opt, Zone::Hand);
+    let extra = spawn(&mut game, p, Card::Shock, Zone::Hand);
+    game.add_counter(source, CounterKind::Night, 7);
+    begin_upkeep(&mut game);
+    let checkpoint = game.snapshot();
+    for at_eight in [false, true] {
+        game.restore(&checkpoint).unwrap();
+        if at_eight {
+            cast(&mut game, extra, Some(Target::Card(source)));
+            act(&mut game, Action::Pass);
+            act(&mut game, Action::Pass);
+            assert_eq!(game.counter_count(source, CounterKind::Night), 8);
+            assert_eq!(created_rings(&game, p), 0);
+        }
+        cast(&mut game, blink, Some(Target::Card(source)));
+        settle(&mut game);
+        assert_ne!(game.object_ref(source), old);
+        assert_eq!(game.counter_count(source, CounterKind::Night), 0);
+        assert_eq!(created_rings(&game, p), if at_eight { 8 } else { 0 });
+    }
+}
