@@ -1184,6 +1184,23 @@ impl Game {
                     (any == 0 || kinds & any != 0) && kinds & excluded == 0
                 })
                 .count() as u128,
+            AmountValue::MilledCardsOfColor(color) => {
+                let query = self.characteristic_query();
+                self.state
+                    .resolving
+                    .as_ref()
+                    .unwrap()
+                    .milled
+                    .iter()
+                    .copied()
+                    .filter(|&reference| {
+                        self.public_milled_object(reference)
+                            && ability_world::CharacteristicWorld::colors(&query, reference.card)
+                                & (1 << color.index())
+                                != 0
+                    })
+                    .count() as u128
+            }
             AmountValue::MilledSubtypeCount(subtype) => self
                 .state
                 .resolving

@@ -5897,6 +5897,7 @@ impl Game {
                     | Instruction::ExileAllTargetsLinkedToSource
                     | Instruction::ExileAllTargets
                     | Instruction::ExileTargetsReplaceWithSharedTypes
+                    | Instruction::ExileTargetsRememberControllers
                     // These aggregate operations consume every independently
                     // revalidated target role, regardless of SelectGroup.
                     | Instruction::MayIfTargetGroupsPresent { .. }
@@ -9188,6 +9189,9 @@ impl Game {
                 }
                 Instruction::DestroyCreaturesRememberControllers => {
                     self.destroy_creatures_recording_controllers();
+                }
+                Instruction::ExileTargetsRememberControllers => {
+                    self.exile_targets_remember_controllers(&item);
                 }
                 Instruction::DestroyTargetsRememberControllers => {
                     self.destroy_targets_remember_controllers(&item);
@@ -15014,11 +15018,14 @@ impl Game {
                     self.start_remembered_counter_distribution(item.controller);
                 }
                 Instruction::DestroyCreaturesExceptRemembered
-                | Instruction::DestroyPermanentsExceptRemembered => {
-                    self.destroy_permanents_except_remembered(matches!(
-                        instruction,
-                        Instruction::DestroyCreaturesExceptRemembered
-                    ));
+                | Instruction::DestroyPermanentsExceptRemembered
+                | Instruction::DestroyKindsExceptRemembered(_) => {
+                    let kinds = match instruction {
+                        Instruction::DestroyCreaturesExceptRemembered => 1,
+                        Instruction::DestroyKindsExceptRemembered(kinds) => kinds,
+                        _ => 0,
+                    };
+                    self.destroy_permanents_except_remembered(kinds);
                 }
                 Instruction::CreateTokensRepeated { token, amount }
                 | Instruction::CreateTokensRepeatedEnteringWithCounters { token, amount, .. } => {

@@ -91,7 +91,7 @@ impl Game {
         self.finish_zone_events(&events, &observers);
     }
 
-    pub(super) fn destroy_permanents_except_remembered(&mut self, creatures_only: bool) {
+    pub(super) fn destroy_permanents_except_remembered(&mut self, kinds: u16) {
         let entrants = self
             .state
             .resolving
@@ -114,7 +114,7 @@ impl Game {
                 let id = id as CardId;
                 let reference = self.object_ref(id);
                 (object.zone == Zone::Battlefield
-                    && (!creatures_only || self.is_creature(id))
+                    && (kinds == 0 || self.current_kinds(id) & kinds != 0)
                     && entrants
                         .as_ref()
                         .is_none_or(|entrants| !entrants.contains(&reference)))
@@ -376,6 +376,27 @@ impl Game {
             .filter(|event| event.moved && event.sacrificed_by.is_none())
         {
             counts[event.before.controller.index()] += 1;
+        }
+        self.remember_controller_counts(counts);
+        self.finish_zone_events(&events, &observers);
+    }
+
+    pub(super) fn exile_targets_remember_controllers(&mut self, item: &SpellView) {
+        let mut ids: Vec<_> = Self::destruction_targets(&item.targets)
+            .filter(|&object| {
+                self.on_battlefield(object.card) && self.object_ref(object.card) == object
+            })
+            .map(|object| object.card)
+            .collect();
+        let observers = self.death_trigger_sources();
+        ids.sort_unstable();
+        ids.dedup();
+        let events = self.move_objects_raw(&ids, Zone::Exile);
+        let mut counts = [0; 2];
+        for event in &events {
+            if event.moved && event.destination == Zone::Exile {
+                counts[event.before.controller.index()] += 1;
+            }
         }
         self.remember_controller_counts(counts);
         self.finish_zone_events(&events, &observers);

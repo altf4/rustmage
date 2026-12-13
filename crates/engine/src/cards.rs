@@ -5687,6 +5687,8 @@ pub enum Instruction {
     CreateTokensForDestroyedCreatures(Card),
     /// Record each legal target by its current controller, then destroy them simultaneously.
     DestroyTargetsRememberControllers,
+    /// Record successful battlefield-to-exile moves, including tokens, by last controller.
+    ExileTargetsRememberControllers,
     /// Give each player one token per permanent previously recorded for them.
     CreateTokensForRememberedControllers(Card),
     /// Destroy one simultaneous creature group excluding any of these live type bits.
@@ -7886,6 +7888,8 @@ pub enum Instruction {
     /// Simultaneously destroy current creatures outside the remembered exact cohort.
     DestroyCreaturesExceptRemembered,
     DestroyPermanentsExceptRemembered,
+    /// Destroy all permanents with any of these live types except the recorded exact objects.
+    DestroyKindsExceptRemembered(u16),
     /// Create one token in each of a frozen number of consecutive events.
     CreateTokensRepeated {
         token: Card,
@@ -8518,6 +8522,8 @@ pub enum AmountValue {
     MilledCreatures,
     /// Cards of this subtype still identifiable from the preceding actual mill.
     MilledSubtypeCount(&'static str),
+    /// Count currently identifiable cards of this color in the remembered public arrivals.
+    MilledCardsOfColor(ChoiceColor),
     /// Exact publicly identifiable results of the last mill; zero in any allows all types.
     MilledCardKinds {
         any: u16,
