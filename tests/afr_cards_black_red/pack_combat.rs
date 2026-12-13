@@ -409,3 +409,59 @@ fn delinas_optional_reroll_makes_independently_attacking_nonlegendary_copies_tha
         );
     }
 }
+
+#[test]
+fn battle_cry_applies_to_an_unanimated_goblin_that_becomes_a_creature_later() {
+    let player = Player::P1;
+    let mut root = scenario(player);
+    let goblin = spawn(&mut root, player, BATTLE_CRY, Zone::Battlefield);
+    let core = put(&mut root, player, "Firdoch Core", Zone::Hand);
+    cast(&mut root, core, None);
+    settle(&mut root);
+    assert!(!root.object_view(core).is_creature());
+    assert!(root.has_subtype(core, "Goblin"));
+
+    for buffed in [false, true] {
+        let mut game = root.clone();
+        if buffed {
+            replay_observed_choice(
+                &mut game,
+                Action::AnnounceActivate {
+                    card: goblin,
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                },
+            );
+            pay(&mut game);
+            settle(&mut game);
+        }
+        assert!(!game.object_view(core).is_creature());
+        replay_observed_choice(
+            &mut game,
+            Action::AnnounceActivate {
+                card: core,
+                ability: 1,
+                counter_payment: Counters::default(),
+            },
+        );
+        pay(&mut game);
+        settle(&mut game);
+        let seen = game.observe(player.other());
+        let animated = seen.objects.iter().find(|o| o.id == core).unwrap();
+        assert!(animated.is_creature());
+        assert_eq!(
+            (animated.power, animated.toughness),
+            (4 + i128::from(buffed), 4)
+        );
+        assert_eq!(animated.keywords.contains(Keywords::HASTE), buffed);
+        pass_pair(&mut game);
+        pass_pair(&mut game);
+        let attack = Action::Attack { card: core };
+        assert_eq!(game.observe(player).actions.contains(&attack), buffed);
+        if buffed {
+            replay_observed_choice(&mut game, attack);
+            replay_observed_choice(&mut game, Action::FinishAttackers);
+            assert!(game.observe(player.other()).attackers.contains(&core));
+        }
+    }
+}

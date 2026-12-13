@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::BoostControlledPermanents {
             filter: ControlledPermanentFilter {
-                all_kinds: 1,
+                all_kinds: 0,
                 legendary: false,
                 subtype: Some("Goblin"),
             },
