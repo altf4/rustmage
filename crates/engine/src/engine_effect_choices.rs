@@ -1071,12 +1071,11 @@ impl Game {
                         }
                     }
                     EffectChoiceKind::HandPermanent { maximum, .. } => {
-                        o.card.kind_mask() & (1 | 2 | 16 | 32 | 64 | 256) != 0
-                            && o.card.fixed_mana_value() <= maximum
+                        o.card.fixed_mana_value() <= maximum
                             && choice.hand_entry_filter.is_none_or(|entry| {
                                 self.card_search_filter_matches(entry.filter, player, object.card)
-                                    && self.hand_entry_payment_legal(player, object)
                             })
+                            && self.can_offer_permanent_entry(object.card, player)
                     }
                     EffectChoiceKind::HandExileCopy => {
                         self.current_kinds(object.card) & (1 | 16) != 0
@@ -1500,17 +1499,6 @@ impl Game {
                 false,
                 None,
             )
-    }
-    fn hand_entry_payment_legal(&self, player: Player, object: ObjectRef) -> bool {
-        let o = &self.state.objects[object.card as usize];
-        o.zone == Zone::Hand
-            && o.owner == player
-            && self.object_ref(object.card) == object
-            && o.is_card()
-            && (o.card.aura().is_none()
-                || self.state.objects.iter().enumerate().any(|(id, _)| {
-                    self.aura_can_enchant(o.card, player, self.object_ref(id as CardId))
-                }))
     }
     pub(super) fn start_filtered_hand_entry(
         &mut self,
