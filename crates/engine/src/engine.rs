@@ -3315,6 +3315,8 @@ pub struct DamageFacts {
     pub counter: bool,
     pub plus_one: bool,
     pub modified: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub enchanted_or_equipped: bool,
     #[serde(skip_serializing_if = "crate::cards::is_zero_counter")]
     pub toxic: u64,
     pub attacking: bool,
@@ -3351,6 +3353,7 @@ impl DamageFacts {
             counter: view.counters.has_any(),
             plus_one: view.counters.plus_one > 0,
             modified: view.modified,
+            enchanted_or_equipped: view.enchanted_or_equipped,
             attacking: view.attacking,
             toxic: view.toxic,
         }
@@ -4239,6 +4242,8 @@ pub struct ObjectView {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attached_to_player: Option<Player>,
     pub modified: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub enchanted_or_equipped: bool,
     pub attacking: bool,
     pub power: i128,
     pub toughness: i128,

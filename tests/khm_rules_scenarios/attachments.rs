@@ -396,3 +396,349 @@ fn only_the_equipped_attacker_triggers_once_and_remains_the_damage_source() {
     assert_eq!(g.observe(p).players[p.index()].life, 21);
     assert_eq!(g.observe(p).players[p.other().index()].life, 19);
 }
+
+const BASE_POWER: LiveStaticEffect = LiveStaticEffect {
+    recipients: LiveStatRecipients::Attached,
+    condition: None,
+    power: Some(LiveStatValue::Fixed(0)),
+    toughness: None,
+    bonus_power: 0,
+    bonus_toughness: 0,
+    keywords: Keywords::NONE,
+    cannot_block_subtype: None,
+};
+const UPKEEP_AURA: CardRules = CardRules {
+    effect: Effect::Aura(one(TargetRule::Creature)),
+    aura: Some(AuraSpec {
+        kinds: 1,
+        ..ENCHANT
+    }),
+    static_groups: &[
+        StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Base,
+            fragments: &[StaticAbilityFragment::LiveBase(0, BASE_POWER)],
+        },
+        StaticAbilityGroup {
+            line: 2,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::AttachmentTrigger(0)],
+        },
+    ],
+    extras: &CardExtras {
+        live_static_effects: &[BASE_POWER],
+        ..CardExtras::EMPTY
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::Granted(&TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        }),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::MaySacrificeOrLoseLife {
+            players: PlayerSet::Controller,
+            life: 1,
+            filter: SacrificeFilter {
+                source_only: true,
+                keywords: Keywords::NONE,
+                kinds: 0,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+const SET_BASE: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[Instruction::SetBaseStatsPermanent {
+            subject: Subject::Targets,
+            power: Some(5),
+            toughness: Some(7),
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const PLAIN_AURA: CardRules = aura(&[]);
+const ATTACHED_STRIKE: LiveStaticEffect = LiveStaticEffect {
+    recipients: LiveStatRecipients::EnchantedOrEquippedCreaturesYouControl { tokens: None },
+    power: None,
+    keywords: Keywords::DOUBLE_STRIKE,
+    ..BASE_POWER
+};
+const ATTACHED_TOKEN: LiveStaticEffect = LiveStaticEffect {
+    recipients: LiveStatRecipients::EnchantedOrEquippedCreaturesYouControl { tokens: Some(true) },
+    power: None,
+    bonus_power: 1,
+    bonus_toughness: 1,
+    ..BASE_POWER
+};
+const ATTACHMENT_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[
+        StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::LiveKeywords(0, ATTACHED_STRIKE)],
+        },
+        StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Modify,
+            fragments: &[StaticAbilityFragment::LiveBonus(1, ATTACHED_TOKEN)],
+        },
+    ],
+    extras: &CardExtras {
+        live_static_effects: &[ATTACHED_STRIKE, ATTACHED_TOKEN],
+        ..CardExtras::EMPTY
+    },
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            kinds: 1,
+            relation: CastRelation::You,
+            subject: DepartureSubject::EnchantedOrEquipped { other: true },
+            nontoken: true,
+            destinations: &[Zone::Graveyard],
+            ..DepartureRule::ANY
+        }),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ReturnEventCardToHand],
+    }],
+    ..CardRules::EMPTY
+};
+const SWEEP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec {
+            rule: object(0),
+            min: 1,
+            max: 8,
+        }),
+        &[Instruction::DestroyAllTargets],
+    ),
+    ..CardRules::EMPTY
+};
+const OBSERVE_TAP: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::InterveningIf {
+            guard: StepGuard::SourceEnchantedOrEquipped,
+            event: &TriggerCondition::SelfBecomesTapped,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CreateTokens {
+            token: Card::DrakeToken,
+            amount: 1,
+            tapped: false,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+const TAP: CardRules = CardRules {
+    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Tap]),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn power_only_base_effect_preserves_toughness_counters_and_the_bearers_upkeep_choice() {
+    let _rules = fixture_rules::activate(&[
+        (card("Witness Protection"), &UPKEEP_AURA),
+        (card("Giant Growth"), &SET_BASE),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let creature = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    let other = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    g.add_counter(creature, CounterKind::PlusOne, 1);
+    let growth = put(&mut g, p, "Giant Growth", Zone::Hand);
+    cast(&mut g, growth, Some(Target::Card(creature)));
+    settle(&mut g);
+    assert_eq!(stats(&g, creature), (6, 8));
+    let crown = enchant(&mut g, "Witness Protection", creature);
+    assert_eq!(stats(&g, creature), (1, 8));
+    let mut newer = g.clone();
+    let growth = put(&mut newer, p, "Giant Growth", Zone::Hand);
+    cast(&mut newer, growth, Some(Target::Card(creature)));
+    settle(&mut newer);
+    assert_eq!(stats(&newer, creature), (6, 8));
+    g.state.active = p.other();
+    g.state.priority = p.other();
+    g.begin_step(Step::Upkeep);
+    g.prepare_triggers();
+    assert_eq!(g.state.stack.len(), 1);
+    assert_eq!(
+        g.state.stack[0].source.unwrap().object,
+        g.object_ref(creature)
+    );
+    assert_eq!(g.state.stack[0].controller, p.other());
+
+    let mut removed = g.clone();
+    let kill = put(&mut removed, p.other(), "Murder", Zone::Hand);
+    cast(&mut removed, kill, Some(Target::Card(creature)));
+    settle(&mut removed);
+    assert_eq!(removed.observe(p).players[p.other().index()].life, 19);
+    assert!(removed.on_battlefield(other));
+
+    let removal = put(&mut g, p.other(), "Disenchant", Zone::Hand);
+    cast(&mut g, removal, Some(Target::Card(crown)));
+    for _ in 0..2 {
+        act(&mut g, Action::Pass);
+    }
+    assert_eq!(stats(&g, creature), (6, 8));
+    for _ in 0..2 {
+        act(&mut g, Action::Pass);
+    }
+    let mut decline = g.clone();
+    act(&mut decline, Action::DeclineEffectPayment);
+    settle(&mut decline);
+    assert_eq!(decline.observe(p).players[p.other().index()].life, 19);
+    assert!(decline.on_battlefield(creature));
+    let wrong = g.object_ref(other);
+    reject(&mut g, Action::Sacrifice { object: wrong });
+    let exact = g.object_ref(creature);
+    act(&mut g, Action::Sacrifice { object: exact });
+    settle(&mut g);
+    assert_eq!(g.object_view(creature).zone, Zone::Graveyard);
+    assert_eq!(g.observe(p).players[p.other().index()].life, 20);
+}
+
+#[test]
+fn enchanted_or_equipped_membership_uses_one_bonus_and_the_entire_predeparture_board() {
+    let _rules = fixture_rules::activate(&[
+        (card("Hill Giant"), &ATTACHMENT_OBSERVER),
+        (card("Witness Protection"), &PLAIN_AURA),
+        (card("Kor Halberd"), &GEAR),
+        (card("Abrade"), &SWEEP),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let provider = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let borrowed = put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
+    g.change_controller(g.object_ref(borrowed), p);
+    let counter_only = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    g.add_counter(counter_only, CounterKind::PlusOne, 1);
+    let token = spawn(&mut g, p, Card::DrakeToken, Zone::Battlefield);
+    let foreign = spawn(&mut g, p.other(), Card::DrakeToken, Zone::Battlefield);
+    let gear = put(&mut g, p, "Kor Halberd", Zone::Battlefield);
+    let borrowed_aura = enchant(&mut g, "Witness Protection", borrowed);
+    g.change_controller(g.object_ref(borrowed_aura), p.other());
+    let stats_before = stats(&g, token);
+    let token_aura = enchant(&mut g, "Witness Protection", token);
+    g.change_controller(g.object_ref(token_aura), p.other());
+    equip(&mut g, gear, token);
+    enchant(&mut g, "Witness Protection", foreign);
+    enchant(&mut g, "Witness Protection", provider);
+    for id in [borrowed, provider, token] {
+        assert!(g.object_view(id).keywords.contains(Keywords::DOUBLE_STRIKE));
+    }
+    assert!(
+        !g.object_view(counter_only)
+            .keywords
+            .contains(Keywords::DOUBLE_STRIKE)
+    );
+    assert!(
+        !g.object_view(foreign)
+            .keywords
+            .contains(Keywords::DOUBLE_STRIKE)
+    );
+    assert!(!g.object_view(borrowed).modified);
+    assert_eq!(stats(&g, borrowed), (2, 2));
+    assert_eq!(stats(&g, token), (stats_before.0 + 1, stats_before.1 + 1));
+
+    let goal = FundingGoal {
+        actor: p,
+        required: [0; 6],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    let projected = FundingState::from_game(&g, &goal);
+    assert!(projected.cost_departures(
+        &[g.object_ref(token_aura), g.object_ref(gear)],
+        Zone::Graveyard,
+        &mut |world| {
+            let after = CharacteristicQuery::in_world(world);
+            assert_eq!(after.stats(token).power, stats_before.0);
+            assert!(!after.keywords(token).contains(Keywords::DOUBLE_STRIKE));
+            assert!(after.keywords(borrowed).contains(Keywords::DOUBLE_STRIKE));
+            true
+        }
+    ));
+    let sweep = put(&mut g, p, "Abrade", Zone::Hand);
+    let targets = [
+        borrowed_aura,
+        token_aura,
+        gear,
+        token,
+        provider,
+        borrowed,
+        counter_only,
+    ]
+    .map(Target::Card);
+    announce(&mut g, sweep, &targets);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert_eq!(g.state.stack.len(), 1);
+    assert_eq!(g.state.stack[0].controller, p);
+    let mut responded = g.clone();
+    responded.move_object(borrowed, Zone::Exile);
+    responded.move_object(borrowed, Zone::Graveyard);
+    settle(&mut responded);
+    assert_eq!(responded.object_view(borrowed).zone, Zone::Graveyard);
+    settle(&mut g);
+    assert_eq!(g.object_view(borrowed).zone, Zone::Hand);
+    assert_eq!(g.object_view(borrowed).owner, p.other());
+    assert_eq!(g.object_view(provider).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(counter_only).zone, Zone::Graveyard);
+}
+
+#[test]
+fn a_tap_trigger_rechecks_live_attachments_and_uses_the_departing_incarnations_last_status() {
+    let _rules = fixture_rules::activate(&[
+        (card("Hill Giant"), &OBSERVE_TAP),
+        (card("Witness Protection"), &PLAIN_AURA),
+        (card("Giant Growth"), &TAP),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let skald = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    g.add_counter(skald, CounterKind::PlusOne, 1);
+    let tap = put(&mut g, p, "Giant Growth", Zone::Hand);
+    let mut plain = g.clone();
+    cast(&mut plain, tap, Some(Target::Card(skald)));
+    settle(&mut plain);
+    assert!(plain.object_view(skald).tapped);
+    assert_eq!(plain.controlled_token_ids(p).count(), 0);
+    let aura = enchant(&mut g, "Witness Protection", skald);
+    g.change_controller(g.object_ref(aura), p.other());
+    cast(&mut g, tap, Some(Target::Card(skald)));
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert_eq!(g.state.stack.len(), 1);
+    let mut detached = g.clone();
+    let disenchant = put(&mut detached, p, "Disenchant", Zone::Hand);
+    cast(&mut detached, disenchant, Some(Target::Card(aura)));
+    let mut both_left = detached.clone();
+    act(&mut both_left, Action::Pass);
+    act(&mut both_left, Action::Pass);
+    let kill = put(&mut both_left, p, "Murder", Zone::Hand);
+    cast(&mut both_left, kill, Some(Target::Card(skald)));
+    settle(&mut both_left);
+    assert_eq!(both_left.controlled_token_ids(p).count(), 0);
+    settle(&mut detached);
+    assert_eq!(detached.controlled_token_ids(p).count(), 0);
+    let mut killed = g.clone();
+    let kill = put(&mut killed, p, "Murder", Zone::Hand);
+    cast(&mut killed, kill, Some(Target::Card(skald)));
+    settle(&mut killed);
+    assert_eq!(killed.controlled_token_ids(p).count(), 1);
+    settle(&mut g);
+    assert_eq!(g.controlled_token_ids(p).count(), 1);
+    let tap_again = put(&mut g, p, "Giant Growth", Zone::Hand);
+    cast(&mut g, tap_again, Some(Target::Card(skald)));
+    settle(&mut g);
+    assert_eq!(g.controlled_token_ids(p).count(), 1);
+}

@@ -2257,20 +2257,33 @@ pub(super) trait CharacteristicWorld {
                 .iter()
                 .any(|&source| self.equipment_attached_to(source, self.reference(id)))
     }
+    /// Whether an Aura or Equipment is attached, and whether one qualifies as a modification.
+    fn attachment_status(&self, target: ObjectRef) -> (bool, bool) {
+        let object = self.object(target.card);
+        if object.zone != Zone::Battlefield || self.reference(target.card) != target {
+            return (false, false);
+        }
+        let mut enchanted = false;
+        for &id in self.attachment_sources() {
+            let attachment = self.object(id);
+            if attachment.zone != Zone::Battlefield || attachment.attached_to != Some(target) {
+                continue;
+            }
+            if self.is_equipment(id) {
+                return (true, true);
+            }
+            if self.is_aura(id) {
+                if attachment.controller == object.controller {
+                    return (true, true);
+                }
+                enchanted = true;
+            }
+        }
+        (enchanted, false)
+    }
     fn has_modification(&self, id: CardId) -> bool {
-        let object = self.object(id);
-        object.zone == Zone::Battlefield
-            && Game::object_modified_with(
-                self.reference(id),
-                self.counter_amounts(id).has_any(),
-                self.attachment_sources()
-                    .iter()
-                    .map(|&id| (id, self.object(id))),
-                |id, attachment| {
-                    self.is_equipment(id)
-                        || (attachment.controller == object.controller && self.is_aura(id))
-                },
-            )
+        self.object(id).zone == Zone::Battlefield
+            && (self.counter_amounts(id).has_any() || self.attachment_status(self.reference(id)).1)
     }
     fn attached(&self, source: ObjectRef, recipient: CardId) -> bool {
         self.attachment_link(source, self.reference(recipient))
@@ -2307,6 +2320,11 @@ pub(super) trait CharacteristicWorld {
             }
             LiveStatRecipients::EquippedCreaturesYouControl => {
                 target.controller == provider.controller && self.equipped(id)
+            }
+            LiveStatRecipients::EnchantedOrEquippedCreaturesYouControl { tokens } => {
+                target.controller == provider.controller
+                    && tokens.is_none_or(|want| want == target.is_token())
+                    && self.attachment_status(self.reference(id)).0
             }
             LiveStatRecipients::ControlledCreaturesWithCounter(kind) => {
                 target.controller == provider.controller && self.counter_count(id, kind) != 0

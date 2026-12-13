@@ -635,6 +635,7 @@ impl FundingState<'_> {
             }
             StepGuard::CommittedCrimeThisTurn => state.committed_crime_this_turn,
             StepGuard::SourceSaddled => self.game.source_saddled(source),
+            StepGuard::SourceEnchantedOrEquipped => self.attachment_status(source).0,
             StepGuard::CardExiledThisTurn => {
                 self.game.state.cards_exiled_this_turn
                     || self.resources.iter().any(|r| {

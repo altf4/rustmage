@@ -340,6 +340,7 @@ impl Game {
                 source.object,
                 item.source_tapped,
                 item.source_attachment,
+                source.facts.enchanted_or_equipped,
             )
         {
             return;

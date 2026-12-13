@@ -1811,6 +1811,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let kinds = self.current_kinds(id);
         let entry_controller_this_turn = self.entry_controller_this_turn(self.object_ref(id));
         let loyalty_usage = self.source_loyalty_usage(id);
+        let (enchanted_or_equipped, modifying_attachment) = self.attachment_status(self.reference(id));
+        let counters = self.counter_amounts(id);
         ObjectView {
             additional_triggers: trigger_multiplicity::additional_triggers_with_power(
                 self,
@@ -1865,7 +1867,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             damaged_this_turn: obj.damaged_this_turn,
             dealt_damage_this_turn: obj.dealt_damage_this_turn,
             dealt_combat_damage_this_incarnation: obj.dealt_combat_damage_this_incarnation,
-            counters: self.counter_amounts(id).to_owned(),
+            counters: counters.to_owned(),
             used_abilities: obj.used_abilities,
             loyalty_activated_this_turn: loyalty_usage.used(),
             loyalty_uses_with_two_allowed: loyalty_usage.uses_with_extra_permission(),
@@ -1882,7 +1884,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .face_view(self.object_ref(id), self.recipe(id).face_structure()),
             attached_to: obj.attached_to,
             attached_to_player: obj.attached_to_player,
-            modified: kinds & 1 != 0 && self.has_modification(id),
+            modified: obj.zone == Zone::Battlefield && kinds & 1 != 0
+                && (counters.has_any() || modifying_attachment),
+            enchanted_or_equipped,
             attacking: CharacteristicWorld::attacking(self, id),
             power: stats.power,
             toughness: stats.toughness,

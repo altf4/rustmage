@@ -2219,6 +2219,7 @@ impl Game {
                 source.reference,
                 source.tapped,
                 source.attached_to,
+                source.enchanted_or_equipped,
             )
         {
             return false;

@@ -8374,6 +8374,8 @@ pub enum LiveStatRecipients {
     OtherColoredCreaturesYouControl(ChoiceColor),
     OtherSnowOrSubtypeCreaturesYouControl(&'static str),
     EquippedCreaturesYouControl,
+    /// Controlled creatures with any attached Aura or Equipment, regardless of its controller.
+    EnchantedOrEquippedCreaturesYouControl { tokens: Option<bool> },
     ModifiedCreaturesYouControl,
     CreaturesAttackingYou,
     /// The exact enchanted creature if it currently has this color.
@@ -10613,6 +10615,8 @@ pub enum StepGuard {
     CommittedCrimeThisTurn,
     /// The source's current designation, or the one it had as it left the battlefield.
     SourceSaddled,
+    /// Check the exact source or its last battlefield attachment status.
+    SourceEnchantedOrEquipped,
     GainedLife,
     ScriedOrSurveilledThisTurn,
     LoyaltyAbilityActivatedThisTurn,
@@ -10778,6 +10782,7 @@ pub struct DepartureFilter {
 pub enum DepartureSubject {
     Any,
     Other,
+    EnchantedOrEquipped { other: bool },
     SelfOnly,
     /// The source itself with the required counters, or another object that meets every filter.
     SelfOrOtherMatching,

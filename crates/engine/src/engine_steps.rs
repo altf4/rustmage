@@ -352,10 +352,12 @@ impl Game {
     ) -> bool {
         match condition {
             TriggerCondition::When { guard, event } => {
-                let qualified = if let StepGuard::ClassLevelAtLeast(level) = guard {
-                    source.class_level.is_some_and(|current| current >= level)
-                } else {
-                    self.step_guard(guard, source.controller, source.reference, source.tapped)
+                let qualified = match guard {
+                    StepGuard::ClassLevelAtLeast(level) => {
+                        source.class_level.is_some_and(|current| current >= level)
+                    }
+                    StepGuard::SourceEnchantedOrEquipped => source.enchanted_or_equipped,
+                    _ => self.step_guard(guard, source.controller, source.reference, source.tapped),
                 };
                 qualified && self.trigger_time_guards_hold(*event, source)
             }
@@ -384,8 +386,14 @@ impl Game {
         source: ObjectRef,
         tapped: bool,
         attachment_lki: Option<ObjectRef>,
+        enchanted_or_equipped_lki: bool,
     ) -> bool {
         let guard_holds = |guard| match guard {
+            StepGuard::SourceEnchantedOrEquipped
+                if !self.on_battlefield(source.card) || self.object_ref(source.card) != source =>
+            {
+                enchanted_or_equipped_lki
+            }
             StepGuard::AttachedCreatureHasToxic => {
                 attached_creature_has_toxic(self, source, attachment_lki)
             }
@@ -425,11 +433,11 @@ impl Game {
             | TriggerCondition::ManaSpentBelowValue(event)
             | TriggerCondition::ManaSpent { event, .. }
             | TriggerCondition::CreatureManaSpent { event, .. } => {
-                self.trigger_guards_hold(*event, player, source, tapped, attachment_lki)
+                self.trigger_guards_hold(*event, player, source, tapped, attachment_lki, enchanted_or_equipped_lki)
             }
             TriggerCondition::InterveningIf { guard, event } => {
                 guard_holds(guard)
-                    && self.trigger_guards_hold(*event, player, source, tapped, attachment_lki)
+                    && self.trigger_guards_hold(*event, player, source, tapped, attachment_lki, enchanted_or_equipped_lki)
             }
             TriggerCondition::AtStep { guard, .. } => guard_holds(guard),
             _ => true,
@@ -566,6 +574,7 @@ impl Game {
                 source.object,
                 item.source_tapped,
                 item.source_attachment,
+                source.facts.enchanted_or_equipped,
             );
         }
         if let TriggerCondition::InterveningIf {
@@ -594,6 +603,7 @@ impl Game {
                     source.object,
                     item.source_tapped,
                     item.source_attachment,
+                    source.facts.enchanted_or_equipped,
                 );
         }
         self.trigger_guards_hold(
@@ -602,6 +612,7 @@ impl Game {
             source.object,
             item.source_tapped,
             item.source_attachment,
+            source.facts.enchanted_or_equipped,
         )
     }
 
@@ -938,6 +949,7 @@ impl Game {
             }
             StepGuard::CommittedCrimeThisTurn => return p.committed_crime_this_turn,
             StepGuard::SourceSaddled => return self.source_saddled(source),
+            StepGuard::SourceEnchantedOrEquipped => return world.attachment_status(source).0,
             StepGuard::ImpendingHasTimeCounters => {
                 let object = world.object(source.card);
                 return object.zone == Zone::Battlefield

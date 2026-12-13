@@ -41,6 +41,9 @@ impl Game {
         } else {
             (Stats::default(), Stats::default())
         };
+        let (enchanted_or_equipped, modifying_attachment) =
+            ability_world::CharacteristicWorld::attachment_status(self, self.object_ref(id));
+        let counter = self.counter_amounts(id).has_any();
         DamageFacts {
             name: self.object_name(id),
             token: object.is_token(),
@@ -59,9 +62,10 @@ impl Game {
             },
             battlefield: object.zone == Zone::Battlefield,
             spell: object.zone == Zone::Stack,
-            counter: self.counter_amounts(id).has_any(),
+            counter,
             plus_one: object.counters.plus_one > 0,
-            modified: creature && ability_world::CharacteristicWorld::has_modification(self, id),
+            modified: creature && (counter || modifying_attachment),
+            enchanted_or_equipped,
             attacking: self.state.attackers.iter().any(|a| a.card == id),
             toxic: 0,
         }
