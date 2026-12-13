@@ -46,7 +46,10 @@ fn replay(game: &mut Game, action: Action) {
 fn random_mill(amount: usize) -> Rng {
     (0..)
         .map(Rng)
-        .find(|rng| 1 + (*rng).below(3) as usize == amount)
+        .find(|rng| {
+            let mut preview = *rng;
+            1 + preview.below(3) as usize == amount
+        })
         .unwrap()
 }
 
@@ -140,7 +143,10 @@ fn targeted_controller_mills_each_random_amount_and_may_cast_only_the_different_
             let mut decline_rng = expected;
             decline_rng.shuffle(&mut all);
             all.extend(&untouched);
-            assert_eq!(declined.state.players[player.index()].library, all);
+            assert_eq!(
+                declined.state.players[player.index()].library.as_slice(),
+                all
+            );
             assert_eq!(declined.state.rng, decline_rng);
             assert_eq!(declined.object_view(trick).zone, Zone::Graveyard);
             replay(&mut game, action);
@@ -152,7 +158,10 @@ fn targeted_controller_mills_each_random_amount_and_may_cast_only_the_different_
             let mut remaining = vec![land, same];
             expected.shuffle(&mut remaining);
             remaining.extend(&untouched);
-            assert_eq!(game.state.players[player.index()].library, remaining);
+            assert_eq!(
+                game.state.players[player.index()].library.as_slice(),
+                remaining
+            );
             assert_eq!(game.state.players[caster.index()].library, other_library);
             assert_eq!(game.state.rng, expected);
             settle(&mut game);

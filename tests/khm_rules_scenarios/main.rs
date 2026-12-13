@@ -21,4 +21,5 @@ mod snow;
 mod trickery;
 mod typed_receipts;
 mod valki;
+mod voyage;
 mod zone_rules;
