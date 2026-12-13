@@ -3,6 +3,7 @@ use rustmage_core::{cards::*, engine::*};
 
 mod classroom;
 mod green_interactions;
+mod modal_exile;
 mod red_payments;
 mod searches_and_payments;
 
@@ -37,6 +38,31 @@ fn active_tokens(game: &Game, player: Player, card: Card) -> Vec<CardId> {
 fn finish_targets(game: &mut Game) {
     if game.legal_actions().contains(&Action::FinishTargets) {
         act(game, Action::FinishTargets);
+    }
+}
+
+fn back(game: &mut Game, card: CardId, targets: &[Target]) {
+    act(game, Action::AnnounceBack { card });
+    for &target in targets {
+        act(game, Action::ChooseTarget { target });
+    }
+    finish_targets(game);
+    pay(game);
+}
+
+fn choose_object(game: &Game, card: CardId) -> Action {
+    Action::ChooseEffectObject {
+        object: game.object_ref(card),
+    }
+}
+
+fn pay_activation(game: &mut Game) {
+    if game
+        .legal_actions()
+        .iter()
+        .any(|a| matches!(a, Action::PayCosts { .. }))
+    {
+        pay(game);
     }
 }
 
