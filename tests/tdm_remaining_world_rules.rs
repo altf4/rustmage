@@ -2969,7 +2969,7 @@ fn source_world_completion_exact_delayed_combat_dealer_is_retained_after_watcher
     drain(&mut g);
     let mut hit = event(&g, creature, p.other(), 1, true);
     hit.combat = true;
-    g.delayed_target_combat_damage(&[hit]);
+    g.delayed_target_damage(&[hit]);
     stack_event_observers(&mut g);
     g.move_object(creature, Zone::Graveyard);
     assert!(
