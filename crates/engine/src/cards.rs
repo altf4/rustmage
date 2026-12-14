@@ -9041,6 +9041,8 @@ pub enum SourceCharacteristicFilter {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StatValue {
     IsDayNight(DayNight),
+    /// The largest assignment of controlled creatures to distinct party roles.
+    PartySize,
     /// Count controlled snow permanents of the specified kinds, or all for zero.
     ControlledSnow(u16),
     /// Count controlled snow permanents matching the kind mask, excluding this exact source.
