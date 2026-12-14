@@ -50,14 +50,15 @@ const PROTECT: CardRules = CardRules {
 
 #[test]
 fn protection_remembers_only_current_non_angels_and_expires_at_the_casters_next_turn() {
-    let _rules = fixture_rules::activate(&[(Card::Opt, &PROTECT)]);
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &PROTECT)]);
     let p = Player::P1;
     let mut game = scenario(p);
     let bear = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
     let angel = put(&mut game, p, "Inspiring Overseer", Zone::Battlefield);
     let changeling = put(&mut game, p, "Mistwalker", Zone::Battlefield);
     let foreign = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
-    let spell = spawn(&mut game, p, Card::Opt, Zone::Hand);
+    let spell = spawn(&mut game, p, opt, Zone::Hand);
     cast(&mut game, spell, None);
     settle(&mut game);
     let late = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
@@ -185,8 +186,9 @@ const GAIN: CardRules = CardRules {
 
 #[test]
 fn each_upkeep_uses_the_active_player_and_the_life_lock_starts_on_resolution() {
+    let opt = Card::from_name("Opt").unwrap();
     let vortex = Card::from_name("Short Bow").unwrap();
-    let _rules = fixture_rules::activate(&[(vortex, &VORTEX), (Card::Opt, &GAIN)]);
+    let _rules = fixture_rules::activate(&[(vortex, &VORTEX), (opt, &GAIN)]);
     for p in [Player::P0, Player::P1] {
         let mut game = scenario(p);
         let source = spawn(&mut game, p, vortex, Zone::Battlefield);
@@ -217,7 +219,7 @@ fn each_upkeep_uses_the_active_player_and_the_life_lock_starts_on_resolution() {
             .unwrap();
         replay(&mut game, activation);
         act(&mut game, Action::Pass);
-        let response = spawn(&mut game, p.other(), Card::Opt, Zone::Hand);
+        let response = spawn(&mut game, p.other(), opt, Zone::Hand);
         cast(&mut game, response, None);
         pass_pair(&mut game);
         assert_eq!(game.state.players[p.other().index()].life, 22);
@@ -277,6 +279,7 @@ const COPY_SPELL: CardRules = CardRules {
 
 #[test]
 fn a_zero_mana_cast_is_counted_on_convoke_and_free_casts_but_paid_kicker_and_copies_do_not_count() {
+    let opt = Card::from_name("Opt").unwrap();
     let p = Player::P0;
     let vortex = Card::from_name("Short Bow").unwrap();
     let _rules = fixture_rules::activate(&[
@@ -284,7 +287,7 @@ fn a_zero_mana_cast_is_counted_on_convoke_and_free_casts_but_paid_kicker_and_cop
         (Card::Divination, &FREE_CAST),
         (Card::GrizzlyBears, &OPTIONAL_CREATURE),
         (Card::Shock, &CONVOKE),
-        (Card::Opt, &COPY_SPELL),
+        (opt, &COPY_SPELL),
     ]);
     let mut game = scenario(p);
     spawn(&mut game, p.other(), vortex, Zone::Battlefield);
@@ -318,7 +321,7 @@ fn a_zero_mana_cast_is_counted_on_convoke_and_free_casts_but_paid_kicker_and_cop
     spawn(&mut game, p, vortex, Zone::Battlefield);
     let goblin = put(&mut game, p.other(), "Goblin Piker", Zone::Battlefield);
     let bolt = spawn(&mut game, p.other(), Card::Shock, Zone::Hand);
-    let copy = spawn(&mut game, p.other(), Card::Opt, Zone::Hand);
+    let copy = spawn(&mut game, p.other(), opt, Zone::Hand);
     game.state.players[p.other().index()].mana = [0, 1, 0, 0, 0, 0];
     act(&mut game, Action::Pass);
     act(&mut game, Action::AnnounceCast { card: bolt });
@@ -338,4 +341,167 @@ fn a_zero_mana_cast_is_counted_on_convoke_and_free_casts_but_paid_kicker_and_cop
     settle(&mut game);
     assert_eq!(game.state.players[p.other().index()].life, 15);
     assert_eq!(game.state.players[p.index()].life, 20);
+}
+
+const LANDFALL_ORDINAL: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::LandEntersYou,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::IfThisAbilityResolutionNumber { number: 1, skip: 1 },
+                Instruction::GainLife(PlayerSet::Controller, 4),
+                Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
+                Instruction::AddMana(ManaProduction::Fixed([1, 1, 0, 1, 1, 0])),
+                Instruction::IfThisAbilityResolutionNumber { number: 3, skip: 1 },
+                Instruction::DamagePlayersAndPermanents {
+                    players: PlayerSet::Opponent,
+                    permanent_controllers: PlayerSet::Opponent,
+                    kinds: 64,
+                    amount: AmountValue::Fixed(4),
+                },
+            ],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+const REPEAT_LAND: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AdditionalTriggers {
+            scope: AdditionalTriggerScope::ControlledLandEntry,
+            condition: StatValue::Fixed(1),
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+const EXTRA_LANDS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AdditionalLandPlays(3)],
+    }],
+    ..CardRules::EMPTY
+};
+const COPY_ABILITY: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Ability),
+        &[Instruction::CopyTargetAbility { group: 0 }],
+    ),
+    ..CardRules::EMPTY
+};
+const COUNTER_ABILITY: CardRules = CardRules {
+    effect: Effect::Spell(one(TargetRule::Ability), &[Instruction::Counter]),
+    ..CardRules::EMPTY
+};
+fn play_land(game: &mut Game, player: Player) {
+    let land = spawn(game, player, Card::Forest, Zone::Hand);
+    act(game, Action::PlayLand { card: land });
+    order(game);
+}
+
+#[test]
+fn additive_landfalls_and_an_ability_copy_count_only_when_they_resolve() {
+    let opt = Card::from_name("Opt").unwrap();
+    let p = Player::P0;
+    let repeat = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &LANDFALL_ORDINAL),
+        (opt, &COPY_ABILITY),
+        (Card::Shock, &COUNTER_ABILITY),
+        (repeat, &REPEAT_LAND),
+    ]);
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, Card::GrizzlyBears, Zone::Hand);
+    cast(&mut game, source, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
+    for _ in 0..3 {
+        spawn(&mut game, p, repeat, Zone::Battlefield);
+    }
+    let own = put(&mut game, p, "Tyvar, Jubilant Brawler", Zone::Battlefield);
+    let opposing = put(
+        &mut game,
+        p.other(),
+        "Tyvar, Jubilant Brawler",
+        Zone::Battlefield,
+    );
+    for walker in [own, opposing] {
+        game.set_counters(walker, Counters::of(CounterKind::Loyalty, 6));
+    }
+    let copy = spawn(&mut game, p, opt, Zone::Hand);
+    let counter = spawn(&mut game, p, Card::Shock, Zone::Hand);
+    play_land(&mut game, p);
+    assert_eq!(game.state.stack.len(), 4);
+    let packet = game.state.stack.last().unwrap().id;
+    cast(&mut game, copy, Some(Target::Stack(packet)));
+    pass_pair(&mut game);
+    assert!(game.state.stack.last().unwrap().is_copy);
+    cast(&mut game, counter, Some(Target::Stack(packet)));
+    pass_pair(&mut game);
+    assert_eq!(game.state.stack.len(), 4);
+    let baseline = game.state.players[p.index()].mana;
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 24);
+    assert_eq!(game.state.players[p.index()].mana, baseline);
+    pass_pair(&mut game);
+    let expected = std::array::from_fn(|i| baseline[i] + [1, 1, 0, 1, 1, 0][i]);
+    assert_eq!(game.state.players[p.index()].mana, expected);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[p.other().index()].life, 16);
+    assert_eq!(game.counter_count(own, CounterKind::Loyalty), 6);
+    assert_eq!(game.counter_count(opposing, CounterKind::Loyalty), 2);
+    pass_pair(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 24);
+    assert_eq!(game.state.players[p.other().index()].life, 16);
+    assert_eq!(game.counter_count(opposing, CounterKind::Loyalty), 2);
+    assert_eq!(game.state.players[p.index()].mana, expected);
+}
+
+#[test]
+fn departed_landfall_uses_its_exact_source_and_the_turn_boundary_resets_the_ordinal() {
+    let p = Player::P0;
+    let support = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &LANDFALL_ORDINAL),
+        (support, &EXTRA_LANDS),
+    ]);
+    let mut game = scenario(p);
+    spawn(&mut game, p, support, Zone::Battlefield);
+    let source = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    play_land(&mut game, p);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 24);
+    play_land(&mut game, p);
+    let bounce = put(&mut game, p, "Unsummon", Zone::Hand);
+    cast(&mut game, bounce, Some(Target::Card(source)));
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Hand);
+    let before = game.state.players[p.index()].mana;
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[p.index()].mana,
+        std::array::from_fn(|i| before[i] + [1, 1, 0, 1, 1, 0][i])
+    );
+    cast(&mut game, source, None);
+    settle(&mut game);
+    play_land(&mut game, p);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 28);
+    next_turn(&mut game);
+    next_turn(&mut game);
+    game.begin_step(Step::Main1);
+    game.give_priority();
+    play_land(&mut game, p);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 32);
 }
