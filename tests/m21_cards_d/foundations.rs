@@ -29,11 +29,10 @@ fn pay_if_pending(game: &mut Game) {
 
 fn bottom_top_card(game: &mut Game, player: Player) {
     let looked = game.top_library_card(player).unwrap();
-    let object = game.object_ref(looked);
     act(
         game,
-        Action::ChooseLibraryDestination {
-            object,
+        Action::ArrangeLibrary {
+            card: looked,
             destination: LibraryDestination::Bottom,
         },
     );
