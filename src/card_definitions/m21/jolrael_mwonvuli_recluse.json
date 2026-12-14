@@ -4,7 +4,7 @@
   "oracle_id": "f8640899-2458-40f2-98a3-35c402ee9a7a",
   "facts_sha256": "5f09005df00d2740dc34d21d7bd4ea726641a28d12614dfcea893149edc61c19",
   "physical_metadata_sha256": "3ba9fb4a5bd73fb26e035592bb81044f2f123e24894eebdaf6b23fe29a34d271",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JolraelMwonvuliRecluse.java",
   "java_sha256": "4e33c14bac707207417bddd0fde813c3a8ad4d0d0d27a71334860cbae296c305",

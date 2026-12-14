@@ -4,7 +4,7 @@
   "oracle_id": "342eb666-838c-43d0-bf52-2f704f2a80e3",
   "facts_sha256": "5ccf7097504329dce20d3caef27007ef43a9e916a28076eb611ede5a007ab144",
   "physical_metadata_sha256": "b6ceac96b538ee29a4041aa1d06e64ea28f20fbb93148b8a0db1b619d87f51a1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HoodedBlightfang.java",
   "java_sha256": "d7ab8512247e9fa06f84b26d277a7589953b8f8f6633ccbf636d3330ac97a7ef",

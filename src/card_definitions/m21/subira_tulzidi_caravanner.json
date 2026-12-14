@@ -4,7 +4,7 @@
   "oracle_id": "9e2e3272-d4e1-4329-b1d2-f393b3511b82",
   "facts_sha256": "be69fdbdf8eda374674e7a85ef515bb5f43323177eb01d56b0ff7f9b6725f691",
   "physical_metadata_sha256": "db906e07d4d7887475c1cc31d771c989d1d643cf47d2fe49d57714845e39b415",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SubiraTulzidiCaravanner.java",
   "java_sha256": "efa38abefe86d9cefc63bf9609dfcb2b3a0ba7410e99e081b7ef71730cbad4fa",

@@ -4,7 +4,7 @@
   "oracle_id": "52159875-354c-47f9-bb1c-cd65395fcc68",
   "facts_sha256": "b0664421d7c5af2410a8de6fdcd104821813ae2ea6ea21cc1e886d324a1eeac2",
   "physical_metadata_sha256": "633ca44caee710aa0d15fef28f34cb26a38deccf262077d01a0dcccb865eb788",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FieryEmancipation.java",
   "java_sha256": "5cbab2fe3c86c0f927bd8e8b6de9930d51531bc4fb9e6823821825f33058886c",

@@ -4,7 +4,7 @@
   "oracle_id": "ee811356-ef6a-4972-b827-32c2d329b3c3",
   "facts_sha256": "ca28c29e4f29b84efadf3706506d423ea0428ee8a58ee9724dfdb2b5e95a4b9e",
   "physical_metadata_sha256": "63dd3e38d78151a0a6fb4bd338b649a28fe42c46d0b3f73c7f38a0d17148b1f2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DrowsingTyrannodon.java",
   "java_sha256": "583b85e4a8e1b8df1cebd1041514dc0840ecd79d4bb91e23322d8a6f9c5c3c87",

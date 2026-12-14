@@ -4,7 +4,7 @@
   "oracle_id": "2dbe384b-71c4-43f9-be35-ba2894021b85",
   "facts_sha256": "375d9b398d1b145efc9f0e17ca3911df2b21de0a409ad2e2451db1555f1c4e01",
   "physical_metadata_sha256": "cd3d17fcf59c335744264123d420b4c2f2f606177afcaf9ce71bc06f1fbb9196",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GarruksHarbinger.java",
   "java_sha256": "00d0223a81473d61fb16509e77e830021ae4b0adbd2cb8477104cccb1598fab1",

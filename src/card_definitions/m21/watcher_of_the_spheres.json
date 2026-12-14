@@ -4,7 +4,7 @@
   "oracle_id": "d43463d2-4395-4616-acc3-c4f80ebe3242",
   "facts_sha256": "05eaa35aef9dc6908da1262edf5905f8d92462cc044d8cfe37ef4ebb26c1223d",
   "physical_metadata_sha256": "acf7920cec2e1e61f97994ea0fed5bad4be8011832daf04e8905ad7b7fc41619",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WatcherOfTheSpheres.java",
   "java_sha256": "340b6aea12256ce09f58444f12e8bc7d6194f42f7727458602ae68385469dda9",

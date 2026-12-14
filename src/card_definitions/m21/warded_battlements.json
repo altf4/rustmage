@@ -4,7 +4,7 @@
   "oracle_id": "7616dacf-44e2-4b03-b120-875cc2e50ea5",
   "facts_sha256": "71d290751a2e4e3717d25a93d98edcd4876ede94b296e4e7bbffb53ee734fbb7",
   "physical_metadata_sha256": "05ea12c338a6c0eb96ae0c151d549bb7f17a8eedfeb9d1968e80032bd4b427bb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WardedBattlements.java",
   "java_sha256": "b7d234836bf7030d54cd6726b3127799061114ff895941f95dac5df8138ccfdc",

@@ -4,7 +4,7 @@
   "oracle_id": "fc762e40-84c1-4762-82f7-a0fc4f6fd522",
   "facts_sha256": "fb8622fad036dce6710534c6b8f20cad2c9f43228d22114865e6c0dca3efe366",
   "physical_metadata_sha256": "a30b279880dda48d74b76c5618ee2c431f71e2a584abddda25a7da5afad254c1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GarrukSavageHerald.java",
   "java_sha256": "bd602bafd8e1fe2b0b1bb5ee5ee551afca38a302890341ed8b734e62bcc6e408",

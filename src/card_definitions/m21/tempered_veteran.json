@@ -4,7 +4,7 @@
   "oracle_id": "c19f3f00-2c7b-4e85-a034-e65760d9cc13",
   "facts_sha256": "6ee56e7ed16158385e6c7ee00e6eb325bd96b4ee19bb758762b2d6b8343af08b",
   "physical_metadata_sha256": "8ce42b673cc8c42549cd08defc1e5b814743ad0c486c8b2d60f486af1e2a8ddb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TemperedVeteran.java",
   "java_sha256": "76f39bc32639c7e2d591184341f0bab8c5423a35616d01c3a505ccb7efcd19de",

@@ -4,7 +4,7 @@
   "oracle_id": "53b17c51-a216-484f-80df-3904284df0ea",
   "facts_sha256": "0b75f0553b7bb842eec3928415682f737b5b1cfe61ae29906dab48167a5b9d38",
   "physical_metadata_sha256": "c108121dd9f3fefce47c369839a845a09aa3c24155db7bba778f98d17966de7c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChandrasFiremaw.java",
   "java_sha256": "65d0ffd9d14a313673ec1bc4b654fd3086d420d537db0f8632a930f7ce23589e",

@@ -4,7 +4,7 @@
   "oracle_id": "0b4925d7-e2bb-4b74-a538-80fe759799ad",
   "facts_sha256": "7b8f979e0a77926eb6bfd9b91f11095b60515f5851026c22d3c14a92c0856b9f",
   "physical_metadata_sha256": "6915f3e6a1f155b17d73f19817c40edbb379e4475c792cd12c1d7af255180eb5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MaleficScythe.java",
   "java_sha256": "b4b14b54a879beaff7656ee149fdd3160cdb2ccd906e96308a0e67886286a348",

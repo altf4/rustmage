@@ -4,7 +4,7 @@
   "oracle_id": "adff8c13-8909-47d0-acad-ba63597f2e96",
   "facts_sha256": "1aff9fb3ad9095604a25ab2aa8ac05df32b5abefff0c14f4af1156fdd306f8ae",
   "physical_metadata_sha256": "481937a52d08016f4e88361aa4f1e801529b92617dd9daf9cd3bc5d7c1386f37",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LeafkinAvenger.java",
   "java_sha256": "3b4e032752f8b4eff24118f559b2ea8ec6ff5b1c70b3ffd6a3749b5cf1b98554",

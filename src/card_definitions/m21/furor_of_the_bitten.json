@@ -4,7 +4,7 @@
   "oracle_id": "40be0923-5d57-46fd-84ef-7f1a1fd5da42",
   "facts_sha256": "aac00abb63fe1876340571291139e3d1ab22c5129412fb38889ebd36dadb0994",
   "physical_metadata_sha256": "a659b882dbf26441eed6d3883f79f60d0d25185826a1265fdc5cdf1e9f42f282",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FurorOfTheBitten.java",
   "java_sha256": "439cc956992661b71c1458178963a489c057081587cf3bf776540f2e78c58c0b",

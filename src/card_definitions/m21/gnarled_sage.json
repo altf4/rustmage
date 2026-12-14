@@ -4,7 +4,7 @@
   "oracle_id": "c36d7c2b-204f-432e-b8e2-ffb3ffb49231",
   "facts_sha256": "f35b03e4dd18640293eb16bcdcb74968040dbe530beaa790f0581dfe84432dd8",
   "physical_metadata_sha256": "6d73ead73b9fdbe8340e429cb30d075187c1c6247b3e1911d6dad2e38f7b3f95",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GnarledSage.java",
   "java_sha256": "273729937e3b9e5d69d3992b3d21852c209607deb1af4bf0c4da931d1531f11b",

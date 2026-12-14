@@ -4,7 +4,7 @@
   "oracle_id": "58ad45fc-b625-4484-8d49-ebc42db9040a",
   "facts_sha256": "df7fb5763192cfcedf3c0b97622a8d66daefd36686d6375d4ae9150035ba5b8a",
   "physical_metadata_sha256": "b406bc60431bb7c555dba703697c51a28a96c18fc6b51f28410ffe00cc53b506",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChandraHeartOfFire.java",
   "java_sha256": "a3581fb61b52f38b40ecc995e7c751d4abc1edbde7721311312b2b094d60cef1",

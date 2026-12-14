@@ -4,7 +4,7 @@
   "oracle_id": "b3f6e68e-9490-4719-8d2e-d1ec22a96132",
   "facts_sha256": "38c82b723d917ea92d62d88997623af26a570d073fac7310222bcee4f6d8a923",
   "physical_metadata_sha256": "79b990c812f3858a6c4db2d1cbe403dc94a67cc313e32bf001773abf8c3a3962",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TeferisWavecaster.java",
   "java_sha256": "7a9e47f4217eac5c4765dd7ba1096ae5e5aeb836069a84753407e83b7065166c",

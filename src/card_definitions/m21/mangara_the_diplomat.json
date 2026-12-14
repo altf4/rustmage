@@ -4,7 +4,7 @@
   "oracle_id": "cbcb6d9a-6ae5-4bcd-8013-2b657553764a",
   "facts_sha256": "2373edec5a5b3c6d9867ca54837d40f5ed0c5ef5c0ffe714cfc7587889feff97",
   "physical_metadata_sha256": "aabae4d4c2a41f279a5400064cf6d12223813c155462c29aca0e16622e4bb0e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MangaraTheDiplomat.java",
   "java_sha256": "9704f51103897860f71ca334b6103cb0283ff3e60449a60387e16b77622cd24d",

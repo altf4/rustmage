@@ -4,7 +4,7 @@
   "oracle_id": "3a19a959-ea83-404b-89f7-e5dbf4cb7995",
   "facts_sha256": "c3c7e1955a64cd96d44ad45ff4bb64c3773e9957563b555bdf351bc074333975",
   "physical_metadata_sha256": "c474a2d396e91a29368a5e738af9ed40442674659b88caebe1e108025dd90354",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WakerOfWaves.java",
   "java_sha256": "f65bb7efbe6fd2036c140a4960ec8747c7e20fc206b68027c985b4d1b848c489",

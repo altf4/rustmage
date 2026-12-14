@@ -4,7 +4,7 @@
   "oracle_id": "1d07856b-d9ef-418c-bd06-3888dbcaddf4",
   "facts_sha256": "0451bdbcf5efba7614e42424c685104c704f0092e3c20a7080362d8e0c055d3e",
   "physical_metadata_sha256": "4777be1f7e547d6d74f1fa6e44c9fe80eae33ca3e8eae055bd3a3ad0e5cc2c61",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VodalianArcanist.java",
   "java_sha256": "2985acfbfa6d10525b1740ef9dc641807adf103ffef0d6d2734fdd36adb9e5c7",

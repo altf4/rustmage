@@ -4,7 +4,7 @@
   "oracle_id": "1c9e1f75-73f0-4846-b53f-458a0984b1bb",
   "facts_sha256": "956c20f92f59bf9957469d6dddd201a6ed478d77382df18ea67c38fe9887d706",
   "physical_metadata_sha256": "5ec8a2f54f3bb24ae394872a015e25899d887d93aa8f6eb94b12008b8e195c95",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TeferisAgelessInsight.java",
   "java_sha256": "83759c779ce11845a75aa973ab5512d7ed9f7554efd7ccdc977ae5bef2843f0a",

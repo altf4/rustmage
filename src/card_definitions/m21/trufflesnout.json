@@ -4,7 +4,7 @@
   "oracle_id": "8a15841a-dcb6-454a-b865-43a067f42b4e",
   "facts_sha256": "c03a7b9533a03be6570ff1808e2c4360779d370c06f836919ac9ea967d637d73",
   "physical_metadata_sha256": "0b7c5ce20e327081255dca2323a7fef53e2609a087db048e4d2850dc5a5458f0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/Trufflesnout.java",
   "java_sha256": "7bac638be8bdc53a229012c889525d6f727ca16edb40be974a7877ecf793c1d8",

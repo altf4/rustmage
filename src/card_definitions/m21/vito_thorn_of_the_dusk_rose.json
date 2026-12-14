@@ -4,7 +4,7 @@
   "oracle_id": "7336a541-3ae9-4ab2-acb8-f574c0a5b3a9",
   "facts_sha256": "fd37cc95e9db0374400840946405786ef8fb0f928f9d2d3a197642a08dc2bf2d",
   "physical_metadata_sha256": "6d0e54be982f704c10dad53a8772a80b64a6c6aec79c28de83d3f94ae7ef9364",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VitoThornOfTheDuskRose.java",
   "java_sha256": "7515cee858b0ea0084a11b1ee2b3aadc446f08f86c723cf4295c2bf0c2f784f7",

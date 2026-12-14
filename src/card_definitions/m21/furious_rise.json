@@ -4,7 +4,7 @@
   "oracle_id": "52b3a979-3b93-4441-9237-0c8a754e5523",
   "facts_sha256": "dd6071d9823412ee6dd30227ed34c95a9230658983f49d82eedbcf8a05b09f67",
   "physical_metadata_sha256": "349e24cf2ba0e2c635351b668660d65a9d8243a679789f344e0dad7a6bc5e07a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FuriousRise.java",
   "java_sha256": "523b05c198451a240f60e0fc304f713a77d12cc7ec4342108bf1899405ac539f",

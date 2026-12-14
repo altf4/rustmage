@@ -4,7 +4,7 @@
   "oracle_id": "7240037f-ddea-425e-9824-866e2bb0dc84",
   "facts_sha256": "d452312bf0e67747b4c1ab2f1224118f20260192d5fee912eabd81ed40f96928",
   "physical_metadata_sha256": "6909a792335cce1c5952679309df078698eff0ca561f19eef0665f2d46cf38f9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TeferiTimelessVoyager.java",
   "java_sha256": "1c683f9c685c32384118fa35cd533e37e7a87083195533646866275a1a4469c5",

@@ -4,7 +4,7 @@
   "oracle_id": "e2106eba-15f5-42b5-b797-6582ae94f3de",
   "facts_sha256": "2d75adf6af46c1c4cf299e0a551a724229a0a46b035ddda73e1ca168e4cb3bd3",
   "physical_metadata_sha256": "6957254b61599ffc16b54dc7934803fb29405ddd863a2738dee51d1dce6a7022",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FalconerAdept.java",
   "java_sha256": "4e4bcabc7c34d37fc7a84b4dd6cee3fea8abc4db44840ece6a089c8b2b3b0052",

@@ -4,7 +4,7 @@
   "oracle_id": "7721e800-fba6-4ae7-855e-631b2ecc8d6b",
   "facts_sha256": "01e400802a2f97a47d2495b78d6a7474f10f0c59eb2f5356d68acafa65e24feb",
   "physical_metadata_sha256": "7b954e976962e0cce391e182304c2e56f40b9be29dcfe8cdfd9a558e6863ca41",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChandraFlamesCatalyst.java",
   "java_sha256": "931084a003cfbfdc08471913dde2e18e600f8da66eb509b3e8ab129671522ff2",

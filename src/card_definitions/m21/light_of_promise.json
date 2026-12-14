@@ -4,7 +4,7 @@
   "oracle_id": "64c54c9f-0550-41e2-a44a-5892a199f670",
   "facts_sha256": "1542567d823526a1b2768ba1d1d4dc65444eda116651e66d75c8a67ddbc9d828",
   "physical_metadata_sha256": "acb7989664e056e85effc1b1e97e890c1df52544a21b3ed00e3e8c139ebea8d4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LightOfPromise.java",
   "java_sha256": "1fd168f3fa35aa1de1e33c51ccceaaaa209b1e29928400c5ec2558f8d24ca501",

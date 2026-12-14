@@ -4,7 +4,7 @@
   "oracle_id": "eecb3047-a563-441a-9175-200421981ac3",
   "facts_sha256": "6e22c4fa2a26c4a65e1609950648a54349aaa83d5986937673e898aaedbe2549",
   "physical_metadata_sha256": "30a11a8b38d1f68be2f5e929cd05d141b0649ff473c03aa92362f32360aebd3e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UginTheSpiritDragon.java",
   "java_sha256": "0bcff72d7850ea847fd2ff6f89695b758553202d3cd87e3900a6e974f774d482",

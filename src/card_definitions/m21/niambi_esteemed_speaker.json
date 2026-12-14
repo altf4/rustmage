@@ -4,7 +4,7 @@
   "oracle_id": "91c9dbd8-a8d8-4a4e-8408-3ad92e974d11",
   "facts_sha256": "9b100d3a1cdf4099314f0cee2fa0141bfac291411ba44c4d0c78b47540883d24",
   "physical_metadata_sha256": "6cbce92bf5b5bf2ba966a2547b468de86291b76ee7f51d4a1c2d2167ace08e1a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NiambiEsteemedSpeaker.java",
   "java_sha256": "162542fc290eb5826797b99b0c45583f25de22c0ae29e43110b10e01be44ed81",

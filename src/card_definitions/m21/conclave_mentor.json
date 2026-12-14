@@ -4,7 +4,7 @@
   "oracle_id": "a2fe5937-212c-4e71-8d6e-f408b38100aa",
   "facts_sha256": "6d674eeabd87ba4abdf1da4596d1e1e3804261cd41f1b190e2c344ebd6c3ddaf",
   "physical_metadata_sha256": "b263f52bc37749d899f6be0b3c1eedd85718695fce84194f1a112b8020780ce0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ConclaveMentor.java",
   "java_sha256": "318fee61e4d983f7de850464ac4ce11e21fdafd52663c0e35878001c57b92760",

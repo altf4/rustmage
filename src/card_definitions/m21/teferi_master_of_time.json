@@ -4,7 +4,7 @@
   "oracle_id": "e802fb53-7cf5-46bc-8a0b-f99cf5c20f74",
   "facts_sha256": "005627ee6526b84cd23b7fb57b25e91ae1084c3090cef98e36afb7985aeadee5",
   "physical_metadata_sha256": "7ec4922c62aa059cd01c4fe3eca07359d2909f9b503117448507837359d4f93e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TeferiMasterOfTime.java",
   "java_sha256": "096db8ad44da26efc7add6eb2a3d0ed0da8f20b4d35a1924c99b0731e60e7cd4",

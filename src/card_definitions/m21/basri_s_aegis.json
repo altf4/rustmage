@@ -4,7 +4,7 @@
   "oracle_id": "9825dab8-ca1a-44ea-b1d7-77c66f00351f",
   "facts_sha256": "1800811d8ac98e61557006ba91d6b804766d15104fe3462a699bb174072bb763",
   "physical_metadata_sha256": "6f6e65e6426d235762be305523d9f4e135457bfff2fa8fb25c3f3067ffe36962",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BasrisAegis.java",
   "java_sha256": "29ef615bc6d8ce4646ebe862fda061231395afa13242bf557cf0a944c50acd94",

@@ -4,7 +4,7 @@
   "oracle_id": "1306c72f-fc6b-470b-a95e-0364e0e30ac7",
   "facts_sha256": "f5d3d85744adc88b466a427d9f55eaa585e67bfb3158c28387e55047bfd652f3",
   "physical_metadata_sha256": "0dc811c98f26217ebd6ef60db9a3dffd76fc338243d99f561f99c4160f4f75a6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SparkhunterMasticore.java",
   "java_sha256": "f4c0126fd08af179b0a5fb0568ee8add85d63df33d0322dfb7fc510d74324b9d",

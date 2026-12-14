@@ -4,7 +4,7 @@
   "oracle_id": "595f1dee-8c3b-44a6-9e71-a4bb4334b309",
   "facts_sha256": "395ae2b4dd7b7d32db9af3b0f794f2ffefbe271dc92e8b5212663a6daa605407",
   "physical_metadata_sha256": "9d96222c113d701f62502f1421005c5d7ef84e46c69ef4398a7ffaa1885066ba",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LilianasScrounger.java",
   "java_sha256": "6ad34c3a117a4228316cbcde511fc63c5ee5f78bbdb6907cc737385511593cc2",

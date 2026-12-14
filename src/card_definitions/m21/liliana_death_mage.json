@@ -4,7 +4,7 @@
   "oracle_id": "d654dd73-763d-4dfb-a30f-a058fd7f27a6",
   "facts_sha256": "a07ee074cd01ef08d7022da576b85b8bc3d82eafdfb7d033995d7399ad32cf26",
   "physical_metadata_sha256": "12690cd08bbf9c92755e6cbc993bee2d28527aab44f8856a4e3e7215e46f4308",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LilianaDeathMage.java",
   "java_sha256": "79d15c4b5478fac03de3933c6475bbdaf5333fd238ec26269bd6f7438f696ed8",

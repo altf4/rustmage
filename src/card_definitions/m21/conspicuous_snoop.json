@@ -4,7 +4,7 @@
   "oracle_id": "f5d1bd3c-0e65-4999-a810-881b2389b40e",
   "facts_sha256": "1c9e6e36af7fe373e9e66881185964023141afd273d5fce03e59803194857dca",
   "physical_metadata_sha256": "7bf9cb5ff00ec57cb14fe708aaba24899aeda118fe08ebb68dd1b08c89a8faec",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ConspicuousSnoop.java",
   "java_sha256": "31c480b05c9f9f8bfe369be6c0b88196a34cf33573ac939e6dd5559489ba246a",

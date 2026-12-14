@@ -4,7 +4,7 @@
   "oracle_id": "e0df8e2a-96d2-4e4d-b065-aa2e162abbfe",
   "facts_sha256": "bb86d5bb6ac427ce5b03bf3b6e197c1e0fcc655fa62999f85c54c3ab912cc37d",
   "physical_metadata_sha256": "b1c8d51e17eca1793e5c6313a74d12f4343976205956c0f8546e77f7a249335e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LilianaWakerOfTheDead.java",
   "java_sha256": "47b5ecf13eabf6cad3d20d91c547fedfc614ecef9f2688fd0f253803854b7851",

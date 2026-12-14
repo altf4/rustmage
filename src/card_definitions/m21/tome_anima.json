@@ -4,7 +4,7 @@
   "oracle_id": "e4a68bb3-5a79-4764-8223-acddd16fb660",
   "facts_sha256": "0063bb3a788d9c471647ced40ed3634867ced2b27919d25347f971d48092fecf",
   "physical_metadata_sha256": "d27a3f6515b40b66b201a9d072ab702d0004f6e2feace6492511d1dfce40561c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TomeAnima.java",
   "java_sha256": "97c29c103886b421a0320ee205935187eda2d11d0a8e2252cb7fdd637643cb1f",

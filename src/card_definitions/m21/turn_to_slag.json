@@ -4,7 +4,7 @@
   "oracle_id": "4339f621-8502-4433-a37a-654591ca1b43",
   "facts_sha256": "b143c3998fdf1465f4a8ab4d11fd59e22a330aa1c78b519f62a69ad66826eee6",
   "physical_metadata_sha256": "66d285f45a5b515f8ed7a4defc1873537657fcff194f299c6d20bb944958e689",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TurnToSlag.java",
   "java_sha256": "a624f04673c4938fd90e109aec6012977878bee624e43b5538cfa47926763967",

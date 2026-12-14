@@ -4,7 +4,7 @@
   "oracle_id": "56148ae7-a9df-4771-8d53-d9ffb815c884",
   "facts_sha256": "e3bf150633f0a4e16d0c4ca5547650af4755ea8ff314ac524f546d216a87ea51",
   "physical_metadata_sha256": "497627670226585790bf82c8da7f240fe3e0dffca0ed6af52ef46785cdf59a1d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SublimeEpiphany.java",
   "java_sha256": "7439e8ec9e44d756c5e69d20abac829b29ebc967f2ac5288a13a6b2c3d295e50",

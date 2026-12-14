@@ -4,7 +4,7 @@
   "oracle_id": "05f0feb6-6783-49fd-acf6-68b44aaff846",
   "facts_sha256": "ff0f3b3d82d4cbf01410cb98c28425d078ed673e196dc4fd076794c48566d0f8",
   "physical_metadata_sha256": "e263c6e4db0004424c863139e66fecde9edbf430663bcee0873b0b979f548291",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FelineSovereign.java",
   "java_sha256": "ace2ff611cd24e9011a0735a85fc1d93e112f3f594541dfeaf85b965c20940dc",

@@ -4,7 +4,7 @@
   "oracle_id": "d4911e00-eed1-4c8c-8779-8a3f9406ead7",
   "facts_sha256": "e3536e7077ff8822abcc33296713a39983ab91b2a606cd2c4707502724b13ab3",
   "physical_metadata_sha256": "09d4eb02856dc85b6cf20da5aafeac9b26631628998472836c516574c4ba9b7b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GarruksWarsteed.java",
   "java_sha256": "957a85ea11e1e801b95d843558ba6bb36b14c93207713f80d514e93539dd4e83",

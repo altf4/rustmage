@@ -4,7 +4,7 @@
   "oracle_id": "ea43fd04-e9fa-42fb-ba20-22dcc21c6c43",
   "facts_sha256": "e049e40b122e1e56daf5bfdbce3e9c1013fbd5ff7cfa36e7a822ad6d012d2d81",
   "physical_metadata_sha256": "437f65ab3e1f5e945074bd8b23b00ce536ea3db7bb3ace700d14f2a1b6973236",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StormwingEntity.java",
   "java_sha256": "537be3785da89410f3f1fc860141e8eec131c7a760e06b7a1d2f7e62c5e97537",

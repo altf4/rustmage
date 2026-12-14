@@ -4,7 +4,7 @@
   "oracle_id": "42d7ec93-0943-43e2-9b65-b7edc3349410",
   "facts_sha256": "6bf5bef4666d6380b6491fa370c54962837e7c99683468f378eb5744a0ee3553",
   "physical_metadata_sha256": "db1549564d0c307acf8c0ed6a0cc09f90f2c765cd62d6d290e0a6d16468b53ff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GadrakTheCrownScourge.java",
   "java_sha256": "a76fe974d332700ee5682b39f4a8c300ea9282bc01c3c17129471c276d9973d1",

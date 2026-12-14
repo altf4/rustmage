@@ -4,7 +4,7 @@
   "oracle_id": "7b428e94-8428-455f-b555-f648fcdd2127",
   "facts_sha256": "4a81f832150826107ca30df9e6e0807cc2978fb24be582f8b0320260e9239aa8",
   "physical_metadata_sha256": "7daa687050e109420b8113190506ec7c5f1fe9a20009fb1533b9adaf9f9fa8d9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HuntersEdge.java",
   "java_sha256": "021a2e217b884cef32a6e9d8e885d7f9f875911a85c5a655dd646aa5a66f755d",

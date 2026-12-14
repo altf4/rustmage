@@ -4,7 +4,7 @@
   "oracle_id": "58f5bbd2-b876-4eb9-aa79-f4d3511961e0",
   "facts_sha256": "2acdb3253849dab63632a0f36ec8f994fd7619ded8229882811d6e8e5b08b387",
   "physical_metadata_sha256": "a5bc68ed5806983703553d61ad21d0edc64323c1508291a2f335937da0b7d251",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HavocJester.java",
   "java_sha256": "b48eb64db0aeefa64058393e457b32e63ccf545fb2010dae3b8796b047a22b32",

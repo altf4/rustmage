@@ -4,7 +4,7 @@
   "oracle_id": "3fc640dd-6292-4d36-82fb-bd366bc00bd3",
   "facts_sha256": "20d5018eb3f72f1524c98dff672bb847f1d946d098b47a61ec59a30bfc0d9a87",
   "physical_metadata_sha256": "1d143f23678900d7b5070ec6378394425966fe7bb03cf2d240646019edd6ba9d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InfernalScarring.java",
   "java_sha256": "301bf0f23d98182521f7e8bd2b7010c060b8eb2a67232fa24bec799f2520ea86",

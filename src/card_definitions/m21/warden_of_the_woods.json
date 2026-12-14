@@ -4,7 +4,7 @@
   "oracle_id": "c8c6924e-9af8-4212-be28-b0b4eaa4c7d8",
   "facts_sha256": "f1b1429357dc6075ca8d9367cca42577a861c79032d0e11e771aa941b63e7ebc",
   "physical_metadata_sha256": "db16b23b8e656dda22b7e059b0a27bfe3d526433e4a022fc36f3d7929fc7d08f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WardenOfTheWoods.java",
   "java_sha256": "0fae00b092508c6bc696c2d891e44069b341b2a62d048ff6afa0bbb9a51ce155",

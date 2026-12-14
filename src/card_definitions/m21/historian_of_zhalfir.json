@@ -4,7 +4,7 @@
   "oracle_id": "87e9065d-814a-47fa-9e92-19fb6fd6d78c",
   "facts_sha256": "e44bbe41846a5f2892c173f6db6c98ec7e8d9f34d644eb957fb389541d2ce22a",
   "physical_metadata_sha256": "8dad3137ed5f9c57fd4c1f57884385940e3792ed1a0838ea0b916dde48dd8f5f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HistorianOfZhalfir.java",
   "java_sha256": "6b9e4effbcfc0d543d1d76c917f153b7829971521b3e615a210d80382fa15ef2",

@@ -4,7 +4,7 @@
   "oracle_id": "fe168bf1-f626-460c-890b-1ce758af01fc",
   "facts_sha256": "ea6c94beae2334df13b0367c6b1c1658f34bf0dda62ffb2940f088e06a4161c5",
   "physical_metadata_sha256": "5051d07a9494961018dd551fdaf7e37248d0027df53bc5d8b747bb5d27588dc8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GhostlyPilferer.java",
   "java_sha256": "fcf943e0b705f372c58d0d5fbfbdbb97656b8a9e5a817b807682f9926a6830ac",

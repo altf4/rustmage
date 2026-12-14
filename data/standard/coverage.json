@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "6c279f810f73613d211c835ad7e9ff93c4c7a5cf2c21428908bc68c296255c33",
+  "catalogue_version": "5757bd78e7afd5aed8a1db84dc511158e382a709863b5709895918990ab8d688",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8833,
+  "implemented_total": 8896,
   "token_definitions": 348,
   "emblem_definitions": 36,
   "adventure_definitions": 75,
@@ -69482,8 +69482,8 @@
     {
       "name": "Ugin, the Spirit Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/ugin_the_spirit_dragon.rs",
       "set": "m21"
     },
@@ -69618,8 +69618,8 @@
     {
       "name": "Falconer Adept",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/falconer_adept.rs",
       "set": "m21"
     },
@@ -69674,8 +69674,8 @@
     {
       "name": "Light of Promise",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/light_of_promise.rs",
       "set": "m21"
     },
@@ -69690,8 +69690,8 @@
     {
       "name": "Mangara, the Diplomat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/mangara_the_diplomat.rs",
       "set": "m21"
     },
@@ -69738,8 +69738,8 @@
     {
       "name": "Seasoned Hallowblade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/seasoned_hallowblade.rs",
       "set": "m21"
     },
@@ -69794,8 +69794,8 @@
     {
       "name": "Tempered Veteran",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/tempered_veteran.rs",
       "set": "m21"
     },
@@ -69818,8 +69818,8 @@
     {
       "name": "Warded Battlements",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/warded_battlements.rs",
       "set": "m21"
     },
@@ -69874,8 +69874,8 @@
     {
       "name": "Ghostly Pilferer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/ghostly_pilferer.rs",
       "set": "m21"
     },
@@ -70026,32 +70026,32 @@
     {
       "name": "Stormwing Entity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/stormwing_entity.rs",
       "set": "m21"
     },
     {
       "name": "Sublime Epiphany",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/sublime_epiphany.rs",
       "set": "m21"
     },
     {
       "name": "Teferi, Master of Time",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/teferi_master_of_time.rs",
       "set": "m21"
     },
     {
       "name": "Teferi's Ageless Insight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/teferi_s_ageless_insight.rs",
       "set": "m21"
     },
@@ -70074,48 +70074,48 @@
     {
       "name": "Tide Skimmer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/tide_skimmer.rs",
       "set": "m21"
     },
     {
       "name": "Tolarian Kraken",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/tolarian_kraken.rs",
       "set": "m21"
     },
     {
       "name": "Tome Anima",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/tome_anima.rs",
       "set": "m21"
     },
     {
       "name": "Unsubstantiate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/unsubstantiate.rs",
       "set": "m21"
     },
     {
       "name": "Vodalian Arcanist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/vodalian_arcanist.rs",
       "set": "m21"
     },
     {
       "name": "Waker of Waves",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/waker_of_waves.rs",
       "set": "m21"
     },
@@ -70242,8 +70242,8 @@
     {
       "name": "Goremand",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/goremand.rs",
       "set": "m21"
     },
@@ -70266,16 +70266,16 @@
     {
       "name": "Hooded Blightfang",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/hooded_blightfang.rs",
       "set": "m21"
     },
     {
       "name": "Infernal Scarring",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/infernal_scarring.rs",
       "set": "m21"
     },
@@ -70290,16 +70290,16 @@
     {
       "name": "Kitesail Freebooter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/kitesail_freebooter.rs",
       "set": "m21"
     },
     {
       "name": "Liliana, Waker of the Dead",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/liliana_waker_of_the_dead.rs",
       "set": "m21"
     },
@@ -70330,8 +70330,8 @@
     {
       "name": "Malefic Scythe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/malefic_scythe.rs",
       "set": "m21"
     },
@@ -70402,16 +70402,16 @@
     {
       "name": "Thieves' Guild Enforcer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/thieves_guild_enforcer.rs",
       "set": "m21"
     },
     {
       "name": "Vito, Thorn of the Dusk Rose",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/vito_thorn_of_the_dusk_rose.rs",
       "set": "m21"
     },
@@ -70466,8 +70466,8 @@
     {
       "name": "Chandra, Heart of Fire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/chandra_heart_of_fire.rs",
       "set": "m21"
     },
@@ -70498,8 +70498,8 @@
     {
       "name": "Conspicuous Snoop",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/conspicuous_snoop.rs",
       "set": "m21"
     },
@@ -70522,32 +70522,32 @@
     {
       "name": "Fiery Emancipation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/fiery_emancipation.rs",
       "set": "m21"
     },
     {
       "name": "Furious Rise",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/furious_rise.rs",
       "set": "m21"
     },
     {
       "name": "Furor of the Bitten",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/furor_of_the_bitten.rs",
       "set": "m21"
     },
     {
       "name": "Gadrak, the Crown-Scourge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/gadrak_the_crown_scourge.rs",
       "set": "m21"
     },
@@ -70570,8 +70570,8 @@
     {
       "name": "Havoc Jester",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/havoc_jester.rs",
       "set": "m21"
     },
@@ -70602,8 +70602,8 @@
     {
       "name": "Kinetic Augur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/kinetic_augur.rs",
       "set": "m21"
     },
@@ -70650,8 +70650,8 @@
     {
       "name": "Subira, Tulzidi Caravanner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/subira_tulzidi_caravanner.rs",
       "set": "m21"
     },
@@ -70674,8 +70674,8 @@
     {
       "name": "Turn to Slag",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/turn_to_slag.rs",
       "set": "m21"
     },
@@ -70706,8 +70706,8 @@
     {
       "name": "Volcanic Salvo",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/volcanic_salvo.rs",
       "set": "m21"
     },
@@ -70754,8 +70754,8 @@
     {
       "name": "Drowsing Tyrannodon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/drowsing_tyrannodon.rs",
       "set": "m21"
     },
@@ -70770,8 +70770,8 @@
     {
       "name": "Feline Sovereign",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/feline_sovereign.rs",
       "set": "m21"
     },
@@ -70786,8 +70786,8 @@
     {
       "name": "Garruk, Unleashed",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/garruk_unleashed.rs",
       "set": "m21"
     },
@@ -70802,16 +70802,16 @@
     {
       "name": "Garruk's Harbinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/garruk_s_harbinger.rs",
       "set": "m21"
     },
     {
       "name": "Gnarled Sage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/gnarled_sage.rs",
       "set": "m21"
     },
@@ -70826,8 +70826,8 @@
     {
       "name": "Hunter's Edge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/hunter_s_edge.rs",
       "set": "m21"
     },
@@ -70842,8 +70842,8 @@
     {
       "name": "Jolrael, Mwonvuli Recluse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/jolrael_mwonvuli_recluse.rs",
       "set": "m21"
     },
@@ -70962,16 +70962,16 @@
     {
       "name": "Trufflesnout",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/trufflesnout.rs",
       "set": "m21"
     },
     {
       "name": "Warden of the Woods",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/warden_of_the_woods.rs",
       "set": "m21"
     },
@@ -70986,8 +70986,8 @@
     {
       "name": "Conclave Mentor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/conclave_mentor.rs",
       "set": "m21"
     },
@@ -71002,8 +71002,8 @@
     {
       "name": "Experimental Overload",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/experimental_overload.rs",
       "set": "m21"
     },
@@ -71018,8 +71018,8 @@
     {
       "name": "Leafkin Avenger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/leafkin_avenger.rs",
       "set": "m21"
     },
@@ -71034,8 +71034,8 @@
     {
       "name": "Niambi, Esteemed Speaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/niambi_esteemed_speaker.rs",
       "set": "m21"
     },
@@ -71074,8 +71074,8 @@
     {
       "name": "Watcher of the Spheres",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/watcher_of_the_spheres.rs",
       "set": "m21"
     },
@@ -71154,8 +71154,8 @@
     {
       "name": "Sparkhunter Masticore",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/sparkhunter_masticore.rs",
       "set": "m21"
     },
@@ -71210,8 +71210,8 @@
     {
       "name": "Basri's Aegis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/basri_s_aegis.rs",
       "set": "m21"
     },
@@ -71226,16 +71226,16 @@
     {
       "name": "Teferi, Timeless Voyager",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/teferi_timeless_voyager.rs",
       "set": "m21"
     },
     {
       "name": "Historian of Zhalfir",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/historian_of_zhalfir.rs",
       "set": "m21"
     },
@@ -71250,32 +71250,32 @@
     {
       "name": "Teferi's Wavecaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/teferi_s_wavecaster.rs",
       "set": "m21"
     },
     {
       "name": "Liliana, Death Mage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/liliana_death_mage.rs",
       "set": "m21"
     },
     {
       "name": "Liliana's Scorn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/liliana_s_scorn.rs",
       "set": "m21"
     },
     {
       "name": "Liliana's Scrounger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/liliana_s_scrounger.rs",
       "set": "m21"
     },
@@ -71290,16 +71290,16 @@
     {
       "name": "Chandra, Flame's Catalyst",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/chandra_flame_s_catalyst.rs",
       "set": "m21"
     },
     {
       "name": "Chandra's Firemaw",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/chandra_s_firemaw.rs",
       "set": "m21"
     },
@@ -71322,16 +71322,16 @@
     {
       "name": "Garruk, Savage Herald",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/garruk_savage_herald.rs",
       "set": "m21"
     },
     {
       "name": "Garruk's Warsteed",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/garruk_s_warsteed.rs",
       "set": "m21"
     },

@@ -4,7 +4,7 @@
   "oracle_id": "32ea6b1c-d48e-4663-ad5c-d7f4a85450af",
   "facts_sha256": "87f88e20d5a7ba1a206e8af263aeb353e3dfd80bd286bb1584606731ac3a4938",
   "physical_metadata_sha256": "67e807cd501968caebc08e46931635d511fa5b675694fdc85f44a2797a5bd64d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GarrukUnleashed.java",
   "java_sha256": "46d54fb7e09faeade9bd9b7b6abd605d91d5964692989f5bdf0f624843e93593",

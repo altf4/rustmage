@@ -4,7 +4,7 @@
   "oracle_id": "84c0db59-255d-41af-a3d4-3f3548f1195f",
   "facts_sha256": "b4b3c5298132e285b80bfba3248e3bb0ac7d3465d763f12cf0d02d402c5d90e2",
   "physical_metadata_sha256": "840f97b81aed36a3a48b70290b1d99d01723ec05439877d892fbaaf0ac8eaba7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThievesGuildEnforcer.java",
   "java_sha256": "32537b3aa7da81f9b4ab2cbd1926020b3e4fbaca150c413fdeeb20f16897f524",
