@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "5d8fc8c1cb06a1238cbb0f6277ba1f14c93dcf02976db5fb480c0c472d575c37",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/GrakmawSkyclaveRavagerHydraToken.java",
   "java_sha256": "97f261481e6090442106b71d5db9cbba708030cdee5c23709555648c650cdec1",

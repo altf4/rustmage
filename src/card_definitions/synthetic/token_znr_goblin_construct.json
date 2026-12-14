@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "265203870dfbb2bd6bec6e8dc4f50c5b8dd9c7f9f89619bb4240fd9cbff0715d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/RelicRobberToken.java",
   "java_sha256": "f39e0e7d94f6fd06c34be6755960640b8b1e7ca99ad550cd44290d59d5ab2cf0",

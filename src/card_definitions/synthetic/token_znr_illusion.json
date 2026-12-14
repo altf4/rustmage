@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "d094dfc5863e5b1eb36d17ec7153fb1c296b079328283e75fcd2d76803cefa9f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/CustomIllusionToken.java",
   "java_sha256": "34932e97f51bff999af21074bc84c28cc9482ede34c7c9dfb23bc5db6da3cbfb",

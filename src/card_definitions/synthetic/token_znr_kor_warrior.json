@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "c7a27c7cd60282b2cc90db4f5e265cdc961c18102bb5f3d8a8283869ba6eb2ea",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/KorWarriorToken.java",
   "java_sha256": "3330c5ea67124cabb3d8794addc4578ade217d1ad9bfa837105a22cb5ee1c995",
