@@ -1485,6 +1485,7 @@ impl Game {
         let mut counters = before.card.enters_counters();
         if let Some(loyalty) = before
             .copy_recipe
+            .filter(|recipe| recipe.kinds() & 64 != 0)
             .and_then(|recipe| recipe.starting_loyalty)
         {
             counters.loyalty = loyalty;

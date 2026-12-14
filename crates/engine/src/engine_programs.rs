@@ -12136,7 +12136,7 @@ impl Game {
                             remove_legendary: nonlegendary,
                             ..CopyExceptions::NONE
                         });
-                        recipe.starting_loyalty = Some(loyalty);
+                        recipe.starting_loyalty = (recipe.kinds() & 64 != 0).then_some(loyalty);
                         self.stage_copy_creation(item.controller, recipe, 1);
                     }
                 }
