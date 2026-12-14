@@ -219,9 +219,9 @@ const EXILE_OBSERVER: CardRules = CardRules {
 #[test]
 fn one_exile_event_includes_both_graveyards_and_the_battlefield_observer_itself() {
     let p = Player::P0;
+    let opt = Card::from_name("Opt").unwrap();
     let observer = Card::from_name("Grizzly Bears").unwrap();
-    let _rules =
-        fixture_rules::activate(&[(Card::Opt, &MIXED_ZONE_EXILE), (observer, &EXILE_OBSERVER)]);
+    let _rules = fixture_rules::activate(&[(opt, &MIXED_ZONE_EXILE), (observer, &EXILE_OBSERVER)]);
     let mut game = scenario(p);
     let walker = put(&mut game, p, "Tyvar, Jubilant Brawler", Zone::Hand);
     cast(&mut game, walker, None);
@@ -240,7 +240,7 @@ fn one_exile_event_includes_both_graveyards_and_the_battlefield_observer_itself(
     let land = put(&mut game, p, "Forest", Zone::Battlefield);
     let instant = spawn(&mut game, p.other(), Card::Shock, Zone::Graveyard);
     let held = put(&mut game, p.other(), "Mistwalker", Zone::Hand);
-    let source = spawn(&mut game, p, Card::Opt, Zone::Hand);
+    let source = spawn(&mut game, p, opt, Zone::Hand);
     cast(&mut game, source, None);
     settle(&mut game);
     for id in [walker, watcher, other_creature, own_dead, other_dead] {
@@ -336,13 +336,14 @@ fn zero_x_allows_no_target_or_a_single_zero_mana_creature() {
 #[test]
 fn x_is_an_individual_ceiling_and_only_surviving_original_graveyard_targets_return() {
     let p = Player::P0;
+    let opt = Card::from_name("Opt").unwrap();
     let awakening = Card::from_name("Exsanguinate").unwrap();
     let observer = Card::from_name("Short Bow").unwrap();
     let _rules = fixture_rules::activate(&[
         (awakening, &AWAKEN),
         (observer, &ENTRY_OBSERVER),
         (Card::Shock, &GRAVE_EXILE),
-        (Card::Opt, &UNEXILE),
+        (opt, &UNEXILE),
     ]);
     let mut game = scenario(p);
     spawn(&mut game, p, observer, Zone::Battlefield);
@@ -354,7 +355,7 @@ fn x_is_an_individual_ceiling_and_only_surviving_original_graveyard_targets_retu
     let other = put(&mut game, p.other(), "Mistwalker", Zone::Graveyard);
     let source = spawn(&mut game, p, awakening, Zone::Hand);
     let exile = spawn(&mut game, p.other(), Card::Shock, Zone::Hand);
-    let restore = spawn(&mut game, p, Card::Opt, Zone::Hand);
+    let restore = spawn(&mut game, p, opt, Zone::Hand);
     act(&mut game, Action::AnnounceCast { card: source });
     replay(&mut game, Action::ChooseX { value: 3 });
     reject(&mut game, target(over));
@@ -401,8 +402,9 @@ const COPY: CardRules = CardRules {
 #[test]
 fn a_copy_keeps_its_x_and_cannot_finish_new_targets_with_a_repeated_mana_value() {
     let p = Player::P0;
+    let opt = Card::from_name("Opt").unwrap();
     let awakening = Card::from_name("Exsanguinate").unwrap();
-    let _rules = fixture_rules::activate(&[(awakening, &AWAKEN), (Card::Opt, &COPY)]);
+    let _rules = fixture_rules::activate(&[(awakening, &AWAKEN), (opt, &COPY)]);
     let mut game = scenario(p);
     let one = put(&mut game, p, "Llanowar Elves", Zone::Graveyard);
     let another_one = put(&mut game, p, "Llanowar Elves", Zone::Graveyard);
@@ -410,7 +412,7 @@ fn a_copy_keeps_its_x_and_cannot_finish_new_targets_with_a_repeated_mana_value()
     let another_two = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
     let three = put(&mut game, p, "Mistwalker", Zone::Graveyard);
     let source = spawn(&mut game, p, awakening, Zone::Hand);
-    let copier = spawn(&mut game, p, Card::Opt, Zone::Hand);
+    let copier = spawn(&mut game, p, opt, Zone::Hand);
     act(&mut game, Action::AnnounceCast { card: source });
     act(&mut game, Action::ChooseX { value: 2 });
     act(&mut game, target(one));

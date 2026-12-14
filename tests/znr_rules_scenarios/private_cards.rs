@@ -38,7 +38,7 @@ const LAND_LIMIT: CardRules = CardRules {
 };
 const COUNTERED_ENTRANT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    enters: Counters {
+    enters: InitialCounters {
         plus_one: 1,
         ..CardRules::EMPTY.enters
     },
