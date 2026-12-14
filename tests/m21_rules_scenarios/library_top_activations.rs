@@ -817,23 +817,44 @@ fn a_bottom_only_choice_shares_the_top_draw_with_its_actual_witnesses() {
 fn a_no_match_transformation_shuffle_replaces_old_top_knowledge() {
     let player = Player::P0;
     let opponent = player.other();
-    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP)]);
-    for continuous in [false, true] {
+    let draw = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP), (draw, &DRAW_ONE)]);
+    for (singleton, continuous, witnessed_before) in [
+        (false, false, true),
+        (false, true, true),
+        (true, false, true),
+        (true, false, false),
+        (true, true, true),
+    ] {
         let mut game = scenario(player);
-        let top = spawn(&mut game, player, Card::Island, Zone::Library);
-        let snoop = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
-        let other = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
-        if !continuous {
-            let remove = spawn(&mut game, player, Card::Shock, Zone::Hand);
-            cast(&mut game, remove, Some(Target::Card(snoop)));
-            settle(&mut game);
+        if singleton {
+            while let Some(card) = game.top_library_card(player) {
+                game.move_object(card, Zone::Graveyard);
+            }
         }
+        let top = spawn(&mut game, player, Card::Island, Zone::Library);
+        if witnessed_before {
+            let snoop = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+            if !continuous {
+                let remove = spawn(&mut game, player, Card::Shock, Zone::Hand);
+                cast(&mut game, remove, Some(Target::Card(snoop)));
+                settle(&mut game);
+            }
+        }
+        let other = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+        let known = game.object_ref(top);
         assert_eq!(
-            game.observe(opponent).known_library_top[player.index()]
-                .unwrap()
-                .object,
-            game.object_ref(top)
+            game.observe(opponent).known_library_top[player.index()].map(|top| top.object),
+            witnessed_before.then_some(known)
         );
+        if singleton {
+            let mut generic = game.clone();
+            generic.shuffle_library_cards(player);
+            assert_eq!(
+                generic.observe(opponent).known_library_top[player.index()].map(|top| top.object),
+                witnessed_before.then_some(known)
+            );
+        }
 
         let spell = put(&mut game, player, "Chaotic Transformation", Zone::Hand);
         act(&mut game, Action::AnnounceCast { card: spell });
@@ -858,6 +879,24 @@ fn a_no_match_transformation_shuffle_replaces_old_top_knowledge() {
         let actual = game
             .top_library_card(player)
             .map(|top| game.object_ref(top));
-        assert_eq!(seen, if continuous { actual } else { None });
+        assert_eq!(
+            seen,
+            if continuous || singleton {
+                actual
+            } else {
+                None
+            }
+        );
+        if singleton {
+            assert_eq!(seen, Some(known));
+            let draw = spawn(&mut game, player, draw, Zone::Hand);
+            cast(&mut game, draw, None);
+            settle(&mut game);
+            assert!(
+                game.observe(opponent)
+                    .known_hand
+                    .contains(&game.object_ref(top))
+            );
+        }
     }
 }

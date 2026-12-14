@@ -12181,6 +12181,10 @@ impl Game {
 
     fn shuffle_library_except(&mut self, p: Player, held: &[CardId]) {
         if held.is_empty() {
+            // Zero or one physical card cannot acquire an unknown order.
+            if self.library_card_position(p, 1).is_none() {
+                return;
+            }
             self.forget_library_top(p);
         } else {
             self.library_top_changed(p);
