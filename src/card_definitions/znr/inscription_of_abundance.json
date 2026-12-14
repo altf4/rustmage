@@ -4,7 +4,7 @@
   "oracle_id": "a5e28749-18ea-4a2b-b7d9-905cf2913d4e",
   "facts_sha256": "09434f9c93d7753f4aea385e8295a033a7037d94026c26581c114097ccc36da7",
   "physical_metadata_sha256": "7acf1fc4d9e43e98e87499641fd0f40fff12ba61436bb01cb4a776d62c2583cf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InscriptionOfAbundance.java",
   "java_sha256": "313eb07580196743d61a347bc2c9028b4439ccb9a754be40d94c8dec72c70bbd",
