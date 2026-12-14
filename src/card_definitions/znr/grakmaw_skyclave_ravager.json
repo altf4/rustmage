@@ -4,7 +4,7 @@
   "oracle_id": "9c93acf3-d3da-4b4b-947f-ec8fc99d0d34",
   "facts_sha256": "53b13954d236f7f5593c4ee7bc7f414b20a889c5bb249f51411eeec71234b296",
   "physical_metadata_sha256": "1efaa7a7b31a186b90d3228a6d764f3892311a1d1204bb39908edde23d5b7ff4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GrakmawSkyclaveRavager.java",
   "java_sha256": "2585f14caea1f794ff14885a182dcad88efcdb6b1380fb7bf85a756a7ea76ad4",

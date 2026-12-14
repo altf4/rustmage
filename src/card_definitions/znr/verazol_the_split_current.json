@@ -4,7 +4,7 @@
   "oracle_id": "d85e5398-fa97-4bcd-8b93-008f3f435e22",
   "facts_sha256": "3eaef0cf78121a68595448b2a9c6fbda283e94ee5bb10d5695f3a5ee5aa20eec",
   "physical_metadata_sha256": "ad06208ae2182c0af5f2ca37d1b7db9d7cac10d036c3af7bef86db361b13426c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VerazolTheSplitCurrent.java",
   "java_sha256": "014530eec91b6a4fb2c8b438399be27d4038f90fc1e9ec186fdf9ade98ab59d5",

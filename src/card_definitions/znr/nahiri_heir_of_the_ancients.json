@@ -4,7 +4,7 @@
   "oracle_id": "39bbc4cf-53fe-47dd-8ba3-1a59b1fa7dd1",
   "facts_sha256": "741a3454cb0e9e919e18ca9af8133bd9fc507406538cbfd6df54a7a0324364e7",
   "physical_metadata_sha256": "a6a1ede05eff9ac61825badc0a54526f0fc1c4b7fb498fd3df5bfeb16f1ee241",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NahiriHeirOfTheAncients.java",
   "java_sha256": "349d23aed3074433eea761318b517dd131f6485e0dd61478ea58bec71c5d04d5",

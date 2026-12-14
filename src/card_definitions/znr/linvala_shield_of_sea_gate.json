@@ -4,7 +4,7 @@
   "oracle_id": "afd8ff3e-1d57-4fc5-91dc-1a8400c98787",
   "facts_sha256": "66fd50157ab31237ecceb76f403e553bc4baa27dfd621ecf67e38cc362542730",
   "physical_metadata_sha256": "26d563091dff71d0c77195d8e4cb67703c933c88f5630131d69c4d77a61e0a7a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LinvalaShieldOfSeaGate.java",
   "java_sha256": "7f8cbe3233442d6aa95c1ab2031c543f6a5486eb0065a2ade1b17f570c09c246",

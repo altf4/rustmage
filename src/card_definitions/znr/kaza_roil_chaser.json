@@ -4,7 +4,7 @@
   "oracle_id": "0b8517c0-0441-4fd9-99ec-2274e57c3cb6",
   "facts_sha256": "20768cb05863f5b5f9fe8607f6ba99df8d8c5d0e55fb36e3d331536dbb0e9f7a",
   "physical_metadata_sha256": "795b9f9ac88fd66686c54ad2c9fc632cc3632634e91c612a810fa6c7545ba1e8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KazaRoilChaser.java",
   "java_sha256": "5c7231f8b884b647c8bd8923202d0b02d9315fad4efd690393abd4c05993d02e",

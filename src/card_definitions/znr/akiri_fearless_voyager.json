@@ -4,7 +4,7 @@
   "oracle_id": "c03ae426-2536-4c20-a73a-a24e816f76b0",
   "facts_sha256": "d3c30c5ab5df4ddeac741424cdbae63cb7f788bcead3dc01c47a30fb9b2470ea",
   "physical_metadata_sha256": "ac97df8d18f1a44004acdae7f67f7f0e5710dfcd88e1b285bc0e1e04d2142024",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AkiriFearlessVoyager.java",
   "java_sha256": "a9ce96e1dbc70f56bdd3a6d41e089c872f2021abe4ea2c8e08574590f905d6cf",

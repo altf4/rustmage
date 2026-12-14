@@ -4,7 +4,7 @@
   "oracle_id": "f3e0aaa1-f624-4dc7-a425-7dbf27cba1ce",
   "facts_sha256": "ac5462c3ba478883c2f79c118e01b574bfd430bce0c7cb27b059788d907f5ef1",
   "physical_metadata_sha256": "e68ac448ce014540e34073e4a5ea185bf1faa493430124285ce4ec6bde75f801",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RavagersMace.java",
   "java_sha256": "15775894790687e135dcf7aaf4547f79049d305a45ef2dd263f4807e176419e2",

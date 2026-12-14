@@ -4,7 +4,7 @@
   "oracle_id": "5ed445c1-8a04-4fab-91ef-4d52db95c3b5",
   "facts_sha256": "f9f1014c834193c573b9aa38b131c6e0265e1a9ecfa15fea7d13bbeee03ee2b9",
   "physical_metadata_sha256": "d5ad25cf10a4fdd66174b0e3ca660943159812fee7fbe9e888f5e0746eb24841",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SoaringThoughtThief.java",
   "java_sha256": "365446908822f6ea902aa8465ab95fcf51789bbe823ffab13647729fc4415ea6",
