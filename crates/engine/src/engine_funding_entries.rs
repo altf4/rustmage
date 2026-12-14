@@ -404,6 +404,7 @@ impl FundingState<'_> {
     pub(super) fn projected_uncast_entry_is_creature(&self, movement: &entries::EntryMove) -> bool {
         let mut preview = movement.replacement_preview();
         preview.counters = self.entry_counters(&preview);
+        entry_tap::ObservableEntryEffect::apply_completed_reveal(&mut preview);
         self.preview_entry_view(&preview)
             .map_or_else(|| preview.entry_kinds() & 1 != 0, |view| view.is_creature())
     }
@@ -1155,14 +1156,17 @@ impl FundingState<'_> {
                 kind: entry_tap::EntryTapKind::Tapped,
             });
         }
-        if let EntryTapped::PayLife(n) = m.intrinsic_entry_tapped() {
+        if m.life_paid.is_none()
+            && let EntryTapped::PayLife(n) = m.intrinsic_entry_tapped()
+        {
             effects.push(entry_tap::EntryTapEffect {
                 source: m.before.reference,
                 intrinsic: true,
                 kind: entry_tap::EntryTapKind::PayLife(n),
             });
         }
-        if m.face_down.is_none()
+        if m.early_entry_choice.is_none()
+            && m.face_down.is_none()
             && let Some(kind) = entry_tap::reveal_effect(m.intrinsic_entry_tapped())
         {
             effects.push(entry_tap::EntryTapEffect {
@@ -1220,10 +1224,40 @@ impl FundingState<'_> {
                 && movement.establishes_day_on_entry(|entry| self.preview_entry_view(entry));
         }
         if initial
+            && let Some(index) = moves.iter().position(|movement| {
+                movement.early_entry_choice == Some(entry_tap::EarlyEntryChoice::Selected)
+            })
+        {
+            return self.visit_selected_observable_entry_effect(moves, index, actual, emit);
+        }
+        if initial
             && moves.iter().any(|m| m.is_uncast_card_entry(self))
             && !moves.iter().any(entry_devour::needs_devour)
             && self.exiles_uncast_creature_entries()
         {
+            let observable_choice = moves
+                .iter()
+                .enumerate()
+                .filter(|(_, movement)| {
+                    movement.is_uncast_card_entry(self)
+                        && movement.early_entry_choice.is_none()
+                        && entry_tap::ObservableEntryEffect::for_move(movement).is_some()
+                        && self.projected_uncast_entry_is_creature(movement)
+                        && self
+                            .preview_entry_view(&movement.replacement_preview())
+                            .is_some_and(|view| view.printed_abilities_available())
+                })
+                .min_by_key(|(index, movement)| (movement.controller != self.active, *index))
+                .map(|(index, _)| index);
+            if let Some(index) = observable_choice {
+                let mut redirected = moves.clone();
+                self.exile_projected_entry(&mut redirected[index]);
+                if self.visit_entry_moves(redirected, initial, actual, emit) {
+                    return true;
+                }
+                moves[index].early_entry_choice = Some(entry_tap::EarlyEntryChoice::Selected);
+                return self.visit_selected_observable_entry_effect(moves, index, actual, emit);
+            }
             for movement in &mut moves {
                 if movement.is_uncast_card_entry(self)
                     && !entry_devour::needs_devour(movement)
@@ -1261,7 +1295,9 @@ impl FundingState<'_> {
                 });
                 m.counters = self.entry_counters(m);
                 if m.destination == Zone::Battlefield {
-                    if let Some(reveal) = entry_tap::EntryReveal::counter_for(m)
+                    entry_tap::ObservableEntryEffect::apply_completed_reveal(m);
+                    if m.early_entry_choice.is_none()
+                        && let Some(reveal) = entry_tap::EntryReveal::counter_for(m)
                         && self
                             .preview_entry_view(&m.replacement_preview())
                             .is_none_or(|v| v.printed_abilities_available())
@@ -1287,6 +1323,56 @@ impl FundingState<'_> {
         }
         self.visit_entry_taps(moves, taps, 0, actual, emit)
     }
+    fn visit_selected_observable_entry_effect(
+        &self,
+        moves: Vec<entries::EntryMove>,
+        index: usize,
+        actual: Option<&entries::EntryBatch>,
+        emit: &mut dyn FnMut(&Self) -> bool,
+    ) -> bool {
+        use entry_tap::{EarlyEntryChoice, ObservableEntryEffect};
+        let movement = &moves[index];
+        match ObservableEntryEffect::for_move(movement).expect("selected observable entry effect") {
+            ObservableEntryEffect::Reveal(reveal) => {
+                let (options, already_controls) = reveal.options(self, movement, &moves);
+                for satisfied in [already_controls, true] {
+                    if satisfied && !already_controls && options.is_empty() {
+                        continue;
+                    }
+                    let mut next = moves.clone();
+                    next[index].early_entry_choice = Some(EarlyEntryChoice::Finished(satisfied));
+                    if self.visit_entry_moves(next, true, actual, emit) {
+                        return true;
+                    }
+                    if already_controls {
+                        break;
+                    }
+                }
+                false
+            }
+            ObservableEntryEffect::PayLife(cost) => {
+                for pay in [false, true] {
+                    if pay && self.life(movement.controller) < i128::from(cost) {
+                        continue;
+                    }
+                    let mut next = moves.clone();
+                    next[index].early_entry_choice = Some(EarlyEntryChoice::Finished(pay));
+                    next[index].life_paid = Some(pay);
+                    next[index].tapped |= !pay;
+                    if self.visit_life_payment(
+                        movement.controller,
+                        if pay { i128::from(cost) } else { 0 },
+                        &moves,
+                        &mut |world| world.visit_entry_moves(next.clone(), true, actual, emit),
+                    ) {
+                        return true;
+                    }
+                }
+                false
+            }
+        }
+    }
+
     fn visit_entry_taps(
         &self,
         moves: Vec<entries::EntryMove>,
@@ -3012,6 +3098,9 @@ impl Game {
                 m.life_paid = Some(*pay);
                 m.tapped |= !*pay;
                 let payer = m.controller;
+                if batch.copying {
+                    m.early_entry_choice = Some(entry_tap::EarlyEntryChoice::Finished(*pay));
+                }
                 if payment.is_some() {
                     batch.tap_events[batch.tap_next].payment = None;
                 }
@@ -3041,13 +3130,17 @@ impl Game {
                 if object.is_some_and(|object| !options.contains(&object)) {
                     return false;
                 }
-                rule.apply(
-                    &mut batch.moves[event.index],
-                    object.is_some() || already_controls,
-                );
+                let satisfied = object.is_some() || already_controls;
+                let movement = &mut batch.moves[event.index];
+                if batch.copying {
+                    movement.early_entry_choice =
+                        Some(entry_tap::EarlyEntryChoice::Finished(satisfied));
+                } else {
+                    rule.apply(movement, satisfied);
+                }
             }
             Some(Action::ChooseEntryReplacement { source, intrinsic }) if batch.copying => {
-                let Some(order) = self.current_entry_replacement_order() else {
+                let Some((index, order)) = self.current_entry_replacement_order() else {
                     return false;
                 };
                 if !order
@@ -3057,12 +3150,14 @@ impl Game {
                 {
                     return false;
                 }
-                let index = self.current_entry_devour_index().unwrap();
                 let movement = &mut batch.moves[index];
-                if *intrinsic {
+                if !*intrinsic {
+                    world.exile_projected_entry(movement);
+                } else if order.effects[0].kind == entry_devour::EntryReplacementEffectKind::Devour
+                {
                     movement.devour_preparation.get_or_insert_default();
                 } else {
-                    world.exile_projected_entry(movement);
+                    movement.early_entry_choice = Some(entry_tap::EarlyEntryChoice::Selected);
                 }
             }
             Some(Action::ChooseEntryReplacement { source, intrinsic }) => {

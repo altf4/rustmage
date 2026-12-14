@@ -284,3 +284,135 @@ fn a_copy_entry_changes_the_available_replacements_before_ordering_them() {
     assert!(!game.object_view(clone).is_creature());
     assert!(game.observe(player).entry_replacement_order.is_none());
 }
+
+fn recommission(game: &mut Game, player: Player, card: CardId) {
+    let spell = put(game, player, "Recommission", Zone::Hand);
+    cast(game, spell, Some(Target::Card(card)));
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+#[test]
+fn priest_and_dragons_disciple_allow_either_order_without_leaking_a_dragon() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PRIEST)]);
+    let player = Player::P0;
+    let rival = player.other();
+    for dragon_in_hand in [false, true] {
+        let mut game = scenario(player);
+        let priest = put(&mut game, rival, "Hill Giant", Zone::Battlefield);
+        let disciple = put(&mut game, player, "Dragon's Disciple", Zone::Graveyard);
+        let hand_card = put(
+            &mut game,
+            player,
+            if dragon_in_hand {
+                "Shivan Dragon"
+            } else {
+                "Forest"
+            },
+            Zone::Hand,
+        );
+        let exact_hand = game.object_ref(hand_card);
+        let exact_disciple = game.object_ref(disciple);
+        recommission(&mut game, player, disciple);
+
+        let exile_first = Action::ChooseEntryReplacement {
+            source: game.object_ref(priest),
+            intrinsic: false,
+        };
+        let reveal_first = Action::ChooseEntryReplacement {
+            source: exact_disciple,
+            intrinsic: true,
+        };
+        let choices: Vec<_> = game
+            .legal_actions()
+            .into_iter()
+            .filter(|action| matches!(action, Action::ChooseEntryReplacement { .. }))
+            .collect();
+        assert_eq!(choices, [reveal_first.clone(), exile_first.clone()]);
+        assert_eq!(
+            game.observe(rival).entry_replacement_order.unwrap().entrant,
+            exact_disciple
+        );
+        assert!(!game.observe(rival).known_hand.contains(&exact_hand));
+
+        let mut exiled = game.clone();
+        act(&mut exiled, exile_first);
+        assert_eq!(exiled.object_view(disciple).zone, Zone::Exile);
+        assert!(!exiled.observe(rival).known_hand.contains(&exact_hand));
+        assert_eq!(exiled.state.pending, Pending::Priority);
+
+        let saved = game.snapshot();
+        let revision = game.revision();
+        let raw_index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == reveal_first)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, revision, raw_index).unwrap();
+        act(&mut game, reveal_first);
+        assert_eq!(indexed.snapshot(), game.snapshot());
+        assert_eq!(game.object_view(disciple).zone, Zone::Graveyard);
+        assert_eq!(game.state.pending, Pending::EntryBehold { player });
+        assert!(!game.observe(rival).known_hand.contains(&exact_hand));
+
+        let reveal = Action::ChooseEntryBehold {
+            object: Some(exact_hand),
+        };
+        let mut declined = game.clone();
+        act(&mut declined, Action::ChooseEntryBehold { object: None });
+        assert_eq!(declined.object_view(disciple).zone, Zone::Exile);
+        assert!(!declined.observe(rival).known_hand.contains(&exact_hand));
+        if dragon_in_hand {
+            act(&mut game, reveal);
+            assert_eq!(game.object_view(disciple).zone, Zone::Exile);
+            assert!(game.observe(rival).known_hand.contains(&exact_hand));
+            assert_eq!(game.counter_count(disciple, CounterKind::PlusOne), 0);
+        } else {
+            reject(&mut game, reveal);
+        }
+        indexed.restore(&saved).unwrap();
+        assert_eq!(indexed.snapshot(), saved);
+    }
+}
+
+#[test]
+fn priest_can_resolve_before_or_after_an_intrinsic_entry_life_payment() {
+    const LIFE_ENTRY: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        entry: EntryTapped::PayLife(2),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &PRIEST),
+        (Card::GrizzlyBears, &LIFE_ENTRY),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let priest = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    let creature = put(&mut game, player, "Grizzly Bears", Zone::Graveyard);
+    recommission(&mut game, player, creature);
+    let mut exiled = game.clone();
+    let exile_first = Action::ChooseEntryReplacement {
+        source: game.object_ref(priest),
+        intrinsic: false,
+    };
+    act(&mut exiled, exile_first);
+    assert_eq!(exiled.state.players[player.index()].life, STARTING_LIFE);
+
+    let payment_first = Action::ChooseEntryReplacement {
+        source: game.object_ref(creature),
+        intrinsic: true,
+    };
+    act(&mut game, payment_first);
+    assert_eq!(game.state.pending, Pending::EntryLife { player });
+    let mut unpaid = game.clone();
+    act(&mut unpaid, Action::ChooseEntryLife { pay: false });
+    assert_eq!(unpaid.state.players[player.index()].life, STARTING_LIFE);
+
+    act(&mut game, Action::ChooseEntryLife { pay: true });
+    assert_eq!(game.state.players[player.index()].life, STARTING_LIFE - 2);
+    for branch in [game, exiled, unpaid] {
+        assert_eq!(branch.object_view(creature).zone, Zone::Exile);
+    }
+}

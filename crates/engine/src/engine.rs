@@ -6824,7 +6824,7 @@ impl Game {
                 }
             }
             Pending::EntryReplacement { .. } => {
-                if let Some(order) = self.current_entry_replacement_order() {
+                if let Some((_, order)) = self.current_entry_replacement_order() {
                     if order.effects.iter().any(|effect| {
                         emit(Action::ChooseEntryReplacement {
                             source: effect.source,
@@ -9734,10 +9734,9 @@ impl Game {
             Action::FinishGraveyardSymbolCost => self.finish_graveyard_symbol_cost(),
             Action::ChooseEntryTimestamp { object } => self.choose_entry_timestamp(object),
             Action::ChooseEntryReplacement { source, intrinsic } => {
-                if self.current_entry_replacement_order().is_some() {
-                    let index = self.current_entry_devour_index().unwrap();
+                if let Some((index, order)) = self.current_entry_replacement_order() {
                     if intrinsic {
-                        self.choose_intrinsic_entry_first(index);
+                        self.choose_intrinsic_entry_first(index, order.effects[0].kind);
                     } else {
                         self.apply_uncast_creature_entry_exile(index);
                     }

@@ -116,6 +116,7 @@ pub(super) struct EntryMove {
     pub public_origin: bool,
     pub played_land: bool,
     pub life_paid: Option<bool>,
+    pub early_entry_choice: Option<entry_tap::EarlyEntryChoice>,
     pub offspring_paid: bool,
     pub cast_payment: Option<Mana>,
     pub phyrexian_life: u16,
@@ -657,6 +658,7 @@ impl EntryMove {
             public_origin: false,
             played_land: false,
             life_paid: None,
+            early_entry_choice: None,
             offspring_paid: false,
             cast_payment: None,
             phyrexian_life: 0,
@@ -1199,6 +1201,9 @@ impl Game {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
             self.initialize_entry_counters(movement);
+            if movement.destination == Zone::Battlefield {
+                entry_tap::ObservableEntryEffect::apply_completed_reveal(movement);
+            }
         }
         let mut tap_events = Vec::new();
         for (index, movement) in moves.iter_mut().enumerate() {
@@ -1214,7 +1219,8 @@ impl Game {
             if movement.destination != Zone::Battlefield {
                 continue;
             }
-            if let Some(reveal) = entry_tap::EntryReveal::counter_for(movement)
+            if movement.early_entry_choice.is_none()
+                && let Some(reveal) = entry_tap::EntryReveal::counter_for(movement)
                 && self
                     .ghost_entry_preview(&movement.replacement_preview())
                     .is_none_or(|v| v.printed_abilities_available())
@@ -1259,7 +1265,8 @@ impl Game {
                     movement.choose_attacking_defender = true;
                 }
             }
-            if movement.face_down.is_none()
+            if movement.early_entry_choice.is_none()
+                && movement.face_down.is_none()
                 && let Some(kind) = entry_tap::reveal_effect(movement.intrinsic_entry_tapped())
             {
                 effects.push(EntryTapEffect {
@@ -1286,7 +1293,9 @@ impl Game {
                         kind: EntryTapKind::Tapped,
                     });
                 }
-                if let EntryTapped::PayLife(cost) = movement.intrinsic_entry_tapped() {
+                if movement.life_paid.is_none()
+                    && let EntryTapped::PayLife(cost) = movement.intrinsic_entry_tapped()
+                {
                     effects.push(EntryTapEffect {
                         source: movement.before.reference,
                         intrinsic: true,
@@ -1351,6 +1360,7 @@ impl Game {
         batch.choices = choices;
         batch.counter_order = counter_order;
         batch.tap_events = tap_events;
+        batch.tap_next = 0;
         batch.copying = false;
         if batch.choices.is_empty()
             && batch.riot.is_none()
@@ -1454,6 +1464,7 @@ impl Game {
             Zone::Battlefield,
             Some(&preview),
         );
+        entry_tap::ObservableEntryEffect::apply_completed_reveal(&mut preview);
         self.ghost_entry_preview(&preview)
             .map_or_else(|| preview.entry_kinds() & 1 != 0, |view| view.is_creature())
     }
@@ -2586,6 +2597,9 @@ impl Game {
                     .iter()
                     .any(entry_devour::needs_devour);
                 if !pending_devour {
+                    if self.advance_observable_entry_order() {
+                        return true;
+                    }
                     self.replace_uncast_creature_entries();
                 }
                 if self.advance_entry_exiles() {
@@ -2599,6 +2613,9 @@ impl Game {
                 // A selected as-entry sacrifice may have removed the source
                 // before this previously deferred replacement is considered.
                 if pending_devour {
+                    if self.advance_observable_entry_order() {
+                        return true;
+                    }
                     self.replace_uncast_creature_entries();
                 }
                 let mut batch = *self.state.entry_batch.take().unwrap();
