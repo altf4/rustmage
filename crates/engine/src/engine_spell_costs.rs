@@ -766,6 +766,12 @@ impl Game {
             .as_mut()
             .unwrap()
             .choose_kicker(slots, source.card.independent_kicker_costs().is_some());
+        if let Some(mode) = proposal.item.mode
+            && source.card.unkicked_mode_count().is_some()
+            && !self.item_mode_eligible(&proposal.item, usize::from(mode))
+        {
+            return None;
+        }
         if source.card.kicked_targets().is_some() {
             proposal.plan = self.target_spec(&proposal.item);
             if !self.cast_definition_targets_available(

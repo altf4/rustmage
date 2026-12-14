@@ -14585,6 +14585,9 @@ impl Card {
     pub fn kicker_cost(self) -> Option<ManaCost> {
         generated::kicker_cost(self)
     }
+    pub(crate) fn unkicked_mode_count(self) -> Option<u8> {
+        authored::rules(self)?.extras.unkicked_mode_count
+    }
     pub(crate) fn independent_kicker_costs(self) -> Option<[ManaCost; 2]> {
         authored::rules(self).and_then(|rules| rules.extras.independent_kicker_costs)
     }

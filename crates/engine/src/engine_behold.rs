@@ -72,6 +72,9 @@ impl Game {
             && let Some(modes) = a.item.modes()
         {
             return modes.iter().enumerate().any(|(index, mode)| {
+                if !self.item_mode_eligible(&a.item, index) {
+                    return false;
+                }
                 let mut proposal = a.clone();
                 proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
                 proposal.plan = mode.targets;

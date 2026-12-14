@@ -674,6 +674,8 @@ pub struct CardExtras {
     pub teamwork: Option<TeamworkSpec>,
     pub blight: Option<BlightSpec>,
     pub kicker_cost: Option<ManaCost>,
+    /// Required number of selected modes when kicker is declined. A kicked spell may use any authored subset.
+    pub unkicked_mode_count: Option<u8>,
     /// Two separate, once-only kicker costs in printed order.
     pub independent_kicker_costs: Option<[ManaCost; 2]>,
     pub waterbend_additional: Option<WaterbendAdditional>,
@@ -873,6 +875,7 @@ impl CardExtras {
         teamwork: None,
         blight: None,
         kicker_cost: None,
+        unkicked_mode_count: None,
         independent_kicker_costs: None,
         waterbend_additional: None,
         kicker_additional_cost: None,

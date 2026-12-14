@@ -39,6 +39,13 @@ impl Game {
         item.kind != StackKind::Spell
             || item.source.is_some_and(|source| {
                 self.spell_mode_eligible(item.controller, source.object, source.card, index)
+                    && (!item.cast.is_some_and(|c| c.kicker == Some(false))
+                        || source.card.unkicked_mode_count().is_none_or(|count| {
+                            source
+                                .card
+                                .selected_mode_count(u16::try_from(index).expect("mode index"))
+                                == Some(count)
+                        }))
             })
     }
     pub(super) fn tiered_initial_fundable(
@@ -82,7 +89,13 @@ impl Game {
         {
             return false;
         }
-        if kicker_changes_targets {
+        if kicker_changes_targets
+            || (a.pay_window
+                && a.item.kind == StackKind::Spell
+                && a.item
+                    .source
+                    .is_some_and(|source| source.card.unkicked_mode_count().is_some()))
+        {
             let mut proposal = a.clone();
             proposal.item.mode = Some(u16::try_from(index).expect("mode index"));
             proposal.plan = mode.targets;

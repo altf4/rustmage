@@ -398,3 +398,140 @@ fn first_kick_is_consumed_before_a_provider_enters_and_becomes_available_next_tu
     assert_eq!(game.mana_payment_domain().unwrap().generic, 1);
     pay(&mut game);
 }
+
+const fn targeted_mode(text: &'static str, program: &'static [Instruction]) -> SpellMode {
+    SpellMode {
+        text,
+        targets: one(TargetRule::Creature),
+        program,
+    }
+}
+const FIRST: Instruction = Instruction::GainLife(PlayerSet::Controller, 1);
+const SECOND: Instruction = Instruction::GainLife(PlayerSet::Controller, 2);
+const THIRD: Instruction = Instruction::GainLife(PlayerSet::Controller, 4);
+const INSCRIPTION: CardRules = CardRules {
+    effect: Effect::Modal(&[
+        SpellMode {
+            text: "None",
+            targets: TargetPlan::NONE,
+            program: &[],
+        },
+        targeted_mode("First", &[FIRST]),
+        targeted_mode("Second", &[SECOND]),
+        targeted_mode("First and second", &[FIRST, SECOND]),
+        targeted_mode("Third", &[THIRD]),
+        targeted_mode("First and third", &[FIRST, THIRD]),
+        targeted_mode("Second and third", &[SECOND, THIRD]),
+        targeted_mode("All", &[FIRST, SECOND, THIRD]),
+    ]),
+    mode_counts: Some(&[0, 1, 1, 2, 1, 2, 2, 3]),
+    extras: &CardExtras {
+        kicker_cost: Some(ManaCost {
+            colored: [0; 6],
+            generic: 3,
+        }),
+        unkicked_mode_count: Some(1),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn every_mode_subset_carries_its_own_kicker_requirement_and_keeps_its_printed_order_on_copy() {
+    let p = Player::P0;
+    let _rules = fixture_rules::activate(&[(Card::Shock, &INSCRIPTION)]);
+    let mut root = scenario(p);
+    let target = spawn(&mut root, p, Card::HillGiant, Zone::Battlefield);
+    let spell = spawn(&mut root, p, Card::Shock, Zone::Hand);
+    act(&mut root, Action::AnnounceCast { card: spell });
+    for mode in 0u16..8 {
+        let mut choice = root.clone();
+        let action = Action::ChooseMode { mode };
+        let index = choice
+            .legal_actions()
+            .iter()
+            .position(|a| *a == action)
+            .unwrap();
+        let mut indexed = root.clone();
+        indexed.apply_index(p, indexed.revision(), index).unwrap();
+        act(&mut choice, action);
+        assert_eq!(choice.snapshot(), indexed.snapshot());
+        let unneeded = mode.count_ones() == 1;
+        assert_eq!(
+            choice
+                .legal_actions()
+                .contains(&Action::ChooseKicker { pay: false }),
+            unneeded
+        );
+        for kicker in if unneeded {
+            &[false, true][..]
+        } else {
+            &[true][..]
+        } {
+            let mut game = choice.clone();
+            act(&mut game, Action::ChooseKicker { pay: *kicker });
+            if mode != 0 {
+                act(
+                    &mut game,
+                    Action::ChooseTarget {
+                        target: Target::Card(target),
+                    },
+                );
+            }
+            assert_eq!(
+                game.mana_payment_domain().unwrap().generic,
+                if *kicker { 3 } else { 0 }
+            );
+            pay(&mut game);
+            if mode == 5 {
+                let copier = put(&mut game, p, "See Double", Zone::Hand);
+                act(&mut game, Action::AnnounceCast { card: copier });
+                act(&mut game, Action::ChooseMode { mode: 0 });
+                act(
+                    &mut game,
+                    Action::ChooseTarget {
+                        target: Target::Spell(spell),
+                    },
+                );
+                pay(&mut game);
+                act(&mut game, Action::Pass);
+                act(&mut game, Action::Pass);
+                if matches!(game.state.pending, Pending::Retarget { .. }) {
+                    act(&mut game, Action::FinishStackTargets);
+                }
+                let copy = game.state.stack.last().unwrap();
+                assert!(copy.is_copy);
+                assert_eq!(copy.mode, Some(mode));
+                assert_eq!(copy.cast.unwrap().kicker, Some(true));
+            }
+            settle(&mut game);
+            assert_eq!(
+                game.state.players[p.index()].life,
+                20 + i128::from(mode) * if mode == 5 { 2 } else { 1 }
+            );
+        }
+    }
+}
+
+#[test]
+fn a_kicked_zero_mode_spell_is_legal_without_targets_only_if_the_cost_can_be_paid() {
+    let p = Player::P0;
+    let _rules = fixture_rules::activate(&[(Card::Shock, &INSCRIPTION)]);
+    let mut root = scenario(p);
+    let spell = spawn(&mut root, p, Card::Shock, Zone::Hand);
+    root.state.players[p.index()].mana = [0, 0, 0, 1, 0, 2];
+    reject(&mut root, Action::AnnounceCast { card: spell });
+    root.state.players[p.index()].mana[5] = 3;
+    act(&mut root, Action::AnnounceCast { card: spell });
+    for mode in 1..8 {
+        reject(&mut root, Action::ChooseMode { mode });
+    }
+    act(&mut root, Action::ChooseMode { mode: 0 });
+    reject(&mut root, Action::ChooseKicker { pay: false });
+    act(&mut root, Action::ChooseKicker { pay: true });
+    pay(&mut root);
+    settle(&mut root);
+    assert_eq!(root.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(root.state.players[p.index()].mana, [0; 6]);
+    assert_eq!(root.state.players[p.index()].life, 20);
+}
