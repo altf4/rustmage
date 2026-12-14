@@ -246,7 +246,7 @@ fn a_revealed_singleton_without_a_creature_remains_public_after_shuffling() {
     let caster = Player::P0;
     let opponent = caster.other();
     let mut game = scenario(caster);
-    for id in game.state.players[opponent.index()].library.to_vec() {
+    while let Some(&id) = game.state.players[opponent.index()].library.first() {
         game.move_object(id, Zone::Exile);
     }
     let island = put(&mut game, opponent, "Island", Zone::Library);
