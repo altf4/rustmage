@@ -1,0 +1,135 @@
+{
+  "name": "Field Research",
+  "catalogue_id": 9370,
+  "oracle_id": "bb377cf8-29ee-489e-86a9-93f4dc2ae02e",
+  "facts_sha256": "ff4107593e69e2fa9a3f7f85a169accb173db39c6ffacb31e9735bf1f5608e73",
+  "physical_metadata_sha256": "4bc1866429609acd27ef1a0880d83cf3db1a4a5dc48ddb11b9c0697ba7f29346",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FieldResearch.java",
+  "java_sha256": "ff7f855604377b56b9aa3261b7f5b747ee857595cd1a6f92a4310dc39a3780ea",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/KickedCondition.java",
+      "sha256": "6c4e759d58e4d9a85bcf6d6262fcae06b43a04d08ffbf3c71d7d850dbfba5a04"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/Costs.java",
+      "sha256": "af0ae70d995d7e5e409a16d3787fd49dbc9b5d4d18c02462e37f83860a418dd7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/MinMaxVariableCost.java",
+      "sha256": "4ec494d8a9d902e680fd4808a292573c040808d27caf89ac4b54e106ff062f8d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/OptionalAdditionalCost.java",
+      "sha256": "4c45d44803baae9371bc2a7ebddff02444ad4051511cf4721e59a2588da5a8c1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/OptionalAdditionalCostImpl.java",
+      "sha256": "bd50759d4d5da374410b6fffea8a63b239021fa382fb0e392e114e0a81c6a031"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/OptionalAdditionalSourceCosts.java",
+      "sha256": "05e2deca4a6bf6968aaf30b1929e701f716afd128f5fa8f3f4eab85b171eedc3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/VariableCost.java",
+      "sha256": "e6974bc29f43f1f260466f96c47b0fd12418743a8f1cbe5290500c59d5780553"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/VariableCostType.java",
+      "sha256": "1138024dde918ed96ed8387e92540be45ed22e6973775007fe0f01547f8adcb6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostImpl.java",
+      "sha256": "22993c90f4047d015504922f5fe38d98de760d1a89755ec8ce40f127b4e3274a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/VariableManaCost.java",
+      "sha256": "b4889a84a0f5375d21a3ca8aeb4478147e7a97e029b71f688042199c7e0d259e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/StaticValue.java",
+      "sha256": "b951c6dd7da1b7d51d1725096d1884d2fc195a74614a0ea8713716216ebfbe36"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/mana/ManaEffect.java",
+      "sha256": "9332af88b954f2fdab1b7fc0bc71ac41d534eeb5ba12dceb4bd924b08f8f88e3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/KickerAbility.java",
+      "sha256": "fa52c368056b1e9798f37a5af5bb70a0fe935aaf23a71dcf592a67eae3e13650"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/ActivatedManaAbilityImpl.java",
+      "sha256": "a35a08e0344957baa37e2f541145aac008683ccd0d0d49d1ca7fb1896478e0b5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/ManaAbility.java",
+      "sha256": "db9c7c30cfbd2bc07e69b4841dcab7958b48104390d0d79d43627436b43affb4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/ManaOptions.java",
+      "sha256": "92cfbd396b66b6147d700c36843d32d1a5bbb0fced6ce2dadd77b7e87d72e9c7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterMana.java",
+      "sha256": "f124ed130ab9a0129e8f8db354c2c812b2001669a776bfc08e126a54159368da"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_white_blue.rs",
+  "scryfall_reference": {
+    "scryfall_id": "a48c3a2f-678b-4e70-a53f-258457d88d29",
+    "set": "znr",
+    "collector_number": "58",
+    "uri": "https://scryfall.com/card/znr/58/field-research?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a48c3a2f-678b-4e70-a53f-258457d88d29",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "8c670f602c60385a7c82337542c58d0f879f307e820f50e0fb5a0114a18a0f4f",
+    "response_sha256": "b74f3e65f12dc5be6bdad5051ab0497a3095c6665a1f955097dbf6b43ebdc612"
+  }
+}

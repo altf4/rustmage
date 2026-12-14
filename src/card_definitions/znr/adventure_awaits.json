@@ -1,0 +1,60 @@
+{
+  "name": "Adventure Awaits",
+  "catalogue_id": 9498,
+  "oracle_id": "70235727-e330-46fa-b057-ddbb55cd1ac3",
+  "facts_sha256": "c2046d32bbd22d46a5f5c663ef32d280361bcf19255a4902d9e8c628647c5536",
+  "physical_metadata_sha256": "b0e7669cc9c230ff69806d6daa8e2ac4af4559ec4bffb9abe0c155afab477fcc",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AdventureAwaits.java",
+  "java_sha256": "5b658bd28914c957a48225c8e5d7ddae32872def7f3ef7103528cdfb45365b3e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "db50f988-da46-4b9b-9cc5-78497df2df8b",
+    "set": "znr",
+    "collector_number": "177",
+    "uri": "https://scryfall.com/card/znr/177/adventure-awaits?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/db50f988-da46-4b9b-9cc5-78497df2df8b",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "f2f8c143b77707e76e2648fe44d2f790c79abb47c0a35219791254809a275a0f",
+    "response_sha256": "05429a6a934ce6b778bd260867be96ddde50c7ad4e263cbd4527041156ce1c0d"
+  }
+}

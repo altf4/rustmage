@@ -1,0 +1,50 @@
+{
+  "name": "Tormenting Voice",
+  "catalogue_id": 9492,
+  "oracle_id": "f307b5b4-e949-4f69-8dc7-856e33a45a16",
+  "facts_sha256": "9eb33a0901a083c1bdef0ad74121e7f1518f50c43d37a37868a326a306680bc1",
+  "physical_metadata_sha256": "916720c0822d3590f38aa99f6f1c7ba54e2cdbe2edb0720ca838121ed99eac90",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TormentingVoice.java",
+  "java_sha256": "3aaf25d0f590386c887136332d455be5f12f63351530a71521adabda4f3079e6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/DiscardCardCost.java",
+      "sha256": "085ef2bd42c1943cba6d91100388647826c8d236f4bacfc79140b806a340d189"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "6da46103-a14c-4aa2-92fc-fd758335caf4",
+    "set": "znr",
+    "collector_number": "172",
+    "uri": "https://scryfall.com/card/znr/172/tormenting-voice?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6da46103-a14c-4aa2-92fc-fd758335caf4",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "be6c82d2ad1424ca059be6c864de656543aa343aa6e8b35b2cf9494bdaabfd28",
+    "response_sha256": "b74f3e65f12dc5be6bdad5051ab0497a3095c6665a1f955097dbf6b43ebdc612"
+  }
+}

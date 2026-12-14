@@ -1,0 +1,50 @@
+{
+  "name": "Thundering Rebuke",
+  "catalogue_id": 9490,
+  "oracle_id": "bb4d9770-f230-4413-a7a4-bb1f1303661a",
+  "facts_sha256": "c6ee8c80a33e4384c08425b5e75f5203fe7b216ebb139d94ae4702c3fd9c37f6",
+  "physical_metadata_sha256": "9f4bc635cc1ffcb233cfcbae1cef7f41f3a5712cadbdf55fbeeeec02cb6d3b6b",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/ThunderingRebuke.java",
+  "java_sha256": "36f51c4b24b6534e2501863a666ab3eca403ed227ce66f79eb10cc57d7280b06",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreatureOrPlaneswalker.java",
+      "sha256": "74a515df49ac9de9bab546fb06aa877375286ce8bb4ea19113e77d811177d85f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "dc671707-4708-44d8-8ec8-d5332599adf9",
+    "set": "znr",
+    "collector_number": "170",
+    "uri": "https://scryfall.com/card/znr/170/thundering-rebuke?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/dc671707-4708-44d8-8ec8-d5332599adf9",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "f70981c0176786abcaba60b81ff68a363ae67b6a96e9d8d007981ed44b486d4e",
+    "response_sha256": "b74f3e65f12dc5be6bdad5051ab0497a3095c6665a1f955097dbf6b43ebdc612"
+  }
+}

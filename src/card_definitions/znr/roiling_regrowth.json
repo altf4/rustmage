@@ -1,0 +1,60 @@
+{
+  "name": "Roiling Regrowth",
+  "catalogue_id": 9522,
+  "oracle_id": "65d63518-3261-40b5-87b8-19c152b29ee3",
+  "facts_sha256": "a85573c20abaa7fac727b50133b7c747e5b46779076d3d1336f9d81cd12ca19e",
+  "physical_metadata_sha256": "da1278dae879e222e8805675c12cfcb50657b5666a1ff255ef04882a9d106c30",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RoilingRegrowth.java",
+  "java_sha256": "521a7b88cf32a7d06b83dc1a41b95213dc4f31c9f811fb6f1e6aa86942ce445d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeControllerEffect.java",
+      "sha256": "b03022e9797a5ce31581f0dcfb692e5b13237e23b39d6079b38249e5deec1788"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInPlayEffect.java",
+      "sha256": "0bb9a67ad4f01956cd50eb190b2086d6d070c993cccbecece569b37726129394"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "fa259096-b24f-414c-af59-301bed4b4627",
+    "set": "znr",
+    "collector_number": "201",
+    "uri": "https://scryfall.com/card/znr/201/roiling-regrowth?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fa259096-b24f-414c-af59-301bed4b4627",
+    "type_line": "Instant",
+    "oracle_text_sha256": "7cacb930fa8a25abdf049ec6614987074a4c5086e444f4b23b6df560b7181ee6",
+    "response_sha256": "05429a6a934ce6b778bd260867be96ddde50c7ad4e263cbd4527041156ce1c0d"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "name": "Murasa Brute",
+  "catalogue_id": 9517,
+  "oracle_id": "5f84a140-577f-4a1e-a900-793664332fd6",
+  "facts_sha256": "61869a36817bc1bc40c29eee841847c00b17fb782ec5668125f68e10e304e64b",
+  "physical_metadata_sha256": "2e8314226d60d36f8816b4785d44a6a8300ea557b8bad614968a819147cd8dbc",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MurasaBrute.java",
+  "java_sha256": "0ecbd4ffe8e9bcddc933ec23b9f262be594f065d493e65473e9521a165cc38f5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "efe1c5b2-4356-41ae-ab7e-ad9fc835a911",
+    "set": "znr",
+    "collector_number": "195",
+    "uri": "https://scryfall.com/card/znr/195/murasa-brute?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/efe1c5b2-4356-41ae-ab7e-ad9fc835a911",
+    "type_line": "Creature — Troll Warrior",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "05429a6a934ce6b778bd260867be96ddde50c7ad4e263cbd4527041156ce1c0d"
+  },
+  "has_rules_abilities": false
+}

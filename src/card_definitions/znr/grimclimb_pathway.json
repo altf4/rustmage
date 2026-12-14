@@ -1,0 +1,60 @@
+{
+  "name": "Grimclimb Pathway",
+  "catalogue_id": 9585,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "2c7c542bb45a885401872dc6695cdd369c5bc548a834b95da8a441ddc9bac827",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BrightclimbPathway.java",
+  "java_sha256": "0265f7a5c64eeb9b7ce9c9ca0cc147bcea71a545104d39cf7ea3c7bb8d458e95",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/ModalDoubleFacedCard.java",
+      "sha256": "e5f3411b714da1f2b68d5003bc2bb7ef39a1fafbd3fef94fb69fdef21a8d0edb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_remaining.rs",
+  "scryfall_reference": {
+    "scryfall_id": "d24c3d51-795d-4c01-a34a-3280fccd2d78",
+    "set": "znr",
+    "collector_number": "259",
+    "uri": "https://scryfall.com/card/znr/259/brightclimb-pathway-grimclimb-pathway?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d24c3d51-795d-4c01-a34a-3280fccd2d78",
+    "type_line": "Land",
+    "oracle_text_sha256": "e3446c7d22984e1351857f3f0ab45968e28560005151f755d78cd03cd7234fdd",
+    "response_sha256": "05429a6a934ce6b778bd260867be96ddde50c7ad4e263cbd4527041156ce1c0d"
+  },
+  "oracle_face": {
+    "oracle_id": "1c633e02-95ef-445e-b4e0-fbfbc5ed9cc9",
+    "index": 1,
+    "sha256": "9c212297e98f917d3b459a3eb85bd25cd31b6b36cb4cdc538cc023cab83f7577"
+  }
+}

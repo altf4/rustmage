@@ -1,0 +1,60 @@
+{
+  "name": "Clearwater Pathway // Murkwater Pathway",
+  "catalogue_id": 9586,
+  "oracle_id": "144119bc-7fd1-45c5-9e29-f742e7c255ac",
+  "facts_sha256": "14f485d7ef3409c81810e9dd8d6d74bc4b0f41ee18b98dd847135c0c33008e4f",
+  "physical_metadata_sha256": "0229294a10fdb15890d77c062031b22d6720bee0f85a02a16b41d52675728323",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ClearwaterPathway.java",
+  "java_sha256": "f5c11a94729dc5cf35b04e7481ab6d15f3d77e9184c8e48f3dd9e886b2ba70db",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/ModalDoubleFacedCard.java",
+      "sha256": "e5f3411b714da1f2b68d5003bc2bb7ef39a1fafbd3fef94fb69fdef21a8d0edb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_remaining.rs",
+  "scryfall_reference": {
+    "scryfall_id": "b4b99ebb-0d54-4fe5-a495-979aaa564aa8",
+    "set": "znr",
+    "collector_number": "260",
+    "uri": "https://scryfall.com/card/znr/260/clearwater-pathway-murkwater-pathway?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b4b99ebb-0d54-4fe5-a495-979aaa564aa8",
+    "type_line": "Land",
+    "oracle_text_sha256": "8ae83cb569a9767af532f8e24af5b92d5c063f57ec5d535b52b8f4a890c504ed",
+    "response_sha256": "05429a6a934ce6b778bd260867be96ddde50c7ad4e263cbd4527041156ce1c0d"
+  },
+  "oracle_face": {
+    "oracle_id": "144119bc-7fd1-45c5-9e29-f742e7c255ac",
+    "index": 0,
+    "sha256": "8b62298df76fecc32a0c43aa01d0bccac79695f365d4da2cef6bc7659c58b675"
+  }
+}

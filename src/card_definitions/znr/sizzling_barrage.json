@@ -1,0 +1,70 @@
+{
+  "name": "Sizzling Barrage",
+  "catalogue_id": 9481,
+  "oracle_id": "26a55f91-91a1-4a1e-86fe-6551fd64ea87",
+  "facts_sha256": "857ebecb3dfdf1e39427f6257919e07fde421c556df8006b850a4c678c078c58",
+  "physical_metadata_sha256": "d3b2822a42a23fd293db889f1504361eee34e74076de1bea37b2677fd13432df",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SizzlingBarrage.java",
+  "java_sha256": "a0cf765cd6e59d2b8e568415f792542168cad1cbfb496c39b5d1387c3ad7e49d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/permanent/BlockedThisTurnPredicate.java",
+      "sha256": "62c6c7681ec94010560d543e8b2c91d789d21af370ec437dfe1ea799e4970536"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/watchers/common/BlockedThisTurnWatcher.java",
+      "sha256": "9abe95b239d2ce6337cd7a0757f59c767998b6435415cf5c978e63191500e6d6"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_green_gold.rs",
+  "scryfall_reference": {
+    "scryfall_id": "1bf5843a-a01f-4d1c-b8fe-c586d5160f6e",
+    "set": "znr",
+    "collector_number": "162",
+    "uri": "https://scryfall.com/card/znr/162/sizzling-barrage?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1bf5843a-a01f-4d1c-b8fe-c586d5160f6e",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a3bbfce36ba970f3e8baa13495a243212e84668f8a856dcb4ba9ab9b73a17301",
+    "response_sha256": "b74f3e65f12dc5be6bdad5051ab0497a3095c6665a1f955097dbf6b43ebdc612"
+  }
+}
