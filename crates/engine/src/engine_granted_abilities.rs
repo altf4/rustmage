@@ -218,6 +218,7 @@ impl Game {
                             | TriggerCondition::DayNightChanged
                             | TriggerCondition::DungeonCompleted
                             | TriggerCondition::AtStep { .. }
+                            | TriggerCondition::AtStepWithLinkedExile { .. }
                             | TriggerCondition::OwnUntapStepUntaps
                             | TriggerCondition::ControlledPermanentTransforms { .. }
                             | TriggerCondition::ControlledPermanentTransformsOrEntersTransformed

@@ -1704,7 +1704,8 @@ impl Game {
                     | TriggerCondition::DungeonRoom
                     | TriggerCondition::DungeonCompleted
                     | TriggerCondition::DayNightChanged
-                    | TriggerCondition::AtStep { .. } => false,
+                    | TriggerCondition::AtStep { .. }
+                    | TriggerCondition::AtStepWithLinkedExile { .. } => false,
                     TriggerCondition::PermanentEntersYou {
                         kinds,
                         nontoken,
@@ -2217,6 +2218,16 @@ impl Game {
             return false;
         }
         let condition = definition.triggers()[index].condition;
+        if matches!(
+            condition.event(),
+            TriggerCondition::AtStepWithLinkedExile { .. }
+        ) && !self.has_linked_exile_for_cohort(
+            source.reference,
+            ability_origin,
+            acquired_link_cohort,
+        ) {
+            return false;
+        }
         if condition.event() == TriggerCondition::SelfAttacksIfEquipped
             && self.source_equipment_count(source.reference).unwrap_or(0) == 0
         {
@@ -6313,9 +6324,13 @@ impl Game {
                 Instruction::DelayRememberedEntrantsLeaving { ability } => {
                     self.delay_entrants_leaving(&item, ability)
                 }
-                Instruction::ReturnLinkedExileToGraveyard => {
-                    self.return_linked_exile(&item, Zone::Graveyard, false);
-                }
+                Instruction::ReturnLinkedExileToGraveyard
+                | Instruction::ReturnLinkedExileToGraveyardRememberCount => self
+                    .return_linked_exile(
+                        &item,
+                        Zone::Graveyard,
+                        instruction == Instruction::ReturnLinkedExileToGraveyardRememberCount,
+                    ),
                 Instruction::ReturnLinkedExileToBattlefield => {
                     self.return_linked_exile(&item, Zone::Battlefield, false);
                 }
@@ -9784,6 +9799,7 @@ impl Game {
                     self.start_connive(&item, subject, amount)
                 }
                 Instruction::GrantGraveyardCast(kind) => self.grant_graveyard_cast(&item, kind),
+                Instruction::GrantSourceGraveyardCast => self.grant_source_graveyard_cast(&item),
                 Instruction::GrantDepartedAdventureUntilNextTurn => {
                     self.grant_departed_adventure_until_next_turn(&item)
                 }
@@ -9832,6 +9848,15 @@ impl Game {
                 }
                 Instruction::GrantExiledResultLandPlayWhileExiled => {
                     self.grant_remembered_exile_land_play(item.controller);
+                }
+                Instruction::GrantRememberedExilePlayWhileExiled => {
+                    self.grant_remembered_exile_permission(
+                        item.controller,
+                        ExilePlayExpiry::WhileExiled,
+                        false,
+                        false,
+                        None,
+                    );
                 }
                 Instruction::GrantExiledResultPlayWithFreeSubtype(subtype) => {
                     self.grant_exiled_result_play(item.controller, false, Some(subtype));

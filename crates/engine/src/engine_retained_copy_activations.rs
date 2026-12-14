@@ -48,22 +48,38 @@ impl Game {
         origin: Option<u64>,
         cohort: Option<u64>,
     ) -> Vec<ObjectRef> {
+        self.iter_linked_exile_for_cohort(source, origin, cohort)
+            .collect()
+    }
+
+    pub(super) fn has_linked_exile_for_cohort(
+        &self,
+        source: ObjectRef,
+        origin: Option<u64>,
+        cohort: Option<u64>,
+    ) -> bool {
+        self.iter_linked_exile_for_cohort(source, origin, cohort)
+            .next()
+            .is_some()
+    }
+
+    fn iter_linked_exile_for_cohort(
+        &self,
+        source: ObjectRef,
+        origin: Option<u64>,
+        cohort: Option<u64>,
+    ) -> impl Iterator<Item = ObjectRef> + '_ {
         self.state
             .linked_choices
-            .as_ref()
-            .map_or_else(Vec::new, |state| {
-                state
-                    .links
-                    .iter()
-                    .filter(|link| {
-                        link.source == source
-                            && link.ability_origin == origin
-                            && link.acquired_link_cohort == cohort
-                            && self.object_ref(link.exiled.card) == link.exiled
-                            && self.state.objects[link.exiled.card as usize].zone == Zone::Exile
-                    })
-                    .map(|link| link.exiled)
-                    .collect()
+            .iter()
+            .flat_map(|state| &state.links)
+            .filter_map(move |link| {
+                (link.source == source
+                    && link.ability_origin == origin
+                    && link.acquired_link_cohort == cohort
+                    && self.object_ref(link.exiled.card) == link.exiled
+                    && self.state.objects[link.exiled.card as usize].zone == Zone::Exile)
+                    .then_some(link.exiled)
             })
     }
     fn retained_copy_template(&self, source: ObjectRef) -> Option<RetainedCopyActivation> {

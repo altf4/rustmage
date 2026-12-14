@@ -16193,10 +16193,18 @@ impl Game {
                 .linked_choices
                 .as_ref()
                 .map_or_else(Vec::new, |state| state.graveyard_paid_permissions.clone()),
-            graveyard_cast_permissions: s
-                .graveyard_cast_permissions
-                .as_ref()
-                .map_or_else(Vec::new, |rows| rows.to_vec()),
+            graveyard_cast_permissions: s.graveyard_cast_permissions.as_ref().map_or_else(
+                Vec::new,
+                |rows| {
+                    rows.iter()
+                        .copied()
+                        .filter(|row| {
+                            row.kind != GraveyardCastKind::SelfCast
+                                || self.shares_information(viewer, row.player)
+                        })
+                        .collect()
+                },
+            ),
             adventures: s
                 .adventures
                 .as_ref()

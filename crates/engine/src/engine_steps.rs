@@ -217,13 +217,10 @@ impl Game {
         step: Step,
         controller: Player,
     ) -> bool {
-        let TriggerCondition::AtStep {
-            step: wanted,
-            relation,
-            ..
-        } = condition.event()
-        else {
-            return false;
+        let (wanted, relation) = match condition.event() {
+            TriggerCondition::AtStep { step, relation, .. }
+            | TriggerCondition::AtStepWithLinkedExile { step, relation } => (step, relation),
+            _ => return false,
         };
         let matches_step = match wanted {
             TriggerStep::Upkeep => step == Step::Upkeep,
@@ -486,6 +483,16 @@ impl Game {
         let Some(source) = item.source else {
             return false;
         };
+        if matches!(
+            condition.event(),
+            TriggerCondition::AtStepWithLinkedExile { .. }
+        ) && !self.has_linked_exile_for_cohort(
+            source.object,
+            item.source_ability_origin,
+            item.linked_activation_cohort(),
+        ) {
+            return false;
+        }
         if condition.event() == TriggerCondition::CreatureDiesWithPowerGreaterThanSource
             && self.item_amount(AmountValue::DeathPowerAboveSource, item) == 0
         {
@@ -914,6 +921,13 @@ impl Game {
                 );
             }
             StepGuard::YourTurn => return self.state.active == player,
+            StepGuard::SourceInYourGraveyard => {
+                let object = world.object(source.card);
+                return world.reference(source.card) == source
+                    && object.zone == Zone::Graveyard
+                    && object.owner == player
+                    && object.is_card();
+            }
             StepGuard::YourMainPhase => {
                 return self.state.active == player
                     && matches!(self.state.step, Step::Main1 | Step::Main2);

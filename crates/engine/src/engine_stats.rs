@@ -44,6 +44,7 @@ impl Game {
                 && matches!(
                     a.condition.event(),
                     TriggerCondition::AtStep { .. }
+                        | TriggerCondition::AtStepWithLinkedExile { .. }
                         | TriggerCondition::DayNightChanged
                         | TriggerCondition::DungeonCompleted
                         | TriggerCondition::YouForetell
@@ -448,6 +449,7 @@ impl Game {
                 && matches!(
                     ability.condition.event(),
                     TriggerCondition::AtStep { .. }
+                        | TriggerCondition::AtStepWithLinkedExile { .. }
                         | TriggerCondition::DayNightChanged
                         | TriggerCondition::DungeonCompleted
                         | TriggerCondition::YouForetell

@@ -510,6 +510,7 @@ impl FundingState<'_> {
             }
             StepGuard::OpponentPermanentDealtExcessDamageThisTurn
             | StepGuard::ControlsPermanentSubtypeAny(_)
+            | StepGuard::SourceInYourGraveyard
             | StepGuard::ControlsCreatureWithPowerAboveBase => {
                 self.game
                     .step_guard_in_world(self, guard, player, source, movement.tapped)

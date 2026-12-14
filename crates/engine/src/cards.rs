@@ -283,6 +283,8 @@ pub enum GraveyardCastKind {
     /// Play this exact card normally, including a land, through the deadline.
     Play,
     Cast,
+    /// Ordinary paid casting of the exact source card, visible to the permitted player.
+    SelfCast,
     /// Cast only this exact physical card's Adventure spell.
     Adventure,
     /// This exact card gains flashback for its printed mana cost until cleanup.
@@ -4004,6 +4006,8 @@ pub enum Instruction {
     RememberSourceLinkedExiles,
     /// Land faces of the remembered cards may be played while those exact cards remain exiled.
     GrantExiledResultLandPlayWhileExiled,
+    /// Allow ordinary plays of the remembered cards while their exact exile incarnations remain.
+    GrantRememberedExilePlayWhileExiled,
     /// Allow casting the preceding exact exile results until the end of your next turn.
     GrantExiledResultCastUntilEndOfNextTurn,
     /// Allow a single ordinary instant or sorcery cast from the exact remembered
@@ -4127,6 +4131,8 @@ pub enum Instruction {
     ReturnLinkedExileToHand,
     /// Move the exact still-exiled cohort linked to this ability to its owners’ graveyards.
     ReturnLinkedExileToGraveyard,
+    /// Move the linked cohort and record actual graveyard arrivals.
+    ReturnLinkedExileToGraveyardRememberCount,
     /// Return the linked cards and record actual hand arrivals for the following instruction.
     ReturnLinkedExileToHandRememberCount,
     /// Return every exact still-exiled permanent card under its owner's control.
@@ -4547,6 +4553,8 @@ pub enum Instruction {
     /// Optionally choose new targets for the exact spell captured by this cast trigger.
     ChangeCastSpellTargets,
     GrantGraveyardCast(GraveyardCastKind),
+    /// Allow the controller to cast this exact source from their graveyard until cleanup.
+    GrantSourceGraveyardCast,
     /// Allow this exact targeted card to be cast this turn, redirecting its spell from graveyard to exile.
     GrantTargetedGraveyardCastWithExileReplacement,
     /// This turn the targeted graveyard card may be played; a permanent played by this route enters tapped.
@@ -10996,6 +11004,8 @@ pub enum StepGuard {
     /// A +1/+1 counter was placed on a permanent while controlled by this player.
     ReceivedPlusOneCounterOnPermanentThisTurn,
     YourTurn,
+    /// The exact source card is still in the evaluating player's graveyard.
+    SourceInYourGraveyard,
     YourMainPhase,
     YourCombatPhase,
     SourcePowerAtLeast(u16),
@@ -11764,6 +11774,11 @@ pub enum TriggerCondition {
         step: TriggerStep,
         relation: CastRelation,
         guard: StepGuard,
+    },
+    /// Require an exact remaining linked exile at trigger time and at resolution.
+    AtStepWithLinkedExile {
+        step: TriggerStep,
+        relation: CastRelation,
     },
     /// A registered next-spell callback, never a passive battlefield observer.
     DelayedSpellCastSourcePower,
