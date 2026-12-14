@@ -11726,6 +11726,8 @@ pub enum TriggerCondition {
     ControlledCreatureCombatDamageOwnTurn,
     /// One event per controlled creature and exact planeswalker dealt combat damage.
     ControlledCreatureCombatDamagesPlaneswalker,
+    /// One event per controlled creature with deathtouch and exact planeswalker it damages.
+    ControlledDeathtouchCreatureDamagesPlaneswalker,
     DamagedCreatureDies,
     /// Historical placement event: before < threshold <= after. Never a live recheck.
     CounterThresholdCrossed {

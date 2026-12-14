@@ -1529,6 +1529,7 @@ impl Game {
                     | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
                     | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
                     | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
+                    | TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker
                     | TriggerCondition::AttachedDealtCombatDamage
                     | TriggerCondition::AttachedDealtCombatDamageToPlayer
                     | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
@@ -4580,6 +4581,9 @@ impl Game {
                         let packet = self.state.pending_triggers.last_mut().unwrap();
                         packet.event_player = Some(actor);
                         packet.refer_objects(cohort);
+                        if let Some(event) = &mut packet.event_object {
+                            event.facts = EventObjectFacts::DefenderAttackDepartures(Vec::new());
+                        }
                     }
                     TriggerCondition::CreaturesAttackYou => {
                         if let Some((&first, rest)) = attackers.split_first()
@@ -4759,7 +4763,7 @@ impl Game {
                         && self.is_creature(id)
                         && subtype.is_none_or(|subtype| self.has_subtype(id, subtype))
                     {
-                        self.queue_block_subject(&source, index, id);
+                        self.queue_block_subject(&source, index, id, ability.program);
                     }
                 }
             }
@@ -4775,17 +4779,36 @@ impl Game {
         let source = self.object_view(source);
         for (index, ability) in source.trigger_templates() {
             if observes(ability) {
-                self.queue_block_subject(&source, index, other);
+                self.queue_block_subject(&source, index, other, ability.program);
             }
         }
     }
 
-    fn queue_block_subject(&mut self, source: &ObjectView, index: usize, id: CardId) {
+    fn queue_block_subject(
+        &mut self,
+        source: &ObjectView,
+        index: usize,
+        id: CardId,
+        program: &[Instruction],
+    ) {
         if self.queue_trigger(source, index) {
             let object = self.object_ref(id);
+            let controller = program
+                .iter()
+                .any(|instruction| {
+                    matches!(
+                        instruction,
+                        Instruction::LoseLife(PlayerSet::EventObjectController, _)
+                    )
+                })
+                .then(|| self.state.objects[id as usize].controller);
             let packet = self.state.pending_triggers.last_mut().unwrap();
             packet.entering_object = Some(object);
             packet.refer_objects([object]);
+            if let Some(controller) = controller {
+                packet.event_object.as_mut().unwrap().facts =
+                    EventObjectFacts::Controller(controller);
+            }
         }
     }
 

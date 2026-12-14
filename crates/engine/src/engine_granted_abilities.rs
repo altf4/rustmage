@@ -204,6 +204,7 @@ impl Game {
                             | TriggerCondition::CreatureDamaged { .. }
                             | TriggerCondition::PermanentDamaged { .. }
                             | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
+                            | TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker
                             | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
                             | TriggerCondition::ExcessDamageToCreatureOrPlaneswalker { .. }
                             | TriggerCondition::SelfDamaged

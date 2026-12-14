@@ -14739,7 +14739,7 @@ impl Game {
         self.controlled_spell_damage_triggers(events);
         self.controlled_spell_player_or_battle_damage_triggers(events);
         self.creature_toughness_damage_triggers(events);
-        self.controlled_creature_combat_damage_to_planeswalker_triggers(events);
+        self.controlled_creature_damage_to_planeswalker_triggers(events);
         let (excess_recipients, excess_damage_controllers) = self.excess_damage_results(events);
         DamageResults {
             gains,

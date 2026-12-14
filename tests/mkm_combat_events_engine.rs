@@ -1156,6 +1156,57 @@ fn becomes_blocked_by_creature_dispatches_to_each_exact_blocker() {
 }
 
 #[test]
+fn blocker_controller_is_current_or_last_known_for_each_exact_blocker() {
+    const DRAIN: CardRules = CardRules {
+        effect: Effect::Creature(8, 6),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfBecomesBlockedByCreature,
+            targets: TargetPlan::NONE,
+            program: &[
+                Instruction::LoseLife(PlayerSet::EventObjectController, 2),
+                Instruction::GainLife(PlayerSet::Controller, 2),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &DRAIN)]);
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    let attacker = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let first = put(&mut game, defender, "Grizzly Bears", Zone::Battlefield);
+    let second = put(&mut game, defender, "Bear Cub", Zone::Battlefield);
+    start_attackers(&mut game);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    for blocker in [first, second] {
+        act(&mut game, Action::Block { blocker, attacker });
+    }
+    act(&mut game, Action::FinishBlockers);
+    assert_eq!(game.state.ordering_triggers.len(), 2);
+    let stolen = game.object_ref(second);
+    game.change_controller(stolen, player);
+    for blink in [false, true] {
+        let mut branch = game.clone();
+        if blink {
+            branch.move_object(second, Zone::Exile);
+            branch.move_object(second, Zone::Battlefield);
+            assert_ne!(branch.object_ref(second), stolen);
+            assert_eq!(branch.object_view(second).controller, defender);
+        }
+        while matches!(branch.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut branch, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
+        settle(&mut branch);
+        assert_eq!(branch.state.players[player.index()].life, 22);
+        assert_eq!(branch.state.players[defender.index()].life, 18);
+    }
+}
+
+#[test]
 fn a_defender_trigger_rechecks_only_the_original_attack_declaration() {
     let _rules = fixture_rules::activate(&[
         (named("Hill Giant"), &DEFENDER_OBSERVER),
@@ -1207,6 +1258,26 @@ fn a_defender_trigger_rechecks_only_the_original_attack_declaration() {
     act(&mut game, Action::FinishAttackers);
     assert_eq!(game.state.stack.len(), 1);
     assert_eq!(game.state.stack[0].event_player, Some(attacker));
+
+    let first_ref = game.object_ref(first);
+    for phase in [false, true] {
+        let mut removed = game.clone();
+        if phase {
+            removed.phase_out_batch(&[first]);
+        } else {
+            removed.remove_from_combat(first, first_ref);
+            // This later departure does not restore the removed combat membership.
+            removed.move_object(first, Zone::Exile);
+        }
+        assert_eq!(removed.state.attackers.len(), 1);
+        settle(&mut removed);
+        assert_eq!(removed.state.players[attacker.index()].life, 20);
+        assert_eq!(
+            removed.state.players[defender.index()].cards_drawn_this_turn,
+            0
+        );
+    }
+
     let mut replaced = game.clone();
     let answer = put(&mut replaced, attacker, "Opt", Zone::Hand);
     cast(&mut replaced, answer, Some(Target::Card(first)));
@@ -1229,11 +1300,18 @@ fn a_defender_trigger_rechecks_only_the_original_attack_declaration() {
             .any(|row| replaced.object_view(row.card).is_token())
     );
     settle(&mut replaced);
-    assert_eq!(replaced.state.players[attacker.index()].life, 20);
+    assert_eq!(replaced.state.players[attacker.index()].life, 17);
     assert_eq!(
         replaced.state.players[defender.index()].cards_drawn_this_turn,
-        0
+        1
     );
+
+    let mut blinked = game.clone();
+    blinked.move_object(first, Zone::Exile);
+    blinked.move_object(first, Zone::Battlefield);
+    assert_ne!(blinked.object_ref(first), first_ref);
+    settle(&mut blinked);
+    assert_eq!(blinked.state.players[attacker.index()].life, 17);
 
     settle(&mut game);
     assert_eq!(game.state.players[attacker.index()].life, 17);

@@ -149,6 +149,7 @@ impl Game {
     }
     pub(super) fn capture_owned_event_object_departures(&mut self, before: &[&ObjectView]) {
         let mut equipment_subjects = Vec::new();
+        let mut attack_subjects = Vec::new();
         self.visit_owned_entry_packets(|item| {
             item.capture_entering_explorer_departure(before);
             item.capture_entry_group_departure(before);
@@ -171,8 +172,31 @@ impl Game {
                 {
                     equipment_subjects.push(event.object);
                 }
+                if let EventObjectFacts::Controller(controller) = &mut event.facts
+                    && let Some(view) = before.iter().find(|view| {
+                        matches!(view.zone, Zone::Battlefield | Zone::Stack)
+                            && view.reference == event.object
+                    })
+                {
+                    *controller = view.controller;
+                    event.conniver_creature = Some(view.is_creature());
+                }
+                if matches!(event.facts, EventObjectFacts::DefenderAttackDepartures(_)) {
+                    attack_subjects.extend(
+                        before
+                            .iter()
+                            .filter(|view| {
+                                view.zone == Zone::Battlefield
+                                    && event.refers_to_object(view.reference)
+                            })
+                            .map(|view| view.reference),
+                    );
+                }
             });
         });
+        if !attack_subjects.is_empty() {
+            self.capture_departing_attack_defenders(attack_subjects);
+        }
         if equipment_subjects.is_empty() {
             return;
         }
@@ -196,6 +220,44 @@ impl Game {
                         .find(|(subject, _)| *subject == event.object)
                 {
                     saved.clone_from(current);
+                }
+            });
+        });
+    }
+
+    fn capture_departing_attack_defenders(&mut self, mut subjects: Vec<ObjectRef>) {
+        subjects.sort_unstable();
+        subjects.dedup();
+        let defenders: Vec<_> = subjects
+            .into_iter()
+            .map(|object| {
+                let defender = self
+                    .state
+                    .attackers
+                    .iter()
+                    .find(|attack| attack.card == object.card)
+                    .and_then(|attack| {
+                        let player = self.player_or_planeswalker_defender(attack.defender?)?;
+                        self.attack_threatens_player_or_planeswalker(attack, player)
+                            .then_some(player)
+                    });
+                (object, defender)
+            })
+            .collect();
+        self.visit_owned_entry_packets(|item| {
+            item.visit_with_captured_copies_mut(|packet| {
+                let Some(event) = &mut packet.event_object else {
+                    return;
+                };
+                for &(object, defender) in &defenders {
+                    if event.refers_to_object(object)
+                        && let EventObjectFacts::DefenderAttackDepartures(saved) = &mut event.facts
+                    {
+                        // The plan can still be prevented. A later attempt must
+                        // replace this sample, even if combat membership changed.
+                        saved.retain(|&(previous, _)| previous != object);
+                        saved.extend(defender.map(|player| (object, player)));
+                    }
                 }
             });
         });
