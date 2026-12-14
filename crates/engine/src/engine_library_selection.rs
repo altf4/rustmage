@@ -369,7 +369,7 @@ impl Game {
                 }
             }
         }
-        for card in revealed {
+        for &card in &revealed {
             self.record_zone_reveal(card, player, Zone::Library);
         }
         if let Some(card) = entrant {
@@ -378,6 +378,11 @@ impl Game {
             movement.public_origin = true;
             self.stage_entries(vec![movement], Some(player));
         } else {
+            if revealed.len() == 1
+                && let Some(top) = self.top_library_card(player)
+            {
+                self.remember_library_top(player, self.object_ref(top));
+            }
             self.shuffle_library_cards(player);
         }
     }

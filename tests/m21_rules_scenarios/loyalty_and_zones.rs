@@ -112,3 +112,37 @@ fn variable_loyalty_exile_uses_live_colors_and_the_real_paid_amount() {
         assert_eq!(game.object_view(id).zone, Zone::Battlefield);
     }
 }
+
+#[test]
+fn a_revealed_singleton_without_a_creature_remains_public_after_shuffling() {
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &TARGET_CONTROLLER_ENTRANT)]);
+    let caster = Player::P0;
+    let opponent = caster.other();
+    let mut game = scenario(caster);
+    for id in game.state.players[opponent.index()].library.to_vec() {
+        game.move_object(id, Zone::Exile);
+    }
+    let island = put(&mut game, opponent, "Island", Zone::Library);
+    let bear = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    assert_eq!(
+        game.observe(caster).known_library_top[opponent.index()],
+        None
+    );
+    let transmute = spawn(&mut game, caster, spell, Zone::Hand);
+    cast(&mut game, transmute, Some(Target::Card(bear)));
+    let before = game.snapshot();
+    settle(&mut game);
+    assert_eq!(game.object_view(bear).zone, Zone::Exile);
+    assert_eq!(game.object_view(island).zone, Zone::Library);
+    for viewer in [caster, opponent] {
+        assert_eq!(
+            game.observe(viewer).known_library_top[opponent.index()],
+            Some(game.object_ref(island))
+        );
+    }
+    let resolved = game.snapshot();
+    game.restore(&before).unwrap();
+    settle(&mut game);
+    assert_eq!(game.snapshot(), resolved);
+}
