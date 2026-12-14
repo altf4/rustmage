@@ -1,6 +1,7 @@
 #[path = "../support/mod.rs"]
 mod support;
 
+mod attachment_granted_events;
 mod cast_target_restrictions;
 mod combat_requirements;
 mod combined_searches;

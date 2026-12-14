@@ -949,17 +949,12 @@ impl Game {
             .checked_add(1)
             .capacity("life gain event count exhausted");
         let first = state.life_gain_events_this_turn == 1;
-        let sources: Vec<_> = self
-            .state
-            .life_sources
-            .iter()
-            .map(|&id| self.object_view(id))
-            .collect();
-        for source in sources {
+        let sources = self.indexed_trigger_sources(&self.state.life_sources);
+        for (source, grant) in sources {
             if source.controller != player {
                 continue;
             }
-            for (index, ability) in source.trigger_templates() {
+            for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 let matched = match ability.condition.event() {
                     TriggerCondition::LifeGained {
                         first_only,
@@ -968,7 +963,7 @@ impl Game {
                     TriggerCondition::LifeGainedOrLostOwnTurn => self.state.active == player,
                     _ => false,
                 };
-                if matched && self.queue_trigger(&source, index) {
+                if matched && self.queue_trigger_from(&source, index, grant.map(Box::new)) {
                     self.state.pending_triggers.last_mut().unwrap().life_event =
                         Some(LifeTriggerView { player, amount });
                     let extra = trigger_multiplicity::additional_life_gain_triggers(

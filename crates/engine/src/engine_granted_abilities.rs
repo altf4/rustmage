@@ -217,6 +217,8 @@ impl Game {
                             | TriggerCondition::ControlledSpellDealsDamage
                             | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                             | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
+                            | TriggerCondition::LifeGained { .. }
+                            | TriggerCondition::LifeGainedOrLostOwnTurn
                             | TriggerCondition::DayNightChanged
                             | TriggerCondition::DungeonCompleted
                             | TriggerCondition::AtStep { .. }

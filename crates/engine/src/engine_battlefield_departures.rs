@@ -1,6 +1,8 @@
 //! Battlefield leave observers use the exact pre-event source and recipient.
 use super::*;
-use crate::cards::{DepartureCounters, DepartureFilter, DepartureRule, DepartureSubject};
+use crate::cards::{
+    DepartureCounters, DepartureFilter, DepartureRule, DepartureSubject, TriggeredAbility,
+};
 use std::sync::Arc;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -19,8 +21,16 @@ pub(super) struct DepartureObserver {
     source: ObjectView,
     chosen_creature: Option<ObjectRef>,
     blockers: Vec<ObjectRef>,
-    creature_death_grants: Vec<(usize, ObjectView, AttachmentTriggerView)>,
+    death_grants: Vec<(usize, ObjectView, AttachmentTriggerView)>,
     greatest_opposing_power: Option<i128>,
+}
+
+fn is_attachment_death_trigger(ability: &TriggeredAbility) -> bool {
+    ability.condition.is_granted()
+        && matches!(
+            ability.condition.event(),
+            TriggerCondition::SelfDies | TriggerCondition::CreatureDies { .. }
+        )
 }
 
 impl TriggerCondition {
@@ -233,10 +243,11 @@ impl Game {
                     })
                     .flatten();
                 let has_attachment_grant = object.attached_to.is_some()
-                    && object.card.triggers().iter().any(|a| {
-                        a.condition.is_granted()
-                            && matches!(a.condition.event(), TriggerCondition::CreatureDies { .. })
-                    });
+                    && object
+                        .card
+                        .triggers()
+                        .iter()
+                        .any(is_attachment_death_trigger);
                 let observes_granted_creature_deaths = self.has_trigger(id, |ability| {
                     ability.condition.is_granted()
                         && matches!(
@@ -273,25 +284,21 @@ impl Game {
                     } else {
                         Vec::new()
                     };
-                    let mut creature_death_grants = if has_attachment_grant {
+                    let mut death_grants = if has_attachment_grant {
                         object
                             .card
                             .triggers()
                             .iter()
                             .enumerate()
                             .filter_map(|(index, ability)| {
-                                (ability.condition.is_granted()
-                                    && matches!(
-                                        ability.condition.event(),
-                                        TriggerCondition::CreatureDies { .. }
-                                    ))
-                                .then(|| self.attachment_trigger_source(&source, index))
-                                .flatten()
-                                .map(|(recipient, grants)| {
-                                    grants
-                                        .into_iter()
-                                        .map(move |grant| (index, recipient.clone(), grant))
-                                })
+                                is_attachment_death_trigger(ability)
+                                    .then(|| self.attachment_trigger_source(&source, index))
+                                    .flatten()
+                                    .map(|(recipient, grants)| {
+                                        grants
+                                            .into_iter()
+                                            .map(move |grant| (index, recipient.clone(), grant))
+                                    })
                             })
                             .flatten()
                             .collect()
@@ -309,7 +316,7 @@ impl Game {
                             granted: true,
                             origin: source.copied_grant_origin(),
                         };
-                        creature_death_grants.extend(
+                        death_grants.extend(
                             world
                                 .indexed_static_triggers(context, None)
                                 .into_iter()
@@ -330,7 +337,7 @@ impl Game {
                         chosen_creature,
                         greatest_opposing_power,
                         blockers,
-                        creature_death_grants,
+                        death_grants,
                     }
                 })
             })
@@ -405,13 +412,14 @@ impl Game {
             .find_map(|(subject, equipment)| (*subject == before.reference).then_some(equipment));
         for observer in &sources.sources {
             let source = &observer.source;
-            if event.is_creature_death() {
-                for (index, recipient, grant) in &observer.creature_death_grants {
+            if event.destination == Zone::Graveyard {
+                for (index, recipient, grant) in &observer.death_grants {
                     let ability = &grant.granting_card.triggers()[*index];
-                    if ability
-                        .condition
-                        .event()
-                        .matches_creature_death(recipient, before)
+                    let matches = match ability.condition.event() {
+                        TriggerCondition::SelfDies => recipient.reference == before.reference,
+                        condition => condition.matches_creature_death(recipient, before),
+                    };
+                    if matches
                         && self.queue_zone_trigger_from(
                             recipient,
                             *index,
