@@ -61,6 +61,14 @@ impl SpellView {
             _ => None,
         }
     }
+    pub(super) fn chosen_x_division_amount(&self) -> Option<AmountValue> {
+        self.scaled_division_amount().filter(|amount| {
+            matches!(
+                amount,
+                AmountValue::ChosenX | AmountValue::ChosenXWithThresholdMultiplier { .. }
+            )
+        })
+    }
     pub(super) fn allocate_single_target(&mut self) {
         if let Some((group, amount)) = self.division() {
             let mut recipients = self.targets.iter().filter(|bound| bound.group == group);

@@ -1236,6 +1236,14 @@ impl Game {
                     .or(item.loyalty_x)
                     .unwrap_or_else(|| u64::from(item.x.unwrap_or(0))),
             ),
+            AmountValue::ChosenXWithThresholdMultiplier { minimum, factor } => {
+                let x = self.item_amount(AmountValue::ChosenX, item);
+                x * if x >= u128::from(minimum) {
+                    u128::from(factor)
+                } else {
+                    1
+                }
+            }
             AmountValue::MilledCreatures => self
                 .state
                 .resolving

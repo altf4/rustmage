@@ -1023,6 +1023,7 @@ fn source_obligations<W: CharacteristicWorld + ?Sized>(
         || ability.origin == ActivationOrigin::GraveyardBottomLibrary
         || ability.cost.remove.is_some()
         || ability.source_counter_cost().is_some()
+        || ability.all_source_counter_cost().is_some()
         || ability.cost.loyalty.is_some();
     if let Some(object) = current {
         if ability.cost.sacrifice && world.sacrifice_payment_prohibited(source.card) {
@@ -3486,48 +3487,27 @@ impl<'g> FundingState<'g> {
             || self.is_exact_artifact_permanent(self.reference(id)),
             |f| f.began_as_artifact,
         );
-        let activated_exhaust = step.ability.is_some_and(|index| {
-            step.frozen
-                .as_deref()
-                .map_or_else(
-                    || {
-                        step.self_grant.map_or_else(
-                            || {
-                                step.borrowed.map_or_else(
-                                    || self.resources[step.resource].object.card.activation(index),
-                                    |a| a.rules(),
-                                )
-                            },
-                            |g| g.0.activation(index),
-                        )
-                    },
-                    |f| f.definition.activation(index),
-                )
-                .exhaust
+        let rules = step.ability.map(|index| {
+            step.frozen.as_deref().map_or_else(
+                || {
+                    step.self_grant.map_or_else(
+                        || {
+                            step.borrowed.map_or_else(
+                                || self.resources[step.resource].object.card.activation(index),
+                                |a| a.rules(),
+                            )
+                        },
+                        |g| g.0.activation(index),
+                    )
+                },
+                |f| f.definition.activation(index),
+            )
         });
         self.artifact_activated[self.actor.index()] |= artifact_activation;
-        if activated_exhaust {
+        if rules.is_some_and(|rules| rules.exhaust) {
             self.exhaust_activated[self.actor.index()] = true;
         }
-        let cost = step.ability.map(|index| {
-            step.frozen
-                .as_deref()
-                .map_or_else(
-                    || {
-                        step.self_grant.map_or_else(
-                            || {
-                                step.borrowed.map_or_else(
-                                    || self.resources[step.resource].object.card.activation(index),
-                                    |a| a.rules(),
-                                )
-                            },
-                            |g| g.0.activation(index),
-                        )
-                    },
-                    |f| f.definition.activation(index),
-                )
-                .cost
-        });
+        let cost = rules.map(|rules| rules.cost);
         let life_cost = cost.map_or(0, |cost| i128::from(cost.life))
             + i128::from(step.mana_activation_life_increase);
         if let Some(paid) = paid_life {
@@ -3588,17 +3568,27 @@ impl<'g> FundingState<'g> {
             };
             let mut counters =
                 live_counters::amounts(&self.named_counters, reference, object.counters).to_owned();
-            counters.pay(&step.counters);
-            if step.counters.named.is_some() && object.zone == Zone::Battlefield {
+            let automatic_payment = rules
+                .expect("activation rules")
+                .all_source_counter_payment(&step.counters, CounterAmounts::from(&counters))
+                .filter(|(_, amount)| *amount != 0)
+                .map(|(kind, amount)| {
+                    let mut payment = step.counters.clone();
+                    payment.add(kind, amount);
+                    payment
+                });
+            let payment = automatic_payment.as_ref().unwrap_or(&step.counters);
+            counters.pay(payment);
+            if payment.named.is_some() && object.zone == Zone::Battlefield {
                 self.zone_change_turn_history.removed_named_counters[object.controller.index()] |=
-                    CounterAmounts::from(&step.counters).named_mask();
+                    CounterAmounts::from(payment).named_mask();
             }
             object.counters = counters.hot();
-            if !step.counters.is_empty() {
+            if !payment.is_empty() {
                 self.expire_projected_basic_land_types(reference, &counters);
             }
             live_counters::set(&mut self.named_counters, reference, counters.named);
-            if step.counters.get(CounterKind::Blight) != 0 {
+            if payment.get(CounterKind::Blight) != 0 {
                 self.expire_projected_blighted_land(reference);
             }
             if cost.sacrifice || cost.exile_self || cost.discard {

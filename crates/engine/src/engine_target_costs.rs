@@ -250,21 +250,33 @@ impl Game {
         let Some((plan, program)) = a.item.program() else {
             return false;
         };
+        let mut threshold_cuts = program
+            .iter()
+            .filter_map(|instruction| match *instruction {
+                Instruction::DamageDividedScaled(AmountValue::ChosenXWithThresholdMultiplier {
+                    minimum,
+                    ..
+                })
+                | Instruction::DistributeCountersScaled {
+                    total: AmountValue::ChosenXWithThresholdMultiplier { minimum, .. },
+                    ..
+                } => Some(u64::from(minimum)),
+                _ => None,
+            })
+            .peekable();
+        let threshold_division = threshold_cuts.peek().is_some();
+        cuts.extend(threshold_cuts);
         let card = a.item.source.expect("spell cost source").card;
         let group = self
             .exact_x_target_group(&a.item)
             .map(|(group, _)| group)
             .or_else(|| {
                 (card.targets_up_to_x()
+                    || a.item.chosen_x_division_amount().is_some()
                     || program.iter().any(|instruction| {
                         matches!(
                             instruction,
                             Instruction::UpToTargets(AmountValue::ChosenX)
-                                | Instruction::DamageDividedScaled(AmountValue::ChosenX)
-                                | Instruction::DistributeCountersScaled {
-                                    total: AmountValue::ChosenX,
-                                    ..
-                                }
                                 | Instruction::DistributeCountersX { .. }
                         )
                     }))
@@ -307,6 +319,7 @@ impl Game {
         let (per_target, creature_discount, source_increase) =
             self.target_mana_rates(a.item.controller, |_| true);
         let only_count = allow_count_only
+            && !threshold_division
             && matches!(plan, TargetPlan::Single(_))
             && spec.rule.group_constraint().is_none()
             && plan.chosen_x_mana_ceiling().is_none()

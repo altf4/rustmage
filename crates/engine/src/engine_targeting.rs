@@ -1560,7 +1560,11 @@ impl Game {
         }
         if item.has_scaled_division() {
             if let TargetPlan::Single(mut spec) = plan {
-                if let Some(total) = item.division_total() {
+                let total = item.division_total().map(u128::from).or_else(|| {
+                    let amount = item.chosen_x_division_amount()?;
+                    item.x.map(|_| self.item_amount(amount, item))
+                });
+                if let Some(total) = total {
                     spec.max = spec.max.min(usize::try_from(total).unwrap_or(usize::MAX));
                 }
                 plan = TargetPlan::Single(spec);
@@ -1673,6 +1677,7 @@ impl Game {
             )
         });
         let plan = if dynamic
+            || item.chosen_x_division_amount().is_some()
             || self.exact_x_target_group(item).is_some()
             || item.source.is_some_and(|s| s.card.targets_up_to_x())
             || a.declares_target_value_x()

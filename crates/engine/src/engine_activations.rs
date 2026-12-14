@@ -136,6 +136,7 @@ fn simple_loyalty_placement_prohibited<W: ability_world::CharacteristicWorld + ?
         && !ability.cost.discard
         && ability.cost.life == 0
         && ability.cost.remove.is_none()
+        && ability.all_source_counter_cost().is_none()
         && replacements::counters_prohibited(world, source)
 }
 
@@ -1369,7 +1370,7 @@ impl Game {
         &mut self,
         item: &mut SpellView,
         payment: Mana,
-        counter_payment: Counters,
+        mut counter_payment: Counters,
         route: ActivationCostRoute,
         definition: &ActivatedAbility,
     ) -> bool {
@@ -1422,11 +1423,17 @@ impl Game {
                     && !cost.exile_self
                     && definition.origin != ActivationOrigin::GraveyardBottomLibrary
                     && cost.remove.is_none()
+                    && definition.all_source_counter_cost().is_none()
                     && cost.loyalty.is_none()
                     && !definition.exerts(),
                 "unpaid source cost"
             );
             return false;
+        }
+        let all_paid = definition
+            .all_source_counter_payment(&counter_payment, self.counter_amounts(source.id));
+        if let Some((kind, amount)) = all_paid {
+            counter_payment.add(kind, amount);
         }
         if let Some(change) = cost.loyalty {
             item.loyalty_counters_paid = item
@@ -1442,10 +1449,14 @@ impl Game {
                 .capacity("loyalty activation counter payment exhausted");
         }
         self.pay_counters(source.id, &counter_payment);
-        if let Some(kind) = definition.source_counter_cost() {
+        if let Some((kind, amount)) = all_paid.or_else(|| {
+            definition
+                .source_counter_cost()
+                .map(|kind| (kind, counter_payment.get(kind)))
+        }) {
             item.source_counter_payment = Some(SourceCounterPaymentView {
                 kind,
-                amount: counter_payment.get(kind),
+                amount,
                 paid: true,
             });
         }

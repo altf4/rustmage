@@ -3838,6 +3838,10 @@ pub enum Instruction {
     SourceCounterCost {
         kind: CounterKind,
     },
+    /// Remove every counter of this kind from the exact source when paying the activation.
+    AllSourceCounterCost {
+        kind: CounterKind,
+    },
     /// Mandatory untargeted resolution payment, then draw only if paid.
     RemoveCreatureCounterThenDraw,
     /// Optionally pay one counter of any kind from a controlled permanent.
@@ -5242,6 +5246,11 @@ pub enum Instruction {
         ability: u16,
         color: ChoiceColor,
         maximum: u32,
+    },
+    /// Pay a chosen number of one colored symbol, including zero, for a reflexive trigger.
+    MayPayColoredUnitsReflexive {
+        ability: u16,
+        color: ChoiceColor,
     },
     /// Pay a chosen generic amount during resolution. The paid number supplies
     /// ChosenX to the continuing instructions; declining skips the given block.
@@ -9104,6 +9113,11 @@ pub enum AmountValue {
     Fixed(u16),
     /// Explicit immutable parameter of the resolving spell or its exact ETB packet.
     ChosenX,
+    /// Multiply the declared X after it reaches the inclusive threshold.
+    ChosenXWithThresholdMultiplier {
+        minimum: u32,
+        factor: u16,
+    },
     /// The number of kicker costs paid for this spell or its exact entry event.
     KickerCount,
     /// Generic mana paid by the most recent variable payment in this resolution.
@@ -12932,6 +12946,13 @@ impl ActivatedAbility {
             _ => None,
         }
     }
+    pub(crate) fn all_source_counter_cost(&self) -> Option<CounterKind> {
+        match self.program.first()? {
+            Instruction::AllSourceCounterCost { kind } => Some(*kind),
+            _ => None,
+        }
+    }
+
     pub(crate) fn has_phyrexian_activation_cost(&self) -> bool {
         matches!(
             self.program.first(),
@@ -12967,7 +12988,11 @@ impl ActivatedAbility {
             .program
             .iter()
             .take_while(|instruction| {
-                matches!(instruction, Instruction::PhyrexianActivationCost(_))
+                matches!(
+                    instruction,
+                    Instruction::PhyrexianActivationCost(_)
+                        | Instruction::AllSourceCounterCost { .. }
+                )
             })
             .count();
         let program = &self.program[first..];

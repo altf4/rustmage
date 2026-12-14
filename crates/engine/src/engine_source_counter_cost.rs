@@ -2,6 +2,28 @@
 use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ActivatedAbility {
+    /// Count the remaining counters after reserving separate declared costs.
+    pub(super) fn all_source_counter_payment(
+        &self,
+        payment: &Counters,
+        available: CounterAmounts<'_>,
+    ) -> Option<(CounterKind, u64)> {
+        let kind = self.all_source_counter_cost()?;
+        let loyalty = if kind == CounterKind::Loyalty {
+            self.cost
+                .loyalty
+                .filter(|change| *change < 0)
+                .map_or(0, |change| u64::from(change.unsigned_abs()))
+        } else {
+            0
+        };
+        let amount = available
+            .get(kind)
+            .saturating_sub(payment.get(kind))
+            .saturating_sub(loyalty);
+        Some((kind, amount))
+    }
+
     pub(super) fn loyalty_target_value_base(&self) -> Option<TargetRule> {
         let spec = self.targets.single()?;
         if self.cost.loyalty == Some(0)

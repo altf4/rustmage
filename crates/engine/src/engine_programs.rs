@@ -13127,6 +13127,7 @@ impl Game {
                 | Instruction::TargetsExactlyX
                 | Instruction::TargetGroupExactlyX(_)
                 | Instruction::SourceCounterCost { .. }
+                | Instruction::AllSourceCounterCost { .. }
                 | Instruction::WaterbendCost(_)
                 | Instruction::PhyrexianActivationCost(_)
                 | Instruction::WaterbendXCost { .. }
@@ -15406,6 +15407,7 @@ impl Game {
                 | Instruction::PayXReflexiveForEntrant { .. }
                 | Instruction::PayXReflexiveLimited { .. }
                 | Instruction::PayColoredUnitsReflexive { .. }
+                | Instruction::MayPayColoredUnitsReflexive { .. }
                 | Instruction::PayRepeatedManaReflexive { .. } => {
                     self.state.pending = Pending::ResolutionX {
                         player: item.controller,

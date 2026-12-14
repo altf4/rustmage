@@ -1447,6 +1447,7 @@ impl Game {
             | AmountValue::PaidAdditionalCostCount
             | AmountValue::PaidAdditionalCostSelectionCount
             | AmountValue::ChosenX
+            | AmountValue::ChosenXWithThresholdMultiplier { .. }
             | AmountValue::KickerCount
             | AmountValue::ResolutionManaPaid
             | AmountValue::ReflexiveSubjectCount
