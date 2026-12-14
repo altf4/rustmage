@@ -4,7 +4,7 @@
   "oracle_id": "3f599e15-cbc5-4170-b6b4-efd16aa222ac",
   "facts_sha256": "a5a785287770e0679b8df65eb197fe5f84fe5077aaef1f26cd275dd5218bedd1",
   "physical_metadata_sha256": "79a60f60ce389339c784bf05408dc6cbf95f325763e4a750b1e2574a05d6fa24",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CragplateBaloth.java",
   "java_sha256": "3a7f308d7c6c1783bb625c0cd988157e97a0664bc0bb6fa0723eaa2630bdded5",

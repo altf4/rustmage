@@ -4,7 +4,7 @@
   "oracle_id": "37a55560-6e32-4f54-b9a8-fd157aea6eb5",
   "facts_sha256": "d737a364f3f570c35da77bdb4728e82ce3565f8950592a969d417f81d8deb23e",
   "physical_metadata_sha256": "6daa759d9256861087cdf5140e06920f89868890d12a6f794b6f5dca440eca83",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KhalniAmbush.java",
   "java_sha256": "7994bf0ebe648591f24d1978d9dec1f8c8daddd13b31eaac9b6ea1b78f035188",

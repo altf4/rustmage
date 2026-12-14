@@ -4,7 +4,7 @@
   "oracle_id": "162572f2-1757-42e9-bd97-e6bd9a762c0e",
   "facts_sha256": "2dc8d1fa013a9c66481c11bf75d4831b157aff38a41e253cec27e4936119aae6",
   "physical_metadata_sha256": "8817818dc1f05f61b435b648a2071857dc2254ed29369ea24bc6882d6c0679fc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AshayaSoulOfTheWild.java",
   "java_sha256": "ae120e164dc858ccd64cfa2be3b8ebfd86039ed064236b34de7fb73de4922452",

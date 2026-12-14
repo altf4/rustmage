@@ -4,7 +4,7 @@
   "oracle_id": "8ad91f64-ccab-4edc-bd54-b2ee9267d614",
   "facts_sha256": "578f2c638b47fa9f5ca7cd7ed33e1006d8a62206908b3300e7961eed7f9486d6",
   "physical_metadata_sha256": "908eefd686c57e0cde1059671da995a2a03d2d937ef8eddeebf254846edc7fe7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LotusCobra.java",
   "java_sha256": "2e2bd3f59881917e463fc7cdb3c4be95eaffe158427aee27c4b9417c62b39794",

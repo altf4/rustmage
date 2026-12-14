@@ -4,7 +4,7 @@
   "oracle_id": "65d63518-3261-40b5-87b8-19c152b29ee3",
   "facts_sha256": "a85573c20abaa7fac727b50133b7c747e5b46779076d3d1336f9d81cd12ca19e",
   "physical_metadata_sha256": "da1278dae879e222e8805675c12cfcb50657b5666a1ff255ef04882a9d106c30",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RoilingRegrowth.java",
   "java_sha256": "521a7b88cf32a7d06b83dc1a41b95213dc4f31c9f811fb6f1e6aa86942ce445d",

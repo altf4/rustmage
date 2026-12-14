@@ -1,7 +1,4 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    extras: &CardExtras {
-        has_rules_abilities: Some(false),
-        ..CardExtras::EMPTY
-    },
+    effect: Effect::Creature(3, 3),
     ..CardRules::EMPTY
 };

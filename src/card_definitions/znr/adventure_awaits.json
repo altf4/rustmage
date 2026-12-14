@@ -4,7 +4,7 @@
   "oracle_id": "70235727-e330-46fa-b057-ddbb55cd1ac3",
   "facts_sha256": "c2046d32bbd22d46a5f5c663ef32d280361bcf19255a4902d9e8c628647c5536",
   "physical_metadata_sha256": "b0e7669cc9c230ff69806d6daa8e2ac4af4559ec4bffb9abe0c155afab477fcc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AdventureAwaits.java",
   "java_sha256": "5b658bd28914c957a48225c8e5d7ddae32872def7f3ef7103528cdfb45365b3e",

@@ -4,7 +4,7 @@
   "oracle_id": "2ac1c95c-2a9d-40bc-9cad-9cadfa3f19f7",
   "facts_sha256": "a154a8f15efa394fb19c063a78693223b4b11f22562a08ec995b4a11c35d0640",
   "physical_metadata_sha256": "883613b6e01b2c6ef83e6fdf96c661ca5adb221ce66bfaac17572115b4ddb482",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KazanduMammoth.java",
   "java_sha256": "60cffb73f3351e40f97bbca357dd8dc33c610a144a1224c9c47c2377a8bd7eed",

@@ -4,7 +4,7 @@
   "oracle_id": "4493828f-144f-49cf-9fd2-61de86e632ec",
   "facts_sha256": "31eac7fc342479779b3a1d21b8b79707812219aab70f7431e31f61786d9f89ab",
   "physical_metadata_sha256": "e88fd30887fc017bc4b9e3e0bcdddf496b90f4a1fb3ae7b9fb1c383d8a2fcf47",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CanopyBaloth.java",
   "java_sha256": "6cb492965e55b6c0303ba5bb143c310da516623d482ac4bf6e803f9bbc684c27",

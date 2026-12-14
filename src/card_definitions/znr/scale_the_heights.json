@@ -4,7 +4,7 @@
   "oracle_id": "13d5b664-db13-406e-9956-3d9fe4177d33",
   "facts_sha256": "ed4f1968d907b28866abe0e5a996e21ddd315d1f5384b0ae17e9de04f6ec9196",
   "physical_metadata_sha256": "f576410a089680cedc48738d2d1650967489096ec40e592b9ced7f6cd7a881c6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScaleTheHeights.java",
   "java_sha256": "696b85bc2dce41fe1074b71c79b840c8a6789ff2f0b4064e3b9f4e71cbe8f501",

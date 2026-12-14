@@ -4,7 +4,7 @@
   "oracle_id": "263b526c-8b81-44ee-a7c4-5c24bf9b42a4",
   "facts_sha256": "62280d562d00bdfeee2a829ae13db071e080ca0702f4c671348f270d1e06f8e9",
   "physical_metadata_sha256": "cfeda5ed46fdbd07185813cb85973a5662763cf62829ac24015e48946e1d03bd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KazanduNectarpot.java",
   "java_sha256": "2ac95e28a1e111b5aae76975673b1c5ed9bca115a5e534e1a54778ff38897543",

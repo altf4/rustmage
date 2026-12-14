@@ -4,7 +4,7 @@
   "oracle_id": "6d2cf8b4-1468-4e00-94ca-65ef0c564b09",
   "facts_sha256": "f554ce9956783dffef4256787c5d07568b9d4931617e59a2ef9c716176e86383",
   "physical_metadata_sha256": "dabe336b4bc4c1adb30b663801e69e4d3da4fbb1aea017e98e5641074895a200",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkyclavePickAxe.java",
   "java_sha256": "9fd2069bd700c56dd4c8a724d7dbc4ce5e548e57f81015fb0a5681d7c5527612",

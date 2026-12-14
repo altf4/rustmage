@@ -4,7 +4,7 @@
   "oracle_id": "3270265f-fa9f-4ef0-a1a3-a68fc2349bf1",
   "facts_sha256": "a97d7bed79f186c070e5e78320a70c41dc51a991a729c0473b1ea4382c6df5d0",
   "physical_metadata_sha256": "057de5b5435701083eb054fb9e69c8227d84bf80192eb7f95bc9c0324fd92c0b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IridescentHornbeetle.java",
   "java_sha256": "2ba96137998b1998332bd187499e8eb1d906a050f1361d9c7e8c9559e9a34f77",

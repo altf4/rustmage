@@ -4,7 +4,7 @@
   "oracle_id": "902eb71f-62b3-40cb-816b-f6b7e92e91e7",
   "facts_sha256": "408396de27a85ff978ecec88c0a8749126298c2fe07e52fb080bea8b924531ba",
   "physical_metadata_sha256": "cd4327f69d9327a12767f34371f091787a36fa992a041b4b6864865c5fcfe979",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MightOfMurasa.java",
   "java_sha256": "fdc497c5ae813c1a2bb1648744433f78a06ac15bfd0dd8b8c6cc976fe66b5762",

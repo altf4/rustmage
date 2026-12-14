@@ -4,7 +4,7 @@
   "oracle_id": "aa854d50-444c-49d9-bfb1-5476b33c1c0b",
   "facts_sha256": "e2852c039ecad8869f02cf1281380d0366f725ab1a6e7344fee2f96575ded430",
   "physical_metadata_sha256": "5ba246789bdb0c2820d58eca34c60dd5b29a13815d11e7b19d0105f21cd58fdc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScuteSwarm.java",
   "java_sha256": "7da9e84100f8bc823027f6c74ee1cb7e0bd08785c1160261547b7f5b7a34c98f",

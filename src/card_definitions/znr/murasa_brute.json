@@ -4,7 +4,7 @@
   "oracle_id": "5f84a140-577f-4a1e-a900-793664332fd6",
   "facts_sha256": "61869a36817bc1bc40c29eee841847c00b17fb782ec5668125f68e10e304e64b",
   "physical_metadata_sha256": "2e8314226d60d36f8816b4785d44a6a8300ea557b8bad614968a819147cd8dbc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MurasaBrute.java",
   "java_sha256": "0ecbd4ffe8e9bcddc933ec23b9f262be594f065d493e65473e9521a165cc38f5",

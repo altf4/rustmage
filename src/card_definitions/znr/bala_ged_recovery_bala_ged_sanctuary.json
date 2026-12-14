@@ -4,7 +4,7 @@
   "oracle_id": "d2075f58-b0e9-4e85-b7e6-0523a27a1d5b",
   "facts_sha256": "0bedd991b432a89915eb4335d4dc92b9f15aa99c8365b9e06e22f027a1e77b3b",
   "physical_metadata_sha256": "be7bf2e20b4c18670bfff5109cd549b55a36e78e874ec5b92b41c0f5079aca71",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BalaGedRecovery.java",
   "java_sha256": "6cd3d6f3bfe0100c5b85ca38c96434a88f200543ce8698bf70dbbeaa1344ee8c",

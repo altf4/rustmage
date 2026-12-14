@@ -4,7 +4,7 @@
   "oracle_id": "3bcf090c-e890-4a9f-a8aa-6079e4ec9947",
   "facts_sha256": "e516794497035f21d6cc3c449fa5432b30da90a1e4288c42d5b81157a366ea65",
   "physical_metadata_sha256": "910f229b63f05833c7e75c0a14c7fb509ccb723ae51321c8a1a7c656c3a7da97",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AncientGreenwarden.java",
   "java_sha256": "48be62814d6f701ddcf05235b20742b897ce7a6495ad1df0d9a0e70dd71df40a",

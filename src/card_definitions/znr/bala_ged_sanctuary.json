@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "af335451eb87fe75bf424260ee8ea46df5aa92c67ab2e8db4ed79fc2b0ae1dbb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BalaGedRecovery.java",
   "java_sha256": "6cd3d6f3bfe0100c5b85ca38c96434a88f200543ce8698bf70dbbeaa1344ee8c",

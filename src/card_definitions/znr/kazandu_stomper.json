@@ -4,7 +4,7 @@
   "oracle_id": "121f6c96-2911-4ee3-b14e-d3b143eb14c3",
   "facts_sha256": "78b0b39888d9597a0f498bf7e36c02dc46aa346e755768b77af388a7eb80652b",
   "physical_metadata_sha256": "dd7f4b1d577733f6b47ad941d07687c459c36988fd369056558ed9edf9c7859a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KazanduStomper.java",
   "java_sha256": "20d050ed1e99bf81e3c362a9d7510de4f69b09fcdba4adb51288c3c5280caa6d",

@@ -4,7 +4,7 @@
   "oracle_id": "1b8c4cbe-b2fc-4d52-9382-1e03c40003be",
   "facts_sha256": "163dec97f6a6ab3a06c6bf8b4242fb6640a90e3ac508479ad3b7bdd020449ed1",
   "physical_metadata_sha256": "9b566522cffc3eb968abd4ecbc049463eabad2efe383cc240db3a18047fdf6cd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NissasZendikon.java",
   "java_sha256": "737e17dca858de592fb2f3cf00de28feab63a7dcddec3c09006cdff3a0f769d3",

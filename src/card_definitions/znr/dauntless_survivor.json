@@ -4,7 +4,7 @@
   "oracle_id": "8371dee1-5f4a-410a-8b7c-e4110cdbe9bd",
   "facts_sha256": "94618c2eef41bae59dd12b1de56568b6fa51bbcd35dde628fc9ca13868dd7e80",
   "physical_metadata_sha256": "999f61092f048efd8853ed70398d601e8952a46485848099e6eb3a7eb51aa320",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DauntlessSurvivor.java",
   "java_sha256": "0412d32b94c3054f174d31dedf38a69f0f6a9ed87b277fc75a4a073a01e179e3",

@@ -4,7 +4,7 @@
   "oracle_id": "ce6f3c67-8806-416d-9156-6f5bb63d5f4c",
   "facts_sha256": "202facc5bc7d9359c619c112c1fb4e8f7f45e6d873bbed06b1dd6cb53bb7c9cb",
   "physical_metadata_sha256": "1116de0adc92ba5caf29e98dfc57d80cdfcb673d933248159c634b725f78ba83",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReclaimTheWastes.java",
   "java_sha256": "0bd2e85920cb7bdf3d1020ca0754ea6bcaa29dacbcb0d33c217e50d02f825914",

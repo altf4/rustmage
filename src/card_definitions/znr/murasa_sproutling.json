@@ -4,7 +4,7 @@
   "oracle_id": "dfa8c557-f2f5-4763-85c7-e2ec14d9e6b6",
   "facts_sha256": "4cb5f8aca3c36ef640d17adf408e48f60f7ced3c9320ec30ddce7563325fbc39",
   "physical_metadata_sha256": "2ff8f230936a132a4a4496daef810334551a071c1b2095c2fc709dc81558a451",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MurasaSproutling.java",
   "java_sha256": "b6748d5e42149e019c8f40dda65d5bf10080672e65ad244ac70528ac58ed9c0e",
