@@ -1658,7 +1658,7 @@ impl FundingState<'_> {
         // Names absent from this world are equivalent for cost completion.
         let mut unmatched = false;
         crate::CardName::all()
-            .filter(|name| kind != EntryChoiceKind::NonlandCardName || !name.is_land())
+            .filter(|&name| kind.matches(EntryChoiceValue::CardName(name)))
             .filter(|&name| {
                 let present = self.resources.iter().any(|r| name.matches(self.name(r.id)));
                 let include = present || !unmatched;
