@@ -264,6 +264,19 @@ impl Game {
             let item = &self.state.resolving.as_ref().unwrap().item;
             return item.controller == player && self.is_other_controlled_cast_target(item, object);
         }
+        if matches!(choice.kind, EffectChoiceKind::UnattachEquipmentTapBearer(_)) {
+            return self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && self.has_subtype(object.card, "Equipment")
+                && self.state.objects[object.card as usize]
+                    .attached_to
+                    .is_some_and(|bearer| {
+                        self.on_battlefield(bearer.card)
+                            && self.object_ref(bearer.card) == bearer
+                            && self.is_creature(bearer.card)
+                            && self.state.objects[bearer.card as usize].controller == player
+                    });
+        }
         if let EffectChoiceKind::CopyControlledNonlegendaryPermanent { kinds } = choice.kind {
             let id = object.card;
             return self.on_battlefield(id)
@@ -3354,6 +3367,21 @@ impl Game {
                     power: amount,
                     toughness: amount,
                 };
+            }
+            return false;
+        }
+        if let EffectChoiceKind::UnattachEquipmentTapBearer(keywords) = choice.kind {
+            let resolution = self.state.resolving.as_mut().unwrap();
+            let player = resolution.item.controller;
+            let source = resolution.item.source.map(|source| source.object);
+            let selected = resolution.choice.take().unwrap().selected;
+            if let (Some(&equipment), Some(source)) = (selected[player.index()].first(), source)
+                && let Some(bearer) = self.state.objects[equipment.card as usize].attached_to
+                && self.unattach(equipment)
+            {
+                self.refresh_controllers();
+                self.tap_objects_as(player, &[bearer.card]);
+                self.grant_keyword_effects(&[bearer.card], source, keywords);
             }
             return false;
         }

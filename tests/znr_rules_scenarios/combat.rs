@@ -584,3 +584,101 @@ fn the_global_subtype_rule_reads_live_subtypes_on_both_sides() {
     game.move_object(source, Zone::Graveyard);
     assert!(game.can_block_pair(blocker, warrior));
 }
+
+const UNATTACH: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            colored: [1, 0, 0, 0, 0, 0],
+            ..ActivationCost::ZERO
+        },
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ChooseObjects {
+            kind: EffectChoiceKind::UnattachEquipmentTapBearer(Keywords::INDESTRUCTIBLE),
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter {
+                keywords: Keywords::NONE,
+                source_only: false,
+                kinds: 0,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+            amount: 1,
+            optional_skip: Some(0),
+        }],
+        cycling: false,
+        sorcery: false,
+        once_per_turn: false,
+        exhaust: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn optional_untargeted_unattachment_picks_one_equipment_regardless_of_its_controller() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &UNATTACH)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let bearer = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    let opponent = spawn(&mut game, p.other(), Card::GrizzlyBears, Zone::Battlefield);
+    let first = put(&mut game, p.other(), "Swiftfoot Boots", Zone::Battlefield);
+    let second = put(&mut game, p, "Swiftfoot Boots", Zone::Battlefield);
+    let other = put(&mut game, p, "Swiftfoot Boots", Zone::Battlefield);
+    for (equipment, recipient) in [(first, bearer), (second, bearer), (other, opponent)] {
+        assert!(game.attach_equipment(game.object_ref(equipment), game.object_ref(recipient)));
+    }
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let mut declined = game.clone();
+    act(&mut declined, Action::DeclineEffectPayment);
+    assert!(!declined.object_view(bearer).tapped);
+    assert_eq!(
+        declined.state.objects[first as usize].attached_to,
+        Some(declined.object_ref(bearer))
+    );
+
+    let ineligible = Action::ChooseEffectObject {
+        object: game.object_ref(other),
+    };
+    reject(&mut game, ineligible);
+    let selected = Action::ChooseEffectObject {
+        object: game.object_ref(first),
+    };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == selected)
+        .unwrap();
+    let checkpoint = game.snapshot();
+    let mut indexed = game.clone();
+    indexed.apply_index(p, game.revision(), index).unwrap();
+    act(&mut game, selected.clone());
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&checkpoint).unwrap();
+    act(&mut indexed, selected);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    assert!(game.state.objects[first as usize].attached_to.is_none());
+    assert_eq!(
+        game.state.objects[second as usize].attached_to,
+        Some(game.object_ref(bearer))
+    );
+    assert!(game.object_view(bearer).tapped);
+    assert!(game.keywords(bearer).contains(Keywords::INDESTRUCTIBLE));
+    reach_combat_step(&mut game, Step::Upkeep);
+    assert!(!game.keywords(bearer).contains(Keywords::INDESTRUCTIBLE));
+}

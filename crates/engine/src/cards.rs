@@ -2161,6 +2161,9 @@ pub enum SaddleRiderEffect {
 pub enum EffectChoiceKind {
     /// Give the equipped creature or one controlled creature with this name +X/+X for hand size.
     GrowEquippedOrControlledNamedByHand(&'static str),
+    /// Choose an Equipment attached to a controlled creature, then unattach it,
+    /// tap its bearer, and grant the bearer these keywords until cleanup.
+    UnattachEquipmentTapBearer(Keywords),
     /// Choose one controlled creature and draw equal to its effective toxic total.
     DrawChosenCreatureToxic,
     /// Choose two controlled creatures, or as many as possible.

@@ -1868,6 +1868,7 @@ impl Game {
             | EffectChoiceKind::BlightXCost
             | EffectChoiceKind::DrawChosenCreatureToxic
             | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
+            | EffectChoiceKind::UnattachEquipmentTapBearer(_)
             | EffectChoiceKind::KeepSharedCreatureTypes
             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
             | EffectChoiceKind::DeployAttachmentToSource
