@@ -2578,6 +2578,8 @@ pub enum EffectChoiceKind {
     SacrificeCombatDamageDealer,
     /// An unbounded resolution selection followed by one sacrifice batch.
     SacrificeSelection,
+    /// A mandatory sacrifice batch that remembers how many events actually succeeded.
+    SacrificeAndCount,
     /// An unbounded selection whose actual sacrifices supply their total power.
     SacrificeSelectionForPower,
     /// A creature sacrifice selection that excludes one effective creature subtype.
@@ -2901,6 +2903,7 @@ impl EffectChoiceKind {
             | Self::SacrificeUnlessLoseLife { .. }
             | Self::SacrificeAmongTargetGroup(_)
             | Self::SacrificeSelection
+            | Self::SacrificeAndCount
             | Self::SacrificeSelectionForPower
             | Self::SacrificeExceptAttackingAttachment
             | Self::SacrificeExceptSourceAttachment => Self::Sacrifice,
@@ -8024,6 +8027,14 @@ pub enum Instruction {
     BottomLibrary,
     TopLibrary,
     AdditionalLandPlays(u64),
+    AdditionalLandPlaysScaled(AmountValue),
+    /// Controlled lands enter tapped for the rest of the current turn.
+    ControlledLandsEnterTappedUntilCleanup,
+    /// Sacrifice as many as possible up to the required count, then retain the actual total.
+    SacrificeAndCount {
+        filter: SacrificeFilter,
+        amount: AmountValue,
+    },
     OwnerLibrary,
     /// Its owner chooses top or bottom; successful top movement deals damage.
     OwnerLibraryTopOrBottomDamage(u16),
@@ -13904,6 +13915,7 @@ impl Card {
                 matches!(
                     *fragment,
                     F::AttachmentActivation { ability, .. }
+                        | F::AttachmentManaActivation(ability)
                         | F::ControlledPlaneswalkerActivation(ability)
                         | F::ControlledArtifactFood(ability)
                         | F::OtherCreaturesFood(ability)
@@ -13924,14 +13936,18 @@ impl Card {
             })
         })
     }
-    pub(crate) fn controlled_subtype_mana_activation(self, index: Option<u16>) -> bool {
+    pub(crate) fn granted_mana_template(self, index: Option<u16>) -> bool {
         self.static_ability_groups()
             .iter()
             .flat_map(|group| group.fragments)
             .any(|fragment| {
-                fragment
-                    .controlled_subtype_mana_template(self, true)
-                    .is_some_and(|(_, slot)| index.is_none_or(|index| index == slot))
+                let slot = match *fragment {
+                    StaticAbilityFragment::AttachmentManaActivation(slot) => Some(slot),
+                    _ => fragment
+                        .controlled_subtype_mana_template(self, true)
+                        .map(|(_, slot)| slot),
+                };
+                slot.is_some_and(|slot| index.is_none_or(|index| index == slot))
             })
     }
     pub(crate) fn graveyard_activation_scope(self) -> Option<GraveyardActivationScope> {

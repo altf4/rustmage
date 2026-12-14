@@ -579,7 +579,7 @@ impl FundingMove {
         let ability = self.ability?;
         let definition = self.frozen.as_deref()?.definition;
         definition
-            .controlled_subtype_mana_activation(Some(ability))
+            .granted_mana_template(Some(ability))
             .then_some(grantor)
     }
 }
@@ -2498,7 +2498,7 @@ impl<'g> FundingState<'g> {
                     }),
             )
             .chain(
-                self.controlled_subtype_mana_grants(id)
+                self.granted_mana_templates(id)
                     .into_iter()
                     .map(|(grant, index)| {
                         (
@@ -5139,6 +5139,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                                         | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                                         | StaticAbilityFragment::AttachmentMana(_)
+                                        | StaticAbilityFragment::AttachmentManaActivation(_)
                                         | StaticAbilityFragment::AttachmentCreatureMana(_)
                                         | StaticAbilityFragment::AttachmentLandMana(_)
                                         | StaticAbilityFragment::AttachmentSacrificeMana(_)
@@ -9138,10 +9139,7 @@ impl FundingState<'_> {
         } else if let Some(slot) = key.borrowed_slot {
             self.borrowed_uses.push((key.source, slot));
         } else if !item.is_retained_copy_activation()
-            && !(key.grant.is_some()
-                && key
-                    .definition
-                    .controlled_subtype_mana_activation(Some(key.ability)))
+            && !(key.grant.is_some() && key.definition.granted_mana_template(Some(key.ability)))
             && self.definition(key.source.card) == key.definition
             && self.ability_origin(key.source.card) == key.source_origin
         {

@@ -1649,6 +1649,27 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
             })
             .map(|row| ((row.timestamp, row.timestamp), Event::Clear)),
     );
+    if land_since.is_some() {
+        let clears_land_subtypes = |fragment: &StaticAbilityFragment| {
+            matches!(fragment, StaticAbilityFragment::ClearAttachedLandSubtypes)
+        };
+        events.extend(world.attachment_sources().iter().filter_map(|&id| {
+            let source = world.reference(id);
+            (world.attachment_link(source, reference)
+                && world
+                    .definition(id)
+                    .static_ability_groups()
+                    .iter()
+                    .any(|group| {
+                        group.fragments.iter().any(clears_land_subtypes)
+                            && entry_modes::group_enabled(world, source, group)
+                    }))
+            .then(|| {
+                let time = ability_evaluation::timestamp(world, source);
+                (land_effect_order(time), Event::Clear)
+            })
+        }));
+    }
     // A basic-type setter removes this printed ability before it can apply.
     // Keep the stored choice for when the setter leaves.
     if !removes_printed

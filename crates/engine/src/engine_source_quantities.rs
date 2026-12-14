@@ -177,6 +177,8 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::MoveCountersFromSource { amount: value, .. }
             | Instruction::RevealTargetHandSubsetDiscard(value)
             | Instruction::DrawScaled(_, value)
+            | Instruction::SacrificeAndCount { amount: value, .. }
+            | Instruction::AdditionalLandPlaysScaled(value)
             | Instruction::DrawRemembered(value)
             | Instruction::MayMillAmount(value)
             | Instruction::Mill(_, MillAmount::Amount(value))

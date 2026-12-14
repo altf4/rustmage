@@ -203,6 +203,7 @@ impl Card {
                             | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                             | StaticAbilityFragment::AttachmentLookAtLibraryTop
                             | StaticAbilityFragment::AttachmentActivation { .. }
+                            | StaticAbilityFragment::AttachmentManaActivation(_)
                             | StaticAbilityFragment::AttachmentMana(..)
                             | StaticAbilityFragment::AttachmentCreatureMana(..)
                             | StaticAbilityFragment::AttachmentLandMana(..)

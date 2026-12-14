@@ -1099,6 +1099,7 @@ impl FundingState<'_> {
                 });
             }
         }
+        effects.extend(entry_tap::turn_land_tap_effects(self, m.controller, kinds));
         let tapped = self
             .static_sources()
             .iter()
@@ -3666,7 +3667,7 @@ impl<'g> FundingState<'g> {
                         grantor: a.item.attachment_trigger.as_ref().and_then(|grant| {
                             grant
                                 .granting_card
-                                .controlled_subtype_mana_activation(Some(ability))
+                                .granted_mana_template(Some(ability))
                                 .then_some(grant.grantor)
                         }),
                         borrowed: None,

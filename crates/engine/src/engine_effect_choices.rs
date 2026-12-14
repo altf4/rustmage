@@ -4376,6 +4376,15 @@ impl Game {
                         .map(move |object| (p, object.card))
                 })
                 .collect();
+            if choice.kind == EffectChoiceKind::SacrificeAndCount {
+                let actual = self
+                    .sacrifice_effect_batch_outcome(&sacrifices)
+                    .iter()
+                    .filter(|event| event.sacrificed_by.is_some())
+                    .count();
+                self.state.resolving.as_mut().unwrap().moved_count = Some(actual as u64);
+                return false;
+            }
             if matches!(
                 choice.kind,
                 EffectChoiceKind::SacrificeAsCost

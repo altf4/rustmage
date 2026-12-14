@@ -818,6 +818,8 @@ pub enum StaticAbilityFragment {
     /// Predefined Cursed Role sets both axes in layer 7b.
     PredefinedRoleBase,
     RemoveAttachedAbilities,
+    /// Remove all land subtypes from the exact attached permanent in layer four.
+    ClearAttachedLandSubtypes,
     /// Layer six of a continuous effect whose layer-seven recipients use the same live clause.
     RemoveLiveAbilities(LiveStaticEffect),
     RemoveAttachedKeywords(Keywords),
@@ -1027,6 +1029,8 @@ pub enum StaticAbilityFragment {
         ability: u16,
         tap_attachment: bool,
     },
+    /// Grant the exact attached permanent an indexed tap mana ability with its printed costs.
+    AttachmentManaActivation(u16),
     /// Grants an independent tap mana ability to the attached permanent.
     AttachmentMana(ManaProduction),
     /// The attached permanent has this tap ability only while it is a creature.

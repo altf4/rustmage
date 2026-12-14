@@ -7211,17 +7211,52 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::AdditionalLandPlays(amount) => {
-                    let granted =
-                        &mut self.state.players[item.controller.index()].extra_land_plays_granted;
-                    *granted = granted
+                Instruction::AdditionalLandPlays(_) | Instruction::AdditionalLandPlaysScaled(_) => {
+                    let amount = match instruction {
+                        Instruction::AdditionalLandPlays(amount) => amount,
+                        Instruction::AdditionalLandPlaysScaled(value) => {
+                            u64::try_from(self.item_amount(value, &item))
+                                .capacity("land allowance exhausted")
+                        }
+                        _ => unreachable!(),
+                    };
+                    let player = &mut self.state.players[item.controller.index()];
+                    player.extra_land_plays_granted = player
+                        .extra_land_plays_granted
                         .checked_add(amount)
                         .capacity("land allowance exhausted");
-                    let available =
-                        &mut self.state.players[item.controller.index()].extra_land_plays_remaining;
-                    *available = available
+                    player.extra_land_plays_remaining = player
+                        .extra_land_plays_remaining
                         .checked_add(amount)
                         .capacity("land allowance exhausted");
+                }
+                Instruction::ControlledLandsEnterTappedUntilCleanup => {
+                    let source = item.source.expect("entry replacement source").object;
+                    self.state
+                        .roles
+                        .get_or_insert_default()
+                        .land_entry_tap_sources
+                        .get_or_insert_default()
+                        .push((item.controller, source));
+                }
+                Instruction::SacrificeAndCount { filter, amount } => {
+                    let amount = self
+                        .item_amount(amount, &item)
+                        .min(self.state.objects.len() as u128);
+                    self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+                    let amount = u32::try_from(amount).capacity("sacrifice count exhausted");
+                    if amount != 0
+                        && self.start_effect_choice(
+                            &item,
+                            EffectChoiceKind::SacrificeAndCount,
+                            PlayerSet::Controller,
+                            filter,
+                            amount,
+                            None,
+                        )
+                    {
+                        return;
+                    }
                 }
                 Instruction::TopLibrary | Instruction::BottomLibrary => {
                     for bound in &item.targets {

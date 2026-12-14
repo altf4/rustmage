@@ -10062,7 +10062,7 @@ impl Game {
                 }
                 let mut movement = self.entry_move(card, Zone::Battlefield, tapped);
                 movement.controller = actor;
-                movement.public_origin = movement.before.zone == Zone::Library;
+                movement.public_origin = true;
                 movement.played_land = true;
                 if land_face == Some(CastFace::Back) {
                     movement.project_printed_face(
@@ -10107,7 +10107,7 @@ impl Game {
                 ability,
                 production,
             } => {
-                let mut item = self.controlled_subtype_mana_packet(actor, source, grantor, ability);
+                let mut item = self.granted_mana_template_packet(actor, source, grantor, ability);
                 item.id = self.next_stack_id();
                 self.open_payment_announcement(item, Counters::default(), Some(production));
             }
@@ -12757,10 +12757,12 @@ impl Game {
         basic: bool,
         snow: bool,
     ) -> bool {
-        self.state
-            .static_sources
-            .iter()
-            .any(|&id| entry_tap::external_tap_provider(self, id, controller, kinds, basic, snow))
+        entry_tap::turn_land_tap_effects(self, controller, kinds)
+            .next()
+            .is_some()
+            || self.state.static_sources.iter().any(|&id| {
+                entry_tap::external_tap_provider(self, id, controller, kinds, basic, snow)
+            })
     }
 
     fn enters_tapped(&self, id: CardId) -> bool {
@@ -14488,6 +14490,7 @@ impl Game {
         self.expire_keyword_effects();
         if let Some(roles) = &mut self.state.roles {
             roles.toughness_combat_damage = [false; 2];
+            roles.land_entry_tap_sources = None;
             roles.next_enchantment_creature_entry_counters = [0; 2];
             roles.next_entry_copies = None;
             roles.creature_damage_shields.clear();

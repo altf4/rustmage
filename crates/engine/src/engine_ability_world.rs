@@ -2047,10 +2047,8 @@ pub(super) trait CharacteristicWorld {
         };
         qualifies.then_some(production)
     }
-    fn controlled_subtype_mana_grants(
-        &self,
-        id: CardId,
-    ) -> Vec<(ability_order::GrantedAbilityKey, u16)> {
+    fn granted_mana_templates(&self, id: CardId) -> Vec<(ability_order::GrantedAbilityKey, u16)> {
+        use crate::cards::StaticAbilityFragment;
         let recipient = self.object(id);
         if recipient.zone != Zone::Battlefield {
             return Vec::new();
@@ -2075,7 +2073,24 @@ pub(super) trait CharacteristicWorld {
                             })
                     })
         });
-        if !potential {
+        if !potential
+            && !self.attachment_sources().iter().any(|&provider| {
+                let source = self.reference(provider);
+                self.attachment_link(source, self.reference(id))
+                    && self
+                        .definition(provider)
+                        .static_ability_groups()
+                        .iter()
+                        .any(|group| {
+                            group.fragments.iter().any(|fragment| {
+                                matches!(
+                                    fragment,
+                                    StaticAbilityFragment::AttachmentManaActivation(_)
+                                )
+                            })
+                        })
+            })
+        {
             return Vec::new();
         }
         ability_evaluation::evaluate_abilities(self).result.objects[id as usize]
@@ -2087,7 +2102,7 @@ pub(super) trait CharacteristicWorld {
                 };
                 grant
                     .granting_card
-                    .controlled_subtype_mana_activation(Some(index))
+                    .granted_mana_template(Some(index))
                     .then_some((grant, index))
             })
             .collect()

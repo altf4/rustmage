@@ -724,7 +724,7 @@ impl Game {
         }));
         Some(item)
     }
-    pub(super) fn controlled_subtype_mana_packet(
+    pub(super) fn granted_mana_template_packet(
         &self,
         actor: Player,
         source: ObjectRef,
@@ -805,7 +805,7 @@ impl Game {
             }
         }
         for (grant, ability) in
-            ability_world::CharacteristicWorld::controlled_subtype_mana_grants(self, card)
+            ability_world::CharacteristicWorld::granted_mana_templates(self, card)
         {
             let rules = grant.granting_card.activation(ability);
             if self.state.players[actor.index()].life < i128::from(rules.cost.life)
@@ -815,7 +815,7 @@ impl Game {
                 continue;
             }
             let source = self.object_ref(card);
-            let packet = self.controlled_subtype_mana_packet(actor, source, grant.source, ability);
+            let packet = self.granted_mana_template_packet(actor, source, grant.source, ability);
             if self.visit_activation_mana_outputs(
                 rules.mana_production().expect("mana template"),
                 card,

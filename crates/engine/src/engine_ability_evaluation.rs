@@ -558,7 +558,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         }
         StaticAbilityFragment::AttachmentTrigger(ability)
         | StaticAbilityFragment::AttachmentConditionalTrigger { ability, .. }
-        | StaticAbilityFragment::AttachmentActivation { ability, .. } => {
+        | StaticAbilityFragment::AttachmentActivation { ability, .. }
+        | StaticAbilityFragment::AttachmentManaActivation(ability) => {
             if !world.attached(source, id)
                 || matches!(*fragment, StaticAbilityFragment::AttachmentConditionalTrigger { condition, .. }
                     if world.value(condition, source.card) == 0)
@@ -1344,6 +1345,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                         | StaticAbilityFragment::AttachmentLookAtLibraryTop
                         | StaticAbilityFragment::AttachmentActivation { .. }
+                        | StaticAbilityFragment::AttachmentManaActivation(_)
                         | StaticAbilityFragment::AttachmentMana(..)
                         | StaticAbilityFragment::AttachmentCreatureMana(..)
                         | StaticAbilityFragment::AttachmentLandMana(..)
