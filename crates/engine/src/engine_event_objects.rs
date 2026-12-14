@@ -192,7 +192,7 @@ pub struct EventObjectView {
         reason = "Cold semantic groups retain one pointer in the existing event packet"
     )]
     pub semantic_objects: Option<Box<Vec<DamageSourceRef>>>,
-    /// Only saved on the actual departure of an untargeted conniver.
+    /// Last-known type of an untargeted conniver when it leaves or phases out.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub conniver_creature: Option<bool>,
     /// Opt-in last-known characteristics for a later subtype condition.

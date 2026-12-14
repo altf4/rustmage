@@ -947,7 +947,7 @@ fn feldons_cane_keeps_a_singleton_donors_used_exhaust_when_its_graveyard_is_empt
     assert_eq!(game.state.stack.len(), 1);
     settle(&mut game);
 
-    assert_eq!(game.state.players[player.index()].library, [top]);
+    assert_eq!(game.state.players[player.index()].library.as_slice(), [top]);
     assert_eq!(inherited(&game, snoop, 0), used);
     assert_eq!(
         game.observe(player.other()).known_library_top[player.index()]

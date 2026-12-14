@@ -37,6 +37,132 @@ const COLORED_EXILE_WALKER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const INSTANT_PHASE_WALKER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SourceLoyaltyAtInstantSpeed],
+    }],
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            loyalty: Some(-3),
+            ..ActivationCost::ZERO
+        },
+        targets: one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 1,
+            relation: 1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        }),
+        program: &[Instruction::PhaseOut(Subject::Targets)],
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        sorcery: true,
+        cycling: false,
+        exhaust: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn instant_loyalty_phasing_preserves_the_attacking_connivers_last_known_facts() {
+    fn activate(game: &mut Game, card: CardId, target: CardId) {
+        act(
+            game,
+            Action::AnnounceActivate {
+                card,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        act(
+            game,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(game, Action::FinishTargets);
+        }
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(game);
+        }
+    }
+
+    let walker = Card::from_name("The Eternal Wanderer").unwrap();
+    let _rules = fixture_rules::activate(&[(walker, &INSTANT_PHASE_WALKER)]);
+    let attacker = Player::P0;
+    let defender = attacker.other();
+    let mut game = scenario(attacker);
+    let bear = put(&mut game, attacker, "Bear Cub", Zone::Battlefield);
+    put(
+        &mut game,
+        attacker,
+        "Swordsman, Sharp Scoundrel",
+        Zone::Battlefield,
+    );
+    let equipment = put(&mut game, attacker, "Goldvein Pick", Zone::Battlefield);
+    let source = spawn(&mut game, defender, walker, Zone::Battlefield);
+    game.add_counter(source, CounterKind::Loyalty, 4);
+    let drawn = put(&mut game, attacker, "Hill Giant", Zone::Library);
+    let bear_ref = game.object_ref(bear);
+    activate(&mut game, equipment, bear);
+    settle(&mut game);
+
+    for _ in 0..4 {
+        if game.state.pending == Pending::Attackers {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    act(&mut game, Action::Attack { card: bear });
+    act(&mut game, Action::FinishAttackers);
+    assert_eq!(game.state.stack.len(), 1);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(defender));
+    activate(&mut game, source, bear);
+    assert_eq!(game.state.stack.len(), 2);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.object_view(bear).zone, Zone::PhasedOut);
+    assert_eq!(game.object_ref(bear), bear_ref);
+    assert_eq!(game.counter_count(source, CounterKind::Loyalty), 1);
+
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(attacker));
+    assert_eq!(game.object_view(drawn).zone, Zone::Hand);
+    assert!(
+        game.observe(defender)
+            .objects
+            .iter()
+            .all(|object| object.id != drawn)
+    );
+    let before_discard = game.snapshot();
+    let discard = Action::Discard { card: drawn };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == discard)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(attacker, game.revision(), index)
+        .unwrap();
+    act(&mut game, discard);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&before_discard).unwrap();
+    assert_eq!(indexed.snapshot(), before_discard);
+    assert_eq!(game.object_view(drawn).zone, Zone::Graveyard);
+    assert_eq!(game.counter_count(bear, CounterKind::PlusOne), 0);
+}
+
 #[test]
 fn revealing_through_a_creature_uses_the_exiled_creatures_controller() {
     let spell = Card::from_name("Opt").unwrap();
