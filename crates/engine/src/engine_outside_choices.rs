@@ -43,7 +43,18 @@ enum ChoiceKind {
     PrivateOne,
     PrivateTop,
     PublicOne,
+    NamedPublic(crate::CardName),
     Learn,
+}
+
+impl ChoiceKind {
+    fn accepts(self, card: Card) -> bool {
+        match self {
+            Self::Learn => card.has_subtype("Lesson"),
+            Self::NamedPublic(name) => outside_names::matches(card, name),
+            _ => true,
+        }
+    }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -292,6 +303,14 @@ impl Game {
     pub(super) fn start_single_outside_choice(&mut self, owner: Player, origin: u64) {
         self.start_outside_choice_inner(owner, ChoiceKind::PrivateOne, Some(origin), &[]);
     }
+    pub(super) fn start_named_outside_choice(
+        &mut self,
+        owner: Player,
+        origin: u64,
+        name: crate::CardName,
+    ) {
+        self.start_outside_choice_inner(owner, ChoiceKind::NamedPublic(name), Some(origin), &[]);
+    }
     pub(super) fn start_outside_top_choice(&mut self, owner: Player) {
         self.start_outside_choice_inner(owner, ChoiceKind::PrivateTop, None, &[]);
     }
@@ -411,9 +430,7 @@ impl Game {
         let names = (choice.kind == ChoiceKind::Pair && choice.first.is_none())
             .then(|| NameIndex::new(state, choice.owner, &candidates));
         for &candidate in &candidates {
-            if choice.kind == ChoiceKind::Learn
-                && !state.card(choice.owner, candidate).has_subtype("Lesson")
-            {
+            if !choice.kind.accepts(state.card(choice.owner, candidate)) {
                 continue;
             }
             let legal = choice.kind != ChoiceKind::Pair
@@ -565,7 +582,7 @@ impl Game {
         let Some(card) = state.checked_card(choice.owner, selected) else {
             return false;
         };
-        if choice.kind == ChoiceKind::Learn && !card.has_subtype("Lesson") {
+        if !choice.kind.accepts(card) {
             return false;
         }
         let revealed = if let Some(pair) = choice.pair {
@@ -758,6 +775,7 @@ impl Game {
             && choice.self_effects == event.self_effects
             && state.pool_versions[event.owner.index()] == event.pool_version
             && state.checked_card(event.owner, event.selected) == Some(event.card)
+            && choice.kind.accepts(event.card)
             && match (event.pair, event.revealed) {
                 (Some(pair), Some(revealed)) => {
                     pair.map(|entry| state.checked_card(event.owner, entry)) == revealed.map(Some)

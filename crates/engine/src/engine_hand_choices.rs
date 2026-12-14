@@ -188,10 +188,16 @@ impl Game {
         &self,
         id: CardId,
         excluded_kinds: u16,
+        minimum: u64,
         maximum: Option<u64>,
     ) -> bool {
-        self.state.objects[id as usize].card.kind_mask() & excluded_kinds == 0
-            && maximum.is_none_or(|limit| self.object_mana_value(id) <= limit)
+        if self.state.objects[id as usize].card.kind_mask() & excluded_kinds != 0 {
+            return false;
+        }
+        (minimum == 0 && maximum.is_none()) || {
+            let value = self.object_mana_value(id);
+            value >= minimum && maximum.is_none_or(|limit| value <= limit)
+        }
     }
 
     pub(super) fn start_optional_behold(&mut self, item: &SpellView, subtype: &'static str) {

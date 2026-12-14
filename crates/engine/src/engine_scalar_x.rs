@@ -233,7 +233,11 @@ impl Game {
         let Some(minimum) = minimum else {
             return Vec::new();
         };
-        let minimum = u64::from(minimum).max(u64::from(counter_x));
+        let minimum = u64::from(minimum).max(u64::from(counter_x)).max(u64::from(
+            current
+                .and_then(Announcement::kicker_x_minimum)
+                .unwrap_or(0),
+        ));
         let mut end = self.scalar_x_end(card);
         if let Some(maximum) = current.and_then(|a| a.maximum_timing_x) {
             end = end.min(u64::from(maximum) + 1);
@@ -333,6 +337,7 @@ impl Game {
                 candidate.plan = self.chosen_x_target_plan(&candidate, x);
                 return candidate
                     .cost_options()
+                    .filter(|cost| a.cost.is_none_or(|locked| locked == *cost))
                     .any(|cost| self.announcement_cost_fundable(&candidate, cost));
             }
             card.cost_options()
@@ -783,6 +788,28 @@ impl Game {
                     let counts = stat_values::land_counts_in_world(self);
                     counts[item.controller.index()].saturating_sub(counts[target.index()]) as u128
                 }),
+            AmountValue::TargetPlayerGreatestCreaturePower => {
+                let target = item.targets.iter().find_map(|bound| match bound.target {
+                    Target::Player(player) => Some(player),
+                    _ => None,
+                });
+                target.map_or(0, |player| {
+                    let query = self.characteristic_query();
+                    self.state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter(|(id, object)| {
+                            object.zone == Zone::Battlefield
+                                && object.controller == player
+                                && ability_world::CharacteristicWorld::kinds(&query, *id as CardId)
+                                    & 1
+                                    != 0
+                        })
+                        .map(|(id, _)| query.stats(id as CardId).power)
+                        .fold(0, i128::max) as u128
+                })
+            }
             AmountValue::TargetPlayerCreatureCount | AmountValue::TargetPlayersCreatureCount => {
                 let mut chosen = 0u8;
                 for player in item.targets.iter().filter_map(|bound| match bound.target {
@@ -1054,6 +1081,9 @@ impl Game {
                     _ => unreachable!("discard amount requires its frozen event"),
                 }
             }
+            AmountValue::PlusOneCountersPutOnControlledCreaturesThisTurn => {
+                self.plus_one_counters_put_on_controlled_creatures(item.controller)
+            }
             AmountValue::CounterPlacementAmount => {
                 if let Some(placement) = item.counter_placement.as_deref() {
                     return placement.amount;
@@ -1228,6 +1258,14 @@ impl Game {
                     .or(item.loyalty_x)
                     .unwrap_or_else(|| u64::from(item.x.unwrap_or(0))),
             ),
+            AmountValue::ChosenXWithThresholdMultiplier { minimum, factor } => {
+                let x = self.item_amount(AmountValue::ChosenX, item);
+                x * if x >= u128::from(minimum) {
+                    u128::from(factor)
+                } else {
+                    1
+                }
+            }
             AmountValue::MilledCreatures => self
                 .state
                 .resolving

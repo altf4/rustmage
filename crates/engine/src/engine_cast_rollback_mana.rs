@@ -589,6 +589,16 @@ impl Game {
                 if self.object_ref(source.card) != source
                     || object.zone != Zone::Battlefield
                     || object.tapped
+                    || (matches!(
+                        event.kind,
+                        ManaEventKind::Granted {
+                            sacrifice: true,
+                            ..
+                        }
+                    ) && ability_world::CharacteristicWorld::sacrifice_payment_prohibited(
+                        self,
+                        source.card,
+                    ))
                 {
                     return false;
                 }
@@ -610,7 +620,19 @@ impl Game {
                 let cost = definition.cost;
                 let life_cost =
                     i128::from(cost.life) + i128::from(item.mana_activation_life_increase);
-                if life_cost != 0 && self.state.players[event.actor.index()].life < life_cost {
+                if (life_cost != 0 && self.state.players[event.actor.index()].life < life_cost)
+                    || !life_loss::activation_payment_allowed(
+                        self,
+                        definition,
+                        ActivationCostRoute::Printed,
+                        item.mana_activation_life_increase,
+                    )
+                    || (cost.sacrifice
+                        && ability_world::CharacteristicWorld::sacrifice_payment_prohibited(
+                            self,
+                            source.card,
+                        ))
+                {
                     return false;
                 }
                 let source_cost = cost.tap
@@ -619,6 +641,7 @@ impl Game {
                     || cost.exile_self
                     || definition.origin == ActivationOrigin::GraveyardBottomLibrary
                     || cost.remove.is_some()
+                    || definition.all_source_counter_cost().is_some()
                     || cost.loyalty.is_some()
                     || definition.exerts();
                 if source_cost
@@ -626,6 +649,14 @@ impl Game {
                         || object.zone != definition.source_zone()
                         || (cost.tap && object.tapped)
                         || !self.counter_amounts(source.card).contains(counters))
+                {
+                    return false;
+                }
+                if let Some((kind, available)) = definition
+                    .all_source_counter_payment(counters, self.counter_amounts(source.card))
+                    && !item.source_counter_payment.is_some_and(|receipt| {
+                        receipt.paid && receipt.kind == kind && receipt.amount <= available
+                    })
                 {
                     return false;
                 }

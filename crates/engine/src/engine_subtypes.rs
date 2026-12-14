@@ -311,6 +311,12 @@ impl GrantedSubtypes {
                     }
                 }
             }
+            for subtype in card.intrinsic_creature_subtype_bundles().flatten() {
+                result.insert(
+                    crate::cards::CreatureType::from_name(subtype)
+                        .expect("authenticated intrinsic creature subtype"),
+                );
+            }
             return result;
         }
         for (index, subtype) in crate::cards::CREATURE_TYPES.iter().enumerate() {
@@ -336,6 +342,7 @@ impl GrantedSubtypes {
             } else if recipe.replacement_subtype.is_some() {
                 self.replace_creature_types(&[]);
             }
+            self.apply_intrinsic_creature_subtypes(recipe.definition, recipe.kinds());
             if types.human_villain {
                 self.insert("Human");
                 self.insert("Villain");
@@ -421,6 +428,17 @@ impl GrantedSubtypes {
     pub(super) fn add_creature_types(&mut self, types: &'static [&'static str]) {
         for subtype in types {
             self.insert(subtype);
+        }
+    }
+    fn apply_intrinsic_creature_subtypes(&mut self, definition: Card, kinds: u16) {
+        // A copy effect that sets creature subtypes excludes the copied CDA (CR 707.9d).
+        if kinds & CREATURE_OR_KINDRED != 0
+            && !self.flag(SUPPRESS_PRINTED)
+            && self.creature_types.is_none()
+        {
+            for types in definition.intrinsic_creature_subtype_bundles() {
+                self.add_creature_types(types);
+            }
         }
     }
     fn insert(&mut self, subtype: &str) {
@@ -871,6 +889,7 @@ pub(super) fn spell_subtypes<W: super::ability_world::CharacteristicWorld + ?Siz
     definition: Card,
     mut subtypes: GrantedSubtypes,
 ) -> GrantedSubtypes {
+    subtypes.apply_intrinsic_creature_subtypes(definition, definition.kind_mask());
     if definition.is_creature() {
         add_cross_zone_creature_subtypes(world, controller, &mut subtypes);
     }
@@ -1572,11 +1591,20 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
     let object = world.object(id);
     let reference = world.reference(id);
     let printed_land = || world.recipe(id).kinds() & 2 != 0;
+    use characteristic_layers::LandKindEvent;
+
     let kind_events = characteristic_layers::land_kind_events(world, id);
-    let land_since = kind_events.last().map_or_else(
-        || printed_land().then_some(0),
-        |&(time, land)| land.then_some(time),
-    );
+    let land_since = kind_events
+        .iter()
+        .rev()
+        .find_map(|&(time, event)| match event {
+            LandKindEvent::Presence(land) => Some((time, land)),
+            LandKindEvent::AddSubtype(_) => None,
+        })
+        .map_or_else(
+            || printed_land().then_some(0),
+            |(time, land)| land.then_some(time),
+        );
     let mut land_setters = nonbasic_land_type_setters(world).peekable();
     let has_land_setters = land_since.is_some() && land_setters.peek().is_some();
     let removes_printed = has_land_setters && !object.card.is_basic_land();
@@ -1585,7 +1613,15 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
     let land_effect_order = |time: u64| (time.max(land_since.unwrap_or(0)), time);
     let mut events: Vec<((u64, u64), Event)> = kind_events
         .iter()
-        .map(|&(time, land)| ((time, 0), Event::Land(land)))
+        .map(|&(time, event)| match event {
+            LandKindEvent::Presence(land) => ((time, 0), Event::Land(land)),
+            LandKindEvent::AddSubtype(kind) => {
+                // The effect giving Land and this subtype precedes effects
+                // which depend on the new land, regardless of their timestamps.
+                let order = if land_since == Some(time) { 0 } else { time };
+                ((time, order), Event::Add(kind))
+            }
+        })
         .collect();
     let exact_rows = world
         .roles()
@@ -1613,6 +1649,27 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
             })
             .map(|row| ((row.timestamp, row.timestamp), Event::Clear)),
     );
+    if land_since.is_some() {
+        let clears_land_subtypes = |fragment: &StaticAbilityFragment| {
+            matches!(fragment, StaticAbilityFragment::ClearAttachedLandSubtypes)
+        };
+        events.extend(world.attachment_sources().iter().filter_map(|&id| {
+            let source = world.reference(id);
+            (world.attachment_link(source, reference)
+                && world
+                    .definition(id)
+                    .static_ability_groups()
+                    .iter()
+                    .any(|group| {
+                        group.fragments.iter().any(clears_land_subtypes)
+                            && entry_modes::group_enabled(world, source, group)
+                    }))
+            .then(|| {
+                let time = ability_evaluation::timestamp(world, source);
+                (land_effect_order(time), Event::Clear)
+            })
+        }));
+    }
     // A basic-type setter removes this printed ability before it can apply.
     // Keep the stored choice for when the setter leaves.
     if !removes_printed

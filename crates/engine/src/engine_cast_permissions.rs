@@ -403,7 +403,10 @@ impl Game {
                                 && row.object == self.object_ref(card)
                                 && (row.kind == kind
                                     || (kind == GraveyardCastKind::Cast
-                                        && row.kind == GraveyardCastKind::Play))
+                                        && matches!(
+                                            row.kind,
+                                            GraveyardCastKind::Play | GraveyardCastKind::SelfCast
+                                        )))
                                 && row.available_at(self.state.turn)
                         })
                     }))
@@ -663,6 +666,16 @@ impl Game {
     ) {
         self.grant_graveyard_permission_until(player, object, kind, Some(self.state.turn));
     }
+    pub(super) fn grant_source_graveyard_cast(&mut self, item: &SpellView) {
+        let Some(source) = item.source else {
+            return;
+        };
+        self.grant_graveyard_permission(
+            item.controller,
+            source.object,
+            GraveyardCastKind::SelfCast,
+        );
+    }
     fn grant_graveyard_permission_until(
         &mut self,
         player: Player,
@@ -678,6 +691,9 @@ impl Game {
         if kind == GraveyardCastKind::Adventure
             && (card.owner != player || card.card.adventure_spell().is_none())
         {
+            return;
+        }
+        if kind == GraveyardCastKind::SelfCast && card.owner != player {
             return;
         }
         let row = GraveyardCastPermissionView {
@@ -1274,7 +1290,7 @@ impl Game {
             if chooses_scalar_x {
                 plan
             } else {
-                plan.bind_chosen_x_mana_ceiling(fixed_x)
+                plan.bind_chosen_x_mana_value(fixed_x)
             }
         };
         let teamwork = definition.teamwork().is_some();
@@ -1286,7 +1302,7 @@ impl Game {
                     self.item_mode_eligible(&item, index) && available(mode_plan(mode.targets))
                 }),
                 Effect::Spell(plan, _) | Effect::Aura(plan)
-                    if chooses_scalar_x && plan.chosen_x_mana_ceiling().is_some() =>
+                    if chooses_scalar_x && plan.has_chosen_x_mana_value() =>
                 {
                     available(plan)
                 }

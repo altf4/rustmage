@@ -116,6 +116,14 @@ pub(super) fn named_graveyard_exile_candidate<W: ability_world::CharacteristicWo
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum CandidatePurpose {
+    Announcement,
+    FundingPreview,
+    Resolution,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn counter_cost_bearer<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     actor: Player,
@@ -300,6 +308,22 @@ impl Game {
         let selected = a.additional_group.as_deref().map_or(&[][..], Vec::as_slice);
         materials.accepts(selected.len()) && self.cast_cost_group_fundable(selected, true)
     }
+    pub(super) fn resolution_payment_candidate(
+        &self,
+        spec: AdditionalCost,
+        actor: Player,
+        source: ObjectRef,
+        object: ObjectRef,
+    ) -> bool {
+        self.additional_candidate_in_world(
+            self,
+            spec,
+            actor,
+            source,
+            object,
+            CandidatePurpose::Resolution,
+        )
+    }
     pub(super) fn additional_candidate(
         &self,
         spec: AdditionalCost,
@@ -307,10 +331,17 @@ impl Game {
         source: ObjectRef,
         object: ObjectRef,
     ) -> bool {
-        self.additional_candidate_in_world(self, spec, actor, source, object, false)
+        self.additional_candidate_in_world(
+            self,
+            spec,
+            actor,
+            source,
+            object,
+            CandidatePurpose::Announcement,
+        )
     }
-    /// A mana ability may remove a current graveyard-exile prohibition before
-    /// this nonmana cost is actually paid. Funding proves that continuation.
+    /// A mana ability may remove a prohibition before this additional cost is paid.
+    /// The funding search still checks the prohibition in the payment world.
     pub(super) fn additional_candidate_for_funding(
         &self,
         spec: AdditionalCost,
@@ -318,7 +349,28 @@ impl Game {
         source: ObjectRef,
         object: ObjectRef,
     ) -> bool {
-        self.additional_candidate_in_world(self, spec, actor, source, object, true)
+        self.additional_candidate_in_world(
+            self,
+            spec,
+            actor,
+            source,
+            object,
+            CandidatePurpose::FundingPreview,
+        )
+    }
+    pub(super) fn additional_reservation_candidate(
+        &self,
+        spec: AdditionalCost,
+        actor: Player,
+        source: ObjectRef,
+        object: ObjectRef,
+    ) -> bool {
+        let zone = self.state.objects[object.card as usize].zone;
+        if spec.in_zone(zone).kind.sacrifices_permanent_as_cost() {
+            self.additional_candidate_for_funding(spec, actor, source, object)
+        } else {
+            self.additional_candidate(spec, actor, source, object)
+        }
     }
     pub(super) fn additional_candidate_in_world<W: ability_world::CharacteristicWorld + ?Sized>(
         &self,
@@ -327,7 +379,7 @@ impl Game {
         actor: Player,
         source: ObjectRef,
         object: ObjectRef,
-        projected: bool,
+        purpose: CandidatePurpose,
     ) -> bool {
         if object.card as usize >= self.state.objects.len()
             || matches!(spec.kind, EffectChoiceKind::DiscardOneMatchingOr { .. })
@@ -361,7 +413,7 @@ impl Game {
         if spec.kind.is_attached_sacrifice() && o.attached_to != Some(source) {
             return false;
         }
-        if !projected
+        if purpose != CandidatePurpose::FundingPreview
             && matches!(
                 spec.kind.payment_kind(),
                 EffectChoiceKind::ExileControlledOrGraveyard
@@ -383,7 +435,7 @@ impl Game {
         {
             return false;
         }
-        if !projected
+        if purpose != CandidatePurpose::FundingPreview
             && matches!(spec.kind.payment_kind(), EffectChoiceKind::BlightCost(n) if n > 0)
             && replacements::counters_prohibited(world, object)
         {
@@ -403,15 +455,12 @@ impl Game {
         {
             return false;
         }
-        if matches!(
-            spec.kind.payment_kind(),
-            EffectChoiceKind::Sacrifice
-                | EffectChoiceKind::SacrificeRange { .. }
-                | EffectChoiceKind::SacrificeDifferentNames(_)
-                | EffectChoiceKind::SacrificePermanents(_)
-                | EffectChoiceKind::SacrificeAttachedEquipment
-                | EffectChoiceKind::SacrificeAttachedPermanent
-        ) && world.sacrifice_prohibited(object.card)
+        if spec.kind.sacrifices_permanent_as_cost()
+            && match purpose {
+                CandidatePurpose::Resolution => world.sacrifice_prohibited(object.card),
+                CandidatePurpose::Announcement => world.sacrifice_payment_prohibited(object.card),
+                CandidatePurpose::FundingPreview => false,
+            }
         {
             return false;
         }
@@ -657,7 +706,18 @@ impl Game {
             return false;
         }
         let skips_additional = definition.mana_alternative_replaces_additional(cost);
-        let Some(cost) = self.spell_total_for_definition(actor, card, cost, definition) else {
+        let total = if let mana_lots::Purpose::Spell(source) = &purpose {
+            self.spell_total_for_traits(
+                actor,
+                card,
+                cost,
+                definition,
+                spell_costs::SpellCostTraits::from_purpose(source),
+            )
+        } else {
+            self.spell_total_for_definition(actor, card, cost, definition)
+        };
+        let Some(cost) = total else {
             return false;
         };
         if skips_additional {
@@ -834,7 +894,7 @@ impl Game {
         }
         self.state.objects.iter().enumerate().any(|(id, _)| {
             let object = self.object_ref(id as CardId);
-            self.additional_candidate(spec, actor, self.object_ref(card), object)
+            self.additional_reservation_candidate(spec, actor, self.object_ref(card), object)
                 && self.can_fund_for(
                     FundingGoal {
                         reserve: Some((object, spec)),
@@ -923,7 +983,7 @@ impl Game {
         // objects. Rule out an undersized candidate set before funding search.
         let eligible = |r: ObjectRef| {
             !chosen.contains(&r)
-                && self.additional_candidate(spec, goal.actor, source, r)
+                && self.additional_reservation_candidate(spec, goal.actor, source, r)
                 && (!matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_))
                     || !tap_cost_reserves_source(&goal, r))
         };
@@ -961,7 +1021,7 @@ impl Game {
         (0..self.state.objects.len()).any(|id| {
             let r = self.object_ref(id as CardId);
             if chosen.contains(&r)
-                || !self.additional_candidate(spec, goal.actor, source, r)
+                || !self.additional_reservation_candidate(spec, goal.actor, source, r)
                 || (matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_))
                     && tap_cost_reserves_source(&goal, r))
             {
@@ -986,7 +1046,7 @@ impl Game {
         (0..self.state.objects.len()).any(|id| {
             let object = self.object_ref(id as CardId);
             if chosen.contains(&object)
-                || !self.additional_candidate(spec, goal.actor, source, object)
+                || !self.additional_reservation_candidate(spec, goal.actor, source, object)
                 || chosen.iter().any(|r| {
                     crate::card_names::same_name(
                         self.object_view(r.card).name(),
@@ -1197,7 +1257,7 @@ impl Game {
                         self.object_view(object.card).name(),
                     )
                 })
-                || !self.additional_candidate(
+                || !self.additional_reservation_candidate(
                     spec,
                     a.item.controller,
                     a.item
@@ -1236,7 +1296,7 @@ impl Game {
                 .as_ref()
                 .map_or_else(Vec::new, |g| g.to_vec());
             if selected.contains(&object)
-                || !self.additional_candidate(
+                || !self.additional_reservation_candidate(
                     spec,
                     a.item.controller,
                     a.item
@@ -1759,7 +1819,7 @@ impl Game {
         {
             debug_assert!(life_loss::cost_payment_allowed(
                 self,
-                life_loss::item_cost_is_restricted(&a.item),
+                life_loss::CostKind::item(&a.item),
                 i128::from(amount),
             ));
             self.pay_life(a.item.controller, i128::from(amount));
@@ -1822,8 +1882,10 @@ impl Game {
             | EffectChoiceKind::BlightXCost
             | EffectChoiceKind::DrawChosenCreatureToxic
             | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
+            | EffectChoiceKind::UnattachEquipmentTapBearer(_)
             | EffectChoiceKind::KeepSharedCreatureTypes
             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+            | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
             | EffectChoiceKind::DeployAttachmentToSource
             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
             | EffectChoiceKind::ExileOnePerGraveyardLinked { .. }
@@ -1849,12 +1911,14 @@ impl Game {
             | EffectChoiceKind::EquipmentRecipient
             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. }
             | EffectChoiceKind::ControlledAttachmentRecipient(_)
+            | EffectChoiceKind::RememberedEquipmentRecipient
             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
             | EffectChoiceKind::LinkedCreature { .. }
             | EffectChoiceKind::SacrificeAsCost
             | EffectChoiceKind::SacrificeCreatureCost { .. }
             | EffectChoiceKind::SacrificeCombatDamageDealer
             | EffectChoiceKind::SacrificeSelection
+            | EffectChoiceKind::SacrificeAndCount
             | EffectChoiceKind::SacrificeSelectionForPower
             | EffectChoiceKind::SacrificeExceptAttackingAttachment
             | EffectChoiceKind::SacrificeExceptSourceAttachment
@@ -1959,6 +2023,7 @@ impl Game {
             | EffectChoiceKind::SacrificeUnlessLoseLife { .. }
             | EffectChoiceKind::HandCreatures { .. }
             | EffectChoiceKind::ReturnToHandCounting
+            | EffectChoiceKind::ReturnUpToPermanentsToHand { .. }
             | EffectChoiceKind::ReturnTargetPlayersCreatures
             | EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
@@ -1968,6 +2033,7 @@ impl Game {
             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
             | EffectChoiceKind::GraveyardCreatures { .. }
+            | EffectChoiceKind::ControllerGraveyardNonlegendaryCreature { .. }
             | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
             | EffectChoiceKind::ReturnGraveyardToHand { .. }
             | EffectChoiceKind::ReturnGraveyardToHandOrSubtype { .. }
@@ -2086,7 +2152,9 @@ impl Game {
                     .and_then(|v| v.defender);
                 if let Some(cast) = &mut a.item.cast {
                     cast.sneak_defender = defender;
-                } else {
+                } else if a.item.program().is_some_and(|(_, program)| {
+                    program.contains(&Instruction::PutHandSourceAttacking)
+                }) {
                     a.item.ninjutsu_defender = defender;
                 }
                 self.move_object(object.card, Zone::Hand);

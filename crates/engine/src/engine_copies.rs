@@ -278,6 +278,10 @@ impl CopyRecipe {
             self.exceptions.add_colors = 0;
         }
         self.exceptions = self.exceptions.union(exceptions);
+        if self.exceptions.shapeshifter_rogue && self.kinds() & 1 == 0 {
+            // The copy does not retain the animation that made its original eligible.
+            self.exceptions.shapeshifter_rogue = false;
+        }
         self
     }
     pub(super) fn with_sampled_size(mut self, size: SampledTokenSize) -> Self {

@@ -132,6 +132,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::EndureScaled { amount: value, .. }
         | Instruction::CreateSquareTokenThenCleanup { size: value, .. }
         | Instruction::CreateSizedToken { size: value, .. }
+        | Instruction::CreateSizedTokenForTargetPlayer { size: value, .. }
         | Instruction::CreateTokensWithCounters {
             counters: value, ..
         }

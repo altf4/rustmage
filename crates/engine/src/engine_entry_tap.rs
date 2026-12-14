@@ -287,6 +287,27 @@ pub(super) fn controlled_creature_attacking_entry_sources<
         .collect()
 }
 
+/// The exact spell or copied spell stays the public identity of its resolved effect.
+pub(super) fn turn_land_tap_effects<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+    kinds: u16,
+) -> impl Iterator<Item = EntryTapEffect> + '_ {
+    world
+        .roles()
+        .filter(move |_| kinds & 2 != 0)
+        .and_then(|roles| roles.land_entry_tap_sources.as_deref())
+        .into_iter()
+        .flatten()
+        .filter_map(move |&(player, source)| {
+            (controller == player).then_some(EntryTapEffect {
+                source,
+                intrinsic: false,
+                kind: EntryTapKind::Tapped,
+            })
+        })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn entry_tap_effects(&self, movement: &entries::EntryMove) -> Vec<EntryTapEffect> {
@@ -327,7 +348,8 @@ impl Game {
                 });
             }
         }
-        // Preserve the legacy fast path when no new untapped effect applies.
+        effects.extend(turn_land_tap_effects(self, movement.controller, kinds));
+        // Preserve the fast path when no ordered replacement applies.
         if !subtype_rules
             && effects.is_empty()
             && !matches!(

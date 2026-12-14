@@ -344,22 +344,36 @@ fn impending_type_timestamp<W: CharacteristicWorld + ?Sized>(world: &W, id: Card
         .map(|row| row.timestamp)
 }
 
-/// Layer-four changes to the presence of the land card type. Other card-type
-/// additions do not affect existing land types and need no timeline entry.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy)]
+pub(super) enum LandKindEvent {
+    Presence(bool),
+    AddSubtype(crate::cards::BasicLandType),
+}
+
+/// Keep the land type and its subtype from a single effect at the same point in layer four.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn land_kind_events<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
-) -> Vec<(u64, bool)> {
+) -> Vec<(u64, LandKindEvent)> {
     let object = world.object(id);
     let (mut kinds, changes) = kind_timeline(world, id, original_kinds(world, id, object));
     changes
         .into_iter()
-        .filter_map(|(timestamp, change)| {
+        .flat_map(|(timestamp, change)| {
             let was_land = kinds & 2 != 0;
+            let subtype = match change {
+                CardTypeChange::CreatureLand(kind) if kinds & 1 != 0 => {
+                    Some((timestamp, LandKindEvent::AddSubtype(kind)))
+                }
+                _ => None,
+            };
             kinds = change.apply(kinds);
             let is_land = kinds & 2 != 0;
-            (was_land != is_land).then_some((timestamp, is_land))
+            let presence =
+                (was_land != is_land).then_some((timestamp, LandKindEvent::Presence(is_land)));
+            [presence, subtype].into_iter().flatten()
         })
         .collect()
 }
@@ -453,6 +467,13 @@ fn artifact_land_source(fragment: &StaticAbilityFragment) -> bool {
     )
 }
 
+fn creature_land_source(fragment: &StaticAbilityFragment) -> bool {
+    matches!(
+        fragment,
+        StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
+    )
+}
+
 pub(super) fn add_nonland_permanent_artifact<W: CharacteristicWorld + ?Sized>(
     world: &W,
     controller: Player,
@@ -479,6 +500,7 @@ enum CardTypeChange {
     LoyaltyPlaneswalkerCreature,
     NonlandPermanentArtifact,
     ArtifactLand,
+    CreatureLand(crate::cards::BasicLandType),
 }
 
 impl CardTypeChange {
@@ -491,6 +513,8 @@ impl CardTypeChange {
             Self::NonlandPermanentArtifact => kinds,
             Self::ArtifactLand if kinds & 16 != 0 => kinds | 2,
             Self::ArtifactLand => kinds,
+            Self::CreatureLand(_) if kinds & 1 != 0 => kinds | 2,
+            Self::CreatureLand(_) => kinds,
             Self::CreatureWithoutPlaneswalker => (kinds | 1) & !64,
             Self::LoyaltyPlaneswalkerCreature => {
                 if kinds & 64 != 0 {
@@ -607,6 +631,33 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
         let timestamp = timestamp.max(creature_since);
         let after = changes.partition_point(|change| change.0 <= timestamp);
         changes.insert(after, (timestamp, CardTypeChange::Add(16)));
+    }
+    if !world.is_token(id) {
+        // A recipient can acquire the creature type at a later timestamp.
+        let base_changes = changes.len();
+        for (source, time) in controlled_characteristic_sources(world, id, creature_land_source) {
+            let Some(time) =
+                type_effect_application_time(result, &changes[..base_changes], 1, time)
+            else {
+                continue;
+            };
+            let definition = world.object(source.card).card;
+            let subtypes = definition
+                .static_ability_groups()
+                .iter()
+                .filter(|group| entry_modes::group_enabled(world, source, group))
+                .flat_map(|group| group.fragments)
+                .filter_map(|fragment| match *fragment {
+                    StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(kind) => {
+                        Some(kind)
+                    }
+                    _ => None,
+                });
+            changes.extend(subtypes.map(|kind| (time, CardTypeChange::CreatureLand(kind))));
+        }
+        if changes.len() != base_changes {
+            changes.sort_by_key(|effect| effect.0);
+        }
     }
     // An effect that changes whether this object is a nonland permanent
     // changes the recipient set of the artifact effect in this layer.
@@ -789,6 +840,14 @@ pub(super) fn fast_entry_kinds<W: CharacteristicWorld + ?Sized>(
     {
         return kinds;
     }
+    if nontoken
+        && kinds & 1 != 0
+        && characteristic_sources_for_controller(world, controller, creature_land_source)
+            .next()
+            .is_some()
+    {
+        kinds |= 2;
+    }
     let artifact_since = if kinds & 16 != 0 {
         Some(0)
     } else if nonland_permanent(kinds) {
@@ -808,6 +867,27 @@ pub(super) fn fast_entry_kinds<W: CharacteristicWorld + ?Sized>(
         }
     }
     kinds
+}
+
+/// A type-dependent effect applies after the first effect that gives it its recipient.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn type_effect_application_time(
+    mut kinds: u16,
+    changes: &[(u64, CardTypeChange)],
+    mask: u16,
+    timestamp: u64,
+) -> Option<u64> {
+    let at = changes.partition_point(|&(time, _)| time <= timestamp);
+    for &(_, change) in &changes[..at] {
+        kinds = change.apply(kinds);
+    }
+    if kinds & mask != 0 {
+        return Some(timestamp);
+    }
+    changes[at..].iter().find_map(|&(time, change)| {
+        kinds = change.apply(kinds);
+        (kinds & mask != 0).then_some(time)
+    })
 }
 
 /// Return the start of the uninterrupted interval containing this card type.

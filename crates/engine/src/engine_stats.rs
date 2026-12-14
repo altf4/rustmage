@@ -44,6 +44,7 @@ impl Game {
                 && matches!(
                     a.condition.event(),
                     TriggerCondition::AtStep { .. }
+                        | TriggerCondition::AtStepWithLinkedExile { .. }
                         | TriggerCondition::DayNightChanged
                         | TriggerCondition::DungeonCompleted
                         | TriggerCondition::YouForetell
@@ -90,6 +91,15 @@ impl Game {
             ability.condition.origin() == Some(TargetZone::Graveyard)
                 && matches!(
                     ability.condition.event(),
+                    TriggerCondition::ControlledCreatureCounterPlaced(_)
+                )
+        }) {
+            self.state.counter_sources.push(id);
+        }
+        if triggers.iter().any(|ability| {
+            ability.condition.origin() == Some(TargetZone::Graveyard)
+                && matches!(
+                    ability.condition.event(),
                     TriggerCondition::ControlledSubtypeAttackDeclaration(_)
                         | TriggerCondition::CreaturesAttackDeclared { .. }
                         | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
@@ -121,6 +131,9 @@ impl Game {
         }
         if self.state.attack_sources.contains(&id) {
             self.state.attack_sources.retain(|&source| source != id);
+        }
+        if self.state.counter_sources.contains(&id) {
+            self.state.counter_sources.retain(|&source| source != id);
         }
     }
     pub(super) fn register_battlefield_sources(&mut self, id: CardId) {
@@ -199,6 +212,7 @@ impl Game {
                     | TriggerCondition::OtherCreatureCounterPlacedByYou { .. }
                     | TriggerCondition::CounterPlacedByYou { .. }
                     | TriggerCondition::ControlledCreatureCountersPlaced { .. }
+                    | TriggerCondition::ControlledCreatureCounterPlaced(_)
                     | TriggerCondition::CounterBatchOnControlledSubtype { .. }
                     | TriggerCondition::CounterBatchPlacedByYou { .. }
                     | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
@@ -254,6 +268,7 @@ impl Game {
                     | TriggerCondition::AttackPlayer(_)
                     | TriggerCondition::AttackPlayerExcludingSubtype(_)
                     | TriggerCondition::AttackPlayerWithPowerAtLeast(_)
+                    | TriggerCondition::AttackPlayerWithEquippedCreatures
                     | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
                     | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
                     | TriggerCondition::ControlledCreatureAttacksAlone
@@ -354,6 +369,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureCombatDamageOpponentCohort
                     | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
                     | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
+                    | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
                     | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                     | TriggerCondition::SourceDealtDamage
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
@@ -447,6 +463,7 @@ impl Game {
                 && matches!(
                     ability.condition.event(),
                     TriggerCondition::AtStep { .. }
+                        | TriggerCondition::AtStepWithLinkedExile { .. }
                         | TriggerCondition::DayNightChanged
                         | TriggerCondition::DungeonCompleted
                         | TriggerCondition::YouForetell
@@ -514,6 +531,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreatureEntryTappedAttacking
                             | crate::cards::StaticAbilityFragment::GrantChosenLinkedCreatureAbilities
                             | crate::cards::StaticAbilityFragment::ControlledLandColorlessTapManaBonus
+                            | crate::cards::StaticAbilityFragment::ControlledPermanentColorlessTapManaBonus
                             | crate::cards::StaticAbilityFragment::ControlledArtifactTokenTapManaBonus
                             | crate::cards::StaticAbilityFragment::AttachmentManaBonus(_)
                             | crate::cards::StaticAbilityFragment::BasicLandTapManaBonus(_)
@@ -555,6 +573,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControllerCannotCastPermanentSpells
                             | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }
                             | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceLifeCost(_)
+                            | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceGenericCost(_)
                             | crate::cards::StaticAbilityFragment::SpellCostPerTarget { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSpellsTargetingCreatureReduction(_)
                             | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)
@@ -598,6 +617,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ChosenBasicLandTypeInAddition
                             | crate::cards::StaticAbilityFragment::ControlledLandsAllBasicTypes
                             | crate::cards::StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                            | crate::cards::StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
                             | crate::cards::StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                             | crate::cards::StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                             | crate::cards::StaticAbilityFragment::NonbasicLandsEnterTapped
@@ -629,6 +649,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedBySubtype(_)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeCannotBeBlockedBySubtype { .. }
+                            | crate::cards::StaticAbilityFragment::SubtypeCannotBeBlockedBySubtype { .. }
                             | crate::cards::StaticAbilityFragment::ControlledPermanentsIgnoreLegendRule
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeIgnoresLegendRule(_)
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedIfSourcePowerAtMost(_)
@@ -693,6 +714,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::RetainManaColor(_)
                             | crate::cards::StaticAbilityFragment::CantGainLife
                             | crate::cards::StaticAbilityFragment::CantPayLifeForSpellsOrNonmanaAbilities
+                            | crate::cards::StaticAbilityFragment::CantPayLifeOrSacrificeNonlandsForSpellsOrAbilities
                             | crate::cards::StaticAbilityFragment::OpponentsCantGainLife
                             | crate::cards::StaticAbilityFragment::EnchantedPlayerCantGainLife
                             | crate::cards::StaticAbilityFragment::LookAtOpponentFaceDownCreatures
@@ -739,6 +761,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
                             | crate::cards::StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | crate::cards::StaticAbilityFragment::AttachmentToxic(_)
                             | crate::cards::StaticAbilityFragment::AttachmentProtectionFromSubtype(_)

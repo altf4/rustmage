@@ -51,6 +51,8 @@ pub(super) struct RoleState {
     pub deferred_timestamps: bool,
     /// Rule effect on players, independent of a fixed creature set or its source.
     pub toughness_combat_damage: [bool; 2],
+    /// Exact sources of resolved replacement effects, indexed by affected controller.
+    pub land_entry_tap_sources: Option<SharedVec<(Player, ObjectRef)>>,
     /// Additional +1/+1 counters on every qualifying member of the next entry batch.
     pub next_enchantment_creature_entry_counters: [u64; 2],
     pub next_entry_copies: Option<SharedVec<next_entry_copies::NextEntryCopyView>>,
@@ -146,6 +148,10 @@ impl RoleState {
                     std::mem::size_of::<Vec<(Player, crate::CardName)>>()
                         + names.len() * std::mem::size_of::<(Player, crate::CardName)>()
                 })
+            + self.land_entry_tap_sources.as_ref().map_or(0, |rows| {
+                std::mem::size_of::<Vec<(Player, ObjectRef)>>()
+                    + rows.len() * std::mem::size_of::<(Player, ObjectRef)>()
+            })
             + self.attached.len() * std::mem::size_of::<RoleTimestampView>()
             + self.attachment_origins.len() * std::mem::size_of::<(ObjectRef, u64)>()
             + self.base_stats.len() * std::mem::size_of::<BaseStatsEffectView>()

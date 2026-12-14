@@ -193,6 +193,7 @@ impl Game {
             }
             LibrarySelectionFilter::DoubleFaced => c.back_face().is_some(),
             LibrarySelectionFilter::HasX => c.x_symbols() > 0,
+            LibrarySelectionFilter::HasKicker => c.has_kicker(),
             LibrarySelectionFilter::Any => true,
             LibrarySelectionFilter::Permanent => {
                 self.current_kinds(id) & crate::cards::PERMANENT_KINDS != 0
@@ -209,6 +210,26 @@ impl Game {
             LibrarySelectionFilter::Kinds(mask) => self.current_kinds(id) & mask != 0,
             LibrarySelectionFilter::ExcludingKinds(mask) => self.current_kinds(id) & mask == 0,
             LibrarySelectionFilter::Subtype(subtype) => self.has_subtype(id, subtype),
+            LibrarySelectionFilter::SharesSourceCreatureType => {
+                use ability_world::CharacteristicWorld;
+                let Some(source) = self.state.resolving.as_ref().and_then(|r| r.item.source) else {
+                    return false;
+                };
+                let query = self.characteristic_query();
+                let types = if self.on_battlefield(source.id)
+                    && self.object_ref(source.id) == source.object
+                {
+                    query
+                        .subtypes(source.id)
+                        .creature_type_set(query.definition(source.id))
+                } else {
+                    source
+                        .facts
+                        .granted_subtypes
+                        .creature_type_set(source.facts.card)
+                };
+                types.intersects(query.subtypes(id).creature_type_set(query.definition(id)))
+            }
             LibrarySelectionFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
             LibrarySelectionFilter::Keyword(keyword) => self.keywords(id).contains(keyword),
             LibrarySelectionFilter::ColorCount(count) => {
@@ -1676,6 +1697,7 @@ impl Game {
             f.destination,
             LibraryPickDestination::Battlefield
                 | LibraryPickDestination::BattlefieldWithCounters(_)
+                | LibraryPickDestination::BattlefieldWithCountersAtMost { .. }
                 | LibraryPickDestination::BattlefieldTapped
                 | LibraryPickDestination::BattlefieldTappedAttacking
         ) && !ids.is_empty()
@@ -1683,9 +1705,13 @@ impl Game {
             f.entering = true;
             let attacking = f.destination == LibraryPickDestination::BattlefieldTappedAttacking;
             let tapped = attacking || f.destination == LibraryPickDestination::BattlefieldTapped;
-            let counters = match f.destination {
-                LibraryPickDestination::BattlefieldWithCounters(counters) => counters,
-                _ => &[],
+            let (counters, counter_ceiling) = match f.destination {
+                LibraryPickDestination::BattlefieldWithCounters(counters) => (counters, None),
+                LibraryPickDestination::BattlefieldWithCountersAtMost {
+                    maximum_mana_value,
+                    counters,
+                } => (counters, Some(maximum_mana_value)),
+                _ => (&[][..], None),
             };
             let resolution = self.state.resolving.as_mut().unwrap();
             let public_origin = matches!(
@@ -1709,7 +1735,9 @@ impl Game {
                     movement.choose_attacking_defender = attacking;
                     movement.controller = owner;
                     movement.keywords_after = keywords_after;
-                    movement.effect_counters = counters;
+                    if counter_ceiling.is_none_or(|maximum| self.object_mana_value(id) <= maximum) {
+                        movement.effect_counters = counters;
+                    }
                     movement.public_origin = public_origin;
                     movement.reveal_hand = public_origin;
                     movement
@@ -1783,6 +1811,7 @@ impl Game {
                 f.destination,
                 LibraryPickDestination::Battlefield
                     | LibraryPickDestination::BattlefieldWithCounters(_)
+                    | LibraryPickDestination::BattlefieldWithCountersAtMost { .. }
                     | LibraryPickDestination::BattlefieldTapped
                     | LibraryPickDestination::BattlefieldTappedAttacking
             ) || f.completion == LibrarySelectionCompletion::RememberExile)
@@ -2180,7 +2209,8 @@ impl Game {
                 LibraryPickDestination::Hand => "hand",
                 LibraryPickDestination::Graveyard => "graveyard",
                 LibraryPickDestination::Battlefield
-                | LibraryPickDestination::BattlefieldWithCounters(_) => "battlefield",
+                | LibraryPickDestination::BattlefieldWithCounters(_)
+                | LibraryPickDestination::BattlefieldWithCountersAtMost { .. } => "battlefield",
                 LibraryPickDestination::BattlefieldTapped => "battlefield_tapped",
                 LibraryPickDestination::Cloak => "cloak",
                 LibraryPickDestination::BattlefieldTappedAttacking => {

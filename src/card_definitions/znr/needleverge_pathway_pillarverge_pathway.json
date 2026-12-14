@@ -1,0 +1,60 @@
+{
+  "name": "Needleverge Pathway // Pillarverge Pathway",
+  "catalogue_id": 9590,
+  "oracle_id": "a9b8d020-4d72-4934-8942-df29ef19fc1d",
+  "facts_sha256": "115e133492580fa6cf83660721b7af4ef241c622919367416dfc1b7612c83506",
+  "physical_metadata_sha256": "e1ede1518657c89ed5d2f136f34468329815ad2bcf430a33ef705f23a3b637a3",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NeedlevergePathway.java",
+  "java_sha256": "59d1762b1628bd13db972644bade804e59f41c1bcb0d8e25e035069b09ddd362",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/ModalDoubleFacedCard.java",
+      "sha256": "e5f3411b714da1f2b68d5003bc2bb7ef39a1fafbd3fef94fb69fdef21a8d0edb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_remaining/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "6559047e-6ede-4815-a3a0-389062094f9d",
+    "set": "znr",
+    "collector_number": "263",
+    "uri": "https://scryfall.com/card/znr/263/needleverge-pathway-pillarverge-pathway?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6559047e-6ede-4815-a3a0-389062094f9d",
+    "type_line": "Land",
+    "oracle_text_sha256": "535bb08cb15181c56bcbc0b4b04ce9c65f0d6ee80f85c8dcfd79f48b89501210",
+    "response_sha256": "05429a6a934ce6b778bd260867be96ddde50c7ad4e263cbd4527041156ce1c0d"
+  },
+  "oracle_face": {
+    "oracle_id": "a9b8d020-4d72-4934-8942-df29ef19fc1d",
+    "index": 0,
+    "sha256": "3370fc491a7d82589dd04f284331d446382c45e20f1a190c233150fe84e9cc6f"
+  }
+}

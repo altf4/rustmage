@@ -1,0 +1,60 @@
+{
+  "name": "Riverglide Pathway // Lavaglide Pathway",
+  "catalogue_id": 9592,
+  "oracle_id": "4924b3a4-a218-4783-8a4d-82361fdecc78",
+  "facts_sha256": "0e7bd71cbdd1188efdd67c74736ac516c3f87ece71bc29df0b438081fc84ded8",
+  "physical_metadata_sha256": "f87cc9977767d636889e6d1e94a275b760c11045bd9e9dd88b9a3aaddac8a0e2",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RiverglidePathway.java",
+  "java_sha256": "42a9c8173f8c6d4bffc9d96bc4ef585e9c957b6fc744ed2b332d261ab56ca652",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlueManaAbility.java",
+      "sha256": "8b0ffaec3d6002607e0a62e142031604a31556313e44830d9ad44026872cdf1f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/ModalDoubleFacedCard.java",
+      "sha256": "e5f3411b714da1f2b68d5003bc2bb7ef39a1fafbd3fef94fb69fdef21a8d0edb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_remaining/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "2668ac91-6cda-4f81-a08d-4fc5f9cb35b2",
+    "set": "znr",
+    "collector_number": "264",
+    "uri": "https://scryfall.com/card/znr/264/riverglide-pathway-lavaglide-pathway?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2668ac91-6cda-4f81-a08d-4fc5f9cb35b2",
+    "type_line": "Land",
+    "oracle_text_sha256": "8ae83cb569a9767af532f8e24af5b92d5c063f57ec5d535b52b8f4a890c504ed",
+    "response_sha256": "05429a6a934ce6b778bd260867be96ddde50c7ad4e263cbd4527041156ce1c0d"
+  },
+  "oracle_face": {
+    "oracle_id": "4924b3a4-a218-4783-8a4d-82361fdecc78",
+    "index": 0,
+    "sha256": "f37f8cd6b3ba5f995cd638bc249d43eefbe54f54560bb628430ac3a264da0d85"
+  }
+}

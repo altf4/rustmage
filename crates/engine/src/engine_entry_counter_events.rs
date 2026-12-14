@@ -23,6 +23,26 @@ impl Game {
         self.stage_entries(moves, None);
     }
 
+    pub(super) fn graveyard_return_adding_creature_types(
+        &self,
+        item: &SpellView,
+        card: CardId,
+        types: &'static [&'static str],
+        counter: Option<CounterKind>,
+    ) -> entries::EntryMove {
+        assert!(
+            types
+                .iter()
+                .all(|subtype| crate::cards::is_creature_type(subtype))
+        );
+        let source = item.source.expect("creature type effect source").object;
+        let mut movement = self.entry_move(card, Zone::Battlefield, false);
+        movement.controller = item.controller;
+        movement.return_modification = Some((ReturnKind::AdditionalCreatureTypes(types), source));
+        movement.effect_counter = counter.map(|kind| (kind, 1));
+        movement
+    }
+
     pub(super) fn return_graveyard_targets_animated(
         &mut self,
         item: &SpellView,
@@ -107,6 +127,7 @@ impl Game {
                 matches!(
                     ability.condition.event(),
                     TriggerCondition::ControlledCreatureCountersPlaced { .. }
+                        | TriggerCondition::ControlledCreatureCounterPlaced(_)
                 )
             })
         }) {
@@ -128,7 +149,7 @@ impl Game {
             }
         }
         // Commit all history before any observer can queue a recursive event.
-        for (object, amounts, player) in placements {
+        for (object, amounts, player) in placements.clone() {
             if amounts.has_any()
                 && self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object
@@ -158,11 +179,18 @@ impl Game {
                     continue;
                 }
                 for (index, ability) in source.trigger_templates() {
-                    if let TriggerCondition::ControlledCreatureCountersPlaced { first_only } =
-                        ability.condition.event()
-                        && (!first_only || first)
-                        && self.queue_trigger(source, index)
-                    {
+                    let matches = match ability.condition.event() {
+                        TriggerCondition::ControlledCreatureCountersPlaced { first_only } => {
+                            !first_only || first
+                        }
+                        TriggerCondition::ControlledCreatureCounterPlaced(kind) => {
+                            placements.clone().any(|(affected, amounts, _)| {
+                                affected == object && amounts.get(kind) > 0
+                            })
+                        }
+                        _ => false,
+                    };
+                    if matches && self.queue_trigger(source, index) {
                         // This is an untargeted event-bound exact recipient. The
                         // historical first qualification is never rechecked.
                         self.state

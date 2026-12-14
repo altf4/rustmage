@@ -3,23 +3,72 @@ use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::StaticAbilityFragment;
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy)]
+pub(super) enum CostKind {
+    Other,
+    SpellOrNonmanaActivation,
+    ManaActivation,
+}
+
+impl CostKind {
+    pub(super) fn activation(ability: &ActivatedAbility) -> Self {
+        if ability.mana_production().is_some() {
+            Self::ManaActivation
+        } else {
+            Self::SpellOrNonmanaActivation
+        }
+    }
+
+    pub(super) fn item(item: &SpellView) -> Self {
+        match item.kind {
+            StackKind::Spell => Self::SpellOrNonmanaActivation,
+            StackKind::ActivatedAbility { ability } => Self::activation(
+                item.source
+                    .expect("activation source")
+                    .card
+                    .activation(ability),
+            ),
+            _ => Self::Other,
+        }
+    }
+}
+
+pub(super) fn nonland_sacrifice_cost_prohibited<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> bool {
+    cost_prohibition_active(world, |fragment| {
+        matches!(
+            fragment,
+            StaticAbilityFragment::CantPayLifeOrSacrificeNonlandsForSpellsOrAbilities
+        )
+    })
+}
+
 /// Read the static prohibition in the world at the point the cost is paid.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn cost_payment_allowed<W: CharacteristicWorld + ?Sized>(
     world: &W,
-    restricted_purpose: bool,
+    kind: CostKind,
     amount: i128,
 ) -> bool {
-    if !restricted_purpose || amount == 0 {
+    if amount == 0 || matches!(kind, CostKind::Other) {
         return true;
     }
-    let is_prohibition = |fragment: &StaticAbilityFragment| {
-        matches!(
-            fragment,
-            StaticAbilityFragment::CantPayLifeForSpellsOrNonmanaAbilities
-        )
-    };
-    !world.static_sources().iter().any(|&source| {
+    !cost_prohibition_active(world, |fragment| match fragment {
+        StaticAbilityFragment::CantPayLifeOrSacrificeNonlandsForSpellsOrAbilities => true,
+        StaticAbilityFragment::CantPayLifeForSpellsOrNonmanaAbilities => {
+            matches!(kind, CostKind::SpellOrNonmanaActivation)
+        }
+        _ => false,
+    })
+}
+
+fn cost_prohibition_active<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    is_prohibition: impl Fn(&StaticAbilityFragment) -> bool + Copy,
+) -> bool {
+    world.static_sources().iter().any(|&source| {
         world.object(source).zone == Zone::Battlefield
             && world
                 .definition(source)
@@ -32,28 +81,21 @@ pub(super) fn cost_payment_allowed<W: CharacteristicWorld + ?Sized>(
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn item_cost_is_restricted(item: &SpellView) -> bool {
-    match item.kind {
-        StackKind::Spell => true,
-        StackKind::ActivatedAbility { ability } => item
-            .source
-            .expect("activation source")
-            .card
-            .activation(ability)
-            .mana_production()
-            .is_none(),
-        _ => false,
-    }
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn activation_payment_allowed<W: CharacteristicWorld + ?Sized>(
     world: &W,
     ability: &ActivatedAbility,
     route: ActivationCostRoute,
+    mana_activation_life_increase: u64,
 ) -> bool {
-    let amount = i128::from(ability.cost.life) + i128::from(route.extra_life());
-    amount == 0 || cost_payment_allowed(world, ability.mana_production().is_none(), amount)
+    let kind = CostKind::activation(ability);
+    let amount = i128::from(ability.cost.life)
+        + i128::from(route.extra_life())
+        + if matches!(kind, CostKind::ManaActivation) {
+            i128::from(mana_activation_life_increase)
+        } else {
+            0
+        };
+    cost_payment_allowed(world, kind, amount)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]

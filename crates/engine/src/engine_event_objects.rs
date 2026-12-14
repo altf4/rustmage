@@ -872,26 +872,27 @@ impl Game {
         }
     }
     /// Opt in to subtype LKI only for programs that examine their event object.
-    pub(super) fn bind_entering_subtype_lki(
+    pub(super) fn bind_event_subtype_lki(
         &mut self,
-        entering: &ObjectView,
+        subject: &ObjectView,
+        departure_arrival: Option<ObjectRef>,
         program: &[Instruction],
     ) {
         if !uses_event_subtype(program) {
             return;
         }
         let packet = self.state.pending_triggers.last_mut().unwrap();
-        let facts = actor(entering).facts;
+        let facts = DamageFacts::from_view(subject);
         if let Some(event) = &mut packet.event_object {
-            assert_eq!(
-                event.object, entering.reference,
+            assert!(
+                event.object == subject.reference || Some(event.object) == departure_arrival,
                 "event object identity mismatch"
             );
             event.subtype_lki = Some(facts);
         } else {
             packet.set_event_object(EventObjectView {
-                object: entering.reference,
-                facts: EventObjectFacts::DamageActor(actor(entering)),
+                object: subject.reference,
+                facts: EventObjectFacts::DamageActor(actor(subject)),
                 semantic_objects: None,
                 conniver_creature: None,
                 subtype_lki: Some(facts),

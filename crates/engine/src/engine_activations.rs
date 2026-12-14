@@ -136,6 +136,7 @@ fn simple_loyalty_placement_prohibited<W: ability_world::CharacteristicWorld + ?
         && !ability.cost.discard
         && ability.cost.life == 0
         && ability.cost.remove.is_none()
+        && ability.all_source_counter_cost().is_none()
         && replacements::counters_prohibited(world, source)
 }
 
@@ -537,8 +538,6 @@ impl Game {
                     self.object_ref(card),
                     Zone::Library,
                 ))
-            && (!ability.cost.sacrifice
-                || !ability_world::CharacteristicWorld::sacrifice_prohibited(self, card))
             && if self.state.objects[card as usize]
                 .card
                 .grants_activation(index as u16)
@@ -724,7 +723,7 @@ impl Game {
         }));
         Some(item)
     }
-    pub(super) fn controlled_subtype_mana_packet(
+    pub(super) fn granted_mana_template_packet(
         &self,
         actor: Player,
         source: ObjectRef,
@@ -766,11 +765,6 @@ impl Game {
             return false;
         }
         for grant in ability_world::CharacteristicWorld::granted_mana(self, card) {
-            if grant.sacrifice
-                && ability_world::CharacteristicWorld::sacrifice_prohibited(self, card)
-            {
-                continue;
-            }
             let requires_payment =
                 ability_world::CharacteristicWorld::named_activation_generic_increase(self, card)
                     != 0
@@ -783,11 +777,15 @@ impl Game {
                 grant.sacrifice || requires_payment,
                 |production| {
                     if !requires_payment {
-                        emit(Action::TapGrantedMana {
-                            card,
-                            grantor: grant.source,
-                            production,
-                        })
+                        (!grant.sacrifice
+                            || !ability_world::CharacteristicWorld::sacrifice_payment_prohibited(
+                                self, card,
+                            ))
+                            && emit(Action::TapGrantedMana {
+                                card,
+                                grantor: grant.source,
+                                production,
+                            })
                     } else {
                         let packet = self
                             .granted_mana_packet(actor, card, grant.source, production)
@@ -805,17 +803,14 @@ impl Game {
             }
         }
         for (grant, ability) in
-            ability_world::CharacteristicWorld::controlled_subtype_mana_grants(self, card)
+            ability_world::CharacteristicWorld::granted_mana_templates(self, card)
         {
             let rules = grant.granting_card.activation(ability);
-            if self.state.players[actor.index()].life < i128::from(rules.cost.life)
-                || (rules.cost.sacrifice
-                    && ability_world::CharacteristicWorld::sacrifice_prohibited(self, card))
-            {
+            if self.state.players[actor.index()].life < i128::from(rules.cost.life) {
                 continue;
             }
             let source = self.object_ref(card);
-            let packet = self.controlled_subtype_mana_packet(actor, source, grant.source, ability);
+            let packet = self.granted_mana_template_packet(actor, source, grant.source, ability);
             if self.visit_activation_mana_outputs(
                 rules.mana_production().expect("mana template"),
                 card,
@@ -973,16 +968,23 @@ impl Game {
                     {
                         return false;
                     }
-                    // Direct actions pay immediately. An announcement above may still
-                    // use a mana ability to remove a graveyard exile restriction.
-                    if ability.cost.exile_self
-                        && ability_world::CharacteristicWorld::graveyard_exile_prohibited(
+                    // An announcement can remove a cost prohibition in its
+                    // mana window. A direct action pays in the current world.
+                    if ability.cost.sacrifice
+                        && ability_world::CharacteristicWorld::sacrifice_payment_prohibited(
                             self, card,
                         )
+                        || ability.cost.exile_self
+                            && ability_world::CharacteristicWorld::graveyard_exile_prohibited(
+                                self, card,
+                            )
                         || !life_loss::activation_payment_allowed(
                             self,
                             ability,
                             ActivationCostRoute::Printed,
+                            ability_world::CharacteristicWorld::mana_activation_life_increase(
+                                self, card,
+                            ),
                         )
                         || mana_loyalty_placement_prohibited(self, self.object_ref(card), ability)
                         || printed_counter_placement_prohibited(
@@ -1366,14 +1368,17 @@ impl Game {
         &mut self,
         item: &mut SpellView,
         payment: Mana,
-        counter_payment: Counters,
+        mut counter_payment: Counters,
         route: ActivationCostRoute,
         definition: &ActivatedAbility,
     ) -> bool {
         let source = item.source.expect("activated ability has an object source");
         let cost: ActivationCost = definition.cost;
         debug_assert!(life_loss::activation_payment_allowed(
-            self, definition, route
+            self,
+            definition,
+            route,
+            item.mana_activation_life_increase,
         ));
         self.record_cast_mana_activation(item, payment, &counter_payment);
         let spent = self.spend_mana_for(item.controller, payment, self.purpose_for_item(item));
@@ -1416,11 +1421,26 @@ impl Game {
                     && !cost.exile_self
                     && definition.origin != ActivationOrigin::GraveyardBottomLibrary
                     && cost.remove.is_none()
+                    && definition.all_source_counter_cost().is_none()
                     && cost.loyalty.is_none()
                     && !definition.exerts(),
                 "unpaid source cost"
             );
             return false;
+        }
+        let all_paid = definition.all_source_counter_cost().and_then(|kind| {
+            item.source_counter_payment
+                .filter(|receipt| receipt.paid && receipt.kind == kind)
+                .map(|receipt| (kind, receipt.amount))
+                .or_else(|| {
+                    definition.all_source_counter_payment(
+                        &counter_payment,
+                        self.counter_amounts(source.id),
+                    )
+                })
+        });
+        if let Some((kind, amount)) = all_paid {
+            counter_payment.add(kind, amount);
         }
         if let Some(change) = cost.loyalty {
             item.loyalty_counters_paid = item
@@ -1436,12 +1456,20 @@ impl Game {
                 .capacity("loyalty activation counter payment exhausted");
         }
         self.pay_counters(source.id, &counter_payment);
-        if let Some(kind) = definition.source_counter_cost() {
-            item.source_counter_payment = Some(SourceCounterPaymentView {
+        if let Some((kind, amount)) = all_paid.or_else(|| {
+            definition
+                .source_counter_cost()
+                .map(|kind| (kind, counter_payment.get(kind)))
+        }) {
+            let receipt = SourceCounterPaymentView {
                 kind,
-                amount: counter_payment.get(kind),
+                amount,
                 paid: true,
-            });
+            };
+            item.source_counter_payment = Some(receipt);
+            if all_paid.is_some() {
+                self.record_cast_mana_source_counter_payment(source.object, receipt);
+            }
         }
         true
     }

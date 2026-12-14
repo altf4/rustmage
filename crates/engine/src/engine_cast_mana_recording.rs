@@ -241,6 +241,22 @@ impl Game {
             };
         }
     }
+    pub(super) fn record_cast_mana_source_counter_payment(
+        &mut self,
+        source: ObjectRef,
+        paid: SourceCounterPaymentView,
+    ) {
+        if let Some(capture) = self
+            .state
+            .cast_rollback
+            .as_mut()
+            .and_then(|r| r.capture.as_mut())
+            && capture.event.source() == source
+            && let ManaEventKind::Activated { item, .. } = &mut capture.event.kind
+        {
+            item.source_counter_payment = Some(paid);
+        }
+    }
     pub(super) fn record_cast_mana_time_removal(&mut self, source: ObjectRef) {
         if let Some(capture) = self
             .state

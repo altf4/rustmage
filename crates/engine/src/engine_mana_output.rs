@@ -547,6 +547,7 @@ impl Game {
         payment: Mana,
         production: Mana,
     ) -> bool {
+        self.reveal_hand_activation_source(&item);
         let Some(mut output) = self.mana_output(&item, production) else {
             return false;
         };

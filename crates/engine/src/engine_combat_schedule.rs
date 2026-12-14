@@ -10,6 +10,20 @@ pub struct MainPhaseCombatView {
     pub resume: Step,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum ScheduledCombatPosition {
+    /// Number of pending main-relative combats at the boundary that consumes this row.
+    AfterMain(u64),
+    /// Index of the combat in the insertion stack, from its oldest end.
+    Inserted(u64),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct ScheduledCombatTriggerView {
+    pub position: ScheduledCombatPosition,
+    pub trigger: SpellView,
+}
+
 /// A run of identical phases at the next combat boundary, newest first in observations.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -236,6 +250,62 @@ impl Game {
             .checked_add(u64::from(count))
             .capacity("main-phase combat count exhausted");
     }
+
+    pub(super) fn add_combat_after_current_main_with_trigger(
+        &mut self,
+        item: &SpellView,
+        ability: u16,
+    ) {
+        if !matches!(self.state.step, Step::Main1 | Step::Main2) {
+            return;
+        }
+        self.add_combats_after_current_main(1);
+        let mut trigger = Self::begin_combat_packet(item, ability);
+        trigger.id = self.next_stack_id();
+        let rules = self.state.combat_rules.as_mut().unwrap();
+        let position = if rules.inserted_phases.is_empty() {
+            ScheduledCombatPosition::AfterMain(rules.after_main.unwrap().remaining)
+        } else {
+            ScheduledCombatPosition::Inserted(
+                u64::try_from(rules.inserted_phases.len() - 1)
+                    .capacity("inserted phase index exhausted"),
+            )
+        };
+        rules
+            .scheduled_combat_triggers
+            .get_or_insert_default()
+            .push(ScheduledCombatTriggerView { position, trigger });
+    }
+
+    fn queue_scheduled_combat_trigger(&mut self, position: ScheduledCombatPosition) {
+        let Some(rules) = &mut self.state.combat_rules else {
+            return;
+        };
+        let Some(rows) = &mut rules.scheduled_combat_triggers else {
+            return;
+        };
+        let Some(index) = rows.iter().position(|row| row.position == position) else {
+            return;
+        };
+        let mut packet = rows.remove(index).trigger;
+        if rows.is_empty() {
+            rules.scheduled_combat_triggers = None;
+        }
+        packet.id = self.next_stack_id();
+        self.state.pending_triggers.push(packet);
+    }
+
+    fn take_inserted_phase(&mut self) -> Option<Step> {
+        let rules = self.state.combat_rules.as_mut()?;
+        let step = rules.inserted_phases.pop()?;
+        if step == Step::BeginCombat {
+            let index = u64::try_from(rules.inserted_phases.len())
+                .capacity("inserted phase index exhausted");
+            self.queue_scheduled_combat_trigger(ScheduledCombatPosition::Inserted(index));
+        }
+        Some(step)
+    }
+
     /// Each pair is inserted after this main, before its older successor (CR500.8).
     pub(super) fn add_combat_main_pairs(&mut self, count: u16) {
         if count == 0 || !matches!(self.state.step, Step::Main1 | Step::Main2) {
@@ -253,6 +323,16 @@ impl Game {
                 for _ in 0..old.remaining {
                     rules.inserted_phases.push(Step::BeginCombat);
                 }
+                for row in rules
+                    .scheduled_combat_triggers
+                    .as_deref_mut()
+                    .into_iter()
+                    .flatten()
+                {
+                    if let ScheduledCombatPosition::AfterMain(position) = row.position {
+                        row.position = ScheduledCombatPosition::Inserted(position);
+                    }
+                }
             } else {
                 rules.inserted_phases.push(natural);
             }
@@ -264,12 +344,7 @@ impl Game {
         }
     }
     pub(super) fn step_after_main(&mut self) -> Step {
-        if let Some(step) = self
-            .state
-            .combat_rules
-            .as_mut()
-            .and_then(|rules| rules.inserted_phases.pop())
-        {
+        if let Some(step) = self.take_inserted_phase() {
             return step;
         }
         if self.take_main_phase_combat() || self.state.step == Step::Main1 {
@@ -286,7 +361,9 @@ impl Game {
             .and_then(|rules| rules.after_main.as_mut())
             && schedule.remaining != 0
         {
+            let position = schedule.remaining;
             schedule.remaining -= 1;
+            self.queue_scheduled_combat_trigger(ScheduledCombatPosition::AfterMain(position));
             true
         } else {
             false
@@ -358,12 +435,7 @@ impl Game {
         if let Some(step) = self.take_after_combat_phase() {
             return step;
         }
-        if let Some(step) = self
-            .state
-            .combat_rules
-            .as_mut()
-            .and_then(|rules| rules.inserted_phases.pop())
-        {
+        if let Some(step) = self.take_inserted_phase() {
             return step;
         }
         if self.take_main_phase_combat() {
@@ -375,9 +447,8 @@ impl Game {
             .and_then(|rules| rules.after_main.take())
             .map_or(Step::Main2, |schedule| schedule.resume)
     }
-    pub(super) fn schedule_begin_combat_this_turn(&mut self, item: &SpellView, ability: u16) {
+    fn begin_combat_packet(item: &SpellView, ability: u16) -> SpellView {
         let mut packet = item.clone();
-        packet.id = self.next_stack_id();
         packet.kind = StackKind::TriggeredAbility { ability };
         packet.targets.clear();
         packet.clear_initiating_event_references();
@@ -388,6 +459,11 @@ impl Game {
         packet.related_stack = None;
         packet.reflexive_subject = None;
         packet.additional_triggers = 0;
+        packet
+    }
+    pub(super) fn schedule_begin_combat_this_turn(&mut self, item: &SpellView, ability: u16) {
+        let mut packet = Self::begin_combat_packet(item, ability);
+        packet.id = self.next_stack_id();
         self.state
             .combat_rules
             .get_or_insert_with(Default::default)

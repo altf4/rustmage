@@ -184,6 +184,7 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::CreateTokensWithSourceDeparture { amount: value, .. }
             | Instruction::EndureScaled { amount: value, .. }
             | Instruction::CreateSizedToken { size: value, .. }
+            | Instruction::CreateSizedTokenForTargetPlayer { size: value, .. }
             | Instruction::CreateSizedTokenThenCleanup { power: value, .. }
             | Instruction::CreateSquareTokenThenCleanup { size: value, .. }
             | Instruction::CreateTokensWithCounters {

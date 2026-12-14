@@ -500,7 +500,9 @@ pub mod temporary_tokens;
 #[doc(hidden)]
 #[path = "engine_turn_callbacks.rs"]
 pub mod turn_callbacks;
-pub use combat_schedule::{AfterCombatPhaseView, MainPhaseCombatView};
+pub use combat_schedule::{
+    AfterCombatPhaseView, MainPhaseCombatView, ScheduledCombatPosition, ScheduledCombatTriggerView,
+};
 pub use turn_callbacks::{TurnCallbackExpiry, TurnCallbackView};
 #[doc(hidden)]
 #[path = "engine_nonmana_x.rs"]
@@ -1760,6 +1762,7 @@ struct PlayerState {
     /// Persistent public designation; never reset by turn or zone changes.
     enduring_story: bool,
     cannot_gain_life_for_game: bool,
+    cannot_gain_life_until_cleanup: bool,
     speed: u8,
     speed_triggered_this_turn: bool,
     turn_facts: TurnFactsView,
@@ -2666,7 +2669,7 @@ impl SpellView {
                     } | Instruction::CreateCounteredCopyToken {
                         subject: Subject::Source,
                         ..
-                    }
+                    } | Instruction::CreateSourceCopyWithStartingLoyalty { .. }
                 )
             })
         };
@@ -2690,15 +2693,7 @@ impl SpellView {
         if !self.has_typed_ability() {
             return false;
         }
-        let needs = |spec: TargetSpec| {
-            matches!(
-                spec.rule,
-                TargetRule::Grouped {
-                    constraint,
-                    ..
-                } if constraint == required
-            )
-        };
+        let needs = |spec: TargetSpec| spec.rule.group_constraint() == Some(required);
         self.program().is_some_and(|(plan, _)| match plan {
             TargetPlan::Single(spec) => needs(spec),
             TargetPlan::Groups(groups) => groups.iter().copied().any(needs),
@@ -3241,7 +3236,7 @@ pub struct CreatureCombatEventView {
     pub amount: u128,
 }
 
-/// Frozen actual damage to one exact creature; its recipient is not a target.
+/// Frozen actual damage to one exact permanent; its recipient is not a target.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct DamageReceivedView {
@@ -3738,6 +3733,7 @@ enum Pending {
         player: Player,
         victim: Player,
         excluded_kinds: u16,
+        minimum: u64,
         maximum: Option<u64>,
     },
     RecoverMilled {
@@ -4484,6 +4480,8 @@ pub struct PlayerView {
     pub enduring_story: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub cannot_gain_life_for_game: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub cannot_gain_life_until_cleanup: bool,
     #[serde(skip_serializing_if = "is_zero_u8")]
     pub speed: u8,
     #[serde(skip_serializing_if = "is_false")]
@@ -5058,6 +5056,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub delayed_begin_combat: Option<Vec<SpellView>>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub scheduled_combat_triggers: Option<Vec<ScheduledCombatTriggerView>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub turn_schedule: Option<TurnScheduleView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub day_night: Option<crate::cards::DayNight>,
@@ -5066,6 +5066,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dungeon_choice: Option<DungeonChoiceView>,
     pub must_be_blocked: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub all_blockers_required: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub blocker_power_limits: Vec<BlockerPowerLimitView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -5600,6 +5602,7 @@ impl Game {
             has_begun_extra_turn_this_game: false,
             enduring_story: false,
             cannot_gain_life_for_game: false,
+            cannot_gain_life_until_cleanup: false,
             speed: 0,
             speed_triggered_this_turn: false,
             turn_facts: TurnFactsView::default(),
@@ -7187,9 +7190,11 @@ impl Game {
                             | EffectChoiceKind::CounterDistributionForPlayer { .. }
                             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. }
                             | EffectChoiceKind::ControlledAttachmentRecipient(_)
+                            | EffectChoiceKind::RememberedEquipmentRecipient
                             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                            | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                             | EffectChoiceKind::DeployAttachmentToSource
                             | EffectChoiceKind::ExileCardFromAnyGraveyardRemember
                             | EffectChoiceKind::RememberPermanents { .. }
@@ -7221,6 +7226,9 @@ impl Game {
                             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
                             | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
                             | EffectChoiceKind::GraveyardTargetForHand
+                            | EffectChoiceKind::ControllerGraveyardNonlegendaryCreature {
+                                ..
+                            }
                             | EffectChoiceKind::ReturnRememberedCreature
                             | EffectChoiceKind::ReturnGraveyardToHand { .. } => {
                                 Action::SelectGraveyardReturn { object }
@@ -7229,6 +7237,7 @@ impl Game {
                             | EffectChoiceKind::ReturnCombatDamageContributor
                             | EffectChoiceKind::DrawChosenCreatureToxic
                             | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
+                            | EffectChoiceKind::UnattachEquipmentTapBearer(_)
                             | EffectChoiceKind::CountersOnTarget { .. }
                             | EffectChoiceKind::CounterDistribution { .. }
                             | EffectChoiceKind::CounterDistributionForPlayer { .. }
@@ -7245,6 +7254,7 @@ impl Game {
                             | EffectChoiceKind::RemoveLoreForSourceCounters(_)
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                            | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                             | EffectChoiceKind::DeployAttachmentToSource
                             | EffectChoiceKind::RememberPermanents { .. }
                             | EffectChoiceKind::RememberPermanentsMatching(_)
@@ -7295,6 +7305,7 @@ impl Game {
                             }
                             EffectChoiceKind::EquipmentRecipient
                             | EffectChoiceKind::ControlledAttachmentRecipient(_)
+                            | EffectChoiceKind::RememberedEquipmentRecipient
                             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. } => {
                                 Action::ChooseEquipmentRecipient { recipient: object }
                             }
@@ -9141,13 +9152,8 @@ impl Game {
                                 ) {
                                     return false;
                                 }
-                                let color_slots = matches!(
-                                    announcement.spec.rule,
-                                    TargetRule::Grouped {
-                                        constraint: TargetGroupConstraint::DistinctColorSlots,
-                                        ..
-                                    }
-                                );
+                                let color_slots = announcement.spec.rule.group_constraint()
+                                    == Some(TargetGroupConstraint::DistinctColorSlots);
                                 let mut available = mask & !used;
                                 while available != 0 {
                                     let index = available.trailing_zeros();
@@ -9231,6 +9237,7 @@ impl Game {
             Pending::RevealedDiscard {
                 victim,
                 excluded_kinds,
+                minimum,
                 maximum,
                 ..
             } => {
@@ -9238,7 +9245,12 @@ impl Game {
                     if object.zone == Zone::Hand
                         && object.owner == victim
                         && object.is_card()
-                        && self.revealed_discard_eligible(id as CardId, excluded_kinds, maximum)
+                        && self.revealed_discard_eligible(
+                            id as CardId,
+                            excluded_kinds,
+                            minimum,
+                            maximum,
+                        )
                         && emit(Action::ChooseRevealedDiscard {
                             object: self.object_ref(id as CardId),
                         })
@@ -10054,23 +10066,27 @@ impl Game {
                         self.object_ref(card),
                     );
                 }
+                let mut movement = self.entry_move(card, Zone::Battlefield, tapped);
+                movement.controller = actor;
+                movement.public_origin = true;
+                movement.played_land = true;
+                if land_face == Some(CastFace::Back) {
+                    movement.project_printed_face(
+                        self.state.objects[card as usize].card.back_face().unwrap(),
+                    );
+                }
+                let played_face = movement.before.card;
                 if matches!(
-                    self.state.objects[card as usize].card.entry_tapped(),
+                    played_face.entry_tapped(),
                     EntryTapped::PayLife(_)
                         | EntryTapped::UnlessBehold(_)
                         | EntryTapped::UnlessRevealOrControlSubtype(_)
                         | EntryTapped::UnlessRevealEitherSubtype(..)
-                ) || self.state.objects[card as usize]
-                    .card
-                    .entry_choice()
-                    .is_some()
-                    || self.state.objects[card as usize]
-                        .card
-                        .entry_copy()
-                        .is_some()
+                ) || played_face.entry_choice().is_some()
+                    || played_face.entry_copy().is_some()
                     || !next_entry_copies::rows(self).is_empty()
-                    || self.has_entry_counter_replacements(self.state.objects[card as usize].card)
-                    || self.may_enter_with_riot(self.state.objects[card as usize].card)
+                    || self.has_entry_counter_replacements(played_face)
+                    || self.may_enter_with_riot(played_face)
                 {
                     // A land play is public even while its pre-entry choice is pending.
                     let reference = self.object_ref(card);
@@ -10079,15 +10095,6 @@ impl Game {
                     {
                         self.state.known_hand.push(reference);
                     }
-                }
-                let mut movement = self.entry_move(card, Zone::Battlefield, tapped);
-                movement.controller = actor;
-                movement.public_origin = movement.before.zone == Zone::Library;
-                movement.played_land = true;
-                if land_face == Some(CastFace::Back) {
-                    movement.project_printed_face(
-                        self.state.objects[card as usize].card.back_face().unwrap(),
-                    );
                 }
                 self.stage_entries(vec![movement], None);
                 if self.state.land_played {
@@ -10106,7 +10113,7 @@ impl Game {
                 ability,
                 production,
             } => {
-                let mut item = self.controlled_subtype_mana_packet(actor, source, grantor, ability);
+                let mut item = self.granted_mana_template_packet(actor, source, grantor, ability);
                 item.id = self.next_stack_id();
                 self.open_payment_announcement(item, Counters::default(), Some(production));
             }
@@ -11723,6 +11730,9 @@ impl Game {
                         self.finish_sacrifice_selection()
                     }
                     EffectChoiceKind::TapAnyUntappedPermanents => self.finish_tap_selection(),
+                    EffectChoiceKind::ReturnUpToPermanentsToHand { .. } => {
+                        self.finish_permanent_return_selection();
+                    }
                     EffectChoiceKind::PhaseOutControlledPermanents { .. } => {
                         self.finish_phase_out_selection();
                     }
@@ -12756,10 +12766,12 @@ impl Game {
         basic: bool,
         snow: bool,
     ) -> bool {
-        self.state
-            .static_sources
-            .iter()
-            .any(|&id| entry_tap::external_tap_provider(self, id, controller, kinds, basic, snow))
+        entry_tap::turn_land_tap_effects(self, controller, kinds)
+            .next()
+            .is_some()
+            || self.state.static_sources.iter().any(|&id| {
+                entry_tap::external_tap_provider(self, id, controller, kinds, basic, snow)
+            })
     }
 
     fn enters_tapped(&self, id: CardId) -> bool {
@@ -12992,6 +13004,17 @@ impl Game {
         .into_iter()
         .flatten()
         .flatten()
+        {
+            item.remember_source_types_at_departure(before);
+            item.remember_source_target_lki_at_departure(before);
+        }
+        for item in state
+            .combat_rules
+            .as_mut()
+            .and_then(|rules| rules.scheduled_combat_triggers.as_deref_mut())
+            .into_iter()
+            .flatten()
+            .map(|row| &mut row.trigger)
         {
             item.remember_source_types_at_departure(before);
             item.remember_source_target_lki_at_departure(before);
@@ -14398,6 +14421,7 @@ impl Game {
             .collect();
         if let Some(rules) = &mut self.state.combat_rules {
             rules.must_be_blocked.clear();
+            rules.all_blockers_required.clear();
             rules.creature_requirements.clear();
             rules.blocker_power_limits.clear();
             rules.blocker_power_ceilings.clear();
@@ -14437,6 +14461,7 @@ impl Game {
         for player in &mut self.state.players {
             player.hexproof_until_end_turn = false;
             player.poison_counters_prohibited_until_cleanup = false;
+            player.cannot_gain_life_until_cleanup = false;
             player.mountain_mana_bonus = 0;
             player.jace_loyalty_anytime = false;
             player.planeswalker_loyalty_prohibited = false;
@@ -14475,6 +14500,7 @@ impl Game {
         self.expire_keyword_effects();
         if let Some(roles) = &mut self.state.roles {
             roles.toughness_combat_damage = [false; 2];
+            roles.land_entry_tap_sources = None;
             roles.next_enchantment_creature_entry_counters = [0; 2];
             roles.next_entry_copies = None;
             roles.creature_damage_shields.clear();
@@ -14711,6 +14737,7 @@ impl Game {
         self.controlled_spell_damage_triggers(events);
         self.controlled_spell_player_or_battle_damage_triggers(events);
         self.creature_toughness_damage_triggers(events);
+        self.controlled_creature_combat_damage_to_planeswalker_triggers(events);
         let (excess_recipients, excess_damage_controllers) = self.excess_damage_results(events);
         DamageResults {
             gains,
@@ -15641,6 +15668,10 @@ impl Game {
                 .combat_rules
                 .as_ref()
                 .and_then(|r| r.begin_combat_this_turn.as_deref().cloned()),
+            scheduled_combat_triggers: s
+                .combat_rules
+                .as_ref()
+                .and_then(|r| r.scheduled_combat_triggers.as_deref().cloned()),
             turn_schedule: s.turn_schedule.as_deref().cloned(),
             day_night: s.day_night,
             dungeons: self.dungeons_view(),
@@ -15682,6 +15713,10 @@ impl Game {
                 .combat_rules
                 .as_ref()
                 .map_or_else(Vec::new, |r| r.must_be_blocked.clone()),
+            all_blockers_required: s
+                .combat_rules
+                .as_ref()
+                .map_or_else(Vec::new, |r| r.all_blockers_required.clone()),
             blocker_power_limits: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
                 rules
                     .blocker_power_limits
@@ -15939,6 +15974,7 @@ impl Game {
             players: std::array::from_fn(|i| PlayerView {
                 enduring_story: s.players[i].enduring_story,
                 cannot_gain_life_for_game: s.players[i].cannot_gain_life_for_game,
+                cannot_gain_life_until_cleanup: s.players[i].cannot_gain_life_until_cleanup,
                 speed: s.players[i].speed,
                 speed_triggered_this_turn: s.players[i].speed_triggered_this_turn,
                 turn_cast_grants: self.player_cast_grants_view(i),
@@ -16172,10 +16208,18 @@ impl Game {
                 .linked_choices
                 .as_ref()
                 .map_or_else(Vec::new, |state| state.graveyard_paid_permissions.clone()),
-            graveyard_cast_permissions: s
-                .graveyard_cast_permissions
-                .as_ref()
-                .map_or_else(Vec::new, |rows| rows.to_vec()),
+            graveyard_cast_permissions: s.graveyard_cast_permissions.as_ref().map_or_else(
+                Vec::new,
+                |rows| {
+                    rows.iter()
+                        .copied()
+                        .filter(|row| {
+                            row.kind != GraveyardCastKind::SelfCast
+                                || self.shares_information(viewer, row.player)
+                        })
+                        .collect()
+                },
+            ),
             adventures: s
                 .adventures
                 .as_ref()

@@ -31,11 +31,18 @@ pub(super) fn controlled_subtype_keywords<W: CharacteristicWorld + ?Sized>(
             subtype,
             keywords,
         } => (kind, subtype, keywords),
+        StaticAbilityFragment::ControlledEquippedSubtypeKeywords { subtype, keywords } => {
+            (1, subtype, keywords)
+        }
         _ => return None,
     };
     (world.object(id).controller == world.object(source.card).controller
         && (kind == 0 || world.kinds(id) & kind == kind)
-        && world.subtypes(id).has(world.definition(id), subtype))
+        && world.subtypes(id).has(world.definition(id), subtype)
+        && (!matches!(
+            fragment,
+            StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
+        ) || world.equipped(id)))
     .then_some(keywords)
 }
 
@@ -515,11 +522,17 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             if world.reference(id) != source || world.value(condition, source.card) == 0 {
                 return None;
             }
-            let instance = match fragment {
-                StaticAbilityFragment::SourceConditionalDeathTrigger { .. } => {
-                    key(GrantedAbilityKind::ConditionalSelfDeathTemplate(ability))
-                }
-                _ => triggered(ability),
+            let instance = if matches!(
+                fragment,
+                StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
+            ) && provider.card.triggers()[usize::from(ability)]
+                .condition
+                .event()
+                == TriggerCondition::SelfDies
+            {
+                key(GrantedAbilityKind::ConditionalSelfDeathTemplate(ability))
+            } else {
+                triggered(ability)
             };
             return Some(LayerSixGrant {
                 recipient: id,
@@ -558,7 +571,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         }
         StaticAbilityFragment::AttachmentTrigger(ability)
         | StaticAbilityFragment::AttachmentConditionalTrigger { ability, .. }
-        | StaticAbilityFragment::AttachmentActivation { ability, .. } => {
+        | StaticAbilityFragment::AttachmentActivation { ability, .. }
+        | StaticAbilityFragment::AttachmentManaActivation(ability) => {
             if !world.attached(source, id)
                 || matches!(*fragment, StaticAbilityFragment::AttachmentConditionalTrigger { condition, .. }
                     if world.value(condition, source.card) == 0)
@@ -809,7 +823,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         }
         StaticAbilityFragment::ControlledSubtypeKeywords { .. }
         | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
-        | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. } => {
+        | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+        | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. } => {
             controlled_subtype_keywords(world, *fragment, source, id)?
         }
         StaticAbilityFragment::GrantRiotToOtherControlledSubtype(subtype) => {
@@ -1344,6 +1359,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                         | StaticAbilityFragment::AttachmentLookAtLibraryTop
                         | StaticAbilityFragment::AttachmentActivation { .. }
+                        | StaticAbilityFragment::AttachmentManaActivation(_)
                         | StaticAbilityFragment::AttachmentMana(..)
                         | StaticAbilityFragment::AttachmentCreatureMana(..)
                         | StaticAbilityFragment::AttachmentLandMana(..)
@@ -1390,6 +1406,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                         | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                        | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                         | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                         | StaticAbilityFragment::AttachmentToxic(_)
                         | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)

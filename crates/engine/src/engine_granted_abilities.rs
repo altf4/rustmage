@@ -203,6 +203,7 @@ impl Game {
                             | TriggerCondition::CombatDamageToController
                             | TriggerCondition::CreatureDamaged { .. }
                             | TriggerCondition::PermanentDamaged { .. }
+                            | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
                             | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
                             | TriggerCondition::ExcessDamageToCreatureOrPlaneswalker { .. }
                             | TriggerCondition::SelfDamaged
@@ -218,6 +219,7 @@ impl Game {
                             | TriggerCondition::DayNightChanged
                             | TriggerCondition::DungeonCompleted
                             | TriggerCondition::AtStep { .. }
+                            | TriggerCondition::AtStepWithLinkedExile { .. }
                             | TriggerCondition::OwnUntapStepUntaps
                             | TriggerCondition::ControlledPermanentTransforms { .. }
                             | TriggerCondition::ControlledPermanentTransformsOrEntersTransformed

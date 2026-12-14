@@ -398,7 +398,7 @@ impl Game {
             ForageRoute::Black => false,
             ForageRoute::ExileThree => self.forage_graveyard_count(p) >= 3,
             ForageRoute::Food => self.state.objects.iter().enumerate().any(|(id, _)| {
-                self.additional_candidate(
+                self.resolution_payment_candidate(
                     food_cost(),
                     p,
                     self.object_ref(id as CardId),
@@ -456,16 +456,18 @@ impl Game {
         match f.route {
             Some(ForageRoute::ExileThree) => can_exile(),
             Some(ForageRoute::Food) => {
-                self.additional_candidate(food_cost(), p, r, r)
-                    && self.state.announcing.as_ref().is_none_or(|a| {
-                        self.can_fund_for(
+                if let Some(a) = &self.state.announcing {
+                    self.additional_candidate(food_cost(), p, r, r)
+                        && self.can_fund_for(
                             FundingGoal {
                                 reserve: Some((r, food_cost())),
                                 ..self.funding_goal(a)
                             },
                             self.purpose_for_item(&a.item),
                         )
-                    })
+                } else {
+                    self.resolution_payment_candidate(food_cost(), p, r, r)
+                }
             }
             _ => false,
         }

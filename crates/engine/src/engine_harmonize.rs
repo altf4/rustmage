@@ -10,11 +10,16 @@ impl CastMethod {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Announcement {
+    pub(super) fn kicker_x_minimum(&self) -> Option<u32> {
+        self.item.cast.filter(|cast| cast.kicker_count() > 0)?;
+        self.item.source?.card.kicker_x_minimum()
+    }
     pub(super) fn payment_x_symbols(&self) -> u32 {
-        let waterbend_x = u32::from(matches!(
-            self.spell_waterbend_additional(),
-            Some(crate::cards::WaterbendAdditional::RequiredX)
-        ));
+        let additional_x = u32::from(self.kicker_x_minimum().is_some())
+            + u32::from(matches!(
+                self.spell_waterbend_additional(),
+                Some(crate::cards::WaterbendAdditional::RequiredX)
+            ));
         let card = self.item.source.expect("object-backed cost").card;
         if self
             .item
@@ -23,10 +28,10 @@ impl Announcement {
         {
             return crate::cards::mana_symbols::printed_cost(card.info().mana_cost)
                 .map_or(0, |cost| cost.x_symbols)
-                + waterbend_x;
+                + additional_x;
         }
         if self.source_mana_alternative().is_some() {
-            return waterbend_x;
+            return additional_x;
         }
         let base_x = match self.item.cast.map(|cast| cast.method) {
             Some(CastMethod::Flashback) if card.flashback_uses_counter_x() => 0,
@@ -63,7 +68,7 @@ impl Announcement {
             }
             _ => u32::from(card.x_symbols()),
         };
-        base_x + waterbend_x
+        base_x + additional_x
     }
 }
 

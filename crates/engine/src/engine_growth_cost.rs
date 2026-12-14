@@ -56,7 +56,6 @@ impl Game {
             }
             let readiness = self.activation_readiness(actor, ability);
             if activations::pure_loyalty_placement_prohibited(self, source, &readiness)
-                || (ability.cost.sacrifice && CharacteristicWorld::sacrifice_prohibited(self, card))
                 || !self.activation_guard_available(ability.guard, card, actor)
                 || !self.printed_boast_available(actor, source, object.card, index, ability)
                 || !Self::object_activation_available_with_kinds(
@@ -311,8 +310,6 @@ impl Game {
                     );
                 if (needs_visible_grant && recipient.abilities.is_none())
                     || activations::pure_loyalty_placement_prohibited(self, source, &readiness)
-                    || (ability.cost.sacrifice
-                        && CharacteristicWorld::sacrifice_prohibited(self, card))
                     || !recipient.grant_available(grantor, giver.card, index, None)
                     || !self.granted_boast_available(actor, source, grantor, giver.card, index)
                     || !self.activation_guard_available(ability.guard, card, actor)
@@ -499,8 +496,6 @@ impl Game {
                             self,
                             recipient.card,
                         )))
-                || (ability.cost.sacrifice
-                    && CharacteristicWorld::sacrifice_prohibited(self, recipient.card))
                 || !self.activation_guard_available(ability.guard, recipient.card, actor)
                 || !Self::object_activation_available_with_kinds(
                     self,

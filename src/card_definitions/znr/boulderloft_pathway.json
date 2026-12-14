@@ -1,0 +1,60 @@
+{
+  "name": "Boulderloft Pathway",
+  "catalogue_id": 9583,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "c1a6dfc2e347f5aace02772a8144274a963da066a9a34621e69fcb06580ebb33",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BranchloftPathway.java",
+  "java_sha256": "dad97b6bc480f0fadeb6b7a52cefd87d2a8c9f36017bbe34d10f240a1b3cc429",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/GreenManaAbility.java",
+      "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/WhiteManaAbility.java",
+      "sha256": "36c9c240bb0e9509d304d9300d0a157085253b4ab5d9a52cbdf1d051a43221b6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/ModalDoubleFacedCard.java",
+      "sha256": "e5f3411b714da1f2b68d5003bc2bb7ef39a1fafbd3fef94fb69fdef21a8d0edb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_remaining/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "0511e232-2a72-40f5-a400-4f7ebc442d17",
+    "set": "znr",
+    "collector_number": "258",
+    "uri": "https://scryfall.com/card/znr/258/branchloft-pathway-boulderloft-pathway?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0511e232-2a72-40f5-a400-4f7ebc442d17",
+    "type_line": "Land",
+    "oracle_text_sha256": "6e43960c60e63aa3a62c5e058729cd33a8424f1aa0fa208300266f27a6d8e846",
+    "response_sha256": "05429a6a934ce6b778bd260867be96ddde50c7ad4e263cbd4527041156ce1c0d"
+  },
+  "oracle_face": {
+    "oracle_id": "7c304547-a4b1-46c9-baed-16d2bfbe16eb",
+    "index": 1,
+    "sha256": "78b50c0ef2d58e1dcc94ff39d0a0a74dbbf063c921d3f070a0d574b16e0944c0"
+  }
+}

@@ -162,6 +162,16 @@ impl CardRules {
                     "entry mode fragment consumer is not integrated"
                 );
                 match self.static_groups[group].fragments[fragment] {
+                    StaticAbilityFragment::IntrinsicCreatureSubtypes(types) => {
+                        assert!(
+                            !types.is_empty()
+                                && matches!(
+                                    self.static_groups[group].first_layer,
+                                    AbilityLayer::Type
+                                ),
+                            "intrinsic creature subtypes need a nonempty type-layer bundle"
+                        );
+                    }
                     StaticAbilityFragment::EntryMode(mode) => {
                         assert!((mode as usize) < mode_count, "invalid static entry mode");
                     }
@@ -664,6 +674,10 @@ pub struct CardExtras {
     pub teamwork: Option<TeamworkSpec>,
     pub blight: Option<BlightSpec>,
     pub kicker_cost: Option<ManaCost>,
+    /// One additional generic X when kicked, independent of printed mana value.
+    pub kicker_x_minimum: Option<u32>,
+    /// Required number of selected modes when kicker is declined. A kicked spell may use any authored subset.
+    pub unkicked_mode_count: Option<u8>,
     /// Two separate, once-only kicker costs in printed order.
     pub independent_kicker_costs: Option<[ManaCost; 2]>,
     pub waterbend_additional: Option<WaterbendAdditional>,
@@ -863,6 +877,8 @@ impl CardExtras {
         teamwork: None,
         blight: None,
         kicker_cost: None,
+        kicker_x_minimum: None,
+        unkicked_mode_count: None,
         independent_kicker_costs: None,
         waterbend_additional: None,
         kicker_additional_cost: None,

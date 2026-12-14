@@ -35,13 +35,18 @@ impl Game {
             })
     }
 
-    fn controlled_creature_block_forbidden(&self, attacker: CardId, blocker: CardId) -> bool {
+    fn static_creature_block_forbidden(&self, attacker: CardId, blocker: CardId) -> bool {
         let controller = self.state.objects[attacker as usize].controller;
         let attacker_stats = std::cell::OnceCell::new();
         let blocker_power = std::cell::OnceCell::new();
         self.state.static_sources.iter().copied().any(|source| {
-            self.state.objects[source as usize].controller == controller
-                && self.active_rule_fragment(source, |fragment| match *fragment {
+            let controlled = self.state.objects[source as usize].controller == controller;
+            self.active_rule_fragment(source, |fragment| match *fragment {
+                    StaticAbilityFragment::SubtypeCannotBeBlockedBySubtype {
+                        attacker: attacker_type,
+                        blocker: blocker_type,
+                    } => self.has_subtype(attacker, attacker_type) && self.has_subtype(blocker, blocker_type),
+                    _ if !controlled => false,
                     StaticAbilityFragment::ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(maximum) => {
                         let stats = attacker_stats.get_or_init(|| self.stats(attacker));
                         stats.power <= maximum || stats.toughness <= maximum
@@ -145,7 +150,7 @@ impl Game {
             || self.source_forbids_block(attacker, blocker)
             || self.combat_pair_excluded_by_subtype(attacker, blocker)
             || self.combat_pair_excluded_by_subtype(blocker, attacker)
-            || self.controlled_creature_block_forbidden(attacker, blocker)
+            || self.static_creature_block_forbidden(attacker, blocker)
             || self.blocker_subtype_excluded(attacker, blocker)
             || self.live_static_forbids_block(blocker, attacker)
             || self.attachment_forbids_block(attacker)
@@ -392,6 +397,7 @@ impl Game {
             .iter()
             .map(|&(blocker, _)| blocker)
             .collect();
+        self.record_declared_blockers(&declared);
         self.state.blocking.extend(declared.iter().copied());
         let first_new_block = self.state.blocks.len();
         self.state.blocks.append(&mut self.state.selected_blocks);

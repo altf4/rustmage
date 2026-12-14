@@ -1,0 +1,55 @@
+{
+  "name": "Deliberate",
+  "catalogue_id": 9368,
+  "oracle_id": "362fc643-ab76-4160-a73e-73397464db40",
+  "facts_sha256": "1db47616e3386df02c2bf391a9e20c31c21bd8470d51d7d19d5ecf21f99a7e10",
+  "physical_metadata_sha256": "e077f17ed2f39bf7bb98e6b361164d836d86aed00fab55f5c88701dcc9aa012c",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/Deliberate.java",
+  "java_sha256": "edf1cf70f2956599c9711e68c18cc3a67d3166144bc50a80f2fdc37400e2237e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/StaticValue.java",
+      "sha256": "b951c6dd7da1b7d51d1725096d1884d2fc195a74614a0ea8713716216ebfbe36"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_white_blue/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "c41c0dd0-fef2-4f3c-8f3c-9c9c521b5442",
+    "set": "znr",
+    "collector_number": "56",
+    "uri": "https://scryfall.com/card/znr/56/deliberate?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c41c0dd0-fef2-4f3c-8f3c-9c9c521b5442",
+    "type_line": "Instant",
+    "oracle_text_sha256": "99e8a5125a55289e674cc1878a461d8a3c30a23fa0aa6524d602c870c1b17c1a",
+    "response_sha256": "b74f3e65f12dc5be6bdad5051ab0497a3095c6665a1f955097dbf6b43ebdc612"
+  }
+}

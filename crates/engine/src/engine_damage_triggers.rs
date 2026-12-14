@@ -691,6 +691,74 @@ impl Game {
 
     /// Observe the completed damage event before state-based actions. In
     /// particular, post-event continuous effects qualify both observer and victim.
+    /// Observe actual damage before loyalty loss or state-based departures.
+    pub(super) fn controlled_creature_combat_damage_to_planeswalker_triggers(
+        &mut self,
+        events: &[DamageEvent],
+    ) {
+        let condition = TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker;
+        if !events
+            .iter()
+            .any(|event| event.combat && matches!(event.target, Target::Card(_)))
+            || !self
+                .state
+                .damage_sources
+                .iter()
+                .any(|&id| self.has_trigger(id, |ability| ability.condition.event() == condition))
+        {
+            return;
+        }
+        // Simultaneous assignment fragments from the same creature to the same
+        // planeswalker are one hit. Distinct creatures each trigger.
+        let mut hits = std::collections::BTreeMap::<_, u128>::new();
+        for event in events {
+            let Target::Card(id) = event.target else {
+                continue;
+            };
+            if !event.combat
+                || event.amount <= 0
+                || !event.source.facts.battlefield
+                || !event.source.facts.is_creature()
+                || !self.on_battlefield(id)
+                || self.current_kinds(id) & 64 == 0
+            {
+                continue;
+            }
+            let key = (
+                event.source.controller,
+                event.source.reference,
+                self.object_ref(id),
+            );
+            let amount = hits.entry(key).or_default();
+            *amount = amount
+                .checked_add(event.amount as u128)
+                .capacity("combat damage to planeswalker exhausted");
+        }
+        if hits.is_empty() {
+            return;
+        }
+        for (source, grant) in self.indexed_trigger_sources(&self.state.damage_sources) {
+            for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                if ability.condition.event() != condition {
+                    continue;
+                }
+                for (&(controller, dealer, recipient), &amount) in &hits {
+                    if controller == source.controller
+                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                    {
+                        self.capture_damage_received_trigger(ability.program, recipient, amount);
+                        self.state
+                            .pending_triggers
+                            .last_mut()
+                            .unwrap()
+                            .creature_combat_event =
+                            Some(Box::new(CreatureCombatEventView { dealer, amount }));
+                    }
+                }
+            }
+        }
+    }
+
     pub(super) fn creature_received_damage_triggers(&mut self, events: &[DamageEvent]) {
         let has_printed_observers = self.state.damage_sources.iter().any(|&id| {
             self.has_trigger(id, |ability| {

@@ -47,10 +47,7 @@ fn disjoint_target_groups_available(
     mut visit: impl FnMut(TargetRule, &mut dyn FnMut(Target) -> bool) -> bool,
 ) -> bool {
     groups.iter().enumerate().all(|(right_index, right)| {
-        let TargetRule::Grouped {
-            constraint: TargetGroupConstraint::OtherThanGroup(left),
-            ..
-        } = right.rule
+        let Some(TargetGroupConstraint::OtherThanGroup(left)) = right.rule.group_constraint()
         else {
             return true;
         };
@@ -1563,7 +1560,11 @@ impl Game {
         }
         if item.has_scaled_division() {
             if let TargetPlan::Single(mut spec) = plan {
-                if let Some(total) = item.division_total() {
+                let total = item.division_total().map(u128::from).or_else(|| {
+                    let amount = item.chosen_x_division_amount()?;
+                    item.x.map(|_| self.item_amount(amount, item))
+                });
+                if let Some(total) = total {
                     spec.max = spec.max.min(usize::try_from(total).unwrap_or(usize::MAX));
                 }
                 plan = TargetPlan::Single(spec);
@@ -1676,6 +1677,7 @@ impl Game {
             )
         });
         let plan = if dynamic
+            || item.chosen_x_division_amount().is_some()
             || self.exact_x_target_group(item).is_some()
             || item.source.is_some_and(|s| s.card.targets_up_to_x())
             || a.declares_target_value_x()
@@ -1756,11 +1758,7 @@ impl Game {
                 .chain(extra)
         };
         let remaining = |target| !selected().any(|chosen| chosen == target);
-        if let TargetRule::Grouped {
-            constraint: TargetGroupConstraint::TotalManaValueAtMost(budget),
-            ..
-        } = rule
-        {
+        if let Some(TargetGroupConstraint::TotalManaValueAtMost(budget)) = rule.group_constraint() {
             let Some(unused) = selected().try_fold(budget, |unused, target| {
                 let Target::Card(id) = target else {
                     return None;
@@ -1776,13 +1774,8 @@ impl Game {
                 })
             });
         }
-        let distinct_values = matches!(
-            rule,
-            TargetRule::Grouped {
-                constraint: TargetGroupConstraint::DistinctManaValues,
-                ..
-            }
-        );
+        let distinct_values =
+            rule.group_constraint() == Some(TargetGroupConstraint::DistinctManaValues);
         let mut values = std::collections::BTreeSet::new();
         if distinct_values {
             for target in selected() {
@@ -1856,6 +1849,13 @@ impl Game {
             )
         }) {
             plan.bind_chosen_x_mana_ceiling(u32::MAX)
+        } else if let Some((spec, base)) = plan.chosen_x_exact_mana_value()
+            && matches!(spec.rule, TargetRule::ManaValueExactly { value: None, .. })
+        {
+            TargetPlan::Single(TargetSpec {
+                rule: *base,
+                ..spec
+            })
         } else {
             plan
         };
@@ -1914,6 +1914,11 @@ impl Game {
             }
             false
         });
+        if rule.group_constraint() == Some(TargetGroupConstraint::DistinctManaValues) {
+            values.sort_unstable();
+            values.dedup();
+            return values.get(minimum - 1).copied();
+        }
         (values.len() >= minimum).then(|| *values.select_nth_unstable(minimum - 1).1)
     }
 
@@ -1976,11 +1981,8 @@ impl Game {
             if spec.min == 0 {
                 return true;
             }
-            if let TargetRule::Grouped {
-                constraint: TargetGroupConstraint::TotalManaValueAtMost(budget),
-                ..
-            } = spec.rule
-            {
+            let constraint = spec.rule.group_constraint();
+            if let Some(TargetGroupConstraint::TotalManaValueAtMost(budget)) = constraint {
                 return mana_value_group_available(usize::from(spec.min), budget, |emit| {
                     self.visit_targets_in_world(
                         world,
@@ -1995,13 +1997,7 @@ impl Game {
                     )
                 });
             }
-            if matches!(
-                spec.rule,
-                TargetRule::Grouped {
-                    constraint: TargetGroupConstraint::OptionalOtherThanEarlierGroups,
-                    ..
-                }
-            ) {
+            if constraint == Some(TargetGroupConstraint::OptionalOtherThanEarlierGroups) {
                 return false;
             }
             let mut count = [0usize; 2];
@@ -2013,25 +2009,13 @@ impl Game {
                 if exclude_source && target == Target::Card(source.card) {
                     return false;
                 }
-                if matches!(
-                    spec.rule,
-                    TargetRule::Grouped {
-                        constraint: TargetGroupConstraint::DistinctManaValues,
-                        ..
-                    }
-                ) {
+                if constraint == Some(TargetGroupConstraint::DistinctManaValues) {
                     if let Target::Card(id) = target {
                         seen_values.insert(world.mana_value(id));
                     }
                     return seen_values.len() >= usize::from(spec.min);
                 }
-                if matches!(
-                    spec.rule,
-                    TargetRule::Grouped {
-                        constraint: TargetGroupConstraint::DistinctNames,
-                        ..
-                    }
-                ) {
+                if constraint == Some(TargetGroupConstraint::DistinctNames) {
                     let Target::Card(id) = target else {
                         return false;
                     };
@@ -2041,13 +2025,7 @@ impl Game {
                     }
                     return seen_names.len() >= usize::from(spec.min);
                 }
-                if matches!(
-                    spec.rule,
-                    TargetRule::Grouped {
-                        constraint: TargetGroupConstraint::SharedCreatureType,
-                        ..
-                    }
-                ) {
+                if constraint == Some(TargetGroupConstraint::SharedCreatureType) {
                     let Target::Card(id) = target else {
                         return false;
                     };
@@ -2062,13 +2040,7 @@ impl Game {
                     seen.union(types);
                     return available;
                 }
-                if matches!(
-                    spec.rule,
-                    TargetRule::Grouped {
-                        constraint: TargetGroupConstraint::SharedCardType,
-                        ..
-                    }
-                ) {
+                if constraint == Some(TargetGroupConstraint::SharedCardType) {
                     let Target::Card(id) = target else {
                         return false;
                     };
@@ -2077,29 +2049,12 @@ impl Game {
                     seen_kinds |= kinds;
                     return available;
                 }
-                let distinct = matches!(
-                    spec.rule,
-                    TargetRule::Grouped {
-                        constraint: TargetGroupConstraint::DifferentControllers,
-                        ..
-                    }
-                );
-                let same_controller = matches!(
-                    spec.rule,
-                    TargetRule::Grouped {
-                        constraint: TargetGroupConstraint::SameController,
-                        ..
-                    }
-                );
-                let bucket = if matches!(
-                    spec.rule,
-                    TargetRule::Grouped {
-                        constraint: TargetGroupConstraint::OtherThanGroup(_),
-                        ..
-                    }
-                ) {
+                let distinct = constraint == Some(TargetGroupConstraint::DifferentControllers);
+                let same_controller = constraint == Some(TargetGroupConstraint::SameController);
+                let bucket = if matches!(constraint, Some(TargetGroupConstraint::OtherThanGroup(_)))
+                {
                     0
-                } else if matches!(spec.rule, TargetRule::Grouped { .. }) {
+                } else if constraint.is_some() {
                     let Target::Card(id) = target else {
                         return false;
                     };
@@ -2166,7 +2121,7 @@ impl Game {
         chosen: &[BoundTarget],
         target: Target,
     ) -> bool {
-        let TargetRule::Grouped { constraint, .. } = rule else {
+        let Some(constraint) = rule.group_constraint() else {
             return true;
         };
         if let TargetGroupConstraint::TotalManaValueAtMost(maximum) = constraint {
@@ -2320,15 +2275,9 @@ impl Game {
         let Target::Card(id) = target else {
             return None;
         };
-        match rule {
-            TargetRule::Grouped {
-                constraint: TargetGroupConstraint::DistinctCardTypeSlots,
-                ..
-            } => Some(self.current_kinds(id)),
-            TargetRule::Grouped {
-                constraint: TargetGroupConstraint::DistinctColorSlots,
-                ..
-            } => Some(u16::from(self.colors(id))),
+        match rule.group_constraint() {
+            Some(TargetGroupConstraint::DistinctCardTypeSlots) => Some(self.current_kinds(id)),
+            Some(TargetGroupConstraint::DistinctColorSlots) => Some(u16::from(self.colors(id))),
             _ => None,
         }
     }
@@ -2432,7 +2381,7 @@ impl Game {
         target: Target,
         count: usize,
     ) -> bool {
-        let TargetRule::Grouped { constraint, .. } = a.spec.rule else {
+        let Some(constraint) = a.spec.rule.group_constraint() else {
             return true;
         };
         if matches!(constraint, TargetGroupConstraint::TotalManaValueAtMost(_)) {
@@ -2494,31 +2443,31 @@ impl Game {
         plan: TargetPlan,
         recheck_dependencies: bool,
     ) -> bool {
-        if let Some(TargetSpec {
-            rule:
-                rule @ TargetRule::Grouped {
-                    constraint:
-                        TargetGroupConstraint::DistinctNames
-                        | TargetGroupConstraint::DistinctManaValues
-                        | TargetGroupConstraint::SameController,
-                    ..
-                },
-            ..
-        }) = plan.group(bound.group)
-        {
+        let Some(group) = plan.group(bound.group) else {
+            return true;
+        };
+        let Some(constraint) = group.rule.group_constraint() else {
+            return true;
+        };
+        if matches!(
+            constraint,
+            TargetGroupConstraint::DistinctNames
+                | TargetGroupConstraint::DistinctManaValues
+                | TargetGroupConstraint::SameController
+        ) {
             return self.same_target_object(bound)
-                && self.target_group_compatible(rule, bound.group, &item.targets, bound.target);
+                && self.target_group_compatible(
+                    group.rule,
+                    bound.group,
+                    &item.targets,
+                    bound.target,
+                );
         }
-        if let Some(group) = plan.group(bound.group)
-            && matches!(
-                group.rule,
-                TargetRule::Grouped {
-                    constraint: TargetGroupConstraint::DistinctCardTypeSlots
-                        | TargetGroupConstraint::DistinctColorSlots,
-                    ..
-                }
-            )
-        {
+        if matches!(
+            constraint,
+            TargetGroupConstraint::DistinctCardTypeSlots
+                | TargetGroupConstraint::DistinctColorSlots
+        ) {
             let Some(index) = item.targets.iter().position(|target| *target == bound) else {
                 return false;
             };
@@ -2526,15 +2475,7 @@ impl Game {
                 && self.target_fits_assigned_slot(item, index, group.rule, bound.target)
                     == Some(true);
         }
-        if plan.group(bound.group).is_some_and(|g| {
-            matches!(
-                g.rule,
-                TargetRule::Grouped {
-                    constraint: TargetGroupConstraint::SharedCardType,
-                    ..
-                }
-            )
-        }) {
+        if constraint == TargetGroupConstraint::SharedCardType {
             let Target::Card(id) = bound.target else {
                 return false;
             };
@@ -2559,15 +2500,7 @@ impl Game {
                     other_kinds.is_some_and(|other| kinds & other != 0)
                 });
         }
-        if plan.group(bound.group).is_some_and(|spec| {
-            matches!(
-                spec.rule,
-                TargetRule::Grouped {
-                    constraint: TargetGroupConstraint::SharedCreatureType,
-                    ..
-                }
-            )
-        }) {
+        if constraint == TargetGroupConstraint::SharedCreatureType {
             let Target::Card(id) = bound.target else {
                 return false;
             };
@@ -2594,33 +2527,19 @@ impl Game {
                     second.is_some_and(|types| first.intersects(types))
                 });
         }
-        if let Some(TargetSpec {
-            rule:
-                TargetRule::Grouped {
-                    constraint:
-                        TargetGroupConstraint::ControllerOfPlayerGroup(_)
-                        | TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(_),
-                    ..
-                },
-            ..
-        }) = plan.group(bound.group)
-        {
+        if matches!(
+            constraint,
+            TargetGroupConstraint::ControllerOfPlayerGroup(_)
+                | TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(_)
+        ) {
             return self.target_group_compatible(
-                plan.group(bound.group).unwrap().rule,
+                group.rule,
                 bound.group,
                 &item.targets,
                 bound.target,
             );
         }
-        if let Some(TargetSpec {
-            rule:
-                TargetRule::Grouped {
-                    constraint: TargetGroupConstraint::AttachedToGroup(first_group),
-                    ..
-                },
-            ..
-        }) = plan.group(bound.group)
-        {
+        if let TargetGroupConstraint::AttachedToGroup(first_group) = constraint {
             let Target::Card(id) = bound.target else {
                 return false;
             };
@@ -2641,15 +2560,7 @@ impl Game {
                                     && self.resolution_target_relations_hold(item, *b, plan, true)))
                     });
         }
-        if !plan.group(bound.group).is_some_and(|g| {
-            matches!(
-                g.rule,
-                TargetRule::Grouped {
-                    constraint: TargetGroupConstraint::DifferentControllers,
-                    ..
-                }
-            )
-        }) {
+        if constraint != TargetGroupConstraint::DifferentControllers {
             return true;
         }
         let Target::Card(id) = bound.target else {
@@ -2680,10 +2591,8 @@ impl Game {
             .targets
             .iter()
             .filter_map(|bound| {
-                let TargetRule::Grouped {
-                    constraint: TargetGroupConstraint::TotalManaValueAtMost(maximum),
-                    ..
-                } = plan.group(bound.group)?.rule
+                let Some(TargetGroupConstraint::TotalManaValueAtMost(maximum)) =
+                    plan.group(bound.group)?.rule.group_constraint()
                 else {
                     return None;
                 };
@@ -2772,7 +2681,7 @@ impl Game {
         // A triggered ability has no such declaration; an absent X is zero.
         if item.kind == StackKind::Spell
             && item.x.is_none()
-            && mode.targets.chosen_x_mana_ceiling().is_some()
+            && mode.targets.has_chosen_x_mana_value()
         {
             let source = item.source.expect("modal spell source");
             return self.cast_definition_targets_available(
@@ -3604,6 +3513,9 @@ impl Game {
                         object.card.disturb_cost().is_some()
                             && world.printed_abilities_available(id)
                     }
+                    TargetPredicate::HasKicker => {
+                        world.definition(id).has_kicker() && world.printed_abilities_available(id)
+                    }
                     TargetPredicate::HasAdventure => self.is_adventurer_card(id, object),
                     TargetPredicate::SourceChosenCreatureType => {
                         let chosen = qualification
@@ -3616,6 +3528,9 @@ impl Game {
                         chosen.is_some_and(|kind| has_subtype(id, kind.name()))
                     }
                     TargetPredicate::OwnedByController => object.owner == controller,
+                    TargetPredicate::ControllerGraveyardCardsAtLeast(minimum) => {
+                        activations::graveyard_cards_at_least(world, object.controller, 0, minimum)
+                    }
                     TargetPredicate::Basic => world.definition(id).is_basic_land(),
                     TargetPredicate::Kinds(kinds) => world.kinds(id) & kinds == kinds,
                     TargetPredicate::EnteredGraveyardThisTurn => {
@@ -3771,6 +3686,9 @@ impl Game {
                     }
                     TargetPredicate::AttackedThisTurn => {
                         self.state.attacked_this_turn.contains(&self.object_ref(id))
+                    }
+                    TargetPredicate::BlockedThisTurn => {
+                        self.permanent_blocked_this_turn(world.reference(id))
                     }
                     TargetPredicate::Nonattacking => {
                         !self.state.attackers.iter().any(|a| a.card == id)
@@ -4585,14 +4503,7 @@ impl Game {
         configure: impl FnOnce(&mut Announcement),
     ) {
         let source = item.source.expect("payment announcement has object source");
-        if let StackKind::ActivatedAbility { ability } = item.kind
-            && self.state.objects[source.id as usize].zone == Zone::Hand
-            && source.card.activation(ability).is_ninjutsu()
-        {
-            // Ninjutsu reveals its exact hand object while the ability is announced.
-            // Public knowledge persists until this incarnation leaves the hand.
-            self.remember_public_hand(source.object);
-        }
+        self.reveal_hand_activation_source(&item);
         if item
             .cast
             .is_some_and(|cast| matches!(cast.face, CastFace::Back | CastFace::Prototype))
@@ -4626,7 +4537,7 @@ impl Game {
                 && (matches!(item.kind, StackKind::ActivatedAbility { ability } if source.card.activation(ability).declares_target_value_x())
                     || item.kind == StackKind::Spell
                         && source.card.x_symbols() != 0
-                        && plan.chosen_x_mana_ceiling().is_some())
+                        && plan.has_chosen_x_mana_value())
                 || self.item_targets_available(&item, plan)
                 || source.card.gift().is_some_and(|gift| {
                     self.item_targets_available(&item, gift.promised_targets)

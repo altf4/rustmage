@@ -177,6 +177,12 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::MoveCountersFromSource { amount: value, .. }
             | Instruction::RevealTargetHandSubsetDiscard(value)
             | Instruction::DrawScaled(_, value)
+            | Instruction::SacrificeAndCount { amount: value, .. }
+            | Instruction::AdditionalLandPlaysScaled(value)
+            | Instruction::MayDeployFromHandOrGraveyardAtMost {
+                maximum_mana_value: value,
+                ..
+            }
             | Instruction::DrawRemembered(value)
             | Instruction::MayMillAmount(value)
             | Instruction::Mill(_, MillAmount::Amount(value))
@@ -219,6 +225,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::CreateTokensWithSourceDeparture { amount: value, .. }
             | Instruction::EndureScaled { amount: value, .. }
             | Instruction::CreateSizedToken { size: value, .. }
+            | Instruction::CreateSizedTokenForTargetPlayer { size: value, .. }
             | Instruction::CreateTokensWithCounters {
                 counters: value, ..
             }

@@ -429,3 +429,35 @@ path = "tests/woe_complete_games.rs"
 [[test]]
 name = "woe_scenarios"
 path = "tests/suite_woe_scenarios.rs"
+
+[[test]]
+name = "znr_cards_black_red"
+path = "tests/znr_cards_black_red/main.rs"
+
+[[test]]
+name = "znr_cards_factories"
+path = "tests/znr_cards_factories/main.rs"
+
+[[test]]
+name = "znr_cards_green_gold"
+path = "tests/znr_cards_green_gold/main.rs"
+
+[[test]]
+name = "znr_cards_remaining"
+path = "tests/znr_cards_remaining/main.rs"
+
+[[test]]
+name = "znr_cards_white_blue"
+path = "tests/znr_cards_white_blue/main.rs"
+
+[[test]]
+name = "znr_reprints"
+path = "tests/znr_reprints/main.rs"
+
+[[test]]
+name = "znr_complete_games"
+path = "tests/znr_complete_games.rs"
+
+[[test]]
+name = "znr_rules_scenarios"
+path = "tests/znr_rules_scenarios/main.rs"

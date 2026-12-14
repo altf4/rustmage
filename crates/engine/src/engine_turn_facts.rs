@@ -143,7 +143,9 @@ pub(super) struct TurnEventHistory {
     pub(super) damage_sources: [Vec<ObjectRef>; 2],
     pub(super) damage_to_players: Vec<PlayerDamageHistoryView>,
     activated_permanents: Vec<ObjectRef>,
+    declared_blockers: Vec<ObjectRef>,
     plus_one_counter_recipients: [bool; 2],
+    plus_one_counters_put_on_controlled_creatures: [u128; 2],
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -184,6 +186,7 @@ impl TurnEventHistory {
                 .sum::<usize>()
             + std::mem::size_of_val(self.damage_to_players.as_slice())
             + std::mem::size_of_val(self.activated_permanents.as_slice())
+            + std::mem::size_of_val(self.declared_blockers.as_slice())
     }
 }
 
@@ -280,6 +283,25 @@ impl Game {
         }
     }
 
+    pub(super) fn plus_one_counters_put_on_controlled_creatures(&self, player: Player) -> u128 {
+        self.state.turn_event_history.as_ref().map_or(0, |history| {
+            history.plus_one_counters_put_on_controlled_creatures[player.index()]
+        })
+    }
+
+    pub(super) fn record_plus_one_counters_put_on_controlled_creature(
+        &mut self,
+        player: Player,
+        amount: u64,
+    ) {
+        let total = &mut self
+            .turn_event_history_mut()
+            .plus_one_counters_put_on_controlled_creatures[player.index()];
+        *total = total
+            .checked_add(u128::from(amount))
+            .capacity("controlled creature counter placement total exhausted");
+    }
+
     pub(super) fn record_permanent_activation(&mut self, object: ObjectRef) {
         if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
             return;
@@ -303,6 +325,23 @@ impl Game {
             .turn_event_history
             .as_ref()
             .is_some_and(|history| history.activated_permanents.binary_search(&object).is_ok())
+    }
+
+    pub(super) fn record_declared_blockers(&mut self, blockers: &[CardId]) {
+        for &blocker in blockers {
+            let reference = self.object_ref(blocker);
+            let rows = &mut self.turn_event_history_mut().declared_blockers;
+            if let Err(index) = rows.binary_search(&reference) {
+                rows.insert(index, reference);
+            }
+        }
+    }
+
+    pub(super) fn permanent_blocked_this_turn(&self, object: ObjectRef) -> bool {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .is_some_and(|history| history.declared_blockers.binary_search(&object).is_ok())
     }
 
     pub(super) fn damage_to_players_this_turn(&self) -> &[PlayerDamageHistoryView] {
@@ -379,6 +418,9 @@ pub struct TurnFactsView {
     /// Committed casts of flying non-Lemur creature spells, capped at two.
     #[serde(skip_serializing_if = "is_zero")]
     pub flying_non_lemur_creature_casts: u8,
+    /// Committed kicked casts this turn, capped after the second.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub kicked_casts: u8,
     /// Actual committed activation history, retained even before a provider enters.
     #[serde(skip_serializing_if = "is_false")]
     pub exhaust_activated_this_turn: bool,
@@ -566,7 +608,7 @@ fn condition_uses_facts(condition: TriggerCondition) -> bool {
     match condition {
         TriggerCondition::AtStep { guard, .. } => guard_uses_facts(guard),
         TriggerCondition::SpellCast {
-            filter: CastFilter::FirstQualifiedCreature(_),
+            filter: CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked,
             ..
         }
         | TriggerCondition::BendsYou => true,
@@ -605,6 +647,10 @@ fn trigger_uses_facts(ability: &TriggeredAbility) -> bool {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn land_entered_after_another_this_turn(&self, player: Player) -> bool {
+        self.state.players[player.index()].lands_entered_this_turn >= 2
+    }
+
     pub(super) fn record_entry_turn_facts(&mut self, events: &[ZoneChange]) {
         if !events
             .iter()
@@ -758,7 +804,10 @@ impl Game {
                                 grant.condition == Some(StatValue::ArtifactEnteredThisTurn)
                             }
                             StaticAbilityFragment::CostReduction(_, rule) => {
-                                matches!(rule.filter, CastFilter::FirstQualifiedCreature(_))
+                                matches!(
+                                    rule.filter,
+                                    CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked
+                                )
                             }
                             _ => false,
                         })

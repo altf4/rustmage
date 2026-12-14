@@ -58,15 +58,18 @@ impl Game {
                     unit: generic_unit,
                 })
             }
-            Instruction::PayColoredUnitsReflexive { color, maximum, .. } => {
+            instruction @ (Instruction::PayColoredUnitsReflexive { color, .. }
+            | Instruction::MayPayColoredUnitsReflexive { color, .. }) => {
+                let maximum = match instruction {
+                    Instruction::PayColoredUnitsReflexive { maximum, .. } => Some(maximum),
+                    _ => None,
+                };
+                let mut unit = ManaCost::ZERO;
+                unit.colored[color.index()] = 1;
                 Some(VariableResolutionManaPayment {
                     unpaid_skip: None,
-                    maximum: Some(maximum),
-                    unit: {
-                        let mut unit = ManaCost::ZERO;
-                        unit.colored[color.index()] = 1;
-                        unit
-                    },
+                    maximum,
+                    unit,
                 })
             }
             Instruction::PayRepeatedManaReflexive { unit, .. } => {
@@ -96,14 +99,18 @@ impl Game {
     pub(super) fn can_decline_variable_resolution_mana(&self) -> bool {
         matches!(
             self.previous_resolution_instruction(),
-            Some(Instruction::MayPayGenericX { .. })
+            Some(
+                Instruction::MayPayGenericX { .. }
+                    | Instruction::MayPayColoredUnitsReflexive { .. }
+            )
         )
     }
 
     pub(super) fn decline_variable_resolution_mana(&mut self) {
-        let Some(Instruction::MayPayGenericX { skip, .. }) = self.previous_resolution_instruction()
-        else {
-            unreachable!("only a same-resolution variable cost can be declined before choosing X");
+        let skip = match self.previous_resolution_instruction() {
+            Some(Instruction::MayPayGenericX { skip, .. }) => skip,
+            Some(Instruction::MayPayColoredUnitsReflexive { .. }) => 0,
+            _ => unreachable!("only optional variable costs can be declined before choosing X"),
         };
         let resolution = self.state.resolving.as_mut().unwrap();
         resolution.pc = resolution.pc.checked_add(skip).expect("program offset");
@@ -115,9 +122,16 @@ impl Game {
         let payment = self
             .variable_resolution_mana_payment()
             .expect("variable mana declaration");
+        let optional_colored = matches!(
+            self.previous_resolution_instruction(),
+            Some(Instruction::MayPayColoredUnitsReflexive { .. })
+        );
         let resolution = self.state.resolving.as_mut().unwrap();
         let payer = resolution.item.controller;
         match payment.unpaid_skip {
+            None if optional_colored => {
+                self.start_optional_resolution_payment(payer, payment.cost(count), 0);
+            }
             None => {
                 resolution.item.x = Some(count);
                 if count == 0 && payment.maximum.is_some() {
@@ -919,8 +933,15 @@ impl Game {
             .enumerate()
             .filter_map(|(id, _)| {
                 let object = world.reference(id as CardId);
-                self.additional_candidate_in_world(world, required, payer, source, object, false)
-                    .then_some(object)
+                self.additional_candidate_in_world(
+                    world,
+                    required,
+                    payer,
+                    source,
+                    object,
+                    additional_costs::CandidatePurpose::Resolution,
+                )
+                .then_some(object)
             })
             .collect()
     }
@@ -1173,6 +1194,11 @@ impl Game {
                     | Instruction::PayRepeatedManaReflexive { ability, .. },
                 ) => {
                     let item = self.state.resolving.as_ref().unwrap().item.clone();
+                    self.queue_reflexive(&item, ability, None);
+                }
+                Some(Instruction::MayPayColoredUnitsReflexive { ability, color }) => {
+                    let mut item = self.state.resolving.as_ref().unwrap().item.clone();
+                    item.x = Some(request.cost.colored[color.index()]);
                     self.queue_reflexive(&item, ability, None);
                 }
                 _ => (),

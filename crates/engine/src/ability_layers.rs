@@ -63,6 +63,8 @@ pub enum AdditionalTriggerScope {
     EquippedCreature,
     /// Abilities of this equipped source or of any Equipment attached to it.
     SourceAndAttachedEquipment,
+    /// A land entering under any player's control caused a controlled permanent's trigger.
+    ControlledLandEntry,
     /// A land or this subtype entering caused a controlled permanent's trigger.
     ControlledLandOrSubtypeEntry(&'static str),
     /// Any permanent entering caused a controlled permanent's ability to trigger.
@@ -207,6 +209,8 @@ pub enum StaticAbilityFragment {
     ControlledCreatureTapManaBonus(Mana),
     /// Add one {C} when a controlled land's tap ability produces {C}.
     ControlledLandColorlessTapManaBonus,
+    /// Add one {C} when a controlled permanent is tapped for mana and produces {C}.
+    ControlledPermanentColorlessTapManaBonus,
     /// Add one mana of a type actually produced by a controlled artifact token tapped for mana.
     ControlledArtifactTokenTapManaBonus,
     AttachedChosenColor,
@@ -363,6 +367,8 @@ pub enum StaticAbilityFragment {
     },
     /// Each opponent spell targeting this permanent costs an additional life payment.
     OpponentSpellsTargetingSourceLifeCost(u32),
+    /// Opposing spells pay this generic increase once for targeting this permanent.
+    OpponentSpellsTargetingSourceGenericCost(u32),
     /// Reduce a controlled spell's generic cost once if any target is a creature permanent.
     ControlledSpellsTargetingCreatureReduction(u32),
     /// Signed change in the spell's generic cost for every distinct target chosen.
@@ -535,6 +541,8 @@ pub enum StaticAbilityFragment {
     ControlledLandsAllBasicTypes,
     /// This controller’s nontoken artifacts are also lands.
     ControlledNontokenArtifactsAreLands,
+    /// Add Land and this basic land subtype to controlled nontoken creatures.
+    ControlledNontokenCreaturesGainLandType(BasicLandType),
     /// Add artifact to controlled nonland permanents, their permanent spells,
     /// and owned nonland permanent cards in other zones.
     ControlledNonlandPermanentsAreArtifacts,
@@ -685,6 +693,11 @@ pub enum StaticAbilityFragment {
         subtype: &'static str,
         keywords: Keywords,
     },
+    /// Grant to controlled creatures of this subtype with live Equipment attached.
+    ControlledEquippedSubtypeKeywords {
+        subtype: &'static str,
+        keywords: Keywords,
+    },
     /// Each other controlled permanent of this subtype has an instance of Riot.
     /// Give other controlled creatures of this subtype one Toxic instance each.
     OtherControlledSubtypeToxic {
@@ -725,7 +738,7 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         ability: u16,
     },
-    /// Grant this source a dies trigger while its layer-six condition holds.
+    /// Grant this source a self-death or creature-death observer while its condition holds.
     SourceConditionalDeathTrigger {
         condition: StatValue,
         ability: u16,
@@ -774,6 +787,8 @@ pub enum StaticAbilityFragment {
     FirstCoinFlipsHeads,
     CantGainLife,
     CantPayLifeForSpellsOrNonmanaAbilities,
+    /// No player may pay life or sacrifice nonland permanents to cast spells or activate abilities.
+    CantPayLifeOrSacrificeNonlandsForSpellsOrAbilities,
     OpponentsCantGainLife,
     EnchantedPlayerCantGainLife,
     DamageCantBePrevented,
@@ -803,9 +818,13 @@ pub enum StaticAbilityFragment {
     },
     IntrinsicKeywords(Keywords),
     Changeling,
+    /// A characteristic-defining ability that adds these creature subtypes in every zone.
+    IntrinsicCreatureSubtypes(&'static [&'static str]),
     /// Predefined Cursed Role sets both axes in layer 7b.
     PredefinedRoleBase,
     RemoveAttachedAbilities,
+    /// Remove all land subtypes from the exact attached permanent in layer four.
+    ClearAttachedLandSubtypes,
     /// Layer six of a continuous effect whose layer-seven recipients use the same live clause.
     RemoveLiveAbilities(LiveStaticEffect),
     RemoveAttachedKeywords(Keywords),
@@ -1015,6 +1034,8 @@ pub enum StaticAbilityFragment {
         ability: u16,
         tap_attachment: bool,
     },
+    /// Grant the exact attached permanent an indexed tap mana ability with its printed costs.
+    AttachmentManaActivation(u16),
     /// Grants an independent tap mana ability to the attached permanent.
     AttachmentMana(ManaProduction),
     /// The attached permanent has this tap ability only while it is a creature.
@@ -1237,6 +1258,10 @@ pub enum StaticAbilityFragment {
         blocker_keyword: Keywords,
     },
     ControlledSubtypeCannotBeBlockedBySubtype {
+        attacker: &'static str,
+        blocker: &'static str,
+    },
+    SubtypeCannotBeBlockedBySubtype {
         attacker: &'static str,
         blocker: &'static str,
     },

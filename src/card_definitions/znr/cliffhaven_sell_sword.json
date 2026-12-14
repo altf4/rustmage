@@ -1,0 +1,51 @@
+{
+  "name": "Cliffhaven Sell-Sword",
+  "catalogue_id": 9315,
+  "oracle_id": "5f0c8c60-96f1-4b26-a9f6-386e1cec517d",
+  "facts_sha256": "a07b698fa8714914615843b1a9ee250d325549a4f30951a84e34a1f5080a8f65",
+  "physical_metadata_sha256": "e91797e5462c10b20c62b3cd563aa8fd190a164241704308cfc106e1eb27baa2",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CliffhavenSellSword.java",
+  "java_sha256": "f3380177caef4d10da98b1507c4bb9c035f5c77e726c6fc16c4758072ec2237d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_white_blue/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "7f334767-4353-4379-a934-fa67075db439",
+    "set": "znr",
+    "collector_number": "8",
+    "uri": "https://scryfall.com/card/znr/8/cliffhaven-sell-sword?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7f334767-4353-4379-a934-fa67075db439",
+    "type_line": "Creature — Kor Warrior",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "b74f3e65f12dc5be6bdad5051ab0497a3095c6665a1f955097dbf6b43ebdc612"
+  },
+  "has_rules_abilities": false
+}

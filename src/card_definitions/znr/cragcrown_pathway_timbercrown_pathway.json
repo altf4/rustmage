@@ -1,0 +1,60 @@
+{
+  "name": "Cragcrown Pathway // Timbercrown Pathway",
+  "catalogue_id": 9588,
+  "oracle_id": "727ca426-f4cc-4218-8ae5-8c427af2e816",
+  "facts_sha256": "713c06803c2036f438c558ad32565cbd809682a7357a76b3d1bbc290e4a1765e",
+  "physical_metadata_sha256": "cf5322caa277a9d9ee87c276d2528752c840c3bcad52f0df103a67794a67bf0a",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CragcrownPathway.java",
+  "java_sha256": "773f834c255e3a32bb4ede6fa2644e69363a9a26b97dd2a3347f62aa34783290",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/GreenManaAbility.java",
+      "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/ModalDoubleFacedCard.java",
+      "sha256": "e5f3411b714da1f2b68d5003bc2bb7ef39a1fafbd3fef94fb69fdef21a8d0edb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
+  "rules_tests": "tests/znr_cards_remaining/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "da57eb54-5199-4a56-95f7-f6ac432876b1",
+    "set": "znr",
+    "collector_number": "261",
+    "uri": "https://scryfall.com/card/znr/261/cragcrown-pathway-timbercrown-pathway?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/da57eb54-5199-4a56-95f7-f6ac432876b1",
+    "type_line": "Land",
+    "oracle_text_sha256": "535bb08cb15181c56bcbc0b4b04ce9c65f0d6ee80f85c8dcfd79f48b89501210",
+    "response_sha256": "05429a6a934ce6b778bd260867be96ddde50c7ad4e263cbd4527041156ce1c0d"
+  },
+  "oracle_face": {
+    "oracle_id": "727ca426-f4cc-4218-8ae5-8c427af2e816",
+    "index": 0,
+    "sha256": "2d2555469d11f9b82660c86718886671f76dc0416d5a85d9ec2db3d97e994a1b"
+  }
+}

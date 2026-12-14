@@ -80,6 +80,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 | Instruction::BlinkUntilEndStep { .. }
                 | Instruction::BlinkExiledTargetsUntilEndStep
                 | Instruction::ReturnToBattlefield
+                | Instruction::ReturnAllTargetsToBattlefield
                 | Instruction::ReturnToBattlefieldWithRole { .. }
                 | Instruction::ReturnToBattlefieldTapped
                 | Instruction::AttachSource

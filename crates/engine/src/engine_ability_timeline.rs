@@ -134,6 +134,7 @@ impl Card {
                             | StaticAbilityFragment::ChosenBasicLandTypeInAddition
                             | StaticAbilityFragment::ControlledLandsAllBasicTypes
                             | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                            | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
                             | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                             | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                             | StaticAbilityFragment::ControlledNonlandAllColors
@@ -167,6 +168,7 @@ impl Card {
                             | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                            | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                             | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | StaticAbilityFragment::AttachmentToxic(_)
                             | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
@@ -202,6 +204,7 @@ impl Card {
                             | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
                             | StaticAbilityFragment::AttachmentLookAtLibraryTop
                             | StaticAbilityFragment::AttachmentActivation { .. }
+                            | StaticAbilityFragment::AttachmentManaActivation(_)
                             | StaticAbilityFragment::AttachmentMana(..)
                             | StaticAbilityFragment::AttachmentCreatureMana(..)
                             | StaticAbilityFragment::AttachmentLandMana(..)
@@ -279,6 +282,7 @@ impl Game {
                             | StaticAbilityFragment::OtherCreaturesFood(_)
                             | StaticAbilityFragment::ControlledLandsAllBasicTypes
                             | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                            | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
                             | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                             | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                             | StaticAbilityFragment::ControlledNonlandAllColors

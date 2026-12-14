@@ -1,0 +1,640 @@
+{
+  "decks": [
+    {
+      "id": "uw_party",
+      "name": "White-blue Party and fliers",
+      "cards": [
+        {
+          "name": "Stonework Packbeast",
+          "oracle_id": "782c47c5-b108-415c-9b70-a033ac52956f",
+          "count": 4
+        },
+        {
+          "name": "Kitesail Cleric",
+          "oracle_id": "0b9bb0d7-4139-46b6-a058-2f79be64aef2",
+          "count": 4
+        },
+        {
+          "name": "Nimble Trapfinder",
+          "oracle_id": "e95a9488-3f86-4598-9c6e-6b1b959f8570",
+          "count": 4
+        },
+        {
+          "name": "Expedition Diviner",
+          "oracle_id": "bd6bc87d-fc75-43bc-a7d7-49d89dabcd3a",
+          "count": 4
+        },
+        {
+          "name": "Sea Gate Banneret",
+          "oracle_id": "ddf12758-b356-4ff8-b0ce-547083498335",
+          "count": 4
+        },
+        {
+          "name": "Linvala, Shield of Sea Gate",
+          "oracle_id": "afd8ff3e-1d57-4fc5-91dc-1a8400c98787",
+          "count": 3
+        },
+        {
+          "name": "Spoils of Adventure",
+          "oracle_id": "c4f3a6c6-a123-43ad-9513-d65fbff10d02",
+          "count": 3
+        },
+        {
+          "name": "Glasspool Mimic // Glasspool Shore",
+          "oracle_id": "c178953c-3888-4edd-9d0c-265bd82b1d24",
+          "count": 3
+        },
+        {
+          "name": "Legion Angel",
+          "oracle_id": "843c9962-dee1-449d-8106-6383df32bcf6",
+          "count": 2
+        },
+        {
+          "name": "Emeria Captain",
+          "oracle_id": "151cafcb-a589-4681-a914-7313246a7626",
+          "count": 2
+        },
+        {
+          "name": "Sejiri Shelter // Sejiri Glacier",
+          "oracle_id": "d54e4e37-042b-44a5-918d-757308545d4d",
+          "count": 2
+        },
+        {
+          "name": "Skyclave Apparition",
+          "oracle_id": "d90af00a-d322-4265-9954-7b1e80702e18",
+          "count": 2
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 12
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 11
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Legion Angel",
+          "oracle_id": "843c9962-dee1-449d-8106-6383df32bcf6",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "ub_rogues",
+      "name": "Blue-black Rogues",
+      "cards": [
+        {
+          "name": "Merfolk Windrobber",
+          "oracle_id": "be8b9bef-a98d-40a8-bedd-d78f1f08f93b",
+          "count": 4
+        },
+        {
+          "name": "Ruin Crab",
+          "oracle_id": "8afc00d4-a1c6-4329-af2c-a7f58a0c33e7",
+          "count": 4
+        },
+        {
+          "name": "Soaring Thought-Thief",
+          "oracle_id": "5ed445c1-8a04-4fab-91ef-4d52db95c3b5",
+          "count": 4
+        },
+        {
+          "name": "Nimana Skydancer",
+          "oracle_id": "27a66362-f2f5-4d46-9faf-a73752753304",
+          "count": 4
+        },
+        {
+          "name": "Into the Roil",
+          "oracle_id": "c2898bbd-82a4-4d26-b6ee-169b0ebe71b4",
+          "count": 4
+        },
+        {
+          "name": "Zulaport Duelist",
+          "oracle_id": "e8237d12-2860-4cc8-85a4-458e4c68e69a",
+          "count": 4
+        },
+        {
+          "name": "Clearwater Pathway // Murkwater Pathway",
+          "oracle_id": "144119bc-7fd1-45c5-9e29-f742e7c255ac",
+          "count": 4
+        },
+        {
+          "name": "Zareth San, the Trickster",
+          "oracle_id": "a316b0ce-1f63-4a8e-9a6e-bfbe03ca4e9e",
+          "count": 3
+        },
+        {
+          "name": "Bloodchief's Thirst",
+          "oracle_id": "4236851b-5366-43a1-bde4-f525b4fbcbce",
+          "count": 3
+        },
+        {
+          "name": "Skyclave Shade",
+          "oracle_id": "2345b243-ed0d-4556-8017-d533db1fbc74",
+          "count": 2
+        },
+        {
+          "name": "Agadeem's Awakening // Agadeem, the Undercrypt",
+          "oracle_id": "562d71b9-1646-474e-9293-55da6947a758",
+          "count": 2
+        },
+        {
+          "name": "Lullmage's Domination",
+          "oracle_id": "fdac480b-03b5-4ece-b42a-e6928b609419",
+          "count": 2
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "rw_equipment",
+      "name": "Red-white Warriors and Equipment",
+      "cards": [
+        {
+          "name": "Fireblade Charger",
+          "oracle_id": "4d83ad77-dbac-4a03-8034-43d950d0a18c",
+          "count": 4
+        },
+        {
+          "name": "Kor Blademaster",
+          "oracle_id": "194260af-aba5-4d18-a69b-eedb97ed4a4b",
+          "count": 4
+        },
+        {
+          "name": "Goma Fada Vanguard",
+          "oracle_id": "74027d31-6efb-471d-9499-cdb1cefc9eae",
+          "count": 4
+        },
+        {
+          "name": "Kargan Intimidator",
+          "oracle_id": "045bf1fd-f375-47a0-9983-7e2ebfed7854",
+          "count": 4
+        },
+        {
+          "name": "Needleverge Pathway // Pillarverge Pathway",
+          "oracle_id": "a9b8d020-4d72-4934-8942-df29ef19fc1d",
+          "count": 4
+        },
+        {
+          "name": "Paired Tactician",
+          "oracle_id": "99262e50-94c1-4796-a7bf-11d7b6164839",
+          "count": 3
+        },
+        {
+          "name": "Akiri, Fearless Voyager",
+          "oracle_id": "c03ae426-2536-4c20-a73a-a24e816f76b0",
+          "count": 3
+        },
+        {
+          "name": "Maul of the Skyclaves",
+          "oracle_id": "088a1f56-198c-41a1-b244-ec1c7a771041",
+          "count": 3
+        },
+        {
+          "name": "Resolute Strike",
+          "oracle_id": "563e9574-3f60-4558-88cb-aaf97caa7515",
+          "count": 3
+        },
+        {
+          "name": "Kargan Warleader",
+          "oracle_id": "63324e72-e580-456a-91be-766c9f07b7b3",
+          "count": 2
+        },
+        {
+          "name": "Nahiri, Heir of the Ancients",
+          "oracle_id": "39bbc4cf-53fe-47dd-8ba3-1a59b1fa7dd1",
+          "count": 2
+        },
+        {
+          "name": "Relic Axe",
+          "oracle_id": "d851312f-8b4e-4d8e-bfee-c470853be930",
+          "count": 2
+        },
+        {
+          "name": "Utility Knife",
+          "oracle_id": "b546c78c-5180-46c3-8594-b9d5ad9c3988",
+          "count": 1
+        },
+        {
+          "name": "Scavenged Blade",
+          "oracle_id": "2e7b4df3-7c36-469f-8db8-b3081a2c5691",
+          "count": 1
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "rg_landfall",
+      "name": "Red-green Landfall",
+      "cards": [
+        {
+          "name": "Akoum Hellhound",
+          "oracle_id": "05074b68-6b31-4f9f-b3ec-bffe3e7eab47",
+          "count": 4
+        },
+        {
+          "name": "Brushfire Elemental",
+          "oracle_id": "b33a7ec6-b22b-41cf-9312-65add1529b51",
+          "count": 4
+        },
+        {
+          "name": "Lotus Cobra",
+          "oracle_id": "8ad91f64-ccab-4edc-bd54-b2ee9267d614",
+          "count": 4
+        },
+        {
+          "name": "Roiling Regrowth",
+          "oracle_id": "65d63518-3261-40b5-87b8-19c152b29ee3",
+          "count": 4
+        },
+        {
+          "name": "Kazandu Mammoth // Kazandu Valley",
+          "oracle_id": "2ac1c95c-2a9d-40bc-9cad-9cadfa3f19f7",
+          "count": 4
+        },
+        {
+          "name": "Cragcrown Pathway // Timbercrown Pathway",
+          "oracle_id": "727ca426-f4cc-4218-8ae5-8c427af2e816",
+          "count": 4
+        },
+        {
+          "name": "Territorial Scythecat",
+          "oracle_id": "75d38954-6148-4d95-bf4b-cb82efcbe8df",
+          "count": 3
+        },
+        {
+          "name": "Valakut Exploration",
+          "oracle_id": "d6861319-ae16-4e6c-af87-a264f667d694",
+          "count": 3
+        },
+        {
+          "name": "Vastwood Fortification // Vastwood Thicket",
+          "oracle_id": "ce148a0c-6c63-49d5-a156-99efae4e367a",
+          "count": 3
+        },
+        {
+          "name": "Roil Eruption",
+          "oracle_id": "6798163a-864f-4844-96b1-77585a7e7ab4",
+          "count": 3
+        },
+        {
+          "name": "Scute Swarm",
+          "oracle_id": "aa854d50-444c-49d9-bfb1-5476b33c1c0b",
+          "count": 2
+        },
+        {
+          "name": "Moraug, Fury of Akoum",
+          "oracle_id": "6288c0cb-cf32-4ae9-abf0-104ec71654fa",
+          "count": 2
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 9
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 11
+        }
+      ]
+    },
+    {
+      "id": "ug_kicker",
+      "name": "Green-blue Kicker",
+      "cards": [
+        {
+          "name": "Gnarlid Colony",
+          "oracle_id": "e5481431-c952-4ad9-94fe-355076ef632b",
+          "count": 4
+        },
+        {
+          "name": "Reclaim the Wastes",
+          "oracle_id": "ce6f3c67-8806-416d-9156-6f5bb63d5f4c",
+          "count": 4
+        },
+        {
+          "name": "Vine Gecko",
+          "oracle_id": "a9596b05-e0bb-4e70-82fe-5db60f87bf3d",
+          "count": 4
+        },
+        {
+          "name": "Risen Riptide",
+          "oracle_id": "e682ad51-001c-4465-951e-43df96b7d3b9",
+          "count": 4
+        },
+        {
+          "name": "Roost of Drakes",
+          "oracle_id": "05e73886-8311-4a0d-9c8d-4a03c7f20ea2",
+          "count": 4
+        },
+        {
+          "name": "Murasa Sproutling",
+          "oracle_id": "dfa8c557-f2f5-4763-85c7-e2ec14d9e6b6",
+          "count": 3
+        },
+        {
+          "name": "Coralhelm Chronicler",
+          "oracle_id": "621fc513-b16a-4c09-93f8-424e688471e2",
+          "count": 3
+        },
+        {
+          "name": "Tajuru Paragon",
+          "oracle_id": "b03a9d03-4853-4856-8cfa-ad4085e0e3e3",
+          "count": 3
+        },
+        {
+          "name": "Verazol, the Split Current",
+          "oracle_id": "d85e5398-fa97-4bcd-8b93-008f3f435e22",
+          "count": 3
+        },
+        {
+          "name": "Into the Roil",
+          "oracle_id": "c2898bbd-82a4-4d26-b6ee-169b0ebe71b4",
+          "count": 3
+        },
+        {
+          "name": "Sea Gate Stormcaller",
+          "oracle_id": "675de007-a71e-4036-8204-140c67871b7f",
+          "count": 2
+        },
+        {
+          "name": "Turntimber Symbiosis // Turntimber, Serpentine Wood",
+          "oracle_id": "403b59f3-7ade-4bc2-a3e6-de0c3c700f18",
+          "count": 1
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 11
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 11
+        }
+      ]
+    },
+    {
+      "id": "bg_counters",
+      "name": "Black-green counters and Clerics",
+      "cards": [
+        {
+          "name": "Moss-Pit Skeleton",
+          "oracle_id": "edf0e7c0-d9a1-4d29-9cee-5267d3a3978f",
+          "count": 4
+        },
+        {
+          "name": "Swarm Shambler",
+          "oracle_id": "f46c72b8-e2e8-42e6-a2e7-ffa5810a9bf3",
+          "count": 4
+        },
+        {
+          "name": "Hagra Constrictor",
+          "oracle_id": "3282c7fb-b43d-4dd6-b5a3-cc7d93e01f19",
+          "count": 4
+        },
+        {
+          "name": "Bloodchief's Thirst",
+          "oracle_id": "4236851b-5366-43a1-bde4-f525b4fbcbce",
+          "count": 4
+        },
+        {
+          "name": "Malakir Blood-Priest",
+          "oracle_id": "3a3cb6fe-24ef-4c09-8ff8-f303fc472a8b",
+          "count": 4
+        },
+        {
+          "name": "Nullpriest of Oblivion",
+          "oracle_id": "c1111228-ef88-4b64-91e0-66ee32a1f5e4",
+          "count": 4
+        },
+        {
+          "name": "Grakmaw, Skyclave Ravager",
+          "oracle_id": "9c93acf3-d3da-4b4b-947f-ec8fc99d0d34",
+          "count": 3
+        },
+        {
+          "name": "Iridescent Hornbeetle",
+          "oracle_id": "3270265f-fa9f-4ef0-a1a3-a68fc2349bf1",
+          "count": 2
+        },
+        {
+          "name": "Relic Vial",
+          "oracle_id": "7e86d4a6-e4cd-418a-8bbc-72cdad753e3a",
+          "count": 2
+        },
+        {
+          "name": "Nissa of Shadowed Boughs",
+          "oracle_id": "15e3e226-0dd1-4c9b-a7ec-af67509cbfc5",
+          "count": 2
+        },
+        {
+          "name": "Oran-Rief Ooze",
+          "oracle_id": "94a7dcef-d1c1-4ffa-869e-b911e84ed66c",
+          "count": 2
+        },
+        {
+          "name": "Bala Ged Recovery // Bala Ged Sanctuary",
+          "oracle_id": "d2075f58-b0e9-4e85-b7e6-0523a27a1d5b",
+          "count": 1
+        },
+        {
+          "name": "Hagra Mauling // Hagra Broodpit",
+          "oracle_id": "37783ce6-af58-4ef6-8ab4-587079970307",
+          "count": 1
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 13
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "uw_party",
+      "p1": "ub_rogues",
+      "runs": [
+        {
+          "seed": 17219,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 17219,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 17220,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 17220,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ub_rogues",
+      "p1": "rw_equipment",
+      "runs": [
+        {
+          "seed": 17230,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 17230,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 17231,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 17231,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "rw_equipment",
+      "p1": "rg_landfall",
+      "runs": [
+        {
+          "seed": 17241,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 17241,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 17242,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 17242,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "rg_landfall",
+      "p1": "ug_kicker",
+      "runs": [
+        {
+          "seed": 17252,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 17252,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 17253,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 17253,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ug_kicker",
+      "p1": "bg_counters",
+      "runs": [
+        {
+          "seed": 17263,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 17263,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 17264,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 17264,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "bg_counters",
+      "p1": "uw_party",
+      "runs": [
+        {
+          "seed": 17274,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 17274,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 17275,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 17275,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

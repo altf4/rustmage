@@ -264,6 +264,19 @@ impl Game {
             let item = &self.state.resolving.as_ref().unwrap().item;
             return item.controller == player && self.is_other_controlled_cast_target(item, object);
         }
+        if matches!(choice.kind, EffectChoiceKind::UnattachEquipmentTapBearer(_)) {
+            return self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && self.has_subtype(object.card, "Equipment")
+                && self.state.objects[object.card as usize]
+                    .attached_to
+                    .is_some_and(|bearer| {
+                        self.on_battlefield(bearer.card)
+                            && self.object_ref(bearer.card) == bearer
+                            && self.is_creature(bearer.card)
+                            && self.state.objects[bearer.card as usize].controller == player
+                    });
+        }
         if let EffectChoiceKind::CopyControlledNonlegendaryPermanent { kinds } = choice.kind {
             let id = object.card;
             return self.on_battlefield(id)
@@ -427,6 +440,10 @@ impl Game {
             return o.controller == player
                 && choice.selected[player.index()].is_empty()
                 && self.equipment_can_attach(choice.source, object);
+        }
+        if choice.kind == EffectChoiceKind::RememberedEquipmentRecipient {
+            return choice.selected[player.index()].is_empty()
+                && self.remembered_equipment_recipient(player, object);
         }
         if let EffectChoiceKind::ControlledAttachmentRecipient(subtype) = choice.kind {
             return self.on_battlefield(object.card)
@@ -790,7 +807,7 @@ impl Game {
                 return false;
             }
             return !choice.selected[player.index()].contains(&object)
-                && self.additional_candidate(
+                && self.resolution_payment_candidate(
                     AdditionalCost {
                         kind: choice.kind,
                         filter: choice.filter,
@@ -836,6 +853,11 @@ impl Game {
                     .graveyard_return_targets(item)
                     .any(|target| target == object)
                 && self.graveyard_target_can_enter(object, player, maximum_mana_value);
+        }
+        if let EffectChoiceKind::ControllerGraveyardNonlegendaryCreature { .. } = choice.kind {
+            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            return choice.selected[player.index()].is_empty()
+                && self.nonlegendary_creature_in_graveyard(object, controller);
         }
         if let EffectChoiceKind::GraveyardCreatures {
             kinds,
@@ -914,6 +936,7 @@ impl Game {
         if matches!(
             choice.kind,
             EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                 | EffectChoiceKind::DeployAttachmentToSource
         ) {
             if o.owner != player
@@ -924,9 +947,13 @@ impl Game {
             {
                 return false;
             }
-            if let EffectChoiceKind::DeployFromHandOrGraveyard { filter, .. } = choice.kind {
+            if let Some((filter, maximum, _)) = choice.kind.hand_or_graveyard_deployment() {
                 return o.card.is_creature()
-                    && self.card_search_filter_matches(filter, player, object.card);
+                    && self.card_search_filter_matches(filter, player, object.card)
+                    && maximum.is_none_or(|maximum| {
+                        self.object_mana_value(object.card) <= maximum
+                            && self.can_offer_permanent_entry(object.card, player)
+                    });
             }
             if self.has_subtype(object.card, "Aura") {
                 return ability_world::aura_can_enchant(
@@ -1027,7 +1054,7 @@ impl Game {
                         EffectChoiceKind::DiscardOneMatchingOr { filter, .. } => {
                             self.card_search_filter_matches(filter, player, object.card)
                         }
-                        _ => self.additional_candidate(
+                        _ => self.resolution_payment_candidate(
                             AdditionalCost {
                                 kind: choice.kind,
                                 filter: choice.filter,
@@ -1486,19 +1513,17 @@ impl Game {
         players: PlayerSet,
         filter: SacrificeFilter,
         amount: AmountValue,
+        remember_count: bool,
     ) -> bool {
         let count = u32::try_from(self.item_amount(amount, item)).unwrap_or(u32::MAX);
+        let kind = if remember_count {
+            self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+            EffectChoiceKind::SacrificeAndCount
+        } else {
+            EffectChoiceKind::Sacrifice
+        };
         count != 0
-            && self.start_effect_choice_inner(
-                item,
-                EffectChoiceKind::Sacrifice,
-                players,
-                filter,
-                count,
-                None,
-                false,
-                None,
-            )
+            && self.start_effect_choice_inner(item, kind, players, filter, count, None, false, None)
     }
     pub(super) fn start_filtered_hand_entry(
         &mut self,
@@ -1809,6 +1834,12 @@ impl Game {
             false,
             None,
         )
+    }
+
+    fn nonlegendary_creature_in_graveyard(&self, object: ObjectRef, controller: Player) -> bool {
+        self.graveyard_return_kind_matches(object, 1)
+            && self.state.objects[object.card as usize].owner == controller
+            && !CharacteristicWorld::legendary(self, object.card)
     }
 
     fn graveyard_return_kind_matches(&self, object: ObjectRef, kinds: u16) -> bool {
@@ -2807,6 +2838,9 @@ impl Game {
                 {
                     u32::try_from(available.min(maximum as usize))
                         .capacity("choice count exhausted")
+                } else if let EffectChoiceKind::ReturnUpToPermanentsToHand { maximum } = kind {
+                    u32::try_from(available.min(maximum as usize))
+                        .capacity("choice count exhausted")
                 } else {
                     u32::try_from(available).capacity("choice count exhausted")
                 };
@@ -2830,6 +2864,7 @@ impl Game {
                         | EffectChoiceKind::HandPermanent { .. }
                         | EffectChoiceKind::HandLand { .. }
                         | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                        | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                         | EffectChoiceKind::DeployAttachmentToSource
                 );
             if let Some(skip_to) = choice.skip_to
@@ -3140,6 +3175,16 @@ impl Game {
                 return false;
             }
         }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::ReturnUpToPermanentsToHand { .. }
+        ) {
+            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            if choice.selected[controller.index()].len() >= choice.amount as usize {
+                self.finish_permanent_return_selection();
+                return false;
+            }
+        }
         if choice.kind.any_number_selection()
             || matches!(
                 choice.kind.payment_kind(),
@@ -3359,6 +3404,21 @@ impl Game {
             }
             return false;
         }
+        if let EffectChoiceKind::UnattachEquipmentTapBearer(keywords) = choice.kind {
+            let resolution = self.state.resolving.as_mut().unwrap();
+            let player = resolution.item.controller;
+            let source = resolution.item.source.map(|source| source.object);
+            let selected = resolution.choice.take().unwrap().selected;
+            if let (Some(&equipment), Some(source)) = (selected[player.index()].first(), source)
+                && let Some(bearer) = self.state.objects[equipment.card as usize].attached_to
+                && self.unattach(equipment)
+            {
+                self.refresh_controllers();
+                self.tap_objects_as(player, &[bearer.card]);
+                self.grant_keyword_effects(&[bearer.card], source, keywords);
+            }
+            return false;
+        }
         if choice.kind == EffectChoiceKind::DrawChosenCreatureToxic {
             let controller = self.state.resolving.as_ref().unwrap().item.controller;
             let amount = choice.selected[controller.index()]
@@ -3383,6 +3443,7 @@ impl Game {
         if matches!(
             choice.kind,
             EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                 | EffectChoiceKind::DeployAttachmentToSource
         ) {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
@@ -3396,8 +3457,8 @@ impl Game {
                 "selected exact deployment card"
             );
             entry.controller = player;
-            if let EffectChoiceKind::DeployFromHandOrGraveyard { counter, .. } = kind {
-                entry.effect_counter = Some((counter, 1));
+            if let Some((_, _, counters)) = kind.hand_or_graveyard_deployment() {
+                entry.effect_counter = Some(counters);
             } else {
                 entry.specified_attachment =
                     Some(entries::EntryAttachmentTarget::Permanent(source));
@@ -3682,6 +3743,23 @@ impl Game {
                 (!selected.is_empty()).then(|| selected.into());
             return false;
         }
+        if let EffectChoiceKind::ControllerGraveyardNonlegendaryCreature { types, counter } =
+            choice.kind
+        {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            if let Some(object) = choice.selected.iter().flatten().copied().next()
+                && self.nonlegendary_creature_in_graveyard(object, item.controller)
+            {
+                let movement = self.graveyard_return_adding_creature_types(
+                    item,
+                    object.card,
+                    types,
+                    Some(counter),
+                );
+                self.stage_entries(vec![movement], None);
+            }
+            return false;
+        }
         if let EffectChoiceKind::ReturnAttachmentRecipient { attachment } = choice.kind {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             self.finish_returned_attachment(
@@ -3746,16 +3824,18 @@ impl Game {
         if matches!(
             choice.kind,
             EffectChoiceKind::ControlledAttachmentRecipient(_)
+                | EffectChoiceKind::RememberedEquipmentRecipient
         ) {
+            let selection = if choice.kind == EffectChoiceKind::RememberedEquipmentRecipient {
+                return_attachment::ControlledEquipmentSelection::One(None)
+            } else {
+                return_attachment::ControlledEquipmentSelection::Any
+            };
             let item = self.state.resolving.as_ref().unwrap().item.clone();
             return choice.selected[item.controller.index()]
                 .first()
                 .is_some_and(|&recipient| {
-                    self.start_controlled_equipment_selection(
-                        &item,
-                        recipient,
-                        return_attachment::ControlledEquipmentSelection::Any,
-                    )
+                    self.start_controlled_equipment_selection(&item, recipient, selection)
                 });
         }
         if matches!(
@@ -4376,6 +4456,15 @@ impl Game {
                         .map(move |object| (p, object.card))
                 })
                 .collect();
+            if choice.kind == EffectChoiceKind::SacrificeAndCount {
+                let actual = self
+                    .sacrifice_effect_batch_outcome(&sacrifices)
+                    .iter()
+                    .filter(|event| event.sacrificed_by.is_some())
+                    .count();
+                self.state.resolving.as_mut().unwrap().moved_count = Some(actual as u64);
+                return false;
+            }
             if matches!(
                 choice.kind,
                 EffectChoiceKind::SacrificeAsCost
@@ -4506,6 +4595,18 @@ impl Game {
         false
     }
 
+    pub(super) fn finish_permanent_return_selection(&mut self) {
+        let choice = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .choice
+            .take()
+            .unwrap();
+        self.return_effect_choice_to_hand(*choice);
+    }
+
     fn return_effect_choice_to_hand(&mut self, mut choice: EffectChoice) {
         let selected = std::mem::take(&mut choice.selected);
         let ids: Vec<_> = [self.state.active, self.state.active.other()]
@@ -4628,7 +4729,9 @@ impl Game {
         let sacrifices: Vec<_> = choice.selected[player.index()]
             .iter()
             .copied()
-            .filter(|&object| self.additional_candidate(spec, player, choice.source, object))
+            .filter(|&object| {
+                self.resolution_payment_candidate(spec, player, choice.source, object)
+            })
             .map(|object| (player, object.card))
             .collect();
         if !sacrifices.is_empty() {
@@ -4832,6 +4935,7 @@ impl Game {
                 | EffectChoiceKind::HandCreatureHasteSacrifice { .. }
                 | EffectChoiceKind::HandLand { .. }
                 | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                 | EffectChoiceKind::DeployAttachmentToSource
         ) && let Some(frame) = self
             .state
@@ -5103,6 +5207,7 @@ impl Game {
                 choice.kind.payment_kind(),
                 EffectChoiceKind::LandCards { .. }
                     | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                    | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                     | EffectChoiceKind::DeployAttachmentToSource
             );
         let candidates = if choice.kind == EffectChoiceKind::OrderExiledTypeReplacements {

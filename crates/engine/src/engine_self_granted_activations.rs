@@ -55,7 +55,6 @@ impl Game {
             let mut ready_object = self.state.objects[card as usize].clone();
             ready_object.used_abilities = 0;
             if activations::pure_loyalty_placement_prohibited(self, row.recipient, &readiness)
-                || (rules.cost.sacrifice && CharacteristicWorld::sacrifice_prohibited(self, card))
                 || !query.self_grant_available(row.recipient, row.timestamp)
                 || !self.activation_guard_available(rules.guard, card, actor)
                 || !Self::object_activation_available_with_kinds(

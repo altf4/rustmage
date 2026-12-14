@@ -77,19 +77,22 @@ impl Game {
                 Zone::Battlefield => {
                     a.condition.origin() != Some(TargetZone::Graveyard)
                         && matches!(
-                            event,
-                            TriggerCondition::CommittedCrime
-                                | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
-                                | TriggerCondition::SelfEntersOrTargetedByAuraSpell {
-                                    enchanted_creature: true
-                                }
-                                | TriggerCondition::ControlledCreatureTargetedByBackup
-                                | TriggerCondition::ControlledCreatureTargetedBySpell
-                                | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
-                                | TriggerCondition::OpponentTargetsControlledCreature
-                                | TriggerCondition::OpponentTargetsControlledPermanent
-                                | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
-                        )
+                        event,
+                        TriggerCondition::CommittedCrime
+                            | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
+                            | TriggerCondition::SelfEntersOrTargetedByAuraSpell {
+                                enchanted_creature: true
+                            }
+                            | TriggerCondition::ControlledCreatureTargetedByBackup
+                            | TriggerCondition::ControlledCreatureTargetedBySpell
+                            | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
+                            | TriggerCondition::OpponentTargetsControlledCreature
+                            | TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(
+                                _
+                            )
+                            | TriggerCondition::OpponentTargetsControlledPermanent
+                            | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
+                    )
                 }
                 Zone::Graveyard => {
                     a.condition.origin() == Some(TargetZone::Graveyard)
@@ -310,6 +313,12 @@ impl Game {
                     }
                     TriggerCondition::OpponentTargetsControlledCreature => {
                         opponent && creature && permanent
+                    }
+                    TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(kind) => {
+                        opponent
+                            && creature
+                            && item.kind == StackKind::Spell
+                            && matches!(bound.target, Target::Card(id) if self.counter_count(id, kind) > 0)
                     }
                     TriggerCondition::OpponentTargetsControlledCreatureOrSpell => {
                         opponent && creature

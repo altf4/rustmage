@@ -3,6 +3,49 @@ use super::*;
 use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn party_size<W: CharacteristicWorld + ?Sized>(world: &W, player: Player) -> u32 {
+    // Each bit represents a reachable subset of the four roles. The third
+    // column selects subsets that do not already use the corresponding role.
+    const ROLES: [(&str, u32, u16); 4] = [
+        ("Cleric", 1, 0x5555),
+        ("Rogue", 2, 0x3333),
+        ("Warrior", 4, 0x0f0f),
+        ("Wizard", 8, 0x00ff),
+    ];
+    let mut reachable = 1u16;
+    for index in 0..world.game().state.objects.len() {
+        let id = index as CardId;
+        let object = world.object(id);
+        if object.zone != Zone::Battlefield
+            || object.controller != player
+            || world.kinds(id) & 1 == 0
+        {
+            continue;
+        }
+
+        let subtypes = world.subtypes(id);
+        let definition = world.definition(id);
+        // Extend only earlier assignments so this creature fills at most one role.
+        let before = reachable;
+        for (subtype, role, without_role) in ROLES {
+            if subtypes.has(definition, subtype) {
+                reachable |= (before & without_role) << role;
+            }
+        }
+        if reachable & (1 << 15) != 0 {
+            return 4;
+        }
+    }
+
+    let mut maximum = 0;
+    while reachable != 0 {
+        maximum = maximum.max(reachable.trailing_zeros().count_ones());
+        reachable &= reachable - 1;
+    }
+    maximum
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn land_counts_in_world<W: CharacteristicWorld + ?Sized>(world: &W) -> [usize; 2] {
     let mut counts = [0; 2];
     for index in 0..world.game().state.objects.len() {
@@ -160,6 +203,10 @@ impl Game {
             )
         };
         match value {
+            StatValue::PartySize => i128::from(party_size(world, owner)),
+            StatValue::SourceColorCountMatches(count) => i128::from(
+                world.reference(source.card) == source && count.matches(colors(source.card)),
+            ),
             StatValue::AttachedToPlayerWithSubtype(subtype) => world
                 .attachment_sources()
                 .iter()
@@ -239,6 +286,9 @@ impl Game {
             }
             StatValue::SourceAttackedBattleThisTurn => {
                 i128::from(self.declared_attack_against_battle_this_turn(source))
+            }
+            StatValue::SourceAttackDeclarationsThisTurn => {
+                self.source_attack_declarations_this_turn(source) as i128
             }
             StatValue::LandsEnteredThisTurn => i128::from(world.lands_entered_this_turn(owner)),
             StatValue::ArtifactEnteredThisTurn => i128::from(
@@ -955,6 +1005,7 @@ impl Game {
             StatValue::ControllerHasMostLife => {
                 i128::from(world.life(owner) >= world.life(owner.other()))
             }
+            StatValue::HighestLifeTotal => world.life(Player::P0).max(world.life(Player::P1)),
             StatValue::PlacedPlusOneOnCreatureThisTurn => i128::from(
                 world
                     .counter_placements_this_turn()
@@ -1384,6 +1435,7 @@ impl Game {
             | AmountValue::TargetPlayerLibraryToGraveyardThisTurn
             | AmountValue::ControllerLandSurplusOverTarget
             | AmountValue::TargetPlayerCreatureCount
+            | AmountValue::TargetPlayerGreatestCreaturePower
             | AmountValue::TargetPlayersCreatureCount
             | AmountValue::DelayedExiledCardCount
             | AmountValue::MilledCreatures
@@ -1399,6 +1451,7 @@ impl Game {
             | AmountValue::PaidAdditionalCostCount
             | AmountValue::PaidAdditionalCostSelectionCount
             | AmountValue::ChosenX
+            | AmountValue::ChosenXWithThresholdMultiplier { .. }
             | AmountValue::KickerCount
             | AmountValue::ResolutionManaPaid
             | AmountValue::ReflexiveSubjectCount
@@ -1450,6 +1503,7 @@ impl Game {
             | AmountValue::PreventedDamageAmount
             | AmountValue::UntapStepCount
             | AmountValue::CounterPlacementAmount
+            | AmountValue::PlusOneCountersPutOnControlledCreaturesThisTurn
             | AmountValue::ManaAbilityOutput
             | AmountValue::CreatureCombatDamageAmount
             | AmountValue::DepartureCounterCount(_)
