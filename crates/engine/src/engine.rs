@@ -2692,15 +2692,7 @@ impl SpellView {
         if !self.has_typed_ability() {
             return false;
         }
-        let needs = |spec: TargetSpec| {
-            matches!(
-                spec.rule,
-                TargetRule::Grouped {
-                    constraint,
-                    ..
-                } if constraint == required
-            )
-        };
+        let needs = |spec: TargetSpec| spec.rule.group_constraint() == Some(required);
         self.program().is_some_and(|(plan, _)| match plan {
             TargetPlan::Single(spec) => needs(spec),
             TargetPlan::Groups(groups) => groups.iter().copied().any(needs),
@@ -9150,13 +9142,8 @@ impl Game {
                                 ) {
                                     return false;
                                 }
-                                let color_slots = matches!(
-                                    announcement.spec.rule,
-                                    TargetRule::Grouped {
-                                        constraint: TargetGroupConstraint::DistinctColorSlots,
-                                        ..
-                                    }
-                                );
+                                let color_slots = announcement.spec.rule.group_constraint()
+                                    == Some(TargetGroupConstraint::DistinctColorSlots);
                                 let mut available = mask & !used;
                                 while available != 0 {
                                     let index = available.trailing_zeros();

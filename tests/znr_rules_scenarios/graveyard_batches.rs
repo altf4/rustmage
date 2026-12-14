@@ -254,3 +254,223 @@ fn one_exile_event_includes_both_graveyards_and_the_battlefield_observer_itself(
     assert_eq!(zone(&game, source), Zone::Graveyard);
     assert_eq!(game.state.players[p.index()].life, 21);
 }
+
+const DISTINCT_GRAVES: TargetRule = TargetRule::Grouped {
+    base: &GRAVE_CREATURE,
+    constraint: TargetGroupConstraint::DistinctManaValues,
+};
+const fn distinct_targets(min: u16) -> TargetPlan {
+    TargetPlan::Single(TargetSpec {
+        min,
+        max: usize::MAX,
+        rule: TargetRule::ManaValueAtMost {
+            base: &DISTINCT_GRAVES,
+            amount: AmountValue::ChosenX,
+            maximum: None,
+        },
+    })
+}
+const AWAKEN: CardRules = CardRules {
+    effect: Effect::Spell(distinct_targets(0), &[Instruction::ReturnToBattlefield]),
+    extras: &CardExtras {
+        x_symbols: 1,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const UNEXILE: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::FaceUpExiledCard {
+            owner: CastRelation::You,
+        }),
+        &[Instruction::PutExileTargetsIntoGraveyards],
+    ),
+    ..CardRules::EMPTY
+};
+fn pass_twice(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+#[test]
+fn zero_x_allows_no_target_or_a_single_zero_mana_creature() {
+    let p = Player::P1;
+    let awakening = Card::from_name("Exsanguinate").unwrap();
+    let observer = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(awakening, &AWAKEN), (observer, &ENTRY_OBSERVER)]);
+    let mut game = scenario(p);
+    spawn(&mut game, p, observer, Zone::Battlefield);
+    let first = put(&mut game, p, "Marketback Walker", Zone::Graveyard);
+    let another = put(&mut game, p, "Marketback Walker", Zone::Graveyard);
+    let one = put(&mut game, p, "Llanowar Elves", Zone::Graveyard);
+    let source = spawn(&mut game, p, awakening, Zone::Hand);
+    game.state.players[p.index()].mana = [0, 0, 2, 0, 0, 0];
+    act(&mut game, Action::AnnounceCast { card: source });
+    reject(&mut game, Action::ChooseX { value: 1 });
+    replay(&mut game, Action::ChooseX { value: 0 });
+    reject(&mut game, target(one));
+    let mut empty = game.clone();
+    replay(&mut empty, Action::FinishTargets);
+    pay(&mut empty);
+    settle(&mut empty);
+    assert_eq!(empty.state.objects[first as usize].generation, 0);
+    assert_eq!(empty.state.players[p.index()].life, 20);
+
+    replay(&mut game, target(first));
+    reject(&mut game, target(first));
+    reject(&mut game, target(another));
+    act(&mut game, Action::FinishTargets);
+    pay(&mut game);
+    // A returned Walker enters without counters and dies to state-based actions.
+    pass_twice(&mut game);
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |a| matches!(a, Action::PutTrigger { .. }));
+    }
+    settle(&mut game);
+    assert_eq!(zone(&game, first), Zone::Graveyard);
+    assert_eq!(game.state.objects[first as usize].generation, 2);
+    assert_eq!(game.state.objects[another as usize].generation, 0);
+    assert_eq!(game.state.players[p.index()].life, 21);
+}
+
+#[test]
+fn x_is_an_individual_ceiling_and_only_surviving_original_graveyard_targets_return() {
+    let p = Player::P0;
+    let awakening = Card::from_name("Exsanguinate").unwrap();
+    let observer = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (awakening, &AWAKEN),
+        (observer, &ENTRY_OBSERVER),
+        (Card::Shock, &GRAVE_EXILE),
+        (Card::Opt, &UNEXILE),
+    ]);
+    let mut game = scenario(p);
+    spawn(&mut game, p, observer, Zone::Battlefield);
+    let first = put(&mut game, p, "Llanowar Elves", Zone::Graveyard);
+    let second = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
+    let repeated_value = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
+    let third = put(&mut game, p, "Mistwalker", Zone::Graveyard);
+    let over = put(&mut game, p, "Hill Giant", Zone::Graveyard);
+    let other = put(&mut game, p.other(), "Mistwalker", Zone::Graveyard);
+    let source = spawn(&mut game, p, awakening, Zone::Hand);
+    let exile = spawn(&mut game, p.other(), Card::Shock, Zone::Hand);
+    let restore = spawn(&mut game, p, Card::Opt, Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: source });
+    replay(&mut game, Action::ChooseX { value: 3 });
+    reject(&mut game, target(over));
+    reject(&mut game, target(other));
+    act(&mut game, target(first));
+    replay(&mut game, target(second));
+    reject(&mut game, target(repeated_value));
+    replay(&mut game, target(third));
+    act(&mut game, Action::FinishTargets);
+    pay(&mut game);
+    assert_eq!(game.state.stack.last().unwrap().x, Some(3));
+    let mut interrupted = game.clone();
+    settle(&mut game);
+    for id in [first, second, third] {
+        assert_eq!(zone(&game, id), Zone::Battlefield);
+    }
+    assert_eq!(game.state.players[p.index()].life, 21);
+    act(&mut interrupted, Action::Pass);
+    cast(&mut interrupted, exile, Some(Target::Card(second)));
+    pass_twice(&mut interrupted);
+    cast(&mut interrupted, restore, Some(Target::Card(second)));
+    pass_twice(&mut interrupted);
+    assert_eq!(zone(&interrupted, second), Zone::Graveyard);
+    assert_eq!(interrupted.state.objects[second as usize].generation, 2);
+    settle(&mut interrupted);
+    assert_eq!(zone(&interrupted, first), Zone::Battlefield);
+    assert_eq!(zone(&interrupted, second), Zone::Graveyard);
+    assert_eq!(zone(&interrupted, third), Zone::Battlefield);
+    assert_eq!(interrupted.state.players[p.index()].life, 21);
+}
+
+const COPY: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::YourSpell),
+        &[Instruction::CopyTargetSpell {
+            group: 0,
+            retarget: true,
+            exceptions: CopyExceptions::NONE,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_copy_keeps_its_x_and_cannot_finish_new_targets_with_a_repeated_mana_value() {
+    let p = Player::P0;
+    let awakening = Card::from_name("Exsanguinate").unwrap();
+    let _rules = fixture_rules::activate(&[(awakening, &AWAKEN), (Card::Opt, &COPY)]);
+    let mut game = scenario(p);
+    let one = put(&mut game, p, "Llanowar Elves", Zone::Graveyard);
+    let another_one = put(&mut game, p, "Llanowar Elves", Zone::Graveyard);
+    let two = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
+    let another_two = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
+    let three = put(&mut game, p, "Mistwalker", Zone::Graveyard);
+    let source = spawn(&mut game, p, awakening, Zone::Hand);
+    let copier = spawn(&mut game, p, Card::Opt, Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: source });
+    act(&mut game, Action::ChooseX { value: 2 });
+    act(&mut game, target(one));
+    act(&mut game, target(two));
+    act(&mut game, Action::FinishTargets);
+    pay(&mut game);
+    cast(&mut game, copier, Some(Target::Spell(source)));
+    pass_twice(&mut game);
+    let replace = |index, id| Action::SetStackTarget {
+        index,
+        target: Target::Card(id),
+    };
+    reject(&mut game, replace(1, three));
+    replay(&mut game, replace(1, another_one));
+    reject(&mut game, Action::FinishStackTargets);
+    replay(&mut game, replace(1, another_two));
+    act(&mut game, Action::FinishStackTargets);
+    assert_eq!(game.state.stack.last().unwrap().x, Some(2));
+    settle(&mut game);
+    for id in [one, two, another_two] {
+        assert_eq!(zone(&game, id), Zone::Battlefield);
+    }
+    assert_eq!(zone(&game, another_one), Zone::Graveyard);
+    assert_eq!(zone(&game, three), Zone::Graveyard);
+}
+
+#[test]
+fn projecting_a_required_group_uses_the_cheapest_distinct_mana_values() {
+    const REQUIRED: CardRules = CardRules {
+        effect: Effect::Spell(distinct_targets(2), &[Instruction::ReturnToBattlefield]),
+        ..AWAKEN
+    };
+    let p = Player::P0;
+    let awakening = Card::from_name("Exsanguinate").unwrap();
+    let _rules = fixture_rules::activate(&[(awakening, &REQUIRED)]);
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, awakening, Zone::Hand);
+    let one = put(&mut game, p, "Llanowar Elves", Zone::Graveyard);
+    let same = put(&mut game, p, "Llanowar Elves", Zone::Graveyard);
+    game.state.players[p.index()].mana = [0, 0, 2, 0, 0, 3];
+    reject(&mut game, Action::AnnounceCast { card: source });
+    let three = put(&mut game, p, "Mistwalker", Zone::Graveyard);
+    act(&mut game, Action::AnnounceCast { card: source });
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        vec![XInterval {
+            minimum: 3,
+            maximum: 3
+        }]
+    );
+    reject(&mut game, Action::ChooseX { value: 2 });
+    replay(&mut game, Action::ChooseX { value: 3 });
+    act(&mut game, target(one));
+    reject(&mut game, target(same));
+    reject(&mut game, Action::FinishTargets);
+    act(&mut game, target(three));
+    act(&mut game, Action::FinishTargets);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(zone(&game, one), Zone::Battlefield);
+    assert_eq!(zone(&game, same), Zone::Graveyard);
+    assert_eq!(zone(&game, three), Zone::Battlefield);
+}

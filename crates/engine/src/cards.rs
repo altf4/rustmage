@@ -584,6 +584,18 @@ pub enum TargetRule {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TargetRule {
+    /// Group relationships still apply when an outer rule narrows each individual target.
+    pub(crate) fn group_constraint(self) -> Option<TargetGroupConstraint> {
+        match self {
+            Self::Grouped { constraint, .. } => Some(constraint),
+            Self::Filtered { base, .. }
+            | Self::OtherThanEventObject { base, .. }
+            | Self::ManaValueExactly { base, .. }
+            | Self::ManaValueAtMost { base, .. }
+            | Self::ManaValueLessThanX { base, .. } => base.group_constraint(),
+            _ => None,
+        }
+    }
     pub const fn creature_you_control() -> Self {
         Self::Object {
             zone: TargetZone::Battlefield,

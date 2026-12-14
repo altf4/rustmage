@@ -308,7 +308,7 @@ impl Game {
             self.target_mana_rates(a.item.controller, |_| true);
         let only_count = allow_count_only
             && matches!(plan, TargetPlan::Single(_))
-            && !matches!(spec.rule, TargetRule::Grouped { .. })
+            && spec.rule.group_constraint().is_none()
             && plan.chosen_x_mana_ceiling().is_none()
             && per_target < 0
             && creature_discount == 0
@@ -529,7 +529,7 @@ impl Game {
             && a.additional_cost().is_none()
             && a.group == 0
             && let TargetPlan::Single(spec) = plan
-            && !matches!(spec.rule, TargetRule::Grouped { .. })
+            && spec.rule.group_constraint().is_none()
         {
             let exact = self.exact_x_targets(&a.item, 0);
             let min = exact.unwrap_or(usize::from(spec.min));

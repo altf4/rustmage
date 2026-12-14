@@ -1414,11 +1414,8 @@ impl Game {
             return self.same_target_object(bound) && fits;
         }
         if matches!(
-            spec.rule,
-            TargetRule::Grouped {
-                constraint: TargetGroupConstraint::TotalManaValueAtMost(_),
-                ..
-            }
+            spec.rule.group_constraint(),
+            Some(TargetGroupConstraint::TotalManaValueAtMost(_))
         ) {
             // A retained target can be illegal (for example, it gained
             // hexproof) while still being part of the final target set. Count
@@ -1441,14 +1438,13 @@ impl Game {
             );
         }
         if matches!(
-            spec.rule,
-            TargetRule::Grouped {
-                constraint: TargetGroupConstraint::SameGraveyard
+            spec.rule.group_constraint(),
+            Some(
+                TargetGroupConstraint::SameGraveyard
                     | TargetGroupConstraint::SharedCardType
                     | TargetGroupConstraint::OtherThanGroup(_)
-                    | TargetGroupConstraint::OptionalOtherThanEarlierGroups,
-                ..
-            }
+                    | TargetGroupConstraint::OptionalOtherThanEarlierGroups
+            )
         ) {
             self.target_group_compatible(
                 spec.rule,
