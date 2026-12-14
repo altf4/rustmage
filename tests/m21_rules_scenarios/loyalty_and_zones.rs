@@ -137,7 +137,7 @@ fn a_revealed_singleton_without_a_creature_remains_public_after_shuffling() {
     assert_eq!(game.object_view(island).zone, Zone::Library);
     for viewer in [caster, opponent] {
         assert_eq!(
-            game.observe(viewer).known_library_top[opponent.index()],
+            game.observe(viewer).known_library_top[opponent.index()].map(|top| top.object),
             Some(game.object_ref(island))
         );
     }
