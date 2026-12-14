@@ -4,7 +4,7 @@
   "oracle_id": "66093486-c9c3-42c5-97d1-ec0fe54f65b0",
   "facts_sha256": "6b80d863b52bd4ce078737f295ec00e5f34709b1387c899229d290f2ec3ac822",
   "physical_metadata_sha256": "e6bdbbbf93c03a4032eb2dba5d03218d31702216a434adca958a330b432f8ba6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TwinbladeAssassins.java",
   "java_sha256": "1c808811ca1fdffccd71b3caed4291258ec921ada2ee6e4499b7b00bd405e127",

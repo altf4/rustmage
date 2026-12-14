@@ -4,7 +4,7 @@
   "oracle_id": "6de2d53c-06e3-4c56-a5cf-c9cb2db42527",
   "facts_sha256": "4452c7fdb5de148d316dbe118b6a63cecac4125359753466826f6f0826b4fb50",
   "physical_metadata_sha256": "6bc84700cffa7a83832e06477a62c101861de9eb69d9011e19acd9551841833d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PursuedWhale.java",
   "java_sha256": "dccd352d81b186c4a9173e2f79d3b95294bd8cb804f1ef6250461bfd4626baf6",

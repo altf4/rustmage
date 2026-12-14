@@ -4,7 +4,7 @@
   "oracle_id": "92c824da-2351-43bd-9fa0-d09709ad8205",
   "facts_sha256": "0eb084543b05f09ed24aee542cee214a8858d910cb31ca4c0f4be221d7661444",
   "physical_metadata_sha256": "5d5d585b939d49e94df864f2eb022ee7185eb9b369c0a177fff2970a003d212d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BasrisAcolyte.java",
   "java_sha256": "f93ef4657ea99ceb9ce69c2e0c131321066563c0bf650e77d3fc30c644044a7d",

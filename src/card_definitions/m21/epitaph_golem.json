@@ -4,7 +4,7 @@
   "oracle_id": "e3483dd4-0118-4143-9b55-51078a6f274a",
   "facts_sha256": "497a6a6e147d2b257f636852d8ac8506c430f6f16409defb9d9999dd533e87f5",
   "physical_metadata_sha256": "d3fdcd98e390d771f7c6d974de07bef49a1baffefbe68bee1a389641e2f586e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EpitaphGolem.java",
   "java_sha256": "76bdeb76b40c36d5d0935e470a9ad8cac9cc6abb375266d6d7641c9e13cae56f",

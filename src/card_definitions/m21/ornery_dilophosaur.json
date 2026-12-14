@@ -4,7 +4,7 @@
   "oracle_id": "8291bc2e-ef58-4bd4-b261-b587142bbb1c",
   "facts_sha256": "1b46a0e0e1b87a1f692bdd0eef71b920acf69ba8efad6ea6226ba62485b4a789",
   "physical_metadata_sha256": "0d39b4fd7c1b3cc1fdb1adcdb230642fa0840cd2d034bb37bfb99a2a47c20d4c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OrneryDilophosaur.java",
   "java_sha256": "9c585592e06e696d98b015cb2213759e8d374772c711966a65c82473890fcb8c",

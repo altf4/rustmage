@@ -4,7 +4,7 @@
   "oracle_id": "f3c40943-1d7c-4ea2-b34f-8df8b6775701",
   "facts_sha256": "bbb325c63310c2014ab4572a7f242e7308f0da122d9e99b8bcde56a7ff71e29b",
   "physical_metadata_sha256": "2f8ea74032d05aa1d03fada5386ac863e94131f69c5a6bb070c84cfdf644c060",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AnimalSanctuary.java",
   "java_sha256": "083d6f36278754e314aabeac3cc2deddeee067a1f3710176085e123bfbc6ce7d",

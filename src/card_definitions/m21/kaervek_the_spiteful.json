@@ -4,7 +4,7 @@
   "oracle_id": "b338d879-189d-4b74-9d63-42920fdb9855",
   "facts_sha256": "f83d0947ed76a0d318b478cc0947ab7135307102d637971baf1f48a30f94739a",
   "physical_metadata_sha256": "2f7cdd66a9611d4665154ac0e193c072b491d509179b335b983d9d87c23e9d9a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KaervekTheSpiteful.java",
   "java_sha256": "8bcba09a5cf78de85fa2b61d5c1e913ac1d51aebb0db0af59cef4f1feede92d9",

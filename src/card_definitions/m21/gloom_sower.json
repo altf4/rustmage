@@ -4,7 +4,7 @@
   "oracle_id": "e5cc1492-c9cc-48f0-8c11-02ead883675c",
   "facts_sha256": "031230339961bf3447a56860787ccd9372deeb37f674b6f5189fd1c923070802",
   "physical_metadata_sha256": "ca4c049fb11931a25c99046724850f1d0690cf9b492b9799972c5eafad98d549",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GloomSower.java",
   "java_sha256": "ebf8956dda4748938a3982e6cafa755fd738fc5963875db29f1da76f42677188",

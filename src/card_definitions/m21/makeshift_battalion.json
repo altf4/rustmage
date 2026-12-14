@@ -4,7 +4,7 @@
   "oracle_id": "8b6e2feb-9e8f-4912-ada0-1614502d9813",
   "facts_sha256": "153e3904a1b214050516fb6a1382c0dcb34f917b6dcf852c146f2b92181758cb",
   "physical_metadata_sha256": "52bc99188000795792d31a1b0abe8757eac56aef2da8079b6fc7ee47d50ba7c8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MakeshiftBattalion.java",
   "java_sha256": "8e300b02592d6d29f90a85c99c0acc87959e215a0952eff93e4171eaf5c7d5c3",

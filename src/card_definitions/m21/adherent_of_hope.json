@@ -4,7 +4,7 @@
   "oracle_id": "b5f5400e-f341-40e3-b935-36d9cf983a20",
   "facts_sha256": "9455b6dc34baee828a56af33f74d05d36c2300a7630e5a7846ed1b875a481bfd",
   "physical_metadata_sha256": "75d1d72c1adbdcf097d77b6ce237e4f534a25d5d3f5fbb9d49d31745ca3296c0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AdherentOfHope.java",
   "java_sha256": "29017a5e48e73e69e4d826d6ddea29a93efe76f0ed087ee094644c7a206e2dfc",

@@ -4,7 +4,7 @@
   "oracle_id": "8a76a9b9-3127-45fe-b20f-a8f643276281",
   "facts_sha256": "6991090f3a0c70623b3d4b9a26336ad9961c8be0a9f1fa6b4a0fb74e7cc3c0e3",
   "physical_metadata_sha256": "ea1824ce962a132eabb1cd4f8f3b47c6df2d2514d0fd0b60fc4164489867ea31",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ContainmentPriest.java",
   "java_sha256": "281e8766a754a63aa56734af7e04db7460cc37eabb555953493d11759c581e4c",

@@ -4,7 +4,7 @@
   "oracle_id": "4eaa100c-f1ef-4a2b-9370-5dad7f3a95f2",
   "facts_sha256": "5e6bb9470dc0db36bd26a5693f60f0aed912114636f573fe994dea05e95f8190",
   "physical_metadata_sha256": "68cac915eff5354a9c163a58fe8cb9af17c78e0f9eebc5b54f21e182c0e6e4f9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnleashFury.java",
   "java_sha256": "477e35af8901eb580249d51eef3d0826b8eabc26c21ba05294597fa0fd133848",

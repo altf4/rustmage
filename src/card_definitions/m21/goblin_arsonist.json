@@ -4,7 +4,7 @@
   "oracle_id": "c1177f22-a1cf-4da3-a68d-ff954e878403",
   "facts_sha256": "dc10a5ccae49005ede43bc89321cb1c2798a1a3fa6a1a0d8f6385cdce642d795",
   "physical_metadata_sha256": "44d21f0b4c8611e01f38c160f3c2eaad330ed7a2c10f1a4e760ae63c3821cb81",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoblinArsonist.java",
   "java_sha256": "29f58c678baa9a2bb26422a43eeaf0be6386bb5f8f37d6df74af2a13f9764d2a",

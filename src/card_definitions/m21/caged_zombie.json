@@ -4,7 +4,7 @@
   "oracle_id": "430b3e61-09a5-4390-b377-89830cacf66e",
   "facts_sha256": "a734e5854732c72cb5b83b2548b1018671a4e20eb5f08d0cff11337087878ab7",
   "physical_metadata_sha256": "a3382fde21d5ba75825726672bd4e652bcac90e4270fbc160f15c68f6dd001a0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CagedZombie.java",
   "java_sha256": "827e740b4b5e7c7eb62d520043782d9fdb06494173340759a612e77a8cfb8b2d",

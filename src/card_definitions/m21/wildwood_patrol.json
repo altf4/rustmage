@@ -4,7 +4,7 @@
   "oracle_id": "4fb9c040-c684-4ba8-970e-58313af5584a",
   "facts_sha256": "981e4376c334e117d9c99a6d3bd5194f4ea5cf32bfd83fd0541203778108e42c",
   "physical_metadata_sha256": "6fc3bd4ddbcb1fd9eccbcb9b81317ed0ca350d87d9ae530026a67b04cd353cbc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WildwoodPatrol.java",
   "java_sha256": "5ffcbd77f10b14858095ead6cde16be736729db38145e9e57192b6fd82e698ac",

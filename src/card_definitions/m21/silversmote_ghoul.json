@@ -4,7 +4,7 @@
   "oracle_id": "67d55b4f-944e-4376-93ed-1a240bca1eae",
   "facts_sha256": "5f5b7b41612521785315c92905f5a6444a11442f5f31e02020a94d9f04d9108a",
   "physical_metadata_sha256": "1fe8349b567d3264632d8018ef75fc631d972278baff7e39d14b9fbe3dda6dd9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SilversmoteGhoul.java",
   "java_sha256": "c69e2617712077038697052844e1ad36bd16a268d7abe26a50647571fa6192b5",

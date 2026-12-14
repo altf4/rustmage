@@ -4,7 +4,7 @@
   "oracle_id": "15323e45-8260-43dc-b72b-efd661a58d75",
   "facts_sha256": "ed6612dff07e4e1405caf8e53390e5afb42785a352207a16f285af21399015cc",
   "physical_metadata_sha256": "59c526d918e56e4fa531365e4a0705685391261122e4f08c3726f80dbe341045",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpiritOfMalevolence.java",
   "java_sha256": "d673efcb95bc8cfb780ca52cc0ae88203bab5f119049be5fb1c5cbe3daf2bb09",

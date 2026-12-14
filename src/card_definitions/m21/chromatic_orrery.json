@@ -4,7 +4,7 @@
   "oracle_id": "95c3976c-33f3-490b-bfd3-7f1af2fe0416",
   "facts_sha256": "87571a535126f1997eb8c4368dc6e26af3a2054187ac8fd71fdbcac42c8deab3",
   "physical_metadata_sha256": "a8ee526e3d9c2adc27590a8cbb0a9e42a9f010f9c5d36810120112a2bd58fbfb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChromaticOrrery.java",
   "java_sha256": "cb0070039fa6421102a378c393fa1201c313cce1d3a6ace77bf9775dd7ea4bba",

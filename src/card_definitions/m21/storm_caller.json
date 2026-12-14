@@ -4,7 +4,7 @@
   "oracle_id": "5c946cc0-5d90-4970-acf8-b14eff177cbc",
   "facts_sha256": "9ee87f36347a823e441fdde3bd3be78cf475abfdc3ee63bfb6108b444367915d",
   "physical_metadata_sha256": "c79db42b30fed2fae224c66a09cf709402da45c48fd4f3b4f606254eb169b761",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StormCaller.java",
   "java_sha256": "9cc55ccf3c57e2fc0b548d2dd24c7c1fc10057129863defcbb6e8f761484d2d6",

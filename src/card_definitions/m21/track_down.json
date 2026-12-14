@@ -4,7 +4,7 @@
   "oracle_id": "8f28b65b-4b73-4080-9cdc-d236ad99f39c",
   "facts_sha256": "d98ce0119435a80a4151693509e083854140d148c29bcad75f16ca6742b0a8c5",
   "physical_metadata_sha256": "a49abd8df4a35e2b316812cf965d67e78ffea24f2558a9a83582dad7dcb056f6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TrackDown.java",
   "java_sha256": "bd8653f8308dc90f809ac75a94e030d8c61c081fc5efaaa22f9573027b317088",

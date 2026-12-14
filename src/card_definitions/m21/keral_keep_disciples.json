@@ -4,7 +4,7 @@
   "oracle_id": "0a865453-ddc8-4403-8f1e-5752e3582458",
   "facts_sha256": "3eca3a7b096e725b3c6117cafecf62930264be1cea2bd6ca75b61dab99bdeab3",
   "physical_metadata_sha256": "9d9443cbc852964be9c1f880eb8a59e5e050e8a31a8d59c23b50851056c689ca",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KeralKeepDisciples.java",
   "java_sha256": "e37dd82c69d6ae73bf6c68cd9bb526197b27e230f20e3424477dee8c757fae63",

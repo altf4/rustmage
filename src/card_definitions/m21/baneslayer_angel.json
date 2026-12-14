@@ -4,7 +4,7 @@
   "oracle_id": "0e11792b-7fe5-4208-aa0b-e5d09b2b65fe",
   "facts_sha256": "251e65523fa77e447f9463addb681e7fec3f75ec9f1d0db7b7eb50c601c74e65",
   "physical_metadata_sha256": "d77034bed2d77c41f3c077f494c42093cd8f06f80053772613a3e5696ae2f93e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BaneslayerAngel.java",
   "java_sha256": "9d5cf6bd2d71df37f88998adff4bfa05545c7fc3268a2b6a9ef53b67b6e6c39f",

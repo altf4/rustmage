@@ -4,7 +4,7 @@
   "oracle_id": "8c601628-b1ed-467b-ba92-8572343147f8",
   "facts_sha256": "b8f604362c9f973acfd0a6e5f86d1c64fbbfa677f8d5a04096ba9a2b1c3644d0",
   "physical_metadata_sha256": "1443d37ef6f3c435c49b7f3eafc6eca0fc8350f51dd49750f6452fa78de113ef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AvenGagglemaster.java",
   "java_sha256": "02dfa532e78b153f4778fbe3f586dbd22cd461648ac2d2f9ebba42ec6f977250",

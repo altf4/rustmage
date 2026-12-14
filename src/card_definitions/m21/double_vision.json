@@ -4,7 +4,7 @@
   "oracle_id": "6629a48b-be9a-4636-8add-69d096a1ca7e",
   "facts_sha256": "c30c79ba2dd35b612cc003d3f0d004a9e33497239b2129348748da6504d740b5",
   "physical_metadata_sha256": "e9924e08dd74002df588d6d351a8f91e31884167ca760fdd10169551ae142fa5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DoubleVision.java",
   "java_sha256": "21545baee27caefcd041a247a9365e61a0454363c4e6c26482a683d1ad4e76a7",

@@ -4,7 +4,7 @@
   "oracle_id": "132859dd-de66-45c6-8af4-ab5e202a17b0",
   "facts_sha256": "dacfcefaa76bae274912fb358b72ca8c3cf49652a3f770d2b4d2183d2fde5ec6",
   "physical_metadata_sha256": "6bf93090392e0eb265f120739a3fcfe93e7d8e2eea983e2f8ed9f6563b991bf4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SanctumOfFruitfulHarvest.java",
   "java_sha256": "49d7d95e4c0d7df784eec23fc9aa665f1a7e43d70c3c19bba57676c9a988d001",

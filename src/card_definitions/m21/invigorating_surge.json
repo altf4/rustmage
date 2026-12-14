@@ -4,7 +4,7 @@
   "oracle_id": "5daac63a-1534-4194-8cb7-506508e364f4",
   "facts_sha256": "a29dbd4b5d23e2dbb7405c13f7d23a4bb0cfcd1f13f2ebe097fd32263582fc27",
   "physical_metadata_sha256": "3e5f4ce657ef8619f8f19d6bbaa5f8a00238bdbbafab9ac845724b3812278fa7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InvigoratingSurge.java",
   "java_sha256": "8a2880e567a3f4c68212089ce00a78e600cff5d2a79c3f8fcc38e408dc282981",

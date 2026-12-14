@@ -4,7 +4,7 @@
   "oracle_id": "4b5f30a6-b0fb-4dcb-85d5-1db1bba73737",
   "facts_sha256": "be769ef41f7eed26bcba8fc87cb819136b168f2dd27a2de26b0ec0936191108f",
   "physical_metadata_sha256": "464074805730a21bff6cbace9216913bb809c2f6ef67f794d5d3da8255aa99ef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/ValorousSteed.java",
   "java_sha256": "64bfb34f0e07a99c8dca4fd094044b491eba2ecf529f38d5680ad3ce7e355246",

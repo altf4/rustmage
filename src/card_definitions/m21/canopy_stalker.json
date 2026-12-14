@@ -4,7 +4,7 @@
   "oracle_id": "b1062763-1fcf-4605-9253-daa1687e8173",
   "facts_sha256": "b2258e0da57af1135c59383d906ccc7da065b32940cac66de93c1f0c12f6795e",
   "physical_metadata_sha256": "63406d3a3395d827934de110447c6495e1eccea48209e5ba3bda3865b10fa3dd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CanopyStalker.java",
   "java_sha256": "408a08b34e6b91e22e1832092d935715ab288ce045c8a0de3e48a8d99725ed41",

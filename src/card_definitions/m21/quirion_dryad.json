@@ -4,7 +4,7 @@
   "oracle_id": "f42b6510-7322-4733-85ea-7ae6bd6ca8fc",
   "facts_sha256": "42e402f36efe265b1893708f865bd639c4e7a8ad5d9b514eeede97f1b819b430",
   "physical_metadata_sha256": "b3de731b1f8eac0df3a363a11bf79de12863fc984f9b4c1b31920fb31704af67",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/q/QuirionDryad.java",
   "java_sha256": "94c6523a76c360966f745ea75da34857a20faec1abe15120d865f341217ffa34",

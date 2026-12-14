@@ -4,7 +4,7 @@
   "oracle_id": "6b946317-8a66-41b7-b902-308784d69b90",
   "facts_sha256": "79395a4e21deddef2a4e8571a9965ca374ef0e497d3c3a7e124b4fa246c67b8a",
   "physical_metadata_sha256": "35c45320938aa93d6385f5f9050eeab2853be75f46db6cc3fb0b5e0b963cda10",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IdolOfEndurance.java",
   "java_sha256": "2961f8ff4ba2ed4c48937dee91ba1ba955f6356b18fe89d774f5669365861bbe",

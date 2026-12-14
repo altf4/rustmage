@@ -4,7 +4,7 @@
   "oracle_id": "e5c4ed40-5069-4606-81f2-59dcfa1345bd",
   "facts_sha256": "363816f658633208b69f9cdcf0a77f373d2d3be122300078daa9a9566bd001ae",
   "physical_metadata_sha256": "84bdac0686136af10969deb02143969c342f8c356de7dbae0bf61b22e4e92552",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReadTheTides.java",
   "java_sha256": "a916aa7ef65ed7bb6883be5f1a2c4047ce5944b8308964d3f0bb49c854bd0d78",

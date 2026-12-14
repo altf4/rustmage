@@ -4,7 +4,7 @@
   "oracle_id": "c54b375d-a456-4886-96f2-8dc7a0024a5b",
   "facts_sha256": "458dfdcf9fa224b2b0ebe728661cf69ef5f4c54c400e74f41538633d3b5da9c2",
   "physical_metadata_sha256": "f5b6d07dd4bd1a4d770d34b5a442e3f573dedd42bcd2f68c535aac9b209d99d4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CarrionGrub.java",
   "java_sha256": "231cdc13693fbeba88f18af040f78b5a90448d46acb1def5c089da974d9b2980",

@@ -4,7 +4,7 @@
   "oracle_id": "846a4f9c-d955-403f-8a08-5c7c3d32e180",
   "facts_sha256": "d73a4b9a8a6f837161b4e5959101dde89fd97eb079cfbe9b5999da9017282cf3",
   "physical_metadata_sha256": "40c53490ab03b29796cddf14c90446990c10026e659ee8216c2b2be1013bab2f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VolcanicGeyser.java",
   "java_sha256": "d3600de4b314748c54b87e45f37181b0871466eb2fd8ef2afaf2e58bf038187f",

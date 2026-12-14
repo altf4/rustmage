@@ -4,7 +4,7 @@
   "oracle_id": "dfbd5ad1-0f68-4219-95c4-98f674f321be",
   "facts_sha256": "7f87c6895c2cd9a754df473daac39a8332e67d190b6142af02a2999df56a529c",
   "physical_metadata_sha256": "09e21c734f4dd482b86eb34c242dff33db2b7c7c71c8c87548035756838826b5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JeskaiElder.java",
   "java_sha256": "c4b66077791c11f9cc2a81b649efe73e1c796b45b4220b31676f0a37a7600fb5",

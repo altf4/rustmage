@@ -4,7 +4,7 @@
   "oracle_id": "3ff3b9c4-80ec-44d9-99ec-6fea3a86468b",
   "facts_sha256": "ceef0d330a9494c0452bf62e68015a84b7135823f38e72eb937da3ea369486a6",
   "physical_metadata_sha256": "6663a915a3002e1e38c6d03a178a22754b9682dece8381d0470d3992faae5a6a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SetessanTraining.java",
   "java_sha256": "31116721750cee68d0aabefad82e843f2fbf75ac1bb7bf15ce3b4aa25a2e5ac2",

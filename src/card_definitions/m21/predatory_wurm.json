@@ -4,7 +4,7 @@
   "oracle_id": "99ed6e18-7f14-4ea8-baee-ad6c081388ff",
   "facts_sha256": "d8d3ff67c2d08c44eb59564a3f89962315908fa95bcf5020fe98a90c3fe54c8c",
   "physical_metadata_sha256": "417e9586d6b213b50e588966b9086bb1940b14766d8586de1440b5239c6efdc6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PredatoryWurm.java",
   "java_sha256": "976eeae65ae6cf35b74eb9bc697c34fbcd5c738e5da012da19e0dd78e4f2e045",

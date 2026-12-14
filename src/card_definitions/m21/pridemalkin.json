@@ -4,7 +4,7 @@
   "oracle_id": "f9672b63-415a-448b-a3da-140df63a0f0c",
   "facts_sha256": "87417b9fe177895e9eea31ae907a90fa2e0c1be00b38dab1034e5cc00ffb0ff1",
   "physical_metadata_sha256": "05d92fcdbf2dc3b9b8449af2704aad6b9951127dd87b285f64c7defaedced9a2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/Pridemalkin.java",
   "java_sha256": "ad9d48a06bacb448dc6c1fad51eb6947221fa2c440f03718fd464cc57ec9e373",

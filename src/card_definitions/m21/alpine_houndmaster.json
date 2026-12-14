@@ -4,7 +4,7 @@
   "oracle_id": "88939cb3-5f61-4857-95cb-9446c6c1f1aa",
   "facts_sha256": "201629fc1c267a246d0dc73a2bf9893150a45767a7ce0e47383772cd771f4c4f",
   "physical_metadata_sha256": "050247662c5274b47f67dceb74a16de200e2ba78237a8e75dc6135d3a1a7202a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlpineHoundmaster.java",
   "java_sha256": "e027f1931914dff446c7231dd0a3f7131e4579e6e21422cdc2acd6f2d67a71f7",

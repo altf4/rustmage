@@ -4,7 +4,7 @@
   "oracle_id": "e51680d1-3e6c-4d1b-9705-36f73d7328cf",
   "facts_sha256": "57f978e9ec0731037e052638a2e83d1a75f5cd22d6f4d8ff5c97b600ae20e1c3",
   "physical_metadata_sha256": "d2442e109b167ca120f27630c82ffbd1a782e725258513750e1e836e7957d66f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RookieMistake.java",
   "java_sha256": "38b2f528626cbc4682337064e85bc2c72288ab0e2115e7ee0ec9a6dae4a51f9d",

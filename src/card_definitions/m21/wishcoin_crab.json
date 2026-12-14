@@ -4,7 +4,7 @@
   "oracle_id": "abc519b8-82de-4559-be03-ddb1ddaab993",
   "facts_sha256": "8dcbe5b6cdad926518ac3c57c73ce50ebe98aaf70254fd56885d8897eaa6cca6",
   "physical_metadata_sha256": "8ea2a20b3f15e9f60a9f532be1b354c9929afdffff6855d64cd0fc492d56315a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WishcoinCrab.java",
   "java_sha256": "132a1b25e1d14c42ad80578aeae2f22c7e6c6160742b4947509b24c02bb2b509",

@@ -4,7 +4,7 @@
   "oracle_id": "5a898412-5b1e-4217-ac78-5b4099ed8e16",
   "facts_sha256": "b5374e888e8157049e25bb1485700ad8fa41aa8c9c01a54c957a4b9609891c80",
   "physical_metadata_sha256": "78e601ca5c60fc03fd9a0bc8953bba387b49d7534298616c37db7d08d9f0c999",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AngelicAscension.java",
   "java_sha256": "c8838907ef36d745a4f9ef8f7a1bd382fa9b8cdcbac773407552ab130aa18a53",

@@ -4,7 +4,7 @@
   "oracle_id": "4e698713-6203-44f2-b438-1b26b951536d",
   "facts_sha256": "1d6a1a64d8b4d36b9b6f534a6ab5ab8c173297f569d05e63ad0cf5ff57a3bacc",
   "physical_metadata_sha256": "f584d5e837ade87b9cd295517976599b4c1e9fb61406f5437e8b1856a1a0e4a3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlchemistsGift.java",
   "java_sha256": "c002799a982902d723ca71e4edecab0567ff54c9213b63db6061a2412bc1f672",

@@ -4,7 +4,7 @@
   "oracle_id": "5462cb38-7cd7-46e8-a273-35d0d1af45b4",
   "facts_sha256": "6ed598a11e5b0ac3e8aee64873a4fd8a38d1487e4cb1705b96306f0d11ba6c76",
   "physical_metadata_sha256": "504894b6ce0b742bd73becc40002ed73740247f94a6be80e887a76f74cc5326d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RunAfoul.java",
   "java_sha256": "0eea00bfe483b47ccbdfd4349d2960ef3255791beb5ab700bdb664d06483b83f",

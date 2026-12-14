@@ -4,7 +4,7 @@
   "oracle_id": "2b2d76f5-4c9b-49dc-b202-68095e2d9b29",
   "facts_sha256": "b99b0e3be4e924800ba685a1dd345ab704b0d116707b877c54c8ddb5797e364a",
   "physical_metadata_sha256": "86770d555d863a4b0c176fef70f6b59934ebb65ba61f77f63dd6061dcdda7da7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FaithsFetters.java",
   "java_sha256": "498912564aec1fbef140ff73e8839d7725b5a168d535d6e42f238ce99240c68e",

@@ -4,7 +4,7 @@
   "oracle_id": "12dd664c-a279-4adc-b6cb-bec22eedca5c",
   "facts_sha256": "dda546904e20fcfcb8fddbe9c811aebc259b97146d170ab3405de40fbd1b0824",
   "physical_metadata_sha256": "f8dbbf06cabaf7d88185111b79058a522cfd81faa5dde0520e1aba95ebc2d7f7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SiegeStriker.java",
   "java_sha256": "eaa2e1c29437535a008a8178835f1986a2cef84ee20162fe209ee85c7b530ce4",

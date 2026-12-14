@@ -4,7 +4,7 @@
   "oracle_id": "7a1e4880-9abb-4018-84bd-91b5ec702c51",
   "facts_sha256": "7dbb6e30e62eeb0e64808f3ce3538e908426f76780a0d3a1430085b1ab7ba32b",
   "physical_metadata_sha256": "a63ebaa47dd27db65dd3af7a08a6bfe6f8e99513451b9cd9d294a18a5978d0a3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/Shacklegeist.java",
   "java_sha256": "8051c1c723bd0a5bbc5ebec73a22b756b4aeaa1055ca59a12fd7fc822bcdabf9",

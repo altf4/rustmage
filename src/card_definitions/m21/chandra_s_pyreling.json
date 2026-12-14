@@ -4,7 +4,7 @@
   "oracle_id": "5291deb9-0b89-42c2-bde6-26f88931c3f4",
   "facts_sha256": "faae75ad8f9b1f67b7a6d985366fb9bd149e127b28f223481b23a09111bc6081",
   "physical_metadata_sha256": "626f99692a9eb490e37adf3d19977deaecab8713a55c70e1b162658b76070b8e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChandrasPyreling.java",
   "java_sha256": "e7dc68691369e2def0ef1cc050e279a72dcebaae023464d66fc826995ba55c38",

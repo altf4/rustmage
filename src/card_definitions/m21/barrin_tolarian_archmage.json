@@ -4,7 +4,7 @@
   "oracle_id": "f98f7cb7-90ca-41e7-9f1d-8054931ecf0e",
   "facts_sha256": "81328a0009c26381c55eacbdead247d838dd6b03027fc359b2b7f45f7e99f09b",
   "physical_metadata_sha256": "a295960c0fd3f53bf38e4f3716d577fea61548e366234617cb9479b1767ba085",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BarrinTolarianArchmage.java",
   "java_sha256": "d71f0daa9ff3a67ba9a7b8465896f9df22606b2065f7bf02551c64833510ece5",

@@ -4,7 +4,7 @@
   "oracle_id": "57d0c688-6206-4c83-9fcb-27fd29e2a9ed",
   "facts_sha256": "83c5fbc842a6d528b209195390029d890b4cdbe5cddd8f1e926b13f5bf3110ed",
   "physical_metadata_sha256": "6ed2173a6077de9ee5783dd2880c32bf4782458d48bbad77ff768a3f873baea4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BasrisLieutenant.java",
   "java_sha256": "d05eba47890b1eb887ad5c03a286721db1805719c228715e9c3e485ee685a7f2",

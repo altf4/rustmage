@@ -4,7 +4,7 @@
   "oracle_id": "e84f1727-ce01-44be-aebf-8a0c4e032c9a",
   "facts_sha256": "0a9484069e42858d8c0ed026a5382d243bdc06e97f3a50c649241cd8460b7231",
   "physical_metadata_sha256": "b61aa51c7dfa8b11ae9644af84ea3a86994f5220927dec2f209bb491cadaaa0a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TeferisProtege.java",
   "java_sha256": "081bb4b787e267b32f6c7c688114673380a7d5ec9d35061b14558d7ef4a01125",

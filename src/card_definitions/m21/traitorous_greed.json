@@ -4,7 +4,7 @@
   "oracle_id": "344cdec9-60b3-42ec-a3d5-41ee1d4f7c6c",
   "facts_sha256": "6e4e38150e70d95a0f7ed659604a4a671057f65e105875065ed5b9487f9ec479",
   "physical_metadata_sha256": "5d7f0031b6893dd7fbe62bd065e5b7cebfed8c9775d2e0236baf75e9d223de8b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TraitorousGreed.java",
   "java_sha256": "ced6402bd2579bc00bd99aeb41c2c66a263933c103ab459c37d9c57d6cdb2086",

@@ -4,7 +4,7 @@
   "oracle_id": "24882fa2-3fe9-4c1b-aa3d-0e6488b9db27",
   "facts_sha256": "bbea5eb1ee5db199e0ac348f34b09d22ecb62e26012c28cab361af5d8d9c7620",
   "physical_metadata_sha256": "31dbe2d2daf483d0ee8b47d8bf13e5576a685cf259a5dbd396927c811cc7ab55",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeroicIntervention.java",
   "java_sha256": "f3bdea34c43e25c49afdd54d2271c17ef9ff2fab8c79eaf3c2ffb41b90a31eaa",

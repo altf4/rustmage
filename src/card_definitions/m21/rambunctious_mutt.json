@@ -4,7 +4,7 @@
   "oracle_id": "48a53d6e-0320-4b9c-b692-6d0fc00e46cc",
   "facts_sha256": "8f86c5ed23d09c01b785850c80d87b1841b7585f0bb328b0644a0e053ba17e12",
   "physical_metadata_sha256": "3d2a8c61c5ba6aaaedbaee86a6670877f359fd2ad7b1e828ecb21c01d2cb8949",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RambunctiousMutt.java",
   "java_sha256": "438d1b37c7a54c0272ed50df05627db1e0b27da7935bc270e09a509f293be118",

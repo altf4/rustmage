@@ -4,7 +4,7 @@
   "oracle_id": "c7c241f2-d3cc-4032-a9da-149de73c2539",
   "facts_sha256": "3b910f7d607ae0662383db9a285184d3cedc257426b69f67dcb885e28214036b",
   "physical_metadata_sha256": "1bbec9d6a446ee73a21b73918825ffd0b658080ce8759d39740780e5fc845373",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VrynWingmare.java",
   "java_sha256": "f028fbcf5e56dd417b5bccc12ace173e66bb31adcfce5c535852f8b23f814ad8",

@@ -4,7 +4,7 @@
   "oracle_id": "550811ca-0995-4886-aa8c-5cee118aa54f",
   "facts_sha256": "94bc88da32fb618a46293f4e178654008d8a4ea21cca35def726004c1c23d251",
   "physical_metadata_sha256": "4dc2c340ec3f23f43837f8deb25b95026689b2ad4aed2de785656f22eae06dc3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpellgorgerWeird.java",
   "java_sha256": "6c4858bdd38f0b1f5d47a8c1b4ce2c218d38831939bf4a10146ac6df43de3ef9",

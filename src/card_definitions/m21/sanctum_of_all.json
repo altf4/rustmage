@@ -4,7 +4,7 @@
   "oracle_id": "63f60dfc-2bc4-411f-ae53-504156fe0102",
   "facts_sha256": "0a7f6e7a5dfed64e491fd0a9e3d0cca347b84aa17249e789f65e48bce9479e16",
   "physical_metadata_sha256": "9c1b2f99ecf5dd9168c80869d409da9d25f8ee47e4c58e958b3e70805e64acac",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SanctumOfAll.java",
   "java_sha256": "5e8b5fcf299c824f503063f922cbb3033837483a39f162705b0aa4e67064dc11",

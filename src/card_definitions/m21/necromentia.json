@@ -4,7 +4,7 @@
   "oracle_id": "92acbbeb-f82b-413b-b243-f7a012f5400c",
   "facts_sha256": "f3aef26f7613a60b15c6656122446dc093f8f1756106ba9914259e21b01de7d1",
   "physical_metadata_sha256": "4cd7c3150bc2fe74655ad6b760f5a4900edc28be948fd0b761102afffb5e8066",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/Necromentia.java",
   "java_sha256": "45b4d06e74812627868c4675960fdfb73ca4cc67ee8d324df0160231a145764a",

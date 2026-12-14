@@ -4,7 +4,7 @@
   "oracle_id": "515cee6a-a2e1-4eeb-8e1d-293724313b14",
   "facts_sha256": "d6013d08a327a6123cc5d3e4231c9178b90ab375cb04036e67fb7647f31fdda7",
   "physical_metadata_sha256": "588a42e72e44c7b7ee5634ddf6b91e2939aa81253e6849d827e7f1f4bdc03826",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChandrasIncinerator.java",
   "java_sha256": "3250b43bb0d1a2f50cb9a1a356a510fac8574b015968a529d6bfe0390c6ce14a",

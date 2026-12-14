@@ -4,7 +4,7 @@
   "oracle_id": "5e39d311-efb5-4f51-82cd-e8079e32907a",
   "facts_sha256": "02a14302e3d14369afc46e7c7cbb054932ce17d65e0b78f632fac9af9648c9c8",
   "physical_metadata_sha256": "1c37e4fb97a6842c548b23a8aedd6defbfb5ae591361c6322eaa79ee29906f44",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SanctumOfShatteredHeights.java",
   "java_sha256": "2c9febcdd23c1de0b6356bcbfefe8e8e0ad7ee3f1f8bf539dfae972fc5eb5e28",

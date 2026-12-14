@@ -4,7 +4,7 @@
   "oracle_id": "b23c1f40-291d-43b3-971d-97ded8b367cb",
   "facts_sha256": "c91b773537137a682aeebb70c8aaa1355e981fb210ca52d6c1eaa441b62c9972",
   "physical_metadata_sha256": "4788e072c6b380e6348808d083c8cb48cfea8852cc9cd834662b4776bc2e675d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SeeTheTruth.java",
   "java_sha256": "2804c436a4746f09e2305dfc46e0174bdc9cef01e7e9ba440e9f22a8b17d3d81",

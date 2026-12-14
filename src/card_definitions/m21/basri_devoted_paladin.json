@@ -4,7 +4,7 @@
   "oracle_id": "1601e553-31c2-4e04-9f0c-bc17e49eeff7",
   "facts_sha256": "8a14db2bb71b946f9681a9a2d82197f53d6b1bdeecd8e5abf45491585eba76b3",
   "physical_metadata_sha256": "73b5b77d268eabd10493e9813b7ab6c38bf382de672c31fbd1edec786d35b5c3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BasriDevotedPaladin.java",
   "java_sha256": "3ca44106e39f8d82eeb7e88dd528cd89789a4840b0039bfba8b71d93b53f3d50",

@@ -4,7 +4,7 @@
   "oracle_id": "35dfe1c7-48ab-436f-9a6e-44835ea01cf9",
   "facts_sha256": "632af7e5a188b401037d667489aeb908277ccc226e526cf7696fd46f8e9adc47",
   "physical_metadata_sha256": "a93645daed6e6ca77acbffc97d3ea75c163f635d872c262e6e562fd7e311fbe4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WallOfRunes.java",
   "java_sha256": "057f3c1101066cea10a5361787a1b43bc4ffc3f7376ec3369013d5cfe256e1a9",

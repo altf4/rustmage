@@ -4,7 +4,7 @@
   "oracle_id": "e4bacf1b-0a45-4c73-857d-dffadb7e6fa5",
   "facts_sha256": "3c84a965acd4fc11bb6438d74dd14b31968bca00353444094571b3ae889f282f",
   "physical_metadata_sha256": "808b16dd0a827d175de10b03856c858df5937ef23a7758ed26edf5acf0c2bde2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpeakerOfTheHeavens.java",
   "java_sha256": "eb667488308a2132204a014d0a3b2c6ff383b0f1c3597ef21f782d5cef567c12",

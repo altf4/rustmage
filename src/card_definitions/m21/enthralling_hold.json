@@ -4,7 +4,7 @@
   "oracle_id": "2f94cb83-1f48-4293-b219-67830c074aeb",
   "facts_sha256": "db6bf173eb87d9048c5fa5ae7125515f225dc44c308c96f78e0a7ffa2e49c7b3",
   "physical_metadata_sha256": "5b5b348b02cbc6d528df98779bcc22da8ec04636d9dcd43a6a9fbf86bdb72a26",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EnthrallingHold.java",
   "java_sha256": "07e6a26d4a5b94c45343c4bdee7ab3c0b3e431de88aadc375f6a6d866032d0bd",

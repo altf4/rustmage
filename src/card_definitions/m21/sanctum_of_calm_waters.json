@@ -4,7 +4,7 @@
   "oracle_id": "1cd1e3a8-e09d-4b61-8244-92b317132d6a",
   "facts_sha256": "8c2d2f4eb7a84e6715dd501effe750655ffe936cdc3071a91059395795b58297",
   "physical_metadata_sha256": "f612acededf9627a2498c38918e5e1a08f0631c2779aa55b90264ac4be873b9d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SanctumOfCalmWaters.java",
   "java_sha256": "a9dc3ecc21a668bb9ff797d08c01e8a826a89324ce73c2f93b2ab20adf189167",

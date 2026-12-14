@@ -4,7 +4,7 @@
   "oracle_id": "62c240ac-f2dd-4e39-9e82-50307efa833e",
   "facts_sha256": "8cc38e03b0b81df46fc0eeeeb11431afbcf21e168b8d23c7de920166bc81f5c1",
   "physical_metadata_sha256": "02895d368e72ed959606cc1de1971f523a328c6ec9f6c487a1684ed1b14094ae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArchfiendsVessel.java",
   "java_sha256": "3c2d0196651b28fb694d3329ceac10101dd73ba798fa65df9f2acc2735285691",

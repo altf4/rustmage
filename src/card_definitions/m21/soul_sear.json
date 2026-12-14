@@ -4,7 +4,7 @@
   "oracle_id": "1ef73b3b-ab4a-494b-b969-dcde995cee34",
   "facts_sha256": "c2d6b114c6dac6f57001f2df78a387051de889cc9ea3d1ab18e7b3e0bc90c3ca",
   "physical_metadata_sha256": "0e9c505798b4032d8b9596b1c2abca16063961e3d5da058ac17690f2146b6af2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SoulSear.java",
   "java_sha256": "dccf544a6b46cccb99d55a5e1924d049aa0b0125ee597e0573313a6a574af648",

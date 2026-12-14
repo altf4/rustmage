@@ -4,7 +4,7 @@
   "oracle_id": "21fa2442-6eac-4dce-a9cc-76f0053fdb8f",
   "facts_sha256": "3a463c53788ac7343a4b4f37d623d41dee1a0c6698200118cfc2e6839d676095",
   "physical_metadata_sha256": "32ff9d58209a10571f971efd9385f764de3bcd00b4f6dbc9cb874f4daeb788e8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PeerIntoTheAbyss.java",
   "java_sha256": "d1b411da5bf2e85f8197d5f8e8e66773b39698be24a8fb1a46b0bf04f9e116c9",

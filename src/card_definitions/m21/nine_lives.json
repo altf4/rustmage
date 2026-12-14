@@ -4,7 +4,7 @@
   "oracle_id": "236e1f57-7ef5-455a-82a6-8ff6b85d8849",
   "facts_sha256": "6cfac34177215dc7a2b5df2955aad28888cd85f5b933c418df7baf109908485c",
   "physical_metadata_sha256": "6f11679e894cb04ed6eda98d84cf8d1f990f0a3935337d08d8f9797f1ca9a335",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NineLives.java",
   "java_sha256": "37211126b3079c5128c23d22ac6b1ed0ac2b7e0cfbb683fc090cd7fb52c36a1b",

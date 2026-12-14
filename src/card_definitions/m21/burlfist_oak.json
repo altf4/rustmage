@@ -4,7 +4,7 @@
   "oracle_id": "95a08f25-8d44-4704-a4d1-a098bf010932",
   "facts_sha256": "075e08ba90f6d2177f1b8c66ebf9eed610b05542f4c2b205a44dd27efeda6557",
   "physical_metadata_sha256": "b177f248052362a705a021077ec28652f995b6c035df337caf670240eaa08fa5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BurlfistOak.java",
   "java_sha256": "694a8fae9c0319aac62a80ca0678bd3a8819fc7b0b3b9e7d240738517e52be7d",

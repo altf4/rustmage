@@ -4,7 +4,7 @@
   "oracle_id": "189131b7-ed59-4750-a4ed-453e4497a5c8",
   "facts_sha256": "057fc80087ed88f0a4d696b1f9caa6728c1dbe9d0196e683abb1fbbbf479c68e",
   "physical_metadata_sha256": "e0d9b582687fcd8fb74627d1ec7f695b356a81e3aab24d653838696aa514c34e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IndulgingPatrician.java",
   "java_sha256": "5953d13460df899bbc68d21f3ae400f72583a23aee8dcf3988d43411156c7165",

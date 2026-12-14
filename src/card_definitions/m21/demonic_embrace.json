@@ -4,7 +4,7 @@
   "oracle_id": "d185c829-ef12-403a-a071-7520a0293d4a",
   "facts_sha256": "94e0d9274fbd5ead35d73f769c4f9c962922c28877aca5ebf64eab5cfbd2ada5",
   "physical_metadata_sha256": "d7998d674e6b929d26b125946de82cabccb0533b89d61d935ed91e282cead9df",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DemonicEmbrace.java",
   "java_sha256": "8edb2339787f7ece0cef2d0f7a084349dfee2cdc086224971e9124240f9a74f9",

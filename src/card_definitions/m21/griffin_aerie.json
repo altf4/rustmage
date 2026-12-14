@@ -4,7 +4,7 @@
   "oracle_id": "7cab62dc-a256-4da8-a3ea-b3903ec37077",
   "facts_sha256": "ccd4b2b975bce2ce03ccb3003569078aceeb06cb3c668546604593a4007b938d",
   "physical_metadata_sha256": "97d2512d855ce0ae0151b282cd4dbd77ba7b032f4d93a61869eaaf5157366d30",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GriffinAerie.java",
   "java_sha256": "c4bc78fb893007291c19cdf3ddd0bfda90f12bdf0193749198669db732060cda",

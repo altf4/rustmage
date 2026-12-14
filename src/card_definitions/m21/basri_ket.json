@@ -4,7 +4,7 @@
   "oracle_id": "497d7ab8-07f1-4c8a-a45a-52b9a4d9400f",
   "facts_sha256": "334e86f3792b149bc70e17a4f63f4d3f1f1a6565df4cd7d7190cab5dcded1054",
   "physical_metadata_sha256": "b53a1f014f85735cfa065deb6ae5a21aba2b60f84d6712f36e5a7412bb128612",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BasriKet.java",
   "java_sha256": "dc73a5e6edb1408346fa590d1c8421bf14855d5baf323986f820d229a5046b66",

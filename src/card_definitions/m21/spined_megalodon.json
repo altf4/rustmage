@@ -4,7 +4,7 @@
   "oracle_id": "3a124fe5-f525-43e5-9746-501c68a98330",
   "facts_sha256": "b38083004d365be8cf3614a53c0f9fb632cede256fe9a9531f2cab617afb475a",
   "physical_metadata_sha256": "29227f7e54ad92ea0d3e160d445401bbeed135b4c70815f6554c2035f19e8636",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpinedMegalodon.java",
   "java_sha256": "1fa839b0364a0b02969425fdb984b8e2b8e5f0ea164cac48cc98daffcbb67167",

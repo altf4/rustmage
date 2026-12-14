@@ -4,7 +4,7 @@
   "oracle_id": "2038f505-7b03-4c63-bc44-c5139729dd05",
   "facts_sha256": "93b1679d3921c718303dfe42f5f65ed6329fe6f46ee201b07fcd8465666ec463",
   "physical_metadata_sha256": "f8682a0a722f2ebf5e7a07f6821c59de8ff19ce2693a0f4ec6d3985427c4a384",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FeatOfResistance.java",
   "java_sha256": "2424b6ca7444d62b18bcfce0cc2077b2d4193d8af2025227f2e00c4b990716de",

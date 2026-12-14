@@ -4,7 +4,7 @@
   "oracle_id": "1818b0b1-0104-4673-9be8-acfc773ef87d",
   "facts_sha256": "68c68599ae32024c7310c09e5f72093b9e983ed810cf5eed15a6494ab3cbf786",
   "physical_metadata_sha256": "dc3e9fe462506bf9cac9027fef14bc458fdacc7c508a8908f4a29316a8e0f1bf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SanctumOfTranquilLight.java",
   "java_sha256": "ce70b184e4e8d9e2cffb820d7a4ee976ccd872520b1a0079c9cb911c78291605",

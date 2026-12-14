@@ -4,7 +4,7 @@
   "oracle_id": "a1d8fcb9-26b2-4d09-9db7-e644294749f8",
   "facts_sha256": "671771552c3db2b69b5184c7c488b02bf37eb2407a026413b21b444de02db91a",
   "physical_metadata_sha256": "41ee31608ed5f341eca82db74702c045ad35c30f2c7dc3f8385dd0415c794988",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SanctumOfStoneFangs.java",
   "java_sha256": "6bb337a73ea22b2134a93df5567d4df7ca6fed1d468c94d825311a4e8221113f",

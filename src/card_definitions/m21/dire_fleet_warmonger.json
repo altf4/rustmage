@@ -4,7 +4,7 @@
   "oracle_id": "ee08435b-a2c1-491a-87cb-e60789b09c25",
   "facts_sha256": "693e2c2ea41e7bc639387e7e10a1e4ff7e785d3180bc613abf98940a8c1a61ba",
   "physical_metadata_sha256": "53c3da4f3183bd85de366811b65672fb444e42cae900bf5896403011b08f17fc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DireFleetWarmonger.java",
   "java_sha256": "8dcafc8f2d95786cb5aadd828de78c59760d7a56d893057fe07e605dd002bc20",

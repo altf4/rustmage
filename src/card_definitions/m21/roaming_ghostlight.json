@@ -4,7 +4,7 @@
   "oracle_id": "0d5eb0b9-9b08-4d26-b141-a9d612a680a6",
   "facts_sha256": "26f2b492bc6365a65244662a515f527a028446ca67ca282fe41ac1ca673adfd9",
   "physical_metadata_sha256": "fef9887416ecd24558c1ad41110b1188d04b763bed74c12c7f9160e346e40948",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RoamingGhostlight.java",
   "java_sha256": "f7afeb616f6e1f192cb1f3f6482bed77033c9ae5a4c4626f88513d9de6f87524",

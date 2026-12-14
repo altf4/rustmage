@@ -4,7 +4,7 @@
   "oracle_id": "3e41648f-c5a9-4b26-b97e-8176fe5e9c85",
   "facts_sha256": "12179c351754b5371766b799219c10f69a06a2b36fc22a5ba55d8ab995d843dc",
   "physical_metadata_sha256": "4a77b161d53b49975903f6693074d01d454685d4bda2e678f34c3ed104f8158f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrashTaunter.java",
   "java_sha256": "db55d80c783c36c5cdada4cd7a52a73ea81284daaf1bc9312a166cb7e8b789b7",

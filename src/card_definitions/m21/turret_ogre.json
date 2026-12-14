@@ -4,7 +4,7 @@
   "oracle_id": "fb4a044b-f25d-47ff-b272-754e577ce50a",
   "facts_sha256": "e8b9e4741ba998b9b7e2721c72c43c0361cdb3cacc1e2ebb2fd2420f693cdcde",
   "physical_metadata_sha256": "7f23caaa61b3120e62bd64327cc202f3fcdc13d4c72217f39edf0c0ee24dd5bd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TurretOgre.java",
   "java_sha256": "62a9ba20dc9f77008f3edd202e181f9753a0dd9de6f278ab2eedcc6eeb0993b9",

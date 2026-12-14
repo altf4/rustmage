@@ -4,7 +4,7 @@
   "oracle_id": "f2b284cd-fa12-4ba1-b297-80105bb48fde",
   "facts_sha256": "f4dca9564d0941af7f59b00e9e5c32706fe3f13eef1daa28daf3d99e6dcac74c",
   "physical_metadata_sha256": "89c4497712dd9437e4c3355bb39fb3687f640f44dc91fc559a93369544a339e7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/Hobblefiend.java",
   "java_sha256": "aecfd2bfc6afb00a8f18bce4d488a62e3d263de60b70438e93a7146a1744cd2c",

@@ -4,7 +4,7 @@
   "oracle_id": "bb27bfdf-fe8d-45bd-ad62-8118dce06eda",
   "facts_sha256": "bccfc19d2d52936c6cdf692635ab9f192343a9b78644933a09e5d7055cf23c68",
   "physical_metadata_sha256": "bc02e808bed8028cbecb29c38a9291c95057fabbc3c9c2dc07abf07b1e656298",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/Rewind.java",
   "java_sha256": "e1138e5e373c95dc4bada007d68e9b7363d0956ca87b8c6698df359aa6091178",

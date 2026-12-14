@@ -4,7 +4,7 @@
   "oracle_id": "927fb139-0493-48be-8cc4-2c7d854d6a55",
   "facts_sha256": "05c48f1b0b5ecedda7b9e0c83b401bb620e6e360cfdd6c96f44f48fcc5913d45",
   "physical_metadata_sha256": "bf1703e73e551335f05c31acb3bc7965f3ba6ef01255d6ffbf1112304e6072e7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RadhaHeartOfKeld.java",
   "java_sha256": "7b143e1d1565f8844e77aa313f42ff63d791aac9b046a16caf5cf604e6fbcd95",

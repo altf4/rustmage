@@ -4,7 +4,7 @@
   "oracle_id": "397b9dcf-690a-4a58-8637-bb9baab7cc2f",
   "facts_sha256": "a378d46230d2eb600c3b8fe9d8d66ca7fc6ad3d3d697c4a48526cd52208071bd",
   "physical_metadata_sha256": "80a357393b4356fbcc51d45497411e2a9c0e25f77ec364cbf6585e61297d93a5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElderGargaroth.java",
   "java_sha256": "fd7212474c835289d06bd01261d38d9f07cd2cb34662f9084f06d6aae3bbdfb3",

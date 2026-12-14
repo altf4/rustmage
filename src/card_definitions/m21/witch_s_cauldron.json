@@ -4,7 +4,7 @@
   "oracle_id": "cb65ee08-bfdb-4c18-8967-8bcf31fcabfa",
   "facts_sha256": "51bfdb63d963270da03de04e4367d85015e9b4ca96dddd9529d75047c2ed8a43",
   "physical_metadata_sha256": "c442cb71c638bf0a5d368631f81afd40e2accc96208a49f6328710ed28550b91",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WitchsCauldron.java",
   "java_sha256": "cff6b8a0a56d1a8c564bacb7c2fd41ae4b320793d357390521097bdefaed520d",

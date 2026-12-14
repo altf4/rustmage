@@ -4,7 +4,7 @@
   "oracle_id": "e8210145-a6ac-4f84-a74c-a5799c5e9434",
   "facts_sha256": "996cc18c1b51e484438e0d692588243bddf07a96b81bb52a7115434ee6652d95",
   "physical_metadata_sha256": "11f5595a22e831f0d5d11f9a2f5a31197b172963c2de910dc7a9178b05d58a58",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/ObsessiveStitcher.java",
   "java_sha256": "df4e50d2b09b9e2347cf300f1f3e297a19c96e3e385bff1047832a4de4ceff5d",

@@ -4,7 +4,7 @@
   "oracle_id": "b917f39a-3176-47ad-afda-08d09b873c02",
   "facts_sha256": "d9c9503d1b32192073e6dd5f251014cd0db90269f272e1b94a12254884652d81",
   "physical_metadata_sha256": "a49dd0edef39d3153372f50be2759ba002f7f7ad15a63e98ac5c3612b94ee139",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FungalRebirth.java",
   "java_sha256": "4471fd1cf8164ae0cf9d5315a5cbf12dd476fdbbc3aed8588f5df10628afc2dd",

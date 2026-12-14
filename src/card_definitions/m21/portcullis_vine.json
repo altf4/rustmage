@@ -4,7 +4,7 @@
   "oracle_id": "a217f386-11b5-48f0-b173-3b0700ba295f",
   "facts_sha256": "4c8965967ecce4c0190d9670ae8bf1db1d4ef844835c7b5c2f6f4aa3a437e920",
   "physical_metadata_sha256": "20494f489f23f8c8bcdf837fed85fb6dcec0e36d0e7c9286d19d65f2147d5cd6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PortcullisVine.java",
   "java_sha256": "1e16d8f3d1b61657feaed2bcc399a1e3c2e94390a6d038b1a599f589830779ff",
