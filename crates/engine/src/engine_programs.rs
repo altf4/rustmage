@@ -2106,6 +2106,16 @@ impl Game {
             )));
         }
         let death = event.before.zone == Zone::Battlefield && event.destination == Zone::Graveyard;
+        if event.is_creature_death()
+            && ability.program.iter().any(|instruction| {
+                matches!(
+                    instruction,
+                    Instruction::LoseLife(PlayerSet::EventPlayer, _)
+                )
+            })
+        {
+            packet.event_player = Some(event.before.controller);
+        }
         let copies_death = death
             && ability.program.iter().any(|instruction| {
                 matches!(

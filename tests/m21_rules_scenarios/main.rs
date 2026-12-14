@@ -8,6 +8,7 @@ mod counter_increases;
 mod creature_payment;
 mod creature_protection;
 mod damage_replacements;
+mod death_controller;
 mod declaration_callbacks;
 mod filtered_discard;
 mod free_hand_cast;
