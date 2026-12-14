@@ -766,6 +766,8 @@ pub enum TargetPredicate {
     AttackingAlone,
     AttackingOrBlocking,
     Untapped,
+    /// Require a tapped permanent only for its initial spell target selection.
+    TappedAsCastTarget,
     FaceDown,
     /// The exact battlefield object has the suspected designation.
     Suspected,

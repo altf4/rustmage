@@ -1454,6 +1454,7 @@ struct TargetSourceCharacteristics<'a> {
     attachment: Option<ObjectRef>,
     attachment_event_recipient: Option<ObjectRef>,
     spell: Option<Card>,
+    choosing_cast_targets: bool,
     source_quantities: Option<&'a SourceQuantityView>,
     source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
@@ -1473,6 +1474,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             attachment: None,
             attachment_event_recipient: None,
             spell: Some(definition),
+            choosing_cast_targets: true,
             source_quantities: None,
             source_counters: None,
             event_object: None,
@@ -1483,6 +1485,13 @@ impl<'a> TargetSourceCharacteristics<'a> {
             acquired_link_cohort: None,
         }
     }
+    fn initial_selection(item: &'a SpellView) -> Self {
+        Self {
+            choosing_cast_targets: item.kind == StackKind::Spell,
+            ..Self::from_item(item)
+        }
+    }
+
     fn from_item(item: &'a SpellView) -> Self {
         let source = item
             .source
@@ -1498,6 +1507,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
                 .as_ref()
                 .map(|event| event.recipient),
             spell: (item.kind == StackKind::Spell).then_some(source.card),
+            choosing_cast_targets: false,
             source_quantities: item.source_quantity_lki.as_deref(),
             source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
             event_object: item.event_object.as_deref(),
@@ -1956,7 +1966,7 @@ impl Game {
             plan,
             item.controller,
             item.target_source(),
-            Some(TargetSourceCharacteristics::from_item(item)),
+            Some(TargetSourceCharacteristics::initial_selection(item)),
         )
     }
     fn targets_available_with(
@@ -3733,6 +3743,11 @@ impl Game {
                             || self.state.blocking.contains(&id)
                     }
                     TargetPredicate::Untapped => object.zone == Zone::Battlefield && !object.tapped,
+                    TargetPredicate::TappedAsCastTarget => {
+                        !qualification.is_some_and(|source| source.choosing_cast_targets)
+                            || (object.zone == Zone::Battlefield && object.tapped)
+                    }
+
                     TargetPredicate::FaceDown => {
                         object.zone == Zone::Battlefield && self.is_face_down(world.reference(id))
                     }
@@ -3983,10 +3998,37 @@ impl Game {
         &self,
         item: &SpellView,
         rule: TargetRule,
+        emit: impl FnMut(Target) -> bool,
+    ) -> bool {
+        self.visit_qualified_item_targets(
+            item,
+            rule,
+            TargetSourceCharacteristics::initial_selection(item),
+            emit,
+        )
+    }
+    pub(super) fn visit_retarget_candidates(
+        &self,
+        item: &SpellView,
+        rule: TargetRule,
+        emit: impl FnMut(Target) -> bool,
+    ) -> bool {
+        self.visit_qualified_item_targets(
+            item,
+            rule,
+            TargetSourceCharacteristics::from_item(item),
+            emit,
+        )
+    }
+    fn visit_qualified_item_targets(
+        &self,
+        item: &SpellView,
+        rule: TargetRule,
+        qualification: TargetSourceCharacteristics<'_>,
         mut emit: impl FnMut(Target) -> bool,
     ) -> bool {
         let source = item.target_source();
-        let qualification = Some(TargetSourceCharacteristics::from_item(item));
+        let qualification = Some(qualification);
         let filter = |target| {
             target != Target::Stack(item.id)
                 && self.paid_cost_target_matches(item, target)

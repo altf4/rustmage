@@ -1520,7 +1520,7 @@ impl Game {
                 return true;
             }
             let spec = self.target_spec(&r.item).group(old.group).unwrap();
-            if self.visit_item_targets(&r.item, spec.rule, |target| {
+            if self.visit_retarget_candidates(&r.item, spec.rule, |target| {
                 self.new_stack_target_legal(r, index, target)
                     && emit(Action::SetStackTarget {
                         index: index as u32,
