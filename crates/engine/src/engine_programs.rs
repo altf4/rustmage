@@ -18838,6 +18838,16 @@ impl Game {
                         .collect();
                     self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
+                Instruction::RemovePermanentGroupCounters {
+                    filters,
+                    kind,
+                    amount,
+                } => {
+                    for id in self.battlefield_group(&item, filters) {
+                        let removed = u64::from(amount).min(self.counter_count(id, kind));
+                        self.pay_counters(id, &Counters::of(kind, removed));
+                    }
+                }
                 Instruction::PutControlledPermanentCounterBatch(clauses) => {
                     self.put_controlled_permanent_counter_batch(item.controller, clauses);
                 }

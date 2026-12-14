@@ -8323,6 +8323,12 @@ pub enum Instruction {
         kind: CounterKind,
         amount: u32,
     },
+    /// Remove up to this many counters of one kind from each matching permanent.
+    RemovePermanentGroupCounters {
+        filters: &'static [BattlefieldFilter],
+        kind: CounterKind,
+        amount: u16,
+    },
     /// Place counters on matching permanents other than this exact source incarnation.
     PutOtherPermanentGroupCounters {
         filters: &'static [BattlefieldFilter],
