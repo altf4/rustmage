@@ -532,6 +532,13 @@ impl Game {
         {
             return false;
         }
+        if condition.event() == TriggerCondition::OpponentLandEntersAfterAnother
+            && !item
+                .event_player
+                .is_some_and(|player| self.land_entered_after_another_this_turn(player))
+        {
+            return false;
+        }
         if condition.event() == TriggerCondition::SelfEntersIfCastFromOwnHand
             && !item
                 .cast_event

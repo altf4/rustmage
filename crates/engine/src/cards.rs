@@ -12018,6 +12018,9 @@ pub enum TriggerCondition {
     CreatureEntersYou,
     OtherArtifactEntersYou,
     LandEntersYou,
+    /// Binds the opponent receiving the land and requires another land entry
+    /// under that player's control this turn, both at trigger time and resolution.
+    OpponentLandEntersAfterAnother,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

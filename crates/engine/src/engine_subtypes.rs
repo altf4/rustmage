@@ -1572,11 +1572,20 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
     let object = world.object(id);
     let reference = world.reference(id);
     let printed_land = || world.recipe(id).kinds() & 2 != 0;
+    use characteristic_layers::LandKindEvent;
+
     let kind_events = characteristic_layers::land_kind_events(world, id);
-    let land_since = kind_events.last().map_or_else(
-        || printed_land().then_some(0),
-        |&(time, land)| land.then_some(time),
-    );
+    let land_since = kind_events
+        .iter()
+        .rev()
+        .find_map(|&(time, event)| match event {
+            LandKindEvent::Presence(land) => Some((time, land)),
+            LandKindEvent::AddSubtype(_) => None,
+        })
+        .map_or_else(
+            || printed_land().then_some(0),
+            |(time, land)| land.then_some(time),
+        );
     let mut land_setters = nonbasic_land_type_setters(world).peekable();
     let has_land_setters = land_since.is_some() && land_setters.peek().is_some();
     let removes_printed = has_land_setters && !object.card.is_basic_land();
@@ -1585,7 +1594,15 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
     let land_effect_order = |time: u64| (time.max(land_since.unwrap_or(0)), time);
     let mut events: Vec<((u64, u64), Event)> = kind_events
         .iter()
-        .map(|&(time, land)| ((time, 0), Event::Land(land)))
+        .map(|&(time, event)| match event {
+            LandKindEvent::Presence(land) => ((time, 0), Event::Land(land)),
+            LandKindEvent::AddSubtype(kind) => {
+                // The effect giving Land and this subtype precedes effects
+                // which depend on the new land, regardless of their timestamps.
+                let order = if land_since == Some(time) { 0 } else { time };
+                ((time, order), Event::Add(kind))
+            }
+        })
         .collect();
     let exact_rows = world
         .roles()

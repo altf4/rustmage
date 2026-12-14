@@ -63,6 +63,8 @@ pub enum AdditionalTriggerScope {
     EquippedCreature,
     /// Abilities of this equipped source or of any Equipment attached to it.
     SourceAndAttachedEquipment,
+    /// A land entering under any player's control caused a controlled permanent's trigger.
+    ControlledLandEntry,
     /// A land or this subtype entering caused a controlled permanent's trigger.
     ControlledLandOrSubtypeEntry(&'static str),
     /// Any permanent entering caused a controlled permanent's ability to trigger.
@@ -535,6 +537,8 @@ pub enum StaticAbilityFragment {
     ControlledLandsAllBasicTypes,
     /// This controller’s nontoken artifacts are also lands.
     ControlledNontokenArtifactsAreLands,
+    /// Add Land and this basic land subtype to controlled nontoken creatures.
+    ControlledNontokenCreaturesGainLandType(BasicLandType),
     /// Add artifact to controlled nonland permanents, their permanent spells,
     /// and owned nonland permanent cards in other zones.
     ControlledNonlandPermanentsAreArtifacts,

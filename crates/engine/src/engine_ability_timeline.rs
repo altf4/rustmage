@@ -134,6 +134,7 @@ impl Card {
                             | StaticAbilityFragment::ChosenBasicLandTypeInAddition
                             | StaticAbilityFragment::ControlledLandsAllBasicTypes
                             | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                            | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
                             | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                             | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                             | StaticAbilityFragment::ControlledNonlandAllColors
@@ -279,6 +280,7 @@ impl Game {
                             | StaticAbilityFragment::OtherCreaturesFood(_)
                             | StaticAbilityFragment::ControlledLandsAllBasicTypes
                             | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                            | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
                             | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                             | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                             | StaticAbilityFragment::ControlledNonlandAllColors

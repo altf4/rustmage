@@ -1800,6 +1800,11 @@ impl Game {
                         yours && entered.is_creature() && entered.attacking
                     }
                     TriggerCondition::LandEntersYou => yours && entered.kinds & 2 != 0,
+                    TriggerCondition::OpponentLandEntersAfterAnother => {
+                        !yours
+                            && entered.kinds & 2 != 0
+                            && self.land_entered_after_another_this_turn(entered.controller)
+                    }
                     TriggerCondition::OtherArtifactEntersYou => {
                         yours && !same && entered.kinds & 16 != 0
                     }
@@ -1827,12 +1832,14 @@ impl Game {
                         source,
                         std::slice::from_ref(&entered.reference),
                     );
-                    if ability.program.iter().any(|instruction| {
-                        matches!(
-                            instruction,
-                            Instruction::DamagePlayers(PlayerSet::EventPlayer, _)
-                        )
-                    }) {
+                    if ability.condition.event() == TriggerCondition::OpponentLandEntersAfterAnother
+                        || ability.program.iter().any(|instruction| {
+                            matches!(
+                                instruction,
+                                Instruction::DamagePlayers(PlayerSet::EventPlayer, _)
+                            )
+                        })
+                    {
                         self.state.pending_triggers.last_mut().unwrap().event_player =
                             Some(entered.controller);
                     }

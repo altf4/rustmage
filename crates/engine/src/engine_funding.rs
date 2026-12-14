@@ -1606,6 +1606,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
                                         | StaticAbilityFragment::ControlledLandsAllBasicTypes
                                         | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                                        | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
                                         | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                                         | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                                         | StaticAbilityFragment::ControlledNonlandAllColors
@@ -5122,6 +5123,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ChosenBasicLandTypeInAddition
                                         | StaticAbilityFragment::ControlledLandsAllBasicTypes
                                         | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                                        | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
                                         | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                                         | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                                         | StaticAbilityFragment::AttachmentMana(_)

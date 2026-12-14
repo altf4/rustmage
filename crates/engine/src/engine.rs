@@ -10058,32 +10058,6 @@ impl Game {
                         self.object_ref(card),
                     );
                 }
-                if matches!(
-                    self.state.objects[card as usize].card.entry_tapped(),
-                    EntryTapped::PayLife(_)
-                        | EntryTapped::UnlessBehold(_)
-                        | EntryTapped::UnlessRevealOrControlSubtype(_)
-                        | EntryTapped::UnlessRevealEitherSubtype(..)
-                ) || self.state.objects[card as usize]
-                    .card
-                    .entry_choice()
-                    .is_some()
-                    || self.state.objects[card as usize]
-                        .card
-                        .entry_copy()
-                        .is_some()
-                    || !next_entry_copies::rows(self).is_empty()
-                    || self.has_entry_counter_replacements(self.state.objects[card as usize].card)
-                    || self.may_enter_with_riot(self.state.objects[card as usize].card)
-                {
-                    // A land play is public even while its pre-entry choice is pending.
-                    let reference = self.object_ref(card);
-                    if self.state.objects[card as usize].zone == Zone::Hand
-                        && !self.state.known_hand.contains(&reference)
-                    {
-                        self.state.known_hand.push(reference);
-                    }
-                }
                 let mut movement = self.entry_move(card, Zone::Battlefield, tapped);
                 movement.controller = actor;
                 movement.public_origin = movement.before.zone == Zone::Library;
@@ -10092,6 +10066,27 @@ impl Game {
                     movement.project_printed_face(
                         self.state.objects[card as usize].card.back_face().unwrap(),
                     );
+                }
+                let played_face = movement.before.card;
+                if matches!(
+                    played_face.entry_tapped(),
+                    EntryTapped::PayLife(_)
+                        | EntryTapped::UnlessBehold(_)
+                        | EntryTapped::UnlessRevealOrControlSubtype(_)
+                        | EntryTapped::UnlessRevealEitherSubtype(..)
+                ) || played_face.entry_choice().is_some()
+                    || played_face.entry_copy().is_some()
+                    || !next_entry_copies::rows(self).is_empty()
+                    || self.has_entry_counter_replacements(played_face)
+                    || self.may_enter_with_riot(played_face)
+                {
+                    // A land play is public even while its pre-entry choice is pending.
+                    let reference = self.object_ref(card);
+                    if self.state.objects[card as usize].zone == Zone::Hand
+                        && !self.state.known_hand.contains(&reference)
+                    {
+                        self.state.known_hand.push(reference);
+                    }
                 }
                 self.stage_entries(vec![movement], None);
                 if self.state.land_played {

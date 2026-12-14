@@ -605,6 +605,10 @@ fn trigger_uses_facts(ability: &TriggeredAbility) -> bool {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn land_entered_after_another_this_turn(&self, player: Player) -> bool {
+        self.state.players[player.index()].lands_entered_this_turn >= 2
+    }
+
     pub(super) fn record_entry_turn_facts(&mut self, events: &[ZoneChange]) {
         if !events
             .iter()

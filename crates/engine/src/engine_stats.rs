@@ -598,6 +598,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ChosenBasicLandTypeInAddition
                             | crate::cards::StaticAbilityFragment::ControlledLandsAllBasicTypes
                             | crate::cards::StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                            | crate::cards::StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
                             | crate::cards::StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
                             | crate::cards::StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                             | crate::cards::StaticAbilityFragment::NonbasicLandsEnterTapped

@@ -138,6 +138,7 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
                         matches!(cause, TriggerCause::LifeGain(_))
                     }
                     AdditionalTriggerScope::ControlledPermanentEntry
+                    | AdditionalTriggerScope::ControlledLandEntry
                     | AdditionalTriggerScope::ControlledLandOrSubtypeEntry(_) => {
                         matches!(cause, TriggerCause::Entry(_))
                     }
@@ -228,6 +229,17 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
                                 && query.attached(source, bearer.card)
                                 && query.equipped_death_multiplier_available(bearer.card, source)
                         })
+                    }
+                    AdditionalTriggerScope::ControlledLandEntry => {
+                        let TriggerCause::Entry(entrants) = cause else {
+                            unreachable!("entry trigger cause")
+                        };
+                        recipient.controller == object.controller
+                            && entrants.iter().any(|&entrant| {
+                                query.object(entrant.card).zone == Zone::Battlefield
+                                    && query.reference(entrant.card) == entrant
+                                    && query.kinds(entrant.card) & 2 != 0
+                            })
                     }
                     AdditionalTriggerScope::ControlledLandOrSubtypeEntry(subtype) => {
                         let TriggerCause::Entry(entrants) = cause else {
