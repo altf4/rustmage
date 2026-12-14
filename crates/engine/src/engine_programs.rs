@@ -13164,6 +13164,12 @@ impl Game {
                 Instruction::ProhibitBlocksThisTurn(players) => {
                     self.prohibit_blocks_this_turn(&item, players);
                 }
+                Instruction::ProhibitNonflyingBlocksThisTurn => {
+                    self.state
+                        .combat_rules
+                        .get_or_insert_with(Default::default)
+                        .nonflying_cannot_block_this_turn = true;
+                }
                 Instruction::ProhibitBlockerPowerAtMost { subject, maximum } => {
                     self.prohibit_blocker_power_at_most(&item, subject, maximum)
                 }

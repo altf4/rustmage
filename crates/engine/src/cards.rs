@@ -8588,6 +8588,8 @@ pub enum Instruction {
     ProhibitAttacksThisTurn(PlayerSet),
     /// Creatures controlled by these players can't block until cleanup.
     ProhibitBlocksThisTurn(PlayerSet),
+    /// Creatures without flying cannot block until cleanup.
+    ProhibitNonflyingBlocksThisTurn,
     /// Create the replacement-aware group, then register one departure clause
     /// if the exact original source is still on the battlefield.
     CreateTokensWithSourceDeparture {

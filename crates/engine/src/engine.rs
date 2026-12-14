@@ -5093,6 +5093,8 @@ pub struct Observation {
     pub require_opposing_attack_until_next_turn: Option<[usize; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cannot_block_this_turn: Option<[bool; 2]>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub nonflying_cannot_block_this_turn: bool,
     pub combat_damaged_players: Vec<combat_allocations::CombatDamagePlayerView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub player_combat_damage_this_turn: Option<PlayerCombatDamageView>,
@@ -14436,6 +14438,7 @@ impl Game {
             rules.player_attack_prohibitions = [0; 2];
             rules.cannot_attack_this_turn = [false; 2];
             rules.cannot_block_this_turn = [false; 2];
+            rules.nonflying_cannot_block_this_turn = false;
         }
         self.state.casting_prohibited = false;
         self.state.noncreature_casting_prohibited = false;
@@ -15713,6 +15716,10 @@ impl Game {
             cannot_block_this_turn: s.combat_rules.as_ref().and_then(|rules| {
                 (rules.cannot_block_this_turn != [false; 2]).then_some(rules.cannot_block_this_turn)
             }),
+            nonflying_cannot_block_this_turn: s
+                .combat_rules
+                .as_ref()
+                .is_some_and(|rules| rules.nonflying_cannot_block_this_turn),
             must_be_blocked: s
                 .combat_rules
                 .as_ref()

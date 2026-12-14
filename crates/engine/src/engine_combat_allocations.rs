@@ -66,6 +66,7 @@ pub(super) struct CombatRulesState {
     pub cannot_attack_this_turn: [bool; 2],
     /// Blocking prohibitions follow the defending creature's current controller.
     pub cannot_block_this_turn: [bool; 2],
+    pub nonflying_cannot_block_this_turn: bool,
     pub damaged_players: Vec<CombatDamagePlayerView>,
     pub player_damage_this_turn: PlayerCombatDamageView,
     excess: Option<ExcessDamage>,

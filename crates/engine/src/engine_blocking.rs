@@ -97,19 +97,19 @@ impl Game {
 
     pub(super) fn can_be_blocker(&self, id: CardId) -> bool {
         self.state.objects.get(id as usize).is_some_and(|b| {
+            let rules = self.state.combat_rules.as_ref();
             b.zone == Zone::Battlefield
                 && b.controller == self.state.active.other()
-                && !self
-                    .state
-                    .combat_rules
-                    .as_ref()
-                    .is_some_and(|rules| rules.cannot_block_this_turn[b.controller.index()])
+                && !rules.is_some_and(|rules| rules.cannot_block_this_turn[b.controller.index()])
                 && self.is_creature(id)
                 && self.current_kinds(id) & crate::cards::BATTLE_KIND == 0
                 && !b.tapped
-                && !self
-                    .keywords(id)
-                    .intersects(Keywords::CANT_BLOCK.union(Keywords::DECAYED))
+                && {
+                    let keywords = self.keywords(id);
+                    !keywords.intersects(Keywords::CANT_BLOCK.union(Keywords::DECAYED))
+                        && (!rules.is_some_and(|rules| rules.nonflying_cannot_block_this_turn)
+                            || keywords.contains(Keywords::FLYING))
+                }
                 && !self.combat_restricted(id, false)
         })
     }

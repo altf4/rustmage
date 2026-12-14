@@ -261,3 +261,114 @@ fn requirements_add_when_only_one_free_attack_fits_and_never_compel_a_tax() {
     assert!(low_score.state.attackers.is_empty());
     assert!(low_score.observe(player).attack_payment.is_none());
 }
+
+const NONFLYING_RESTRICTION: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ProhibitNonflyingBlocksThisTurn],
+    ),
+    ..CardRules::EMPTY
+};
+const GRANT_FLYING: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[Instruction::GrantKeywords {
+            subject: Subject::Targets,
+            keywords: Keywords::FLYING,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const REMOVE_FLYING: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[Instruction::RemoveKeywords {
+            subject: Subject::Targets,
+            keywords: Keywords::FLYING,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const REACH_CREATURE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    keywords: Keywords::REACH,
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn blocking_uses_live_flying_and_the_global_restriction_expires_at_cleanup() {
+    let _rules = fixture_rules::activate(&[
+        (named("Shock"), &NONFLYING_RESTRICTION),
+        (named("Opt"), &GRANT_FLYING),
+        (named("Unsummon"), &REMOVE_FLYING),
+        (named("Grizzly Bears"), &REACH_CREATURE),
+    ]);
+    let player = Player::P1;
+    let defender = player.other();
+    let mut game = scenario(player);
+    let attacker = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let reach = put(&mut game, defender, "Grizzly Bears", Zone::Battlefield);
+    let grounded = put(&mut game, defender, "Bear Cub", Zone::Battlefield);
+    let gaining_flying = put(&mut game, defender, "Bear Cub", Zone::Battlefield);
+    let losing_flying = put(&mut game, defender, "Spectral Sailor", Zone::Battlefield);
+    let spell = put(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert!(game.observe(defender).nonflying_cannot_block_this_turn);
+
+    let late_flyer = put(&mut game, defender, "Healer's Hawk", Zone::Battlefield);
+    let flight = put(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, flight, Some(Target::Card(gaining_flying)));
+    settle(&mut game);
+    let grounded_spell = put(&mut game, player, "Unsummon", Zone::Hand);
+    cast(&mut game, grounded_spell, Some(Target::Card(losing_flying)));
+    settle(&mut game);
+    attackers(&mut game, player);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    assert_eq!(game.state.pending, Pending::Blockers);
+
+    let block = |blocker| Action::Block { blocker, attacker };
+    for blocker in [grounded, losing_flying, reach] {
+        reject(&mut game, block(blocker));
+    }
+    assert!(game.legal_actions().contains(&block(late_flyer)));
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == block(gaining_flying))
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(defender, game.revision(), index)
+        .unwrap();
+    act(&mut game, block(gaining_flying));
+    assert_eq!(game.snapshot(), indexed.snapshot());
+
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, Action::FinishBlockers);
+    indexed.begin_step(Step::End);
+    pass_pair(&mut indexed);
+    assert!(!indexed.observe(defender).nonflying_cannot_block_this_turn);
+    let next_attacker = put(&mut indexed, defender, "Hill Giant", Zone::Battlefield);
+    let next_blocker = put(&mut indexed, player, "Bear Cub", Zone::Battlefield);
+    attackers(&mut indexed, defender);
+    act(
+        &mut indexed,
+        Action::Attack {
+            card: next_attacker,
+        },
+    );
+    act(&mut indexed, Action::FinishAttackers);
+    pass_pair(&mut indexed);
+    act(
+        &mut indexed,
+        Action::Block {
+            attacker: next_attacker,
+            blocker: next_blocker,
+        },
+    );
+}
