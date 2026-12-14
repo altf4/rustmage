@@ -48,14 +48,16 @@ fn a_journey_can_bring_its_front_face_back_and_its_oracle_uses_one_mana_for_a_re
     until(&mut g, |g| {
         matches!(g.state.pending, Pending::ResolutionCasts { .. })
     });
-    for player in [p, p.other()] {
+    for viewer in [p, p.other()] {
+        let seen = g.observe(viewer).last_library_reveal.unwrap().revealed;
+        assert_eq!(seen.card, g.object_view(top).card);
         assert_eq!(
-            g.observe(player)
-                .last_library_reveal
-                .unwrap()
-                .revealed
-                .object,
-            g.object_ref(top)
+            seen.object,
+            if viewer == p {
+                g.object_ref(top)
+            } else {
+                RevealedLibraryCard::FACE_ONLY
+            }
         );
     }
     let mut decline = g.clone();

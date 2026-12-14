@@ -765,9 +765,22 @@ fn a_bottom_only_choice_shares_the_top_draw_with_its_actual_witnesses() {
             (player, !uninspected),
             (opponent, controlled && !uninspected),
         ] {
+            let exact = game.object_ref(first);
             assert_eq!(
-                game.observe(viewer).known_library_top[player.index()].map(|top| top.object),
-                witnessed.then(|| game.object_ref(first))
+                game.visible_library_top(viewer, player),
+                witnessed.then_some(exact)
+            );
+            assert_eq!(
+                game.observe(viewer).known_library_top[player.index()]
+                    .map(|top| (top.object, top.card)),
+                witnessed.then_some((
+                    if viewer == player {
+                        exact
+                    } else {
+                        RevealedLibraryCard::FACE_ONLY
+                    },
+                    Card::Island
+                ))
             );
         }
 

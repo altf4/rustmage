@@ -69,12 +69,18 @@ fn thought_thief_privately_keeps_or_buries_the_top_of_either_players_library() {
         act(&mut kept, Action::FinishLibrarySelection);
         settle(&mut kept);
         assert_eq!(kept.state.players[owner.index()].library.last(), Some(&top));
+        assert_eq!(kept.visible_library_top(p, owner), Some(exact));
+        let seen = kept.observe(p).known_library_top[owner.index()].unwrap();
+        assert_eq!(seen.card, game.object_view(top).card);
         assert_eq!(
-            kept.observe(p).known_library_top[owner.index()]
-                .unwrap()
-                .object,
-            exact
+            seen.object,
+            if p == owner {
+                exact
+            } else {
+                RevealedLibraryCard::FACE_ONLY
+            }
         );
+        assert_eq!(kept.visible_library_top(p.other(), owner), None);
         assert!(kept.observe(p.other()).known_library_top[owner.index()].is_none());
 
         let before = game.state.players[owner.index()].library.len();
