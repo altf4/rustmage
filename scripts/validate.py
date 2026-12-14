@@ -170,11 +170,17 @@ def main(argv=None):
     native_compile_timeout = 6000 if windows else 3300 if sys.platform == 'darwin' else 2100
     # On Linux test-artifact run 49134841581, common targets ran 37% slower
     # than on the previous runner. The complete suite projected about 1,550s.
-    # The 180s per-case deadline is independent of the aggregate budget.
     # Local release validation with Zendikar reached 900s after 9,352 passes
     # while the remaining integration executables were still pending.
+    native_case_timeout = 180
     native_suite_timeout = 1200
-    if windows or (sys.platform == 'linux' and args.test_artifacts):
+    if windows and args.test_artifacts:
+        # On Windows run 49220357113, common complete-game targets ran about
+        # 55% slower than on the preceding runner. DMU reached 180s after
+        # replaying 17 of 20 games. Allow for that variation across the suite.
+        native_case_timeout = 240
+        native_suite_timeout = 2700
+    elif windows or (sys.platform == 'linux' and args.test_artifacts):
         native_suite_timeout = 1800
     elif sys.platform == 'darwin' and args.test_artifacts:
         # Test-artifact run 49181547537 reached 1,200s in the last three
@@ -192,7 +198,8 @@ def main(argv=None):
          1500 if windows else 600),
         ('native assurance', [sys.executable, 'scripts/run_native_tests.py',
                               '--target-dir', str(target), '--report', str(report_dir/'native.json'),
-                              '--test-timeout', '180', '--suite-timeout', str(native_suite_timeout),
+                              '--test-timeout', str(native_case_timeout),
+                              '--suite-timeout', str(native_suite_timeout),
                               '--compile-timeout', str(native_compile_timeout)]
                              + (['--retire-binaries'] if args.retire_native_binaries else []),
          native_compile_timeout + native_suite_timeout + 20),
