@@ -86,7 +86,21 @@ fn felidar_retreat_resolves_either_landfall_mode_and_only_rewards_its_controller
     let enemy = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
     let land = put(&mut game, P, "Plains", Zone::Hand);
     act(&mut game, Action::PlayLand { card: land });
-    passes(&mut game);
+    for _ in 0..2 {
+        if matches!(game.state.pending, Pending::Modes { .. }) {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    assert_eq!(game.actor(), Some(P));
+    assert!(
+        game.legal_actions()
+            .contains(&Action::ChooseMode { mode: 0 })
+    );
+    assert!(
+        game.legal_actions()
+            .contains(&Action::ChooseMode { mode: 1 })
+    );
     let mut cat_branch = game.clone();
     act(&mut cat_branch, Action::ChooseMode { mode: 0 });
     settle(&mut cat_branch);
