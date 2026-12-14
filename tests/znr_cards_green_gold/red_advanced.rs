@@ -584,6 +584,7 @@ fn sizzling_barrage_requires_a_committed_block_by_the_exact_creature() {
     advance(&mut game, Step::Blockers);
     act(&mut game, Action::Block { attacker, blocker });
     act(&mut game, Action::FinishBlockers);
+    game.state.players[p.index()].mana = [0, 0, 0, 1, 0, 1];
     act(&mut game, Action::AnnounceCast { card: spell });
     reject(&mut game, target(idle));
     act(&mut game, target(blocker));
@@ -659,7 +660,9 @@ fn valakut_awakening_draws_one_plus_number_bottomed_including_zero() {
     act(&mut zero, Action::FinishEffectChoice);
     assert_eq!(zero.state.players[p.index()].cards_drawn_this_turn, 1);
     for card in [first, second] {
-        let pick = object_choice(&game, card);
+        let pick = Action::BottomHandCard {
+            object: game.object_ref(card),
+        };
         act(&mut game, pick);
     }
     if game.legal_actions().contains(&Action::FinishEffectChoice) {

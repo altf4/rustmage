@@ -466,7 +466,9 @@ fn reclaim_the_wastes_and_roiling_regrowth_search_for_only_basic_lands() {
         assert!(game.on_battlefield(land));
         pass_pair(&mut game);
         if regrowth {
-            let sacrifice = choose_object(&game, land);
+            let sacrifice = Action::Sacrifice {
+                object: game.object_ref(land),
+            };
             act(&mut game, sacrifice);
             assert_eq!(game.object_view(land).zone, Zone::Graveyard);
         }
