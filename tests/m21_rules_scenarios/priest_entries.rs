@@ -117,6 +117,7 @@ fn priest_distinguishes_uncast_returns_casts_and_permanent_spell_copies() {
     // A discard replacement can create an uncast entry effect too.
     let baloth = put(&mut game, player, "Obstinate Baloth", Zone::Hand);
     game.discard_batch_caused(&[baloth], None, Some(player.other()));
+    assert!(!game.advance_entries());
     game.prepare_triggers();
     settle(&mut game);
     assert_eq!(game.object_view(baloth).zone, Zone::Exile);

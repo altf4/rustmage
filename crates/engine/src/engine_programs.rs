@@ -18277,7 +18277,7 @@ impl Game {
                         instruction,
                         Instruction::GrantControlledCreatureSelfAbilityUntilEndOfTurn(_)
                     ) {
-                        self.player_creature_recipients(PlayerSet::CastingPlayer, &item)
+                        self.player_creature_recipients(PlayerSet::Controller, &item)
                     } else {
                         self.keyword_subjects(&item, Subject::Targets)
                     };
