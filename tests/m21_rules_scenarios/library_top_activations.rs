@@ -122,7 +122,8 @@ fn revealed_kindred_top_supplies_activated_abilities_to_the_exact_recipient() {
 
     let mana = inherited(&game, source, 0);
     assert_eq!(mana.donor, game.object_ref(top));
-    reject(&mut game, announce_ability(inherited(&game, source, 2)));
+    let private_donor = inherited(&game, source, 2);
+    reject(&mut game, announce_ability(private_donor));
     act(
         &mut game,
         Action::AnnounceInheritedMana {
