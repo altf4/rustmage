@@ -3,15 +3,6 @@ use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::StaticAbilityFragment;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl TriggerCondition {
-    pub(super) fn is_growth_damage_event(self) -> bool {
-        matches!(
-            self,
-            Self::SourceDealtCombatDamage | Self::SourceCombatDamagePlayerOrPlaneswalker
-        )
-    }
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn visit_source_grants(
         &self,

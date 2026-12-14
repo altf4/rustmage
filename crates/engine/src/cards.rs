@@ -10195,7 +10195,9 @@ impl PlayerCounterKind {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(crate) const BATTLE_KIND: u16 = 256;
 
-pub(crate) const PERMANENT_KINDS: u16 = 1 | 2 | 16 | 32 | 64 | BATTLE_KIND;
+pub(crate) const PLANESWALKER_KIND: u16 = 64;
+
+pub(crate) const PERMANENT_KINDS: u16 = 1 | 2 | 16 | 32 | PLANESWALKER_KIND | BATTLE_KIND;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]

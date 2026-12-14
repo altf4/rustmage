@@ -14909,7 +14909,7 @@ impl Game {
         self.refresh_excess_threshold(events);
         self.source_damage_triggers(events);
         self.opposing_damage_to_you_or_permanent_triggers(events);
-        self.source_combat_damage_player_or_battle_triggers(events);
+        self.source_combat_damage_recipient_triggers(events);
         self.attached_combat_damage_player_or_battle_triggers(events);
         self.controlled_spell_target_damage_triggers(events);
         self.controlled_spell_damage_triggers(events);
