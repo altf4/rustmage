@@ -544,7 +544,7 @@ const VARIABLE: CardRules = CardRules {
             base: &TargetRule::Object {
                 zone: TargetZone::Battlefield,
                 kinds: 16,
-                relation: 0,
+                relation: -1,
                 other: false,
                 nonland: false,
                 tapped: false,
