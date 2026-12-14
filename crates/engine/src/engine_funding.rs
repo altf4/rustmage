@@ -2860,7 +2860,9 @@ impl<'g> FundingState<'g> {
                         0,
                         None,
                         wait_for_sacrifice,
-                        |cost| cost,
+                        |cost| {
+                            cast_origins::PaymentRequirements::new(cost.colored, cost.generic)
+                        },
                         |payment, deferred| {
                             if deferred_only.is_some_and(|only| only != deferred.is_some()) {
                                 return;
@@ -2964,7 +2966,9 @@ impl<'g> FundingState<'g> {
                         0,
                         None,
                         false,
-                        |cost| cost,
+                        |cost| {
+                            cast_origins::PaymentRequirements::new(cost.colored, cost.generic)
+                        },
                         |payment, deferred| {
                             if deferred_only.is_some_and(|only| only != deferred.is_some()) {
                                 return;
@@ -8410,7 +8414,7 @@ impl Game {
                 .available_mana(player, mana_lots::Purpose::Other)
                 .map(u128::from);
             let remaining = request.remaining_mana();
-            let payable = |generic, masks| {
+            let payable = |generic, masks: &[u64; 32]| {
                 convoke::payable_in(
                     self,
                     player,

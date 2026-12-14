@@ -577,7 +577,7 @@ pub(super) struct PaymentRequirements {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl PaymentRequirements {
-    fn new(required: Mana, generic: u32) -> Self {
+    pub(super) fn new(required: Mana, generic: u32) -> Self {
         Self {
             required,
             generic: u64::from(generic),
