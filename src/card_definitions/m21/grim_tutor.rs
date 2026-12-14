@@ -1,1 +1,16 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::SearchRequired(SearchSpec {
+                filter: SearchFilter::Any,
+                maximum: 1,
+                destination: SearchDestination::Hand,
+                tapped: false,
+                reveal: false,
+            }),
+            Instruction::LoseLife(PlayerSet::Controller, 3),
+        ],
+    ),
+    ..CardRules::EMPTY
+};

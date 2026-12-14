@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_b.rs",
+  "rules_tests": "tests/m21_cards_b/mechanics.rs",
   "scryfall_reference": {
     "scryfall_id": "3dc48b87-62cb-48f6-8979-e6fb98717b52",
     "set": "m21",

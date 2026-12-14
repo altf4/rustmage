@@ -1,27 +1,7 @@
-use crate::flows::{announce_activation, apply_raw_and_index, attack, choose_targets, resolve};
+use crate::flows::{apply_raw_and_index, attack, choose_targets, resolve};
 use crate::support::*;
+use crate::{activate, cast_named, next_turn};
 use rustmage_core::{cards::*, engine::*};
-
-fn cast_named(game: &mut Game, name: &str, target: Option<Target>) -> CardId {
-    let card = put(game, game.actor().unwrap(), name, Zone::Hand);
-    cast(game, card, target);
-    card
-}
-
-fn activate(game: &mut Game, card: CardId, targets: &[Target]) {
-    announce_activation(game, card, 0);
-    choose_targets(game, targets);
-    if matches!(game.state.pending, Pending::PayCosts { .. }) {
-        pay(game);
-    }
-    resolve(game);
-}
-
-fn next_turn(game: &mut Game) {
-    game.state.step = Step::End;
-    act(game, Action::Pass);
-    act(game, Action::Pass);
-}
 
 #[test]
 fn fetid_imp_and_the_repeatable_pumps_grant_exact_temporary_changes() {
