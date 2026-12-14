@@ -453,6 +453,7 @@ fn chronicler_finds_printed_kicker_and_committed_kicker_makes_it_loot_or_falcone
     assert!(game.observe(player.other()).library_selection.is_none());
     reject(&mut game, Action::SelectLibrary { card: bad });
     act(&mut game, Action::SelectLibrary { card: good });
+    act(&mut game, Action::FinishLibrarySelection);
     settle(&mut game);
     assert_eq!(game.object_view(good).zone, Zone::Hand);
     assert!(

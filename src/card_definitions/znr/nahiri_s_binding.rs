@@ -1,3 +1,10 @@
+const COMBAT: CombatRestriction = CombatRestriction {
+    subject: Subject::Attached,
+    attack: true,
+    block: true,
+    unless: None,
+};
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(object(1 | 64))),
     aura: Some(AuraSpec {
@@ -15,17 +22,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CombatRestriction(
-                0,
-                CombatRestriction {
-                    subject: Subject::Attached,
-                    attack: true,
-                    block: true,
-                    unless: None,
-                },
-            ),
+            StaticAbilityFragment::CombatRestriction(0, COMBAT),
             StaticAbilityFragment::AttachedActivationsProhibited,
         ],
     }],
+    extras: &CardExtras {
+        combat_restriction: Some(COMBAT),
+        ..CardExtras::EMPTY
+    },
     ..CardRules::EMPTY
 };

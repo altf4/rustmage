@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::AddMana(ManaProduction::Fixed([
-            1, 0, 0, 0, 0, 0,
+            0, 1, 0, 0, 0, 0,
         ]))],
         sorcery: false,
         once_per_turn: false,

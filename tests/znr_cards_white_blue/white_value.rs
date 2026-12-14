@@ -314,6 +314,7 @@ fn stampede_banneret_and_felidar_have_separate_group_and_landfall_bonuses() {
     settle(&mut game);
     assert_eq!(stats(&game, felidar), (5, 6));
     assert_eq!(stats(&game, banneret), (3, 4));
+    game.state.objects[land as usize].tapped = true;
     game.state.players[player.index()].mana = [1, 0, 0, 0, 0, 3];
     reject(&mut game, activate(banneret));
     game.state.players[player.index()].mana = [1, 0, 0, 0, 0, 4];
@@ -435,6 +436,8 @@ fn binding_disables_mana_and_loyalty_actions_while_lynx_recounts_its_controller_
         reject(&mut game, activate(subject));
         if name == "Llanowar Elves" {
             reject(&mut game, Action::TapMana { card: subject });
+            assert!(game.combat_restricted(subject, true));
+            assert!(game.combat_restricted(subject, false));
             until(&mut game, |g| g.state.pending == Pending::Attackers);
             reject(&mut game, Action::Attack { card: subject });
         }
@@ -504,6 +507,7 @@ fn tactics_and_tactician_distinguish_a_declared_warrior_and_a_benched_creature()
             game.counter_count(tactician, CounterKind::PlusOne),
             u64::from(companion_attacks)
         );
+        game.state.players[player.index()].mana = [1, 0, 0, 0, 0, 0];
         act(&mut game, Action::AnnounceCast { card: tactics });
         reject(&mut game, target(cleric));
         act(&mut game, target(tactician));
@@ -738,6 +742,7 @@ fn tazri_uses_distinct_party_members_then_offers_a_private_restricted_top_window
     assert_eq!(decline.object_view(cleric).zone, Zone::Library);
     act(&mut game, Action::SelectLibrary { card: cleric });
     act(&mut game, Action::SelectLibrary { card: changeling });
+    act(&mut game, Action::FinishLibrarySelection);
     settle(&mut game);
     assert_eq!(game.object_view(cleric).zone, Zone::Hand);
     assert_eq!(game.object_view(changeling).zone, Zone::Hand);
