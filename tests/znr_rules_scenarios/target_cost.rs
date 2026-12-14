@@ -287,6 +287,8 @@ fn a_graveyard_cast_leaves_before_its_target_controllers_cards_are_counted() {
         object: root.object_ref(spell),
         permission: grant,
         face: CastFace::Normal,
+        method: CastMethod::Normal,
+        flash_surcharge: false,
     };
     root.state.players[p.index()].mana = [0, 3, 0, 0, 0, 1];
     reject(&mut root, route.clone());
