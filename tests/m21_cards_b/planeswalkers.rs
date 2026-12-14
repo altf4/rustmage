@@ -99,7 +99,8 @@ fn scrounger_offers_untargeted_loyalty_on_an_opponents_end_step_after_a_death() 
     for walker in [own, wrong, foreign] {
         game.add_counter(walker, CounterKind::Loyalty, 4);
     }
-    game.state.objects[own as usize].gained_keywords = Keywords::SHROUD;
+    game.state.objects[own as usize].gained_keywords =
+        Keywords::protection_from_color(ChoiceColor::Black);
     let victim = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
     let mut no_death = game.clone();
     start_step(&mut no_death, Step::End);
