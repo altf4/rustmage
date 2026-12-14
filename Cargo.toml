@@ -251,6 +251,10 @@ name = "khm_rules_scenarios"
 path = "tests/khm_rules_scenarios/main.rs"
 
 [[test]]
+name = "m21_rules_scenarios"
+path = "tests/m21_rules_scenarios/main.rs"
+
+[[test]]
 name = "lci_complete_games"
 path = "tests/lci_complete_games.rs"
 
