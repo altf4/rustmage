@@ -4,7 +4,7 @@
   "oracle_id": "afedce7b-0e18-40ad-a26a-1933fddb560d",
   "facts_sha256": "cd956506434e19d43ab9c7323749f0c4453a4bd93b6a971456a7efced4d1db66",
   "physical_metadata_sha256": "d5b72ada8eca36cd422e2a3509447b0765dc88704565b045b47c95b8aae93b7c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AkoumWarrior.java",
   "java_sha256": "b5ea32c7c3fad85559f57e0dfab8ee6f8b769e47d9e3c9fc0200c7eaa15e80ba",

@@ -4,7 +4,7 @@
   "oracle_id": "ccaeabe1-42fa-4f29-bf80-d9b73498eec6",
   "facts_sha256": "882be03604f5ac6b073ec557f9b7cecd746adf10595ea8444095db0bdd278a4e",
   "physical_metadata_sha256": "8f145d245f28d26ff38521391575c211a2ec1f9ac345bbf495521570d53685ac",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScionOfTheSwarm.java",
   "java_sha256": "00b492b2190841583bc898695ee26b48044fddf2f8e7837587edf543d37a41f3",

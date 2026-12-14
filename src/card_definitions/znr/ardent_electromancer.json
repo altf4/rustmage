@@ -4,7 +4,7 @@
   "oracle_id": "43827acb-70cf-44a3-8560-e9f7330c835e",
   "facts_sha256": "4f8fb51fe58c26dfeb6a0460cb662cc22e710ba81c6ba310ace8328d560e7816",
   "physical_metadata_sha256": "efce9510d55e666f6ed51ad76ca5cf607fe9c52c5c2c540fd682a8c9595afac8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArdentElectromancer.java",
   "java_sha256": "b50cfffb0a1e0ac986ed86fa912a5bbd2a87d6f8d6fff450be53717675d7d99b",

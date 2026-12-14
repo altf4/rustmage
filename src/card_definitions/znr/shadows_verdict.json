@@ -4,7 +4,7 @@
   "oracle_id": "83e99691-bc25-4b3e-b828-670ef2027592",
   "facts_sha256": "aa4e9418c24c07cd3618df533106ebc517aec43cc5f7dc3b079c24a85bc943b9",
   "physical_metadata_sha256": "04c9c65b40e0b80e7f37769b69fb76295c6e4920d499e8bcd2909fc33b98bffd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShadowsVerdict.java",
   "java_sha256": "24d5c05894561eb9e8205b77ebc70e5a29d5ae12385e70ed3a4ab388fa3ca623",

@@ -4,7 +4,7 @@
   "oracle_id": "05074b68-6b31-4f9f-b3ec-bffe3e7eab47",
   "facts_sha256": "56b7176ffcbfc3e3792a636096ebfd64ef8ed1966da319e86d989b32ecd628b7",
   "physical_metadata_sha256": "c6f1c4537a3bec3a27501f3194e923ed9beb011a6248cc7780315ca0e4e10398",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AkoumHellhound.java",
   "java_sha256": "f61a0bb3e95f70604b5dfaccf78e1a6ec425f3cb8da73ce22c4f1d8081bdb915",

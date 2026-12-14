@@ -4,7 +4,7 @@
   "oracle_id": "615927c2-3fb0-4e64-a1a7-55fb56de1423",
   "facts_sha256": "882f2ecf8626253a463ad135a585e0e72f68ce6b1ca03cf74207bff29e64cec8",
   "physical_metadata_sha256": "68d5708b1cff098b16877f8dd47b964f7ef0c650dd9b43d5a902d4a8561b2bab",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SoulShatter.java",
   "java_sha256": "9873c19b9a43dde8d0b83341fadfce35dfe786911a66b0dbd4bca38803e14138",

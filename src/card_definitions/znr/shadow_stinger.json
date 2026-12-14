@@ -4,7 +4,7 @@
   "oracle_id": "214562b1-fdf0-4d5d-93f0-594b31b80bb3",
   "facts_sha256": "123c43890e08c24b4ed4086137842f54214dc83991c4a3eacbd40f41b9b6b766",
   "physical_metadata_sha256": "68ca43e1315f86f5dd2d63c740cffa2ed841aeb7f7ec00e3af2a5ec658698047",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShadowStinger.java",
   "java_sha256": "dc16b3da792b6deae712b1ed5648e5548938456d9a9c1f9be6f5dbe54931e8a1",

@@ -4,7 +4,7 @@
   "oracle_id": "d3168d01-12ea-4a93-9519-82a3544b5bf6",
   "facts_sha256": "a42e6b648b0b8cb34115fb4d5b3a9814df803321ccc771db65330caa4b6d95da",
   "physical_metadata_sha256": "cb44386f60819cc06c68b25731d0d440c7d4e0a8b821124596c758dbf84e9c6f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NimanaSkitterSneak.java",
   "java_sha256": "cdc9016017b7bf3242f1ab9b8b806d6912f3e16c9e20df80eb1cb2d7941773e8",

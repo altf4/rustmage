@@ -4,7 +4,7 @@
   "oracle_id": "517be4da-9aa0-4a83-a559-962df0450f2c",
   "facts_sha256": "bc49d39cc8eb16ba13752ff90017e070cd9d81595f5764d1ba639a643df63a74",
   "physical_metadata_sha256": "d0b5f3525393597510f63ab9b8e37a31ca8cdcccfb1035b8dfdbf1537f9a3890",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OblivionsHunger.java",
   "java_sha256": "fbf1aeb6c1f44e6d9d722ba91ffadcb3eb2281352d6647847ecea0c424f458c2",

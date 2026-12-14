@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "b4274f6bcb40dd93bce387189cd0b240227847bc09c477801c0128b5b9113398",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZofConsumption.java",
   "java_sha256": "0986617205bdd8b597788f6aa0326b908dfb3f3ad87b68776a58a488301b377d",

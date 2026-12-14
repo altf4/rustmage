@@ -4,7 +4,7 @@
   "oracle_id": "27a66362-f2f5-4d46-9faf-a73752753304",
   "facts_sha256": "fe21274b18045d0090c01924094267ebcee65851187ef181e07abed65098bb11",
   "physical_metadata_sha256": "7a6719f6e34d7148eda2e7fccdb1fb91074dc7587582bc5b5b3f50061fed5c46",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NimanaSkydancer.java",
   "java_sha256": "84441fa5462e2cfb17626eadaad7c18cdc5863cf450c7cde6320ef01b91a0215",

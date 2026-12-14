@@ -4,7 +4,7 @@
   "oracle_id": "955abada-aba2-41c2-96ff-58e3679ad7e5",
   "facts_sha256": "8555175548f4c6215d708e24d2aa2ddd886c85a2dfefb8f5c08d6ffb9b971d3b",
   "physical_metadata_sha256": "0ff470ce4c04f2f3179b3ee7adf615b87221402b04bc647e2f400f23517eeb42",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TaboraxHopesDemise.java",
   "java_sha256": "97c31ad6a74d300c572f3c82a973c429a993ba178984f000ca20c0a652863c58",

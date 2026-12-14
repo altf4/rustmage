@@ -4,7 +4,7 @@
   "oracle_id": "0a88d1b1-ac3c-41da-b3f5-b689af0e45d7",
   "facts_sha256": "0c8ac03481cd9aea71115954d81b4be6cbb37956ba62de0d9ccb3132a13fe918",
   "physical_metadata_sha256": "74210643dec5aecaa842425781dee550d9801c7b028116da0c6cc66aa31c4aaa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MindDrain.java",
   "java_sha256": "be852fa5eeefd7fe2c47cb7cb9836f584ca8a9a6170dd56474cd68214146ff03",

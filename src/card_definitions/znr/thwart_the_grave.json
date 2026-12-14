@@ -4,7 +4,7 @@
   "oracle_id": "b545e26f-2034-409c-80cc-51b72e75e6e4",
   "facts_sha256": "829fd595639eb147408b7d343c44f1f537a3936c512cd6bd7cd0220ba7b9f904",
   "physical_metadata_sha256": "9b87b5df2110cc73bfedfba1eea7aa7caa8d8a22c727ec5b90b74e3f0d0f5512",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThwartTheGrave.java",
   "java_sha256": "9f0a59d70df3397ab7ca99ddfe01db32fdf747b801095b54da9f18df4358f916",

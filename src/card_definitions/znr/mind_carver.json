@@ -4,7 +4,7 @@
   "oracle_id": "65d6eae4-4318-4dbe-af7a-9f57bb587605",
   "facts_sha256": "c376a9772ad1205d4dff262d69755d2ea96de622724e609b558282e10dcf5043",
   "physical_metadata_sha256": "52f8bb95aa93b728c03b630e941055f521eaddc03e1dae20814a24d9907db87b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MindCarver.java",
   "java_sha256": "56f84eb15fc863c653a509ca8ba25132d9e2c02dab1064a53ab6972f596382cc",

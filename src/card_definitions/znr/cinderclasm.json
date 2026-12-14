@@ -4,7 +4,7 @@
   "oracle_id": "d7b49bee-2cb0-48e1-91c1-1e150a0da6ed",
   "facts_sha256": "7ce52cc81255064e6df8074fe47c1feccdfc7fcc6f06e30e1160642c7e562398",
   "physical_metadata_sha256": "c2503a00070a2960a0b91f188c0e541f5dac9f72169c74814d78afbcdde03fb1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/Cinderclasm.java",
   "java_sha256": "bd1141636df62bf6f11d8b530b6c60ae2e88a070176820d53cfb8528ad0a05cd",

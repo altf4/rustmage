@@ -20,15 +20,18 @@ const THRESHOLD_BONUS: ScalingModifier = ScalingModifier {
     },
 };
 
+const THRESHOLD_ABILITY: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 1,
+    first_layer: AbilityLayer::Modify,
+    fragments: &[StaticAbilityFragment::ScalingModifier(0, THRESHOLD_BONUS)],
+}];
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::MENACE,
-    static_groups: &[StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(1, THRESHOLD_BONUS)],
-    }],
+    static_groups: THRESHOLD_ABILITY,
     extras: &CardExtras {
+        static_ability_groups: THRESHOLD_ABILITY,
         scaling_modifiers: &[THRESHOLD_BONUS],
         ..CardExtras::EMPTY
     },

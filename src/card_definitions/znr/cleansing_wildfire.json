@@ -4,7 +4,7 @@
   "oracle_id": "993b92f4-4160-4171-9e67-90dc935030fe",
   "facts_sha256": "84933a6ba8239f8d2db7ecc543332bdb50fc49b053106a0fbeea74ddc351f45d",
   "physical_metadata_sha256": "14571e8c8a8d7266f1b59c1e63f1577a18d145f0f3dcba97b8afc7e050567635",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CleansingWildfire.java",
   "java_sha256": "ed77fdcf5bcf10c3d4a375e1603f84bf8add4c672f8967cbcb1014aaf5bfd4a3",

@@ -4,7 +4,7 @@
   "oracle_id": "b0fd6889-20b4-439b-aa97-2e90aca1675a",
   "facts_sha256": "6b8f0d3aca215c86b1f6575690a50dfbc7963aca480979cec6cc02b339e048ba",
   "physical_metadata_sha256": "db79599bfa6c0535f8424ec8165328406b0da7dcbcf1e36ede2c4db9b98777cd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PelakkaPredation.java",
   "java_sha256": "6cdae07ec63d2d7d8b0a774f7e64ef855dc94da06b336ae8e607132aab49ca89",

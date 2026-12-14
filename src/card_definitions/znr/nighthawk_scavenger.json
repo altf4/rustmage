@@ -4,7 +4,7 @@
   "oracle_id": "379ed4ec-8f2e-448b-9ed2-a3181e2f877e",
   "facts_sha256": "4b7c47c6c94f41426afbb131ef38a182760de91a71a0b261eb23a804f9eed273",
   "physical_metadata_sha256": "9103a9be129e41a4ead59360c91c2b918403dbb44174d250301c7d08a692eec9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NighthawkScavenger.java",
   "java_sha256": "e4fd9d31ad2777d21043f3b6f2142543e2163c3a7c31fb2e2e169ff6b9998350",

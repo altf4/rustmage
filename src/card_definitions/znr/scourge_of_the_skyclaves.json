@@ -4,7 +4,7 @@
   "oracle_id": "c6dfc91f-bfac-40c2-99e5-0cec981f7f1f",
   "facts_sha256": "f89d186e99da0e582020ca27bd409c2d2afeb682baafadbbe95ccbc6fda6bb24",
   "physical_metadata_sha256": "f0d7b293ea5c43aeeadf2fb0780607d7568bbf84105727bd2bbb68cef6abd9ff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScourgeOfTheSkyclaves.java",
   "java_sha256": "f9b22582061d23064795037df5069df7e74005e6f17934ef6e4bcb1b440d0ad0",
