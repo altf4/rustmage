@@ -9310,6 +9310,14 @@ pub enum StatValue {
     AttachedPermanentHasSubtype(&'static str),
     AttachedPermanentHasColor(ChoiceColor),
     OtherAttackingCreatureCount,
+    /// Current controlled creatures with this keyword.
+    ControlledCreatureKeywordCount(Keywords),
+    /// Current controlled creatures meeting the power threshold.
+    ControlledCreaturePowerAtLeast { minimum: i32, other: bool },
+    /// Greatest nonnegative power among creature cards in the player's graveyard.
+    GreatestCreatureCardPowerInGraveyard,
+    /// One if two controlled nonland, nontoken permanents have a name in common.
+    ControlledNonlandNontokenSharedName,
     /// Another permanent of this creature type entered under this controller.
     OtherSubtypeEnteredThisTurn(&'static str),
     CreatureEntriesThisTurn {
