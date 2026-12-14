@@ -243,3 +243,88 @@ fn an_entry_choice_can_clear_the_reveal_journal_before_the_singleton_is_known() 
         Some(game.object_ref(island))
     );
 }
+
+#[test]
+fn a_live_reveal_shows_each_separate_draw_and_only_the_original_top_of_a_batch() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let snoop = Card::from_name("Conspicuous Snoop").unwrap();
+    let _rules = fixture_rules::activate(&[(snoop, &CONTINUOUS_REVEAL)]);
+    let mut root = scenario(player);
+    let [fourth, third, second, top] = ["Swamp", "Island", "Mountain", "Plains"]
+        .map(|name| put(&mut root, player, name, Zone::Library));
+    let provider = spawn(&mut root, player, snoop, Zone::Battlefield);
+    put(
+        &mut root,
+        player,
+        "Lier, Disciple of the Drowned",
+        Zone::Battlefield,
+    );
+    assert_eq!(
+        known_top(&root, opponent, player),
+        Some(root.object_ref(top))
+    );
+
+    for simultaneous in [false, true] {
+        let mut game = root.clone();
+        if simultaneous {
+            let spell = put(&mut game, player, "See the Truth", Zone::Graveyard);
+            act(
+                &mut game,
+                Action::AnnounceGrantedFlashback {
+                    card: spell,
+                    flash_surcharge: false,
+                },
+            );
+            pay(&mut game);
+        } else {
+            let spell = put(&mut game, player, "Divination", Zone::Hand);
+            cast(&mut game, spell, None);
+        }
+        act(&mut game, Action::Pass);
+        let actor = game.actor().unwrap();
+        let action = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == Action::Pass)
+            .unwrap();
+        let snapshot = game.snapshot();
+        let mut indexed = game.clone();
+        indexed.apply_index(actor, game.revision(), action).unwrap();
+        act(&mut game, Action::Pass);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&snapshot).unwrap();
+        act(&mut indexed, Action::Pass);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        settle(&mut game);
+
+        let view = game.observe(opponent);
+        for card in [top, second] {
+            assert_eq!(game.object_view(card).zone, Zone::Hand);
+        }
+        assert!(view.known_hand.contains(&game.object_ref(top)));
+        assert_eq!(
+            view.known_hand.contains(&game.object_ref(second)),
+            !simultaneous
+        );
+        assert!(!view.known_hand.contains(&game.object_ref(third)));
+        assert_eq!(
+            game.object_view(third).zone,
+            if simultaneous {
+                Zone::Hand
+            } else {
+                Zone::Library
+            }
+        );
+        let next = if simultaneous { fourth } else { third };
+        assert_eq!(
+            known_top(&game, opponent, player),
+            Some(game.object_ref(next))
+        );
+        assert_eq!(game.object_view(provider).zone, Zone::Battlefield);
+        assert_eq!(
+            game.state.players[player.index()].cards_drawn_this_turn,
+            if simultaneous { 0 } else { 2 }
+        );
+    }
+}

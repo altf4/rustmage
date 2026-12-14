@@ -4385,14 +4385,15 @@ struct ZoneObservers {
     graveyard: Option<std::sync::Arc<[ObjectView]>>,
     returned_hand: Option<std::sync::Arc<[ObjectView]>>,
     battlefield_departure: Option<std::sync::Arc<battlefield_departures::DepartureObservers>>,
-    library_arrangement: Option<LibraryArrangementOrigin>,
+    library_arrangement: Option<Player>,
+    library_top_witnesses: Option<LibraryTopWitnesses>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
-struct LibraryArrangementOrigin {
-    owner: Player,
-    public_top: Option<ObjectRef>,
+struct LibraryTopWitnesses {
+    public: Option<ObjectRef>,
+    opponent: Option<ObjectRef>,
 }
 
 #[derive(Clone, Copy)]
@@ -12810,12 +12811,19 @@ impl Game {
         self.capture_event_object_facts(before.iter().map(|(view, _, _, _)| view));
         self.capture_source_quantities(before.iter().map(|(view, _, _, _)| view));
         let planned = self.plan_zone_batch(before);
+        // A simultaneous move never shows an intermediate top as each card leaves.
+        let mut library_top_witnesses = [None; 2];
+        for (view, _, _) in &planned {
+            if view.zone == Zone::Library && library_top_witnesses[view.owner.index()].is_none() {
+                library_top_witnesses[view.owner.index()] =
+                    Some(self.library_top_witnesses(view.owner));
+            }
+        }
         let arrangement = positions.map(|(owner, top, bottom)| {
-            let public_top = self.public_library_top(owner);
             self.state.players[owner.index()]
                 .library
                 .retain(|card| !top.contains(card) && !bottom.contains(card));
-            LibraryArrangementOrigin { owner, public_top }
+            owner
         });
         let battlefield_departure = ids
             .iter()
@@ -12836,6 +12844,7 @@ impl Game {
                     if matches!(cause, BatchMoveCause::PutOnLibraryBottom { .. }) {
                         plan.library_index = Some(*bottom);
                     }
+                    let witnesses = library_top_witnesses[before.owner.index()];
                     let event = self.commit_planned_zone_move(
                         before,
                         plan,
@@ -12851,6 +12860,7 @@ impl Game {
                             battlefield_departure: battlefield_departure.clone(),
                             returned_hand: returned_hand_observers.clone(),
                             library_arrangement: arrangement,
+                            library_top_witnesses: witnesses,
                         },
                     );
                     if matches!(
@@ -13293,6 +13303,13 @@ impl Game {
         )
     }
 
+    fn library_top_witnesses(&self, owner: Player) -> LibraryTopWitnesses {
+        LibraryTopWitnesses {
+            public: self.public_library_top(owner),
+            opponent: self.private_library_top(owner.other(), owner),
+        }
+    }
+
     fn commit_planned_zone_move(
         &mut self,
         before: ObjectView,
@@ -13316,6 +13333,7 @@ impl Game {
             returned_hand: returned_hand_observers,
             battlefield_departure: battlefield_departure_observers,
             library_arrangement,
+            library_top_witnesses,
         } = observers;
         let id = before.id;
         let was_card = self.state.objects[id as usize].is_card();
@@ -13637,20 +13655,22 @@ impl Game {
             (plan.completion == Some(zone_replacements::ZoneMoveCompletion::LibraryBottom))
                 .then_some(0)
         });
-        let arranged = library_arrangement.filter(|view| view.owner == before.owner);
-        let revealed_top = before.zone == Zone::Library
-            && arranged.map_or_else(
-                || self.public_library_top(before.owner),
-                |view| view.public_top,
-            ) == Some(before.reference);
-        let library_to_known_hand = before.zone == Zone::Library
-            && destination == Zone::Hand
-            && (revealed_top
-                || self.private_library_top(before.owner.other(), before.owner)
-                    == Some(before.reference));
+        let arranged = library_arrangement == Some(before.owner);
+        let (revealed_top, library_to_known_hand) = if before.zone == Zone::Library {
+            let witnesses =
+                library_top_witnesses.unwrap_or_else(|| self.library_top_witnesses(before.owner));
+            let revealed_top = witnesses.public == Some(before.reference);
+            (
+                revealed_top,
+                destination == Zone::Hand
+                    && (revealed_top || witnesses.opponent == Some(before.reference)),
+            )
+        } else {
+            (false, false)
+        };
         // Compare the completed arrangement with its original top after reserved
         // cards are restored. Replacement shuffles still invalidate it directly.
-        if arranged.is_none() {
+        if !arranged {
             let changes_library_top = destination == Zone::Library
                 && was_card
                 && library_index.is_none_or(|index| {
