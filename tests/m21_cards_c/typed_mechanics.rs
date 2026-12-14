@@ -320,6 +320,7 @@ fn see_the_truth_moves_one_ordered_pick_from_hand_and_all_three_from_exile() {
                     .all(|object| !cards.contains(&object.id))
             );
             act(&mut game, Action::SelectLibrary { card: cards[1] });
+            act(&mut game, Action::FinishLibrarySelection);
             act(&mut game, Action::OrderLibraryBottom { card: cards[0] });
             act(&mut game, Action::OrderLibraryBottom { card: cards[2] });
             settle(&mut game);
@@ -329,6 +330,41 @@ fn see_the_truth_moves_one_ordered_pick_from_hand_and_all_three_from_exile() {
         }
         assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
     }
+}
+
+#[test]
+fn a_copy_of_see_the_truth_cast_from_exile_still_picks_only_one_card() {
+    let player = Player::P0;
+    let copier = player.other();
+    let mut game = scenario(player);
+    let original = put(&mut game, player, "See the Truth", Zone::Exile);
+    let favor = put(&mut game, copier, "Return the Favor", Zone::Hand);
+    let top =
+        ["Swamp", "Mountain", "Plains"].map(|name| put(&mut game, copier, name, Zone::Library));
+    let original_top = *game.state.players[player.index()].library.last().unwrap();
+    game.grant_exile_play_permission(player, game.object_ref(original), false);
+    act(&mut game, Action::AnnounceExile { card: original });
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::AnnounceCast { card: favor });
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    choose_target(&mut game, Target::Spell(original));
+    pay(&mut game);
+    pass_pair(&mut game);
+    assert!(game.state.stack.last().unwrap().is_copy);
+    pass_pair(&mut game);
+    assert_eq!(game.actor(), Some(copier));
+    act(&mut game, Action::SelectLibrary { card: top[1] });
+    act(&mut game, Action::FinishLibrarySelection);
+    act(&mut game, Action::OrderLibraryBottom { card: top[0] });
+    act(&mut game, Action::OrderLibraryBottom { card: top[2] });
+    assert_eq!(game.object_view(top[1]).zone, Zone::Hand);
+    assert_eq!(game.object_view(top[0]).zone, Zone::Library);
+    assert_eq!(game.object_view(top[2]).zone, Zone::Library);
+    settle(&mut game);
+    assert_eq!(game.object_view(original_top).zone, Zone::Hand);
+    assert_eq!(game.state.players[player.index()].library.len(), 5);
+    assert_eq!(game.state.players[copier.index()].cards_drawn_this_turn, 0);
 }
 
 #[test]
