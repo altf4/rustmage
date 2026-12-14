@@ -4,7 +4,7 @@
   "oracle_id": "3d79cbe2-cf1b-4313-ab47-0118fcdbfc6c",
   "facts_sha256": "f2aa7b8b75ba408d627ae35c3e758cf5dcbce7d3c869b00cb29a602a7c1f9ed4",
   "physical_metadata_sha256": "92d6ef1427a58574f76181a883a990b7f490a87fc065322df4c96370c32b468a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PhylathWorldSculptor.java",
   "java_sha256": "003dca3f403b7d8a900f28d2484ddedb629b442254c7448ca315b18823030567",

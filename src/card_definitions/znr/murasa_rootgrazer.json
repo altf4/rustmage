@@ -4,7 +4,7 @@
   "oracle_id": "ca7964a1-b4ce-412b-bcae-e0dfbb95389a",
   "facts_sha256": "885830d99e425b9b3a14b02c38432a5d3f5d95fa3f0f1af27d8f2c5ffe8f6f3a",
   "physical_metadata_sha256": "43bde7635e100c4fd0698ef2fb168147a652f5ed1e9a981a907c77265a6d9eff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MurasaRootgrazer.java",
   "java_sha256": "7b55ef0a22c3f7921e8a6ebeaef10d989de73c4176bc8b78dcd99fd73324716f",

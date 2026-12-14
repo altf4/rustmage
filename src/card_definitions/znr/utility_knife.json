@@ -4,7 +4,7 @@
   "oracle_id": "b546c78c-5180-46c3-8594-b9d5ad9c3988",
   "facts_sha256": "5fff9a3108fb684051930161450eb81382ab90f59b92f2d1a5ab6ef9d0ec3147",
   "physical_metadata_sha256": "937b9aa34df6a1947a89117695efcc8ddae5664ffe6d06ac3ce338ea58ddbad0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UtilityKnife.java",
   "java_sha256": "a1f972f05a89808437aa5432c17d4b719ad19969297ad8325e9ecf2f859aec97",

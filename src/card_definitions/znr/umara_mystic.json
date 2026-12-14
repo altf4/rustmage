@@ -4,7 +4,7 @@
   "oracle_id": "e1c33cfe-1d48-463d-83bb-111374505194",
   "facts_sha256": "cbd74b6a5a6f3611ee73dced74d970f724258a4cb3c2405e5b67c816e44e8a9b",
   "physical_metadata_sha256": "70265c3533dc540e11746379d24300fdd18f3b2f10798f567bc4815322c30917",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UmaraMystic.java",
   "java_sha256": "3fc108123166faf278808f3da56cae75cbe001222638e551eca0b2bd7e6393e3",

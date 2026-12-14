@@ -4,7 +4,7 @@
   "oracle_id": "d851312f-8b4e-4d8e-bfee-c470853be930",
   "facts_sha256": "27bcf62222235d5acab7255110e9410124e310a80a66c9ceab6ec5f05bd9d279",
   "physical_metadata_sha256": "4e140fbd72718d18f2953fca8d4a75b9b772042efb3e680e7bb6f4a7446159a8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RelicAxe.java",
   "java_sha256": "79e17514769e911eedc6cc41c4d9438bdda4860c0165f641aeb6b30fe2f3cec7",

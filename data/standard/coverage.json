@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "7347b8a7328c22e83de453fcf9c64078e36adb5b823d313f08e7bcbd7d603948",
+  "catalogue_version": "014071e53a24449384b557e75bf81db171b05e36648bc0bf4c545ff23c3f9b9b",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8553,
+  "implemented_total": 8562,
   "token_definitions": 340,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -69130,16 +69130,16 @@
     {
       "name": "Brushfire Elemental",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/brushfire_elemental.rs",
       "set": "znr"
     },
     {
       "name": "Cleric of Life's Bond",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/cleric_of_life_s_bond.rs",
       "set": "znr"
     },
@@ -69194,8 +69194,8 @@
     {
       "name": "Murasa Rootgrazer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/murasa_rootgrazer.rs",
       "set": "znr"
     },
@@ -69234,8 +69234,8 @@
     {
       "name": "Phylath, World Sculptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/phylath_world_sculptor.rs",
       "set": "znr"
     },
@@ -69266,8 +69266,8 @@
     {
       "name": "Umara Mystic",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/umara_mystic.rs",
       "set": "znr"
     },
@@ -69306,8 +69306,8 @@
     {
       "name": "Cliffhaven Kitesail",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/cliffhaven_kitesail.rs",
       "set": "znr"
     },
@@ -69346,8 +69346,8 @@
     {
       "name": "Relic Axe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/relic_axe.rs",
       "set": "znr"
     },
@@ -69394,8 +69394,8 @@
     {
       "name": "Spare Supplies",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/spare_supplies.rs",
       "set": "znr"
     },
@@ -69410,8 +69410,8 @@
     {
       "name": "Utility Knife",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/utility_knife.rs",
       "set": "znr"
     },

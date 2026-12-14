@@ -4,7 +4,7 @@
   "oracle_id": "088fb5dc-65eb-42bf-8a32-76fa6b79b79f",
   "facts_sha256": "52f7eb4235f189ed989c5053e83ead0fdc04e1203c70659a7b040c2647caf162",
   "physical_metadata_sha256": "ff7c3995ca1cf635659ac3b6cf2c1ec825c5deda91d97857d260e08ba142d596",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpareSupplies.java",
   "java_sha256": "fd61a60b17efac026dd071fcac4833fd80da5aa8cb16a21b1bf067a1540070f3",

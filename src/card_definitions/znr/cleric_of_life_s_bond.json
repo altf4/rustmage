@@ -4,7 +4,7 @@
   "oracle_id": "d7721c5e-b3c5-45c8-b757-935603dfe44b",
   "facts_sha256": "683b0fe2e1e33b39f393cf8940a5ab2a99f220d064012830ef7345840b96c84f",
   "physical_metadata_sha256": "97ed89e43ca4c8d5d0247212669072b35c36ba84cd3519a80598b75a0bc60aef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClericOfLifesBond.java",
   "java_sha256": "c098a041c71b1a6d02106b8d894bcfe2cb71b623d64044f6fb8e81f9ca933207",

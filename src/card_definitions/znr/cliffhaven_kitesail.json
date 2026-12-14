@@ -4,7 +4,7 @@
   "oracle_id": "68fb8f21-4403-4829-8826-f2418664197e",
   "facts_sha256": "768aa06c5d1c8c45653fc02b4af559294cddf033a53f781c96c13d341d65b420",
   "physical_metadata_sha256": "e6311aceea7c9ac7d0d435282e15fe3aa75154e196f1a4447766fcba985d3568",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CliffhavenKitesail.java",
   "java_sha256": "fad8e9ccb95935096b96ef1e1565d954fc278a84548b4c075f3ea2dfda6a5e8e",
