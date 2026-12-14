@@ -763,7 +763,10 @@ impl Game {
             || self.attached_library_top_permission(player)
     }
     pub(super) fn visible_library_top(&self, viewer: Player, owner: Player) -> Option<ObjectRef> {
-        if let Some(object) = self.private_library_top(viewer, owner) {
+        if let Some(object) = self
+            .private_library_top(viewer, owner)
+            .or_else(|| self.continuously_revealed_library_top(owner))
+        {
             return Some(object);
         }
         if self.library_top_deferred(owner) {

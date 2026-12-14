@@ -125,14 +125,16 @@ fn revealed_kindred_top_supplies_activated_abilities_to_the_exact_recipient() {
     reject(&mut game, announce_ability(inherited(&game, source, 2)));
     act(
         &mut game,
-        Action::ActivateInheritedMana {
+        Action::AnnounceInheritedMana {
             source: mana.source,
             slot: mana.slot,
-            payment: [0; 6],
             counter_payment: Counters::default(),
             production: RED,
         },
     );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
     assert!(game.object_view(source).tapped);
     assert!(!game.object_view(top).tapped);
     assert_eq!(game.state.players[player.index()].mana, RED);
@@ -219,4 +221,31 @@ fn unrevealed_library_card_gets_a_new_identity_when_it_becomes_top_again() {
     assert_eq!(returned.donor.card, top);
     assert_ne!(returned.donor, prior.donor);
     assert_ne!(returned.slot, prior.slot);
+}
+
+const DRAW_TWO: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::Draw(PlayerSet::Controller, 2)],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn continuous_reveal_exposes_each_top_during_a_resolving_draw() {
+    let player = Player::P0;
+    let draw = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP), (draw, &DRAW_TWO)]);
+    let mut game = scenario(player);
+    let below = spawn(&mut game, player, Card::Forest, Zone::Library);
+    let top = spawn(&mut game, player, Card::Forest, Zone::Library);
+    let spell = spawn(&mut game, player, draw, Zone::Hand);
+    spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    let seen = game.observe(player.other());
+    for card in [top, below] {
+        assert_eq!(game.object_view(card).zone, Zone::Hand);
+        assert!(seen.known_hand.contains(&game.object_ref(card)));
+    }
 }

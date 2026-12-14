@@ -53,6 +53,7 @@ pub(super) struct VisibilityOperation {
     pub starting_top: [Option<ObjectRef>; 2],
     pub changed: [bool; 2],
     pub land: bool,
+    pub defer_public_top: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 type PrivateKnownTop = [Option<(ObjectRef, u8)>; 2];
@@ -374,7 +375,7 @@ impl Game {
 
     pub(super) fn continuously_revealed_library_top(&self, player: Player) -> Option<ObjectRef> {
         let state = self.state.library_top.as_ref()?;
-        if state.continuous_sources.is_empty() || self.library_top_deferred(player) {
+        if state.continuous_sources.is_empty() || self.continuous_library_top_deferred(player) {
             return None;
         }
         state
@@ -513,21 +514,52 @@ impl Game {
                 .last()
                 .map(|&id| self.object_ref(id))
         });
+        let land = matches!(
+            action,
+            Action::PlayLand { .. }
+                | Action::PlayLandBack { .. }
+                | Action::PlayTaxedExileLand { .. }
+                | Action::PlayGraveyardPermanent {
+                    permanent_type: PermanentType::Land,
+                    ..
+                }
+                | Action::PlaySourceGraveyardLand { .. }
+                | Action::PlaySelectedOutsideLand
+                | Action::PlayGrantedGraveyardLand { .. }
+                | Action::PlayResolutionLandBack { .. }
+                | Action::PlayExileAllowanceLand { .. }
+                | Action::PlayCollectedExileLand { .. }
+                | Action::PlayLinkedFreeLand { .. }
+                | Action::PlayLinkedPaidLand { .. }
+        );
+        let defer_public_top = land
+            || (matches!(self.state.pending, Pending::Priority) && !matches!(action, Action::Pass))
+            || matches!(
+                action,
+                Action::CastExiledDuringResolution { .. }
+                    | Action::CastRevealedDuringResolution { .. }
+                    | Action::CastFreeDuringResolution { .. }
+            );
         self.state.library_top.get_or_insert_default().operation = Some(VisibilityOperation {
             starting_top,
             changed: [false; 2],
-            land: matches!(
-                action,
-                Action::PlayLand { .. }
-                    | Action::PlayLandBack { .. }
-                    | Action::PlayTaxedExileLand { .. }
-                    | Action::PlayGraveyardPermanent {
-                        permanent_type: PermanentType::Land,
-                        ..
-                    }
-            ),
+            land,
+            defer_public_top,
         });
     }
+
+    pub(super) fn continuous_library_top_deferred(&self, player: Player) -> bool {
+        self.library_top_deferred(player)
+            && (self.state.library_top.as_ref().is_some_and(|state| {
+                state
+                    .operation
+                    .as_ref()
+                    .is_some_and(|operation| operation.defer_public_top)
+            }) || self.state.announcing.as_ref().is_some_and(|a| !a.trigger)
+                || self.state.mana_announcement_stack.is_some()
+                || self.plot_payment().is_some())
+    }
+
     pub(super) fn finish_library_visibility(&mut self) {
         let ongoing = self.state.announcing.as_ref().is_some_and(|a| !a.trigger)
             || self.state.mana_announcement_stack.is_some()

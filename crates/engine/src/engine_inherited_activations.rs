@@ -193,7 +193,7 @@ pub(super) fn library_top_donor<W: CharacteristicWorld + ?Sized>(
     let top = game.top_library_card(player)?;
     // A prospective payment may move the currently visible top. Its
     // replacement remains hidden until the enclosing action has committed.
-    (!game.library_top_deferred(player)
+    (!game.continuous_library_top_deferred(player)
         && !world.library_top_hidden_by_payment(player)
         && world.object(top).zone == Zone::Library
         && world.reference(top) == game.object_ref(top)
