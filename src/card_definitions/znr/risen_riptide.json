@@ -4,7 +4,7 @@
   "oracle_id": "e682ad51-001c-4465-951e-43df96b7d3b9",
   "facts_sha256": "8e0da9b7ba5d286e2ea9f257ec1a75f6197a9ec1462855e8f19b84e6783a1edd",
   "physical_metadata_sha256": "44d57d1f1429258352732ca80cb34170da07b9f51e51b9949aae486082b19b9d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RisenRiptide.java",
   "java_sha256": "bce26a88b10af89a5451a50b1c6ca3dce1858f2c0923d2991f98cece387f640d",

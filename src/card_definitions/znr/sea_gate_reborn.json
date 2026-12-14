@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "dd7abd3ed9d5be99dbb1f81baa9f74339c18d7943ecde6f5198adb53a70d0423",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SeaGateRestoration.java",
   "java_sha256": "76695ec5a687c36bb43dff4156e587c98ad2aca4316388503b8ab019d961f004",

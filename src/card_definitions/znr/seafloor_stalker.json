@@ -4,7 +4,7 @@
   "oracle_id": "d3ee7f5d-56b4-4d87-9642-dcd8449dfb45",
   "facts_sha256": "6cd9a89f02d415b23cbaa5af4c795d1ec576feef46888dbff799a173cc2d4b28",
   "physical_metadata_sha256": "04c2c7f7a4025451e2cd72a2269974ea1d4cb8449a26e2d3d43c0b7071432777",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SeafloorStalker.java",
   "java_sha256": "ab078e3c08e2f744f8f752ece6b7cc914c751aeb1a7af0e0b3ae0b764cb4ec42",

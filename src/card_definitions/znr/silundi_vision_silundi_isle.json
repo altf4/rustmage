@@ -4,7 +4,7 @@
   "oracle_id": "b0182ca0-f353-4012-9121-6f4ac9f7a046",
   "facts_sha256": "08173797036ddfcff0f71ec9a5a543a67bca8bf44409f43b3384d52167f1c986",
   "physical_metadata_sha256": "ddfab1f68d93fe1c76b782d3a540d1cfd35b2fe252d1f638032f09514f5d0ad2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SilundiVision.java",
   "java_sha256": "e73e59dd74310cdbb2ae3f6e00dca9d662a0b35e81620e366f490fdf3b6808e8",

@@ -4,7 +4,7 @@
   "oracle_id": "8afc00d4-a1c6-4329-af2c-a7f58a0c33e7",
   "facts_sha256": "671143b1b01f4985b4e884750cbf50429af90363ee1629e4a9d5ce97678a5080",
   "physical_metadata_sha256": "38f2ab8b19e0c8c83bd9169954898062c2f43509d0c194d214433cc7f990bb9e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RuinCrab.java",
   "java_sha256": "9875787b94c42191756315d0973626a677009515710feb896ef7ef0d8359f3fc",

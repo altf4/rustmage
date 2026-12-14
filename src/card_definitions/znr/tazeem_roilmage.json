@@ -4,7 +4,7 @@
   "oracle_id": "55a277b4-575f-463b-913c-7857acad20be",
   "facts_sha256": "6af403288baeca7ca356d23803cc9e3124c864263a512b51ed57a4a9bd23ee30",
   "physical_metadata_sha256": "94aa090dd49e1e9019eb51cdfd8132d25092c173c32e7cb29d35f7fdf6ed18a1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TazeemRoilmage.java",
   "java_sha256": "2e647246ceed6374fddda495a4d529a402744880a1146298d7fd23970ae67d3c",

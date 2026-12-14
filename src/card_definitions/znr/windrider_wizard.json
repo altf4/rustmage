@@ -4,7 +4,7 @@
   "oracle_id": "78e65286-204d-43ab-8929-b8e2191b1fce",
   "facts_sha256": "a522a14db96102de3e18617910262d32769c87527d579ca28533669bb22d0133",
   "physical_metadata_sha256": "d03fea9627be25b4b3b8530885171844543137b4c319b72d3728a860445b52b0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WindriderWizard.java",
   "java_sha256": "b1e9f76f375788856f8c1e9d3e93f0f3f587878d4371375208b172a076a33f03",

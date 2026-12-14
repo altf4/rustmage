@@ -4,7 +4,7 @@
   "oracle_id": "05e73886-8311-4a0d-9c8d-4a03c7f20ea2",
   "facts_sha256": "cfe23eb62e78ec4f7c29bc2902b4d2476e54d9f8d2315445f39dbf98844f4b4e",
   "physical_metadata_sha256": "dd36c43e44ddd5fc078da52aae4527c3ae7b97744875603b46a8bac27286d8e3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RoostOfDrakes.java",
   "java_sha256": "6de9bd8102c04fc3c9e83902e91349ec53c5aced152f77c5d750e21080cee4ef",

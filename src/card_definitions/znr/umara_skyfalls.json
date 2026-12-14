@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "1eb5158085b1f9bc0a6138ff23698395d0eedeb2ca71d3ace6dc2365474cb87d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UmaraWizard.java",
   "java_sha256": "d40c172d5f5ff0ca49d8bb0cbbfee109d3b21a8706fe4e97b3e684644bbc280a",

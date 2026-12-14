@@ -4,7 +4,7 @@
   "oracle_id": "ad62cd58-fe6f-4844-b3dc-5ba21327fc43",
   "facts_sha256": "8b1e6ff57bfcf6f17cfc4ff86583e116c392c164999c3604e477b055182cb5db",
   "physical_metadata_sha256": "3149ac9b5ec9cdac1137df735fa69792ec838e079d9e4d091142b2e961e24702",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GuulDrazMucklord.java",
   "java_sha256": "defe0a3c99d185f55d9d8ef971801e11f390696b8f79dab7d90bb712f3400945",

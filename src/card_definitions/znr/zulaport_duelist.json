@@ -4,7 +4,7 @@
   "oracle_id": "e8237d12-2860-4cc8-85a4-458e4c68e69a",
   "facts_sha256": "67403743d15500ec36cb8c4a63430ca4a6cac899ef34a244913c4f460fb72624",
   "physical_metadata_sha256": "edae62235d93565addc8a03d4a76f8c02d846ed3d2a289ec15f1644b9a7e26f3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZulaportDuelist.java",
   "java_sha256": "e829465e2b3519ac6a0ecbbe6489412a44ad1f5d9b3d6c149e57aac40643c773",

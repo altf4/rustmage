@@ -4,7 +4,7 @@
   "oracle_id": "e95a9488-3f86-4598-9c6e-6b1b959f8570",
   "facts_sha256": "d39472662091e98b7e618b320b889be2e64cc718a076ab1a5f2362431475a959",
   "physical_metadata_sha256": "8a0d8b8a9d21caef1f04d0917d5e8d159dcf7b90d95fb315a16dfff1aa3b2ef8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NimbleTrapfinder.java",
   "java_sha256": "28f898b3eb15c3e1d717c4fab47cbded5c1057f961f132097cd79f266c645e5d",

@@ -4,7 +4,7 @@
   "oracle_id": "70ab65ff-724f-4126-b472-97fa03ca3a34",
   "facts_sha256": "c8e8711032a79463995288cf74665dd69d4016edb12ec3fa40dd908be519bf45",
   "physical_metadata_sha256": "90910a429be60fff13cf17525c550860b8c92c4f95552e3935c1193a3f21f4a8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GhastlyGloomhunter.java",
   "java_sha256": "5586232fb61dc27e2daa849b0241faf15384efbdce554298c4ee34f2484d53e1",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "5b75467e472ba3406ecbdeaecac62afebf683e8095cc2fcbcef478b6d008be7c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SilundiVision.java",
   "java_sha256": "e73e59dd74310cdbb2ae3f6e00dca9d662a0b35e81620e366f490fdf3b6808e8",

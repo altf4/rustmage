@@ -4,7 +4,7 @@
   "oracle_id": "1b6e0d65-202e-4fd3-861e-8d2eaffe3269",
   "facts_sha256": "272ce1efd593b5a002de130a43e631570618744838ef1f362fe76d601267931a",
   "physical_metadata_sha256": "5c882cd1b033ce2d661ea16cd345f4f64c5ac40e71a61175adcbdde0c0e86a4c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExpeditionSkulker.java",
   "java_sha256": "4d41208451edb157cd64abe8ed76a1f31ab78d317d43f744b6e035a52cd8f428",

@@ -4,7 +4,7 @@
   "oracle_id": "d2d5f9b8-7caf-42c8-934b-3f4b81468914",
   "facts_sha256": "76e2f87bdc7f2cc8128a099bf94a01574375fe591cc1ebb7ca13585df2cd0e61",
   "physical_metadata_sha256": "17f408d54f92fc004ebb90fb5d9ef9f2da882fd409c9353a48b51869e051973e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkyclavePlunder.java",
   "java_sha256": "b8d44fcd216fdfaa44785f9f9f7a216c18d12635a2d162f30b5ee7abe1bb5fe2",
