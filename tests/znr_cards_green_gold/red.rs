@@ -303,7 +303,9 @@ fn skyclave_geopede_stacks_its_controller_land_triggers() {
     game.move_object(enemy, Zone::Battlefield);
     game.prepare_triggers();
     assert!(game.state.stack.is_empty());
-    game.state.players[p.index()].extra_land_plays_remaining = 1;
+    let player = &mut game.state.players[p.index()];
+    player.extra_land_plays_granted = 1;
+    player.extra_land_plays_remaining = 1;
     for (power, toughness) in [(5, 3), (7, 5)] {
         let land = put(&mut game, p, "Forest", Zone::Hand);
         act(&mut game, Action::PlayLand { card: land });
