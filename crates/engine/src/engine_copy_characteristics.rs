@@ -83,6 +83,49 @@ impl Game {
             }),
         }
     }
+
+    pub(super) fn capture_copiable_resolution_target(&mut self, object: ObjectRef) {
+        let Some(index) = self
+            .state
+            .resolving
+            .as_ref()
+            .and_then(|resolution| resolution.facts.as_ref())
+            .and_then(|facts| {
+                facts
+                    .copy_targets
+                    .iter()
+                    .position(|(target, _)| *target == object)
+            })
+        else {
+            return;
+        };
+        let recipe = self.copiable_recipe(object);
+        self.state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .facts
+            .as_mut()
+            .unwrap()
+            .copy_targets[index]
+            .1 = Some(recipe);
+    }
+
+    pub(super) fn copiable_resolution_target(&self, item: &SpellView) -> Option<CopyRecipe> {
+        let facts = self.state.resolving.as_ref()?.facts.as_ref()?;
+        item.targets.iter().find_map(|bound| {
+            let object = bound.object?;
+            let saved = facts
+                .copy_targets
+                .iter()
+                .find_map(|(target, recipe)| (*target == object).then_some(recipe))?;
+            if self.on_battlefield(object.card) && self.object_ref(object.card) == object {
+                Some(self.copiable_recipe(object))
+            } else {
+                *saved
+            }
+        })
+    }
     pub(super) fn controls_planeswalker(&self, player: Player) -> bool {
         self.state.objects.iter().enumerate().any(|(id, object)| {
             object.zone == Zone::Battlefield

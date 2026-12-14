@@ -5698,6 +5698,8 @@ pub enum Instruction {
         exceptions: CopyExceptions,
     },
     /// Copy the subject and schedule an exile trigger for the actual created group.
+    /// Copy an initially legal target, using the exact object's last copiable values if it left mid-resolution.
+    CreateCopyTokenFromTargetWithLki,
     CreateCopyTokenUntilNextEndStep {
         subject: Subject,
         amount: u16,

@@ -13328,6 +13328,7 @@ impl Game {
         }
         let granted_departure_mana_value =
             if before.zone == Zone::Battlefield && destination != Zone::Battlefield {
+                self.capture_copiable_resolution_target(before.reference);
                 battlefield_departure_observers
                     .as_ref()
                     .and_then(|observers| observers.mana_value(before.reference))

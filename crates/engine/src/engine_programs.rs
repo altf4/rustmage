@@ -69,6 +69,7 @@ pub(super) struct RememberedDamage {
 pub(super) struct ResolutionFacts {
     pub card_type: Option<crate::cards::CardTypeChoice>,
     pub targets: Vec<TargetCardFacts>,
+    pub copy_targets: Vec<(ObjectRef, Option<CopyRecipe>)>,
     pub damage: Option<RememberedDamage>,
     pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
     pub remembered_controller_counts: [u64; 2],
@@ -5579,40 +5580,56 @@ impl Game {
                     }
             )
         });
-        let facts = (reads_target_power || reads_target_card || reads_target_damage).then(|| {
-            Box::new(ResolutionFacts {
-                targets: item
-                    .targets
-                    .iter()
-                    .filter_map(|bound| match bound.target {
-                        Target::Card(card) => Some(TargetCardFacts {
-                            object: self.object_ref(card),
-                            group: bound.group,
-                            power: if reads_target_power && self.is_creature(card) {
-                                self.stats(card).power
-                            } else {
-                                0
-                            },
-                            controller: self.state.objects[card as usize].controller,
-                            legendary: reads_target_legendary_kind
-                                && ability_world::CharacteristicWorld::legendary(self, card),
-                            kinds: if reads_target_legendary_kind {
-                                self.object_kinds(card, &self.state.objects[card as usize])
-                            } else {
-                                0
-                            },
-                            mana_value: self.object_mana_value(card),
-                            damaged: reads_target_damage
-                                && self.state.objects[card as usize].damaged_this_turn,
-                            attacking: reads_target_attacking
-                                && self.state.attackers.iter().any(|a| a.card == card),
-                        }),
-                        _ => None,
-                    })
-                    .collect(),
-                ..ResolutionFacts::default()
-            })
-        });
+        let reads_target_copy = program.contains(&Instruction::CreateCopyTokenFromTargetWithLki);
+        let facts = (reads_target_power
+            || reads_target_card
+            || reads_target_damage
+            || reads_target_copy)
+            .then(|| {
+                Box::new(ResolutionFacts {
+                    targets: item
+                        .targets
+                        .iter()
+                        .filter(|_| reads_target_power || reads_target_card || reads_target_damage)
+                        .filter_map(|bound| match bound.target {
+                            Target::Card(card) => Some(TargetCardFacts {
+                                object: self.object_ref(card),
+                                group: bound.group,
+                                power: if reads_target_power && self.is_creature(card) {
+                                    self.stats(card).power
+                                } else {
+                                    0
+                                },
+                                controller: self.state.objects[card as usize].controller,
+                                legendary: reads_target_legendary_kind
+                                    && ability_world::CharacteristicWorld::legendary(self, card),
+                                kinds: if reads_target_legendary_kind {
+                                    self.object_kinds(card, &self.state.objects[card as usize])
+                                } else {
+                                    0
+                                },
+                                mana_value: self.object_mana_value(card),
+                                damaged: reads_target_damage
+                                    && self.state.objects[card as usize].damaged_this_turn,
+                                attacking: reads_target_attacking
+                                    && self.state.attackers.iter().any(|a| a.card == card),
+                            }),
+                            _ => None,
+                        })
+                        .collect(),
+                    copy_targets: if reads_target_copy {
+                        item.targets
+                            .iter()
+                            .filter_map(|bound| bound.object)
+                            .filter(|object| self.on_battlefield(object.card))
+                            .map(|object| (object, None))
+                            .collect()
+                    } else {
+                        Vec::new()
+                    },
+                    ..ResolutionFacts::default()
+                })
+            });
         self.state.resolving = Some(Resolution {
             pending_assimilated_form: None,
             power_difference: None,
@@ -12633,6 +12650,11 @@ impl Game {
                         } else {
                             self.stage_copy_creation(item.controller, recipe, u128::from(amount));
                         }
+                    }
+                }
+                Instruction::CreateCopyTokenFromTargetWithLki => {
+                    if let Some(recipe) = self.copiable_resolution_target(&item) {
+                        self.stage_copy_creation(item.controller, recipe, 1);
                     }
                 }
                 Instruction::CreateCopyTokenUntilNextEndStep {
