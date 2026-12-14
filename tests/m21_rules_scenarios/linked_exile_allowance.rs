@@ -24,10 +24,7 @@ const LINKED_GRANT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::RememberSourceLinkedExiles,
-            Instruction::GrantRememberedExileFreeCreatureAllowance,
-        ],
+        program: &[Instruction::GrantLinkedExileFreeCreatureAllowance],
         cycling: false,
         sorcery: false,
         once_per_turn: false,
@@ -62,12 +59,22 @@ fn to_graveyard(game: &mut Game, player: Player, name: &str) -> CardId {
     card
 }
 
-fn enter(game: &mut Game, player: Player, definition: Card) -> CardId {
+fn cast_source(game: &mut Game, player: Player, definition: Card) -> CardId {
     let source = spawn(game, player, definition, Zone::Hand);
     game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 2];
     cast(game, source, None);
+    source
+}
+
+fn enter(game: &mut Game, player: Player, definition: Card) -> CardId {
+    let source = cast_source(game, player, definition);
     settle(game);
     source
+}
+
+fn pass_pair(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
 }
 
 fn activate(game: &mut Game, player: Player, source: CardId) -> u64 {
@@ -158,6 +165,15 @@ fn a_free_creature_allowance_is_exact_obeys_timing_and_spends_on_commit() {
     moved.move_object(creature, Zone::Exile);
     let offer_new_incarnation = offer(&moved, creature, allowance, CastFace::Normal);
     reject(&mut moved, offer_new_incarnation);
+    assert_eq!(
+        moved.observe(player).paid_exile_allowances[0].objects.len(),
+        3
+    );
+    assert!(
+        !moved.observe(player).paid_exile_allowances[0]
+            .objects
+            .contains(&moved.object_ref(creature))
+    );
 
     game.state.players[player.index()].mana = [0; 6];
     let snapshot = game.snapshot();
@@ -217,12 +233,9 @@ fn separate_activations_keep_their_uses_and_the_exact_source_returns_cards_witho
         assert_eq!(missing_source.object_view(card).zone, Zone::Graveyard);
     }
     settle(&mut missing_source);
-    assert!(
-        missing_source
-            .observe(player)
-            .paid_exile_allowances
-            .is_empty()
-    );
+    let view = missing_source.observe(player);
+    assert_eq!(view.paid_exile_allowances.len(), 1);
+    assert!(view.paid_exile_allowances[0].objects.is_empty());
 
     activate(&mut game, player, source);
     settle(&mut game);
@@ -262,5 +275,103 @@ fn separate_activations_keep_their_uses_and_the_exact_source_returns_cards_witho
     assert_eq!(game.object_view(untouched).zone, Zone::Graveyard);
     for card in [fee_spell, normal_spell] {
         assert_eq!(game.object_view(card).zone, Zone::Battlefield);
+    }
+}
+
+#[test]
+fn activation_in_response_to_entry_can_spend_on_cards_linked_later() {
+    let definition = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &LINKED_GRANT)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let foreign_link = to_graveyard(&mut game, player, "Goblin Piker");
+        let other_source = enter(&mut game, player, definition);
+        assert_eq!(game.object_view(foreign_link).zone, Zone::Exile);
+
+        let creature = to_graveyard(&mut game, player, "Grizzly Bears");
+        let second = to_graveyard(&mut game, player, "Bear Cub");
+        let source = cast_source(&mut game, player, definition);
+        pass_pair(&mut game);
+        let source_ref = game.object_ref(source);
+        assert_ne!(source_ref, game.object_ref(other_source));
+        assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+        let [entry] = game.state.stack.as_slice() else {
+            panic!("waiting for the source's entry trigger");
+        };
+        let entry = entry.id;
+        let activation = activate(&mut game, player, source);
+        assert_ne!(entry, activation);
+        assert_eq!(game.state.stack.len(), 2);
+        pass_pair(&mut game);
+        assert_eq!(game.state.stack.last().unwrap().id, entry);
+        assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+        let observed = game.observe(player);
+        let [grant] = observed.paid_exile_allowances.as_slice() else {
+            panic!("the activation already granted an allowance");
+        };
+        assert_eq!(
+            (grant.source, grant.resolution, grant.remaining),
+            (source_ref, activation, 1)
+        );
+        assert!(grant.objects.is_empty());
+        assert_eq!(
+            game.observe(player.other()).paid_exile_allowances,
+            observed.paid_exile_allowances
+        );
+        let allowance = grant.id;
+        let wrong_source = offer(&game, foreign_link, allowance, CastFace::Normal);
+        reject(&mut game, wrong_source);
+
+        let before_links = game.snapshot();
+        let mut blinked = game.clone();
+        blinked.move_object(source, Zone::Hand);
+        settle(&mut blinked);
+        assert_eq!(blinked.object_view(creature).zone, Zone::Graveyard);
+        blinked.state.players[player.index()].mana = [0, 0, 0, 0, 0, 2];
+        cast(&mut blinked, source, None);
+        settle(&mut blinked);
+        assert_ne!(blinked.object_ref(source), source_ref);
+        assert_eq!(blinked.object_view(creature).zone, Zone::Exile);
+        assert!(
+            blinked.observe(player).paid_exile_allowances[0]
+                .objects
+                .is_empty()
+        );
+        let new_source = offer(&blinked, creature, allowance, CastFace::Normal);
+        reject(&mut blinked, new_source);
+
+        blinked.restore(&before_links).unwrap();
+        settle(&mut blinked);
+        settle(&mut game);
+        assert_eq!(game.snapshot(), blinked.snapshot());
+        let view = game.observe(player);
+        assert_eq!(
+            view.paid_exile_allowances[0].objects,
+            [game.object_ref(creature), game.object_ref(second)]
+        );
+        let wrong_source = offer(&game, foreign_link, allowance, CastFace::Normal);
+        reject(&mut game, wrong_source);
+
+        let first_use = offer(&game, creature, allowance, CastFace::Normal);
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == first_use)
+            .unwrap();
+        blinked
+            .apply_index(player, blinked.revision(), index)
+            .unwrap();
+        act(&mut game, first_use);
+        assert_eq!(game.observe(player).paid_exile_allowances[0].remaining, 1);
+        pay(&mut game);
+        pay(&mut blinked);
+        settle(&mut game);
+        settle(&mut blinked);
+        assert_eq!(game.snapshot(), blinked.snapshot());
+        assert_eq!(game.object_view(creature).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(second).zone, Zone::Exile);
+        assert!(game.observe(player).paid_exile_allowances.is_empty());
+        let spent = offer(&game, second, allowance, CastFace::Normal);
+        reject(&mut game, spent);
     }
 }

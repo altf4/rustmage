@@ -10092,6 +10092,9 @@ impl Game {
                         false,
                     );
                 }
+                Instruction::GrantLinkedExileFreeCreatureAllowance => {
+                    self.grant_linked_exile_free_creature_allowance(&item);
+                }
                 Instruction::GrantRememberedExileCastThenExile => {
                     self.grant_remembered_exile_allowance(
                         &item,

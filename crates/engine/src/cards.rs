@@ -4110,6 +4110,8 @@ pub enum Instruction {
     GrantRememberedExileSpellAllowance,
     /// One exact remembered creature spell without its mana cost this turn.
     GrantRememberedExileFreeCreatureAllowance,
+    /// One creature spell from this source ability's current linked exiles, free this turn.
+    GrantLinkedExileFreeCreatureAllowance,
     /// Cast one of the remembered cards this turn with a graveyard replacement on that chosen route.
     GrantRememberedExileCastThenExile,
     /// Allow one ordinary play from the remembered exile batch until your next end step.
@@ -9339,7 +9341,10 @@ pub enum StatValue {
     /// Current controlled creatures with this keyword.
     ControlledCreatureKeywordCount(Keywords),
     /// Current controlled creatures meeting the power threshold.
-    ControlledCreaturePowerAtLeast { minimum: i32, other: bool },
+    ControlledCreaturePowerAtLeast {
+        minimum: i32,
+        other: bool,
+    },
     /// Greatest nonnegative power among creature cards in the player's graveyard.
     GreatestCreatureCardPowerInGraveyard,
     /// One if two controlled nonland, nontoken permanents have a name in common.

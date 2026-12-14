@@ -5182,7 +5182,7 @@ impl Game {
                                     state
                                         .paid_exile_allowances
                                         .iter()
-                                        .any(|g| g.id == allowance)
+                                        .any(|grant| grant.view.id == allowance)
                                 }) {
                                     self.use_exile_allowance(allowance, player);
                                 }

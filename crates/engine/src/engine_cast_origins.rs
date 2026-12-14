@@ -501,9 +501,9 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
                             return world.game().state.linked_choices.as_ref().is_some_and(
                                 |state| {
                                     state.paid_exile_allowances.iter().any(|grant| {
-                                        grant.id == allowance
-                                            && grant.player == player
-                                            && grant.source == provider.object()
+                                        grant.view.id == allowance
+                                            && grant.view.player == player
+                                            && grant.view.source == provider.object()
                                     })
                                 },
                             );

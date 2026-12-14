@@ -16281,10 +16281,7 @@ impl Game {
                 .filter(|p| self.can_view_hideaway(viewer, p.object))
                 .copied()
                 .collect(),
-            paid_exile_allowances: s
-                .linked_choices
-                .as_ref()
-                .map_or_else(Vec::new, |state| state.paid_exile_allowances.clone()),
+            paid_exile_allowances: self.paid_exile_allowance_views(),
             borrowed_abilities: self.borrowed_ability_views(),
             graveyard_borrowed_abilities: self.graveyard_borrowed_ability_views(),
             inherited_abilities: self.inherited_ability_views(),
