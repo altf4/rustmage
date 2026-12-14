@@ -1370,10 +1370,18 @@ impl Game {
                         same && event.before.zone == Zone::Graveyard
                             && event.before.owner == entered.controller
                     }
-                    TriggerCondition::SelfEntersIfCastFromYourGraveyard => {
-                        same && event.was_cast
-                            && event.cast_origin == Some(Zone::Graveyard)
-                            && event.before.owner == entered.controller
+                    condition @ (TriggerCondition::SelfEntersIfCastFromYourGraveyard
+                    | TriggerCondition::SelfEntersFromOrCastFromYourGraveyard) => {
+                        same && event.before.owner == source.controller
+                            && ((condition
+                                == TriggerCondition::SelfEntersFromOrCastFromYourGraveyard
+                                && event.before.zone == Zone::Graveyard)
+                                || (event.was_cast
+                                    && event.cast_origin == Some(Zone::Graveyard)
+                                    && event
+                                        .cast_event
+                                        .as_ref()
+                                        .is_some_and(|cast| cast.controller == source.controller)))
                     }
                     TriggerCondition::SelfEntersWithWebSlinging => {
                         same && event
@@ -18181,16 +18189,23 @@ impl Game {
                     }
                 }
                 Instruction::ExileBattlefieldSource
+                | Instruction::ExileBattlefieldSourceOrSkip(_)
                 | Instruction::ExileSourceGainLifeIfMoved(_) => {
                     let source = item.source.expect("battlefield exile has a source").object;
-                    if self.on_battlefield(source.card) && self.object_ref(source.card) == source {
-                        let event = self.move_object(source.card, Zone::Exile);
-                        if event.moved
-                            && event.destination == Zone::Exile
-                            && let Instruction::ExileSourceGainLifeIfMoved(life) = instruction
-                        {
+                    let exiled = self.on_battlefield(source.card)
+                        && self.object_ref(source.card) == source
+                        && {
+                            let event = self.move_object(source.card, Zone::Exile);
+                            event.moved && event.destination == Zone::Exile
+                        };
+                    match instruction {
+                        Instruction::ExileBattlefieldSourceOrSkip(skip) if !exiled => {
+                            self.state.resolving.as_mut().unwrap().pc += skip;
+                        }
+                        Instruction::ExileSourceGainLifeIfMoved(life) if exiled => {
                             self.gain_life(item.controller, i128::from(life));
                         }
+                        _ => {}
                     }
                 }
                 Instruction::GrantCreatureAbility { filter, ability } => {

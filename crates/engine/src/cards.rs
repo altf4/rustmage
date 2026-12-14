@@ -7857,6 +7857,8 @@ pub enum Instruction {
     },
     SacrificeAbilitySource,
     ExileBattlefieldSource,
+    /// Exile the exact battlefield source or skip this many instructions if it did not move to exile.
+    ExileBattlefieldSourceOrSkip(usize),
     ExileSourceGainLifeIfMoved(u16),
     GrantCreatureAbility {
         filter: CreatureFilter,
@@ -11656,6 +11658,8 @@ pub enum TriggerCondition {
     CreatureEntersFromYourGraveyard,
     /// The permanent spell was cast from the ability controller's graveyard.
     SelfEntersIfCastFromYourGraveyard,
+    /// The entrant moved from the ability controller's graveyard or that player cast it from there.
+    SelfEntersFromOrCastFromYourGraveyard,
     SelfEntersWithWebSlinging,
     SelfEvokedEnters,
     SelfEntersManaSpent {
