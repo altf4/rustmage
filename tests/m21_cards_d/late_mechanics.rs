@@ -449,3 +449,23 @@ fn kraken_only_chooses_a_target_after_its_draw_payoff_is_paid() {
     act(&mut game, Action::DeclineResolutionMana);
     settle(&mut game);
 }
+
+#[test]
+fn watcher_discounts_own_flying_creatures_and_grows_after_another_flying_creature_enters() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let watcher = put(&mut game, p, "Watcher of the Spheres", Zone::Battlefield);
+    assert!(game.keywords(watcher).contains(Keywords::FLYING));
+    let vehicle = put(&mut game, p, "High-Speed Hoverbike", Zone::Hand);
+    game.state.players[p.index()].mana = [0, 0, 0, 0, 0, 1];
+    reject(&mut game, Action::AnnounceCast { card: vehicle });
+    let winged = put(&mut game, p, "Faerie Mastermind", Zone::Hand);
+    game.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+    cast(&mut game, winged, None);
+    assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    settle(&mut game);
+    assert_eq!(stats(&game, watcher), (3, 3));
+    game.begin_step(Step::End);
+    pass_pair(&mut game);
+    assert_eq!(stats(&game, watcher), (2, 2));
+}
