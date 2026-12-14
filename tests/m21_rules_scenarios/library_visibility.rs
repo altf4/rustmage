@@ -78,7 +78,9 @@ fn an_outside_hand_cast_moves_only_previously_witnessed_cards_into_public_hand_k
             .position(|action| *action == flashback)
             .unwrap();
         let mut indexed = game.clone();
-        indexed.apply_index(player, game.revision(), index).unwrap();
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
         act(&mut game, flashback.clone());
         assert_eq!(game.snapshot(), indexed.snapshot());
         indexed.restore(&saved).unwrap();
@@ -227,7 +229,9 @@ fn an_entry_choice_can_clear_the_reveal_journal_before_the_singleton_is_known() 
         .position(|action| *action == choice)
         .unwrap();
     let mut indexed = game.clone();
-    indexed.apply_index(owner, game.revision(), index).unwrap();
+    indexed
+        .apply_index(owner, indexed.revision(), index)
+        .unwrap();
     act(&mut game, choice.clone());
     assert_eq!(game.snapshot(), indexed.snapshot());
     indexed.restore(&saved).unwrap();
@@ -306,7 +310,9 @@ fn a_live_reveal_shows_each_separate_draw_and_only_the_original_top_of_a_batch()
             .unwrap();
         let snapshot = game.snapshot();
         let mut indexed = game.clone();
-        indexed.apply_index(actor, game.revision(), action).unwrap();
+        indexed
+            .apply_index(actor, indexed.revision(), action)
+            .unwrap();
         act(&mut game, Action::Pass);
         assert_eq!(game.snapshot(), indexed.snapshot());
         indexed.restore(&snapshot).unwrap();
@@ -375,7 +381,9 @@ fn a_live_top_reveal_does_not_disclose_which_card_a_private_pick_took() {
             .position(|action| *action == select)
             .unwrap();
         let mut indexed = game.clone();
-        indexed.apply_index(player, game.revision(), index).unwrap();
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
         act(&mut game, select.clone());
         assert_eq!(game.snapshot(), indexed.snapshot());
         indexed.restore(&checkpoint).unwrap();
@@ -391,7 +399,9 @@ fn a_live_top_reveal_does_not_disclose_which_card_a_private_pick_took() {
                 .iter()
                 .position(|legal| *legal == action)
                 .unwrap();
-            indexed.apply_index(actor, game.revision(), index).unwrap();
+            indexed
+                .apply_index(actor, indexed.revision(), index)
+                .unwrap();
             act(&mut game, action);
             for card in [top, second, third] {
                 assert!(
@@ -471,7 +481,9 @@ fn a_freshly_revealed_singleton_makes_only_the_previously_witnessed_pick_known()
             .position(|action| *action == bottom)
             .unwrap();
         let mut indexed = game.clone();
-        indexed.apply_index(player, game.revision(), index).unwrap();
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
         act(&mut game, bottom);
         assert_eq!(game.snapshot(), indexed.snapshot());
         settle(&mut game);
