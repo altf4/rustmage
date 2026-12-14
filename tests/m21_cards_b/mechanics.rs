@@ -444,7 +444,7 @@ fn each_blocker_yields_one_untargeted_sower_trigger_with_its_last_controller() {
     let sower = put(&mut game, player, "Gloom Sower", Zone::Battlefield);
     let first = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
     let second = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
-    game.state.objects[first as usize].gained_keywords = Keywords::SHROUD;
+    game.state.objects[first as usize].gained_keywords = Keywords::HEXPROOF;
     attack(&mut game, sower);
     advance(&mut game, |game| game.state.pending == Pending::Blockers);
     act(

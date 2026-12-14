@@ -10,7 +10,7 @@ mod basics;
 #[path = "m21_cards_b/mechanics.rs"]
 mod mechanics;
 
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::engine::*;
 use support::*;
 
 fn cast_named(game: &mut Game, name: &str, target: Option<Target>) -> CardId {
