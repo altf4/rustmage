@@ -180,12 +180,10 @@ def main(argv=None):
         # replaying 17 of 20 games. Allow for that variation across the suite.
         native_case_timeout = 240
         native_suite_timeout = 2700
-    elif windows or (sys.platform == 'linux' and args.test_artifacts):
+    elif windows or (args.test_artifacts and sys.platform in ('linux', 'darwin')):
+        # macOS run 49227407285 hit 1,500s during Zendikar's complete games.
+        # The prior run's timings for the remaining work project about 1,640s.
         native_suite_timeout = 1800
-    elif sys.platform == 'darwin' and args.test_artifacts:
-        # Test-artifact run 49181547537 reached 1,200s in the last three
-        # executables. The matching Linux run put that tail at about 34s.
-        native_suite_timeout = 1500
     commands = [
         ('source pins', [sys.executable, 'scripts/check_sources.py'], 45),
         # Windows CI run 49219766198 reached 45s in workspace formatting.

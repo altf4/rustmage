@@ -305,7 +305,7 @@ class ValidatorTests(unittest.TestCase):
 
         self.on_command = emit_receipts
         for platform, case_seconds, suite_seconds in [
-            ('linux', '180', '1800'), ('darwin', '180', '1500'), ('win32', '240', '2700'),
+            ('linux', '180', '1800'), ('darwin', '180', '1800'), ('win32', '240', '2700'),
         ]:
             with self.subTest(platform=platform), patch.object(validate.sys, 'platform', platform):
                 retire = ['--retire-native-binaries'] if platform == 'darwin' else []
