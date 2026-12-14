@@ -106,6 +106,173 @@ fn the_reserved_artifact_can_be_paid_after_mana_removes_the_prohibition() {
     assert_eq!(game.snapshot(), indexed.snapshot());
 }
 
+#[test]
+fn an_activation_can_fund_its_own_sacrifice_after_the_prohibition_leaves() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &CREATURE_LANDS),
+        (Card::HillGiant, &PROHIBITION),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let enabler = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    let prohibition = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let altar = put(&mut game, p, "Transmogrant Altar", Zone::Battlefield);
+    let map = put(&mut game, p, "Expedition Map", Zone::Battlefield);
+    game.state.players[p.index()].mana = [0, 0, 1, 0, 0, 0];
+    let announce = Action::AnnounceActivate {
+        card: map,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    assert_ne!(game.object_view(prohibition).kinds & 2, 0);
+    assert_eq!(game.object_view(map).kinds & 2, 0);
+
+    let mut prefunded = game.clone();
+    prefunded.state.players[p.index()].mana[5] = 2;
+    reject(
+        &mut prefunded,
+        Action::Activate {
+            card: map,
+            ability: 0,
+            target: None,
+            payment: [0, 0, 0, 0, 0, 2],
+            counter_payment: Counters::default(),
+        },
+    );
+    act(&mut prefunded, announce.clone());
+    reject(
+        &mut prefunded,
+        Action::PayCosts {
+            payment: [0, 0, 0, 0, 0, 2],
+        },
+    );
+    assert!(prefunded.on_battlefield(map));
+
+    let mut no_removal = game.clone();
+    no_removal.move_object(enabler, Zone::Exile);
+    no_removal.state.players[p.index()].mana[5] = 2;
+    reject(&mut no_removal, announce.clone());
+
+    let before = game.snapshot();
+    let revision = game.revision();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| action == &announce)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(p, revision, index).unwrap();
+    act(&mut game, announce.clone());
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&before).unwrap();
+    assert_eq!(
+        indexed.apply_index(p, revision, index),
+        Err(Error::StaleRevision)
+    );
+    act(&mut indexed, announce);
+
+    for branch in [&mut game, &mut indexed] {
+        act(
+            branch,
+            Action::AnnounceMana {
+                card: altar,
+                ability: 0,
+                counter_payment: Counters::default(),
+                production: [0, 0, 0, 0, 0, 3],
+            },
+        );
+        let release = sacrifice(branch, prohibition);
+        act(branch, release);
+        pay(branch);
+        assert_eq!(branch.object_view(prohibition).zone, Zone::Graveyard);
+        assert!(!branch.object_view(map).tapped);
+        pay(branch);
+        assert_eq!(branch.object_view(map).zone, Zone::Graveyard);
+        assert_eq!(branch.state.players[p.index()].mana, [0, 0, 0, 0, 0, 1]);
+        assert_eq!(branch.state.stack.last().unwrap().source.unwrap().id, map);
+    }
+    assert_eq!(game.snapshot(), indexed.snapshot());
+}
+
+#[test]
+fn a_borrowed_activation_checks_sacrifice_permission_on_its_recipient() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &CREATURE_LANDS),
+        (Card::HillGiant, &PROHIBITION),
+    ]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    let prohibition = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let recipient = spawn(&mut game, p, Card::DrakeToken, Zone::Battlefield);
+    let altar = put(&mut game, p, "Transmogrant Altar", Zone::Battlefield);
+    let cauldron = put(&mut game, p, "Agatha's Soul Cauldron", Zone::Battlefield);
+    let donor = put(&mut game, p, "Haywire Mite", Zone::Graveyard);
+    let artifact = put(&mut game, p.other(), "Short Bow", Zone::Battlefield);
+    game.state.players[p.index()].mana = [0, 0, 1, 0, 0, 0];
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: cauldron,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(donor),
+        },
+    );
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(recipient),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.counter_count(recipient, CounterKind::PlusOne), 1);
+    assert_eq!(game.object_view(recipient).kinds & 2, 0);
+
+    let borrow = Action::AnnounceBorrowedAbility {
+        card: recipient,
+        exiled: game.object_ref(donor),
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    let mut no_removal = game.clone();
+    no_removal.state.objects[altar as usize].tapped = true;
+    reject(&mut no_removal, borrow.clone());
+    act(&mut game, borrow);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(artifact),
+        },
+    );
+    act(
+        &mut game,
+        Action::AnnounceMana {
+            card: altar,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production: [0, 0, 0, 0, 0, 3],
+        },
+    );
+    let release = sacrifice(&game, prohibition);
+    act(&mut game, release);
+    pay(&mut game);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(prohibition).zone, Zone::Graveyard);
+    assert!(!game.on_battlefield(recipient));
+    assert_eq!(game.object_view(artifact).zone, Zone::Exile);
+    assert_eq!(game.object_view(donor).zone, Zone::Exile);
+}
+
 const EQUIPPED_WARRIOR_KEYWORDS: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: &[StaticAbilityGroup {

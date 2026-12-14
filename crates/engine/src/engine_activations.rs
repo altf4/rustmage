@@ -538,8 +538,6 @@ impl Game {
                     self.object_ref(card),
                     Zone::Library,
                 ))
-            && (!ability.cost.sacrifice
-                || !ability_world::CharacteristicWorld::sacrifice_payment_prohibited(self, card))
             && if self.state.objects[card as usize]
                 .card
                 .grants_activation(index as u16)
@@ -767,11 +765,6 @@ impl Game {
             return false;
         }
         for grant in ability_world::CharacteristicWorld::granted_mana(self, card) {
-            if grant.sacrifice
-                && ability_world::CharacteristicWorld::sacrifice_payment_prohibited(self, card)
-            {
-                continue;
-            }
             let requires_payment =
                 ability_world::CharacteristicWorld::named_activation_generic_increase(self, card)
                     != 0
@@ -784,11 +777,15 @@ impl Game {
                 grant.sacrifice || requires_payment,
                 |production| {
                     if !requires_payment {
-                        emit(Action::TapGrantedMana {
-                            card,
-                            grantor: grant.source,
-                            production,
-                        })
+                        (!grant.sacrifice
+                            || !ability_world::CharacteristicWorld::sacrifice_payment_prohibited(
+                                self, card,
+                            ))
+                            && emit(Action::TapGrantedMana {
+                                card,
+                                grantor: grant.source,
+                                production,
+                            })
                     } else {
                         let packet = self
                             .granted_mana_packet(actor, card, grant.source, production)
@@ -809,10 +806,7 @@ impl Game {
             ability_world::CharacteristicWorld::granted_mana_templates(self, card)
         {
             let rules = grant.granting_card.activation(ability);
-            if self.state.players[actor.index()].life < i128::from(rules.cost.life)
-                || (rules.cost.sacrifice
-                    && ability_world::CharacteristicWorld::sacrifice_payment_prohibited(self, card))
-            {
+            if self.state.players[actor.index()].life < i128::from(rules.cost.life) {
                 continue;
             }
             let source = self.object_ref(card);
@@ -974,12 +968,16 @@ impl Game {
                     {
                         return false;
                     }
-                    // Direct actions pay immediately. An announcement above may still
-                    // use a mana ability to remove a graveyard exile restriction.
-                    if ability.cost.exile_self
-                        && ability_world::CharacteristicWorld::graveyard_exile_prohibited(
+                    // An announcement can remove a cost prohibition in its
+                    // mana window. A direct action pays in the current world.
+                    if ability.cost.sacrifice
+                        && ability_world::CharacteristicWorld::sacrifice_payment_prohibited(
                             self, card,
                         )
+                        || ability.cost.exile_self
+                            && ability_world::CharacteristicWorld::graveyard_exile_prohibited(
+                                self, card,
+                            )
                         || !life_loss::activation_payment_allowed(
                             self,
                             ability,

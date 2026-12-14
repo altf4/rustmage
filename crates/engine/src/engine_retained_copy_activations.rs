@@ -119,8 +119,6 @@ impl Game {
         }
         let readiness = self.activation_readiness(actor, rules);
         if activations::pure_loyalty_placement_prohibited(self, source, &readiness)
-            || (rules.cost.sacrifice
-                && ability_world::CharacteristicWorld::sacrifice_payment_prohibited(self, id))
             || !Self::object_activation_available_with_kinds(
                 self,
                 id,

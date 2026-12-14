@@ -99,6 +99,16 @@ impl FundingGoal {
             })
     }
 
+    /// Source identity and control are reserved; permission is read when paying.
+    fn source_sacrifice_payable<W: CharacteristicWorld + ?Sized>(&self, world: &W) -> bool {
+        self.source
+            .as_ref()
+            .is_none_or(|(source, index, _, definition, ..)| {
+                !definition.activation(*index).cost.sacrifice
+                    || !world.sacrifice_payment_prohibited(source.card)
+            })
+    }
+
     fn reserved_sacrifice_payable<W: CharacteristicWorld + ?Sized>(&self, world: &W) -> bool {
         self.reserve.is_none_or(|(reference, spec)| {
             !spec
@@ -839,6 +849,7 @@ fn funding_cost_payments(
     increase: u32,
     snow: u32,
     reductions: Option<&power_up::ActivationCostReductions>,
+    wait_for_sacrifice: bool,
     payment_cost: impl Fn(ManaCost) -> ManaCost,
     mut emit: impl FnMut([u64; 6], Option<ManaCost>),
 ) {
@@ -851,7 +862,13 @@ fn funding_cost_payments(
                     .flatten()
             {
                 let adjusted = payment_cost(equivalent);
-                if snow != 0 || !payable(pool, adjusted.colored, adjusted.generic) {
+                if wait_for_sacrifice && snow == 0 && adjusted == ManaCost::ZERO {
+                    continue;
+                }
+                if wait_for_sacrifice
+                    || snow != 0
+                    || !payable(pool, adjusted.colored, adjusted.generic)
+                {
                     // A deferred activation locks its symbols, but spending
                     // permissions are evaluated again in the world that pays.
                     emit([0; 6], Some(equivalent));
@@ -1031,9 +1048,6 @@ fn source_obligations<W: CharacteristicWorld + ?Sized>(
         || ability.all_source_counter_cost().is_some()
         || ability.cost.loyalty.is_some();
     if let Some(object) = current {
-        if ability.cost.sacrifice && world.sacrifice_payment_prohibited(source.card) {
-            return false;
-        }
         let mut ready_object = object.clone();
         if slot.is_some() {
             ready_object.used_abilities = 0;
@@ -1914,7 +1928,8 @@ impl<'g> FundingState<'g> {
         result
     }
     fn reserved_costs_payable(&self, goal: &FundingGoal) -> bool {
-        goal.reserved_sacrifice_payable(self)
+        goal.source_sacrifice_payable(self)
+            && goal.reserved_sacrifice_payable(self)
             && self
                 .sacrifice_group
                 .iter()
@@ -2796,9 +2811,8 @@ impl<'g> FundingState<'g> {
                         .contains(Keywords::HASTE))
             {
                 for grant in ability_world::CharacteristicWorld::granted_mana(self, entry.id) {
-                    if grant.sacrifice && self.sacrifice_payment_prohibited(entry.id) {
-                        continue;
-                    }
+                    let wait_for_sacrifice =
+                        grant.sacrifice && self.sacrifice_payment_prohibited(entry.id);
                     let increase = self.named_activation_generic_increase(entry.id);
                     let index = if grant.sacrifice {
                         Card::GRANTED_SACRIFICE_MANA
@@ -2834,6 +2848,7 @@ impl<'g> FundingState<'g> {
                         increase,
                         0,
                         None,
+                        wait_for_sacrifice,
                         |cost| cost,
                         |payment, deferred| {
                             if deferred_only.is_some_and(|only| only != deferred.is_some()) {
@@ -2937,6 +2952,7 @@ impl<'g> FundingState<'g> {
                         increase,
                         0,
                         None,
+                        false,
                         |cost| cost,
                         |payment, deferred| {
                             if deferred_only.is_some_and(|only| only != deferred.is_some()) {
@@ -3055,7 +3071,6 @@ impl<'g> FundingState<'g> {
                         ActivationCostRoute::Printed,
                         mana_activation_life_increase,
                     )
-                    || (ability.cost.sacrifice && self.sacrifice_payment_prohibited(entry.id))
                     || (ability.cost.exile_self && self.graveyard_exile_prohibited(entry.id))
                 {
                     continue;
@@ -3229,6 +3244,7 @@ impl<'g> FundingState<'g> {
                             definition.activation_snow_cost(index),
                             self.activation_power_up_costs(source, definition, index)
                                 .as_deref(),
+                            ability.cost.sacrifice && self.sacrifice_payment_prohibited(entry.id),
                             |cost| {
                                 cast_origins::activation_payment_cost(
                                     self,
@@ -6357,6 +6373,7 @@ impl Game {
         ) && goal.activation_life_payable(self)
             && activation_counter_placement_payable(self, &goal)
             && source_exile_payable(self, &goal)
+            && goal.source_sacrifice_payable(self)
             && goal.reserved_sacrifice_payable(self)
             && goal.reserve.is_none_or(|(reference, spec)| {
                 spec.kind.craft_materials().is_none()
@@ -6375,7 +6392,9 @@ impl Game {
                 .is_some_and(|(_, index, _, definition, ..)| {
                     !definition.activation(*index).cost.mana_component
                 })
-            && (!goal.activation_life_payable(self) || !goal.reserved_sacrifice_payable(self))
+            && (!goal.activation_life_payable(self)
+                || !goal.source_sacrifice_payable(self)
+                || !goal.reserved_sacrifice_payable(self))
         {
             return false;
         }
@@ -7548,10 +7567,11 @@ impl Game {
         let pool = self.available_mana(a.item.controller, purpose);
         let snow = self.funding_goal(a).snow_cost();
         let (required, generic) = if let Some(frame) = &a.convoke {
-            if matches!(a.item.kind, StackKind::ActivatedAbility { .. })
-                && !self.funding_goal(a).activation_life_payable(self)
-            {
-                return None;
+            if matches!(a.item.kind, StackKind::ActivatedAbility { .. }) {
+                let goal = self.funding_goal(a);
+                if !goal.activation_life_payable(self) || !goal.source_sacrifice_payable(self) {
+                    return None;
+                }
             }
             if !self.tap_contributors_valid(a) {
                 return None;
