@@ -201,9 +201,9 @@ fn flying_creature_discount_qualifies_the_cast_face_in_funding_and_payment() {
     without_island.move_object(island, Zone::Graveyard);
     reject(&mut without_island, announcement.clone());
     act(&mut shared, announcement);
+    act(&mut shared, Action::TapMana { card: island });
     let domain = shared.mana_payment_domain().unwrap();
     assert_eq!((domain.required, domain.generic), ([0, 1, 0, 0, 0, 0], 0));
-    act(&mut shared, Action::TapMana { card: island });
     pay(&mut shared);
     assert_eq!(
         shared.state.stack.last().unwrap().cast.unwrap().payment,
