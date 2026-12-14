@@ -1871,6 +1871,7 @@ impl Game {
             | EffectChoiceKind::UnattachEquipmentTapBearer(_)
             | EffectChoiceKind::KeepSharedCreatureTypes
             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+            | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
             | EffectChoiceKind::DeployAttachmentToSource
             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
             | EffectChoiceKind::ExileOnePerGraveyardLinked { .. }

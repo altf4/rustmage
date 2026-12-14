@@ -927,6 +927,7 @@ impl Game {
         if matches!(
             choice.kind,
             EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                 | EffectChoiceKind::DeployAttachmentToSource
         ) {
             if o.owner != player
@@ -937,9 +938,13 @@ impl Game {
             {
                 return false;
             }
-            if let EffectChoiceKind::DeployFromHandOrGraveyard { filter, .. } = choice.kind {
+            if let Some((filter, maximum, _)) = choice.kind.hand_or_graveyard_deployment() {
                 return o.card.is_creature()
-                    && self.card_search_filter_matches(filter, player, object.card);
+                    && self.card_search_filter_matches(filter, player, object.card)
+                    && maximum.is_none_or(|maximum| {
+                        self.object_mana_value(object.card) <= maximum
+                            && self.can_offer_permanent_entry(object.card, player)
+                    });
             }
             if self.has_subtype(object.card, "Aura") {
                 return ability_world::aura_can_enchant(
@@ -2841,6 +2846,7 @@ impl Game {
                         | EffectChoiceKind::HandPermanent { .. }
                         | EffectChoiceKind::HandLand { .. }
                         | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                        | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                         | EffectChoiceKind::DeployAttachmentToSource
                 );
             if let Some(skip_to) = choice.skip_to
@@ -3409,6 +3415,7 @@ impl Game {
         if matches!(
             choice.kind,
             EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                 | EffectChoiceKind::DeployAttachmentToSource
         ) {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
@@ -3422,8 +3429,8 @@ impl Game {
                 "selected exact deployment card"
             );
             entry.controller = player;
-            if let EffectChoiceKind::DeployFromHandOrGraveyard { counter, .. } = kind {
-                entry.effect_counter = Some((counter, 1));
+            if let Some((_, _, counters)) = kind.hand_or_graveyard_deployment() {
+                entry.effect_counter = Some(counters);
             } else {
                 entry.specified_attachment =
                     Some(entries::EntryAttachmentTarget::Permanent(source));
@@ -4869,6 +4876,7 @@ impl Game {
                 | EffectChoiceKind::HandCreatureHasteSacrifice { .. }
                 | EffectChoiceKind::HandLand { .. }
                 | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                 | EffectChoiceKind::DeployAttachmentToSource
         ) && let Some(frame) = self
             .state
@@ -5140,6 +5148,7 @@ impl Game {
                 choice.kind.payment_kind(),
                 EffectChoiceKind::LandCards { .. }
                     | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                    | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                     | EffectChoiceKind::DeployAttachmentToSource
             );
         let candidates = if choice.kind == EffectChoiceKind::OrderExiledTypeReplacements {

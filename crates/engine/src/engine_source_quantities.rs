@@ -179,6 +179,10 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::DrawScaled(_, value)
             | Instruction::SacrificeAndCount { amount: value, .. }
             | Instruction::AdditionalLandPlaysScaled(value)
+            | Instruction::MayDeployFromHandOrGraveyardAtMost {
+                maximum_mana_value: value,
+                ..
+            }
             | Instruction::DrawRemembered(value)
             | Instruction::MayMillAmount(value)
             | Instruction::Mill(_, MillAmount::Amount(value))

@@ -7197,6 +7197,7 @@ impl Game {
                             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                            | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                             | EffectChoiceKind::DeployAttachmentToSource
                             | EffectChoiceKind::ExileCardFromAnyGraveyardRemember
                             | EffectChoiceKind::RememberPermanents { .. }
@@ -7252,6 +7253,7 @@ impl Game {
                             | EffectChoiceKind::RemoveLoreForSourceCounters(_)
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
+                            | EffectChoiceKind::DeployFromHandOrGraveyardAtMost { .. }
                             | EffectChoiceKind::DeployAttachmentToSource
                             | EffectChoiceKind::RememberPermanents { .. }
                             | EffectChoiceKind::RememberPermanentsMatching(_)

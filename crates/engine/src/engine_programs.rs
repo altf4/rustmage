@@ -10688,11 +10688,24 @@ impl Game {
                 }
                 Instruction::ExileAllCreaturesCount => self.exile_all_creatures_count(),
                 Instruction::MayDeployFromHandOrGraveyard { .. }
+                | Instruction::MayDeployFromHandOrGraveyardAtMost { .. }
                 | Instruction::MayDeployAttachmentToSource => {
                     let kind = match instruction {
                         Instruction::MayDeployFromHandOrGraveyard { filter, counter } => {
                             EffectChoiceKind::DeployFromHandOrGraveyard { filter, counter }
                         }
+                        Instruction::MayDeployFromHandOrGraveyardAtMost {
+                            filter,
+                            maximum_mana_value,
+                            counters,
+                        } => EffectChoiceKind::DeployFromHandOrGraveyardAtMost {
+                            filter,
+                            maximum_mana_value: u64::try_from(
+                                self.item_amount(maximum_mana_value, &item),
+                            )
+                            .unwrap_or(u64::MAX),
+                            counters,
+                        },
                         _ => EffectChoiceKind::DeployAttachmentToSource,
                     };
                     if self.start_effect_choice(
@@ -16675,6 +16688,11 @@ impl Game {
                 }
                 Instruction::ChooseOutsideGameCard => {
                     self.start_single_outside_choice(item.controller, item.id);
+                    return;
+                }
+                Instruction::ChooseNamedOutsideGameCard(name) => {
+                    let name = crate::CardName::from_name(name).expect("named outside card");
+                    self.start_named_outside_choice(item.controller, item.id, name);
                     return;
                 }
                 Instruction::RevealTwoOutsideCards => {

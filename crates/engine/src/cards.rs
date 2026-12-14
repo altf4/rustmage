@@ -1822,6 +1822,11 @@ pub enum LibraryPickDestination {
     BattlefieldTappedAttacking,
     /// The selected permanents receive these counters as they enter.
     BattlefieldWithCounters(&'static [(CounterKind, u64)]),
+    /// The selected permanents enter either way. Measure eligibility for counters in the library.
+    BattlefieldWithCountersAtMost {
+        maximum_mana_value: u64,
+        counters: &'static [(CounterKind, u64)],
+    },
     Cloak,
     LandsTappedRestHand,
     Graveyard,
@@ -2211,6 +2216,12 @@ pub enum EffectChoiceKind {
     DeployFromHandOrGraveyard {
         filter: SearchFilter,
         counter: CounterKind,
+    },
+    /// Optional nontargeting deployment with a frozen resolution-time ceiling.
+    DeployFromHandOrGraveyardAtMost {
+        filter: SearchFilter,
+        maximum_mana_value: u64,
+        counters: (CounterKind, u64),
     },
     /// An optional exact Aura or Equipment in the trigger controller's hand or graveyard.
     DeployAttachmentToSource,
@@ -2748,6 +2759,22 @@ impl EffectChoiceKind {
             Self::KeepCreaturesByPowerForEachPlayer(_)
                 | Self::KeepOneCreatureForEachPlayerThenSacrifice
         )
+    }
+
+    pub(crate) fn hand_or_graveyard_deployment(
+        self,
+    ) -> Option<(SearchFilter, Option<u64>, (CounterKind, u64))> {
+        match self {
+            Self::DeployFromHandOrGraveyard { filter, counter } => {
+                Some((filter, None, (counter, 1)))
+            }
+            Self::DeployFromHandOrGraveyardAtMost {
+                filter,
+                maximum_mana_value,
+                counters,
+            } => Some((filter, Some(maximum_mana_value), counters)),
+            _ => None,
+        }
     }
 
     pub(crate) fn any_number_selection(self) -> bool {
@@ -6467,6 +6494,12 @@ pub enum Instruction {
         filter: SearchFilter,
         counter: CounterKind,
     },
+    /// Deploy an owned creature card after sampling the ceiling as this instruction resolves.
+    MayDeployFromHandOrGraveyardAtMost {
+        filter: SearchFilter,
+        maximum_mana_value: AmountValue,
+        counters: (CounterKind, u64),
+    },
     MayDeployAttachmentToSource,
     ReturnExiledResultToHands,
     /// Put every still-exiled permanent card from the preceding exact library
@@ -6742,6 +6775,8 @@ pub enum Instruction {
         minimum: u64,
     },
     ChooseOutsideGameCard,
+    /// Privately choose an owned outside card of this rules name, then reveal and admit it.
+    ChooseNamedOutsideGameCard(&'static str),
     /// The controller may put a privately chosen owned outside card on their library.
     ChooseOutsideCardToLibraryTop,
     /// CR 701 learn: discard to draw, reveal an owned outside Lesson, or decline.
