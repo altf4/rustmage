@@ -10,6 +10,8 @@ mod second;
 mod support;
 #[path = "m21_cards_a/third.rs"]
 mod third;
+#[path = "m21_cards_a/walkers.rs"]
+mod walkers;
 
 fn candidate(game: &mut Game, player: Player, name: &str, zone: Zone) -> CardId {
     let card = Card::from_name(name).unwrap_or_else(|| panic!("missing card {name}"));

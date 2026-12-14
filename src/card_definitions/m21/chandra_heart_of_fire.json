@@ -171,7 +171,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/walkers.rs::heart_of_fire_plays_the_top_three_hits_any_target_and_can_cast_red_spells_found_in_both_zones",
   "scryfall_reference": {
     "scryfall_id": "a4c3ca8c-c77c-43b8-84ad-796313ecc813",
     "set": "m21",

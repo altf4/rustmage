@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/walkers.rs::basri_ket_protects_one_creature_scales_with_nontoken_attackers_and_leaves_a_combat_emblem",
   "scryfall_reference": {
     "scryfall_id": "98c85699-2daf-4e87-a3be-465d02bd64bb",
     "set": "m21",

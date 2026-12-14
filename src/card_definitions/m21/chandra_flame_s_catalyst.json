@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/walkers.rs::flames_catalyst_damages_the_opponent_offers_paid_red_graveyard_casts_and_refills_into_free_casts",
   "scryfall_reference": {
     "scryfall_id": "1e49ce44-5286-4310-88c2-f8a1402b113b",
     "set": "m21",

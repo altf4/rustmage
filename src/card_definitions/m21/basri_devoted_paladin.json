@@ -131,7 +131,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/walkers.rs::basri_devoted_paladin_grants_vigilance_counts_exact_attackers_and_lifts_the_current_team",
   "scryfall_reference": {
     "scryfall_id": "2688b45d-9d74-4d9f-9a63-29c82b48d64f",
     "set": "m21",
