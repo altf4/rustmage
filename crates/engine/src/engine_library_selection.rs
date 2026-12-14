@@ -373,6 +373,10 @@ impl Game {
             let card = self.state.objects[reference.card as usize].card;
             self.record_zone_reveal(card, player, Zone::Library);
         }
+        // Entry choices can outlast the reveal journal while this card stays on top.
+        if let Some(&top) = revealed.first() {
+            self.remember_library_top(player, top);
+        }
         if let Some(card) = entrant {
             let mut movement = self.entry_move(card, Zone::Battlefield, false);
             movement.controller = player;
@@ -1547,13 +1551,16 @@ impl Game {
         // Other private selections can hide which of several looked cards moved.
         let all_looked_to_hand = f.spec.remainder == LibraryRemainder::Hand
             && (f.selected.is_empty() || f.destination == LibraryPickDestination::Hand);
-        let only_looked_card_to_hand = f.destination == LibraryPickDestination::Hand
-            && !f.spec.optional
-            && f.selected.len() == 1
+        let all_looked_cards_selected_for_hand = f.destination == LibraryPickDestination::Hand
+            && !f.selected.is_empty()
             && f.remaining.is_empty()
             && f.bottom.is_empty();
+        let private_hand_pick = !f.public
+            && !f.spec.reveal
+            && !all_looked_to_hand
+            && !all_looked_cards_selected_for_hand;
         let preserve_top = all_looked_to_hand
-            || only_looked_card_to_hand
+            || all_looked_cards_selected_for_hand
             || f.top_land == Some(TopLandStage::BattlefieldOrHand)
             || f.completion.preserves_private_keep_look(f.spec, f.public)
             || preserves_looked_top
@@ -1633,6 +1640,9 @@ impl Game {
             }
         }
         let events = match f.destination {
+            LibraryPickDestination::Hand if private_hand_pick => {
+                self.move_private_library_picks_to_hand(&ids)
+            }
             LibraryPickDestination::Hand => self.move_objects_raw(&ids, Zone::Hand),
             LibraryPickDestination::Graveyard => self.move_objects_raw(&ids, Zone::Graveyard),
             LibraryPickDestination::Exile

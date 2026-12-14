@@ -4387,6 +4387,7 @@ struct ZoneObservers {
     battlefield_departure: Option<std::sync::Arc<battlefield_departures::DepartureObservers>>,
     library_arrangement: Option<Player>,
     library_top_witnesses: Option<LibraryTopWitnesses>,
+    private_library_hand_pick: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -4399,6 +4400,7 @@ struct LibraryTopWitnesses {
 #[derive(Clone, Copy)]
 enum BatchMoveCause {
     Ordinary,
+    PrivateLibraryHandPick,
     Discard(Option<Player>),
     PutOnLibraryBottom { first_highest: bool },
 }
@@ -12694,6 +12696,15 @@ impl Game {
         self.move_objects_raw_configured(ids, destination, positions, BatchMoveCause::Ordinary)
     }
 
+    fn move_private_library_picks_to_hand(&mut self, ids: &[CardId]) -> Vec<ZoneChange> {
+        self.move_objects_raw_configured(
+            ids,
+            Zone::Hand,
+            None,
+            BatchMoveCause::PrivateLibraryHandPick,
+        )
+    }
+
     /// Commit all arrivals at the bottom in the order specified for this batch.
     fn move_objects_to_library_bottom(
         &mut self,
@@ -12792,7 +12803,9 @@ impl Game {
                 let view = self.object_view(id);
                 let counters = self.pre_entry_counters(&view, destination);
                 let rules = match cause {
-                    BatchMoveCause::Ordinary | BatchMoveCause::PutOnLibraryBottom { .. } => {
+                    BatchMoveCause::Ordinary
+                    | BatchMoveCause::PrivateLibraryHandPick
+                    | BatchMoveCause::PutOnLibraryBottom { .. } => {
                         self.freeze_zone_rules(&view, destination, None)
                     }
                     BatchMoveCause::Discard(cause) => self.freeze_discard_rules(&view, cause),
@@ -12861,6 +12874,10 @@ impl Game {
                             returned_hand: returned_hand_observers.clone(),
                             library_arrangement: arrangement,
                             library_top_witnesses: witnesses,
+                            private_library_hand_pick: matches!(
+                                cause,
+                                BatchMoveCause::PrivateLibraryHandPick
+                            ),
                         },
                     );
                     if matches!(
@@ -13334,6 +13351,7 @@ impl Game {
             battlefield_departure: battlefield_departure_observers,
             library_arrangement,
             library_top_witnesses,
+            private_library_hand_pick,
         } = observers;
         let id = before.id;
         let was_card = self.state.objects[id as usize].is_card();
@@ -13663,6 +13681,7 @@ impl Game {
             (
                 revealed_top,
                 destination == Zone::Hand
+                    && !private_library_hand_pick
                     && (revealed_top || witnesses.opponent == Some(before.reference)),
             )
         } else {

@@ -210,15 +210,15 @@ fn an_entry_choice_can_clear_the_reveal_journal_before_the_singleton_is_known() 
     );
     let island = put(&mut game, owner, "Island", Zone::Library);
     let victim = put(&mut game, owner, "Grizzly Bears", Zone::Battlefield);
-    let donor = put(&mut game, owner, "Hill Giant", Zone::Battlefield);
+    let donor = put(&mut game, owner, "Roaming Throne", Zone::Battlefield);
     let spell = put(&mut game, player, "Transmogrify", Zone::Hand);
     cast(&mut game, spell, Some(Target::Card(victim)));
     act(&mut game, Action::Pass);
     act(&mut game, Action::Pass);
     assert_eq!(game.observe(player).zone_reveals.len(), 2);
 
-    let choice = Action::ChooseEntryBatchCopy {
-        object: game.object_ref(donor),
+    let choice = Action::ChooseEntryCopy {
+        object: Some(game.object_ref(donor)),
     };
     let saved = game.snapshot();
     let index = game
@@ -234,14 +234,30 @@ fn an_entry_choice_can_clear_the_reveal_journal_before_the_singleton_is_known() 
     act(&mut indexed, choice);
     assert_eq!(game.snapshot(), indexed.snapshot());
 
+    let choose_type = Action::ChooseEntryValue {
+        value: EntryChoiceValue::CreatureType(CreatureType::from_name("Vampire").unwrap()),
+    };
+    assert!(game.legal_actions().contains(&choose_type));
+    assert_eq!(game.object_view(mimic).zone, Zone::Library);
+    assert!(game.observe(player).zone_reveals.is_empty());
+    for viewer in [player, owner] {
+        assert_eq!(
+            known_top(&game, viewer, owner),
+            Some(game.object_ref(island))
+        );
+    }
+
+    act(&mut game, choose_type);
     settle(&mut game);
     assert_eq!(game.object_view(mimic).zone, Zone::Battlefield);
-    assert_eq!(stats(&game, mimic), (3, 3));
-    assert!(game.observe(player).zone_reveals.is_empty());
-    assert_eq!(
-        known_top(&game, player, owner),
-        Some(game.object_ref(island))
-    );
+    assert_eq!(stats(&game, mimic), (4, 4));
+    assert!(game.has_subtype(mimic, "Vampire"));
+    for viewer in [player, owner] {
+        assert_eq!(
+            known_top(&game, viewer, owner),
+            Some(game.object_ref(island))
+        );
+    }
 }
 
 #[test]
@@ -325,6 +341,74 @@ fn a_live_reveal_shows_each_separate_draw_and_only_the_original_top_of_a_batch()
         assert_eq!(
             game.state.players[player.index()].cards_drawn_this_turn,
             if simultaneous { 0 } else { 2 }
+        );
+    }
+}
+
+#[test]
+fn a_live_top_reveal_does_not_disclose_which_card_a_private_pick_took() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let snoop = Card::from_name("Conspicuous Snoop").unwrap();
+    let _rules = fixture_rules::activate(&[(snoop, &CONTINUOUS_REVEAL)]);
+    let mut root = scenario(player);
+    let [fourth, third, second, top] = ["Swamp", "Island", "Mountain", "Plains"]
+        .map(|name| put(&mut root, player, name, Zone::Library));
+    spawn(&mut root, player, snoop, Zone::Battlefield);
+    assert_eq!(
+        known_top(&root, opponent, player),
+        Some(root.object_ref(top))
+    );
+    let spell = put(&mut root, player, "See the Truth", Zone::Hand);
+    cast(&mut root, spell, None);
+    act(&mut root, Action::Pass);
+    act(&mut root, Action::Pass);
+    assert!(root.observe(opponent).library_selection.is_none());
+
+    for (chosen, unchosen) in [(top, second), (second, top)] {
+        let mut game = root.clone();
+        let select = Action::SelectLibrary { card: chosen };
+        let checkpoint = game.snapshot();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == select)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        act(&mut game, select.clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&checkpoint).unwrap();
+        act(&mut indexed, select);
+        for action in [
+            Action::FinishLibrarySelection,
+            Action::OrderLibraryBottom { card: unchosen },
+            Action::OrderLibraryBottom { card: third },
+        ] {
+            let actor = game.actor().unwrap();
+            let index = game
+                .legal_actions()
+                .iter()
+                .position(|legal| *legal == action)
+                .unwrap();
+            indexed.apply_index(actor, game.revision(), index).unwrap();
+            act(&mut game, action);
+            for card in [top, second, third] {
+                assert!(
+                    !game
+                        .observe(opponent)
+                        .known_hand
+                        .contains(&game.object_ref(card))
+                );
+            }
+            assert_eq!(game.snapshot(), indexed.snapshot());
+        }
+        settle(&mut game);
+        assert_eq!(game.object_view(chosen).zone, Zone::Hand);
+        assert_eq!(game.object_view(unchosen).zone, Zone::Library);
+        assert_eq!(
+            known_top(&game, opponent, player),
+            Some(game.object_ref(fourth))
         );
     }
 }
