@@ -3,6 +3,7 @@ mod support;
 
 mod attachment_granted_events;
 mod cast_target_restrictions;
+mod combat_damage_receipts;
 mod combat_requirements;
 mod combined_searches;
 mod counter_increases;
