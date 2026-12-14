@@ -13,7 +13,9 @@
     "admitted_at_baseline": 51,
     "gated_at_baseline": 234,
     "printed_gameplay_tokens": 17,
-    "printed_emblems": 3
+    "printed_emblems": 3,
+    "reused_gameplay_factories": 9,
+    "new_gameplay_factories": 11
   },
   "printing_reconciliation": "All 397 English paper printing keys matched the pinned XMage Core Set 2021 table.",
   "source_pages": [
@@ -7786,6 +7788,7 @@
       "oracle_id": "40c64f08-ab2f-4933-8e0e-d1a1c729008f",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/AngelToken.java",
+      "existing_definition": null,
       "rules_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14",
       "source_sha256": "4f78aa841c29516043b96c2deed0d2424ca84a7d8833b9bd0d6db2325ffdca72"
     },
@@ -7795,6 +7798,7 @@
       "oracle_id": "b1a2b096-a440-4ef9-ab2a-059c79999297",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/BirdToken.java",
+      "existing_definition": "synthetic/token_09032f3d8c4fe5246e4aad6e.rs",
       "rules_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14",
       "source_sha256": "4164e87b73f38a228ea027058ba1d4591183a1b09d4420ce944e140346b873c1"
     },
@@ -7804,6 +7808,7 @@
       "oracle_id": "3d395892-ef4e-41ea-a66b-99dc3affe51a",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/GriffinToken.java",
+      "existing_definition": null,
       "rules_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14",
       "source_sha256": "7dd471c0ab60a0ea866ac45275889fc425490eaeac398ff44440d9f23803df0a"
     },
@@ -7813,6 +7818,7 @@
       "oracle_id": "340aaeb6-cd18-4908-9729-8c53ab02c6f8",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/KnightToken.java",
+      "existing_definition": "synthetic/token_4851b0ae93a1e6c71e14ee5a.rs",
       "rules_sha256": "7b186aaf815451ab3e721bb76dd8520e11c31a6f4b35688c8ffdf1a560625a06",
       "source_sha256": "eabedaf281de48b7cf2444ff3d93ef89085ed74a6dd2f4f269834a6f97502062"
     },
@@ -7822,6 +7828,7 @@
       "oracle_id": "eac25f12-6459-438c-a09e-93e23d2cf80d",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/SoldierToken.java",
+      "existing_definition": "synthetic/token_dba7f52527d069d0ccdbfd5e.rs",
       "rules_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "source_sha256": "7c859e450b096f19105ca3418abdce2a01555a2d61e0c545e2c04fb162cb891c"
     },
@@ -7831,6 +7838,7 @@
       "oracle_id": "0045c5fa-3229-4050-b139-5712fa24b308",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/DemonToken.java",
+      "existing_definition": null,
       "rules_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14",
       "source_sha256": "8bcc2555de12f4d946ff1eb3b2388a2645ee602888cf799c61240e4d45560f60"
     },
@@ -7840,6 +7848,7 @@
       "oracle_id": "ddc8c973-c31e-463f-be45-f3fa7d632362",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/ZombieToken.java",
+      "existing_definition": "synthetic/token_47a984d1dc0d0363f137a7dd.rs",
       "rules_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "source_sha256": "5f597b5065b0c9b6edcef5cac9ca6a7a3018a1a7588ef4b983e700bc6a473e4d"
     },
@@ -7849,6 +7858,7 @@
       "oracle_id": "4d7a06f9-2569-4b72-bd5f-5a190337a692",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/GoblinWizardToken.java",
+      "existing_definition": null,
       "rules_sha256": "bdfaacc6e6c4e6b44bbe0981484511438fafa14c57405d80011c6aa9914b6402",
       "source_sha256": "16aaafc96252f8cd9da445495b2d15d66a02e37c5f2b2f028f8a1f0333fde7fa"
     },
@@ -7858,6 +7868,7 @@
       "oracle_id": "f24f68d0-6e81-4294-a084-8ec8f36fef18",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/PursuedWhaleToken.java",
+      "existing_definition": null,
       "rules_sha256": "7240c6faa0e4a6ff5c62eec917c82109770ba44a5d8c2c043da20541fe742bac",
       "source_sha256": "e2a290cb7083cd6813cb24fc83f0a4e59e9ae655d58eb841fcd47592d98baf9d"
     },
@@ -7867,6 +7878,7 @@
       "oracle_id": "6bb61f34-5d57-4eaa-a02c-f5d08c1ee920",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/BeastToken.java",
+      "existing_definition": "synthetic/token_6308fb26b60c47f4d5a2ad30.rs",
       "rules_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "source_sha256": "45b5d57f3112d4bc1eb039a6e2f37b64365d27021abd3af72a89e0a4559f5e50"
     },
@@ -7876,6 +7888,7 @@
       "oracle_id": "2069c2cb-3cb7-4f3b-be72-ae783de82c42",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/GreenCat2Token.java",
+      "existing_definition": "synthetic/token_khm_cat.rs",
       "rules_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "source_sha256": "259ece82fe3be19e8467aedc9476ae0a4221acba8c8730de9cf6e97dcc5490a5"
     },
@@ -7885,6 +7898,7 @@
       "oracle_id": "2b7dba01-b08c-4218-9fc1-da55559d9155",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/SaprolingToken.java",
+      "existing_definition": "synthetic/token_dmu_saproling.rs",
       "rules_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "source_sha256": "964cee4ec38d919252e3eae39cf2ae36a339cafef3ecf2671cc7d2ead9234d47"
     },
@@ -7894,6 +7908,7 @@
       "oracle_id": "a00aa3a1-d93d-4e06-9a75-6f8efe48c6ef",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/WeirdXXToken.java",
+      "existing_definition": null,
       "rules_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "source_sha256": "fdd0a32da8ce2330a8a5c7483b74b1aef6ebe85a37b431285aa1d807bde84a27"
     },
@@ -7903,6 +7918,7 @@
       "oracle_id": "e63e34da-db53-4444-89f5-d4144b6deffc",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/Construct4Token.java",
+      "existing_definition": null,
       "rules_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "source_sha256": "59c4fb8bff72da1d718c8e54235b067e5a93e70561cdaf49eb982f55f362e17e"
     },
@@ -7912,6 +7928,7 @@
       "oracle_id": "3c549374-6c37-42e0-8d88-a8555d46732d",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/TreasureToken.java",
+      "existing_definition": "synthetic/token_b60f6cd3b44b22bd289fe4e2.rs",
       "rules_sha256": "f6b1a09b8a545441a9b8a14ce107c733a5e676f8be77bc965c193929a920b9c1",
       "source_sha256": "76bcec2847fbc47566c41b561b5bf8890073a94cc1da9cda19b369ff69782d2e"
     },
@@ -7921,6 +7938,7 @@
       "oracle_id": "ab67e4ec-9392-4130-970f-6ad65656e5c1",
       "category": "emblem",
       "source": "Mage/src/main/java/mage/game/command/emblems/BasriKetEmblem.java",
+      "existing_definition": null,
       "rules_sha256": "f8083ea3ad1a9e836f07f2c95bec4cdfbfc84d335b0909cbca3c9bc6875a119c",
       "source_sha256": "b8852930ec9d2ee4fadf3c2155f9dfad848eec231c4867f4438dc14b01da613c"
     },
@@ -7930,6 +7948,7 @@
       "oracle_id": "8a908da7-b41c-4712-b7dc-8c6027875d36",
       "category": "emblem",
       "source": "Mage/src/main/java/mage/game/command/emblems/GarrukUnleashedEmblem.java",
+      "existing_definition": null,
       "rules_sha256": "d550cf783ea54694703ee0e520b74ba9043c5baa6969472cdc64b8492686db2d",
       "source_sha256": "199104d6ff772cca46eca28163b19057ece9383237fa82880cb75510dfc72d28"
     },
@@ -7939,6 +7958,7 @@
       "oracle_id": "56c1893f-1382-4a31-a28a-ea604677fcdb",
       "category": "emblem",
       "source": "Mage/src/main/java/mage/game/command/emblems/LilianaWakerOfTheDeadEmblem.java",
+      "existing_definition": null,
       "rules_sha256": "4da33c76e451f2f16a85842dd3262d7b6beb010e94179d5977b2d28448960698",
       "source_sha256": "e71f079b10b199960e151d2bdbf242ebcfa7027474f93b1430dab7f6d404b418"
     },
@@ -7948,6 +7968,7 @@
       "oracle_id": "791a992f-6f67-41a0-8100-a4a6401e6148",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/WhiteDogToken.java",
+      "existing_definition": "synthetic/token_459564b331132e00a66dada9.rs",
       "rules_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "source_sha256": "3568753be8ae92498f7c9912fde5ab36b9b16ce8ee7799f84e10a1bd907aaf42"
     },
@@ -7957,6 +7978,7 @@
       "oracle_id": "d4454ff8-1671-4bf5-a9f2-30c9d997f975",
       "category": "token",
       "source": "Mage/src/main/java/mage/game/permanent/token/GreenCatToken.java",
+      "existing_definition": null,
       "rules_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "source_sha256": "2086a571338cbd30d5363a8046d734b478f9f36f55ca141d90cfa851a90e7769"
     }
