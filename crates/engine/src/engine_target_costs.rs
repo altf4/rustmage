@@ -54,27 +54,39 @@ impl Game {
     }
 
     /// Distinct-target adjustments and one-off creature-target discounts are independent.
-    fn target_mana_rates(&self, actor: Player) -> (i64, u64) {
+    fn target_mana_rates(
+        &self,
+        actor: Player,
+        targets_source: impl Fn(ObjectRef) -> bool,
+    ) -> (i64, u64, u64) {
         use crate::cards::StaticAbilityFragment::{
-            ControlledSpellsTargetingCreatureReduction, SpellCostPerTarget,
+            ControlledSpellsTargetingCreatureReduction, OpponentSpellsTargetingSourceGenericCost,
+            SpellCostPerTarget,
         };
         let mut per_target = 0i64;
         let mut creature_discount = 0u64;
+        let mut source_increase = 0u64;
         let mut query = None;
         for &id in &self.state.static_sources {
             let object = &self.state.objects[id as usize];
             for (index, group) in object.card.static_ability_groups().iter().enumerate() {
                 for fragment in group.fragments {
-                    let (rate, discount) = match *fragment {
+                    let (rate, discount, increase) = match *fragment {
                         SpellCostPerTarget { caster, change }
                             if caster.matches(object.controller, actor) =>
                         {
-                            (change, 0)
+                            (change, 0, 0)
                         }
                         ControlledSpellsTargetingCreatureReduction(amount)
                             if object.controller == actor =>
                         {
-                            (0, amount)
+                            (0, amount, 0)
+                        }
+                        OpponentSpellsTargetingSourceGenericCost(amount)
+                            if object.controller != actor
+                                && targets_source(self.object_ref(id)) =>
+                        {
+                            (0, 0, amount)
                         }
                         _ => continue,
                     };
@@ -85,11 +97,12 @@ impl Game {
                     {
                         per_target = per_target.saturating_add(i64::from(rate));
                         creature_discount = creature_discount.saturating_add(u64::from(discount));
+                        source_increase = source_increase.saturating_add(u64::from(increase));
                     }
                 }
             }
         }
-        (per_target, creature_discount)
+        (per_target, creature_discount, source_increase)
     }
 
     fn target_creature_controller(&self, target: Target) -> Option<Player> {
@@ -127,14 +140,16 @@ impl Game {
         if targets.is_empty() && extra.is_none() {
             return (0, 0);
         }
-        let (rate, creature_discount) = self.target_mana_rates(actor);
+        let (rate, creature_discount, source_increase) = self.target_mana_rates(actor, |source| {
+            extra == Some(Target::Card(source.card)) || Self::targets_source(targets, source)
+        });
         let discount = if creature_discount > 0 && self.targets_creature(targets, extra, None) {
             creature_discount
         } else {
             0
         };
         if rate == 0 {
-            return (0, discount);
+            return (source_increase, discount);
         }
         let mut count = 0u64;
         for (index, bound) in targets.iter().enumerate() {
@@ -150,9 +165,9 @@ impl Game {
         }
         let generic = rate.unsigned_abs().saturating_mul(count);
         if rate > 0 {
-            (generic, discount)
+            (generic.saturating_add(source_increase), discount)
         } else {
-            (0, generic.saturating_add(discount))
+            (source_increase, generic.saturating_add(discount))
         }
     }
 
@@ -182,7 +197,7 @@ impl Game {
                 .and_then(|teamwork| teamwork.paid_targets)
                 .is_some_and(has_target);
         can_target
-            && (self.target_mana_rates(actor) != (0, 0)
+            && (self.target_mana_rates(actor, |_| true) != (0, 0, 0)
                 || self.visit_opposing_target_life_costs(actor, |_, _| true))
     }
 
@@ -265,13 +280,15 @@ impl Game {
             count += 1;
             false
         });
-        let (per_target, creature_discount) = self.target_mana_rates(a.item.controller);
+        let (per_target, creature_discount, source_increase) =
+            self.target_mana_rates(a.item.controller, |_| true);
         let only_count = allow_count_only
             && matches!(plan, TargetPlan::Single(_))
             && !matches!(spec.rule, TargetRule::Grouped { .. })
             && plan.chosen_x_mana_ceiling().is_none()
             && per_target < 0
             && creature_discount == 0
+            && source_increase == 0
             && a.own_creature_target_surcharge() == 0
             && card.additional_target_mana().is_none()
             && !card.has_target_cost_modifier()
@@ -306,7 +323,7 @@ impl Game {
         )
     }
 
-    fn applies_target_life_cost(targets: &[BoundTarget], provider: ObjectRef) -> bool {
+    fn targets_source(targets: &[BoundTarget], provider: ObjectRef) -> bool {
         targets.iter().any(|bound| {
             bound.target == Target::Card(provider.card) && bound.object == Some(provider)
         })
@@ -316,7 +333,7 @@ impl Game {
         let mut fees = Vec::new();
         if !a.item.targets.is_empty() {
             self.visit_opposing_target_life_costs(a.item.controller, |source, amount| {
-                if Self::applies_target_life_cost(&a.item.targets, source) {
+                if Self::targets_source(&a.item.targets, source) {
                     fees.push(amount);
                 }
                 false
@@ -445,7 +462,8 @@ impl Game {
             bound.group = a.group;
             targets.push(bound);
         }
-        let (change_per_target, creature_discount) = self.target_mana_rates(a.item.controller);
+        let (change_per_target, creature_discount, source_increase) =
+            self.target_mana_rates(a.item.controller, |_| true);
         let completion = CostedTargetCompletion {
             item: &a.item,
             plan,
@@ -470,7 +488,7 @@ impl Game {
             }
             choice.initialize_cast_costs(convoke::item_cost_potential(self, &choice.item));
             choice.add_target_life_costs(providers.iter().filter_map(|&(provider, amount)| {
-                Self::applies_target_life_cost(targets, provider).then_some(amount)
+                Self::targets_source(targets, provider).then_some(amount)
             }));
             self.harmonize_proposal_fundable(&choice, harmonizer, total)
         };
@@ -479,6 +497,7 @@ impl Game {
         // pass, even for "any number" of targets on a large battlefield.
         if change_per_target != 0
             && creature_discount == 0
+            && source_increase == 0
             && a.own_creature_target_surcharge() == 0
             && providers.is_empty()
             && source.card.additional_target_mana().is_none()

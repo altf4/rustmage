@@ -367,6 +367,8 @@ pub enum StaticAbilityFragment {
     },
     /// Each opponent spell targeting this permanent costs an additional life payment.
     OpponentSpellsTargetingSourceLifeCost(u32),
+    /// Opposing spells pay this generic increase once for targeting this permanent.
+    OpponentSpellsTargetingSourceGenericCost(u32),
     /// Reduce a controlled spell's generic cost once if any target is a creature permanent.
     ControlledSpellsTargetingCreatureReduction(u32),
     /// Signed change in the spell's generic cost for every distinct target chosen.
