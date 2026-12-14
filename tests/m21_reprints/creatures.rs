@@ -260,12 +260,28 @@ fn wildwood_scourge_counts_a_multi_counter_event_once_and_ignores_another_hydra(
         act(&mut game, Action::ChooseMode { mode: 2 });
         target(&mut game, Target::Card(recipient));
         pay(&mut game);
+        pass_pair(&mut game);
+        if recipient == bear {
+            let triggers: Vec<_> = game.state.ordering_triggers.iter().collect();
+            assert_eq!(triggers.len(), 2);
+            for source in [scourge, other_hydra] {
+                assert!(
+                    triggers
+                        .iter()
+                        .any(|trigger| trigger.source.unwrap().id == source)
+                );
+            }
+            let first = triggers[0].id;
+            act(&mut game, Action::PutTrigger { id: first });
+        } else {
+            assert!(game.state.stack.is_empty());
+        }
         settle(&mut game);
         assert_eq!(
             game.object_view(scourge).counters.plus_one,
             3 + expected_growth
         );
     }
-    assert_eq!(game.object_view(other_hydra).counters.plus_one, 4);
+    assert_eq!(game.object_view(other_hydra).counters.plus_one, 5);
     assert_eq!(game.object_view(bear).counters.plus_one, 2);
 }
