@@ -74,6 +74,7 @@ fn lilianas_scorn_can_search_after_an_indestructible_creature_survives() {
     let mut skipped = game.clone();
     let library = skipped.state.players[player.index()].library.clone();
     act(&mut skipped, decline);
+    act(&mut skipped, Action::FinishSearch);
     resolve(&mut skipped);
     assert_eq!(skipped.object_view(expected).zone, Zone::Graveyard);
     assert_eq!(skipped.state.players[player.index()].library, library);
