@@ -118,7 +118,7 @@ def main(argv=None):
     parser.add_argument('--retire-native-binaries', action='store_true',
                         help='build/run/remove native test executables in bounded batches')
     parser.add_argument('--timeout', type=float,
-                        default=11700 if windows else 6600 if sys.platform == 'darwin' else 5400,
+                        default=13000 if windows else 7500 if sys.platform == 'darwin' else 5700,
                         help='total wall-clock budget after acquiring the build slot (default: %(default)s seconds)')
     targets = parser.add_mutually_exclusive_group()
     targets.add_argument('--target-dir', type=Path,
@@ -168,22 +168,24 @@ def main(argv=None):
     # Windows CI run 43775947252 took 4828s to link 872 targets and 1131s
     # for clippy. Allow runner variation while keeping every phase bounded.
     native_compile_timeout = 6000 if windows else 3300 if sys.platform == 'darwin' else 2100
-    # On Linux test-artifact run 49134841581, common targets ran 37% slower
-    # than on the previous runner. The complete suite projected about 1,550s.
-    # Local release validation with Zendikar reached 900s after 9,352 passes
-    # while the remaining integration executables were still pending.
+    # M21's fixed games added 270s locally, including 240s for Shrines and Fliers.
+    # Before adding M21, run 49239667754 spent 1,616s (Linux), 1,520s (macOS)
+    # and 2,062s (Windows) executing native tests. Comparable game targets
+    # took up to 1.85x local time on Linux/macOS and 2.44x on Windows.
     native_case_timeout = 180
-    native_suite_timeout = 1200
-    if windows and args.test_artifacts:
+    native_suite_timeout = 1500
+    m21_case_timeout = 330
+    if windows:
         # On Windows run 49220357113, common complete-game targets ran about
         # 55% slower than on the preceding runner. DMU reached 180s after
         # replaying 17 of 20 games. Allow for that variation across the suite.
-        native_case_timeout = 240
-        native_suite_timeout = 2700
-    elif windows or (args.test_artifacts and sys.platform in ('linux', 'darwin')):
-        # macOS run 49227407285 hit 1,500s during Zendikar's complete games.
-        # The prior run's timings for the remaining work project about 1,640s.
-        native_suite_timeout = 1800
+        if args.test_artifacts:
+            native_case_timeout = 240
+        native_suite_timeout = 3000
+        m21_case_timeout = 660
+    elif sys.platform == 'darwin' or args.test_artifacts:
+        native_suite_timeout = 2250
+        m21_case_timeout = 480
     commands = [
         ('source pins', [sys.executable, 'scripts/check_sources.py'], 45),
         # Windows CI run 49219766198 reached 45s in workspace formatting.
@@ -197,6 +199,8 @@ def main(argv=None):
         ('native assurance', [sys.executable, 'scripts/run_native_tests.py',
                               '--target-dir', str(target), '--report', str(report_dir/'native.json'),
                               '--test-timeout', str(native_case_timeout),
+                              '--case-timeout', 'core_set_2021_complete_games_shrines_and_fliers',
+                              str(m21_case_timeout),
                               '--suite-timeout', str(native_suite_timeout),
                               '--compile-timeout', str(native_compile_timeout)]
                              + (['--retire-binaries'] if args.retire_native_binaries else []),

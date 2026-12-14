@@ -164,7 +164,7 @@ class AssuranceRunnerTests(unittest.TestCase):
                 return dict(exit=0, seconds=2, log=str(log),
                             timed_out=False, orphaned_processes=False)
 
-            def execute_fixture(command, *, env, log, timeout, test_timeout):
+            def execute_fixture(command, *, env, log, timeout, test_timeout, case_timeouts):
                 executed.append(Path(command[0]).stem)
                 status = 'FAILED' if fail_execution else 'ok'
                 log.write_text(f'test fixture_case ... {status}\n'
@@ -272,7 +272,7 @@ class AssuranceRunnerTests(unittest.TestCase):
                 return dict(exit=0, seconds=0.001, log=str(log),
                             timed_out=False, orphaned_processes=False)
 
-            def execute_fixture(command, *, env, log, timeout, test_timeout):
+            def execute_fixture(command, *, env, log, timeout, test_timeout, case_timeouts):
                 evidence = Path(env['RUSTMAGE_TDM_EVIDENCE_DIR'])
                 evidence.mkdir(parents=True, exist_ok=True)
                 (evidence/'receipt.json').write_text(f'receipt-{len(consumed)}')
@@ -339,6 +339,20 @@ class AssuranceRunnerTests(unittest.TestCase):
             self.assertEqual(result['timed_out_case'], 'still_running')
             self.assertEqual(result['timeout_scope'], 'suite')
             self.assertFalse(result['orphaned_processes'])
+
+    def test_named_case_deadline_preserves_the_default_for_other_cases(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            code = ('import time; '
+                    'print("test fixed_workload ... ", end="", flush=True); '
+                    'time.sleep(0.4); print("ok", flush=True); '
+                    'print("test ordinary ... ", end="", flush=True); time.sleep(20)')
+            log = Path(temporary)/'suite.log'
+            result = run_suite([sys.executable, '-c', code], env=os.environ, log=log,
+                               timeout=5, test_timeout=0.15, case_timeouts={'fixed_workload': 2})
+            self.assertIn('test fixed_workload ... ok', log.read_text())
+            self.assertEqual(result['exit'], 124)
+            self.assertEqual(result['timeout_scope'], 'case')
+            self.assertEqual(result['timed_out_case'], 'ordinary')
 
     def test_process_exit_during_proc_read_is_treated_as_gone(self):
         # Linux can return ESRCH after opening procfs when the task exits before

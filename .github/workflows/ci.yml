@@ -25,7 +25,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     # Windows serial cold builds need the full phase budgets plus setup, gameplay,
     # diagnostics and cache upload time. Other platforms retain their limits.
-    timeout-minutes: ${{ matrix.os == 'windows-latest' && 210 || 150 }}
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 240 || 150 }}
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONUTF8: '1'
@@ -154,7 +154,7 @@ jobs:
 
       - name: Validate cards, interactions and Python API
         if: steps.scope.outputs.code == 'true'
-        timeout-minutes: ${{ matrix.os == 'windows-latest' && 200 || 130 }}
+        timeout-minutes: ${{ matrix.os == 'windows-latest' && 225 || 130 }}
         run: |
           retire=()
           if [[ "$RUNNER_OS" == "macOS" ]]; then

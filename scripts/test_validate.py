@@ -206,10 +206,10 @@ class ValidatorTests(unittest.TestCase):
             r"timeout-minutes: \$\{\{ matrix\.os == 'windows-latest' && (\d+) \|\| (\d+) \}\}",
             workflow)
         self.assertEqual(len(workflow_limits), 2, 'expected job and validation step deadlines')
-        for platform, compile_budget, suite_budget, lint_budget, release_budget, parent_budget in [
-            ('linux', 2100, 1200, 600, 900, 5400),
-            ('darwin', 3300, 1200, 600, 900, 6600),
-            ('win32', 6000, 1800, 1500, 1800, 11700),
+        for platform, compile_budget, suite_budget, m21_budget, lint_budget, release_budget, parent_budget in [
+            ('linux', 2100, 1500, '330', 600, 900, 5700),
+            ('darwin', 3300, 2250, '480', 600, 900, 7500),
+            ('win32', 6000, 3000, '660', 1500, 1800, 13000),
         ]:
             with self.subTest(platform=platform), patch.object(validate.sys, 'platform', platform):
                 first_command = len(self.command_timeouts)
@@ -224,6 +224,9 @@ class ValidatorTests(unittest.TestCase):
                 self.assertEqual(int(command[command.index('--suite-timeout') + 1]),
                                  suite_budget)
                 self.assertEqual(command[command.index('--test-timeout') + 1], '180')
+                case_index = command.index('--case-timeout')
+                self.assertEqual(command[case_index + 1:case_index + 3],
+                                 ['core_set_2021_complete_games_shrines_and_fliers', m21_budget])
                 self.assertEqual(timeouts[index], compile_budget + suite_budget + 20)
                 lint_index = next(i for i, (command, _) in enumerate(commands)
                                   if command[:2] == ['cargo', 'clippy'])
@@ -304,8 +307,9 @@ class ValidatorTests(unittest.TestCase):
                 log.write_text('Compiling rustmage\n' + '\n'.join(map(json.dumps, messages * 2)))
 
         self.on_command = emit_receipts
-        for platform, case_seconds, suite_seconds in [
-            ('linux', '180', '1800'), ('darwin', '180', '1800'), ('win32', '240', '2700'),
+        for platform, case_seconds, suite_seconds, m21_seconds in [
+            ('linux', '180', '2250', '480'), ('darwin', '180', '2250', '480'),
+            ('win32', '240', '3000', '660'),
         ]:
             with self.subTest(platform=platform), patch.object(validate.sys, 'platform', platform):
                 retire = ['--retire-native-binaries'] if platform == 'darwin' else []
@@ -315,6 +319,9 @@ class ValidatorTests(unittest.TestCase):
                 native_command = next(command for command, _ in commands if 'scripts/run_native_tests.py' in command)
                 self.assertEqual(native_command[native_command.index('--suite-timeout') + 1], suite_seconds)
                 self.assertEqual(native_command[native_command.index('--test-timeout') + 1], case_seconds)
+                case_index = native_command.index('--case-timeout')
+                self.assertEqual(native_command[case_index + 1:case_index + 3],
+                                 ['core_set_2021_complete_games_shrines_and_fliers', m21_seconds])
                 self.assertLess(sum(self.command_timeouts[first_command:]), report['timeout_seconds'])
                 self.assertFalse(any(command[:2] == ['cargo', 'build'] for command, _ in commands))
                 debug = Path(report['target'])/'debug'
