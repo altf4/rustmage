@@ -182,7 +182,8 @@ def main(argv=None):
         native_suite_timeout = 1500
     commands = [
         ('source pins', [sys.executable, 'scripts/check_sources.py'], 45),
-        ('format', [sys.executable, 'scripts/format_workspace.py', '--check'], 45),
+        # Windows CI run 49219766198 reached 45s in workspace formatting.
+        ('format', [sys.executable, 'scripts/format_workspace.py', '--check'], 90 if windows else 45),
         ('card format', [sys.executable, 'scripts/format_cards.py', '--check'], 90),
         ('script contracts', [sys.executable, 'scripts/test_assurance_runner.py'], 60),
         # Cold native toolchains on hosted Windows/macOS need time to populate
