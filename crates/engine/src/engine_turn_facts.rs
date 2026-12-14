@@ -143,6 +143,7 @@ pub(super) struct TurnEventHistory {
     zone_changes: ZoneChangeTurnHistory,
     pub(super) damage_sources: [Vec<ObjectRef>; 2],
     pub(super) damage_to_players: Vec<PlayerDamageHistoryView>,
+    pub(super) noncombat_damage_received: [u128; 2],
     activated_permanents: Vec<ObjectRef>,
     declared_blockers: Vec<ObjectRef>,
     plus_one_counter_recipients: [bool; 2],
@@ -358,31 +359,56 @@ impl Game {
             .map_or(0, |index| rows[index].amount)
     }
 
-    pub(super) fn record_damage_source_this_turn(&mut self, source: DamageSource) {
-        let player = source.controller.index();
+    pub(super) fn record_damage_this_turn(&mut self, event: &DamageEvent) {
+        let source = event.source;
+        let controller = source.controller.index();
         let position = self
             .state
             .turn_event_history
             .as_ref()
             .map_or(Err(0), |history| {
-                history.damage_sources[player].binary_search(&source.reference)
+                history.damage_sources[controller].binary_search(&source.reference)
             });
+        let recipient = match event.target {
+            Target::Player(player) if source.facts.battlefield || !event.combat => Some(player),
+            _ => None,
+        };
+        if position.is_ok() && recipient.is_none() {
+            return;
+        }
+        let history = self.turn_event_history_mut();
         if let Err(position) = position {
-            self.turn_event_history_mut().damage_sources[player].insert(position, source.reference);
+            history.damage_sources[controller].insert(position, source.reference);
+        }
+        if let Some(recipient) = recipient {
+            let amount = event.amount.unsigned_abs();
+            if source.facts.battlefield {
+                event_counter_core::add_player_damage(
+                    &mut history.damage_to_players,
+                    source.reference,
+                    recipient,
+                    amount,
+                );
+            }
+            if !event.combat {
+                let receipt = &mut history.noncombat_damage_received[recipient.index()];
+                *receipt = receipt
+                    .checked_add(amount)
+                    .capacity("noncombat damage total exhausted");
+            }
         }
     }
 
     pub(super) fn damage_turn_facts(&self, player: Player) -> PlayerDamageTurn<'_> {
         let seat = player.index();
         let state = &self.state.players[seat];
+        let history = self.state.turn_event_history.as_deref();
+        let received_noncombat_amount =
+            history.map_or(0, |history| history.noncombat_damage_received[seat]);
         PlayerDamageTurn {
-            sources: self
-                .state
-                .turn_event_history
-                .as_ref()
-                .map_or(&[], |history| history.damage_sources[seat].as_slice()),
-            received_noncombat: state.noncombat_damage_received_this_turn != 0,
-            received_noncombat_amount: state.noncombat_damage_received_this_turn,
+            sources: history.map_or(&[], |history| history.damage_sources[seat].as_slice()),
+            received_noncombat: received_noncombat_amount != 0,
+            received_noncombat_amount,
             received_total: state.damage_received_this_turn,
             dealt_by_color: &state.noncombat_damage_dealt_by_color_this_turn,
         }

@@ -1798,7 +1798,6 @@ struct PlayerState {
     committed_crime_this_turn: bool,
     loyalty_ability_activated_this_turn: bool,
     legend_rule_ignored_this_turn: bool,
-    noncombat_damage_received_this_turn: u128,
     damage_received_this_turn: u128,
     noncombat_damage_last_turn: bool,
     combat_damage_since_last_own_turn: bool,
@@ -5691,7 +5690,6 @@ impl Game {
             committed_crime_this_turn: false,
             loyalty_ability_activated_this_turn: false,
             legend_rule_ignored_this_turn: false,
-            noncombat_damage_received_this_turn: 0,
             damage_received_this_turn: 0,
             noncombat_damage_last_turn: false,
             combat_damage_since_last_own_turn: false,
@@ -14436,7 +14434,13 @@ impl Game {
         }
         self.state.permanent_damage_history = None;
         self.state.excess_damage_controllers = 0;
-        self.state.turn_event_history = None;
+        let noncombat_damage_last_turn = self
+            .state
+            .turn_event_history
+            .take()
+            .map_or([false; 2], |history| {
+                history.noncombat_damage_received.map(|amount| amount != 0)
+            });
         self.state.tap_history = None;
         self.state.counter_placement_history = None;
         self.state.first_counter_kind_events = None;
@@ -14451,7 +14455,12 @@ impl Game {
         self.state.graveyard_entries = None;
         self.state.mayhem_discards = None;
         self.state.battlefield_graveyard_entries = None;
-        for player in &mut self.state.players {
+        for (player, took_noncombat_damage) in self
+            .state
+            .players
+            .iter_mut()
+            .zip(noncombat_damage_last_turn)
+        {
             player.turn_facts = TurnFactsView::default();
             player.nonland_permanents_entered_this_turn = 0;
             player.lands_entered_this_turn = 0;
@@ -14468,8 +14477,7 @@ impl Game {
             player.scried_or_surveilled_this_turn = false;
             player.committed_crime_this_turn = false;
             player.loyalty_ability_activated_this_turn = false;
-            player.noncombat_damage_last_turn = player.noncombat_damage_received_this_turn != 0;
-            player.noncombat_damage_received_this_turn = 0;
+            player.noncombat_damage_last_turn = took_noncombat_damage;
             player.damage_received_this_turn = 0;
             player.noncombat_damage_dealt_by_color_this_turn = [0; 5];
             player.cards_discarded_this_turn = 0;
@@ -15141,14 +15149,6 @@ impl Game {
         self.qualify_damage_destruction(event);
         match (event.target, permanent) {
             (Target::Player(player), None) => {
-                if event.source.facts.battlefield {
-                    event_counter_core::add_player_damage(
-                        &mut self.turn_event_history_mut().damage_to_players,
-                        event.source.reference,
-                        player,
-                        event.amount.unsigned_abs(),
-                    );
-                }
                 let player = &mut self.state.players[player.index()];
                 player.damage_received_this_turn = player
                     .damage_received_this_turn
@@ -15156,11 +15156,6 @@ impl Game {
                     .capacity("player damage total exhausted");
                 if event.combat {
                     player.combat_damage_since_last_own_turn = true;
-                } else {
-                    player.noncombat_damage_received_this_turn = player
-                        .noncombat_damage_received_this_turn
-                        .checked_add(event.amount.unsigned_abs())
-                        .capacity("noncombat damage total exhausted");
                 }
             }
             (Target::Card(id), Some(hit)) => {
@@ -15185,7 +15180,7 @@ impl Game {
             }
             _ => unreachable!("damage recipient and result disagree"),
         }
-        self.record_damage_source_this_turn(event.source);
+        self.record_damage_this_turn(event);
         self.record_noncombat_damage_dealt(event);
         // An ability can retain a departed source's last-known reference;
         // do not transfer this history to its new zone incarnation.
@@ -16288,7 +16283,10 @@ impl Game {
                 loyalty_ability_activated_this_turn: s.players[i]
                     .loyalty_ability_activated_this_turn,
                 legend_rule_ignored_this_turn: s.players[i].legend_rule_ignored_this_turn,
-                noncombat_damage_this_turn: s.players[i].noncombat_damage_received_this_turn != 0,
+                noncombat_damage_this_turn: s
+                    .turn_event_history
+                    .as_ref()
+                    .is_some_and(|history| history.noncombat_damage_received[i] != 0),
                 damage_received_this_turn: s.players[i].damage_received_this_turn,
                 noncombat_damage_last_turn: s.players[i].noncombat_damage_last_turn,
                 noncombat_damage_dealt_by_color_this_turn: s.players[i]

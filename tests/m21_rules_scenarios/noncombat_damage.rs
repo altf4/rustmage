@@ -120,6 +120,11 @@ fn projected_mana_damage_uses_actual_receipts_and_does_not_mutate_the_game() {
                         expected
                     );
                     assert_eq!(second.damage_turn(opponent).received_noncombat_amount, 0);
+                    let projected = second.projected_event_game();
+                    assert_eq!(
+                        projected.damage_turn_facts(payer).received_noncombat_amount,
+                        expected
+                    );
                     assert_eq!(
                         game.stat_value_in_world(
                             second,
@@ -134,4 +139,63 @@ fn projected_mana_damage_uses_actual_receipts_and_does_not_mutate_the_game() {
         }));
         assert_eq!(game.snapshot(), snapshot);
     }
+}
+
+#[test]
+fn noncombat_damage_rolls_over_for_only_the_player_who_received_it() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let spell = spawn(&mut game, player, Card::Shock, Zone::Graveyard);
+    let creature = spawn(&mut game, opponent, Card::GrizzlyBears, Zone::Battlefield);
+    let amount = i128::from(u64::MAX) + 3;
+    game.state.players[opponent.index()].life = amount + 20;
+    game.apply_damage_batch(&[
+        DamageEvent {
+            source: game.damage_source(spell),
+            target: Target::Player(opponent),
+            amount,
+            combat: false,
+            preventable: true,
+        },
+        DamageEvent {
+            source: game.damage_source(creature),
+            target: Target::Player(player),
+            amount: 2,
+            combat: true,
+            preventable: true,
+        },
+    ]);
+    assert_eq!(
+        game.damage_turn_facts(opponent).received_noncombat_amount,
+        amount.unsigned_abs()
+    );
+    let before = game.observe(player);
+    assert!(!before.players[player.index()].noncombat_damage_this_turn);
+    assert!(before.players[opponent.index()].noncombat_damage_this_turn);
+    let snapshot = game.snapshot();
+
+    for expected in [true, false] {
+        let turn = game.state.turn;
+        game.begin_step(Step::End);
+        game.give_priority();
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.state.turn, turn + 1);
+        let after = game.observe(player);
+        assert!(!after.players[player.index()].noncombat_damage_last_turn);
+        assert_eq!(
+            after.players[opponent.index()].noncombat_damage_last_turn,
+            expected
+        );
+        for player in [player, opponent] {
+            assert!(!after.players[player.index()].noncombat_damage_this_turn);
+            assert_eq!(game.damage_turn_facts(player).received_noncombat_amount, 0);
+        }
+    }
+    game.restore(&snapshot).unwrap();
+    assert_eq!(
+        game.damage_turn_facts(opponent).received_noncombat_amount,
+        amount.unsigned_abs()
+    );
 }

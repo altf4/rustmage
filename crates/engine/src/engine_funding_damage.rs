@@ -46,6 +46,7 @@ impl DamageHistory {
     fn write_to(&self, game: &mut Game) {
         let history = game.turn_event_history_mut();
         history.damage_sources.clone_from(&self.sources);
+        history.noncombat_damage_received = self.received_noncombat;
         history
             .damage_to_players
             .clone_from(&self.damage_to_players);
@@ -53,7 +54,6 @@ impl DamageHistory {
             .permanent_damage_history
             .clone_from(&self.permanents);
         for (seat, player) in game.state.players.iter_mut().enumerate() {
-            player.noncombat_damage_received_this_turn = self.received_noncombat[seat];
             player.damage_received_this_turn = self.received_total[seat];
             player.noncombat_damage_dealt_by_color_this_turn = self.by_color[seat];
         }
