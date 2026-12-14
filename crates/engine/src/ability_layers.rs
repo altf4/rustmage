@@ -316,6 +316,8 @@ pub enum StaticAbilityFragment {
     AttachedCreaturePreventsSourceAttack,
     /// Creatures attack the attached creature’s controller each combat if able.
     RequireAttacksAgainstAttachedController,
+    /// The exact attached creature attacks each combat if able.
+    AttachedCreatureAttacksEachCombat,
     /// Controlled creatures with greater toughness assign combat damage using toughness.
     ControlledCombatDamageByGreaterToughness,
     /// Controlled attackers may assign their combat damage as though unblocked.
@@ -1249,6 +1251,8 @@ pub enum StaticAbilityFragment {
     AttacksEachCombat,
     BlocksEachCombat,
     ControlledSubtypeAttacksEachCombat(&'static str),
+    /// Creatures controlled by this permanent's controller attack each combat if able.
+    ControlledCreaturesAttackEachCombat,
     /// Flying creatures cannot attack this controller or block their creatures.
     FlyingCombatRestriction,
     /// Creatures enchanted by an Aura you control cannot attack you or your planeswalkers.

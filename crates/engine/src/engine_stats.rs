@@ -546,6 +546,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttachmentAttackingKeywords(..)
                             | crate::cards::StaticAbilityFragment::AttachedAttackerMustBeBlocked
                             | crate::cards::StaticAbilityFragment::RequireAttacksAgainstAttachedController
+                            | crate::cards::StaticAbilityFragment::AttachedCreatureAttacksEachCombat
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone
                             | crate::cards::StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(_)
                             | crate::cards::StaticAbilityFragment::AttackControllerTax { .. }
@@ -642,6 +643,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttacksEachCombat
                             | crate::cards::StaticAbilityFragment::BlocksEachCombat
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(_)
+                            | crate::cards::StaticAbilityFragment::ControlledCreaturesAttackEachCombat
                             | crate::cards::StaticAbilityFragment::CantAttackOrBlockAlone
                             | crate::cards::StaticAbilityFragment::CantAttackAlone
                             | crate::cards::StaticAbilityFragment::CantBlockAlone
