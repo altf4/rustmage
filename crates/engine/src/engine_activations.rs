@@ -1430,8 +1430,17 @@ impl Game {
             );
             return false;
         }
-        let all_paid = definition
-            .all_source_counter_payment(&counter_payment, self.counter_amounts(source.id));
+        let all_paid = definition.all_source_counter_cost().and_then(|kind| {
+            item.source_counter_payment
+                .filter(|receipt| receipt.paid && receipt.kind == kind)
+                .map(|receipt| (kind, receipt.amount))
+                .or_else(|| {
+                    definition.all_source_counter_payment(
+                        &counter_payment,
+                        self.counter_amounts(source.id),
+                    )
+                })
+        });
         if let Some((kind, amount)) = all_paid {
             counter_payment.add(kind, amount);
         }
@@ -1454,11 +1463,15 @@ impl Game {
                 .source_counter_cost()
                 .map(|kind| (kind, counter_payment.get(kind)))
         }) {
-            item.source_counter_payment = Some(SourceCounterPaymentView {
+            let receipt = SourceCounterPaymentView {
                 kind,
                 amount,
                 paid: true,
-            });
+            };
+            item.source_counter_payment = Some(receipt);
+            if all_paid.is_some() {
+                self.record_cast_mana_source_counter_payment(source.object, receipt);
+            }
         }
         true
     }

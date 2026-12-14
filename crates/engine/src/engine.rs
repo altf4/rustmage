@@ -11730,7 +11730,7 @@ impl Game {
                         self.finish_sacrifice_selection()
                     }
                     EffectChoiceKind::TapAnyUntappedPermanents => self.finish_tap_selection(),
-                    EffectChoiceKind::ReturnUpToPermanentsToHand => {
+                    EffectChoiceKind::ReturnUpToPermanentsToHand { .. } => {
                         self.finish_permanent_return_selection();
                     }
                     EffectChoiceKind::PhaseOutControlledPermanents { .. } => {

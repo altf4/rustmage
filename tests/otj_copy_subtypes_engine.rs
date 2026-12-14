@@ -120,3 +120,41 @@ fn repeated_battlefield_copy_replacements_remain_optional() {
     assert!(view.has_subtype("Shapeshifter"));
     assert!(view.has_subtype("Rogue"));
 }
+
+#[test]
+fn copying_an_animated_land_discards_the_creature_subtype_exception() {
+    let bear = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(bear, &ADDITIVE_COPY)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let land = put(&mut game, p, "Restless Cottage", Zone::Battlefield);
+    let animate = |game: &mut Game, card: CardId| {
+        act(
+            game,
+            Action::AnnounceActivate {
+                card,
+                ability: 1,
+                counter_payment: Counters::default(),
+            },
+        );
+        pay(game);
+        settle(game);
+    };
+    animate(&mut game, land);
+    assert!(game.object_view(land).is_creature());
+    let entrant = spawn(&mut game, p, bear, Zone::Hand);
+    enter_copy(&mut game, entrant);
+    let target = copy(game.object_ref(land));
+    act(&mut game, target);
+    settle(&mut game);
+    let view = game.object_view(entrant);
+    assert_eq!(view.name, "Restless Cottage");
+    assert!(!view.is_creature());
+    assert!(!view.copy_recipe.unwrap().exceptions.shapeshifter_rogue);
+    animate(&mut game, entrant);
+    let view = game.object_view(entrant);
+    assert!(view.is_creature());
+    assert!(view.has_subtype("Horror"));
+    assert!(!view.has_subtype("Shapeshifter"));
+    assert!(!view.has_subtype("Rogue"));
+}

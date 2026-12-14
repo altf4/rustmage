@@ -385,6 +385,13 @@
         "scenarios": "Two equipped attackers to player plus one to opposing walker yields one card; two defenders would use separate triggers if supported; put into play attacking does not qualify."
       },
       {
+        "id": "HAND-ATTACK-ENTRY",
+        "cards": ["Zareth San, the Trickster"],
+        "gap": "Share the cost rule for returning an unblocked attacker. The controller chooses a legal defender on entry, potentially different from the returned Rogue's defender. The existing entry instruction fixes the original defender and identifies the activation as Ninjutsu.",
+        "scenarios": "Return a controlled Rogue owned by the other player, then choose the other player after returning a Rogue attacking their planeswalker. Reject blocked or non-Rogue attackers and avoid Ninjutsu or attack-declaration events. Preserve the exact hand incarnation during payment and resolution.",
+        "rules_authority": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10"
+      },
+      {
         "id": "EQUIPMENT-DETACH",
         "cards": [
           "Akiri, Fearless Voyager",
@@ -4369,8 +4376,8 @@
         "Mage/src/main/java/mage/filter/StaticFilters.java"
       ],
       "obligations": "On creature-face entry optionally copy a currently controlled creature, adding Shapeshifter and Rogue only if the result is a creature. The back is a tapped blue-producing land.",
-      "support_and_gaps": "Use EntryCopySpec and the existing CopyExceptions::shapeshifter_rogue on the selected modal face. Verify the exception survives downstream copies and does not add creature subtypes to a temporarily animated source whose copiable data is a noncreature.",
-      "scenarios": "Copy a token, a creature copy, and an animated artifact. Observe true copiable stats and no copied counters/attachments. Check the added subtype on a subsequent copy, the same-batch exclusion, the fatal 0/0 on decline, and the tapped land branch."
+      "support_and_gaps": "Use EntryCopySpec and the Shapeshifter Rogue copy exception on the selected modal face. Discard this exception when the resulting copiable types exclude creature, even if the result is animated later.",
+      "scenarios": "Copy a token, a creature copy, and an animated noncreature permanent. Observe copiable stats without transferred counters or attachments. Check both subtype persistence on a subsequent creature copy and absence after animating the noncreature copy. Cover same-batch exclusion, 0/0 on decline, and the tapped land branch."
     },
     {
       "oracle_id": "1551fe97-437e-4e89-a0d2-c398cb2155e4",
@@ -12480,8 +12487,8 @@
         "Mage/src/main/java/mage/target/common/TargetLandPermanent.java"
       ],
       "obligations": "Aura enchants a land. Its host remains land and continuously becomes a 4/4 Elemental creature with reach and haste. If that host dies, return the exact graveyard arrival to its owner's hand.",
-      "support_and_gaps": "Reuse land Aura target, attachment characteristic effect and exact AttachedCreatureDies/ReturnEventCardToHand if host qualification and event survive concurrent departure. Preserve existing land subtypes and nonremoved abilities, no return of a new incarnation earlier taken from graveyard. Verify animation works with already-creature lands and entry/continuous order.",
-      "scenarios": "Enchant either side, Forest still taps for green, confirm 4/4 Elemental and keywords, check removal leaves land and animation ends, simultaneous Aura/land destruction, exile instead of graveyard or land leaves and returns before trigger."
+      "support_and_gaps": "Reuse a land Aura target, attachment animation, and BattlefieldDeparture restricted to the attached land reaching a graveyard. Use the exact arrival for ReturnEventCardToHand. Keep the trigger eligible when a later type-setting effect makes the enchanted land a noncreature.",
+      "scenarios": "Enchant either side, preserve Forest mana, and verify the animated form. Destroy the Aura and land simultaneously. Make the attached land a noncreature before it reaches a graveyard, and check the trigger still follows the exact arrival. Exercise exile instead of graveyard and a land that changes incarnation before resolution."
     },
     {
       "oracle_id": "94a7dcef-d1c1-4ffa-869e-b911e84ed66c",
@@ -14557,9 +14564,9 @@
         "Mage/src/main/java/mage/target/common/TargetControlledPermanent.java",
         "Mage/src/main/java/mage/target/targetadjustment/ThatPlayerControlsTargetAdjuster.java"
       ],
-      "obligations": "Flash. Hand activation costs 2UB and returning a controlled unblocked attacking Rogue to its owner same exact hand card enters tapped and attacking the original defender. On hitting a player in combat, may reanimate target permanent card in that player's graveyard under your control.",
-      "support_and_gaps": "Reuse hand activation and PutHandSourceAttacking (cards.rs:6192-94), actual unblocked cost/defender machinery from existing hand-deploy contracts, without granting or dispatching Ninjutsu. DamagedPlayerPermanent binds the graveyard target to the actual damage recipient (cards.rs:511-513), then reanimate under trigger controller.",
-      "scenarios": "Return a foreign-owned controlled attacking Rogue to owner, preserve attacked planeswalker/player as rules permit, does not declare an attack reject blocked/not Rogue. Against player, choose any permanent type in only that player's graveyard, decline or move under your control."
+      "obligations": "Flash. Pay 2UB and return a controlled unblocked attacking Rogue to its owner's hand for the hand activation. The exact source enters tapped and attacking a legal defender chosen during resolution. On combat damage to a player, allow the controller to put a targeted permanent card from that player's graveyard onto the battlefield under their control.",
+      "support_and_gaps": "Share the unblocked-attacker cost checks. Add a distinct hand-entry instruction to choose a live defender during resolution and avoid the existing opcode's Ninjutsu classification and fixed defender. DamagedPlayerPermanent binds the graveyard target to the actual damage recipient.",
+      "scenarios": "Return a foreign-owned controlled attacking Rogue and choose a different defender on entry. Reject blocked or non-Rogue attackers. The entrant does not declare an attack. Exercise any permanent type in the damaged player's graveyard, decline, and entry under the trigger controller."
     },
     {
       "oracle_id": "68fb8f21-4403-4829-8826-f2418664197e",
@@ -15238,9 +15245,9 @@
         "Mage/src/main/java/mage/constants/SubType.java",
         "Mage/src/main/java/mage/game/Game.java"
       ],
-      "obligations": "Enters tapped. One tap ability supplies unrestricted colorless separate tap ability supplies chosen color restricted to Cleric, Rogue, Warrior or Wizard spell costs or activation of a source with any one of those subtypes.",
-      "support_and_gaps": "Gap RESTRICTED-MANA: existing SubtypeSpellOrActivation accepts one subtype only; add typed disjunction across actual spell-face types and activation source in any zone (including hand), supporting live types, hidden choices and projected solver.",
-      "scenarios": "Cast eligible and reject ineligible spell with same cost fund identified party-role activation from hand, reject unrelated resolution cost. Colorless route remains unrestricted and independent."
+      "obligations": "Enters tapped. One tap ability supplies unrestricted colorless. The separate chosen-color ability pays for either a Cleric, Rogue, Warrior or Wizard spell or activation of a permanent of any of those subtypes.",
+      "support_and_gaps": "Use a typed disjunction across actual spell-face types and the live battlefield activation source. Apply the same restriction to real spending and projected funding.",
+      "scenarios": "Cast an eligible spell and reject an ineligible spell with the same cost. Pay for an eligible battlefield activation. Reject paying from hand or during resolution of a triggered ability. Exercise the independent unrestricted colorless route."
     },
     {
       "oracle_id": "7c304547-a4b1-46c9-baed-16d2bfbe16eb",

@@ -2009,7 +2009,7 @@ impl Game {
             | EffectChoiceKind::SacrificeUnlessLoseLife { .. }
             | EffectChoiceKind::HandCreatures { .. }
             | EffectChoiceKind::ReturnToHandCounting
-            | EffectChoiceKind::ReturnUpToPermanentsToHand
+            | EffectChoiceKind::ReturnUpToPermanentsToHand { .. }
             | EffectChoiceKind::ReturnTargetPlayersCreatures
             | EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)

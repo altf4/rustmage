@@ -932,7 +932,10 @@ impl FundingState<'_> {
                     .as_ref()
                     .and_then(|cast| cast.web_slinging_return_mana_value)
                     .unwrap_or(0),
-                EntryCounterAmount::Stat(value) | EntryCounterAmount::NamedStat { value, .. } => {
+                EntryCounterAmount::StatIfKicked(_) if m.kicker_count == 0 => continue,
+                EntryCounterAmount::Stat(value)
+                | EntryCounterAmount::StatIfKicked(value)
+                | EntryCounterAmount::NamedStat { value, .. } => {
                     let amount = u64::try_from(
                         self.game
                             .stat_value_in_world(self, value, m.before.reference, m.controller)

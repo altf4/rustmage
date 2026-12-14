@@ -1575,7 +1575,13 @@ impl Game {
                         .and_then(|movement| movement.cast_event.as_deref())
                         .and_then(|cast| cast.web_slinging_return_mana_value)
                         .unwrap_or(0),
+                    EntryCounterAmount::StatIfKicked(_)
+                        if movement.is_none_or(|m| m.kicker_count == 0) =>
+                    {
+                        continue;
+                    }
                     EntryCounterAmount::Stat(value)
+                    | EntryCounterAmount::StatIfKicked(value)
                     | EntryCounterAmount::NamedStat { value, .. } => {
                         let amount = u64::try_from(
                             self.stat_value(value, before.reference, controller).max(0),

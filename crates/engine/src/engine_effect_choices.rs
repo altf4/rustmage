@@ -2838,8 +2838,9 @@ impl Game {
                 {
                     u32::try_from(available.min(maximum as usize))
                         .capacity("choice count exhausted")
-                } else if kind == EffectChoiceKind::ReturnUpToPermanentsToHand {
-                    u32::try_from(available.min(amount as usize)).capacity("choice count exhausted")
+                } else if let EffectChoiceKind::ReturnUpToPermanentsToHand { maximum } = kind {
+                    u32::try_from(available.min(maximum as usize))
+                        .capacity("choice count exhausted")
                 } else {
                     u32::try_from(available).capacity("choice count exhausted")
                 };
@@ -3174,7 +3175,10 @@ impl Game {
                 return false;
             }
         }
-        if choice.kind == EffectChoiceKind::ReturnUpToPermanentsToHand {
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::ReturnUpToPermanentsToHand { .. }
+        ) {
             let controller = self.state.resolving.as_ref().unwrap().item.controller;
             if choice.selected[controller.index()].len() >= choice.amount as usize {
                 self.finish_permanent_return_selection();

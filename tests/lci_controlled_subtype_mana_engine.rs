@@ -198,17 +198,13 @@ fn unrelated_permanents_skip_the_full_grant_layer_evaluation() {
     }
     let before = ability_evaluation::EVALUATION_COUNT.with(std::cell::Cell::get);
     for id in ineligible {
-        assert!(
-            ability_world::CharacteristicWorld::controlled_subtype_mana_grants(&game, id)
-                .is_empty()
-        );
+        assert!(ability_world::CharacteristicWorld::granted_mana_templates(&game, id).is_empty());
     }
     assert_eq!(
         ability_evaluation::EVALUATION_COUNT.with(std::cell::Cell::get),
         before
     );
-    let grants =
-        ability_world::CharacteristicWorld::controlled_subtype_mana_grants(&game, recipient);
+    let grants = ability_world::CharacteristicWorld::granted_mana_templates(&game, recipient);
     assert_eq!(grants.len(), 1);
     assert_eq!(
         ability_evaluation::EVALUATION_COUNT.with(std::cell::Cell::get),

@@ -194,6 +194,7 @@ fn each_upkeep_uses_the_active_player_and_the_life_lock_starts_on_resolution() {
         let source = spawn(&mut game, p, vortex, Zone::Battlefield);
         game.begin_step(Step::Upkeep);
         game.give_priority();
+        game.prepare_triggers();
         settle(&mut game);
         assert_eq!(game.state.players[p.index()].life, 19);
         assert_eq!(game.state.players[p.other().index()].life, 20);
@@ -203,6 +204,7 @@ fn each_upkeep_uses_the_active_player_and_the_life_lock_starts_on_resolution() {
         if game.state.step == Step::Untap {
             game.begin_step(Step::Upkeep);
             game.give_priority();
+            game.prepare_triggers();
             settle(&mut game);
         }
         assert_eq!(game.state.players[p.other().index()].life, 19);

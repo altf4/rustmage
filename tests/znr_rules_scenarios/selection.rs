@@ -157,7 +157,7 @@ const RETURN_LANDS: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::ReturnUpToPermanentsToHand,
+            kind: EffectChoiceKind::ReturnUpToPermanentsToHand { maximum: 2 },
             players: PlayerSet::Controller,
             filter: SacrificeFilter {
                 keywords: Keywords::NONE,
@@ -169,7 +169,7 @@ const RETURN_LANDS: CardRules = CardRules {
                 artifact_enchantment_or_token: false,
                 subtype: None,
             },
-            amount: 2,
+            amount: 0,
             optional_skip: None,
         }],
     }],

@@ -752,3 +752,68 @@ fn free_casts_waive_only_the_base_and_a_first_kick_discount_can_pay_the_positive
     assert_eq!(receipt.cast.unwrap().payment, [0; 6]);
     assert_eq!(game.state.players[p.index()].turn_facts.kicked_casts, 1);
 }
+
+#[test]
+fn kicked_entry_samples_current_opposing_nonbasic_lands_for_original_and_copy() {
+    const SCALED_ENTRY: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        extras: &CardExtras {
+            kicker_cost: Some(ManaCost {
+                colored: BLUE,
+                generic: 0,
+            }),
+            entry_counter_rules: &[EntryCounterRule {
+                guard: StepGuard::Always,
+                amount: EntryCounterAmount::StatIfKicked(StatValue::NonbasicLands(
+                    CastRelation::Opponent,
+                )),
+            }],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &SCALED_ENTRY)]);
+    let p = Player::P0;
+    for kicked in [false, true] {
+        let mut game = scenario(p);
+        let spell = spawn(&mut game, p, Card::HillGiant, Zone::Hand);
+        put(&mut game, p, "Evolving Wilds", Zone::Battlefield);
+        put(&mut game, p.other(), "Forest", Zone::Battlefield);
+        put(&mut game, p.other(), "Evolving Wilds", Zone::Battlefield);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        act(&mut game, Action::ChooseKicker { pay: kicked });
+        pay(&mut game);
+        put(&mut game, p.other(), "Evolving Wilds", Zone::Battlefield);
+        if kicked {
+            let copier = put(&mut game, p, "See Double", Zone::Hand);
+            act(&mut game, Action::AnnounceCast { card: copier });
+            act(&mut game, Action::ChooseMode { mode: 0 });
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Spell(spell),
+                },
+            );
+            pay(&mut game);
+        }
+        settle(&mut game);
+        assert_eq!(
+            game.counter_count(spell, CounterKind::PlusOne),
+            if kicked { 2 } else { 0 }
+        );
+        if kicked {
+            let copies: Vec<_> = game
+                .observe(p)
+                .objects
+                .into_iter()
+                .filter(|view| {
+                    view.is_token()
+                        && view.card == Card::HillGiant
+                        && view.zone == Zone::Battlefield
+                })
+                .collect();
+            assert_eq!(copies.len(), 1);
+            assert_eq!(game.counter_count(copies[0].id, CounterKind::PlusOne), 2);
+        }
+    }
+}

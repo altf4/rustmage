@@ -5277,8 +5277,8 @@ impl<'g> FundingState<'g> {
         }) {
             return true;
         }
-        // A post-production placement can enable a guarded producer or change
-        // its output. Current inventory cannot exclude those continuations.
+        // A mana activation can change counters and expose a guarded producer
+        // or change its output. The current inventory cannot exclude those continuations.
         if self.resources.iter().any(|resource| {
             let object = &resource.object;
             object.controller == goal.actor
@@ -5287,13 +5287,14 @@ impl<'g> FundingState<'g> {
                     .mana_activations(resource.id)
                     .any(|(_, ability, _, _, _)| {
                         (!object.tapped || !ability.cost.tap)
-                            && matches!(
-                                ability.mana_followup(),
-                                Some(
-                                    ManaFollowup::Place { amount: 1.., .. }
-                                        | ManaFollowup::DamageController(_)
-                                )
-                            )
+                            && (ability.all_source_counter_cost().is_some()
+                                || matches!(
+                                    ability.mana_followup(),
+                                    Some(
+                                        ManaFollowup::Place { amount: 1.., .. }
+                                            | ManaFollowup::DamageController(_)
+                                    )
+                                ))
                     })
         }) {
             return true;

@@ -349,7 +349,11 @@ fn simultaneous_cleric_deaths_keep_separate_strict_last_known_mana_values() {
     // Copying the one-mana Elf changes the battlefield mana value only.
     // The Elf already in the graveyard is equal to the copied value.
     let mut copied = game.clone();
-    copied.set_copy_recipe(copied.object_ref(dying_ally), CopyRecipe::new(elf));
+    copied.apply_temporary_copy(
+        copied.object_ref(dying_ally),
+        CopyRecipe::new(elf),
+        temporary_copy::CopyDeadline::EndOfTurn,
+    );
     assert_eq!(copied.object_mana_value(dying_ally), 1);
     let removal = put(&mut copied, player, "Murder", Zone::Hand);
     cast(&mut copied, removal, Some(Target::Card(dying_ally)));

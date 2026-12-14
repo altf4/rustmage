@@ -453,3 +453,155 @@ fn the_colored_route_funds_battlefield_roles_and_the_independent_colorless_route
     settle(&mut game);
     assert_eq!(game.state.players[p.index()].mana, [0; 6]);
 }
+
+const ROLLBACK_TAX: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AttackControllerTax {
+            amount: 2,
+            condition: StatValue::Fixed(1),
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn announce_taxed_attack(game: &mut Game, card: CardId) {
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(game, Action::Attack { card });
+    act(game, Action::FinishAttackers);
+    assert!(matches!(game.state.pending, Pending::AttackPayment { .. }));
+}
+
+#[test]
+fn restoring_a_payment_prohibition_rejects_the_dependent_retained_mana_event() {
+    const LAND_PROHIBITOR: CardRules = CardRules {
+        effect: Effect::Land,
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::AddMana(ManaProduction::Fixed(COLORLESS))],
+            ..TAP_ABILITY
+        }],
+        ..YASHARN_RULE
+    };
+    const SECOND_PRODUCER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[
+            ActivatedAbility {
+                cost: ActivationCost {
+                    tap: true,
+                    life: 2,
+                    ..ActivationCost::ZERO
+                },
+                ..TAP_ABILITY
+            },
+            ARTIFACT_MANA.activated[2],
+        ],
+        ..CardRules::EMPTY
+    };
+    let producer = named("Short Bow");
+    let tax = named("Swiftfoot Boots");
+    let _rules = fixture_rules::activate(&[
+        (Card::Forest, &LAND_PROHIBITOR),
+        (producer, &SECOND_PRODUCER),
+        (tax, &ROLLBACK_TAX),
+    ]);
+    let p = Player::P0;
+    for (slot, output) in [(0, COLORLESS), (1, TWO_COLORLESS)] {
+        let mut game = scenario(p);
+        let attacker = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+        let provider = spawn(&mut game, p, Card::Forest, Zone::Battlefield);
+        let rock = spawn(&mut game, p, producer, Zone::Battlefield);
+        spawn(&mut game, p.other(), tax, Zone::Battlefield);
+        announce_taxed_attack(&mut game, attacker);
+        reject(&mut game, produce(rock, slot, output));
+        act(&mut game, produce(provider, 0, COLORLESS));
+        assert_eq!(game.object_view(provider).zone, Zone::Graveyard);
+        act(&mut game, produce(rock, slot, output));
+        act(&mut game, Action::AbortAttackPayment);
+        let keep = Action::ChooseManaRollback { keep: true };
+        let reverse = Action::ChooseManaRollback { keep: false };
+        let mut retained = game.clone();
+        act(&mut retained, keep.clone());
+        assert!(retained.observe(p).mana_rollback.unwrap().can_keep);
+        act(&mut retained, keep.clone());
+        assert_eq!(retained.object_view(provider).zone, Zone::Graveyard);
+
+        act(&mut game, reverse.clone());
+        assert_eq!(game.object_view(provider).zone, Zone::Battlefield);
+        assert!(!game.observe(p).mana_rollback.unwrap().can_keep);
+        reject(&mut game, keep);
+        act(&mut game, reverse);
+        assert_eq!(game.object_view(rock).zone, Zone::Battlefield);
+        assert!(!game.object_view(rock).tapped);
+        assert_eq!(game.state.players[p.index()].life, 20);
+    }
+}
+
+#[test]
+fn retaining_remove_all_payment_keeps_its_paid_counter_quantity() {
+    const PRODUCER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[
+            ActivatedAbility {
+                cost: ActivationCost {
+                    remove: Some((Some(CounterKind::Charge), 1)),
+                    ..ActivationCost::ZERO
+                },
+                program: &[Instruction::AddMana(ManaProduction::Fixed(RED))],
+                ..TAP_ABILITY
+            },
+            ActivatedAbility {
+                cost: ActivationCost::ZERO,
+                program: &[
+                    Instruction::AllSourceCounterCost {
+                        kind: CounterKind::Charge,
+                    },
+                    Instruction::AddMana(ManaProduction::Fixed(BLUE)),
+                ],
+                ..TAP_ABILITY
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let producer = named("Short Bow");
+    let tax = named("Swiftfoot Boots");
+    let _rules = fixture_rules::activate(&[(producer, &PRODUCER), (tax, &ROLLBACK_TAX)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let attacker = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let source = spawn(&mut game, p, producer, Zone::Battlefield);
+    spawn(&mut game, p.other(), tax, Zone::Battlefield);
+    game.add_counter(source, CounterKind::Charge, 2);
+    announce_taxed_attack(&mut game, attacker);
+    act(
+        &mut game,
+        Action::ActivateMana {
+            card: source,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::of(CounterKind::Charge, 1),
+            production: RED,
+        },
+    );
+    act(&mut game, produce(source, 1, BLUE));
+    assert_eq!(game.counter_count(source, CounterKind::Charge), 0);
+    act(&mut game, Action::AbortAttackPayment);
+    act(&mut game, Action::ChooseManaRollback { keep: false });
+    let keep = Action::ChooseManaRollback { keep: true };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == keep)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(p, game.revision(), index).unwrap();
+    act(&mut game, keep);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    assert_eq!(game.counter_count(source, CounterKind::Charge), 1);
+}

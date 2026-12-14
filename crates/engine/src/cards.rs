@@ -2637,7 +2637,9 @@ pub enum EffectChoiceKind {
     ExileTargetPlayersGreatestPowerCreature,
     ReturnToHand,
     /// Return any number of the matching controlled permanents up to the choice limit.
-    ReturnUpToPermanentsToHand,
+    ReturnUpToPermanentsToHand {
+        maximum: u16,
+    },
     /// Non-targeted return of a physical card from the choosing player's graveyard.
     /// A zero kind mask allows any card.
     ReturnGraveyardToHand {
@@ -2805,7 +2807,7 @@ impl EffectChoiceKind {
                 | Self::SacrificeSelection
                 | Self::SacrificeSelectionForPower
                 | Self::TapAnyUntappedPermanents
-                | Self::ReturnUpToPermanentsToHand
+                | Self::ReturnUpToPermanentsToHand { .. }
                 | Self::BottomHandRememberCount
                 | Self::ExileGraveyardCreaturesReflexive { .. }
                 | Self::ExileOnePerGraveyardLinked { .. }
@@ -2963,7 +2965,7 @@ impl EffectChoiceKind {
             | Self::SacrificeExceptSourceAttachment => Self::Sacrifice,
             Self::ReturnTappedCreature
             | Self::ReturnTargetPlayersCreatures
-            | Self::ReturnUpToPermanentsToHand => Self::ReturnToHand,
+            | Self::ReturnUpToPermanentsToHand { .. } => Self::ReturnToHand,
             Self::ReturnGraveyardToHandOrSubtype { kinds, .. }
             | Self::ReturnUpToGraveyardToHand { kinds } => Self::ReturnGraveyardToHand { kinds },
             Self::ReturnGraveyardToHandMatching(_)
@@ -9792,6 +9794,8 @@ pub enum EntryCounterAmount {
         kind: CounterKind,
         value: StatValue,
     },
+    /// Sample the quantity for a kicked permanent spell as it enters.
+    StatIfKicked(StatValue),
     Stat(StatValue),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

@@ -281,7 +281,11 @@ fn the_loyalty_copy_reuses_the_source_recipe_at_departure() {
     act(&mut game, Action::Pass);
     assert_eq!(game.state.stack.len(), 1);
     let replacement = Card::from_name("Tyvar, Jubilant Brawler").unwrap();
-    game.set_copy_recipe(game.object_ref(source), CopyRecipe::new(replacement));
+    game.apply_temporary_copy(
+        game.object_ref(source),
+        CopyRecipe::new(replacement),
+        temporary_copy::CopyDeadline::EndOfTurn,
+    );
     game.move_object(source, Zone::Exile);
     let token = game.state.objects.len() as CardId;
     settle(&mut game);
