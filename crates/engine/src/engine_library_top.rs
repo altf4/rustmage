@@ -473,7 +473,9 @@ impl Game {
         }
         state.continuous_sources.retain(|&id| {
             let object = &self.state.objects[id as usize];
-            object.zone == Zone::Battlefield && object.card.reveals_library_top()
+            // A phased permanent is inactive but returns in the same incarnation.
+            matches!(object.zone, Zone::Battlefield | Zone::PhasedOut)
+                && object.card.reveals_library_top()
         });
     }
 

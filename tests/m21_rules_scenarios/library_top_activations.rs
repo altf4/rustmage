@@ -468,3 +468,80 @@ fn keeping_a_revealed_scry_card_preserves_exhaust_until_that_card_is_bottomed() 
     assert!(!next.used);
     assert_ne!(game.object_ref(top), used.donor);
 }
+
+const DRAW_ONE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::Draw(PlayerSet::Controller, 1)],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_phased_out_revealer_resumes_revealing_after_it_phases_in() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let draw = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP), (draw, &DRAW_ONE)]);
+    let mut game = scenario(player);
+    let after_return_draw = put(&mut game, player, "Greasewrench Goblin", Zone::Library);
+    let after_phased_draw = put(&mut game, player, "Greasewrench Goblin", Zone::Library);
+    let top = put(&mut game, player, "Greasewrench Goblin", Zone::Library);
+    let snoop = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+    let slip = put(&mut game, player, "Slip Out the Back", Zone::Hand);
+    let draw = spawn(&mut game, player, draw, Zone::Hand);
+    let prior = inherited(&game, snoop, 0);
+
+    cast(&mut game, slip, Some(Target::Card(snoop)));
+    settle(&mut game);
+    assert_eq!(game.object_view(snoop).zone, Zone::PhasedOut);
+    assert_eq!(game.object_ref(snoop), prior.source);
+    assert_ne!(game.object_ref(top), prior.donor);
+    assert!(game.observe(opponent).inherited_abilities.is_empty());
+
+    cast(&mut game, draw, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
+    assert_eq!(game.top_library_card(player), Some(after_phased_draw));
+    assert!(game.observe(opponent).known_library_top[player.index()].is_none());
+
+    game.state.step = Step::End;
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.active, opponent);
+    assert_eq!(game.object_view(snoop).zone, Zone::PhasedOut);
+    game.state.step = Step::End;
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.active, player);
+    assert_eq!(game.state.step, Step::Upkeep);
+    assert_eq!(game.object_view(snoop).zone, Zone::Battlefield);
+    assert_eq!(game.object_ref(snoop), prior.source);
+    assert_eq!(
+        inherited(&game, snoop, 0).donor,
+        game.object_ref(after_phased_draw)
+    );
+    assert_eq!(
+        game.observe(opponent).known_library_top[player.index()]
+            .unwrap()
+            .object,
+        game.object_ref(after_phased_draw)
+    );
+
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.step, Step::Draw);
+    let seen = game.observe(opponent);
+    assert!(
+        seen.known_hand
+            .contains(&game.object_ref(after_phased_draw))
+    );
+    assert_eq!(
+        seen.known_library_top[player.index()].unwrap().object,
+        game.object_ref(after_return_draw)
+    );
+    assert_eq!(
+        inherited(&game, snoop, 0).donor,
+        game.object_ref(after_return_draw)
+    );
+}
