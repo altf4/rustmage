@@ -202,6 +202,7 @@ fn scythecat_counts_its_own_lands_and_ascetic_gains_three_on_entry() {
 
     game.state.active = player.other();
     game.state.priority = player.other();
+    game.state.land_played = false;
     act(&mut game, Action::PlayLand { card: other_land });
     settle(&mut game);
     assert_eq!(game.object_view(cat).counters.plus_one, 1);

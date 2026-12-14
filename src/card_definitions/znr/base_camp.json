@@ -4,7 +4,7 @@
   "oracle_id": "41fbf835-baee-4530-9155-e2c1b9045567",
   "facts_sha256": "9cb7c4ae8055d0a86759fb6309bf7ebe1f828abe8c177cbcab2e5aace0f36b04",
   "physical_metadata_sha256": "187da7eb8858944b583eaf0fe9b1612f486c550cdbbbe12e6bfeb616ebd2941e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BaseCamp.java",
   "java_sha256": "baf47c6590afebad27a623dadede9d3e719ddaf9a8ffdf7976df0fdf6d41c2a3",

@@ -4,7 +4,7 @@
   "oracle_id": "7e8198e9-0f3b-420b-ab09-74f13f4fd548",
   "facts_sha256": "04e2829bd7f8fcf1f4f45bb2754577f11e46cd12dddf563d14d690d3e7ff742d",
   "physical_metadata_sha256": "24d12175c6990ce55931a593e8ae695bbcb5e53c55766725ac969466ed6fde6e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThroneOfMakindi.java",
   "java_sha256": "60500798de9e9fa0197737370e5251b7383e166c92ee3065ce7512b51547082e",
