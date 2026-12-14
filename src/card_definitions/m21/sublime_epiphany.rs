@@ -1,8 +1,14 @@
 const SPELL: TargetSpec = TargetSpec::one(TargetRule::Spell);
 const ABILITY: TargetSpec = TargetSpec::one(TargetRule::Ability);
 const PERMANENT: TargetSpec = TargetSpec::one(TargetRule::Object {
+    zone: TargetZone::Battlefield,
+    kinds: 0,
+    relation: -1,
+    other: false,
     nonland: true,
-    ..object(0)
+    tapped: false,
+    min_mana: 0,
+    max_mana: u32::MAX,
 });
 const CREATURE: TargetSpec = TargetSpec::one(TargetRule::creature_you_control());
 const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
