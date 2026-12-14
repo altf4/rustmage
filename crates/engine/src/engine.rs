@@ -1797,7 +1797,7 @@ struct PlayerState {
     committed_crime_this_turn: bool,
     loyalty_ability_activated_this_turn: bool,
     legend_rule_ignored_this_turn: bool,
-    noncombat_damage_this_turn: bool,
+    noncombat_damage_received_this_turn: u128,
     damage_received_this_turn: u128,
     noncombat_damage_last_turn: bool,
     combat_damage_since_last_own_turn: bool,
@@ -5644,7 +5644,7 @@ impl Game {
             committed_crime_this_turn: false,
             loyalty_ability_activated_this_turn: false,
             legend_rule_ignored_this_turn: false,
-            noncombat_damage_this_turn: false,
+            noncombat_damage_received_this_turn: 0,
             damage_received_this_turn: 0,
             noncombat_damage_last_turn: false,
             combat_damage_since_last_own_turn: false,
@@ -14243,8 +14243,8 @@ impl Game {
             player.scried_or_surveilled_this_turn = false;
             player.committed_crime_this_turn = false;
             player.loyalty_ability_activated_this_turn = false;
-            player.noncombat_damage_last_turn = player.noncombat_damage_this_turn;
-            player.noncombat_damage_this_turn = false;
+            player.noncombat_damage_last_turn = player.noncombat_damage_received_this_turn != 0;
+            player.noncombat_damage_received_this_turn = 0;
             player.damage_received_this_turn = 0;
             player.noncombat_damage_dealt_by_color_this_turn = [0; 5];
             player.cards_discarded_this_turn = 0;
@@ -14932,7 +14932,10 @@ impl Game {
                 if event.combat {
                     player.combat_damage_since_last_own_turn = true;
                 } else {
-                    player.noncombat_damage_this_turn = true;
+                    player.noncombat_damage_received_this_turn = player
+                        .noncombat_damage_received_this_turn
+                        .checked_add(event.amount.unsigned_abs())
+                        .capacity("noncombat damage total exhausted");
                 }
             }
             (Target::Card(id), Some(hit)) => {
@@ -16059,7 +16062,7 @@ impl Game {
                 loyalty_ability_activated_this_turn: s.players[i]
                     .loyalty_ability_activated_this_turn,
                 legend_rule_ignored_this_turn: s.players[i].legend_rule_ignored_this_turn,
-                noncombat_damage_this_turn: s.players[i].noncombat_damage_this_turn,
+                noncombat_damage_this_turn: s.players[i].noncombat_damage_received_this_turn != 0,
                 damage_received_this_turn: s.players[i].damage_received_this_turn,
                 noncombat_damage_last_turn: s.players[i].noncombat_damage_last_turn,
                 noncombat_damage_dealt_by_color_this_turn: s.players[i]

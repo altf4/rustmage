@@ -945,6 +945,10 @@ impl Game {
             StatValue::OpponentNoncombatDamageThisTurn => {
                 i128::from(world.damage_turn(owner.other()).received_noncombat)
             }
+            StatValue::OpponentNoncombatDamageReceivedThisTurn => {
+                i128::try_from(world.damage_turn(owner.other()).received_noncombat_amount)
+                    .unwrap_or(i128::MAX)
+            }
             StatValue::NoncombatDamageDealtByColorThisTurn(color) => {
                 i128::try_from(world.damage_turn(owner).dealt_by_color[color.index()])
                     .capacity("noncombat damage history representation exhausted")

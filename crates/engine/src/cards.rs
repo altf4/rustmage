@@ -9459,6 +9459,8 @@ pub enum StatValue {
     /// Greatest current creature count of any player.
     GreatestPlayerCreatureCount,
     PlayerDamageReceivedThisTurn,
+    /// Actual noncombat damage received by opponents, regardless of source.
+    OpponentNoncombatDamageReceivedThisTurn,
     /// Count each controlled creature or permanent with the Vehicle subtype once.
     /// Number of different effective powers among creatures this player controls.
     DistinctControlledCreaturePowers,

@@ -378,8 +378,8 @@ fn the_same_payment_can_unlock_its_required_colored_mana_through_prior_damage() 
             g.state.players[p.index()].life,
             21 - i128::from(actual_damage)
         );
-        assert!(g.state.players[p.index()].noncombat_damage_this_turn);
-        assert!(!g.state.players[p.other().index()].noncombat_damage_this_turn);
+        assert!(g.damage_turn_facts(p).received_noncombat);
+        assert!(!g.damage_turn_facts(p.other()).received_noncombat);
         assert_eq!(
             g.state.players[p.index()].noncombat_damage_dealt_by_color_this_turn[3],
             actual_damage as u128
