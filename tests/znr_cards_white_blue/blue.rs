@@ -763,3 +763,64 @@ fn master_of_winds_loots_and_both_stat_choices_apply_only_on_resolution() {
     settle(&mut game);
     assert_eq!(stats(&game, master), (2, 5));
 }
+
+#[test]
+fn insight_allows_a_kicked_empty_set_and_sizes_the_illusion_after_other_modes() {
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let inscription = put(&mut game, player, "Inscription of Insight", Zone::Hand);
+    let creature = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    put(&mut game, opponent, "Forest", Zone::Hand);
+    put(&mut game, opponent, "Island", Zone::Hand);
+
+    act(&mut game, Action::AnnounceCast { card: inscription });
+    let mut empty = game.clone();
+    act(&mut empty, Action::ChooseMode { mode: 0 });
+    reject(&mut empty, Action::ChooseKicker { pay: false });
+    act(&mut empty, Action::ChooseKicker { pay: true });
+    pay(&mut empty);
+    settle(&mut empty);
+    assert_eq!(empty.object_view(creature).zone, Zone::Battlefield);
+    assert_eq!(empty.state.players[player.index()].cards_drawn_this_turn, 0);
+    assert_eq!(empty.controlled_token_ids(opponent).count(), 0);
+
+    let mut single = game.clone();
+    act(&mut single, Action::ChooseMode { mode: 2 });
+    act(&mut single, Action::ChooseKicker { pay: false });
+    pay(&mut single);
+    pass_pair(&mut single);
+    keep_scry(&mut single, player, 2);
+    settle(&mut single);
+    assert_eq!(
+        single.state.players[player.index()].cards_drawn_this_turn,
+        2
+    );
+    assert_eq!(single.object_view(creature).zone, Zone::Battlefield);
+
+    act(&mut game, Action::ChooseMode { mode: 7 });
+    reject(&mut game, Action::ChooseKicker { pay: false });
+    act(&mut game, Action::ChooseKicker { pay: true });
+    act(&mut game, target(creature));
+    act(&mut game, Action::FinishTargets);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    pay(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Hand);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+    keep_scry(&mut game, player, 2);
+    settle(&mut game);
+    let token = game.controlled_token_ids(opponent).next().unwrap();
+    let view = game.object_view(token);
+    assert_eq!(
+        (view.card.identity(), view.owner, view.controller),
+        ("@token/znr-illusion", opponent, opponent)
+    );
+    assert_eq!(stats(&game, token), (3, 3));
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+}

@@ -4,7 +4,7 @@
   "oracle_id": "1551fe97-437e-4e89-a0d2-c398cb2155e4",
   "facts_sha256": "17e2407e4819850907bd68b1f57b5d1b4006297b2e858f88ac1478ec38834a0c",
   "physical_metadata_sha256": "06f24cce065615ad82173516b30f5d071fa8e71c6869d2ccb68fffeb83e95445",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InscriptionOfInsight.java",
   "java_sha256": "0b3f1df9f52f24ebf66bcb0656f546fdbce238c8d1b59387768c86a8150319ea",
