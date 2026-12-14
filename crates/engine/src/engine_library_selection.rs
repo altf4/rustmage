@@ -1815,7 +1815,7 @@ impl Game {
         }
         self.finish_zone_events(&events, &[]);
     }
-    fn public_library_entry_redirect(&self, object: ObjectRef) -> bool {
+    pub(super) fn public_library_entry_redirect(&self, object: ObjectRef) -> bool {
         let card = &self.state.objects[object.card as usize];
         self.object_ref(object.card) == object
             && matches!(card.zone, Zone::Exile | Zone::Graveyard | Zone::Command)

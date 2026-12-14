@@ -12155,7 +12155,11 @@ impl Game {
     }
 
     fn shuffle_library_except(&mut self, p: Player, held: &[CardId]) {
-        self.library_top_changed(p);
+        if held.is_empty() {
+            self.forget_library_top(p);
+        } else {
+            self.library_top_changed(p);
+        }
         let library = &self.state.players[p.index()].library;
         if held.is_empty()
             && library
@@ -13611,6 +13615,11 @@ impl Game {
                 || self.public_library_top(before.owner),
                 |view| view.public_top,
             ) == Some(before.reference);
+        let library_to_known_hand = before.zone == Zone::Library
+            && destination == Zone::Hand
+            && (revealed_top
+                || self.private_library_top(before.owner.other(), before.owner)
+                    == Some(before.reference));
         // Compare the completed arrangement with its original top after reserved
         // cards are restored. Replacement shuffles still invalidate it directly.
         if arranged.is_none() {
@@ -14023,7 +14032,7 @@ impl Game {
                 self.state.known_hand.push(reference);
             }
         }
-        if revealed_top && before.zone == Zone::Library && destination == Zone::Hand {
+        if library_to_known_hand {
             let reference = self.object_ref(id);
             if !self.state.known_hand.contains(&reference) {
                 self.state.known_hand.push(reference);

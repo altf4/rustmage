@@ -343,7 +343,7 @@ impl Game {
             .take()
             .unwrap();
         let prior_top = self.top_library_card(player);
-        let multiple_cards = choice.top.len() + choice.bottom.len() + choice.graveyard.len() > 1;
+        let inspected = choice.top.len() + choice.bottom.len() + choice.graveyard.len();
         // No zone changes or observable partial rearrangement occur while choosing.
         // Surveilled cards enter the graveyard as one simultaneous event.
         // Freeze replacement plans while retained cards are still visible, then
@@ -372,14 +372,33 @@ impl Game {
         let library = &mut self.state.players[player.index()].library;
         library.splice(0..0, choice.bottom.iter().rev().copied());
         library.extend(choice.top.iter().rev().copied());
-        if self.top_library_card(player) != prior_top {
+        let top = self.top_library_card(player);
+        if top != prior_top {
             self.forget_library_top(player);
-        } else if multiple_cards {
-            // Private choices can change what witnesses know even when the
-            // continuous reveal of the actual top card never stopped.
-            self.forget_library_top_witnesses(player);
+        } else if inspected > 1 {
+            let mut departures = events
+                .iter()
+                .filter(|event| event.moved && event.destination != Zone::Library);
+            // If exactly one inspected card remains and every departure is
+            // public, existing witnesses can deduce whether their top stayed.
+            let survivor_is_inferable = choice.surveil
+                && choice.bottom.is_empty()
+                && departures.clone().count() + 1 == inspected
+                && departures.all(|event| self.public_library_entry_redirect(event.after));
+            if !survivor_is_inferable {
+                // Private choices can change what witnesses know even when the
+                // continuous reveal of the actual top card never stopped.
+                self.forget_library_top_witnesses(player);
+            }
         }
-        if let Some(&card) = choice.top.first() {
+        let observed_top = choice.top.first().copied().or_else(|| {
+            choice
+                .bottom
+                .first()
+                .copied()
+                .filter(|&card| top == Some(card))
+        });
+        if let Some(card) = observed_top {
             self.remember_private_library_top(player, player, self.object_ref(card));
         }
         if choice.remember_top {

@@ -678,3 +678,186 @@ fn surveil_preserves_a_kept_donor_unless_a_replacement_shuffles() {
         }
     }
 }
+
+#[test]
+fn public_surveil_departures_preserve_the_deducible_top_and_draw() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let draw = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP), (draw, &DRAW_ONE)]);
+    for prevented in [false, true] {
+        let mut game = scenario(player);
+        let other = spawn(&mut game, player, Card::Island, Zone::Library);
+        let top = put(&mut game, player, "Greasewrench Goblin", Zone::Library);
+        let snoop = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+        let remove = spawn(&mut game, player, Card::Shock, Zone::Hand);
+        let maverick = put(&mut game, player, "Rubblebelt Maverick", Zone::Hand);
+        let draw = spawn(&mut game, player, draw, Zone::Hand);
+
+        cast(&mut game, remove, Some(Target::Card(snoop)));
+        settle(&mut game);
+        let known = game.object_ref(top);
+        assert_eq!(
+            game.observe(opponent).known_library_top[player.index()]
+                .unwrap()
+                .object,
+            known
+        );
+
+        cast(&mut game, maverick, None);
+        for _ in 0..4 {
+            act(&mut game, Action::Pass);
+        }
+        act(
+            &mut game,
+            Action::ArrangeLibrary {
+                card: top,
+                destination: LibraryDestination::Top,
+            },
+        );
+        let exact = game.object_ref(other);
+        rustmage_core::engine::zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|slot| {
+            slot.set(prevented.then_some(exact));
+            act(
+                &mut game,
+                Action::ArrangeLibrary {
+                    card: other,
+                    destination: LibraryDestination::Graveyard,
+                },
+            );
+            slot.set(None);
+        });
+        assert_eq!(game.top_library_card(player), Some(top));
+        assert_eq!(
+            game.object_view(other).zone,
+            if prevented {
+                Zone::Library
+            } else {
+                Zone::Graveyard
+            }
+        );
+        assert_eq!(
+            game.observe(opponent).known_library_top[player.index()].map(|top| top.object),
+            (!prevented).then_some(known)
+        );
+        cast(&mut game, draw, None);
+        settle(&mut game);
+        assert_eq!(
+            game.observe(opponent)
+                .known_hand
+                .contains(&game.object_ref(top)),
+            !prevented
+        );
+    }
+}
+
+#[test]
+fn a_bottom_only_choice_shares_the_top_draw_with_its_actual_witnesses() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let draw = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(draw, &DRAW_ONE)]);
+    for (uninspected, controlled) in [(false, false), (false, true), (true, true)] {
+        let mut game = scenario(player);
+        while let Some(card) = game.top_library_card(player) {
+            game.move_object(card, Zone::Graveyard);
+        }
+        if uninspected {
+            spawn(&mut game, player, Card::Forest, Zone::Library);
+        }
+        let first = spawn(&mut game, player, Card::Island, Zone::Library);
+        let second = spawn(&mut game, player, Card::Mountain, Zone::Library);
+        let librarian = put(&mut game, player, "Automatic Librarian", Zone::Hand);
+        let spell = spawn(&mut game, player, draw, Zone::Hand);
+        if controlled {
+            game.schedule_player_control(player, opponent, false);
+            game.begin_player_control_turn();
+            assert_eq!(game.decision_controller(player), opponent);
+        }
+
+        cast(&mut game, librarian, None);
+        for _ in 0..4 {
+            act(&mut game, Action::Pass);
+        }
+        for card in [first, second] {
+            act(
+                &mut game,
+                Action::ArrangeLibrary {
+                    card,
+                    destination: LibraryDestination::Bottom,
+                },
+            );
+        }
+        if controlled {
+            game.begin_player_control_turn();
+            assert_eq!(game.decision_controller(player), player);
+        }
+        for (viewer, witnessed) in [
+            (player, !uninspected),
+            (opponent, controlled && !uninspected),
+        ] {
+            assert_eq!(
+                game.observe(viewer).known_library_top[player.index()].map(|top| top.object),
+                witnessed.then(|| game.object_ref(first))
+            );
+        }
+
+        cast(&mut game, spell, None);
+        settle(&mut game);
+        assert_eq!(
+            game.observe(opponent)
+                .known_hand
+                .contains(&game.object_ref(first)),
+            controlled && !uninspected
+        );
+    }
+}
+
+#[test]
+fn a_no_match_transformation_shuffle_replaces_old_top_knowledge() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP)]);
+    for continuous in [false, true] {
+        let mut game = scenario(player);
+        let top = spawn(&mut game, player, Card::Island, Zone::Library);
+        let snoop = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+        let other = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+        if !continuous {
+            let remove = spawn(&mut game, player, Card::Shock, Zone::Hand);
+            cast(&mut game, remove, Some(Target::Card(snoop)));
+            settle(&mut game);
+        }
+        assert_eq!(
+            game.observe(opponent).known_library_top[player.index()]
+                .unwrap()
+                .object,
+            game.object_ref(top)
+        );
+
+        let spell = put(&mut game, player, "Chaotic Transformation", Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        for _ in 0..6 {
+            if !matches!(game.state.pending, Pending::Targets { .. }) {
+                break;
+            }
+            let target = Action::ChooseTarget {
+                target: Target::Card(other),
+            };
+            if game.legal_actions().contains(&target) {
+                act(&mut game, target);
+            }
+            if game.legal_actions().contains(&Action::FinishTargets) {
+                act(&mut game, Action::FinishTargets);
+            }
+        }
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(other).zone, Zone::Exile);
+        let seen = game.observe(opponent).known_library_top[player.index()].map(|top| top.object);
+        let actual = game
+            .top_library_card(player)
+            .map(|top| game.object_ref(top));
+        assert_eq!(seen, if continuous { actual } else { None });
+    }
+}
