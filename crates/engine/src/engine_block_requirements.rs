@@ -191,7 +191,11 @@ impl Game {
             self.state.objects[id as usize].controller == self.state.active.other()
                 && self.intrinsic_block_requirements(id) != 0
         }) || self.state.combat_rules.as_ref().is_some_and(|rules| {
-            rules.creature_requirements.iter().any(|row| {
+            self.state.attackers.iter().any(|attack| {
+                rules
+                    .all_blockers_required
+                    .contains(&self.object_ref(attack.card))
+            }) || rules.creature_requirements.iter().any(|row| {
                 let object = &self.state.objects[row.blocker.card as usize];
                 object.zone == Zone::Battlefield
                     && object.controller == self.state.active.other()
@@ -249,6 +253,11 @@ impl Game {
                             && row.attacker.is_none_or(|required| required == attacker)
                     })
                     .count()
+                    + rules
+                        .all_blockers_required
+                        .iter()
+                        .filter(|&&row| row == attacker)
+                        .count()
             })
     }
 

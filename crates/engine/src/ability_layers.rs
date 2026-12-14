@@ -1250,6 +1250,10 @@ pub enum StaticAbilityFragment {
         attacker: &'static str,
         blocker: &'static str,
     },
+    SubtypeCannotBeBlockedBySubtype {
+        attacker: &'static str,
+        blocker: &'static str,
+    },
     ControlledPermanentsIgnoreLegendRule,
     /// The legend rule ignores controlled permanents with this subtype.
     ControlledSubtypeIgnoresLegendRule(&'static str),

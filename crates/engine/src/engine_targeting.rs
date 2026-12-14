@@ -3775,6 +3775,9 @@ impl Game {
                     TargetPredicate::AttackedThisTurn => {
                         self.state.attacked_this_turn.contains(&self.object_ref(id))
                     }
+                    TargetPredicate::BlockedThisTurn => {
+                        self.permanent_blocked_this_turn(world.reference(id))
+                    }
                     TargetPredicate::Nonattacking => {
                         !self.state.attackers.iter().any(|a| a.card == id)
                     }

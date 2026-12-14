@@ -342,10 +342,14 @@ fn the_bonus_uses_original_colorless_tap_output_without_counting_its_own_mana() 
 
 #[test]
 fn a_nonland_tap_bonus_funds_an_announcement_with_raw_and_indexed_replay() {
+    const TAP_ONLY: CardRules = CardRules {
+        activated: &[ARTIFACT_MANA.activated[0]],
+        ..ARTIFACT_MANA
+    };
     let producer = named("Short Bow");
     let monument = named("Swiftfoot Boots");
     let _rules = fixture_rules::activate(&[
-        (producer, &ARTIFACT_MANA),
+        (producer, &TAP_ONLY),
         (monument, &MONUMENT_RULE),
         (Card::HillGiant, &THREE_MANA),
     ]);

@@ -143,6 +143,7 @@ pub(super) struct TurnEventHistory {
     pub(super) damage_sources: [Vec<ObjectRef>; 2],
     pub(super) damage_to_players: Vec<PlayerDamageHistoryView>,
     activated_permanents: Vec<ObjectRef>,
+    declared_blockers: Vec<ObjectRef>,
     plus_one_counter_recipients: [bool; 2],
 }
 
@@ -184,6 +185,7 @@ impl TurnEventHistory {
                 .sum::<usize>()
             + std::mem::size_of_val(self.damage_to_players.as_slice())
             + std::mem::size_of_val(self.activated_permanents.as_slice())
+            + std::mem::size_of_val(self.declared_blockers.as_slice())
     }
 }
 
@@ -303,6 +305,23 @@ impl Game {
             .turn_event_history
             .as_ref()
             .is_some_and(|history| history.activated_permanents.binary_search(&object).is_ok())
+    }
+
+    pub(super) fn record_declared_blockers(&mut self, blockers: &[CardId]) {
+        for &blocker in blockers {
+            let reference = self.object_ref(blocker);
+            let rows = &mut self.turn_event_history_mut().declared_blockers;
+            if let Err(index) = rows.binary_search(&reference) {
+                rows.insert(index, reference);
+            }
+        }
+    }
+
+    pub(super) fn permanent_blocked_this_turn(&self, object: ObjectRef) -> bool {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .is_some_and(|history| history.declared_blockers.binary_search(&object).is_ok())
     }
 
     pub(super) fn damage_to_players_this_turn(&self) -> &[PlayerDamageHistoryView] {

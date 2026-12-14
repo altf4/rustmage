@@ -105,6 +105,7 @@ impl Game {
             | TriggerCondition::SelfAttacksAlone
             | TriggerCondition::SelfAttacksWithOneCompanion
             | TriggerCondition::SelfAttacksWithOthers
+            | TriggerCondition::SelfAttacksWithOtherSubtype(_)
             | TriggerCondition::SelfAttacksWithGreaterPower
             | TriggerCondition::SelfAttacksWithTotalPowerAtLeast(_)
             | TriggerCondition::SelfAttacksWithCreatureToken
@@ -138,6 +139,7 @@ impl Game {
             | TriggerCondition::AttackPlayer(_)
             | TriggerCondition::AttackPlayerExcludingSubtype(_)
             | TriggerCondition::AttackPlayerWithPowerAtLeast(_)
+            | TriggerCondition::AttackPlayerWithEquippedCreatures
             | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
             | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
             | TriggerCondition::FirstAttackWithTotalPowerAtLeast(_)

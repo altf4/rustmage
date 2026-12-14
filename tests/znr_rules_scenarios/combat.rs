@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const INSERT_COMBAT: CardRules = CardRules {
@@ -351,4 +351,236 @@ fn life_based_characteristics_use_the_signed_highest_life_of_either_player() {
         let view = game.object_view(source);
         assert_eq!((view.power, view.toughness), (size, size));
     }
+}
+
+const WARRIOR: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Type,
+        fragments: &[StaticAbilityFragment::IntrinsicCreatureSubtypes(&[
+            "Warrior",
+        ])],
+    }],
+    ..CardRules::EMPTY
+};
+
+const ATTACK_OBSERVER: CardRules = CardRules {
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfAttacksWithOtherSubtype("Warrior"),
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::AttackPlayerWithEquippedCreatures,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        },
+    ],
+    ..WARRIOR
+};
+
+const ALL_BLOCKERS: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[Instruction::RequireAllBlockersForTargets { group: 0 }],
+    ),
+    ..CardRules::EMPTY
+};
+
+const BLOCKER_DAMAGE: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Filtered {
+            base: &TargetRule::Creature,
+            predicate: &TargetPredicate::BlockedThisTurn,
+        }),
+        &[Instruction::Damage(4)],
+    ),
+    ..CardRules::EMPTY
+};
+
+const COWARD_RULE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SubtypeCannotBeBlockedBySubtype {
+            attacker: "Warrior",
+            blocker: "Coward",
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+const CHANGE_TO_COWARD: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[Instruction::ChangeCreatureTypesUntilEndTurn {
+            subject: Subject::Targets,
+            types: &["Coward"],
+            additional: false,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn warrior_companions_and_equipped_player_attackers_use_distinct_cohorts() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &ATTACK_OBSERVER),
+        (Card::GrizzlyBears, &WARRIOR),
+    ]);
+    let p = Player::P0;
+    for (other_warrior, player_attack) in [(false, true), (true, true), (true, false)] {
+        let mut game = scenario(p);
+        let source = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+        let other = put(
+            &mut game,
+            p,
+            if other_warrior {
+                "Grizzly Bears"
+            } else {
+                "Bear Cub"
+            },
+            Zone::Battlefield,
+        );
+        let walker = put(
+            &mut game,
+            p.other(),
+            "Ajani, Caller of the Pride",
+            Zone::Battlefield,
+        );
+        game.add_counter(walker, CounterKind::Loyalty, 5);
+        for bearer in [source, other] {
+            let gear = put(&mut game, p.other(), "Swiftfoot Boots", Zone::Battlefield);
+            assert!(game.attach_equipment(game.object_ref(gear), game.object_ref(bearer)));
+        }
+        reach_combat_step(&mut game, Step::Attackers);
+        for card in [source, other] {
+            let action = if player_attack {
+                Action::Attack { card }
+            } else {
+                Action::AttackPlaneswalker {
+                    card,
+                    defender: game.object_ref(walker),
+                }
+            };
+            act(&mut game, action);
+        }
+        act(&mut game, Action::FinishAttackers);
+        while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            pass_combat_choice(&mut game);
+        }
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[p.index()].life,
+            20 + i128::from(other_warrior) + 3 * i128::from(player_attack)
+        );
+    }
+}
+
+#[test]
+fn all_eligible_blockers_must_block_and_only_committed_blocker_incarnations_are_targets() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &ALL_BLOCKERS), (Card::Shock, &BLOCKER_DAMAGE)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let attacker = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    let other = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    let first = spawn(&mut game, p.other(), Card::HillGiant, Zone::Battlefield);
+    let second = spawn(&mut game, p.other(), Card::HillGiant, Zone::Battlefield);
+    let tapped = spawn(&mut game, p.other(), Card::GrizzlyBears, Zone::Battlefield);
+    game.state.objects[tapped as usize].tapped = true;
+    let spell = spawn(&mut game, p, opt, Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(attacker)));
+    settle(&mut game);
+    assert_eq!(
+        game.observe(p).all_blockers_required,
+        [game.object_ref(attacker)]
+    );
+    reach_combat_step(&mut game, Step::Attackers);
+    for card in [attacker, other] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    reach_combat_step(&mut game, Step::Blockers);
+    reject(&mut game, Action::FinishBlockers);
+    reject(
+        &mut game,
+        Action::Block {
+            blocker: first,
+            attacker: other,
+        },
+    );
+    act(
+        &mut game,
+        Action::Block {
+            blocker: first,
+            attacker,
+        },
+    );
+    assert!(!game.permanent_blocked_this_turn(game.object_ref(first)));
+    reject(&mut game, Action::FinishBlockers);
+    act(
+        &mut game,
+        Action::Block {
+            blocker: second,
+            attacker,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    assert!(game.permanent_blocked_this_turn(game.object_ref(first)));
+    assert!(game.permanent_blocked_this_turn(game.object_ref(second)));
+    assert!(!game.permanent_blocked_this_turn(game.object_ref(tapped)));
+
+    game.move_object(first, Zone::Exile);
+    game.move_object(first, Zone::Battlefield);
+    assert!(!game.permanent_blocked_this_turn(game.object_ref(first)));
+    let blast = spawn(&mut game, p, Card::Shock, Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: blast });
+    for stale in [first, tapped] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(stale),
+            },
+        );
+    }
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(second),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(second).zone, Zone::Graveyard);
+}
+
+#[test]
+fn the_global_subtype_rule_reads_live_subtypes_on_both_sides() {
+    let opt = Card::from_name("Opt").unwrap();
+    let provider = Card::from_name("Swiftfoot Boots").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &WARRIOR),
+        (provider, &COWARD_RULE),
+        (opt, &CHANGE_TO_COWARD),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let warrior = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let bear = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    let blocker = spawn(&mut game, p.other(), Card::GrizzlyBears, Zone::Battlefield);
+    let source = spawn(&mut game, p.other(), provider, Zone::Battlefield);
+    let change = spawn(&mut game, p, opt, Zone::Hand);
+    assert!(game.can_block_pair(blocker, warrior));
+    cast(&mut game, change, Some(Target::Card(blocker)));
+    settle(&mut game);
+    assert!(game.has_subtype(blocker, "Coward"));
+    assert!(!game.has_subtype(blocker, "Bear"));
+    assert!(game.can_block_pair(blocker, bear));
+    assert!(!game.can_block_pair(blocker, warrior));
+    game.move_object(source, Zone::Graveyard);
+    assert!(game.can_block_pair(blocker, warrior));
 }

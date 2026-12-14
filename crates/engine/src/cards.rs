@@ -741,6 +741,8 @@ pub enum TargetPredicate {
     Attacking,
     /// This exact permanent was declared as an attacker earlier this turn.
     AttackedThisTurn,
+    /// This exact permanent was declared as a blocker earlier this turn.
+    BlockedThisTurn,
     /// This exact permanent was the source of a committed activated ability this turn.
     ActivatedThisTurn,
     Nonattacking,
@@ -5527,6 +5529,10 @@ pub enum Instruction {
     },
     /// Require each exact creature in the announced target group to be blocked this turn.
     RequireTargetsBlocked {
+        group: u16,
+    },
+    /// Each eligible blocker must block the exact targets if able this turn.
+    RequireAllBlockersForTargets {
         group: u16,
     },
     /// Require the exact subject to be blocked each combat this turn if able.
@@ -11903,6 +11909,8 @@ pub enum TriggerCondition {
     /// Declaration-time condition; not a resolution-time intervening if.
     SelfAttacksAlone,
     SelfAttacksWithOthers,
+    /// Another creature of this subtype was declared in the same attack.
+    SelfAttacksWithOtherSubtype(&'static str),
     /// At declaration, another declared attacker had strictly greater power.
     SelfAttacksWithGreaterPower,
     /// This source was declared with attackers whose combined signed power reached the bound.
@@ -11969,6 +11977,8 @@ pub enum TriggerCondition {
     /// One trigger for each player attacked by one or more creatures without this subtype.
     AttackPlayerExcludingSubtype(&'static str),
     AttackPlayerWithPowerAtLeast(i32),
+    /// Once per player attacked by any number of equipped creatures in this declaration.
+    AttackPlayerWithEquippedCreatures,
     /// One event per player or planeswalker attacked by any declared creature at or below this power.
     AttackPlayerOrPlaneswalkerWithPowerAtMost(i32),
     /// One event for the controller's declaration if any of its creatures had a counter.

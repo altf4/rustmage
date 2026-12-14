@@ -49,6 +49,7 @@ pub(super) struct CombatRulesState {
     )]
     pub scheduled_combat_triggers: Option<Box<Vec<ScheduledCombatTriggerView>>>,
     pub must_be_blocked: Vec<ObjectRef>,
+    pub all_blockers_required: Vec<ObjectRef>,
     pub creature_requirements: Vec<CombatRequirementRow>,
     pub blocker_power_limits: Vec<BlockerPowerLimitView>,
     pub blocker_power_ceilings: Vec<(ObjectRef, i32)>,
@@ -144,6 +145,7 @@ impl CombatRulesState {
                         .sum::<usize>()
             })
             + (self.must_be_blocked.len()
+                + self.all_blockers_required.len()
                 + self.must_attack_this_combat.len()
                 + self.must_attack_next_combat.len())
                 * std::mem::size_of::<ObjectRef>()
@@ -799,7 +801,7 @@ impl Game {
         }
     }
 
-    pub(super) fn require_targets_blocked(&mut self, item: &SpellView, group: u16) {
+    pub(super) fn require_targets_blocked(&mut self, item: &SpellView, group: u16, all: bool) {
         let recipients: Vec<_> = item
             .targets
             .iter()
@@ -807,7 +809,15 @@ impl Game {
             .filter_map(|bound| bound.object)
             .filter(|object| self.on_battlefield(object.card))
             .collect();
-        self.add_block_requirements(recipients);
+        if all {
+            self.state
+                .combat_rules
+                .get_or_insert_with(Default::default)
+                .all_blockers_required
+                .extend(recipients);
+        } else {
+            self.add_block_requirements(recipients);
+        }
     }
     pub(super) fn require_subject_blocked(&mut self, item: &SpellView, subject: Subject) {
         let recipients = self

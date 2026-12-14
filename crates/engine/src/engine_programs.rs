@@ -1616,6 +1616,7 @@ impl Game {
                     | TriggerCondition::AttackPlayer(_)
                     | TriggerCondition::AttackPlayerExcludingSubtype(_)
                     | TriggerCondition::AttackPlayerWithPowerAtLeast(_)
+                    | TriggerCondition::AttackPlayerWithEquippedCreatures
                     | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
                     | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
                     | TriggerCondition::SelfAttacks
@@ -1629,6 +1630,7 @@ impl Game {
                     | TriggerCondition::SelfFirstAttack
                     | TriggerCondition::SelfAttacksAlone
                     | TriggerCondition::SelfAttacksWithOthers
+                    | TriggerCondition::SelfAttacksWithOtherSubtype(_)
                     | TriggerCondition::SelfAttacksWithGreaterPower
                     | TriggerCondition::SelfAttacksWithTotalPowerAtLeast(_)
                     | TriggerCondition::CounterBatchOnControlledSubtype { .. }
@@ -4274,6 +4276,7 @@ impl Game {
                     TriggerCondition::AttackPlayer(_)
                         | TriggerCondition::AttackPlayerExcludingSubtype(_)
                         | TriggerCondition::AttackPlayerWithPowerAtLeast(_)
+                        | TriggerCondition::AttackPlayerWithEquippedCreatures
                 ) {
                     // Qualification belongs to this declaration, not all live attackers.
                     // A creature put onto the battlefield attacking did not attack.
@@ -4296,6 +4299,10 @@ impl Game {
                                         TriggerCondition::AttackPlayerWithPowerAtLeast(power) => {
                                             self.object_view(attack.card).power >= i128::from(power)
                                         }
+                                        TriggerCondition::AttackPlayerWithEquippedCreatures => self
+                                            .source_equipment_refs(self.object_ref(attack.card))
+                                            .next()
+                                            .is_some(),
                                         _ => unreachable!(),
                                     }
                             })
@@ -5016,6 +5023,15 @@ impl Game {
                 }
                 TriggerCondition::SelfAttacksAlone => declared_count == 1,
                 TriggerCondition::SelfAttacksWithOthers => declared_count > 1,
+                TriggerCondition::SelfAttacksWithOtherSubtype(subtype) => self
+                    .state
+                    .attackers
+                    .iter()
+                    .rev()
+                    .take(declared_count)
+                    .any(|attack| {
+                        attack.card != source.id && self.has_subtype(attack.card, subtype)
+                    }),
                 TriggerCondition::SelfAttacksWithGreaterPower => power_event
                     .greatest_attacker
                     .is_some_and(|power| power > source.power),
@@ -6052,6 +6068,7 @@ impl Game {
                     | Instruction::MayAttachSource { .. }
                     | Instruction::MayMoveAttachmentByGroups { .. }
                     | Instruction::RequireTargetsBlocked { .. }
+                    | Instruction::RequireAllBlockersForTargets { .. }
                     | Instruction::ProhibitBlockerPowerAtMost { .. }
                     | Instruction::RestrictBlockerPower { .. }
                     | Instruction::AttachPriorSourceEquipment { .. }
@@ -12977,7 +12994,10 @@ impl Game {
                     self.restrict_blocker_power(&item, group, minimum);
                 }
                 Instruction::RequireTargetsBlocked { group } => {
-                    self.require_targets_blocked(&item, group);
+                    self.require_targets_blocked(&item, group, false);
+                }
+                Instruction::RequireAllBlockersForTargets { group } => {
+                    self.require_targets_blocked(&item, group, true);
                 }
                 Instruction::RequireSubjectBlocked { subject } => {
                     self.require_subject_blocked(&item, subject);

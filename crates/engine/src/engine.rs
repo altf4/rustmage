@@ -5071,6 +5071,8 @@ pub struct Observation {
     pub dungeon_choice: Option<DungeonChoiceView>,
     pub must_be_blocked: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub all_blockers_required: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub blocker_power_limits: Vec<BlockerPowerLimitView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub blocker_power_ceilings: Vec<(ObjectRef, i32)>,
@@ -14408,6 +14410,7 @@ impl Game {
             .collect();
         if let Some(rules) = &mut self.state.combat_rules {
             rules.must_be_blocked.clear();
+            rules.all_blockers_required.clear();
             rules.creature_requirements.clear();
             rules.blocker_power_limits.clear();
             rules.blocker_power_ceilings.clear();
@@ -15696,6 +15699,10 @@ impl Game {
                 .combat_rules
                 .as_ref()
                 .map_or_else(Vec::new, |r| r.must_be_blocked.clone()),
+            all_blockers_required: s
+                .combat_rules
+                .as_ref()
+                .map_or_else(Vec::new, |r| r.all_blockers_required.clone()),
             blocker_power_limits: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
                 rules
                     .blocker_power_limits
