@@ -2629,6 +2629,8 @@ pub enum EffectChoiceKind {
     /// The resolving ability's controller chooses among the targeted player's strongest creatures.
     ExileTargetPlayersGreatestPowerCreature,
     ReturnToHand,
+    /// Return any number of the matching controlled permanents up to the choice limit.
+    ReturnUpToPermanentsToHand,
     /// Non-targeted return of a physical card from the choosing player's graveyard.
     /// A zero kind mask allows any card.
     ReturnGraveyardToHand {
@@ -2796,6 +2798,7 @@ impl EffectChoiceKind {
                 | Self::SacrificeSelection
                 | Self::SacrificeSelectionForPower
                 | Self::TapAnyUntappedPermanents
+                | Self::ReturnUpToPermanentsToHand
                 | Self::BottomHandRememberCount
                 | Self::ExileGraveyardCreaturesReflexive { .. }
                 | Self::ExileOnePerGraveyardLinked { .. }
@@ -2951,7 +2954,9 @@ impl EffectChoiceKind {
             | Self::SacrificeSelectionForPower
             | Self::SacrificeExceptAttackingAttachment
             | Self::SacrificeExceptSourceAttachment => Self::Sacrifice,
-            Self::ReturnTappedCreature | Self::ReturnTargetPlayersCreatures => Self::ReturnToHand,
+            Self::ReturnTappedCreature
+            | Self::ReturnTargetPlayersCreatures
+            | Self::ReturnUpToPermanentsToHand => Self::ReturnToHand,
             Self::ReturnGraveyardToHandOrSubtype { kinds, .. }
             | Self::ReturnUpToGraveyardToHand { kinds } => Self::ReturnGraveyardToHand { kinds },
             Self::ReturnGraveyardToHandMatching(_)

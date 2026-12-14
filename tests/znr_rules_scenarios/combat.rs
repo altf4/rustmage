@@ -683,3 +683,56 @@ fn optional_untargeted_unattachment_picks_one_equipment_regardless_of_its_contro
     reach_combat_step(&mut game, Step::Upkeep);
     assert!(!game.keywords(bearer).contains(Keywords::INDESTRUCTIBLE));
 }
+
+const LOCK_UNTIL_NEXT_TURN: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[
+            Instruction::PreventTargetAttackAndBlockUntilNextTurn,
+            Instruction::PreventTargetActivationsUntilNextTurn,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn the_two_restrictions_follow_the_same_incarnation_until_the_resolving_players_next_turn() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &LOCK_UNTIL_NEXT_TURN)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let elf = spawn(&mut game, p.other(), Card::LlanowarElves, Zone::Battlefield);
+    let spell = spawn(&mut game, p, Card::Shock, Zone::Hand);
+    let tap = Action::TapMana { card: elf };
+    let mut unrestricted = game.clone();
+    act(&mut unrestricted, Action::Pass);
+    assert!(unrestricted.legal_actions().contains(&tap));
+
+    cast(&mut game, spell, Some(Target::Card(elf)));
+    settle(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert!(game.combat_restricted(elf, true));
+    assert!(game.combat_restricted(elf, false));
+    act(&mut game, Action::Pass);
+    reject(&mut game, tap.clone());
+
+    let mut returned = game.clone();
+    returned.move_object(elf, Zone::Exile);
+    returned.move_object(elf, Zone::Battlefield);
+    assert!(!returned.combat_restricted(elf, true));
+    assert!(!returned.combat_restricted(elf, false));
+
+    reach_combat_step(&mut game, Step::Upkeep);
+    assert_eq!(game.state.active, p.other());
+    reject(&mut game, tap.clone());
+    for _ in 0..96 {
+        if game.state.active == p && game.state.step == Step::Upkeep {
+            break;
+        }
+        pass_combat_choice(&mut game);
+    }
+    assert_eq!((game.state.active, game.state.step), (p, Step::Upkeep));
+    assert!(!game.combat_restricted(elf, true));
+    assert!(!game.combat_restricted(elf, false));
+    act(&mut game, Action::Pass);
+    assert!(game.legal_actions().contains(&tap));
+}

@@ -142,3 +142,72 @@ fn public_library_choice_uses_the_source_types_live_or_at_exact_departure() {
         assert_eq!(game.object_view(old_match).zone, Zone::Library);
     }
 }
+
+const RETURN_LANDS: CardRules = CardRules {
+    effect: Effect::Creature(6, 5),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ChooseObjects {
+            kind: EffectChoiceKind::ReturnUpToPermanentsToHand,
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter {
+                keywords: Keywords::NONE,
+                source_only: false,
+                kinds: 2,
+                nonland: false,
+                other: false,
+                tokens: None,
+                artifact_enchantment_or_token: false,
+                subtype: None,
+            },
+            amount: 2,
+            optional_skip: None,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn choosing_zero_one_or_two_lands_uses_exact_control_and_returns_to_each_owner() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &RETURN_LANDS)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let creature = spawn(&mut game, p, Card::HillGiant, Zone::Hand);
+    let land = spawn(&mut game, p, Card::Forest, Zone::Battlefield);
+    let third = spawn(&mut game, p, Card::Forest, Zone::Battlefield);
+    let borrowed = spawn(&mut game, p.other(), Card::Forest, Zone::Battlefield);
+    let foreign = spawn(&mut game, p.other(), Card::Forest, Zone::Battlefield);
+    game.record_control(game.object_ref(borrowed), p, None);
+    cast(&mut game, creature, None);
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    let mut none = game.clone();
+    act(&mut none, Action::FinishEffectChoice);
+    assert_eq!(none.object_view(borrowed).zone, Zone::Battlefield);
+    assert_eq!(none.object_view(land).zone, Zone::Battlefield);
+
+    let wrong = Action::ChooseEffectObject {
+        object: game.object_ref(foreign),
+    };
+    reject(&mut game, wrong);
+    let choice = Action::ChooseEffectObject {
+        object: game.object_ref(borrowed),
+    };
+    act(&mut game, choice.clone());
+    reject(&mut game, choice);
+    let mut one = game.clone();
+    act(&mut one, Action::FinishEffectChoice);
+    assert_eq!(one.object_view(land).zone, Zone::Battlefield);
+    assert_eq!(one.object_view(borrowed).zone, Zone::Hand);
+    assert_eq!(one.object_view(borrowed).owner, p.other());
+
+    let choice = Action::ChooseEffectObject {
+        object: game.object_ref(land),
+    };
+    act(&mut game, choice);
+    assert_eq!(game.object_view(land).zone, Zone::Hand);
+    assert_eq!(game.object_view(third).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(borrowed).zone, Zone::Hand);
+    assert_eq!(game.object_view(foreign).zone, Zone::Battlefield);
+}

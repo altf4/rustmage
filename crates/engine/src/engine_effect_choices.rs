@@ -2823,6 +2823,8 @@ impl Game {
                 {
                     u32::try_from(available.min(maximum as usize))
                         .capacity("choice count exhausted")
+                } else if kind == EffectChoiceKind::ReturnUpToPermanentsToHand {
+                    u32::try_from(available.min(amount as usize)).capacity("choice count exhausted")
                 } else {
                     u32::try_from(available).capacity("choice count exhausted")
                 };
@@ -3154,6 +3156,13 @@ impl Game {
             let controller = self.state.resolving.as_ref().unwrap().item.controller;
             if choice.selected[controller.index()].len() >= choice.amount as usize {
                 self.finish_phase_out_selection();
+                return false;
+            }
+        }
+        if choice.kind == EffectChoiceKind::ReturnUpToPermanentsToHand {
+            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            if choice.selected[controller.index()].len() >= choice.amount as usize {
+                self.finish_permanent_return_selection();
                 return false;
             }
         }
@@ -4546,6 +4555,18 @@ impl Game {
             }
         }
         false
+    }
+
+    pub(super) fn finish_permanent_return_selection(&mut self) {
+        let choice = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .choice
+            .take()
+            .unwrap();
+        self.return_effect_choice_to_hand(*choice);
     }
 
     fn return_effect_choice_to_hand(&mut self, mut choice: EffectChoice) {
