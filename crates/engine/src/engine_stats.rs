@@ -769,6 +769,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | crate::cards::StaticAbilityFragment::AttachmentToxic(_)
                             | crate::cards::StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
+                            | crate::cards::StaticAbilityFragment::OtherControlledSubtypeProtection { .. }
                             | crate::cards::StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
                             | crate::cards::StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
                             | crate::cards::StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }

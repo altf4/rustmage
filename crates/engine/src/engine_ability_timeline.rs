@@ -172,6 +172,7 @@ impl Card {
                             | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | StaticAbilityFragment::AttachmentToxic(_)
                             | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
+                            | StaticAbilityFragment::OtherControlledSubtypeProtection { .. }
                             | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
                             | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                             | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }

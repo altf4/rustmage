@@ -732,6 +732,11 @@ pub enum StaticAbilityFragment {
     ProtectionFromCreatureSubtype(&'static str),
     /// Grant a separate instance to the exact enchanted or equipped permanent.
     AttachmentProtectionFromSubtype(&'static str),
+    /// Other controlled permanents of this subtype have protection from the source subtype.
+    OtherControlledSubtypeProtection {
+        subtype: &'static str,
+        from: &'static str,
+    },
     ActivateControlledCreaturesAsHaste,
     PlayerHexproofIfSourceCounter {
         kind: CounterKind,

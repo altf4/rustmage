@@ -204,6 +204,7 @@ pub enum DamagePreventionKind {
     CreatureSourcesThisTurn(u64),
     ProtectionColorless,
     ProtectionMulticolored,
+    ProtectionPlaneswalkers,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -2344,6 +2345,11 @@ impl Game {
                 && event.source.facts.colors.count_ones() > 1
             {
                 add(DamagePreventionKind::ProtectionMulticolored);
+            }
+            if keywords.contains(Keywords::PROTECTION_PLANESWALKERS)
+                && event.source.facts.kinds & 64 != 0
+            {
+                add(DamagePreventionKind::ProtectionPlaneswalkers);
             }
             if keywords.contains(Keywords::PROTECTION_OPPONENTS)
                 && self.state.objects[id as usize].controller != event.source.controller

@@ -260,8 +260,23 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
     }
-    if let StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) = *fragment {
-        return world.attached(source, id).then(|| LayerSixGrant {
+    let protected_from = match *fragment {
+        StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype)
+            if world.attached(source, id) =>
+        {
+            Some(subtype)
+        }
+        StaticAbilityFragment::OtherControlledSubtypeProtection { subtype, from }
+            if own
+                && world.reference(id) != source
+                && world.subtypes(id).has(world.definition(id), subtype) =>
+        {
+            Some(from)
+        }
+        _ => None,
+    };
+    if let Some(subtype) = protected_from {
+        return Some(LayerSixGrant {
             recipient: id,
             toxic: 0,
             requires_toxic: false,
@@ -1039,7 +1054,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                 || source.zone == Zone::Command && source.card.is_emblem())
                 && source.card.static_ability_groups().iter().any(|group| {
                     group.fragments.iter().any(|fragment| {
-                        matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
+                        matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
                     })
                 })
         })
@@ -1410,6 +1425,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                         | StaticAbilityFragment::AttachmentToxic(_)
                         | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
+                        | StaticAbilityFragment::OtherControlledSubtypeProtection { .. }
                         | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
                         | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                         | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }

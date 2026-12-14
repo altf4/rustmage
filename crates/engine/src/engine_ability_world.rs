@@ -1679,12 +1679,11 @@ pub(super) trait CharacteristicWorld {
                         .continuous_group_available(self.reference(target), index, group)
             })
             || {
-                // Avoid building the full layer-six query when no exact linked
-                // or attached provider could have granted a protection instance.
-                let attached = self.static_sources().iter().copied().any(|id| {
+                // Avoid a layer-six query when no indexed source could grant
+                // protection against this source's subtype.
+                let possible_grant = self.static_sources().iter().copied().any(|id| {
                     let object = self.object(id);
                     object.zone == Zone::Battlefield
-                        && object.attached_to == Some(self.reference(target))
                         && self
                             .definition(id)
                             .static_ability_groups()
@@ -1692,7 +1691,19 @@ pub(super) trait CharacteristicWorld {
                             .flat_map(|group| group.fragments)
                             .any(|fragment| match fragment {
                                 StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) => {
-                                    matches_source_rule(SubtypeProtection::Any(subtype))
+                                    object.attached_to == Some(self.reference(target))
+                                        && matches_source_rule(SubtypeProtection::Any(subtype))
+                                }
+                                StaticAbilityFragment::OtherControlledSubtypeProtection {
+                                    subtype,
+                                    from,
+                                } => {
+                                    id != target
+                                        && object.controller == self.object(target).controller
+                                        && matches_source_rule(SubtypeProtection::Any(from))
+                                        && self
+                                            .subtypes(target)
+                                            .has(self.definition(target), subtype)
                                 }
                                 _ => false,
                             })
@@ -1709,7 +1720,7 @@ pub(super) trait CharacteristicWorld {
                                 })
                     })
                 });
-                (attached || linked)
+                (possible_grant || linked)
                     && query
                         .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
                         .granted_subtype_protection(target, matches_source_rule)

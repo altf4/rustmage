@@ -13228,11 +13228,13 @@ impl Keywords {
             | Self::PROTECTION_OPPONENTS.0
             | Self::PROTECTION_COLORLESS.0
             | Self::PROTECTION_MULTICOLORED.0
+            | Self::PROTECTION_PLANESWALKERS.0
             | (31u64 << 32),
     );
     /// A resolved blocking restriction, independent of the attacker's abilities.
     pub const ONLY_FLYING_OR_REACH_BLOCKERS: Self = Self(1u64 << 57);
     pub const HEXPROOF_PLANESWALKERS: Self = Self(1u64 << 58);
+    pub const PROTECTION_PLANESWALKERS: Self = Self(1u64 << 59);
     const HEXPROOF_COLOR_SHIFT: u32 = 40;
     /// Hexproof and all supported qualifications, preserving each ability's restriction.
     pub const HEXPROOF_ABILITIES: Self = Self(
@@ -13267,7 +13269,8 @@ impl Keywords {
             || self.intersects(
                 Self::PROTECTION_INSTANT_SORCERY
                     .union(Self::PROTECTION_COLORLESS)
-                    .union(Self::PROTECTION_MULTICOLORED),
+                    .union(Self::PROTECTION_MULTICOLORED)
+                    .union(Self::PROTECTION_PLANESWALKERS),
             )
     }
     /// CR702.16 checks the source's qualities, independently of its controller.
@@ -13277,6 +13280,7 @@ impl Keywords {
             || (self.contains(Self::PROTECTION_COLORLESS) && colors == 0)
             || (self.contains(Self::PROTECTION_MULTICOLORED) && colors.count_ones() > 1)
             || (self.contains(Self::PROTECTION_INSTANT_SORCERY) && kinds & (4 | 8) != 0)
+            || (self.contains(Self::PROTECTION_PLANESWALKERS) && kinds & 64 != 0)
     }
     pub(crate) fn protects_from_controller(self, colors: u8, kinds: u16, opponent: bool) -> bool {
         self.protects_from(colors, kinds) || (opponent && self.contains(Self::PROTECTION_OPPONENTS))
