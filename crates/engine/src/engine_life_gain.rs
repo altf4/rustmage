@@ -200,6 +200,27 @@ impl Game {
         self.commit_life_gain(player, amount);
     }
 
+    pub(super) fn gain_life_for_damage_event_players(&mut self, item: &SpellView) {
+        let event = item
+            .damage_event
+            .expect("life gain requires its damage event");
+        let amount = i128::try_from(event.amount).capacity("damage life gain amount exhausted");
+        if item.controller == event.player {
+            self.gain_life(
+                event.player,
+                amount
+                    .checked_mul(2)
+                    .capacity("combined damage life gain exhausted"),
+            );
+            return;
+        }
+        let gains = [self.state.active, self.state.active.other()]
+            .map(|player| (player, self.plan_life_gain(player, amount)));
+        for (player, gain) in gains {
+            self.commit_life_gain(player, gain);
+        }
+    }
+
     pub(super) fn plan_life_gain(&mut self, player: Player, base: i128) -> i128 {
         if base <= 0 {
             return 0;

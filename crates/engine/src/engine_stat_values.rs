@@ -1002,6 +1002,7 @@ impl Game {
             StatValue::ControllerHasMostLife => {
                 i128::from(world.life(owner) >= world.life(owner.other()))
             }
+            StatValue::HighestLifeTotal => world.life(Player::P0).max(world.life(Player::P1)),
             StatValue::PlacedPlusOneOnCreatureThisTurn => i128::from(
                 world
                     .counter_placements_this_turn()

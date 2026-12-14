@@ -1339,7 +1339,7 @@
         "Mage/src/main/java/mage/watchers/Watcher.java"
       ],
       "obligations": "Flying and double strike. Player combat damage by any creature you control gives you and its player recipient life based on actual damage. At your end step, having at least 15 more life than at game start makes each player attacked by this exact Angel incarnation lose.",
-      "support_and_gaps": "Reuse player-combat damage witnesses and LoseGame. Add the shared starting-life guard and exact declared defender history. The controller and recipient being the same player need one doubled gain event. The end-step condition applies at trigger creation and resolution.",
+      "support_and_gaps": "Reuse PlayerDamaged per controlled creature, ControllerLifeAboveStarting as an intervening guard, and LoseGame. Extend exact declared defender history. The controller and recipient being the same player need one doubled gain event. The end-step condition applies at trigger creation and resolution.",
       "scenarios": "Use split damage steps, prevention, and redirected player damage. Compare 34 and 35 life in a 20-life game, lower life before resolution, declare against a planeswalker rather than its controller, and blink the Angel after declaring an attack."
     },
     {

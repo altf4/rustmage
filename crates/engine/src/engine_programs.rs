@@ -16794,6 +16794,9 @@ impl Game {
                         self.commit_life_gain(player, gain);
                     }
                 }
+                Instruction::GainLifeForDamageEventPlayers => {
+                    self.gain_life_for_damage_event_players(&item);
+                }
                 Instruction::DrawIfLifeAtLeastSourceNote => {
                     let noted = item
                         .source

@@ -8527,6 +8527,9 @@ pub enum Instruction {
     ExileAndBorrowActivatedAbilities,
     GainLife(PlayerSet, u16),
     GainLifeScaled(PlayerSet, AmountValue),
+    /// Both the ability controller and the damaged player gain the event amount.
+    /// If they coincide, there is one double-sized life gain.
+    GainLifeForDamageEventPlayers,
     /// Double the controller's signed life total via a gain or loss event.
     DoubleControllerLifeTotal,
     /// Read the most recent public note for this incarnation.
@@ -9283,6 +9286,8 @@ pub enum StatValue {
     UnspentMana,
     /// Whether this controller has the highest life total, including ties.
     ControllerHasMostLife,
+    /// Signed life total of the player with the most life.
+    HighestLifeTotal,
     /// Persistent player designation; zero means the controller has no speed.
     ControllerSpeed,
     /// Compare current land counts using the same actual or speculative world.
