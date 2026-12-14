@@ -9021,6 +9021,8 @@ pub enum AmountValue {
     CraftMaterialManaValue,
     /// Quantity actually placed on the qualifying recipient by the triggering counter event.
     CounterPlacementAmount,
+    /// Actual +1/+1 counters the controller put on their own creatures this turn.
+    PlusOneCountersPutOnControlledCreaturesThisTurn,
     /// Mana actually produced by the exact resolved mana ability.
     ManaAbilityOutput,
     /// Quantity of this counter kind immediately before the triggering departure.
@@ -11356,6 +11358,8 @@ pub enum TriggerCondition {
     OpponentTargetsControlledCreatureOrSpell,
     /// An opponent's spell or ability acquires a controlled creature permanent.
     OpponentTargetsControlledCreature,
+    /// An opponent's spell acquires a distinct controlled creature with this counter.
+    OpponentSpellTargetsControlledCreatureWithCounter(CounterKind),
     /// One event for each distinct controlled permanent acquired as a target.
     OpponentTargetsControlledPermanent,
     /// Opposing stack object targets this controller or a different permanent they control.
@@ -11702,6 +11706,8 @@ pub enum TriggerCondition {
     ControlledCreatureCountersPlaced {
         first_only: bool,
     },
+    /// A positive placement of this kind on a controlled creature by any player.
+    ControlledCreatureCounterPlaced(CounterKind),
     /// One event per simultaneous positive placement of this kind on one or more
     /// controlled permanents with the given subtype, regardless of who placed it.
     CounterBatchOnControlledSubtype {

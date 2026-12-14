@@ -148,15 +148,16 @@ impl Game {
         true
     }
 
+    /// Record the recipient history and report whether the placer controls a creature recipient.
     pub(super) fn record_counter_placement(
         &mut self,
         object: ObjectRef,
         placed_by: Player,
         plus_one: bool,
         lore: bool,
-    ) {
+    ) -> bool {
+        let controller = self.state.objects[object.card as usize].controller;
         if plus_one {
-            let controller = self.state.objects[object.card as usize].controller;
             self.record_plus_one_counter_recipient(controller);
         }
         let on_creature = self.is_creature(object.card);
@@ -168,7 +169,24 @@ impl Game {
             lore,
             on_creature,
         );
+        on_creature && controller == placed_by
     }
+
+    /// Count each actual quantity once even when a batch pre-recorded its recipient.
+    pub(super) fn record_committed_counter_placement(
+        &mut self,
+        object: ObjectRef,
+        placed_by: Player,
+        plus_one: u64,
+        lore: bool,
+    ) {
+        let controlled_creature =
+            self.record_counter_placement(object, placed_by, plus_one > 0, lore);
+        if plus_one > 0 && controlled_creature {
+            self.record_plus_one_counters_put_on_controlled_creature(placed_by, plus_one);
+        }
+    }
+
     pub(super) fn put_counter_on_source_this_turn(
         &self,
         object: ObjectRef,

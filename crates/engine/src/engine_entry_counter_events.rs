@@ -107,6 +107,7 @@ impl Game {
                 matches!(
                     ability.condition.event(),
                     TriggerCondition::ControlledCreatureCountersPlaced { .. }
+                        | TriggerCondition::ControlledCreatureCounterPlaced(_)
                 )
             })
         }) {
@@ -128,7 +129,7 @@ impl Game {
             }
         }
         // Commit all history before any observer can queue a recursive event.
-        for (object, amounts, player) in placements {
+        for (object, amounts, player) in placements.clone() {
             if amounts.has_any()
                 && self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object
@@ -158,11 +159,18 @@ impl Game {
                     continue;
                 }
                 for (index, ability) in source.trigger_templates() {
-                    if let TriggerCondition::ControlledCreatureCountersPlaced { first_only } =
-                        ability.condition.event()
-                        && (!first_only || first)
-                        && self.queue_trigger(source, index)
-                    {
+                    let matches = match ability.condition.event() {
+                        TriggerCondition::ControlledCreatureCountersPlaced { first_only } => {
+                            !first_only || first
+                        }
+                        TriggerCondition::ControlledCreatureCounterPlaced(kind) => {
+                            placements.clone().any(|(affected, amounts, _)| {
+                                affected == object && amounts.get(kind) > 0
+                            })
+                        }
+                        _ => false,
+                    };
+                    if matches && self.queue_trigger(source, index) {
                         // This is an untargeted event-bound exact recipient. The
                         // historical first qualification is never rechecked.
                         self.state

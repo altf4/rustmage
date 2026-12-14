@@ -1059,6 +1059,9 @@ impl Game {
                     _ => unreachable!("discard amount requires its frozen event"),
                 }
             }
+            AmountValue::PlusOneCountersPutOnControlledCreaturesThisTurn => {
+                self.plus_one_counters_put_on_controlled_creatures(item.controller)
+            }
             AmountValue::CounterPlacementAmount => {
                 if let Some(placement) = item.counter_placement.as_deref() {
                     return placement.amount;

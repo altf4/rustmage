@@ -3195,10 +3195,10 @@ impl Game {
                 }
             }
             if placement.amount.has_any() {
-                self.record_counter_placement(
+                self.record_committed_counter_placement(
                     object,
                     player,
-                    placement.amount.plus_one > 0,
+                    placement.amount.plus_one,
                     placement.amount.lore > 0,
                 );
             }

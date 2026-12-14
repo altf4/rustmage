@@ -1498,6 +1498,7 @@ impl Game {
             | AmountValue::PreventedDamageAmount
             | AmountValue::UntapStepCount
             | AmountValue::CounterPlacementAmount
+            | AmountValue::PlusOneCountersPutOnControlledCreaturesThisTurn
             | AmountValue::ManaAbilityOutput
             | AmountValue::CreatureCombatDamageAmount
             | AmountValue::DepartureCounterCount(_)

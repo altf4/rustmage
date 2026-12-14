@@ -145,6 +145,7 @@ pub(super) struct TurnEventHistory {
     activated_permanents: Vec<ObjectRef>,
     declared_blockers: Vec<ObjectRef>,
     plus_one_counter_recipients: [bool; 2],
+    plus_one_counters_put_on_controlled_creatures: [u128; 2],
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -280,6 +281,25 @@ impl Game {
         if !self.plus_one_counter_recipients()[player.index()] {
             self.turn_event_history_mut().plus_one_counter_recipients[player.index()] = true;
         }
+    }
+
+    pub(super) fn plus_one_counters_put_on_controlled_creatures(&self, player: Player) -> u128 {
+        self.state.turn_event_history.as_ref().map_or(0, |history| {
+            history.plus_one_counters_put_on_controlled_creatures[player.index()]
+        })
+    }
+
+    pub(super) fn record_plus_one_counters_put_on_controlled_creature(
+        &mut self,
+        player: Player,
+        amount: u64,
+    ) {
+        let total = &mut self
+            .turn_event_history_mut()
+            .plus_one_counters_put_on_controlled_creatures[player.index()];
+        *total = total
+            .checked_add(u128::from(amount))
+            .capacity("controlled creature counter placement total exhausted");
     }
 
     pub(super) fn record_permanent_activation(&mut self, object: ObjectRef) {

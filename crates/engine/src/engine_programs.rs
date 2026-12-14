@@ -773,10 +773,14 @@ impl Game {
             return;
         }
         let first_kind_this_turn = self.record_counter_kind_placement(object, kind);
-        self.record_counter_placement(
+        self.record_committed_counter_placement(
             object,
             placed_by,
-            kind == CounterKind::PlusOne,
+            if kind == CounterKind::PlusOne {
+                amount
+            } else {
+                0
+            },
             kind == CounterKind::Lore,
         );
         if self.has_trigger(object.card, |a| {
@@ -1421,6 +1425,7 @@ impl Game {
                     | TriggerCondition::NoncreaturePermanentsReturnedToHand
                     | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
                     | TriggerCondition::OpponentTargetsControlledCreature
+                    | TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(_)
                     | TriggerCondition::OpponentTargetsControlledPermanent
                     | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
                     | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
@@ -1606,6 +1611,7 @@ impl Game {
                     | TriggerCondition::OtherCreatureCounterPlacedByYou { .. }
                     | TriggerCondition::CounterPlacedByYou { .. }
                     | TriggerCondition::ControlledCreatureCountersPlaced { .. }
+                    | TriggerCondition::ControlledCreatureCounterPlaced(_)
                     | TriggerCondition::CounterBatchPlacedByYou { .. }
                     | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
                     | TriggerCondition::CountersPlacedOnRecipientByYou

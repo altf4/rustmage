@@ -91,6 +91,15 @@ impl Game {
             ability.condition.origin() == Some(TargetZone::Graveyard)
                 && matches!(
                     ability.condition.event(),
+                    TriggerCondition::ControlledCreatureCounterPlaced(_)
+                )
+        }) {
+            self.state.counter_sources.push(id);
+        }
+        if triggers.iter().any(|ability| {
+            ability.condition.origin() == Some(TargetZone::Graveyard)
+                && matches!(
+                    ability.condition.event(),
                     TriggerCondition::ControlledSubtypeAttackDeclaration(_)
                         | TriggerCondition::CreaturesAttackDeclared { .. }
                         | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
@@ -122,6 +131,9 @@ impl Game {
         }
         if self.state.attack_sources.contains(&id) {
             self.state.attack_sources.retain(|&source| source != id);
+        }
+        if self.state.counter_sources.contains(&id) {
+            self.state.counter_sources.retain(|&source| source != id);
         }
     }
     pub(super) fn register_battlefield_sources(&mut self, id: CardId) {
@@ -200,6 +212,7 @@ impl Game {
                     | TriggerCondition::OtherCreatureCounterPlacedByYou { .. }
                     | TriggerCondition::CounterPlacedByYou { .. }
                     | TriggerCondition::ControlledCreatureCountersPlaced { .. }
+                    | TriggerCondition::ControlledCreatureCounterPlaced(_)
                     | TriggerCondition::CounterBatchOnControlledSubtype { .. }
                     | TriggerCondition::CounterBatchPlacedByYou { .. }
                     | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
