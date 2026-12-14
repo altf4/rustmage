@@ -72,7 +72,7 @@ struct TopManaOffer {
 pub(super) struct LibraryTopState {
     pub operation: Option<VisibilityOperation>,
     pub reveal: Option<LibraryRevealEvent>,
-    reveal_face_only: bool,
+    reveal_reference_viewers: u8,
     /// Private exact current-top knowledge, indexed by library owner.
     pub private_known_top: Option<Box<PrivateKnownTop>>,
     mana_offer: Option<TopManaOffer>,
@@ -439,22 +439,12 @@ impl Game {
                     revealed[index] = Some(next);
                 }
                 if !interrupted[index] && self.top_library_card(player) == Some(prior.card) {
-                    // Losing the reveal effect changes ability identity. Keep knowledge
-                    // of the top without turning continuous face visibility into an exact reveal.
-                    let already_revealed = self.state.explore_data.as_ref().is_some_and(|data| {
-                        data.known_top[index] == Some(prior) && !data.known_continuous_top[index]
-                    });
+                    // The reveal stopped, but the same card remains publicly known.
                     self.remember_library_top(player, next);
-                    self.state
-                        .explore_data
-                        .as_mut()
-                        .unwrap()
-                        .known_continuous_top[index] = !already_revealed;
                 } else if let Some(data) = &mut self.state.explore_data
                     && data.known_top[index] == Some(prior)
                 {
                     data.known_top[index] = None;
-                    data.known_continuous_top[index] = false;
                 }
                 if let Some(tops) = self
                     .state
@@ -613,42 +603,24 @@ impl Game {
             self.state.library_top = None;
         }
     }
-    pub(super) fn has_continuous_top_face(&self, owner: Player, top: ObjectRef) -> bool {
-        self.continuously_revealed_library_top(owner) == Some(top)
-            || self.state.explore_data.as_ref().is_some_and(|data| {
-                data.known_continuous_top[owner.index()]
-                    && data.known_top[owner.index()] == Some(top)
-            })
-    }
-
-    pub(super) fn may_see_library_top_reference(
-        &self,
-        viewer: Player,
-        owner: Player,
-        top: ObjectRef,
-    ) -> bool {
+    pub(super) fn may_see_library_top_reference(&self, viewer: Player, owner: Player) -> bool {
         self.shares_information(viewer, owner)
-            || self.private_library_top(viewer, owner) == Some(top)
             || (self.shares_information(viewer, owner.other())
                 && self.state.players[owner.other().index()].opposing_library_top_play)
     }
 
-    pub(super) fn library_top_reference_is_private(
-        &self,
-        viewer: Player,
-        owner: Player,
-        top: ObjectRef,
-    ) -> bool {
-        !self.may_see_library_top_reference(viewer, owner, top)
-            && self.has_continuous_top_face(owner, top)
+    // Historical reveal records must not gain a new exact-object witness later.
+    pub(super) fn reveal_library_reference_viewers(&self, owner: Player) -> u8 {
+        [Player::P0, Player::P1]
+            .into_iter()
+            .filter(|&viewer| self.may_see_library_top_reference(viewer, owner))
+            .fold(0, |mask, viewer| mask | (1 << viewer.index()))
     }
 
     pub(super) fn observe_last_library_reveal(&self, viewer: Player) -> Option<LibraryRevealEvent> {
         let state = self.state.library_top.as_ref()?;
         let mut event = state.reveal.clone()?;
-        if state.reveal_face_only
-            && !self.may_see_library_top_reference(viewer, event.player, event.revealed.object)
-        {
+        if state.reveal_reference_viewers & (1 << viewer.index()) == 0 {
             event.revealed.object = RevealedLibraryCard::FACE_ONLY;
         }
         Some(event)
@@ -661,10 +633,10 @@ impl Game {
     ) -> Option<RevealedLibraryCard> {
         let top = self.visible_library_top(viewer, owner)?;
         Some(RevealedLibraryCard {
-            object: if self.library_top_reference_is_private(viewer, owner, top) {
-                RevealedLibraryCard::FACE_ONLY
-            } else {
+            object: if self.may_see_library_top_reference(viewer, owner) {
                 top
+            } else {
+                RevealedLibraryCard::FACE_ONLY
             },
             card: self.state.objects[top.card as usize].card,
         })
@@ -766,12 +738,12 @@ impl Game {
             object: self.object_ref(id),
             card: self.state.objects[id as usize].card,
         };
-        let face_only = self.has_continuous_top_face(player, revealed.object);
+        let reference_viewers = self.reveal_library_reference_viewers(player);
         self.remember_library_top(player, revealed.object);
         self.state
             .library_top
             .get_or_insert_default()
-            .reveal_face_only = face_only;
+            .reveal_reference_viewers = reference_viewers;
         let sequence = self
             .state
             .library_top

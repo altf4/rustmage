@@ -850,13 +850,7 @@ fn a_no_match_transformation_shuffle_replaces_old_top_knowledge() {
             .map(|top| game.object_ref(top));
         assert_eq!(
             seen,
-            if continuous || (singleton && witnessed_before) {
-                Some(RevealedLibraryCard::FACE_ONLY)
-            } else if singleton {
-                actual
-            } else {
-                None
-            }
+            (continuous || singleton).then_some(RevealedLibraryCard::FACE_ONLY)
         );
         if singleton {
             assert_eq!(actual, Some(known));

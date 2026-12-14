@@ -180,14 +180,20 @@ fn transmogrify_keeps_exact_public_knowledge_when_only_a_revealed_card_remains()
             let position = names.iter().position(|printed| *printed == name).unwrap();
             game.object_ref(cards[position])
         });
-        for viewer in [player, owner] {
-            assert_eq!(known_top(&game, viewer, owner), observed);
+        assert_eq!(known_top(&game, owner, owner), observed);
+        if let Some(observed) = observed {
+            assert_face_only(&game, player, owner, observed.card);
+        } else {
+            assert_eq!(known_top(&game, player, owner), None);
         }
 
         act(&mut game, Action::Pass);
         assert!(game.observe(player).zone_reveals.is_empty());
-        for viewer in [player, owner] {
-            assert_eq!(known_top(&game, viewer, owner), observed);
+        assert_eq!(known_top(&game, owner, owner), observed);
+        if let Some(observed) = observed {
+            assert_face_only(&game, player, owner, observed.card);
+        } else {
+            assert_eq!(known_top(&game, player, owner), None);
         }
         let remaining = if prevented || names == ["Island"] {
             names.len()
@@ -244,24 +250,22 @@ fn an_entry_choice_can_clear_the_reveal_journal_before_the_singleton_is_known() 
     assert!(game.legal_actions().contains(&choose_type));
     assert_eq!(game.object_view(mimic).zone, Zone::Library);
     assert!(game.observe(player).zone_reveals.is_empty());
-    for viewer in [player, owner] {
-        assert_eq!(
-            known_top(&game, viewer, owner),
-            Some(game.object_ref(island))
-        );
-    }
+    assert_eq!(
+        known_top(&game, owner, owner),
+        Some(game.object_ref(island))
+    );
+    assert_face_only(&game, player, owner, island);
 
     act(&mut game, choose_type);
     settle(&mut game);
     assert_eq!(game.object_view(mimic).zone, Zone::Battlefield);
     assert_eq!(stats(&game, mimic), (4, 4));
     assert!(game.has_subtype(mimic, "Vampire"));
-    for viewer in [player, owner] {
-        assert_eq!(
-            known_top(&game, viewer, owner),
-            Some(game.object_ref(island))
-        );
-    }
+    assert_eq!(
+        known_top(&game, owner, owner),
+        Some(game.object_ref(island))
+    );
+    assert_face_only(&game, player, owner, island);
 }
 
 #[test]
@@ -499,10 +503,7 @@ fn continuous_and_explicit_reveals_cannot_link_a_later_draw_to_either_private_pi
     empty_library(&mut root, player);
     let lower = put(&mut root, player, "Shock", Zone::Library);
     let top = put(&mut root, player, "Shock", Zone::Library);
-    spawn(&mut root, player, snoop, Zone::Battlefield);
-    assert_face_only(&root, opponent, player, top);
-    assert_eq!(known_top(&root, player, player), Some(root.object_ref(top)));
-
+    assert_eq!(known_top(&root, opponent, player), None);
     let track = put(&mut root, player, "Track Down", Zone::Hand);
     cast(&mut root, track, None);
     act(&mut root, Action::Pass);
@@ -530,6 +531,9 @@ fn continuous_and_explicit_reveals_cannot_link_a_later_draw_to_either_private_pi
         root.object_ref(top)
     );
 
+    assert_face_only(&root, opponent, player, top);
+    assert_eq!(known_top(&root, player, player), Some(root.object_ref(top)));
+    spawn(&mut root, player, snoop, Zone::Battlefield);
     let truth = put(&mut root, player, "See the Truth", Zone::Hand);
     cast(&mut root, truth, None);
     act(&mut root, Action::Pass);
@@ -569,6 +573,16 @@ fn continuous_and_explicit_reveals_cannot_link_a_later_draw_to_either_private_pi
             Some(game.object_ref(unchosen))
         );
 
+        assert_eq!(
+            authorized
+                .observe(opponent)
+                .last_library_reveal
+                .unwrap()
+                .revealed
+                .object,
+            RevealedLibraryCard::FACE_ONLY
+        );
+
         let draw = put(&mut game, player, "Revitalize", Zone::Hand);
         cast(&mut game, draw, None);
         settle(&mut game);
@@ -590,5 +604,92 @@ fn continuous_and_explicit_reveals_cannot_link_a_later_draw_to_either_private_pi
             Card::Shock
         );
         assert!(view.objects.iter().all(|object| object.id != chosen));
+        game.state.players[opponent.index()].opposing_library_top_play = true;
+        assert_eq!(
+            game.observe(opponent)
+                .last_library_reveal
+                .unwrap()
+                .revealed
+                .object,
+            RevealedLibraryCard::FACE_ONLY
+        );
+        assert_eq!(
+            game.observe(opponent).known_hand,
+            [game.object_ref(unchosen)]
+        );
+    }
+}
+
+#[test]
+fn an_explore_reveal_keeps_the_reference_viewers_from_when_the_choice_opened() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let snoop = Card::from_name("Conspicuous Snoop").unwrap();
+    let _rules = fixture_rules::activate(&[(snoop, &CONTINUOUS_REVEAL)]);
+    for authorized_when_revealed in [false, true] {
+        let mut game = scenario(player);
+        let top = put(&mut game, player, "Shock", Zone::Library);
+        let top = game.object_ref(top);
+        spawn(&mut game, player, snoop, Zone::Battlefield);
+        game.state.players[opponent.index()].opposing_library_top_play = authorized_when_revealed;
+        let scout = put(&mut game, player, "Cenote Scout", Zone::Hand);
+        cast(&mut game, scout, None);
+        for _ in 0..4 {
+            act(&mut game, Action::Pass);
+        }
+        let expected = if authorized_when_revealed {
+            top
+        } else {
+            RevealedLibraryCard::FACE_ONLY
+        };
+        assert_eq!(
+            game.observe(opponent)
+                .explore_choice
+                .unwrap()
+                .revealed
+                .object,
+            expected
+        );
+        assert_eq!(
+            game.observe(player).explore_choice.unwrap().revealed.object,
+            top
+        );
+
+        game.state.players[opponent.index()].opposing_library_top_play = !authorized_when_revealed;
+        assert_eq!(
+            game.observe(opponent)
+                .explore_choice
+                .unwrap()
+                .revealed
+                .object,
+            expected
+        );
+        assert_eq!(
+            known_top(&game, opponent, player),
+            Some(if authorized_when_revealed {
+                RevealedLibraryCard::FACE_ONLY
+            } else {
+                top
+            })
+        );
+        let keep = Action::ChooseExplore {
+            object: top,
+            graveyard: false,
+        };
+        let mut indexed = game.clone();
+        let index = indexed
+            .legal_actions()
+            .iter()
+            .position(|action| *action == keep)
+            .unwrap();
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
+        act(&mut game, keep);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        settle(&mut game);
+        let history = game.observe(opponent).last_explore.unwrap();
+        assert_eq!(history.revealed.unwrap().object, expected);
+        assert_eq!(history.result, Some(expected));
     }
 }

@@ -343,7 +343,7 @@ impl Game {
             .map(|ability| {
                 let donor = &self.state.objects[ability.donor.card as usize];
                 let private = donor.zone == Zone::Library
-                    && self.library_top_reference_is_private(viewer, donor.owner, ability.donor);
+                    && !self.may_see_library_top_reference(viewer, donor.owner);
                 InheritedAbilityView {
                     source: ability.source,
                     donor: if private {
