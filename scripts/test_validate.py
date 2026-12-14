@@ -304,7 +304,7 @@ class ValidatorTests(unittest.TestCase):
                 log.write_text('Compiling rustmage\n' + '\n'.join(map(json.dumps, messages * 2)))
 
         self.on_command = emit_receipts
-        for platform, suite_seconds in [('linux', '1800'), ('darwin', '1200'), ('win32', '1800')]:
+        for platform, suite_seconds in [('linux', '1800'), ('darwin', '1500'), ('win32', '1800')]:
             with self.subTest(platform=platform), patch.object(validate.sys, 'platform', platform):
                 retire = ['--retire-native-binaries'] if platform == 'darwin' else []
                 status, path, report, commands = self.invoke('--test-artifacts', '--python', 'smoke', *retire)

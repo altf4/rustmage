@@ -175,7 +175,9 @@ def main(argv=None):
     if windows or (sys.platform == 'linux' and args.test_artifacts):
         native_suite_timeout = 1800
     elif sys.platform == 'darwin':
-        native_suite_timeout = 1200
+        # Test-artifact run 49181547537 reached 1,200s in the last three
+        # executables. The matching Linux run put that tail at about 34s.
+        native_suite_timeout = 1500 if args.test_artifacts else 1200
     commands = [
         ('source pins', [sys.executable, 'scripts/check_sources.py'], 45),
         ('format', [sys.executable, 'scripts/format_workspace.py', '--check'], 45),
