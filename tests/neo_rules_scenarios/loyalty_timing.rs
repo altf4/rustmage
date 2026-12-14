@@ -69,6 +69,9 @@ fn instant_speed_loyalty_follows_its_source_without_waiving_the_turn_limit() {
     game.state.step = Step::BeginCombat;
     let source = spawn(&mut game, controller, walker, Zone::Battlefield);
     let unrelated = spawn(&mut game, controller, ordinary, Zone::Battlefield);
+    for id in [source, unrelated] {
+        game.set_counters(id, Counters::of(CounterKind::Loyalty, 3));
+    }
     game.state.entered_this_turn = None;
     priority(&mut game, controller);
     reject(&mut game, activation(unrelated, 0));
