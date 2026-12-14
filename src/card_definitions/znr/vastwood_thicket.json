@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "f7b9fd6ef8a773d03ea770de93753228315f54eb2b46c1b13c4e5a8cfbefe5a7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VastwoodFortification.java",
   "java_sha256": "a52f8a868a428da0c4e616a44fc47d315e3b5a755bbeb2a7d02142fba262e474",

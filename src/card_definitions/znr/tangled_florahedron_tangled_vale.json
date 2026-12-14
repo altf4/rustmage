@@ -4,7 +4,7 @@
   "oracle_id": "53542c79-a62a-4d6a-97db-5296e9c68302",
   "facts_sha256": "0d3ef1ee8814ad4b6510e2d785e0f03957d65d243a501a8682d3626a94e567f7",
   "physical_metadata_sha256": "7660f8e28fdd3c1eb07690310e8eab688ec604e376f442e87e1c250797e960b2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TangledFlorahedron.java",
   "java_sha256": "e9f8d962c0d47fbecd374fff9151d721cfac7538761a57d266874b9a3e377158",

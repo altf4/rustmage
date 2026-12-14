@@ -4,7 +4,7 @@
   "oracle_id": "ea3401a9-76db-4f38-b973-2b7754087b97",
   "facts_sha256": "d0abe2def8f6152413124ea52e583a63f9c0b851e8f048cfd766ac135d643c91",
   "physical_metadata_sha256": "e04072c85a719ee1bf4e36f1a1e7bec55a0e72b28f782d839094b329bf75c6a6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VeteranAdventurer.java",
   "java_sha256": "a8f1276481054a3ac947acd14e5c653f5c3e9cace8facfcaa4f6bbcd150b0edb",

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "880e41c16e519efdfb896a8da057c4afa118f3fe5ce1995fcb8dfd7d955d5c19",
+  "catalogue_version": "e8d793ef3067bdd11ea28506693d6bf2a3a7ab2d4fc09847629ba2bca5989a6a",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8411,
+  "implemented_total": 8431,
   "token_definitions": 340,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -69002,16 +69002,16 @@
     {
       "name": "Springmantle Cleric",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/springmantle_cleric.rs",
       "set": "znr"
     },
     {
       "name": "Strength of Solidarity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/strength_of_solidarity.rs",
       "set": "znr"
     },
@@ -69026,8 +69026,8 @@
     {
       "name": "Tajuru Blightblade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/tajuru_blightblade.rs",
       "set": "znr"
     },
@@ -69042,16 +69042,16 @@
     {
       "name": "Tajuru Snarecaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/tajuru_snarecaster.rs",
       "set": "znr"
     },
     {
       "name": "Tangled Florahedron // Tangled Vale",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/tangled_florahedron_tangled_vale.rs",
       "set": "znr"
     },
@@ -69066,16 +69066,16 @@
     {
       "name": "Territorial Scythecat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/territorial_scythecat.rs",
       "set": "znr"
     },
     {
       "name": "Turntimber Ascetic",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/turntimber_ascetic.rs",
       "set": "znr"
     },
@@ -69090,8 +69090,8 @@
     {
       "name": "Vastwood Fortification // Vastwood Thicket",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/vastwood_fortification_vastwood_thicket.rs",
       "set": "znr"
     },
@@ -69106,8 +69106,8 @@
     {
       "name": "Veteran Adventurer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/veteran_adventurer.rs",
       "set": "znr"
     },
@@ -69154,8 +69154,8 @@
     {
       "name": "Kargan Warleader",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/kargan_warleader.rs",
       "set": "znr"
     },
@@ -69178,8 +69178,8 @@
     {
       "name": "Lullmage's Familiar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/lullmage_s_familiar.rs",
       "set": "znr"
     },
@@ -69258,8 +69258,8 @@
     {
       "name": "Spoils of Adventure",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/spoils_of_adventure.rs",
       "set": "znr"
     },
@@ -69370,8 +69370,8 @@
     {
       "name": "Sea Gate Colossus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/sea_gate_colossus.rs",
       "set": "znr"
     },
@@ -69402,8 +69402,8 @@
     {
       "name": "Stonework Packbeast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/stonework_packbeast.rs",
       "set": "znr"
     },
@@ -69426,48 +69426,48 @@
     {
       "name": "Branchloft Pathway // Boulderloft Pathway",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/branchloft_pathway_boulderloft_pathway.rs",
       "set": "znr"
     },
     {
       "name": "Brightclimb Pathway // Grimclimb Pathway",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/brightclimb_pathway_grimclimb_pathway.rs",
       "set": "znr"
     },
     {
       "name": "Clearwater Pathway // Murkwater Pathway",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/clearwater_pathway_murkwater_pathway.rs",
       "set": "znr"
     },
     {
       "name": "Cragcrown Pathway // Timbercrown Pathway",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/cragcrown_pathway_timbercrown_pathway.rs",
       "set": "znr"
     },
     {
       "name": "Needleverge Pathway // Pillarverge Pathway",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/needleverge_pathway_pillarverge_pathway.rs",
       "set": "znr"
     },
     {
       "name": "Riverglide Pathway // Lavaglide Pathway",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/riverglide_pathway_lavaglide_pathway.rs",
       "set": "znr"
     },

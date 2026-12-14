@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "0042baf56ce8f44ec8688b072eb49b9deb37923c54208f4fddd7595b4c61517f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClearwaterPathway.java",
   "java_sha256": "f5c11a94729dc5cf35b04e7481ab6d15f3d77e9184c8e48f3dd9e886b2ba70db",

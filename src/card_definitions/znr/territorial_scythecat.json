@@ -4,7 +4,7 @@
   "oracle_id": "75d38954-6148-4d95-bf4b-cb82efcbe8df",
   "facts_sha256": "786809713ee9bdcffbc9174b2bf2d03ffa2939ae12d20e3f2d54c0c86b0a111f",
   "physical_metadata_sha256": "cb490f32c788431e69039d2e509627d7abffd4e2e6c83924e028fe73b2e987d7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TerritorialScythecat.java",
   "java_sha256": "ddb20474d76cba6f650449c84d7854fe79b04e0ffa7bab6469357cfff60954fb",

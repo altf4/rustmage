@@ -4,7 +4,7 @@
   "oracle_id": "c4f3a6c6-a123-43ad-9513-d65fbff10d02",
   "facts_sha256": "feb1c12f1c4ab609490c4bf644a5320779dec75dc9ecd8b92b0de3c0b22a0702",
   "physical_metadata_sha256": "94a0218c1e1f6e35739f03e95dee0363a8e47fb194bd467048c17c60059eac73",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpoilsOfAdventure.java",
   "java_sha256": "2bcfda18d468810cf21e0407e74eb28fbcc4829d0aea1c2e65a13300469d1f1b",

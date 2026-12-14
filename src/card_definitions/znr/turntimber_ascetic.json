@@ -4,7 +4,7 @@
   "oracle_id": "90b16d52-4cf4-4788-a0d7-264d1bcd17f0",
   "facts_sha256": "9ce424c1f44319cad8440267d99771610b5f60a4533a94177a47dfe6dd2891b6",
   "physical_metadata_sha256": "029548e3ee0880f2af2e72bb40e18c6698ebfadf8c8b9b0f6aaaee060626a120",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TurntimberAscetic.java",
   "java_sha256": "1743ba00e369ce6592b552d6cca8d0e91d09bb96b4b3bddbf175645b7018bc0e",

@@ -4,7 +4,7 @@
   "oracle_id": "debbbdd8-c8e2-4384-bcac-dbdfb18b54fa",
   "facts_sha256": "23905be77f0eadc84c5a218ab680fcf138256cc1e71831bc4073593f612445f5",
   "physical_metadata_sha256": "01c3f22b1bb3d1ec329df203ab899e80faa24e2b9e5da546b29b27b62b079531",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TajuruBlightblade.java",
   "java_sha256": "be9a2d6bf2da5e35d1483b9ee10ac58978c5dda33ddebd7bc956342747e5bfa8",

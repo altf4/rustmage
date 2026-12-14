@@ -4,7 +4,7 @@
   "oracle_id": "2061fe08-0c7c-4d79-a144-996c3012952c",
   "facts_sha256": "f6c83f68af2d4bbb26974a25b36452877d75e8dc686038507c9cf9863ed908f9",
   "physical_metadata_sha256": "86f86ebebf56c35003a4bbd8f6ffb5adfba7e1fb98c04be4654aadcb40bb4290",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TajuruSnarecaster.java",
   "java_sha256": "02773e87ff08843668992feb4a97824c957acf081e2b8ffc4d121da9b5c0ca1b",

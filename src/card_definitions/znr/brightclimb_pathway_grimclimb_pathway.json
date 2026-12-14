@@ -4,7 +4,7 @@
   "oracle_id": "1c633e02-95ef-445e-b4e0-fbfbc5ed9cc9",
   "facts_sha256": "797d1a8d156035905a9833e4e1a5f249c3506d89f4ae4dbca92bd480ad3b3c46",
   "physical_metadata_sha256": "b7954a23aa676532bb3496a02cdf797f133da4d03da086021a310f0004549bd9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrightclimbPathway.java",
   "java_sha256": "0265f7a5c64eeb9b7ce9c9ca0cc147bcea71a545104d39cf7ea3c7bb8d458e95",

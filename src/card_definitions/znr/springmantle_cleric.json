@@ -4,7 +4,7 @@
   "oracle_id": "83865eee-709a-4a34-94f1-9b818f31323f",
   "facts_sha256": "483a48a97946e2ccbafb34a3d8cb00a97778b5c5b53e00d4eef54844eb39c05b",
   "physical_metadata_sha256": "e2124fd86380c867d792a3145aa49fba58a8a86bcf438d7d34d443f60354d038",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpringmantleCleric.java",
   "java_sha256": "cb2d106801f0db589223914880c11248a9dc72a64a3816506309f329934a5ea8",

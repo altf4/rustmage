@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "2c7c542bb45a885401872dc6695cdd369c5bc548a834b95da8a441ddc9bac827",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrightclimbPathway.java",
   "java_sha256": "0265f7a5c64eeb9b7ce9c9ca0cc147bcea71a545104d39cf7ea3c7bb8d458e95",

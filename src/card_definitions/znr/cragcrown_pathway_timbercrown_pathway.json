@@ -4,7 +4,7 @@
   "oracle_id": "727ca426-f4cc-4218-8ae5-8c427af2e816",
   "facts_sha256": "713c06803c2036f438c558ad32565cbd809682a7357a76b3d1bbc290e4a1765e",
   "physical_metadata_sha256": "cf5322caa277a9d9ee87c276d2528752c840c3bcad52f0df103a67794a67bf0a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CragcrownPathway.java",
   "java_sha256": "773f834c255e3a32bb4ede6fa2644e69363a9a26b97dd2a3347f62aa34783290",

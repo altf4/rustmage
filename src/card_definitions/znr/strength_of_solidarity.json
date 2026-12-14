@@ -4,7 +4,7 @@
   "oracle_id": "f903b76f-d405-427a-b115-5066eb311e10",
   "facts_sha256": "069a304f3f8ba03a919eaa61b7d40fefbabd1cc8ee4b5233ac150e3eb3e58514",
   "physical_metadata_sha256": "eb76d53a9dba211ce6af28b93235e6ec24c486bc76fe72c6dec2913639f2aaf1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StrengthOfSolidarity.java",
   "java_sha256": "6b797114138581b559f4a69685edb7e493114e517daa898f787a3041944320fa",

@@ -4,7 +4,7 @@
   "oracle_id": "63324e72-e580-456a-91be-766c9f07b7b3",
   "facts_sha256": "a617e1179f69bb8b141535e7c60132f46b8f43ac34587fc973f756cbfb8780e0",
   "physical_metadata_sha256": "1ee0c72254b820ef69b7e0fbe73db64fac302368c0f435aad87091032562c3ee",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KarganWarleader.java",
   "java_sha256": "0a59efe7abc4c433e3131329d91b97a4423aee1fa701df750d3558c5ff660251",

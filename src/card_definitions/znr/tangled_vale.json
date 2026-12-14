@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "ecfc5c315d49270b7eac851405903d17134f92947ed70a6d144ebc3aa8a26558",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TangledFlorahedron.java",
   "java_sha256": "e9f8d962c0d47fbecd374fff9151d721cfac7538761a57d266874b9a3e377158",

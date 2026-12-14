@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "cf317e3c0fd8edeec5c2c9714e3763c62f2c027e2dfcc5fa06ac17bf22c9bfda",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RiverglidePathway.java",
   "java_sha256": "42a9c8173f8c6d4bffc9d96bc4ef585e9c957b6fc744ed2b332d261ab56ca652",

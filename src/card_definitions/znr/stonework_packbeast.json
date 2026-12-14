@@ -4,7 +4,7 @@
   "oracle_id": "782c47c5-b108-415c-9b70-a033ac52956f",
   "facts_sha256": "0c85733c42056c74864c07a4c637f69479528e5fcb2a4f000e8d7c2f8a9e6044",
   "physical_metadata_sha256": "c00115183c5839de0662b32f0664572ef117640a46361a596008c194e2ec6da3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StoneworkPackbeast.java",
   "java_sha256": "672e9afd8904f55f08c436341c0103c043ac18c69318d74c08a0c6117ae916f9",
