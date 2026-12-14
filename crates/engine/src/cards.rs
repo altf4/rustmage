@@ -5292,6 +5292,11 @@ pub enum Instruction {
         token: Card,
         size: AmountValue,
     },
+    /// The surviving player target creates a token with a sampled copiable base size.
+    CreateSizedTokenForTargetPlayer {
+        token: Card,
+        size: AmountValue,
+    },
     /// Sample this exact source's signed power and grant temporary keywords to all creation results.
     CreateTokenSizedFromSourcePower {
         token: Card,

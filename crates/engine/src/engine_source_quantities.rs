@@ -225,6 +225,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::CreateTokensWithSourceDeparture { amount: value, .. }
             | Instruction::EndureScaled { amount: value, .. }
             | Instruction::CreateSizedToken { size: value, .. }
+            | Instruction::CreateSizedTokenForTargetPlayer { size: value, .. }
             | Instruction::CreateTokensWithCounters {
                 counters: value, ..
             }

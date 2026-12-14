@@ -15473,6 +15473,16 @@ impl Game {
                     let size = self.item_amount(size, &item);
                     self.create_sized_token(item.controller, token, size);
                 }
+                Instruction::CreateSizedTokenForTargetPlayer { token, size } => {
+                    let player = item.targets.iter().find_map(|bound| match bound.target {
+                        Target::Player(player) => Some(player),
+                        _ => None,
+                    });
+                    if let Some(player) = player {
+                        let size = self.item_amount(size, &item);
+                        self.create_sized_token(player, token, size);
+                    }
+                }
                 Instruction::CreateTokenSizedFromSourcePower {
                     token,
                     multiplier,
