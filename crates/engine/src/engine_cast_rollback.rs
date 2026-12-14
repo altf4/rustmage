@@ -59,6 +59,24 @@ impl CastRollback {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    /// CR 602.2a and 701.20a reveal the source of a hand activation until that
+    /// ability leaves the stack. A copy makes no new reveal, and a card that
+    /// leaves and returns to the hand is a different object.
+    fn live_hand_activation_source(&self, item: &SpellView) -> Option<ObjectRef> {
+        if item.is_copy || !matches!(item.kind, StackKind::ActivatedAbility { .. }) {
+            return None;
+        }
+        let source = item.source?.object;
+        let object = self.state.objects.get(source.card as usize)?;
+        (object.zone == Zone::Hand && object.generation == source.generation).then_some(source)
+    }
+
+    pub(super) fn reveal_hand_activation_source(&mut self, item: &SpellView) {
+        if let Some(source) = self.live_hand_activation_source(item) {
+            self.remember_public_hand(source);
+        }
+    }
+
     // Record public knowledge while the checkpoint incarnation is still in hand.
     pub(super) fn remember_public_hand(&mut self, reference: ObjectRef) {
         if let Some(rollback) = &mut self.state.cast_rollback
@@ -172,8 +190,8 @@ impl Game {
         player: Player,
         matches: impl Fn(Card) -> bool,
     ) {
-        // A private choice may conceal an ordinary previously seen card. CR 702.49b
-        // keeps each exact ninjutsu source revealed while its ability is on the stack.
+        // Private choices can conceal previously seen cards, except for the
+        // exact objects still revealed by active hand abilities.
         let revealed: Vec<_> = self
             .stack_items_for_targets()
             .chain(
@@ -182,14 +200,13 @@ impl Game {
                     .iter()
                     .map(|announcement| &announcement.item),
             )
-            .filter_map(|item| {
-                let StackKind::ActivatedAbility { ability } = item.kind else {
-                    return None;
-                };
-                let source = item.source?;
-                (!item.is_copy && source.card.activation(ability).is_ninjutsu())
-                    .then_some(source.object)
-            })
+            .chain(
+                self.state
+                    .mana_announcement_stack
+                    .iter()
+                    .flat_map(|frames| frames.iter().map(|frame| &frame.announcement.item)),
+            )
+            .filter_map(|item| self.live_hand_activation_source(item))
             .collect();
         if self.state.cast_rollback.is_some() {
             let candidates: Vec<_> = self

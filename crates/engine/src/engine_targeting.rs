@@ -4503,14 +4503,7 @@ impl Game {
         configure: impl FnOnce(&mut Announcement),
     ) {
         let source = item.source.expect("payment announcement has object source");
-        if let StackKind::ActivatedAbility { ability } = item.kind
-            && self.state.objects[source.id as usize].zone == Zone::Hand
-            && source.card.activation(ability).is_ninjutsu()
-        {
-            // Ninjutsu reveals its exact hand object while the ability is announced.
-            // Public knowledge persists until this incarnation leaves the hand.
-            self.remember_public_hand(source.object);
-        }
+        self.reveal_hand_activation_source(&item);
         if item
             .cast
             .is_some_and(|cast| matches!(cast.face, CastFace::Back | CastFace::Prototype))

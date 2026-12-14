@@ -6347,6 +6347,9 @@ pub enum Instruction {
     /// Resolve a hand activation by putting its exact source in tapped and
     /// attacking the defender captured when its unblocked attacker was returned.
     PutHandSourceAttacking,
+    /// Put the exact hand source onto the battlefield tapped and attacking, with
+    /// its controller choosing a current defender as it enters (CR 508.4).
+    PutHandSourceAttackingChosenDefender,
     /// Put the exact, still-in-hand source of an activation onto the battlefield.
     PutHandSourceOntoBattlefield,
     /// Return the exact graveyard source with an entry counter.

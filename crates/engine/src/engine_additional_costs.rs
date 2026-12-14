@@ -2152,7 +2152,9 @@ impl Game {
                     .and_then(|v| v.defender);
                 if let Some(cast) = &mut a.item.cast {
                     cast.sneak_defender = defender;
-                } else {
+                } else if a.item.program().is_some_and(|(_, program)| {
+                    program.contains(&Instruction::PutHandSourceAttacking)
+                }) {
                     a.item.ninjutsu_defender = defender;
                 }
                 self.move_object(object.card, Zone::Hand);

@@ -2557,6 +2557,7 @@ impl Game {
 
     /// Put a direct activated ability on the stack before paying its costs.
     pub(super) fn begin_direct_activation_on_stack(&mut self, item: &mut SpellView) {
+        self.reveal_hand_activation_source(item);
         self.capture_transform_stack_serial(item);
         self.state.stack.push(item.clone());
     }
@@ -9228,14 +9229,20 @@ impl Game {
                     }
                     self.stage_entries(moves, None);
                 }
-                Instruction::PutHandSourceAttacking => {
+                Instruction::PutHandSourceAttacking
+                | Instruction::PutHandSourceAttackingChosenDefender => {
                     if let Some(source) = item.source
                         && self.object_ref(source.id) == source.object
                         && self.state.objects[source.id as usize].zone == Zone::Hand
+                        && self.state.objects[source.id as usize].owner == item.controller
                     {
                         let mut movement = self.entry_move(source.id, Zone::Battlefield, true);
                         movement.controller = item.controller;
-                        movement.attacking = item.ninjutsu_defender;
+                        if instruction == Instruction::PutHandSourceAttackingChosenDefender {
+                            movement.choose_attacking_defender = true;
+                        } else {
+                            movement.attacking = item.ninjutsu_defender;
+                        }
                         self.stage_entries(vec![movement], None);
                     }
                 }
