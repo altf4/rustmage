@@ -19,6 +19,10 @@ const FREEBOOTER: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+const HEXPROOF: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::PlayerHexproofThisTurn]),
+    ..CardRules::EMPTY
+};
 
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
@@ -106,6 +110,13 @@ fn public_hand_reveal_excludes_creatures_and_lands_and_returns_only_the_linked_c
 
         let saved = game.snapshot();
         let choice = select(&game, spell);
+        let mut reentered = game.clone();
+        reentered.move_object(spell, Zone::Exile);
+        reentered.move_object(spell, Zone::Hand);
+        reject(&mut reentered, choice.clone());
+        let new_incarnation = select(&reentered, spell);
+        reject(&mut reentered, new_incarnation);
+
         let index = game
             .legal_actions()
             .iter()
@@ -136,11 +147,35 @@ fn public_hand_reveal_excludes_creatures_and_lands_and_returns_only_the_linked_c
         assert_eq!(game.object_view(spell).zone, Zone::Exile);
         game.phase_in_for_untap(player);
         assert_eq!(game.object_ref(source), source_ref);
+        game.change_controller(source_ref, opponent);
         game.move_object(source, Zone::Graveyard);
         assert_eq!(game.object_view(spell).zone, Zone::Hand);
         assert_eq!(game.object_view(spell).owner, opponent);
         assert!(game.observe(opponent).exile_links.is_empty());
     }
+}
+
+#[test]
+fn newly_protected_target_keeps_the_entire_hand_hidden() {
+    let carrier = Card::from_name("Malakir Blood-Priest").unwrap();
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(carrier, &FREEBOOTER), (opt, &HEXPROOF)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let hidden = put(&mut game, opponent, "Negate", Zone::Hand);
+    let response = put(&mut game, opponent, "Opt", Zone::Hand);
+    target_hand(&mut game, player);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(opponent));
+    cast(&mut game, response, None);
+    settle(&mut game);
+    let public = game.observe(player);
+    assert!(public.players[opponent.index()].hexproof_until_end_turn);
+    assert!(!public.known_hand.contains(&game.object_ref(hidden)));
+    assert!(public.hand_choice.is_none());
+    assert!(public.exile_links.is_empty());
+    assert_eq!(game.object_view(hidden).zone, Zone::Hand);
 }
 
 #[test]
