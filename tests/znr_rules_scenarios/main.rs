@@ -3,6 +3,7 @@ mod support;
 
 mod combat;
 mod counter_events;
+mod death_combat;
 mod defender_choices;
 mod draw_copy;
 mod funding_purpose;
