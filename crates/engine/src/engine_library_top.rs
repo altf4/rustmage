@@ -654,14 +654,7 @@ impl Game {
         {
             state.continuous_interrupted[player.index()] = true;
         }
-        if let Some(state) = &mut self.state.library_top
-            && let Some(tops) = &mut state.private_known_top
-        {
-            tops[player.index()] = None;
-            if tops.iter().all(Option::is_none) {
-                state.private_known_top = None;
-            }
-        }
+        self.forget_private_library_top(player);
         if let Some(o) = self
             .state
             .library_top
@@ -669,6 +662,16 @@ impl Game {
             .and_then(|s| s.operation.as_mut())
         {
             o.changed[player.index()] = true;
+        }
+    }
+    pub(super) fn forget_private_library_top(&mut self, player: Player) {
+        if let Some(state) = &mut self.state.library_top
+            && let Some(tops) = &mut state.private_known_top
+        {
+            tops[player.index()] = None;
+            if tops.iter().all(Option::is_none) {
+                state.private_known_top = None;
+            }
         }
     }
     pub(super) fn library_top_deferred(&self, player: Player) -> bool {

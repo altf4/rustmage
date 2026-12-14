@@ -545,3 +545,136 @@ fn a_phased_out_revealer_resumes_revealing_after_it_phases_in() {
         game.object_ref(after_return_draw)
     );
 }
+
+#[test]
+fn a_private_two_card_scry_conceals_either_order_of_a_previously_public_top() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP)]);
+    let mut game = scenario(player);
+    let below = spawn(&mut game, player, Card::Island, Zone::Library);
+    let prior_top = put(&mut game, player, "Greasewrench Goblin", Zone::Library);
+    let snoop = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+    let remove = spawn(&mut game, player, Card::Shock, Zone::Hand);
+    let librarian = put(&mut game, player, "Automatic Librarian", Zone::Hand);
+
+    cast(&mut game, remove, Some(Target::Card(snoop)));
+    settle(&mut game);
+    assert_eq!(
+        game.observe(opponent).known_library_top[player.index()]
+            .unwrap()
+            .object,
+        game.object_ref(prior_top)
+    );
+    game.remember_private_library_top(player, opponent, game.object_ref(prior_top));
+    cast(&mut game, librarian, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.pending, Pending::EffectLibrary { player });
+
+    let checkpoint = game.snapshot();
+    let mut public = None;
+    for [first, second] in [[prior_top, below], [below, prior_top]] {
+        game.restore(&checkpoint).unwrap();
+        act(
+            &mut game,
+            Action::ArrangeLibrary {
+                card: first,
+                destination: LibraryDestination::Top,
+            },
+        );
+        let finish = Action::ArrangeLibrary {
+            card: second,
+            destination: LibraryDestination::Top,
+        };
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == finish)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
+        act(&mut game, finish);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.top_library_card(player), Some(first));
+        assert_eq!(
+            game.observe(player).known_library_top[player.index()]
+                .unwrap()
+                .object,
+            game.object_ref(first)
+        );
+        let spectator = game.observe(opponent);
+        assert!(spectator.known_library_top[player.index()].is_none());
+        let mut observed = serde_json::to_value(spectator).unwrap();
+        observed.as_object_mut().unwrap().remove("revision");
+        if let Some(expected) = &public {
+            assert_eq!(&observed, expected);
+        } else {
+            public = Some(observed);
+        }
+    }
+}
+
+#[test]
+fn surveil_preserves_a_kept_donor_unless_a_replacement_shuffles() {
+    let player = Player::P0;
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP)]);
+    for shuffle in [false, true] {
+        let mut game = scenario(player);
+        let below = if shuffle {
+            put(&mut game, player, "Progenitus", Zone::Library)
+        } else {
+            spawn(&mut game, player, Card::Island, Zone::Library)
+        };
+        let top = put(&mut game, player, "Greasewrench Goblin", Zone::Library);
+        let snoop = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+        let maverick = put(&mut game, player, "Rubblebelt Maverick", Zone::Hand);
+
+        let exhaust = announce_ability(inherited(&game, snoop, 0));
+        act(&mut game, exhaust.clone());
+        pay(&mut game);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::DeclineEffectPayment);
+        settle(&mut game);
+        let used = inherited(&game, snoop, 0);
+        assert!(used.used);
+
+        cast(&mut game, maverick, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.state.pending, Pending::EffectLibrary { player });
+        act(
+            &mut game,
+            Action::ArrangeLibrary {
+                card: top,
+                destination: LibraryDestination::Top,
+            },
+        );
+        act(
+            &mut game,
+            Action::ArrangeLibrary {
+                card: below,
+                destination: LibraryDestination::Graveyard,
+            },
+        );
+        assert_eq!(game.top_library_card(player), Some(top));
+        let after = inherited(&game, snoop, 0);
+        assert_eq!(after.donor, game.object_ref(top));
+        if shuffle {
+            assert_eq!(game.object_view(below).zone, Zone::Library);
+            assert_ne!(after.donor, used.donor);
+            assert!(!after.used);
+        } else {
+            assert_eq!(game.object_view(below).zone, Zone::Graveyard);
+            assert_eq!(after, used);
+            reject(&mut game, exhaust);
+        }
+    }
+}

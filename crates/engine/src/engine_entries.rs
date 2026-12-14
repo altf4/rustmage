@@ -1886,6 +1886,7 @@ impl Game {
                     graveyard: graveyard_observers.clone(),
                     returned_hand: returned_hand_observers.clone(),
                     battlefield_departure: battlefield_departure.clone(),
+                    ..ZoneObservers::default()
                 },
             );
             event.token_created =

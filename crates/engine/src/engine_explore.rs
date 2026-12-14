@@ -91,6 +91,13 @@ impl Game {
     }
     pub(super) fn forget_library_top(&mut self, p: Player) {
         self.library_top_changed(p);
+        self.forget_public_library_top(p);
+    }
+    pub(super) fn forget_library_top_witnesses(&mut self, p: Player) {
+        self.forget_public_library_top(p);
+        self.forget_private_library_top(p);
+    }
+    fn forget_public_library_top(&mut self, p: Player) {
         if let Some(d) = &mut self.state.explore_data {
             d.known_top[p.index()] = None;
         }

@@ -343,9 +343,7 @@ impl Game {
             .take()
             .unwrap();
         let prior_top = self.top_library_card(player);
-        if !choice.graveyard.is_empty() {
-            self.forget_library_top(player);
-        }
+        let multiple_cards = choice.top.len() + choice.bottom.len() + choice.graveyard.len() > 1;
         // No zone changes or observable partial rearrangement occur while choosing.
         // Surveilled cards enter the graveyard as one simultaneous event.
         // Freeze replacement plans while retained cards are still visible, then
@@ -374,10 +372,15 @@ impl Game {
         let library = &mut self.state.players[player.index()].library;
         library.splice(0..0, choice.bottom.iter().rev().copied());
         library.extend(choice.top.iter().rev().copied());
-        // Keeping the same card on top during scry preserves an uninterrupted
-        // reveal, even when the order of the other looked-at cards changes.
-        if choice.graveyard.is_empty() && self.top_library_card(player) != prior_top {
+        if self.top_library_card(player) != prior_top {
             self.forget_library_top(player);
+        } else if multiple_cards {
+            // Private choices can change what witnesses know even when the
+            // continuous reveal of the actual top card never stopped.
+            self.forget_library_top_witnesses(player);
+        }
+        if let Some(&card) = choice.top.first() {
+            self.remember_private_library_top(player, player, self.object_ref(card));
         }
         if choice.remember_top {
             self.state.resolving.as_mut().unwrap().moved_count =

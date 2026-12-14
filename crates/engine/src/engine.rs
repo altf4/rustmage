@@ -4381,6 +4381,14 @@ struct ZoneObservers {
     graveyard: Option<std::sync::Arc<[ObjectView]>>,
     returned_hand: Option<std::sync::Arc<[ObjectView]>>,
     battlefield_departure: Option<std::sync::Arc<battlefield_departures::DepartureObservers>>,
+    library_arrangement: Option<LibraryArrangementOrigin>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy)]
+struct LibraryArrangementOrigin {
+    owner: Player,
+    public_top: Option<ObjectRef>,
 }
 
 #[derive(Clone, Copy)]
@@ -12432,6 +12440,7 @@ impl Game {
                         graveyard: graveyard_observers.clone(),
                         battlefield_departure: battlefield_departure.clone(),
                         returned_hand: returned_hand_observers.clone(),
+                        ..ZoneObservers::default()
                     },
                 )
             })
@@ -12769,11 +12778,13 @@ impl Game {
         self.capture_event_object_facts(before.iter().map(|(view, _, _, _)| view));
         self.capture_source_quantities(before.iter().map(|(view, _, _, _)| view));
         let planned = self.plan_zone_batch(before);
-        if let Some((player, top, bottom)) = positions {
-            self.state.players[player.index()]
+        let arrangement = positions.map(|(owner, top, bottom)| {
+            let public_top = self.public_library_top(owner);
+            self.state.players[owner.index()]
                 .library
                 .retain(|card| !top.contains(card) && !bottom.contains(card));
-        }
+            LibraryArrangementOrigin { owner, public_top }
+        });
         let battlefield_departure = ids
             .iter()
             .any(|&id| self.on_battlefield(id))
@@ -12807,6 +12818,7 @@ impl Game {
                             graveyard: graveyard_observers.clone(),
                             battlefield_departure: battlefield_departure.clone(),
                             returned_hand: returned_hand_observers.clone(),
+                            library_arrangement: arrangement,
                         },
                     );
                     if matches!(
@@ -13244,6 +13256,7 @@ impl Game {
                 graveyard: graveyard_observers,
                 returned_hand: returned_hand_observers,
                 battlefield_departure,
+                ..ZoneObservers::default()
             },
         )
     }
@@ -13270,6 +13283,7 @@ impl Game {
             graveyard: graveyard_observers,
             returned_hand: returned_hand_observers,
             battlefield_departure: battlefield_departure_observers,
+            library_arrangement,
         } = observers;
         let id = before.id;
         let was_card = self.state.objects[id as usize].is_card();
@@ -13591,21 +13605,28 @@ impl Game {
             (plan.completion == Some(zone_replacements::ZoneMoveCompletion::LibraryBottom))
                 .then_some(0)
         });
-        let changes_library_top = destination == Zone::Library
-            && was_card
-            && library_index.is_none_or(|index| {
-                self.library_card_position(before.owner, 0)
-                    .is_none_or(|top| index > top)
-            });
+        let arranged = library_arrangement.filter(|view| view.owner == before.owner);
         let revealed_top = before.zone == Zone::Library
-            && self.public_library_top(before.owner) == Some(before.reference);
-        if (before.zone == Zone::Library && self.top_library_card(before.owner) == Some(id))
-            || changes_library_top
-        {
-            self.library_top_changed(before.owner);
-        }
-        if before.zone == Zone::Library && revealed_top || changes_library_top {
-            self.forget_library_top(before.owner);
+            && arranged.map_or_else(
+                || self.public_library_top(before.owner),
+                |view| view.public_top,
+            ) == Some(before.reference);
+        // Compare the completed arrangement with its original top after reserved
+        // cards are restored. Replacement shuffles still invalidate it directly.
+        if arranged.is_none() {
+            let changes_library_top = destination == Zone::Library
+                && was_card
+                && library_index.is_none_or(|index| {
+                    self.library_card_position(before.owner, 0)
+                        .is_none_or(|top| index > top)
+                });
+            if before.zone == Zone::Library && revealed_top || changes_library_top {
+                self.forget_library_top(before.owner);
+            } else if before.zone == Zone::Library
+                && self.top_library_card(before.owner) == Some(id)
+            {
+                self.library_top_changed(before.owner);
+            }
         }
         if before.zone == Zone::Hand {
             self.state
