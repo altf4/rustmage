@@ -267,3 +267,26 @@ fn kicked_entry_copies_departed_source_with_flattened_loyalty_and_legendary_exce
         );
     }
 }
+
+#[test]
+fn the_loyalty_copy_reuses_the_source_recipe_at_departure() {
+    let _rules = fixture_rules::activate(&[(walker(), &WALKER)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, walker(), Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: source });
+    act(&mut game, Action::ChooseKicker { pay: true });
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.stack.len(), 1);
+    let replacement = Card::from_name("Tyvar, Jubilant Brawler").unwrap();
+    game.set_copy_recipe(game.object_ref(source), CopyRecipe::new(replacement));
+    game.move_object(source, Zone::Exile);
+    let token = game.state.objects.len() as CardId;
+    settle(&mut game);
+    let recipe = game.object_view(token).copy_recipe.unwrap();
+    assert_eq!(recipe.definition, replacement);
+    assert_eq!(recipe.starting_loyalty, Some(1));
+    assert_eq!(game.counter_count(token, CounterKind::Loyalty), 1);
+}

@@ -2669,7 +2669,7 @@ impl SpellView {
                     } | Instruction::CreateCounteredCopyToken {
                         subject: Subject::Source,
                         ..
-                    }
+                    } | Instruction::CreateSourceCopyWithStartingLoyalty { .. }
                 )
             })
         };
