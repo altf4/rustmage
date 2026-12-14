@@ -771,7 +771,7 @@ impl Game {
                 .checked_add(route_increase)?,
             discount,
             reduction.saturating_add(per_target_reduction),
-            source.facts.granted_subtypes,
+            spell_costs::SpellCostTraits::from_item(&a.item),
             order,
         )
     }

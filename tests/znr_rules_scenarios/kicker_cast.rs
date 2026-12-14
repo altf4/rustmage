@@ -291,3 +291,110 @@ fn kicked_only_mana_funds_an_entire_kicked_spell_in_both_payment_worlds() {
         assert_eq!(game.state.players[p.index()].turn_facts.kicked_casts, 1);
     }
 }
+
+const GECKO_PRICE: SpellReduction = SpellReduction {
+    source_only: false,
+    filter: CastFilter::FirstKicked,
+    amount: SpellReductionAmount::Fixed(1),
+    turn: CostTurn::Any,
+    guard: StepGuard::Always,
+};
+const GECKO_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 0,
+    first_layer: AbilityLayer::Rule,
+    fragments: &[StaticAbilityFragment::CostReduction(0, GECKO_PRICE)],
+}];
+const GECKO: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: GECKO_GROUPS,
+    extras: &CardExtras {
+        cost_reductions: &[GECKO_PRICE],
+        static_ability_groups: GECKO_GROUPS,
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const GENERIC_KICKER: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[]),
+    extras: &CardExtras {
+        kicker_cost: Some(ManaCost {
+            colored: [0; 6],
+            generic: 1,
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn each_provider_reduces_the_casters_first_kicked_total_even_on_the_other_turn() {
+    let p = Player::P1;
+    let provider = Card::from_name("Short Bow").unwrap();
+    let spell = Card::from_name("Think Twice").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &GECKO), (spell, &GENERIC_KICKER)]);
+    let mut game = scenario(p.other());
+    act(&mut game, Action::Pass);
+    let candidate = spawn(&mut game, p, spell, Zone::Hand);
+    game.state.players[p.index()].mana = BLUE;
+    spawn(&mut game, p, provider, Zone::Battlefield);
+    reject(&mut game, Action::AnnounceCast { card: candidate });
+    spawn(&mut game, p, provider, Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: candidate });
+    reject(&mut game, Action::ChooseKicker { pay: false });
+    act(&mut game, Action::ChooseKicker { pay: true });
+    assert_eq!(game.state.players[p.index()].turn_facts.kicked_casts, 0);
+    assert_eq!(game.mana_payment_domain().unwrap().generic, 0);
+    pay(&mut game);
+    assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    assert_eq!(game.state.players[p.index()].turn_facts.kicked_casts, 1);
+    settle(&mut game);
+    if game.actor() != Some(p) {
+        act(&mut game, Action::Pass);
+    }
+    let later = spawn(&mut game, p, spell, Zone::Hand);
+    spawn(&mut game, p, provider, Zone::Battlefield);
+    game.state.players[p.index()].mana = [0, 1, 0, 0, 0, 1];
+    act(&mut game, Action::AnnounceCast { card: later });
+    reject(&mut game, Action::ChooseKicker { pay: true });
+    act(&mut game, Action::ChooseKicker { pay: false });
+    pay(&mut game);
+    assert_eq!(game.state.players[p.index()].turn_facts.kicked_casts, 1);
+    assert_eq!(
+        game.state.players[p.other().index()]
+            .turn_facts
+            .kicked_casts,
+        0
+    );
+}
+
+#[test]
+fn first_kick_is_consumed_before_a_provider_enters_and_becomes_available_next_turn() {
+    let p = Player::P0;
+    let provider = Card::from_name("Short Bow").unwrap();
+    let spell = Card::from_name("Think Twice").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &GECKO), (spell, &GENERIC_KICKER)]);
+    let mut game = scenario(p);
+    let first = spawn(&mut game, p, spell, Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: first });
+    act(&mut game, Action::ChooseKicker { pay: true });
+    pay(&mut game);
+    settle(&mut game);
+    spawn(&mut game, p, provider, Zone::Battlefield);
+    let next = spawn(&mut game, p, spell, Zone::Hand);
+    game.state.players[p.index()].mana = [0, 1, 0, 0, 0, 1];
+    let mut old_turn = game.clone();
+    act(&mut old_turn, Action::AnnounceCast { card: next });
+    reject(&mut old_turn, Action::ChooseKicker { pay: true });
+    game.state.step = Step::End;
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.players[p.index()].turn_facts.kicked_casts, 0);
+    game.state.players[p.index()].mana = [0, 1, 0, 0, 0, 1];
+    if game.actor() != Some(p) {
+        act(&mut game, Action::Pass);
+    }
+    act(&mut game, Action::AnnounceCast { card: next });
+    act(&mut game, Action::ChooseKicker { pay: true });
+    assert_eq!(game.mana_payment_domain().unwrap().generic, 1);
+    pay(&mut game);
+}

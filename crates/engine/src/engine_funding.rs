@@ -7121,7 +7121,7 @@ impl Game {
                     }
                 };
             }
-            let Some(total) = self.spell_total_for_definition(
+            let Some(total) = self.spell_total_for_traits(
                 a.item.controller,
                 a.item
                     .source
@@ -7129,6 +7129,7 @@ impl Game {
                     .id,
                 base,
                 definition,
+                spell_costs::SpellCostTraits::from_item(&a.item),
             ) else {
                 return false;
             };

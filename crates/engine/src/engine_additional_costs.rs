@@ -657,7 +657,18 @@ impl Game {
             return false;
         }
         let skips_additional = definition.mana_alternative_replaces_additional(cost);
-        let Some(cost) = self.spell_total_for_definition(actor, card, cost, definition) else {
+        let total = if let mana_lots::Purpose::Spell(source) = &purpose {
+            self.spell_total_for_traits(
+                actor,
+                card,
+                cost,
+                definition,
+                spell_costs::SpellCostTraits::from_purpose(source),
+            )
+        } else {
+            self.spell_total_for_definition(actor, card, cost, definition)
+        };
+        let Some(cost) = total else {
             return false;
         };
         if skips_additional {

@@ -3,6 +3,29 @@ use super::*;
 use crate::cards::{CastFilter, SpellReductionAmount, StaticAbilityFragment};
 use ability_world::CharacteristicWorld;
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy)]
+pub(super) struct SpellCostTraits {
+    subtypes: GrantedSubtypes,
+    kicked: bool,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl SpellCostTraits {
+    pub(super) fn from_purpose(source: &mana_lots::Source) -> Self {
+        Self {
+            subtypes: source.subtypes,
+            kicked: source.kicked,
+        }
+    }
+    pub(super) fn from_item(item: &SpellView) -> Self {
+        Self {
+            subtypes: item.source.expect("spell source").facts.granted_subtypes,
+            kicked: item.cast.is_some_and(|cast| cast.kicker_count() > 0),
+        }
+    }
+}
+
 /// Keep stacked reductions wide, including the amount that can spill into generic.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Default)]
@@ -302,7 +325,7 @@ impl Game {
             extra_generic,
             discount,
             extra_reduction,
-            self.spell_cost_subtypes(id),
+            self.spell_cost_traits(id),
             None,
         )
     }
@@ -318,18 +341,18 @@ impl Game {
         extra_generic: u64,
         discount: ManaCost,
         extra_reduction: u64,
-        subtypes: GrantedSubtypes,
+        traits: SpellCostTraits,
         mut order: Option<&mut ReductionOrder>,
     ) -> Option<ManaCost> {
         let raw = u64::from(base.generic)
             .checked_add(extra_generic)?
             .checked_add(self.spell_generic_tax_at_value(actor, id, definition, mana_value))?;
-        let mut reduction = self.spell_reduction_with_subtypes(
+        let mut reduction = self.spell_reduction_with_traits(
             actor,
             id,
             mana_value,
             definition,
-            subtypes,
+            traits,
             order.as_deref_mut(),
         );
         reduction.generic = reduction
@@ -352,7 +375,17 @@ impl Game {
         base: ManaCost,
         definition: Card,
     ) -> Option<ManaCost> {
-        self.spell_total_with_reductions(
+        self.spell_total_for_traits(actor, id, base, definition, self.spell_cost_traits(id))
+    }
+    pub(super) fn spell_total_for_traits(
+        &self,
+        actor: Player,
+        id: CardId,
+        base: ManaCost,
+        definition: Card,
+        traits: SpellCostTraits,
+    ) -> Option<ManaCost> {
+        self.spell_total_with_reductions_and_types(
             actor,
             id,
             base,
@@ -364,6 +397,8 @@ impl Game {
                 generic: 0,
             },
             0,
+            traits,
+            None,
         )
     }
     pub(super) fn spell_cost_option_available(
@@ -851,31 +886,40 @@ impl Game {
         {
             return SpellCostReduction::default();
         }
-        self.spell_reduction_with_subtypes(
+        self.spell_reduction_with_traits(
             actor,
             id,
             definition.fixed_mana_value(),
             definition,
-            self.spell_cost_subtypes(id),
+            self.spell_cost_traits(id),
             None,
         )
     }
 
-    fn spell_cost_subtypes(&self, id: CardId) -> GrantedSubtypes {
+    fn spell_cost_traits(&self, id: CardId) -> SpellCostTraits {
+        if let Some(a) = self.state.announcing.as_ref()
+            && a.item.kind == StackKind::Spell
+            && a.item.source.is_some_and(|s| s.id == id)
+        {
+            return SpellCostTraits::from_item(&a.item);
+        }
         let mut subtypes = GrantedSubtypes::default();
         if self.state.objects[id as usize].zone == Zone::Stack {
             subtypes.add_creature_types(self.cast_added_creature_types(self.object_ref(id)));
         }
-        subtypes
+        SpellCostTraits {
+            subtypes,
+            kicked: false,
+        }
     }
 
-    fn spell_reduction_with_subtypes(
+    fn spell_reduction_with_traits(
         &self,
         actor: Player,
         id: CardId,
         mana_value: u64,
         definition: Card,
-        subtypes: GrantedSubtypes,
+        traits: SpellCostTraits,
         order: Option<&mut ReductionOrder>,
     ) -> SpellCostReduction {
         if definition.cost_reductions().is_empty()
@@ -888,18 +932,16 @@ impl Game {
                         actor,
                         definition,
                         self.spell_face_kinds(self.object_ref(id), definition),
-                        subtypes,
+                        traits.subtypes,
                     )
                     .saturating_add(self.paid_resolution_reduction(actor, id)),
                 ..SpellCostReduction::default()
             };
         }
         if let Some(world) = self.cast_departure(self.object_ref(id), actor) {
-            self.spell_reduction_in_world(
-                &world, actor, id, mana_value, definition, subtypes, order,
-            )
+            self.spell_reduction_in_world(&world, actor, id, mana_value, definition, traits, order)
         } else {
-            self.spell_reduction_in_world(self, actor, id, mana_value, definition, subtypes, order)
+            self.spell_reduction_in_world(self, actor, id, mana_value, definition, traits, order)
         }
     }
 
@@ -918,7 +960,7 @@ impl Game {
         id: CardId,
         mana_value: u64,
         definition: Card,
-        subtypes: GrantedSubtypes,
+        traits: SpellCostTraits,
         mut order: Option<&mut ReductionOrder>,
     ) -> SpellCostReduction {
         let recipient = world.object(id);
@@ -927,7 +969,7 @@ impl Game {
             actor,
             self.spell_face_kinds(world.reference(id), definition),
         );
-        let subtypes = subtypes::spell_subtypes(world, actor, definition, subtypes);
+        let subtypes = subtypes::spell_subtypes(world, actor, definition, traits.subtypes);
         let stats = |id| characteristic_query::CharacteristicQuery::in_world(world).stats(id);
         let applies = |rule: &crate::cards::SpellReduction, source: CardId| {
             let object = world.object(source);
@@ -938,6 +980,10 @@ impl Game {
                 }
                 CastFilter::SourceChosenCardType => {
                     matches!(world.entry_value(world.reference(source)), Some(EntryChoiceValue::CardType(kind)) if kind.spell_mask() & kinds != 0)
+                }
+                CastFilter::Kicked => traits.kicked,
+                CastFilter::FirstKicked => {
+                    traits.kicked && self.state.players[actor.index()].turn_facts.kicked_casts == 0
                 }
                 CastFilter::FirstQualifiedCreature(qualifier) => {
                     self.state.players[actor.index()]
