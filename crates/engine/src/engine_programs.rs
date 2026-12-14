@@ -1871,7 +1871,10 @@ impl Game {
                     self.bind_entering_conniver(&entered, ability.program);
                     self.bind_entering_copy(&entered, ability.program);
                     self.bind_entering_subtype_lki(&entered, ability.program);
-                    if same && source.card.x_symbols() > 0 {
+                    if same
+                        && (source.card.x_symbols() > 0
+                            || event.kicked && source.card.kicker_x_minimum().is_some())
+                    {
                         self.state.pending_triggers.last_mut().unwrap().x = Some(event.x);
                     }
                     let packet = self.state.pending_triggers.last_mut().unwrap();

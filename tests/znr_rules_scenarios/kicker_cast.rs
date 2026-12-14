@@ -535,3 +535,220 @@ fn a_kicked_zero_mode_spell_is_legal_without_targets_only_if_the_cost_can_be_pai
     assert_eq!(root.state.players[p.index()].mana, [0; 6]);
     assert_eq!(root.state.players[p.index()].life, 20);
 }
+
+const VARIABLE: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfKicked,
+        targets: one(TargetRule::ManaValueAtMost {
+            base: &TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 16,
+                relation: 0,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            },
+            amount: AmountValue::ChosenX,
+            maximum: None,
+        }),
+        program: &[
+            Instruction::GainControl {
+                subject: Subject::Targets,
+                controller: PlayerSet::Controller,
+            },
+            Instruction::AttachTargetEquipmentToEntering,
+        ],
+    }],
+    extras: &CardExtras {
+        kicker_x_minimum: Some(1),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const FREE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::CastFilteredHandFree(CastFilter::Permanent)],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn resolve_top(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+#[test]
+fn variable_kicker_requires_a_positive_affordable_x_and_freezes_it_for_each_entering_spell_copy() {
+    let p = Player::P0;
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &VARIABLE)]);
+    let mut game = scenario(p);
+    let skydiver = spawn(&mut game, p, Card::GrizzlyBears, Zone::Hand);
+    let dagger = put(&mut game, p.other(), "Spare Dagger", Zone::Battlefield);
+    let bow = put(&mut game, p.other(), "Short Bow", Zone::Battlefield);
+    let deck = put(
+        &mut game,
+        p.other(),
+        "The Deck of Many Things",
+        Zone::Battlefield,
+    );
+    game.state.players[p.index()].mana = [0, 0, 0, 0, 1, 3];
+    act(&mut game, Action::AnnounceCast { card: skydiver });
+    let mut ordinary = game.clone();
+    act(&mut ordinary, Action::ChooseKicker { pay: false });
+    reject(&mut ordinary, Action::ChooseX { value: 1 });
+    pay(&mut ordinary);
+    settle(&mut ordinary);
+    assert_eq!(ordinary.object_view(dagger).controller, p.other());
+    act(&mut game, Action::ChooseKicker { pay: true });
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        vec![XInterval {
+            minimum: 1,
+            maximum: 2
+        }]
+    );
+    reject(&mut game, Action::ChooseX { value: 0 });
+    reject(&mut game, Action::ChooseX { value: 3 });
+    let before = game.snapshot();
+    let choose_x = Action::ChooseX { value: 2 };
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == choose_x)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(p, indexed.revision(), index).unwrap();
+    act(&mut game, choose_x.clone());
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&before).unwrap();
+    act(&mut indexed, choose_x);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    pay(&mut game);
+    let cast_spell = game.state.stack.last().unwrap();
+    assert_eq!(cast_spell.x, Some(2));
+    assert_eq!(cast_spell.mana_value(), 2);
+    assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+    let mut copy_branch = game.clone();
+    copy_branch.state.players[p.index()].mana = [0, 2, 0, 0, 0, 2];
+    let copier = put(&mut copy_branch, p, "See Double", Zone::Hand);
+    act(&mut copy_branch, Action::AnnounceCast { card: copier });
+    act(&mut copy_branch, Action::ChooseMode { mode: 0 });
+    act(
+        &mut copy_branch,
+        Action::ChooseTarget {
+            target: Target::Spell(skydiver),
+        },
+    );
+    pay(&mut copy_branch);
+    resolve_top(&mut copy_branch);
+    let copy = copy_branch.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    let token = copy.source().unwrap().id;
+    assert_eq!(copy.x, Some(2));
+    resolve_top(&mut copy_branch);
+    reject(
+        &mut copy_branch,
+        Action::ChooseTarget {
+            target: Target::Card(deck),
+        },
+    );
+    act(
+        &mut copy_branch,
+        Action::ChooseTarget {
+            target: Target::Card(bow),
+        },
+    );
+    resolve_top(&mut copy_branch);
+    assert_eq!(copy_branch.object_view(bow).controller, p);
+    assert_eq!(
+        copy_branch.state.objects[bow as usize].attached_to,
+        Some(copy_branch.object_ref(token))
+    );
+    assert_eq!(
+        copy_branch.state.players[p.index()].turn_facts.kicked_casts,
+        1
+    );
+
+    resolve_top(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(deck),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(dagger),
+        },
+    );
+    let mut departed = game.clone();
+    departed.state.players[p.index()].mana = BLUE;
+    let bounce = put(&mut departed, p, "Unsummon", Zone::Hand);
+    cast(&mut departed, bounce, Some(Target::Card(skydiver)));
+    settle(&mut departed);
+    assert_eq!(departed.object_view(skydiver).zone, Zone::Hand);
+    assert_eq!(departed.object_view(dagger).controller, p);
+    assert!(
+        departed.state.objects[dagger as usize]
+            .attached_to
+            .is_none()
+    );
+    settle(&mut game);
+    assert_eq!(
+        game.state.objects[dagger as usize].attached_to,
+        Some(game.object_ref(skydiver))
+    );
+    assert_eq!(game.object_view(dagger).controller, p);
+}
+
+#[test]
+fn free_casts_waive_only_the_base_and_a_first_kick_discount_can_pay_the_positive_declaration() {
+    let p = Player::P0;
+    let provider = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &VARIABLE),
+        (Card::Divination, &FREE),
+        (provider, &GECKO),
+    ]);
+    let mut game = scenario(p);
+    let spell = spawn(&mut game, p, Card::GrizzlyBears, Zone::Hand);
+    let offer = spawn(&mut game, p, Card::Divination, Zone::Hand);
+    cast(&mut game, offer, None);
+    game.state.players[p.index()].mana = [0; 6];
+    resolve_top(&mut game);
+    let object = game.object_ref(spell);
+    let cast_free = Action::CastFreeDuringResolution {
+        object,
+        face: CastFace::Normal,
+    };
+    let mut unfunded = game.clone();
+    act(&mut unfunded, cast_free.clone());
+    reject(&mut unfunded, Action::ChooseKicker { pay: true });
+    act(&mut unfunded, Action::ChooseKicker { pay: false });
+    pay(&mut unfunded);
+    let receipt = unfunded.state.stack.last().unwrap();
+    assert_eq!(receipt.x, None);
+    assert_eq!(receipt.cast.unwrap().payment, [0; 6]);
+    spawn(&mut game, p, provider, Zone::Battlefield);
+    act(&mut game, cast_free);
+    act(&mut game, Action::ChooseKicker { pay: true });
+    assert_eq!(
+        game.x_choice().unwrap().intervals,
+        vec![XInterval {
+            minimum: 1,
+            maximum: 1
+        }]
+    );
+    act(&mut game, Action::ChooseX { value: 1 });
+    pay(&mut game);
+    let receipt = game.state.stack.last().unwrap();
+    assert_eq!(receipt.x, Some(1));
+    assert_eq!(receipt.mana_value(), 2);
+    assert_eq!(receipt.cast.unwrap().payment, [0; 6]);
+    assert_eq!(game.state.players[p.index()].turn_facts.kicked_casts, 1);
+}

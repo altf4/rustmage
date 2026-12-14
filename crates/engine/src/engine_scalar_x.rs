@@ -233,7 +233,11 @@ impl Game {
         let Some(minimum) = minimum else {
             return Vec::new();
         };
-        let minimum = u64::from(minimum).max(u64::from(counter_x));
+        let minimum = u64::from(minimum).max(u64::from(counter_x)).max(u64::from(
+            current
+                .and_then(Announcement::kicker_x_minimum)
+                .unwrap_or(0),
+        ));
         let mut end = self.scalar_x_end(card);
         if let Some(maximum) = current.and_then(|a| a.maximum_timing_x) {
             end = end.min(u64::from(maximum) + 1);
@@ -333,6 +337,7 @@ impl Game {
                 candidate.plan = self.chosen_x_target_plan(&candidate, x);
                 return candidate
                     .cost_options()
+                    .filter(|cost| a.cost.is_none_or(|locked| locked == *cost))
                     .any(|cost| self.announcement_cost_fundable(&candidate, cost));
             }
             card.cost_options()

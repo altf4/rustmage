@@ -6643,6 +6643,41 @@ impl Game {
                     .is_some_and(|proposal| self.announcement_cost_fundable(&proposal, cost))
             });
         }
+        if let Some(minimum) = a.kicker_x_minimum() {
+            if let Some(x) = a.item.x {
+                if x < minimum {
+                    return false;
+                }
+            } else {
+                let mut probe = a.clone();
+                probe.cost = Some(cost);
+                probe.item.x = Some(minimum);
+                probe.plan = self.chosen_x_target_plan(&probe, minimum);
+                if self.announcement_cost_fundable(&probe, cost) {
+                    return true;
+                }
+                let source = a.item.source.expect("variable kicker source");
+                // A permanent with no printed X and no cast targets has a fixed mana value and a monotonically increasing price.
+                if source.card.x_symbols() == 0
+                    && matches!(
+                        source.card.effect(),
+                        Effect::Creature(..) | Effect::Permanent
+                    )
+                {
+                    return false;
+                }
+                probe.item.x = None;
+                probe.plan = a.plan;
+                return !self
+                    .scalar_x_intervals_with_announcement(
+                        a.item.controller,
+                        source.id,
+                        source.card,
+                        Some(&probe),
+                    )
+                    .is_empty();
+            }
+        }
         if let Some(fundable) = self.defiler_completion_fundable(a, cost) {
             return fundable;
         }
@@ -6776,10 +6811,11 @@ impl Game {
             // complete ordered context reserves them during initial preflight.
             return self.behold_announcement_fundable(a, cost);
         }
-        if a.item.cast.is_some_and(|cast| cast.kicker == Some(true))
-            && a.item
-                .source
-                .is_some_and(|source| source.card.kicker_additional_cost().is_some())
+        if a.kicker_x_minimum().is_some()
+            || a.item.cast.is_some_and(|cast| cast.kicker == Some(true))
+                && a.item
+                    .source
+                    .is_some_and(|source| source.card.kicker_additional_cost().is_some())
         {
             return self.behold_announcement_fundable(a, cost);
         }

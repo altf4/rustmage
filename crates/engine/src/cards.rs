@@ -14585,6 +14585,9 @@ impl Card {
     pub fn kicker_cost(self) -> Option<ManaCost> {
         generated::kicker_cost(self)
     }
+    pub(crate) fn kicker_x_minimum(self) -> Option<u32> {
+        authored::rules(self)?.extras.kicker_x_minimum
+    }
     pub(crate) fn unkicked_mode_count(self) -> Option<u8> {
         authored::rules(self)?.extras.unkicked_mode_count
     }
@@ -14593,7 +14596,9 @@ impl Card {
     }
     pub(crate) fn has_kicker(self) -> bool {
         authored::rules(self).is_some_and(|rules| {
-            rules.extras.kicker_cost.is_some() || rules.extras.independent_kicker_costs.is_some()
+            rules.extras.kicker_cost.is_some()
+                || rules.extras.independent_kicker_costs.is_some()
+                || rules.extras.kicker_x_minimum.is_some()
         })
     }
     pub(crate) fn kicker_selections(self) -> std::ops::Range<u8> {
