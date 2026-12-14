@@ -6,6 +6,8 @@ mod creatures;
 mod graveyard;
 #[path = "m21_reprints/lands_and_artifacts.rs"]
 mod lands_and_artifacts;
+#[path = "m21_reprints/sorceries.rs"]
+mod sorceries;
 mod support;
 
 use rustmage_core::{Counters, engine::*};
