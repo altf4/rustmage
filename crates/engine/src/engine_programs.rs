@@ -9977,6 +9977,9 @@ impl Game {
                 Instruction::NextRedOrGreenCreatureFreeThisTurn => {
                     self.grant_next_creature_free(item.controller)
                 }
+                Instruction::GrantFreeHandCastThisTurn => {
+                    self.grant_free_hand_cast_this_turn(item.controller)
+                }
                 Instruction::GrantMilledPlay => self.grant_milled_play(item.controller),
                 Instruction::ExileDiscardedWithStash => self.exile_discarded_with_stash(&item),
                 Instruction::ExileHandDraw => self.exile_hand_draw(&item),

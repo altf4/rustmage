@@ -15,6 +15,8 @@ pub struct PlayerCastGrantsView {
     #[serde(skip_serializing_if = "is_zero_u64")]
     pub face_down_generic_reduction: u64,
     pub next_red_or_green_creature_free: u64,
+    #[serde(skip_serializing_if = "is_false")]
+    pub free_hand_cast: bool,
     pub next_spell_uncounterable: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub sorcery_flash: bool,
@@ -141,6 +143,12 @@ impl Game {
             Err(index) => grants.insert(index, NextSubtypeSpellReductionView { subtype, generic }),
         }
     }
+    pub(super) fn grant_free_hand_cast_this_turn(&mut self, player: Player) {
+        self.player_turn_cast_grants_mut(player)
+            .ordinary
+            .free_hand_cast = true;
+    }
+
     pub(super) fn grant_next_spell_uncounterable(&mut self, player: Player) {
         self.player_turn_cast_grants_mut(player)
             .ordinary
@@ -395,11 +403,18 @@ impl Game {
         if object.is_token() {
             return false;
         }
+        let free_hand_cast = object.zone == Zone::Hand
+            && object.owner == player
+            && object.is_card()
+            && self
+                .player_cast_grants_view(player.index())
+                .is_some_and(|grants| grants.free_hand_cast);
         for face in CastFace::choices(object.card) {
             let Some(definition) = face.definition(object.card) else {
                 continue;
             };
-            if !self.turn_free_creature_available(player, definition)
+            if !(free_hand_cast && !definition.is_land())
+                && !self.turn_free_creature_available(player, definition)
                 && !self.filtered_free_cast_available(player, definition)
             {
                 continue;

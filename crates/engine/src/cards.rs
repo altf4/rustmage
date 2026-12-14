@@ -4665,6 +4665,8 @@ pub enum Instruction {
         amount: AmountValue,
     },
     NextRedOrGreenCreatureFreeThisTurn,
+    /// The controller may cast spells from their hand without paying their mana costs this turn.
+    GrantFreeHandCastThisTurn,
     /// Permission for the exact public card(s) just milled by this resolution.
     GrantMilledPlay,
     ExileDiscardedWithStash,
