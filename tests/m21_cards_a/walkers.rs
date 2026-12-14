@@ -190,6 +190,13 @@ fn flames_catalyst_damages_the_opponent_offers_paid_red_graveyard_casts_and_refi
         },
     );
     finish_announcement(&mut reuse);
+    assert_eq!(reuse.object_view(burn).zone, Zone::Stack);
+    if reuse
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut reuse, Action::FinishResolutionCasts);
+    }
     settle(&mut reuse);
     assert_eq!(reuse.state.players[player.index()].mana[3], previous[3] - 1);
     assert_eq!(
