@@ -2128,6 +2128,7 @@ pub enum CostMatch {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum CostAction {
     Sacrifice,
+    Discard,
     TapPermanents(u16),
     SacrificeRange { minimum: u16 },
     ExileGraveyardRange { minimum: u16 },
@@ -2989,6 +2990,10 @@ impl EffectChoiceKind {
                 action: CostAction::Sacrifice,
                 ..
             } => Self::Sacrifice,
+            Self::FilteredCost {
+                action: CostAction::Discard,
+                ..
+            } => Self::Discard,
             Self::SacrificeManaValue { .. } | Self::SacrificeCreaturesExceptSubtype(_) => {
                 Self::Sacrifice
             }
