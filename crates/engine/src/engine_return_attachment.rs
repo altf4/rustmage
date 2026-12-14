@@ -668,6 +668,58 @@ impl Game {
         })
     }
 
+    pub(super) fn remembered_equipment_recipient(
+        &self,
+        player: Player,
+        recipient: ObjectRef,
+    ) -> bool {
+        self.state
+            .resolving
+            .as_ref()
+            .and_then(|resolution| resolution.remembered_objects.as_ref())
+            .is_some_and(|entrants| entrants.contains(&recipient))
+            && self.on_battlefield(recipient.card)
+            && self.object_ref(recipient.card) == recipient
+            && self.is_creature(recipient.card)
+            && self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .any(|(id, equipment)| {
+                    equipment.controller == player
+                        && self.equipment_can_attach(self.object_ref(id as CardId), recipient)
+                })
+    }
+
+    pub(super) fn start_single_entrant_equipment_choice(&mut self, item: &SpellView) -> bool {
+        let Some(entrants) = &self.state.resolving.as_ref().unwrap().remembered_objects else {
+            return false;
+        };
+        let mut eligible = entrants
+            .iter()
+            .copied()
+            .filter(|&recipient| self.remembered_equipment_recipient(item.controller, recipient));
+        let Some(first) = eligible.next() else {
+            return false;
+        };
+        if eligible.next().is_none() {
+            return self.start_controlled_equipment_selection(
+                item,
+                first,
+                ControlledEquipmentSelection::One(None),
+            );
+        }
+        self.start_effect_choice(
+            item,
+            EffectChoiceKind::RememberedEquipmentRecipient,
+            PlayerSet::Controller,
+            evidence::cost(0).filter,
+            1,
+            Some(0),
+        )
+    }
+
     pub(super) fn start_entrant_equipment_choices(&mut self, item: &SpellView) -> bool {
         let Some(origin) = item.source.map(|source| source.object) else {
             return false;

@@ -7186,6 +7186,7 @@ impl Game {
                             | EffectChoiceKind::CounterDistributionForPlayer { .. }
                             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. }
                             | EffectChoiceKind::ControlledAttachmentRecipient(_)
+                            | EffectChoiceKind::RememberedEquipmentRecipient
                             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
                             | EffectChoiceKind::ReturnCraftedCreatureAttacking
                             | EffectChoiceKind::DeployFromHandOrGraveyard { .. }
@@ -7221,6 +7222,9 @@ impl Game {
                             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
                             | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
                             | EffectChoiceKind::GraveyardTargetForHand
+                            | EffectChoiceKind::ControllerGraveyardNonlegendaryCreature {
+                                ..
+                            }
                             | EffectChoiceKind::ReturnRememberedCreature
                             | EffectChoiceKind::ReturnGraveyardToHand { .. } => {
                                 Action::SelectGraveyardReturn { object }
@@ -7297,6 +7301,7 @@ impl Game {
                             }
                             EffectChoiceKind::EquipmentRecipient
                             | EffectChoiceKind::ControlledAttachmentRecipient(_)
+                            | EffectChoiceKind::RememberedEquipmentRecipient
                             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. } => {
                                 Action::ChooseEquipmentRecipient { recipient: object }
                             }

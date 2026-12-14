@@ -441,6 +441,10 @@ impl Game {
                 && choice.selected[player.index()].is_empty()
                 && self.equipment_can_attach(choice.source, object);
         }
+        if choice.kind == EffectChoiceKind::RememberedEquipmentRecipient {
+            return choice.selected[player.index()].is_empty()
+                && self.remembered_equipment_recipient(player, object);
+        }
         if let EffectChoiceKind::ControlledAttachmentRecipient(subtype) = choice.kind {
             return self.on_battlefield(object.card)
                 && self.object_ref(object.card) == object
@@ -849,6 +853,11 @@ impl Game {
                     .graveyard_return_targets(item)
                     .any(|target| target == object)
                 && self.graveyard_target_can_enter(object, player, maximum_mana_value);
+        }
+        if let EffectChoiceKind::ControllerGraveyardNonlegendaryCreature { .. } = choice.kind {
+            let controller = self.state.resolving.as_ref().unwrap().item.controller;
+            return choice.selected[player.index()].is_empty()
+                && self.nonlegendary_creature_in_graveyard(object, controller);
         }
         if let EffectChoiceKind::GraveyardCreatures {
             kinds,
@@ -1825,6 +1834,12 @@ impl Game {
             false,
             None,
         )
+    }
+
+    fn nonlegendary_creature_in_graveyard(&self, object: ObjectRef, controller: Player) -> bool {
+        self.graveyard_return_kind_matches(object, 1)
+            && self.state.objects[object.card as usize].owner == controller
+            && !CharacteristicWorld::legendary(self, object.card)
     }
 
     fn graveyard_return_kind_matches(&self, object: ObjectRef, kinds: u16) -> bool {
@@ -3724,6 +3739,23 @@ impl Game {
                 (!selected.is_empty()).then(|| selected.into());
             return false;
         }
+        if let EffectChoiceKind::ControllerGraveyardNonlegendaryCreature { types, counter } =
+            choice.kind
+        {
+            let item = &self.state.resolving.as_ref().unwrap().item;
+            if let Some(object) = choice.selected.iter().flatten().copied().next()
+                && self.nonlegendary_creature_in_graveyard(object, item.controller)
+            {
+                let movement = self.graveyard_return_adding_creature_types(
+                    item,
+                    object.card,
+                    types,
+                    Some(counter),
+                );
+                self.stage_entries(vec![movement], None);
+            }
+            return false;
+        }
         if let EffectChoiceKind::ReturnAttachmentRecipient { attachment } = choice.kind {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
             self.finish_returned_attachment(
@@ -3788,16 +3820,18 @@ impl Game {
         if matches!(
             choice.kind,
             EffectChoiceKind::ControlledAttachmentRecipient(_)
+                | EffectChoiceKind::RememberedEquipmentRecipient
         ) {
+            let selection = if choice.kind == EffectChoiceKind::RememberedEquipmentRecipient {
+                return_attachment::ControlledEquipmentSelection::One(None)
+            } else {
+                return_attachment::ControlledEquipmentSelection::Any
+            };
             let item = self.state.resolving.as_ref().unwrap().item.clone();
             return choice.selected[item.controller.index()]
                 .first()
                 .is_some_and(|&recipient| {
-                    self.start_controlled_equipment_selection(
-                        &item,
-                        recipient,
-                        return_attachment::ControlledEquipmentSelection::Any,
-                    )
+                    self.start_controlled_equipment_selection(&item, recipient, selection)
                 });
         }
         if matches!(

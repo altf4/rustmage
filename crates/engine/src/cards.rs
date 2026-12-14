@@ -2275,6 +2275,8 @@ pub enum EffectChoiceKind {
     },
     /// Choose a controlled permanent of this subtype for a nontargeted Equipment batch.
     ControlledAttachmentRecipient(&'static str),
+    /// Choose one exact remembered entrant for a single controlled Equipment.
+    RememberedEquipmentRecipient,
     /// Choose up to one Equipment currently attached to the announced recipient.
     AttachedEquipmentToDestroy {
         recipient: u16,
@@ -2561,6 +2563,11 @@ pub enum EffectChoiceKind {
     },
     /// Choose one of the legal targeted cards in the controller's graveyard for their hand.
     GraveyardTargetForHand,
+    /// The selected player chooses from the resolving controller's public graveyard.
+    ControllerGraveyardNonlegendaryCreature {
+        types: &'static [&'static str],
+        counter: CounterKind,
+    },
     /// Choose up to one of this effect's targeted permanent cards to put onto the battlefield.
     TargetGraveyardPermanentToBattlefield {
         maximum_mana_value: u64,
@@ -6022,6 +6029,13 @@ pub enum Instruction {
     },
     /// Choose one of your graveyard creature cards to return with an entry counter.
     ChooseGraveyardReturnWithCounter(CounterKind),
+    /// A specified player chooses one nonlegendary creature card in your graveyard.
+    /// Return it under your control with a counter and the additional creature types.
+    ChooseNonlegendaryGraveyardReturn {
+        chooser: PlayerSet,
+        types: &'static [&'static str],
+        counter: CounterKind,
+    },
     /// Put one creature card from either graveyard onto the battlefield under your control.
     ChooseGraveyardReturnFromEither,
     /// Mandatory nontargeted return; its exact entrant creates an indefinite delayed death trigger.
@@ -6718,6 +6732,8 @@ pub enum Instruction {
     AttachAnyEquipmentToChosenSubtype(&'static str),
     /// Assign up to one different controlled Equipment to each actual remembered entrant.
     MayAttachEquipmentToRememberedEntrants,
+    /// Optionally attach one controlled Equipment to one actual remembered entrant.
+    MayAttachOneEquipmentToRememberedEntrant,
     /// Attach one controlled Equipment and remember that exact object for the next end step.
     MayAttachControlledEquipmentUntilNextEndStep {
         recipient: u16,

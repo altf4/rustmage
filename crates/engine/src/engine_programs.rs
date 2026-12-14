@@ -9488,6 +9488,27 @@ impl Game {
                 Instruction::ReturnRandomGraveyardCardToHand => {
                     self.return_random_graveyard_card_to_hand(item.controller)
                 }
+                Instruction::ChooseNonlegendaryGraveyardReturn {
+                    chooser,
+                    types,
+                    counter,
+                } => {
+                    if self.program_players(chooser, &item).count() == 1
+                        && self.start_effect_choice(
+                            &item,
+                            EffectChoiceKind::ControllerGraveyardNonlegendaryCreature {
+                                types,
+                                counter,
+                            },
+                            chooser,
+                            evidence::cost(0).filter,
+                            1,
+                            None,
+                        )
+                    {
+                        return;
+                    }
+                }
                 Instruction::ChooseGraveyardReturnFromEach { kinds } => {
                     if self.start_graveyard_return_from_each(&item, kinds) {
                         return;
@@ -11135,6 +11156,11 @@ impl Game {
                 }
                 Instruction::MayAttachEquipmentToRememberedEntrants => {
                     if self.start_entrant_equipment_choices(&item) {
+                        return;
+                    }
+                }
+                Instruction::MayAttachOneEquipmentToRememberedEntrant => {
+                    if self.start_single_entrant_equipment_choice(&item) {
                         return;
                     }
                 }
@@ -19508,12 +19534,13 @@ impl Game {
                 | Instruction::ReturnGraveyardTargetsWithCreatureTypesAndCounter {
                     types, ..
                 } => {
-                    assert!(
-                        types
-                            .iter()
-                            .all(|subtype| crate::cards::is_creature_type(subtype))
-                    );
-                    let source = item.source.expect("creature type effect source").object;
+                    let counter = match instruction {
+                        Instruction::ReturnGraveyardTargetsWithCreatureTypesAndCounter {
+                            counter,
+                            ..
+                        } => Some(counter),
+                        _ => None,
+                    };
                     let moves = item
                         .targets
                         .iter()
@@ -19523,15 +19550,12 @@ impl Game {
                             self.state.objects[object.card as usize].zone == Zone::Graveyard
                         })
                         .map(|object| {
-                            let mut movement =
-                                self.entry_move(object.card, Zone::Battlefield, false);
-                            movement.controller = item.controller;
-                            movement.return_modification =
-                                Some((ReturnKind::AdditionalCreatureTypes(types), source));
-                            if let Instruction::ReturnGraveyardTargetsWithCreatureTypesAndCounter { counter, .. } = instruction {
-                                movement.effect_counter = Some((counter, 1));
-                            }
-                            movement
+                            self.graveyard_return_adding_creature_types(
+                                &item,
+                                object.card,
+                                types,
+                                counter,
+                            )
                         })
                         .collect();
                     self.stage_entries(moves, None);

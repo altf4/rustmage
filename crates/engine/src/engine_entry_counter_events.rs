@@ -23,6 +23,26 @@ impl Game {
         self.stage_entries(moves, None);
     }
 
+    pub(super) fn graveyard_return_adding_creature_types(
+        &self,
+        item: &SpellView,
+        card: CardId,
+        types: &'static [&'static str],
+        counter: Option<CounterKind>,
+    ) -> entries::EntryMove {
+        assert!(
+            types
+                .iter()
+                .all(|subtype| crate::cards::is_creature_type(subtype))
+        );
+        let source = item.source.expect("creature type effect source").object;
+        let mut movement = self.entry_move(card, Zone::Battlefield, false);
+        movement.controller = item.controller;
+        movement.return_modification = Some((ReturnKind::AdditionalCreatureTypes(types), source));
+        movement.effect_counter = counter.map(|kind| (kind, 1));
+        movement
+    }
+
     pub(super) fn return_graveyard_targets_animated(
         &mut self,
         item: &SpellView,

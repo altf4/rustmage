@@ -1897,6 +1897,7 @@ impl Game {
             | EffectChoiceKind::EquipmentRecipient
             | EffectChoiceKind::ReflexiveEquipmentRecipient { .. }
             | EffectChoiceKind::ControlledAttachmentRecipient(_)
+            | EffectChoiceKind::RememberedEquipmentRecipient
             | EffectChoiceKind::AttachedEquipmentToDestroy { .. }
             | EffectChoiceKind::LinkedCreature { .. }
             | EffectChoiceKind::SacrificeAsCost
@@ -2018,6 +2019,7 @@ impl Game {
             | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
             | EffectChoiceKind::ReturnAttachmentRecipient { .. }
             | EffectChoiceKind::GraveyardCreatures { .. }
+            | EffectChoiceKind::ControllerGraveyardNonlegendaryCreature { .. }
             | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
             | EffectChoiceKind::ReturnGraveyardToHand { .. }
             | EffectChoiceKind::ReturnGraveyardToHandOrSubtype { .. }
