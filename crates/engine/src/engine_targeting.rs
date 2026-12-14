@@ -1856,6 +1856,13 @@ impl Game {
             )
         }) {
             plan.bind_chosen_x_mana_ceiling(u32::MAX)
+        } else if let Some((spec, base)) = plan.chosen_x_exact_mana_value()
+            && matches!(spec.rule, TargetRule::ManaValueExactly { value: None, .. })
+        {
+            TargetPlan::Single(TargetSpec {
+                rule: *base,
+                ..spec
+            })
         } else {
             plan
         };
@@ -2772,7 +2779,7 @@ impl Game {
         // A triggered ability has no such declaration; an absent X is zero.
         if item.kind == StackKind::Spell
             && item.x.is_none()
-            && mode.targets.chosen_x_mana_ceiling().is_some()
+            && mode.targets.has_chosen_x_mana_value()
         {
             let source = item.source.expect("modal spell source");
             return self.cast_definition_targets_available(
@@ -3619,6 +3626,9 @@ impl Game {
                         chosen.is_some_and(|kind| has_subtype(id, kind.name()))
                     }
                     TargetPredicate::OwnedByController => object.owner == controller,
+                    TargetPredicate::ControllerGraveyardCardsAtLeast(minimum) => {
+                        activations::graveyard_cards_at_least(world, object.controller, 0, minimum)
+                    }
                     TargetPredicate::Basic => world.definition(id).is_basic_land(),
                     TargetPredicate::Kinds(kinds) => world.kinds(id) & kinds == kinds,
                     TargetPredicate::EnteredGraveyardThisTurn => {
@@ -4632,7 +4642,7 @@ impl Game {
                 && (matches!(item.kind, StackKind::ActivatedAbility { ability } if source.card.activation(ability).declares_target_value_x())
                     || item.kind == StackKind::Spell
                         && source.card.x_symbols() != 0
-                        && plan.chosen_x_mana_ceiling().is_some())
+                        && plan.has_chosen_x_mana_value())
                 || self.item_targets_available(&item, plan)
                 || source.card.gift().is_some_and(|gift| {
                     self.item_targets_available(&item, gift.promised_targets)

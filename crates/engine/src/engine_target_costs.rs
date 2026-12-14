@@ -179,6 +179,19 @@ impl Game {
         {
             return true;
         }
+        if card.x_symbols() > 0
+            && match card.effect() {
+                Effect::Spell(plan, _) | Effect::Aura(plan) => {
+                    plan.chosen_x_exact_mana_value().is_some()
+                }
+                Effect::Modal(modes) => modes
+                    .iter()
+                    .any(|mode| mode.targets.chosen_x_exact_mana_value().is_some()),
+                _ => false,
+            }
+        {
+            return true;
+        }
         let has_target = |plan: TargetPlan| match plan {
             TargetPlan::Single(spec) => spec.rule != TargetRule::None,
             TargetPlan::Groups(groups) => groups.iter().any(|spec| spec.rule != TargetRule::None),
@@ -257,6 +270,17 @@ impl Game {
                     }))
                 .then_some(0)
             });
+        if let Some((_, base)) = plan.chosen_x_exact_mana_value() {
+            // A target of value v qualifies only at X = v. An optional target can
+            // therefore change the price at v while leaving both neighbors unchanged.
+            self.visit_item_targets(&a.item, *base, |target| {
+                if let Target::Card(id) = target {
+                    let value = self.object_mana_value(id);
+                    cuts.extend([value, value.saturating_add(1)]);
+                }
+                false
+            });
+        }
         if let Some((spec, base)) = plan.chosen_x_mana_ceiling() {
             let strict = u64::from(matches!(spec.rule, TargetRule::ManaValueLessThanX { .. }));
             self.visit_item_targets(&a.item, *base, |target| {

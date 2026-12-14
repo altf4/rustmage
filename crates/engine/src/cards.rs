@@ -687,6 +687,8 @@ pub enum TargetPredicate {
     HasKicker,
     SourceChosenCreatureType,
     OwnedByController,
+    /// Count physical cards in the current controller's graveyard.
+    ControllerGraveyardCardsAtLeast(u16),
     EnteredGraveyardThisTurn,
     /// This exact battlefield incarnation entered during the current turn.
     EnteredBattlefieldThisTurn,
@@ -909,6 +911,35 @@ impl TargetPlan {
         match self {
             Self::Single(spec) => spec.max > 0,
             Self::Groups(groups) => groups.iter().any(|spec| spec.max > 0),
+        }
+    }
+
+    pub(crate) fn chosen_x_exact_mana_value(self) -> Option<(TargetSpec, &'static TargetRule)> {
+        let spec = self.single()?;
+        match spec.rule {
+            TargetRule::ManaValueExactly {
+                base,
+                amount: AmountValue::ChosenX,
+                ..
+            } => Some((spec, base)),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn has_chosen_x_mana_value(self) -> bool {
+        self.chosen_x_mana_ceiling().is_some() || self.chosen_x_exact_mana_value().is_some()
+    }
+
+    pub(crate) fn bind_chosen_x_mana_value(self, x: u32) -> Self {
+        if let Some((mut spec, base)) = self.chosen_x_exact_mana_value() {
+            spec.rule = TargetRule::ManaValueExactly {
+                base,
+                amount: AmountValue::ChosenX,
+                value: Some(u64::from(x)),
+            };
+            Self::Single(spec)
+        } else {
+            self.bind_chosen_x_mana_ceiling(x)
         }
     }
 
