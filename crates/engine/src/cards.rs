@@ -1735,6 +1735,8 @@ pub enum LibrarySelectionFilter {
     Kinds(u16),
     ExcludingKinds(u16),
     Subtype(&'static str),
+    /// Shares at least one effective creature type with the resolving source.
+    SharesSourceCreatureType,
     NonSubtype(&'static str),
     Keyword(Keywords),
     ColorCount(ColorCount),
@@ -6614,6 +6616,9 @@ pub enum Instruction {
     RevealHandDiscardAtMost {
         excluded_kinds: u16,
         maximum: u64,
+    },
+    RevealHandDiscardAtLeast {
+        minimum: u64,
     },
     DestroyLoseManaValue,
     SelectMilled(MilledSelectionSpec),

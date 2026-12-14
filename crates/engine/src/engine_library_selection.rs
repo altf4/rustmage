@@ -210,6 +210,26 @@ impl Game {
             LibrarySelectionFilter::Kinds(mask) => self.current_kinds(id) & mask != 0,
             LibrarySelectionFilter::ExcludingKinds(mask) => self.current_kinds(id) & mask == 0,
             LibrarySelectionFilter::Subtype(subtype) => self.has_subtype(id, subtype),
+            LibrarySelectionFilter::SharesSourceCreatureType => {
+                use ability_world::CharacteristicWorld;
+                let Some(source) = self.state.resolving.as_ref().and_then(|r| r.item.source) else {
+                    return false;
+                };
+                let query = self.characteristic_query();
+                let types = if self.on_battlefield(source.id)
+                    && self.object_ref(source.id) == source.object
+                {
+                    query
+                        .subtypes(source.id)
+                        .creature_type_set(query.definition(source.id))
+                } else {
+                    source
+                        .facts
+                        .granted_subtypes
+                        .creature_type_set(source.facts.card)
+                };
+                types.intersects(query.subtypes(id).creature_type_set(query.definition(id)))
+            }
             LibrarySelectionFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
             LibrarySelectionFilter::Keyword(keyword) => self.keywords(id).contains(keyword),
             LibrarySelectionFilter::ColorCount(count) => {

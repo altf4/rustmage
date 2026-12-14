@@ -10971,11 +10971,19 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::RevealHandDiscard { excluded_kinds }
-                | Instruction::RevealHandDiscardAtMost { excluded_kinds, .. } => {
-                    let maximum = match instruction {
-                        Instruction::RevealHandDiscardAtMost { maximum, .. } => Some(maximum),
-                        _ => None,
+                Instruction::RevealHandDiscard { .. }
+                | Instruction::RevealHandDiscardAtMost { .. }
+                | Instruction::RevealHandDiscardAtLeast { .. } => {
+                    let (excluded_kinds, minimum, maximum) = match instruction {
+                        Instruction::RevealHandDiscard { excluded_kinds } => {
+                            (excluded_kinds, 0, None)
+                        }
+                        Instruction::RevealHandDiscardAtMost {
+                            excluded_kinds,
+                            maximum,
+                        } => (excluded_kinds, 0, Some(maximum)),
+                        Instruction::RevealHandDiscardAtLeast { minimum } => (0, minimum, None),
+                        _ => unreachable!(),
                     };
                     let Some(victim) = self.program_players(PlayerSet::Targeted, &item).next()
                     else {
@@ -10995,12 +11003,18 @@ impl Game {
                         self.remember_public_hand(*reference);
                     }
                     if hand.iter().any(|reference| {
-                        self.revealed_discard_eligible(reference.card, excluded_kinds, maximum)
+                        self.revealed_discard_eligible(
+                            reference.card,
+                            excluded_kinds,
+                            minimum,
+                            maximum,
+                        )
                     }) {
                         self.state.pending = Pending::RevealedDiscard {
                             player: item.controller,
                             victim,
                             excluded_kinds,
+                            minimum,
                             maximum,
                         };
                         return;

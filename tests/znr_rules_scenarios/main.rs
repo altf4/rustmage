@@ -10,4 +10,5 @@ mod landfall;
 mod mana;
 mod party;
 mod party_types;
+mod selection;
 mod target_cost;

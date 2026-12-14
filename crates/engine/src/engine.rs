@@ -3740,6 +3740,7 @@ enum Pending {
         player: Player,
         victim: Player,
         excluded_kinds: u16,
+        minimum: u64,
         maximum: Option<u64>,
     },
     RecoverMilled {
@@ -9237,6 +9238,7 @@ impl Game {
             Pending::RevealedDiscard {
                 victim,
                 excluded_kinds,
+                minimum,
                 maximum,
                 ..
             } => {
@@ -9244,7 +9246,12 @@ impl Game {
                     if object.zone == Zone::Hand
                         && object.owner == victim
                         && object.is_card()
-                        && self.revealed_discard_eligible(id as CardId, excluded_kinds, maximum)
+                        && self.revealed_discard_eligible(
+                            id as CardId,
+                            excluded_kinds,
+                            minimum,
+                            maximum,
+                        )
                         && emit(Action::ChooseRevealedDiscard {
                             object: self.object_ref(id as CardId),
                         })
