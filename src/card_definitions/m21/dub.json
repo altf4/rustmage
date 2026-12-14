@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/third.rs::dub_and_demonic_embrace_add_type_and_stats_and_graveyard_embrace_costs_life_and_a_card",
   "scryfall_reference": {
     "scryfall_id": "c3de35fd-425d-46b8-bc7d-c2f05d86858d",
     "set": "m21",

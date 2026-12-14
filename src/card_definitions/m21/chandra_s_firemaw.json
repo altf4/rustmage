@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/third.rs::aegis_and_firemaw_search_the_exact_named_planeswalker_in_the_chosen_zones",
   "scryfall_reference": {
     "scryfall_id": "76cf0b50-155f-4e65-9e48-88b378ad93a1",
     "set": "m21",

@@ -41,7 +41,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/third.rs::cultivate_reveals_up_to_two_basics_and_only_the_chosen_one_enters_tapped",
   "scryfall_reference": {
     "scryfall_id": "4a433310-3fe2-4156-864d-7a6b2638340b",
     "set": "m21",

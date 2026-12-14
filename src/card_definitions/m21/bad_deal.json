@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/third.rs::bad_deal_draws_before_the_opponents_private_discard_and_each_player_loses_two",
   "scryfall_reference": {
     "scryfall_id": "7a3f8bc2-ef66-474f-92a3-9c4df1670cec",
     "set": "m21",

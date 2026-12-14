@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/third.rs::archfiends_vessel_only_creates_its_demon_for_a_successful_own_graveyard_exile",
   "scryfall_reference": {
     "scryfall_id": "83437022-ba00-4370-83c2-ce1260336fcc",
     "set": "m21",

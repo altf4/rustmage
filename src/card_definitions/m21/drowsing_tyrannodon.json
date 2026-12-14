@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/third.rs::falconer_sends_a_tapped_bird_at_its_chosen_defender_and_tyrannodon_uses_live_power",
   "scryfall_reference": {
     "scryfall_id": "288b056a-ea80-4fdc-990d-0ee1e9a7bf64",
     "set": "m21",

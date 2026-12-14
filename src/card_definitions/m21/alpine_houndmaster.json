@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/third.rs::houndmaster_can_find_one_of_each_dog_and_counts_other_actual_attackers",
   "scryfall_reference": {
     "scryfall_id": "43224e74-2c51-40bd-bc34-f66e990a3e33",
     "set": "m21",

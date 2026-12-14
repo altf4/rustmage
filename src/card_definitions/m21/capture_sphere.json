@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/third.rs::capture_sphere_taps_at_flash_timing_and_only_the_present_aura_stops_the_untap",
   "scryfall_reference": {
     "scryfall_id": "f5ed9f08-56e8-4e24-aae2-05270d7c1ba8",
     "set": "m21",

@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/third.rs::a_flashing_priest_redirects_uncast_creatures_and_spares_cast_spells_and_tokens",
   "scryfall_reference": {
     "scryfall_id": "a24e8dba-5c86-4e32-8a52-61402f7fe9f0",
     "set": "m21",

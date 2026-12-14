@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/third.rs::faiths_fetters_gains_life_disables_nonmana_actions_and_preserves_mana",
   "scryfall_reference": {
     "scryfall_id": "8e742d49-e6f0-4016-ba4c-11878fad89cb",
     "set": "m21",
