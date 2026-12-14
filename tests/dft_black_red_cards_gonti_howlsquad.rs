@@ -302,12 +302,16 @@ fn gonti_prevented_exile_keeps_private_look_only_and_owns_replacement_result_acr
     assert_eq!(raw.snapshot(), indexed.snapshot());
     drain(&mut raw);
     assert_eq!(raw.object_view(top).zone, Zone::Library);
+    assert_eq!(raw.visible_library_top(p, p.other()), Some(exact));
+    let seen = raw.observe(p).known_library_top[p.other().index()].unwrap();
     assert_eq!(
-        raw.observe(p).known_library_top[p.other().index()]
-            .unwrap()
-            .object,
-        exact
+        (seen.object, seen.card),
+        (
+            RevealedLibraryCard::FACE_ONLY,
+            Card::from_name("Shock").unwrap()
+        )
     );
+    assert_eq!(raw.visible_library_top(p.other(), p.other()), None);
     assert!(raw.observe(p.other()).known_library_top[p.other().index()].is_none());
     assert!(raw.public_library_top(p.other()).is_none());
     assert!(raw.state.exile_permissions.is_empty());
@@ -318,6 +322,7 @@ fn gonti_prevented_exile_keeps_private_look_only_and_owns_replacement_result_acr
     assert_eq!(raw.snapshot(), indexed.snapshot());
     zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|v| v.set(None));
     indexed.shuffle_library_cards(p.other());
+    assert_eq!(indexed.visible_library_top(p, p.other()), None);
     assert!(indexed.observe(p).known_library_top[p.other().index()].is_none());
 }
 fn created_goblins(g: &Game) -> Vec<CardId> {

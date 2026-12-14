@@ -363,8 +363,11 @@ fn kinjallis_dawnrunner_explores_then_hits_in_both_combat_damage_steps() {
     pass_pair(&mut game);
     pass_pair(&mut game);
     assert!(game.keywords(source).contains(Keywords::DOUBLE_STRIKE));
-    let reveal = game.observe(p.other()).explore_choice.unwrap();
+    let reveal = game.observe(p).explore_choice.unwrap();
     assert_eq!(reveal.revealed.object, game.object_ref(top));
+    let mut seen = reveal.clone();
+    seen.revealed.object = RevealedLibraryCard::FACE_ONLY;
+    assert_eq!(game.observe(p.other()).explore_choice, Some(seen));
     act(
         &mut game,
         Action::ChooseExplore {

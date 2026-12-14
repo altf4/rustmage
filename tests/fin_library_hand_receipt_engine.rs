@@ -147,9 +147,11 @@ fn the_receipt_counts_only_a_committed_hand_move_and_replays_an_owned_choice() {
                 .any(|event| event.card == card && event.from == Zone::Library)
         );
         if prevent {
+            assert_eq!(replay.visible_library_top(opponent, player), Some(exact));
+            let seen = view.known_library_top[player.index()].unwrap();
             assert_eq!(
-                view.known_library_top[player.index()].unwrap().object,
-                exact
+                (seen.object, seen.card),
+                (RevealedLibraryCard::FACE_ONLY, card)
             );
         }
     }

@@ -428,7 +428,15 @@ fn vesuvan_drifter_privately_looks_then_optionally_reveals_and_copies() {
 
     act(&mut game, accept.clone());
     settle(&mut game);
-    assert_eq!(visible(&game, owner.other()), Some(game.object_ref(top)));
+    assert_eq!(
+        game.visible_library_top(owner.other(), owner),
+        Some(game.object_ref(top))
+    );
+    let seen = game.observe(owner.other()).known_library_top[owner.index()].unwrap();
+    assert_eq!(
+        (seen.object, seen.card),
+        (RevealedLibraryCard::FACE_ONLY, game.object_view(top).card)
+    );
     assert_eq!(game.object_view(drifter).name(), "Sanguine Syphoner");
     assert!(!game.can_look_library_top(owner));
     assert_eq!(stats(&game, drifter), (2, 4));
@@ -445,8 +453,13 @@ fn vesuvan_drifter_privately_looks_then_optionally_reveals_and_copies() {
     act(&mut game, accept);
     settle(&mut game);
     assert_eq!(
-        visible(&game, owner.other()),
+        game.visible_library_top(owner.other(), owner),
         Some(game.object_ref(noncreature))
+    );
+    let seen = game.observe(owner.other()).known_library_top[owner.index()].unwrap();
+    assert_eq!(
+        (seen.object, seen.card),
+        (RevealedLibraryCard::FACE_ONLY, Card::Forest)
     );
     assert_eq!(game.object_view(drifter).name(), "Vesuvan Drifter");
 }

@@ -1049,8 +1049,14 @@ fn case_the_joint_draws_then_privately_remembers_both_live_tops() {
         game.object_ref(own_top)
     );
     assert_eq!(
-        view.known_library_top[foe.index()].unwrap().object,
-        game.object_ref(foe_top)
+        game.visible_library_top(player, foe),
+        Some(game.object_ref(foe_top))
+    );
+    assert_eq!(game.visible_library_top(foe, foe), None);
+    let seen = view.known_library_top[foe.index()].unwrap();
+    assert_eq!(
+        (seen.object, seen.card),
+        (RevealedLibraryCard::FACE_ONLY, Card::Swamp)
     );
     assert!(
         game.observe(foe)
