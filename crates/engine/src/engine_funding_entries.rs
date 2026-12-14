@@ -1232,14 +1232,18 @@ impl FundingState<'_> {
         }
         if initial
             && moves.iter().any(|m| m.is_uncast_card_entry(self))
-            && !moves.iter().any(entry_devour::needs_devour)
             && self.exiles_uncast_creature_entries()
         {
+            let pending_devour = moves.iter().any(entry_devour::needs_devour);
+            let next_devour = entry_devour::selection_index(&moves, self.active);
+            let order = |index: usize| (moves[index].controller != self.active, index);
             let observable_choice = moves
                 .iter()
                 .enumerate()
-                .filter(|(_, movement)| {
-                    movement.is_uncast_card_entry(self)
+                .filter(|(index, movement)| {
+                    (!pending_devour
+                        || next_devour.is_some_and(|later| order(*index) < order(later)))
+                        && movement.is_uncast_card_entry(self)
                         && movement.early_entry_choice.is_none()
                         && entry_tap::ObservableEntryEffect::for_move(movement).is_some()
                         && self.projected_uncast_entry_is_creature(movement)
@@ -1258,12 +1262,13 @@ impl FundingState<'_> {
                 moves[index].early_entry_choice = Some(entry_tap::EarlyEntryChoice::Selected);
                 return self.visit_selected_observable_entry_effect(moves, index, actual, emit);
             }
-            for movement in &mut moves {
-                if movement.is_uncast_card_entry(self)
-                    && !entry_devour::needs_devour(movement)
-                    && self.projected_uncast_entry_is_creature(movement)
-                {
-                    self.exile_projected_entry(movement);
+            if !pending_devour {
+                for movement in &mut moves {
+                    if movement.is_uncast_card_entry(self)
+                        && self.projected_uncast_entry_is_creature(movement)
+                    {
+                        self.exile_projected_entry(movement);
+                    }
                 }
             }
         }

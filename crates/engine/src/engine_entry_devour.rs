@@ -264,27 +264,39 @@ impl Game {
             .min_by_key(|(index, _)| (batch.moves[*index].controller != self.state.active, *index))
     }
 
+    fn entry_replacement_precedes(&self, earlier: usize, later: usize) -> bool {
+        let moves = &self.state.entry_batch.as_ref().unwrap().moves;
+        let key = |index: usize| (moves[index].controller != self.state.active, index);
+        key(earlier) < key(later)
+    }
+
     pub(super) fn current_entry_replacement_order(
         &self,
     ) -> Option<(usize, EntryReplacementOrderView)> {
         if !self.state.entry_batch.as_ref()?.copying {
             return None;
         }
-        if let Some(index) = self.current_entry_devour_index() {
-            return self
-                .competing_devour_replacements(index)
-                .map(|order| (index, order));
+        let devour = self.current_entry_devour_index();
+        if let Some((index, order)) = self.competing_observable_entry_replacements()
+            && devour.is_none_or(|later| self.entry_replacement_precedes(index, later))
+        {
+            return Some((index, order));
         }
-        self.competing_observable_entry_replacements()
+        let index = devour?;
+        self.competing_devour_replacements(index)
+            .map(|order| (index, order))
     }
 
-    pub(super) fn advance_observable_entry_order(&mut self) -> bool {
+    pub(super) fn advance_observable_entry_order(&mut self, before: Option<usize>) -> bool {
         if self.advance_entry_tap_effects() {
             return true;
         }
         let Some((index, _)) = self.competing_observable_entry_replacements() else {
             return false;
         };
+        if before.is_some_and(|later| !self.entry_replacement_precedes(index, later)) {
+            return false;
+        }
         let player = self.state.entry_batch.as_ref().unwrap().moves[index].controller;
         self.state.pending = Pending::EntryReplacement { player };
         true
@@ -317,6 +329,9 @@ impl Game {
 
     pub(super) fn advance_entry_devour(&mut self) -> Advance {
         while let Some(index) = self.current_entry_devour_index() {
+            if self.advance_observable_entry_order(Some(index)) {
+                return Advance::Choosing;
+            }
             let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
             if !self.entry_devour_candidates().is_empty()
                 && self

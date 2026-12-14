@@ -2597,7 +2597,7 @@ impl Game {
                     .iter()
                     .any(entry_devour::needs_devour);
                 if !pending_devour {
-                    if self.advance_observable_entry_order() {
+                    if self.advance_observable_entry_order(None) {
                         return true;
                     }
                     self.replace_uncast_creature_entries();
@@ -2613,7 +2613,7 @@ impl Game {
                 // A selected as-entry sacrifice may have removed the source
                 // before this previously deferred replacement is considered.
                 if pending_devour {
-                    if self.advance_observable_entry_order() {
+                    if self.advance_observable_entry_order(None) {
                         return true;
                     }
                     self.replace_uncast_creature_entries();

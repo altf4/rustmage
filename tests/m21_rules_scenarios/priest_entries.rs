@@ -416,3 +416,49 @@ fn priest_can_resolve_before_or_after_an_intrinsic_entry_life_payment() {
         assert_eq!(branch.object_view(creature).zone, Zone::Exile);
     }
 }
+
+#[test]
+fn simultaneous_reveal_and_devour_order_choices_follow_active_player_first() {
+    let _rules =
+        fixture_rules::activate(&[(Card::HillGiant, &PRIEST), (Card::GrizzlyBears, &DEVOURER)]);
+    for active in [Player::P0, Player::P1] {
+        let mut game = scenario(active);
+        let priest = put(&mut game, Player::P1, "Hill Giant", Zone::Battlefield);
+        let disc = put(&mut game, Player::P0, "Dragon's Disciple", Zone::Graveyard);
+        let devourer = put(&mut game, Player::P1, "Grizzly Bears", Zone::Graveyard);
+        let dragon = put(&mut game, Player::P0, "Shivan Dragon", Zone::Hand);
+        let disclose = Action::ChooseEntryBehold {
+            object: Some(game.object_ref(dragon)),
+        };
+        let reveal_first = Action::ChooseEntryReplacement {
+            source: game.object_ref(disc),
+            intrinsic: true,
+        };
+        let exile_first = Action::ChooseEntryReplacement {
+            source: game.object_ref(priest),
+            intrinsic: false,
+        };
+        game.stage_entries(
+            [disc, devourer]
+                .map(|id| game.entry_move(id, Zone::Battlefield, false))
+                .to_vec(),
+            None,
+        );
+        assert!(game.advance_entries());
+        assert_eq!(game.actor(), Some(active));
+        if active == Player::P0 {
+            act(&mut game, reveal_first);
+            act(&mut game, disclose);
+            assert_eq!(game.actor(), Some(Player::P1));
+            act(&mut game, exile_first);
+        } else {
+            act(&mut game, exile_first);
+            assert_eq!(game.actor(), Some(Player::P0));
+            act(&mut game, reveal_first);
+            act(&mut game, disclose);
+        }
+        for entrant in [disc, devourer] {
+            assert_eq!(game.object_view(entrant).zone, Zone::Exile);
+        }
+    }
+}

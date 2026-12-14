@@ -55,7 +55,7 @@ impl FundingState<'_> {
         {
             let mut redirected = moves.clone();
             self.exile_projected_entry(&mut redirected[index]);
-            if self.visit_entry_devour_choices(redirected, emit) {
+            if emit(self, redirected) {
                 return true;
             }
         }
@@ -74,7 +74,7 @@ impl FundingState<'_> {
             .devour_preparation
             .get_or_insert_default()
             .closed = true;
-        if self.visit_entry_devour_choices(finished, emit) {
+        if emit(self, finished) {
             return true;
         }
         for (i, &object) in candidates.iter().enumerate() {
