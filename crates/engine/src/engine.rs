@@ -16383,7 +16383,7 @@ impl Game {
             paid_exile_allowances: self.paid_exile_allowance_views(),
             borrowed_abilities: self.borrowed_ability_views(),
             graveyard_borrowed_abilities: self.graveyard_borrowed_ability_views(),
-            inherited_abilities: self.inherited_ability_views(),
+            inherited_abilities: self.inherited_ability_views(viewer),
             cascade: s
                 .resolving
                 .as_ref()
@@ -16973,24 +16973,16 @@ impl Game {
                 .and_then(|r| r.proliferate.as_ref())
                 .map(|p| p.view()),
             known_hand: s.known_hand.clone(),
-            explore_choice: s
-                .resolving
-                .as_ref()
-                .and_then(|r| r.explore.as_ref())
-                .and_then(|explore| explore.choice.clone()),
-            last_library_reveal: s.library_top.as_ref().and_then(|s| s.reveal.clone()),
-            last_explore: s.explore_data.as_ref().and_then(|d| d.last.clone()),
+            explore_choice: self.observe_explore_choice(viewer),
+            last_library_reveal: self.observe_last_library_reveal(viewer),
+            last_explore: self.observe_last_explore(viewer),
             last_dice_roll: s.last_dice_roll.as_deref().cloned(),
             copied_trigger_groups: s
                 .copied_trigger_groups
                 .as_ref()
                 .map_or_else(Vec::new, |rows| rows.to_vec()),
             known_library_top: std::array::from_fn(|i| {
-                self.visible_library_top(viewer, if i == 0 { Player::P0 } else { Player::P1 })
-                    .map(|object| RevealedLibraryCard {
-                        object,
-                        card: s.objects[object.card as usize].card,
-                    })
+                self.observe_library_top(viewer, if i == 0 { Player::P0 } else { Player::P1 })
             }),
             waiting_triggers: s.ordering_triggers.clone(),
             optional_effect_discards: self.optional_effect_discards(),

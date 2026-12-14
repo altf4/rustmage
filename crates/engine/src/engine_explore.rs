@@ -5,8 +5,17 @@ use crate::cards::StaticAbilityFragment;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct RevealedLibraryCard {
+    /// The observation may show the card face without exposing its physical slot.
     pub object: ObjectRef,
     pub card: Card,
+}
+
+impl RevealedLibraryCard {
+    /// An observation-only handle for a revealed face. It cannot identify a target or action.
+    pub const FACE_ONLY: ObjectRef = ObjectRef {
+        card: CardId::MAX,
+        generation: 0,
+    };
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -59,13 +68,17 @@ pub(super) struct ExploreSequence {
     /// Frozen number of equivalent scry replacements left for this event.
     scries: Option<usize>,
     pub(super) choice: Option<ExploreChoiceView>,
+    face_only: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct ExploreState {
     pub sources: Vec<CardId>,
     pub known_top: [Option<ObjectRef>; 2],
+    /// The top is remembered only because a continuous reveal originally showed its face.
+    pub known_continuous_top: [bool; 2],
     pub last: Option<ExploreEventView>,
+    last_face_only: bool,
     pub(super) sequence: u64,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -100,13 +113,51 @@ impl Game {
     fn forget_public_library_top(&mut self, p: Player) {
         if let Some(d) = &mut self.state.explore_data {
             d.known_top[p.index()] = None;
+            d.known_continuous_top[p.index()] = false;
         }
     }
     pub(super) fn remember_library_top(&mut self, p: Player, object: ObjectRef) {
         assert_eq!(self.top_library_card(p), Some(object.card));
         assert_eq!(self.object_ref(object.card), object);
-        self.explore_data().known_top[p.index()] = Some(object);
+        let face_only = self.has_continuous_top_face(p, object);
+        let knowledge = self.explore_data();
+        knowledge.known_top[p.index()] = Some(object);
+        knowledge.known_continuous_top[p.index()] = face_only;
     }
+    pub(super) fn observe_last_explore(&self, viewer: Player) -> Option<ExploreEventView> {
+        let data = self.state.explore_data.as_ref()?;
+        let mut event = data.last.clone()?;
+        if data.last_face_only
+            && let Some(revealed) = &mut event.revealed
+            && !self.may_see_library_top_reference(
+                viewer,
+                event.explorer.controller,
+                revealed.object,
+            )
+        {
+            if event.destination == Some(Zone::Library) && event.result == Some(revealed.object) {
+                event.result = Some(RevealedLibraryCard::FACE_ONLY);
+            }
+            revealed.object = RevealedLibraryCard::FACE_ONLY;
+        }
+        Some(event)
+    }
+
+    pub(super) fn observe_explore_choice(&self, viewer: Player) -> Option<ExploreChoiceView> {
+        let sequence = self.state.resolving.as_ref()?.explore.as_ref()?;
+        let mut choice = sequence.choice.clone()?;
+        if sequence.face_only
+            && !self.may_see_library_top_reference(
+                viewer,
+                choice.explorer.controller,
+                choice.revealed.object,
+            )
+        {
+            choice.revealed.object = RevealedLibraryCard::FACE_ONLY;
+        }
+        Some(choice)
+    }
+
     pub(super) fn register_explore_source(&mut self, id: CardId) {
         let d = self.explore_data();
         if !d.sources.contains(&id) {
@@ -121,7 +172,15 @@ impl Game {
         result: Option<ObjectRef>,
         counter_added: bool,
     ) {
+        let face_only = revealed.is_some()
+            && self
+                .state
+                .resolving
+                .as_ref()
+                .and_then(|resolution| resolution.explore.as_ref())
+                .is_some_and(|sequence| sequence.face_only);
         let data = self.explore_data();
+        data.last_face_only = face_only;
         data.sequence = data
             .sequence
             .checked_add(1)
@@ -183,6 +242,7 @@ impl Game {
                 remaining: amount,
                 scries: None,
                 choice: None,
+                face_only: false,
             }));
         }
     }
@@ -329,6 +389,15 @@ impl Game {
             card: self.state.objects[id as usize].card,
         });
         if let Some(card) = revealed {
+            let face_only = self.has_continuous_top_face(player, card.object);
+            self.state
+                .resolving
+                .as_mut()
+                .unwrap()
+                .explore
+                .as_mut()
+                .unwrap()
+                .face_only = face_only;
             self.remember_library_top(player, card.object);
             if card.card.is_land() {
                 let movement = self.move_object(card.object.card, Zone::Hand);

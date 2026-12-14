@@ -307,11 +307,15 @@ fn snoop_reveals_all_top_cards_but_only_casts_and_borrows_from_goblins() {
     let snoop = candidate(&mut game, player, "Conspicuous Snoop", Zone::Battlefield);
     let source = game.object_ref(snoop);
     for viewer in [player, player.other()] {
+        let seen = game.observe(viewer).known_library_top[player.index()].unwrap();
+        assert_eq!(seen.card, game.object_view(donor).card);
         assert_eq!(
-            game.observe(viewer).known_library_top[player.index()]
-                .unwrap()
-                .object,
-            game.object_ref(donor)
+            seen.object,
+            if viewer == player {
+                game.object_ref(donor)
+            } else {
+                RevealedLibraryCard::FACE_ONLY
+            }
         );
     }
     let mut borrowed = game.clone();
@@ -341,11 +345,10 @@ fn snoop_reveals_all_top_cards_but_only_casts_and_borrows_from_goblins() {
     finish_announcement(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(donor).zone, Zone::Battlefield);
+    let seen = game.observe(player.other()).known_library_top[player.index()].unwrap();
     assert_eq!(
-        game.observe(player.other()).known_library_top[player.index()]
-            .unwrap()
-            .object,
-        game.object_ref(after)
+        (seen.object, seen.card),
+        (RevealedLibraryCard::FACE_ONLY, game.object_view(after).card)
     );
     assert!(
         game.observe(player)

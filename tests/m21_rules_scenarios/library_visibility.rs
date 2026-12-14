@@ -23,6 +23,12 @@ fn known_top(game: &Game, viewer: Player, owner: Player) -> Option<ObjectRef> {
     game.observe(viewer).known_library_top[owner.index()].map(|card| card.object)
 }
 
+fn assert_face_only(game: &Game, viewer: Player, owner: Player, card: CardId) {
+    let seen = game.observe(viewer).known_library_top[owner.index()].unwrap();
+    assert_eq!(seen.object, RevealedLibraryCard::FACE_ONLY);
+    assert_eq!(seen.card, game.object_view(card).card);
+}
+
 fn witness_top_then_remove_source(game: &mut Game, player: Player, top: CardId) {
     let opponent = player.other();
     let snoop = spawn(
@@ -31,19 +37,13 @@ fn witness_top_then_remove_source(game: &mut Game, player: Player, top: CardId) 
         Card::from_name("Conspicuous Snoop").unwrap(),
         Zone::Battlefield,
     );
-    assert_eq!(
-        known_top(game, opponent, player),
-        Some(game.object_ref(top))
-    );
+    assert_face_only(game, opponent, player, top);
     act(game, Action::Pass);
     let removal = put(game, opponent, "Shock", Zone::Hand);
     cast(game, removal, Some(Target::Card(snoop)));
     settle(game);
     assert_eq!(game.object_view(snoop).zone, Zone::Graveyard);
-    assert_eq!(
-        known_top(game, opponent, player),
-        Some(game.object_ref(top))
-    );
+    assert_face_only(game, opponent, player, top);
 }
 
 #[test]
@@ -280,10 +280,7 @@ fn a_live_reveal_shows_each_separate_draw_and_only_the_original_top_of_a_batch()
         "Lier, Disciple of the Drowned",
         Zone::Battlefield,
     );
-    assert_eq!(
-        known_top(&root, opponent, player),
-        Some(root.object_ref(top))
-    );
+    assert_face_only(&root, opponent, player, top);
 
     for simultaneous in [false, true] {
         let mut game = root.clone();
@@ -339,10 +336,7 @@ fn a_live_reveal_shows_each_separate_draw_and_only_the_original_top_of_a_batch()
             }
         );
         let next = if simultaneous { fourth } else { third };
-        assert_eq!(
-            known_top(&game, opponent, player),
-            Some(game.object_ref(next))
-        );
+        assert_face_only(&game, opponent, player, next);
         assert_eq!(game.object_view(provider).zone, Zone::Battlefield);
         assert_eq!(
             game.state.players[player.index()].cards_drawn_this_turn,
@@ -361,10 +355,7 @@ fn a_live_top_reveal_does_not_disclose_which_card_a_private_pick_took() {
     let [fourth, third, second, top] = ["Swamp", "Island", "Mountain", "Plains"]
         .map(|name| put(&mut root, player, name, Zone::Library));
     spawn(&mut root, player, snoop, Zone::Battlefield);
-    assert_eq!(
-        known_top(&root, opponent, player),
-        Some(root.object_ref(top))
-    );
+    assert_face_only(&root, opponent, player, top);
     let spell = put(&mut root, player, "See the Truth", Zone::Hand);
     cast(&mut root, spell, None);
     act(&mut root, Action::Pass);
@@ -416,10 +407,7 @@ fn a_live_top_reveal_does_not_disclose_which_card_a_private_pick_took() {
         settle(&mut game);
         assert_eq!(game.object_view(chosen).zone, Zone::Hand);
         assert_eq!(game.object_view(unchosen).zone, Zone::Library);
-        assert_eq!(
-            known_top(&game, opponent, player),
-            Some(game.object_ref(fourth))
-        );
+        assert_face_only(&game, opponent, player, fourth);
     }
 }
 
@@ -446,20 +434,14 @@ fn a_freshly_revealed_singleton_makes_only_the_previously_witnessed_pick_known()
         } else {
             (lower, plains)
         };
-        assert_eq!(
-            known_top(&game, opponent, player),
-            Some(game.object_ref(plains))
-        );
+        assert_face_only(&game, opponent, player, plains);
         if !live {
             act(&mut game, Action::Pass);
             let removal = put(&mut game, opponent, "Shock", Zone::Hand);
             cast(&mut game, removal, Some(Target::Card(provider)));
             settle(&mut game);
             assert_eq!(game.object_view(provider).zone, Zone::Graveyard);
-            assert_eq!(
-                known_top(&game, opponent, player),
-                Some(game.object_ref(plains))
-            );
+            assert_face_only(&game, opponent, player, plains);
         }
         let spell = put(&mut game, player, "See the Truth", Zone::Hand);
         cast(&mut game, spell, None);
@@ -495,13 +477,118 @@ fn a_freshly_revealed_singleton_makes_only_the_previously_witnessed_pick_known()
                 .contains(&game.object_ref(chosen)),
             live && pick_top && lower_name != "Plains",
         );
-        assert_eq!(
-            known_top(&game, opponent, player),
-            live.then(|| game.object_ref(remaining)),
-        );
-        if lower_name == "Plains" {
-            let revealed = game.observe(opponent).known_library_top[player.index()].unwrap();
-            assert_eq!(revealed.card, Card::Plains);
+        if live {
+            assert_face_only(&game, opponent, player, remaining);
+            assert_eq!(
+                known_top(&game, player, player),
+                Some(game.object_ref(remaining))
+            );
+        } else {
+            assert_eq!(known_top(&game, opponent, player), None);
         }
+    }
+}
+
+#[test]
+fn continuous_and_explicit_reveals_cannot_link_a_later_draw_to_either_private_pick() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let snoop = Card::from_name("Conspicuous Snoop").unwrap();
+    let _rules = fixture_rules::activate(&[(snoop, &CONTINUOUS_REVEAL)]);
+    let mut root = scenario(player);
+    empty_library(&mut root, player);
+    let lower = put(&mut root, player, "Shock", Zone::Library);
+    let top = put(&mut root, player, "Shock", Zone::Library);
+    spawn(&mut root, player, snoop, Zone::Battlefield);
+    assert_face_only(&root, opponent, player, top);
+    assert_eq!(known_top(&root, player, player), Some(root.object_ref(top)));
+
+    let track = put(&mut root, player, "Track Down", Zone::Hand);
+    cast(&mut root, track, None);
+    act(&mut root, Action::Pass);
+    act(&mut root, Action::Pass);
+    for card in [top, lower] {
+        act(
+            &mut root,
+            Action::ArrangeLibrary {
+                card,
+                destination: LibraryDestination::Top,
+            },
+        );
+    }
+    settle(&mut root);
+    let before = root.observe(opponent).last_library_reveal.unwrap();
+    assert_eq!(before.revealed.card, Card::Shock);
+    assert_eq!(before.revealed.object, RevealedLibraryCard::FACE_ONLY);
+    assert!(before.drawn.is_none());
+    assert_eq!(
+        root.observe(player)
+            .last_library_reveal
+            .unwrap()
+            .revealed
+            .object,
+        root.object_ref(top)
+    );
+
+    let truth = put(&mut root, player, "See the Truth", Zone::Hand);
+    cast(&mut root, truth, None);
+    act(&mut root, Action::Pass);
+    act(&mut root, Action::Pass);
+    let mut other_pick = None;
+    for (chosen, unchosen) in [(top, lower), (lower, top)] {
+        let mut game = root.clone();
+        act(&mut game, Action::SelectLibrary { card: chosen });
+        act(&mut game, Action::FinishLibrarySelection);
+        let bottom = Action::OrderLibraryBottom { card: unchosen };
+        let mut indexed = game.clone();
+        let index = indexed
+            .legal_actions()
+            .iter()
+            .position(|action| *action == bottom)
+            .unwrap();
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
+        act(&mut game, bottom);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        settle(&mut game);
+
+        let view = game.observe(opponent);
+        assert!(view.known_hand.is_empty());
+        let serialized = serde_json::to_value(view).unwrap();
+        if let Some(other) = &other_pick {
+            assert_eq!(&serialized, other);
+        } else {
+            other_pick = Some(serialized);
+        }
+        assert_face_only(&game, opponent, player, unchosen);
+        let mut authorized = game.clone();
+        authorized.state.players[opponent.index()].opposing_library_top_play = true;
+        assert_eq!(
+            known_top(&authorized, opponent, player),
+            Some(game.object_ref(unchosen))
+        );
+
+        let draw = put(&mut game, player, "Revitalize", Zone::Hand);
+        cast(&mut game, draw, None);
+        settle(&mut game);
+        assert_eq!(game.hand_count(player), 2);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+        assert!(known_top(&game, opponent, player).is_none());
+        let view = game.observe(opponent);
+        assert_eq!(
+            view.last_library_reveal.unwrap().revealed.object,
+            RevealedLibraryCard::FACE_ONLY
+        );
+        assert_eq!(view.known_hand, [game.object_ref(unchosen)]);
+        assert_eq!(
+            view.objects
+                .iter()
+                .find(|object| object.id == unchosen)
+                .unwrap()
+                .card,
+            Card::Shock
+        );
+        assert!(view.objects.iter().all(|object| object.id != chosen));
     }
 }

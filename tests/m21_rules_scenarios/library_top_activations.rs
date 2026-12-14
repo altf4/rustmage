@@ -75,6 +75,12 @@ const DONOR: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+fn assert_face_only(game: &Game, viewer: Player, owner: Player, card: CardId) {
+    let seen = game.observe(viewer).known_library_top[owner.index()].unwrap();
+    assert_eq!(seen.object, RevealedLibraryCard::FACE_ONLY);
+    assert_eq!(seen.card, game.object_view(card).card);
+}
+
 fn inherited(game: &Game, source: CardId, ability: u16) -> InheritedAbilityView {
     game.observe(Player::P0)
         .inherited_abilities
@@ -108,10 +114,14 @@ fn revealed_kindred_top_supplies_activated_abilities_to_the_exact_recipient() {
     game.state.players[player.index()].mana = [0; 6];
     for viewer in [player, player.other()] {
         let seen = game.observe(viewer);
-        assert_eq!(
-            seen.known_library_top[player.index()].unwrap().object,
-            game.object_ref(top)
-        );
+        if viewer == player {
+            assert_eq!(
+                seen.known_library_top[player.index()].unwrap().object,
+                game.object_ref(top)
+            );
+        } else {
+            assert_face_only(&game, viewer, player, top);
+        }
         assert!(seen.known_library_top[player.other().index()].is_some());
         assert!(
             seen.inherited_abilities
@@ -194,13 +204,7 @@ fn casting_the_top_uses_neither_the_departing_nor_the_deferred_replacement_donor
     }));
     pay(&mut game);
     assert_eq!(inherited(&game, source, 0).donor.card, replacement);
-    assert_eq!(
-        game.observe(player.other()).known_library_top[player.index()]
-            .unwrap()
-            .object
-            .card,
-        replacement
-    );
+    assert_face_only(&game, player.other(), player, replacement);
 }
 
 #[test]
@@ -314,12 +318,7 @@ fn below_top_placement_preserves_the_exact_used_exhaust_ability() {
 
     assert_eq!(game.state.players[player.index()].library[0], bottom);
     assert_eq!(inherited(&game, source, 0), used);
-    assert_eq!(
-        game.observe(player.other()).known_library_top[player.index()]
-            .unwrap()
-            .object,
-        used.donor
-    );
+    assert_face_only(&game, player.other(), player, used.donor.card);
     reject(&mut game, exhaust);
 }
 
@@ -356,14 +355,13 @@ fn losing_the_only_revealer_keeps_both_players_knowledge_until_hidden_reordering
     let rollover = game.object_ref(top);
     assert_ne!(rollover, prior);
     assert!(game.observe(player).inherited_abilities.is_empty());
-    for viewer in [player, player.other()] {
-        assert_eq!(
-            game.observe(viewer).known_library_top[player.index()]
-                .unwrap()
-                .object,
-            rollover
-        );
-    }
+    assert_eq!(
+        game.observe(player).known_library_top[player.index()]
+            .unwrap()
+            .object,
+        rollover
+    );
+    assert_face_only(&game, player.other(), player, top);
 
     let mut shuffled = game.clone();
     cast(&mut shuffled, shuffle, None);
@@ -398,12 +396,7 @@ fn blinking_a_revealer_rolls_the_donor_only_when_all_public_reveal_stops() {
         assert_eq!(current.donor.card, top);
         assert_eq!(current.donor, game.object_ref(top));
         assert_eq!(current.donor == prior.donor, has_second_provider);
-        assert_eq!(
-            game.observe(player.other()).known_library_top[player.index()]
-                .unwrap()
-                .object,
-            current.donor
-        );
+        assert_face_only(&game, player.other(), player, top);
     }
 }
 
@@ -449,12 +442,7 @@ fn keeping_a_revealed_scry_card_preserves_exhaust_until_that_card_is_bottomed() 
     assert_eq!(inherited(&kept, source, 0), used);
     assert_eq!(kept.object_ref(top), used.donor);
     reject(&mut kept, exhaust);
-    assert_eq!(
-        kept.observe(player.other()).known_library_top[player.index()]
-            .unwrap()
-            .object,
-        used.donor
-    );
+    assert_face_only(&kept, player.other(), player, used.donor.card);
 
     act(
         &mut game,
@@ -521,12 +509,7 @@ fn a_phased_out_revealer_resumes_revealing_after_it_phases_in() {
         inherited(&game, snoop, 0).donor,
         game.object_ref(after_phased_draw)
     );
-    assert_eq!(
-        game.observe(opponent).known_library_top[player.index()]
-            .unwrap()
-            .object,
-        game.object_ref(after_phased_draw)
-    );
+    assert_face_only(&game, opponent, player, after_phased_draw);
 
     act(&mut game, Action::Pass);
     act(&mut game, Action::Pass);
@@ -536,10 +519,7 @@ fn a_phased_out_revealer_resumes_revealing_after_it_phases_in() {
         seen.known_hand
             .contains(&game.object_ref(after_phased_draw))
     );
-    assert_eq!(
-        seen.known_library_top[player.index()].unwrap().object,
-        game.object_ref(after_return_draw)
-    );
+    assert_face_only(&game, opponent, player, after_return_draw);
     assert_eq!(
         inherited(&game, snoop, 0).donor,
         game.object_ref(after_return_draw)
@@ -560,12 +540,7 @@ fn a_private_two_card_scry_conceals_either_order_of_a_previously_public_top() {
 
     cast(&mut game, remove, Some(Target::Card(snoop)));
     settle(&mut game);
-    assert_eq!(
-        game.observe(opponent).known_library_top[player.index()]
-            .unwrap()
-            .object,
-        game.object_ref(prior_top)
-    );
+    assert_face_only(&game, opponent, player, prior_top);
     game.remember_private_library_top(player, opponent, game.object_ref(prior_top));
     cast(&mut game, librarian, None);
     act(&mut game, Action::Pass);
@@ -696,13 +671,7 @@ fn public_surveil_departures_preserve_the_deducible_top_and_draw() {
 
         cast(&mut game, remove, Some(Target::Card(snoop)));
         settle(&mut game);
-        let known = game.object_ref(top);
-        assert_eq!(
-            game.observe(opponent).known_library_top[player.index()]
-                .unwrap()
-                .object,
-            known
-        );
+        assert_face_only(&game, opponent, player, top);
 
         cast(&mut game, maverick, None);
         for _ in 0..4 {
@@ -738,7 +707,7 @@ fn public_surveil_departures_preserve_the_deducible_top_and_draw() {
         );
         assert_eq!(
             game.observe(opponent).known_library_top[player.index()].map(|top| top.object),
-            (!prevented).then_some(known)
+            (!prevented).then_some(RevealedLibraryCard::FACE_ONLY)
         );
         cast(&mut game, draw, None);
         settle(&mut game);
@@ -845,14 +814,14 @@ fn a_no_match_transformation_shuffle_replaces_old_top_knowledge() {
         let known = game.object_ref(top);
         assert_eq!(
             game.observe(opponent).known_library_top[player.index()].map(|top| top.object),
-            witnessed_before.then_some(known)
+            witnessed_before.then_some(RevealedLibraryCard::FACE_ONLY)
         );
         if singleton {
             let mut generic = game.clone();
             generic.shuffle_library_cards(player);
             assert_eq!(
                 generic.observe(opponent).known_library_top[player.index()].map(|top| top.object),
-                witnessed_before.then_some(known)
+                witnessed_before.then_some(RevealedLibraryCard::FACE_ONLY)
             );
         }
 
@@ -881,14 +850,16 @@ fn a_no_match_transformation_shuffle_replaces_old_top_knowledge() {
             .map(|top| game.object_ref(top));
         assert_eq!(
             seen,
-            if continuous || singleton {
+            if continuous || (singleton && witnessed_before) {
+                Some(RevealedLibraryCard::FACE_ONLY)
+            } else if singleton {
                 actual
             } else {
                 None
             }
         );
         if singleton {
-            assert_eq!(seen, Some(known));
+            assert_eq!(actual, Some(known));
             let draw = spawn(&mut game, player, draw, Zone::Hand);
             cast(&mut game, draw, None);
             settle(&mut game);
@@ -949,11 +920,58 @@ fn feldons_cane_keeps_a_singleton_donors_used_exhaust_when_its_graveyard_is_empt
 
     assert_eq!(game.state.players[player.index()].library.as_slice(), [top]);
     assert_eq!(inherited(&game, snoop, 0), used);
-    assert_eq!(
-        game.observe(player.other()).known_library_top[player.index()]
-            .unwrap()
-            .object,
-        used.donor
-    );
+    assert_face_only(&game, player.other(), player, used.donor.card);
     reject(&mut game, exhaust);
+}
+
+#[test]
+fn a_spectator_cannot_trace_duplicate_goblins_through_inherited_ability_slots() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP)]);
+    let mut root = scenario(player);
+    while let Some(card) = root.top_library_card(player) {
+        root.move_object(card, Zone::Exile);
+    }
+    let lower = put(&mut root, player, "Greasewrench Goblin", Zone::Library);
+    let top = put(&mut root, player, "Greasewrench Goblin", Zone::Library);
+    let source = spawn(&mut root, player, Card::GoblinPiker, Zone::Battlefield);
+    let exact = inherited(&root, source, 0);
+    assert_eq!(exact.donor, root.object_ref(top));
+    let spectator = root.observe(opponent).inherited_abilities;
+    assert!(!spectator.is_empty());
+    assert!(spectator.iter().all(|row| {
+        row.source == root.object_ref(source)
+            && row.donor == RevealedLibraryCard::FACE_ONLY
+            && row.slot == 0
+    }));
+
+    let spell = put(&mut root, player, "See the Truth", Zone::Hand);
+    cast(&mut root, spell, None);
+    act(&mut root, Action::Pass);
+    act(&mut root, Action::Pass);
+    let mut public = None;
+    for (chosen, remaining) in [(top, lower), (lower, top)] {
+        let mut game = root.clone();
+        act(&mut game, Action::SelectLibrary { card: chosen });
+        act(&mut game, Action::FinishLibrarySelection);
+        act(&mut game, Action::OrderLibraryBottom { card: remaining });
+        settle(&mut game);
+        let actual = inherited(&game, source, 0);
+        assert_eq!(actual.donor, game.object_ref(remaining));
+        assert!(game.legal_actions().contains(&announce_ability(actual)));
+
+        let view = game.observe(opponent);
+        assert!(
+            view.inherited_abilities
+                .iter()
+                .all(|row| { row.donor == RevealedLibraryCard::FACE_ONLY && row.slot == 0 })
+        );
+        let observation = serde_json::to_value(view).unwrap();
+        if let Some(other) = &public {
+            assert_eq!(&observation, other);
+        } else {
+            public = Some(observation);
+        }
+    }
 }

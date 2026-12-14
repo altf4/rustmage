@@ -320,16 +320,18 @@ pub(super) fn descriptor<W: CharacteristicWorld + ?Sized>(
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct InheritedAbilityView {
     pub source: ObjectRef,
+    /// May be the face-only observation handle for a library donor.
     pub donor: ObjectRef,
     pub definition: Card,
     pub ability: u16,
+    /// Spectators of a face-only donor see zero in place of the actionable slot.
     pub slot: u64,
     pub used: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn inherited_ability_views(&self) -> Vec<InheritedAbilityView> {
+    pub(super) fn inherited_ability_views(&self, viewer: Player) -> Vec<InheritedAbilityView> {
         if !has_provider(self) {
             return Vec::new();
         }
@@ -338,13 +340,22 @@ impl Game {
             .objects
             .into_iter()
             .flat_map(|object| object.inherited)
-            .map(|ability| InheritedAbilityView {
-                source: ability.source,
-                donor: ability.donor,
-                definition: ability.definition,
-                ability: ability.ability,
-                slot: ability.slot,
-                used: ability.used,
+            .map(|ability| {
+                let donor = &self.state.objects[ability.donor.card as usize];
+                let private = donor.zone == Zone::Library
+                    && self.library_top_reference_is_private(viewer, donor.owner, ability.donor);
+                InheritedAbilityView {
+                    source: ability.source,
+                    donor: if private {
+                        RevealedLibraryCard::FACE_ONLY
+                    } else {
+                        ability.donor
+                    },
+                    definition: ability.definition,
+                    ability: ability.ability,
+                    slot: if private { 0 } else { ability.slot },
+                    used: ability.used,
+                }
             })
             .collect()
     }
