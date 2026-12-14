@@ -1901,6 +1901,7 @@ impl Game {
             | EffectChoiceKind::SacrificeCreatureCost { .. }
             | EffectChoiceKind::SacrificeCombatDamageDealer
             | EffectChoiceKind::SacrificeSelection
+            | EffectChoiceKind::SacrificeAndCount
             | EffectChoiceKind::SacrificeSelectionForPower
             | EffectChoiceKind::SacrificeExceptAttackingAttachment
             | EffectChoiceKind::SacrificeExceptSourceAttachment

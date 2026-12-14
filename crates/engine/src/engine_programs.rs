@@ -7240,21 +7240,13 @@ impl Game {
                         .push((item.controller, source));
                 }
                 Instruction::SacrificeAndCount { filter, amount } => {
-                    let amount = self
-                        .item_amount(amount, &item)
-                        .min(self.state.objects.len() as u128);
-                    self.state.resolving.as_mut().unwrap().moved_count = Some(0);
-                    let amount = u32::try_from(amount).capacity("sacrifice count exhausted");
-                    if amount != 0
-                        && self.start_effect_choice(
-                            &item,
-                            EffectChoiceKind::SacrificeAndCount,
-                            PlayerSet::Controller,
-                            filter,
-                            amount,
-                            None,
-                        )
-                    {
+                    if self.start_scaled_sacrifice(
+                        &item,
+                        PlayerSet::Controller,
+                        filter,
+                        amount,
+                        true,
+                    ) {
                         return;
                     }
                 }
@@ -11697,7 +11689,7 @@ impl Game {
                     filter,
                     amount,
                 } => {
-                    if self.start_scaled_sacrifice(&item, players, filter, amount) {
+                    if self.start_scaled_sacrifice(&item, players, filter, amount, false) {
                         return;
                     }
                 }

@@ -1486,19 +1486,17 @@ impl Game {
         players: PlayerSet,
         filter: SacrificeFilter,
         amount: AmountValue,
+        remember_count: bool,
     ) -> bool {
         let count = u32::try_from(self.item_amount(amount, item)).unwrap_or(u32::MAX);
+        let kind = if remember_count {
+            self.state.resolving.as_mut().unwrap().moved_count = Some(0);
+            EffectChoiceKind::SacrificeAndCount
+        } else {
+            EffectChoiceKind::Sacrifice
+        };
         count != 0
-            && self.start_effect_choice_inner(
-                item,
-                EffectChoiceKind::Sacrifice,
-                players,
-                filter,
-                count,
-                None,
-                false,
-                None,
-            )
+            && self.start_effect_choice_inner(item, kind, players, filter, count, None, false, None)
     }
     pub(super) fn start_filtered_hand_entry(
         &mut self,
