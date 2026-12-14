@@ -207,7 +207,7 @@ class ValidatorTests(unittest.TestCase):
             workflow)
         self.assertEqual(len(workflow_limits), 2, 'expected job and validation step deadlines')
         for platform, compile_budget, suite_budget, lint_budget, release_budget, parent_budget in [
-            ('linux', 2100, 900, 600, 900, 5100),
+            ('linux', 2100, 1200, 600, 900, 5400),
             ('darwin', 3300, 1200, 600, 900, 6600),
             ('win32', 6000, 1800, 1500, 1800, 11700),
         ]:

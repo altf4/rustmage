@@ -118,7 +118,7 @@ def main(argv=None):
     parser.add_argument('--retire-native-binaries', action='store_true',
                         help='build/run/remove native test executables in bounded batches')
     parser.add_argument('--timeout', type=float,
-                        default=11700 if windows else 6600 if sys.platform == 'darwin' else 5100,
+                        default=11700 if windows else 6600 if sys.platform == 'darwin' else 5400,
                         help='total wall-clock budget after acquiring the build slot (default: %(default)s seconds)')
     targets = parser.add_mutually_exclusive_group()
     targets.add_argument('--target-dir', type=Path,
@@ -171,13 +171,15 @@ def main(argv=None):
     # On Linux test-artifact run 49134841581, common targets ran 37% slower
     # than on the previous runner. The complete suite projected about 1,550s.
     # The 180s per-case deadline is independent of the aggregate budget.
-    native_suite_timeout = 900
+    # Local release validation with Zendikar reached 900s after 9,352 passes
+    # while the remaining integration executables were still pending.
+    native_suite_timeout = 1200
     if windows or (sys.platform == 'linux' and args.test_artifacts):
         native_suite_timeout = 1800
-    elif sys.platform == 'darwin':
+    elif sys.platform == 'darwin' and args.test_artifacts:
         # Test-artifact run 49181547537 reached 1,200s in the last three
         # executables. The matching Linux run put that tail at about 34s.
-        native_suite_timeout = 1500 if args.test_artifacts else 1200
+        native_suite_timeout = 1500
     commands = [
         ('source pins', [sys.executable, 'scripts/check_sources.py'], 45),
         ('format', [sys.executable, 'scripts/format_workspace.py', '--check'], 45),
