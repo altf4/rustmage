@@ -4674,6 +4674,12 @@ pub enum Instruction {
     /// Copy the frozen source card after it has left the graveyard as an
     /// activation cost; sacrifice the resulting token at the next end step.
     CreateSourceCopyWithDelayedSacrifice,
+    /// Copy the source using its live or last-known copiable values and set
+    /// the token's copiable starting loyalty.
+    CreateSourceCopyWithStartingLoyalty {
+        loyalty: u64,
+        nonlegendary: bool,
+    },
     /// Copy the exact source tapped and attacking, then put its counters of this kind
     /// on each resulting token. Sacrifice those tokens at the next end step.
     CreateAttackingSourceCopyWithCounters(CounterKind),
@@ -8414,6 +8420,9 @@ pub enum Instruction {
     },
     DrawPowerOfTwoChosenX(PlayerSet),
     Draw(PlayerSet, u16),
+    /// Reveal the controller's exact unreplaced draw and remove loyalty from
+    /// the unchanged source equal to the revealed card's mana value.
+    DrawRevealAndRemoveSourceLoyalty,
     DrawToHandSize {
         players: PlayerSet,
         size: u16,

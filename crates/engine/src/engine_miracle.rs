@@ -57,6 +57,17 @@ enum DrawFollowup {
     Remember,
     RememberObject,
     Discard(u16),
+    RevealAndRemoveSourceLoyalty,
+}
+impl DrawRequest {
+    fn replace_exact_draw(&mut self) {
+        if self
+            .followup
+            .is_some_and(|(_, followup)| followup == DrawFollowup::RevealAndRemoveSourceLoyalty)
+        {
+            self.followup = None;
+        }
+    }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -335,6 +346,13 @@ impl Game {
     pub(super) fn draw_many_recording(&mut self, player: Player, amount: u128, item_id: u64) {
         self.draw_requests(player, amount, Some((item_id, DrawFollowup::Remember)));
     }
+    pub(super) fn draw_reveal_and_remove_source_loyalty(&mut self, item: &SpellView) {
+        self.draw_requests(
+            item.controller,
+            1,
+            Some((item.id, DrawFollowup::RevealAndRemoveSourceLoyalty)),
+        );
+    }
     pub(super) fn draw_then_discard_if_drew(
         &mut self,
         player: Player,
@@ -410,6 +428,9 @@ impl Game {
                     return;
                 }
             }
+            if !additional.is_empty() {
+                request.replace_exact_draw();
+            }
             request.amount = request
                 .amount
                 .checked_add(additional.len() as u128)
@@ -468,6 +489,9 @@ impl Game {
             } else {
                 self.replaced_draw_count_excluding(player, &request.excluded_doublers)
             };
+            if count > 1 {
+                request.replace_exact_draw();
+            }
             let count = count.min(self.library_card_count(player) as u128 + 1);
             for child in 0..count {
                 if let Some(object) = self.draw_one_unreplaced_object(player)
@@ -502,6 +526,24 @@ impl Game {
                             resolving.discards[player.index()] = usize::from(count);
                             // Further draws from this request need no followup.
                             request.followup = None;
+                        }
+                        DrawFollowup::RevealAndRemoveSourceLoyalty => {
+                            let source = resolving.item.source.map(|source| source.object);
+                            self.remember_public_hand(object);
+                            if let Some(source) = source
+                                && self.on_battlefield(source.card)
+                                && self.object_ref(source.card) == source
+                            {
+                                let value = self.state.objects[object.card as usize]
+                                    .card
+                                    .front_face()
+                                    .fixed_mana_value();
+                                let kind = CounterKind::Loyalty;
+                                let amount = value.min(self.counter_count(source.card, kind));
+                                if amount != 0 {
+                                    self.pay_counters(source.card, &Counters::of(kind, amount));
+                                }
+                            }
                         }
                     }
                 }
@@ -601,6 +643,7 @@ impl Game {
             .take()
             .unwrap();
         let mut request = order.request;
+        request.replace_exact_draw();
         if order.doublers.contains(&source) {
             request.amount = 2;
             request.excluded_doublers.push(source);

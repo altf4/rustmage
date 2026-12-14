@@ -11988,6 +11988,19 @@ impl Game {
                         self.stage_temporary_copy_creation(&item, recipe);
                     }
                 }
+                Instruction::CreateSourceCopyWithStartingLoyalty {
+                    loyalty,
+                    nonlegendary,
+                } => {
+                    if let Some(recipe) = self.recipe_for_subject(&item, Subject::Source) {
+                        let mut recipe = recipe.with_exceptions(CopyExceptions {
+                            remove_legendary: nonlegendary,
+                            ..CopyExceptions::NONE
+                        });
+                        recipe.starting_loyalty = Some(loyalty);
+                        self.stage_copy_creation(item.controller, recipe, 1);
+                    }
+                }
                 Instruction::CreateAttackingSourceCopyWithCounters(kind) => {
                     if let Some(recipe) = self.recipe_for_subject(&item, Subject::Source) {
                         self.stage_tapped_attacking_copy(
@@ -16317,6 +16330,9 @@ impl Game {
                         item.id,
                         discard,
                     );
+                }
+                Instruction::DrawRevealAndRemoveSourceLoyalty => {
+                    self.draw_reveal_and_remove_source_loyalty(&item);
                 }
                 Instruction::DrawPowerOfTwoChosenX(set) => {
                     let amount = 1u128.checked_shl(item.x.unwrap_or(0)).unwrap_or(u128::MAX);

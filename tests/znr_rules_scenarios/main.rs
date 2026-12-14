@@ -2,6 +2,7 @@
 mod support;
 
 mod combat;
+mod draw_copy;
 mod kicker_cast;
 mod landfall;
 mod party;
