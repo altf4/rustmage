@@ -310,6 +310,8 @@ pub(super) struct Plan {
     pub shuffle: Option<ZoneShuffle>,
     pub reflexive: Option<(u16, Box<ObjectView>)>,
     pub meld_companion_first: bool,
+    /// An insertion index measured from the bottom of the library.
+    pub library_index: Option<usize>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Plan {
@@ -321,6 +323,7 @@ impl Plan {
             shuffle: None,
             reflexive: None,
             meld_companion_first: false,
+            library_index: None,
         }
     }
 }
@@ -1161,6 +1164,7 @@ impl Game {
                 shuffle: None,
                 reflexive: None,
                 meld_companion_first: false,
+                library_index: None,
             };
         }
         #[cfg(feature = "test-support")]
@@ -1213,6 +1217,7 @@ impl Game {
                 shuffle: None,
                 reflexive: None,
                 meld_companion_first: false,
+                library_index: None,
             };
         }
         let mut choices = Vec::new();
@@ -1292,6 +1297,7 @@ impl Game {
                     shuffle: None,
                     reflexive: None,
                     meld_companion_first: false,
+                    library_index: None,
                 };
             }
             [effect] => *effect,
@@ -1411,6 +1417,7 @@ impl Game {
             prevented: effect == ZoneReplacementKind::Prevent,
             shuffle,
             meld_companion_first: false,
+            library_index: None,
             reflexive: if let ZoneReplacementKind::ExileReflexive { source, ability } = effect {
                 Some((
                     ability,

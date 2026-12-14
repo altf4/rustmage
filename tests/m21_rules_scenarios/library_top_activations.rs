@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const RED: Mana = [0, 0, 0, 1, 0, 0];
@@ -249,4 +249,76 @@ fn continuous_reveal_exposes_each_top_during_a_resolving_draw() {
         assert_eq!(game.object_view(card).zone, Zone::Hand);
         assert!(seen.known_hand.contains(&game.object_ref(card)));
     }
+}
+
+const TOP_OR_BOTTOM: CardRules = CardRules {
+    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::OwnerLibrary]),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn below_top_placement_preserves_the_exact_used_exhaust_ability() {
+    let player = Player::P0;
+    let donor = Card::from_name("Greasewrench Goblin").unwrap();
+    let chooser = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP), (chooser, &TOP_OR_BOTTOM)]);
+    let mut game = scenario(player);
+    let top = spawn(&mut game, player, donor, Zone::Library);
+    let source = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+    let second = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let bottom = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let bury = put(&mut game, player, "Bury in Books", Zone::Hand);
+    let bottom_spell = spawn(&mut game, player, chooser, Zone::Hand);
+
+    let exhaust = announce_ability(inherited(&game, source, 0));
+    act(&mut game, exhaust.clone());
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::DeclineEffectPayment);
+    settle(&mut game);
+    let used = inherited(&game, source, 0);
+    assert!(used.used);
+    assert_eq!(game.counter_count(source, CounterKind::PlusOne), 1);
+
+    cast(&mut game, bury, Some(Target::Card(second)));
+    settle(&mut game);
+    assert_eq!(inherited(&game, source, 0), used);
+    assert_eq!(game.object_ref(top), used.donor);
+    let library = &game.state.players[player.index()].library;
+    assert_eq!(&library[library.len() - 2..], &[second, top]);
+    reject(&mut game, exhaust.clone());
+
+    cast(&mut game, bottom_spell, Some(Target::Card(bottom)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let move_to_bottom = Action::ChooseLibraryDestination {
+        object: game.object_ref(bottom),
+        destination: LibraryDestination::Bottom,
+    };
+    let checkpoint = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == move_to_bottom)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(player, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, move_to_bottom.clone());
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&checkpoint).unwrap();
+    act(&mut indexed, move_to_bottom);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+
+    assert_eq!(game.state.players[player.index()].library[0], bottom);
+    assert_eq!(inherited(&game, source, 0), used);
+    assert_eq!(
+        game.observe(player.other()).known_library_top[player.index()]
+            .unwrap()
+            .object,
+        used.donor
+    );
+    reject(&mut game, exhaust);
 }

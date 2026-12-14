@@ -4701,36 +4701,20 @@ impl Game {
             return;
         }
         self.obscure_private_hand_selection(player);
-        let bottom = choice.kind.payment_kind() == EffectChoiceKind::BottomHand;
-        let prior_top = bottom.then(|| self.public_library_top(player)).flatten();
-        self.forget_library_top(player);
-        let events = self.move_objects_raw(&ids, Zone::Library);
-        if bottom {
-            let library = &mut self.state.players[player.index()].library;
-            let mut moved = 0;
-            for event in events
-                .iter()
-                .rev()
-                .filter(|e| e.moved && e.destination == Zone::Library)
-            {
-                let position = library
-                    .iter()
-                    .position(|&id| id == event.after.card)
-                    .unwrap();
-                let id = library.remove(position);
-                library.insert(0, id);
-                moved += 1;
-            }
+        let events = if choice.kind.payment_kind() == EffectChoiceKind::BottomHand {
+            let events = self.move_objects_to_library_bottom(&ids, false);
             if choice.kind == EffectChoiceKind::BottomHandRememberCount {
+                let moved = events
+                    .iter()
+                    .filter(|event| event.moved && event.destination == Zone::Library)
+                    .count() as u64;
                 self.state.resolving.as_mut().unwrap().moved_count = Some(moved);
             }
-            if let Some(prior) = prior_top
-                && self.top_library_card(player) == Some(prior.card)
-                && self.object_ref(prior.card) == prior
-            {
-                self.remember_library_top(player, prior);
-            }
-        }
+            events
+        } else {
+            self.forget_library_top(player);
+            self.move_objects_raw(&ids, Zone::Library)
+        };
         self.finish_zone_events(&events, &[]);
     }
 

@@ -74,6 +74,7 @@ impl Game {
             false,
             Counters::default(),
             None,
+            None,
             |rules| {
                 rules.rebound = rebound;
                 rules.plot = plot;

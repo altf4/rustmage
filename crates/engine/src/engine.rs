@@ -4387,6 +4387,7 @@ struct ZoneObservers {
 enum BatchMoveCause {
     Ordinary,
     Discard(Option<Player>),
+    PutOnLibraryBottom { first_highest: bool },
 }
 
 /// A single zone transition with the departing object's last-known characteristics.
@@ -9797,9 +9798,6 @@ impl Game {
                 self.next_mulligan(actor);
             }
             Action::Bottom { card } => {
-                self.move_object(card, Zone::Library);
-                // move_object appends at the top; bottom ordering is this choice's rule.
-                self.state.players[actor.index()].library.pop();
                 // Chosen first is put lowest. Subsequent choices go above prior ones.
                 let already_bottomed = match self.state.pending {
                     Pending::Bottom { remaining, .. } => {
@@ -9807,9 +9805,7 @@ impl Game {
                     }
                     _ => unreachable!(),
                 } as usize;
-                self.state.players[actor.index()]
-                    .library
-                    .insert(already_bottomed, card);
+                self.move_object_to_library_at(card, Some(already_bottomed));
                 if let Pending::Bottom { remaining, .. } = &mut self.state.pending {
                     *remaining -= 1;
                     if *remaining == 0 {
@@ -12185,6 +12181,16 @@ impl Game {
             .filter(|&&id| self.state.objects[id as usize].is_card())
             .count()
     }
+    fn library_card_position(&self, p: Player, from_top: usize) -> Option<usize> {
+        self.state.players[p.index()]
+            .library
+            .iter()
+            .enumerate()
+            .rev()
+            .filter(|&(_, &id)| self.state.objects[id as usize].is_card())
+            .nth(from_top)
+            .map(|(index, _)| index)
+    }
     fn top_library_card(&self, p: Player) -> Option<CardId> {
         self.state.players[p.index()]
             .library
@@ -12250,8 +12256,7 @@ impl Game {
         self.characteristic_query().object_view(id)
     }
 
-    /// All real zone changes go through here. The library's default insertion is
-    /// its top; effects that specify ordering reposition after the transition.
+    /// Move an object to a zone, placing cards on top by default in the library.
     /// The returned event is owned so later trigger processing can retain LKI.
     fn move_object(&mut self, id: CardId, destination: Zone) -> ZoneChange {
         self.refresh_enduring_stories();
@@ -12267,6 +12272,24 @@ impl Game {
         event
     }
 
+    fn move_object_to_library_at(&mut self, id: CardId, index: Option<usize>) -> ZoneChange {
+        self.refresh_enduring_stories();
+        let before = self.object_view(id);
+        let control_watch = self.freeze_control_watch();
+        let event = self.transition_object_configured(
+            before,
+            Zone::Library,
+            false,
+            Counters::default(),
+            None,
+            index,
+            |_| {},
+        );
+        self.refresh_controllers_after(Some(control_watch));
+        self.finish_zone_events(std::slice::from_ref(&event), &[]);
+        event
+    }
+
     fn move_object_as_exile_cost(&mut self, id: CardId, payer: Player) -> ZoneChange {
         self.refresh_enduring_stories();
         let before = self.object_view(id);
@@ -12276,6 +12299,7 @@ impl Game {
             Zone::Exile,
             false,
             Counters::default(),
+            None,
             None,
             |rules| rules.meld_exiler = Some(payer),
         );
@@ -12629,6 +12653,20 @@ impl Game {
         self.move_objects_raw_configured(ids, destination, positions, BatchMoveCause::Ordinary)
     }
 
+    /// Commit all arrivals at the bottom in the order specified for this batch.
+    fn move_objects_to_library_bottom(
+        &mut self,
+        ids: &[CardId],
+        first_highest: bool,
+    ) -> Vec<ZoneChange> {
+        self.move_objects_raw_configured(
+            ids,
+            Zone::Library,
+            None,
+            BatchMoveCause::PutOnLibraryBottom { first_highest },
+        )
+    }
+
     pub(super) fn move_discard_batch_raw(
         &mut self,
         ids: &[CardId],
@@ -12713,7 +12751,9 @@ impl Game {
                 let view = self.object_view(id);
                 let counters = self.pre_entry_counters(&view, destination);
                 let rules = match cause {
-                    BatchMoveCause::Ordinary => self.freeze_zone_rules(&view, destination, None),
+                    BatchMoveCause::Ordinary | BatchMoveCause::PutOnLibraryBottom { .. } => {
+                        self.freeze_zone_rules(&view, destination, None)
+                    }
                     BatchMoveCause::Discard(cause) => self.freeze_discard_rules(&view, cause),
                 };
                 let tapped = destination == Zone::Battlefield && self.enters_tapped(id);
@@ -12745,11 +12785,16 @@ impl Game {
             })
             .flatten();
         let control_watch = self.freeze_control_watch();
+        let mut library_bottom = [0; 2];
         let events = planned
             .into_iter()
             .map(
-                |(before, plan, (tapped, counters, establishes_day, entry_emblem))| {
-                    self.commit_planned_zone_move(
+                |(before, mut plan, (tapped, counters, establishes_day, entry_emblem))| {
+                    let bottom = &mut library_bottom[before.owner.index()];
+                    if matches!(cause, BatchMoveCause::PutOnLibraryBottom { .. }) {
+                        plan.library_index = Some(*bottom);
+                    }
+                    let event = self.commit_planned_zone_move(
                         before,
                         plan,
                         tapped,
@@ -12764,7 +12809,19 @@ impl Game {
                             battlefield_departure: battlefield_departure.clone(),
                             returned_hand: returned_hand_observers.clone(),
                         },
-                    )
+                    );
+                    if matches!(
+                        cause,
+                        BatchMoveCause::PutOnLibraryBottom {
+                            first_highest: false
+                        }
+                    ) && event.moved
+                        && event.was_card
+                        && event.destination == Zone::Library
+                    {
+                        *bottom += event.objects_after().count();
+                    }
+                    event
                 },
             )
             .collect();
@@ -13109,6 +13166,7 @@ impl Game {
             tapped,
             counters,
             entry_controller,
+            None,
             |rules| rules.shuffle_spell = shuffle_instead_of_graveyard,
         )
     }
@@ -13134,6 +13192,7 @@ impl Game {
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn transition_object_configured(
         &mut self,
         before: ObjectView,
@@ -13141,13 +13200,15 @@ impl Game {
         tapped: bool,
         counters: Counters,
         entry_controller: Option<Player>,
+        library_index: Option<usize>,
         configure: impl FnOnce(&mut zone_replacements::FrozenRules),
     ) -> ZoneChange {
         self.capture_event_object_facts(std::iter::once(&before));
         self.capture_source_quantities(std::iter::once(&before));
         let mut rules = self.freeze_zone_rules(&before, destination, None);
         configure(&mut rules);
-        let plan = self.plan_zone_move(&before, destination, rules);
+        let mut plan = self.plan_zone_move(&before, destination, rules);
+        plan.library_index = library_index;
         let returned_hand_observers =
             if before.zone == Zone::Battlefield && destination == Zone::Hand {
                 self.freeze_returned_hand_observers()
@@ -13527,11 +13588,16 @@ impl Game {
             self.forget_graveyard_cast_permission(before.reference);
             self.forget_embalm(before.reference);
         }
-        let library_bottom =
-            plan.completion == Some(zone_replacements::ZoneMoveCompletion::LibraryBottom);
-        let enters_library = destination == Zone::Library && was_card;
-        let changes_library_top =
-            enters_library && (!library_bottom || self.top_library_card(before.owner).is_none());
+        let library_index = plan.library_index.or_else(|| {
+            (plan.completion == Some(zone_replacements::ZoneMoveCompletion::LibraryBottom))
+                .then_some(0)
+        });
+        let changes_library_top = destination == Zone::Library
+            && was_card
+            && library_index.is_none_or(|index| {
+                self.library_card_position(before.owner, 0)
+                    .is_none_or(|top| index > top)
+            });
         let revealed_top = before.zone == Zone::Library
             && self.public_library_top(before.owner) == Some(before.reference);
         if (before.zone == Zone::Library && self.top_library_card(before.owner) == Some(id))
@@ -13809,14 +13875,19 @@ impl Game {
         // Preserve the zone order of physical cards and transient spell/card
         // copies until state-based cleanup. Card-only library operations filter
         // copies; tokens do not enter this ordered index.
-        if destination == Zone::Library && !obj.is_token() {
+        let library_insertion = if destination == Zone::Library && !obj.is_token() {
             let library = &mut self.state.players[obj.owner.index()].library;
-            if library_bottom {
-                library.insert(0, id);
+            if let Some(index) = library_index.filter(|_| was_card) {
+                library.insert(index, id);
+                Some(index)
             } else {
+                let index = library.len();
                 library.push(id);
+                Some(index)
             }
-        }
+        } else {
+            None
+        };
         let entry_identity = (obj.controller, obj.card);
         if let Some(row) = disguised_spell
             && destination == Zone::Battlefield
@@ -13940,7 +14011,13 @@ impl Game {
             self.continue_entering_trigger_grants(before.reference, after, destination);
         }
         let melded_after = departing_meld.map(|meld| {
-            self.split_melded_permanent(after, meld, destination, plan.meld_companion_first)
+            self.split_melded_permanent(
+                after,
+                meld,
+                destination,
+                plan.meld_companion_first,
+                library_insertion,
+            )
         });
         if let Some(shuffle) = plan.shuffle {
             self.shuffle_zone_card(&before, shuffle);

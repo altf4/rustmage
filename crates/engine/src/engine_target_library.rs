@@ -46,44 +46,7 @@ pub struct TargetLibraryMovement {
     pub destination: LibraryDestination,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) struct LibraryTopKnowledge {
-    public: Option<ObjectRef>,
-    private: Option<(ObjectRef, u8)>,
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn capture_library_top_knowledge(&self, owner: Player) -> LibraryTopKnowledge {
-        LibraryTopKnowledge {
-            public: self.public_library_top(owner),
-            private: self
-                .state
-                .library_top
-                .as_ref()
-                .and_then(|state| state.private_known_top.as_ref())
-                .and_then(|tops| tops[owner.index()]),
-        }
-    }
-    pub(super) fn restore_library_top_knowledge(
-        &mut self,
-        owner: Player,
-        prior: LibraryTopKnowledge,
-    ) {
-        let still_top = |game: &Game, object: ObjectRef| {
-            game.top_library_card(owner) == Some(object.card)
-                && game.object_ref(object.card) == object
-        };
-        if let Some(object) = prior.public
-            && still_top(self, object)
-        {
-            self.remember_library_top(owner, object);
-        }
-        if let Some((object, viewers)) = prior.private
-            && still_top(self, object)
-        {
-            self.remember_library_top_witnesses(owner, object, viewers);
-        }
-    }
     pub(super) fn put_departed_source_on_library_bottom(&mut self, item: &SpellView) -> bool {
         let mut cards: Vec<_> = self.departed_source_in_graveyard(item).collect();
         let Some(&first) = cards.first() else {
@@ -105,24 +68,19 @@ impl Game {
                 cards.swap(0, 1);
             }
         }
-        let prior = self.capture_library_top_knowledge(owner);
         let prior_top = self.top_library_card(owner);
-        let events = self.move_objects_raw(&cards, Zone::Library);
+        let events = self.move_objects_to_library_bottom(&cards, true);
         let moved: Vec<_> = events
             .iter()
             .filter(|event| event.moved && event.destination == Zone::Library)
             .map(|event| event.after)
             .collect();
-        if !moved.is_empty() {
-            self.place_library_bottom(owner, &moved);
-            if prior_top.is_none() {
-                if moved.len() == 1 {
-                    self.remember_library_top(owner, moved[0]);
-                } else {
-                    self.remember_private_library_top(owner, owner, moved[0]);
-                }
+        if prior_top.is_none() {
+            match moved.as_slice() {
+                [only] => self.remember_library_top(owner, *only),
+                [first, ..] => self.remember_private_library_top(owner, owner, *first),
+                [] => {}
             }
-            self.restore_library_top_knowledge(owner, prior);
         }
         self.finish_zone_events(&events, &[]);
         // A legal resolution cost was started, including when a replacement
@@ -176,63 +134,31 @@ impl Game {
                 | LibraryDestination::NthFromTop(_)
         ));
         let owner = self.state.objects[object.card as usize].owner;
-        let physical = self.state.objects[object.card as usize].is_card();
-        let prior = self.capture_library_top_knowledge(owner);
-        let nth_position = if let LibraryDestination::NthFromTop(n) = destination {
-            assert!(n > 0, "library positions are one-based");
-            self.state.players[owner.index()]
-                .library
-                .iter()
-                .enumerate()
-                .rev()
-                .filter(|(_, id)| self.state.objects[**id as usize].is_card())
-                .nth(usize::from(n.saturating_sub(2)))
-                .map(|(index, _)| index)
-        } else {
-            None
-        };
-        let old_top_position = self.state.players[owner.index()]
-            .library
-            .iter()
-            .rposition(|&id| self.state.objects[id as usize].is_card());
-        let event = self.move_object(object.card, Zone::Library);
-        let placed = event.moved && event.destination == Zone::Library;
-        if placed {
-            let library = &mut self.state.players[owner.index()].library;
-            if physical
-                && matches!(
-                    destination,
-                    LibraryDestination::Bottom
-                        | LibraryDestination::SecondFromTop
-                        | LibraryDestination::NthFromTop(_)
+        let index = match destination {
+            LibraryDestination::Top | LibraryDestination::NthFromTop(1) => None,
+            LibraryDestination::Bottom => Some(0),
+            LibraryDestination::SecondFromTop => {
+                Some(self.library_card_position(owner, 0).unwrap_or(0))
+            }
+            LibraryDestination::NthFromTop(n) => {
+                assert!(n > 0, "library positions are one-based");
+                Some(
+                    self.library_card_position(owner, usize::from(n - 2))
+                        .unwrap_or(0),
                 )
-            {
-                let count = event.objects_after().count();
-                let index = if let LibraryDestination::NthFromTop(n) = destination {
-                    if n == 1 {
-                        library.len() - count
-                    } else {
-                        nth_position.unwrap_or(0)
-                    }
-                } else if destination == LibraryDestination::SecondFromTop {
-                    old_top_position.unwrap_or(0)
-                } else {
-                    0
-                };
-                library[index..].rotate_right(count);
             }
-            if event.was_card
-                && (destination == LibraryDestination::Top
-                    || matches!(destination, LibraryDestination::NthFromTop(1))
-                    || old_top_position.is_none())
-            {
-                if let Some([first, _]) = event.melded_after {
+            _ => unreachable!("a fixed library position"),
+        };
+        let event = self.move_object_to_library_at(object.card, index);
+        let placed = event.moved && event.destination == Zone::Library;
+        if placed && event.was_card {
+            if let Some([first, _]) = event.melded_after {
+                if self.top_library_card(owner) == Some(first.card) {
                     self.remember_private_library_top(owner, owner, first);
-                } else {
-                    self.remember_library_top(owner, event.after);
                 }
+            } else if self.top_library_card(owner) == Some(event.after.card) {
+                self.remember_library_top(owner, event.after);
             }
-            self.restore_library_top_knowledge(owner, prior);
         }
         placed.then_some(event)
     }

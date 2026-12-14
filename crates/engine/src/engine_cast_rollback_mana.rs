@@ -1060,6 +1060,7 @@ impl Game {
             // replay must not recompute their old replacement-source witnesses.
             reflexive: None,
             meld_companion_first,
+            library_index: None,
         })
     }
     pub(super) fn replay_frozen_mana_copy_slot(&mut self) -> Option<(CardId, u64)> {
