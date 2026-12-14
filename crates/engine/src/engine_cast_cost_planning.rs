@@ -2803,6 +2803,7 @@ impl Game {
         {
             return goal.activation_life_payable(&world)
                 && world.obligations(&goal)
+                && world.reserved_costs_payable(&goal)
                 && world.cost_completion();
         }
         world.reachable(&goal, &mut HashSet::new())

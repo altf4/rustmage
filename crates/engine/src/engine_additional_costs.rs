@@ -340,8 +340,8 @@ impl Game {
             CandidatePurpose::Announcement,
         )
     }
-    /// A mana ability may remove a current graveyard-exile prohibition before
-    /// this nonmana cost is actually paid. Funding proves that continuation.
+    /// A mana ability may remove a prohibition before this additional cost is paid.
+    /// The funding search still checks the prohibition in the payment world.
     pub(super) fn additional_candidate_for_funding(
         &self,
         spec: AdditionalCost,
@@ -357,6 +357,20 @@ impl Game {
             object,
             CandidatePurpose::FundingPreview,
         )
+    }
+    pub(super) fn additional_reservation_candidate(
+        &self,
+        spec: AdditionalCost,
+        actor: Player,
+        source: ObjectRef,
+        object: ObjectRef,
+    ) -> bool {
+        let zone = self.state.objects[object.card as usize].zone;
+        if spec.in_zone(zone).kind.sacrifices_permanent_as_cost() {
+            self.additional_candidate_for_funding(spec, actor, source, object)
+        } else {
+            self.additional_candidate(spec, actor, source, object)
+        }
     }
     pub(super) fn additional_candidate_in_world<W: ability_world::CharacteristicWorld + ?Sized>(
         &self,
@@ -442,10 +456,10 @@ impl Game {
             return false;
         }
         if spec.kind.sacrifices_permanent_as_cost()
-            && if purpose == CandidatePurpose::Resolution {
-                world.sacrifice_prohibited(object.card)
-            } else {
-                world.sacrifice_payment_prohibited(object.card)
+            && match purpose {
+                CandidatePurpose::Resolution => world.sacrifice_prohibited(object.card),
+                CandidatePurpose::Announcement => world.sacrifice_payment_prohibited(object.card),
+                CandidatePurpose::FundingPreview => false,
             }
         {
             return false;
@@ -880,7 +894,7 @@ impl Game {
         }
         self.state.objects.iter().enumerate().any(|(id, _)| {
             let object = self.object_ref(id as CardId);
-            self.additional_candidate(spec, actor, self.object_ref(card), object)
+            self.additional_reservation_candidate(spec, actor, self.object_ref(card), object)
                 && self.can_fund_for(
                     FundingGoal {
                         reserve: Some((object, spec)),
@@ -969,7 +983,7 @@ impl Game {
         // objects. Rule out an undersized candidate set before funding search.
         let eligible = |r: ObjectRef| {
             !chosen.contains(&r)
-                && self.additional_candidate(spec, goal.actor, source, r)
+                && self.additional_reservation_candidate(spec, goal.actor, source, r)
                 && (!matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_))
                     || !tap_cost_reserves_source(&goal, r))
         };
@@ -1007,7 +1021,7 @@ impl Game {
         (0..self.state.objects.len()).any(|id| {
             let r = self.object_ref(id as CardId);
             if chosen.contains(&r)
-                || !self.additional_candidate(spec, goal.actor, source, r)
+                || !self.additional_reservation_candidate(spec, goal.actor, source, r)
                 || (matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_))
                     && tap_cost_reserves_source(&goal, r))
             {
@@ -1032,7 +1046,7 @@ impl Game {
         (0..self.state.objects.len()).any(|id| {
             let object = self.object_ref(id as CardId);
             if chosen.contains(&object)
-                || !self.additional_candidate(spec, goal.actor, source, object)
+                || !self.additional_reservation_candidate(spec, goal.actor, source, object)
                 || chosen.iter().any(|r| {
                     crate::card_names::same_name(
                         self.object_view(r.card).name(),
@@ -1243,7 +1257,7 @@ impl Game {
                         self.object_view(object.card).name(),
                     )
                 })
-                || !self.additional_candidate(
+                || !self.additional_reservation_candidate(
                     spec,
                     a.item.controller,
                     a.item
@@ -1282,7 +1296,7 @@ impl Game {
                 .as_ref()
                 .map_or_else(Vec::new, |g| g.to_vec());
             if selected.contains(&object)
-                || !self.additional_candidate(
+                || !self.additional_reservation_candidate(
                     spec,
                     a.item.controller,
                     a.item

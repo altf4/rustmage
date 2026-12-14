@@ -99,6 +99,16 @@ impl FundingGoal {
             })
     }
 
+    fn reserved_sacrifice_payable<W: CharacteristicWorld + ?Sized>(&self, world: &W) -> bool {
+        self.reserve.is_none_or(|(reference, spec)| {
+            !spec
+                .in_zone(world.object(reference.card).zone)
+                .kind
+                .sacrifices_permanent_as_cost()
+                || !world.sacrifice_payment_prohibited(reference.card)
+        })
+    }
+
     fn reserves_source_tap(&self, object: ObjectRef) -> bool {
         self.source
             .as_ref()
@@ -886,11 +896,6 @@ fn reserve_obligations<W: CharacteristicWorld + ?Sized>(
     keywords: impl FnOnce(CardId) -> Keywords,
 ) -> bool {
     goal.reserve.is_none_or(|(reference, spec)| {
-        if spec.kind.sacrifices_permanent_as_cost()
-            && world.sacrifice_payment_prohibited(reference.card)
-        {
-            return false;
-        }
         if matches!(
             spec.kind.payment_kind(),
             EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
@@ -1907,15 +1912,26 @@ impl<'g> FundingState<'g> {
         }
         result
     }
-    fn cost_group_ready(&self) -> bool {
-        self.cost_group.as_ref().is_none_or(|(spec, group)| {
-            !matches!(
-                spec.kind.payment_kind(),
-                EffectChoiceKind::ExileGraveyardRange { .. }
-            ) || group.iter().all(|r| {
-                !ability_world::CharacteristicWorld::graveyard_exile_prohibited(self, r.card)
+    fn reserved_costs_payable(&self, goal: &FundingGoal) -> bool {
+        goal.reserved_sacrifice_payable(self)
+            && self
+                .sacrifice_group
+                .iter()
+                .all(|r| !self.sacrifice_payment_prohibited(r.card))
+            && self.cost_group.as_ref().is_none_or(|(spec, group)| {
+                let kind = spec.kind.payment_kind();
+                if kind.sacrifices_permanent_as_cost() {
+                    group
+                        .iter()
+                        .all(|r| !self.sacrifice_payment_prohibited(r.card))
+                } else if matches!(kind, EffectChoiceKind::ExileGraveyardRange { .. }) {
+                    group
+                        .iter()
+                        .all(|r| !self.graveyard_exile_prohibited(r.card))
+                } else {
+                    true
+                }
             })
-        })
     }
     fn obligations(&self, goal: &FundingGoal) -> bool {
         let source = goal
@@ -1960,8 +1976,6 @@ impl<'g> FundingState<'g> {
                 group.iter().all(|r| {
                     let o = ability_world::CharacteristicWorld::object(self, r.card);
                     o.generation == r.generation
-                        && (!spec.kind.sacrifices_permanent_as_cost()
-                            || !self.sacrifice_payment_prohibited(r.card))
                         && (spec.kind.payment_kind() != EffectChoiceKind::DiscardLegendary
                             || ability_world::CharacteristicWorld::legendary(self, r.card))
                         && (spec.kind.payment_kind() != EffectChoiceKind::DiscardMatchingLegendary
@@ -1995,7 +2009,6 @@ impl<'g> FundingState<'g> {
                 o.zone == Zone::Battlefield
                     && o.generation == r.generation
                     && o.controller == goal.actor
-                    && !self.sacrifice_payment_prohibited(r.card)
                     && o.is_token()
                     && ability_world::CharacteristicWorld::kinds(self, r.card) & 16 != 0
             })
@@ -5748,7 +5761,7 @@ impl<'g> FundingState<'g> {
                         reference.card,
                     )
             })
-            && self.cost_group_ready()
+            && self.reserved_costs_payable(goal)
             && self.contributors.as_ref().is_none_or(|c| c.payable(self))
             && self
                 .required_face_up
@@ -6160,6 +6173,7 @@ impl Game {
         {
             return goal.activation_life_payable(&world)
                 && world.obligations(&goal)
+                && world.reserved_costs_payable(&goal)
                 && world
                     .contributors
                     .as_ref()
@@ -6227,6 +6241,7 @@ impl Game {
             {
                 return goal.activation_life_payable(&world)
                     && world.obligations(&goal)
+                    && world.reserved_costs_payable(&goal)
                     && world
                         .contributors
                         .as_ref()
@@ -6278,7 +6293,7 @@ impl Game {
         {
             let spec = a.additional_cost().expect("selected tap cost");
             if !group.iter().all(|&r| {
-                self.additional_candidate(
+                self.additional_reservation_candidate(
                     spec,
                     a.item.controller,
                     a.item
@@ -6340,6 +6355,7 @@ impl Game {
         ) && goal.activation_life_payable(self)
             && activation_counter_placement_payable(self, &goal)
             && source_exile_payable(self, &goal)
+            && goal.reserved_sacrifice_payable(self)
             && goal.reserve.is_none_or(|(reference, spec)| {
                 spec.kind.craft_materials().is_none()
                     || !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
@@ -6357,7 +6373,7 @@ impl Game {
                 .is_some_and(|(_, index, _, definition, ..)| {
                     !definition.activation(*index).cost.mana_component
                 })
-            && !goal.activation_life_payable(self)
+            && (!goal.activation_life_payable(self) || !goal.reserved_sacrifice_payable(self))
         {
             return false;
         }
@@ -7027,7 +7043,7 @@ impl Game {
             }
             return self.state.objects.iter().enumerate().any(|(id, _)| {
                 let candidate = self.object_ref(id as CardId);
-                self.additional_candidate(
+                self.additional_reservation_candidate(
                     spec,
                     a.item.controller,
                     a.item
@@ -7558,7 +7574,7 @@ impl Game {
             state.mark_mana_clause_paid();
             if !goal.activation_life_payable(&state)
                 || !state.obligations(&goal)
-                || !state.cost_group_ready()
+                || !state.reserved_costs_payable(&goal)
                 || !state
                     .contributors
                     .as_ref()
@@ -7705,6 +7721,7 @@ impl Game {
             // pass through moves(), which enumerates only new legal activations
             // and correctly excludes every active mana-ability instance.
             state.obligations(&goal)
+                && state.reserved_costs_payable(&goal)
                 && source_exile_payable(&state, &goal)
                 && activation_counter_placement_payable(&state, &goal)
                 && state.complete_funding_continuation_for(&goal, Some(payment))
@@ -7738,6 +7755,7 @@ impl Game {
             // contains only nonmana costs. Complete those costs in this world.
             return goal.activation_life_payable(&world)
                 && world.obligations(&goal)
+                && world.reserved_costs_payable(&goal)
                 && world.cost_completion();
         }
         world.reachable_with_evidence(
@@ -7955,6 +7973,7 @@ impl Game {
         let mut direct = state.clone();
         direct.mark_mana_clause_paid();
         if state.obligations(&goal)
+            && state.reserved_costs_payable(&goal)
             && direct.cost_completion()
             && (announcement.cast_costs.is_some()
                 || announcement.evidence.as_ref().is_none_or(|e| e.complete))
@@ -8686,7 +8705,7 @@ impl FundingState<'_> {
             }
             after.project_counter_cost_removal(index, kind, quantity);
         }
-        if !after.obligations(goal) {
+        if !after.obligations(goal) || !after.reserved_costs_payable(goal) {
             return false;
         }
         let reserved =
