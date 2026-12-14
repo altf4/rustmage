@@ -1439,6 +1439,10 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         StaticAbilityFragment::InheritControlledCreatureActivations => {
                             Some((inherited_activations::donors(world, id, false), vec![id], false, inherited_activations::AbilityFilter::All))
                         }
+                        StaticAbilityFragment::InheritLibraryTopActivations(subtype) => {
+                            inherited_activations::library_top_donor(world, id, subtype)
+                                .map(|donor| (vec![donor], vec![id], false, inherited_activations::AbilityFilter::All))
+                        }
                         StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor => {
                             Some((inherited_activations::donors(world, id, true), vec![id], true, inherited_activations::AbilityFilter::All))
                         }

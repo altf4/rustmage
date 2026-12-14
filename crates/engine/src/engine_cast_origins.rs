@@ -7,6 +7,15 @@ fn is_false(value: &bool) -> bool {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Card {
+    pub(super) fn reveals_library_top(self) -> bool {
+        self.static_ability_groups().iter().any(|group| {
+            group
+                .fragments
+                .iter()
+                .any(|fragment| matches!(fragment, StaticAbilityFragment::RevealLibraryTop))
+        })
+    }
+
     pub(super) fn has_activation_mana_flexibility(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|fragment| {
@@ -27,6 +36,7 @@ impl Card {
                         | StaticAbilityFragment::CascadeFromHand { .. }
                         | StaticAbilityFragment::LookAtLibraryTop
                         | StaticAbilityFragment::LookAtLibraryTopIf(_)
+                        | StaticAbilityFragment::RevealLibraryTop
                         | StaticAbilityFragment::CastCreatureFromLibraryTop
                         | StaticAbilityFragment::CastCreatureOfChosenTypeFromLibraryTop
                         | StaticAbilityFragment::CastFromLibraryTop(_)

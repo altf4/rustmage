@@ -295,6 +295,8 @@ pub enum StaticAbilityFragment {
     BorrowAllGraveyardLandActivations,
     /// Gain the activated abilities of controlled creatures with no name in common.
     InheritControlledCreatureActivations,
+    /// Gain the activations of your revealed library top if it has this subtype.
+    InheritLibraryTopActivations(&'static str),
     /// Other controlled planeswalkers gain each currently effective loyalty ability of this source.
     GrantOtherPlaneswalkersSourceLoyaltyAbilities,
     /// Gain opposing creatures' activations and spend mana as any color on those instances.
@@ -420,6 +422,7 @@ pub enum StaticAbilityFragment {
         ability: u16,
     },
     LookAtLibraryTop,
+    RevealLibraryTop,
     LookAtLibraryTopIf(StatValue),
     /// Nonland cards on top of this controller's library may be plotted, including for their mana cost.
     PlotFromLibraryTop,

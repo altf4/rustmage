@@ -1,4 +1,4 @@
-//! Private CR401.5 operation boundaries and public, historical one-card reveals.
+//! CR401 visibility operations, continuous reveals, and historical top-card knowledge.
 use super::*;
 use crate::cards::{CastFilter, LibrarySelectionFilter, StaticAbilityFragment};
 
@@ -75,7 +75,24 @@ pub(super) struct LibraryTopState {
     pub private_known_top: Option<Box<PrivateKnownTop>>,
     mana_offer: Option<TopManaOffer>,
     pub cast_uses: Vec<LibraryTopCastUse>,
+    continuous_sources: Vec<CardId>,
+    continuously_revealed: [Option<ObjectRef>; 2],
+    continuous_interrupted: [bool; 2],
 }
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl LibraryTopState {
+    pub(super) fn bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + std::mem::size_of_val(self.cast_uses.as_slice())
+            + std::mem::size_of_val(self.continuous_sources.as_slice())
+            + self
+                .private_known_top
+                .as_deref()
+                .map_or(0, std::mem::size_of_val)
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     fn library_top_creature_power(&self, actor: Player, card: CardId, definition: Card) -> i128 {
@@ -344,6 +361,102 @@ impl Game {
         })
     }
 
+    pub(super) fn register_continuous_library_reveal(&mut self, source: CardId) {
+        let sources = &mut self
+            .state
+            .library_top
+            .get_or_insert_default()
+            .continuous_sources;
+        if !sources.contains(&source) {
+            sources.push(source);
+        }
+    }
+
+    pub(super) fn continuously_revealed_library_top(&self, player: Player) -> Option<ObjectRef> {
+        let state = self.state.library_top.as_ref()?;
+        if state.continuous_sources.is_empty() || self.library_top_deferred(player) {
+            return None;
+        }
+        state
+            .continuous_sources
+            .iter()
+            .any(|&id| {
+                let object = &self.state.objects[id as usize];
+                object.zone == Zone::Battlefield
+                    && object.controller == player
+                    && self.active_rule_fragment(id, |fragment| {
+                        matches!(fragment, StaticAbilityFragment::RevealLibraryTop)
+                    })
+            })
+            .then(|| self.top_library_card(player).map(|id| self.object_ref(id)))
+            .flatten()
+    }
+
+    fn refresh_continuously_revealed_library_tops(&mut self) {
+        let Some(state) = self.state.library_top.as_ref() else {
+            return;
+        };
+        if state.continuous_sources.is_empty() && state.continuously_revealed == [None; 2] {
+            return;
+        }
+        let prior = state.continuously_revealed;
+        let interrupted = state.continuous_interrupted;
+        let mut revealed =
+            [Player::P0, Player::P1].map(|player| self.continuously_revealed_library_top(player));
+        for (index, object) in prior.into_iter().enumerate() {
+            let Some(prior) = object else {
+                continue;
+            };
+            if (revealed[index] != Some(prior) || interrupted[index])
+                && self.object_ref(prior.card) == prior
+                && self.state.objects[prior.card as usize].zone == Zone::Library
+            {
+                // CR401.6. The physical card stays in this library, but its
+                // next appearance is a new object. A zone departure already
+                // supplies this change, so leave normal move receipts alone.
+                self.state.objects[prior.card as usize].generation = prior
+                    .generation
+                    .checked_add(1)
+                    .capacity("revealed top object generation exhausted");
+                if revealed[index] == Some(prior) {
+                    revealed[index] = Some(self.object_ref(prior.card));
+                }
+                if let Some(data) = &mut self.state.explore_data
+                    && data.known_top[index] == Some(prior)
+                {
+                    data.known_top[index] = None;
+                }
+                if let Some(tops) = self
+                    .state
+                    .library_top
+                    .as_mut()
+                    .and_then(|state| state.private_known_top.as_mut())
+                    && tops[index].is_some_and(|(object, _)| object == prior)
+                {
+                    tops[index] = None;
+                }
+            }
+        }
+        let state = self
+            .state
+            .library_top
+            .as_mut()
+            .expect("continuous reveal state");
+        state.continuously_revealed = revealed;
+        state.continuous_interrupted = [false; 2];
+        if state
+            .private_known_top
+            .as_ref()
+            .is_some_and(|tops| tops.iter().all(Option::is_none))
+        {
+            state.private_known_top = None;
+        }
+        state.continuous_sources.retain(|&id| {
+            let object = &self.state.objects[id as usize];
+            object.zone == Zone::Battlefield && object.card.reveals_library_top()
+        });
+    }
+
     pub(super) fn prepare_library_visibility(&mut self, action: &Action) {
         if self
             .state
@@ -353,11 +466,15 @@ impl Game {
         {
             return;
         }
+        self.refresh_continuously_revealed_library_tops();
         if !self
             .state
-            .players
-            .iter()
-            .any(|p| p.library_top_life_play || p.library_top_play || p.opposing_library_top_play)
+            .library_top
+            .as_ref()
+            .is_some_and(|s| !s.continuous_sources.is_empty())
+            && !self.state.players.iter().any(|p| {
+                p.library_top_life_play || p.library_top_play || p.opposing_library_top_play
+            })
             && !self.state.objects.iter().any(|o| {
                 o.card.static_ability_groups().iter().any(|g| {
                     g.fragments.iter().any(|f| {
@@ -422,11 +539,19 @@ impl Game {
                     .as_ref()
                     .and_then(|s| s.operation.as_ref())
                     .is_some_and(|o| o.land));
-        if !ongoing && let Some(s) = &mut self.state.library_top {
-            s.operation = None;
-            if s.reveal.is_none() && s.private_known_top.is_none() && s.cast_uses.is_empty() {
-                self.state.library_top = None;
-            }
+        if !ongoing && let Some(state) = &mut self.state.library_top {
+            state.operation = None;
+        }
+        self.refresh_continuously_revealed_library_tops();
+        if !ongoing
+            && self.state.library_top.as_ref().is_some_and(|s| {
+                s.reveal.is_none()
+                    && s.private_known_top.is_none()
+                    && s.cast_uses.is_empty()
+                    && s.continuous_sources.is_empty()
+            })
+        {
+            self.state.library_top = None;
         }
     }
     pub(super) fn remember_private_library_top(
@@ -475,6 +600,11 @@ impl Game {
             .then_some(object)
     }
     pub(super) fn library_top_changed(&mut self, player: Player) {
+        if let Some(state) = &mut self.state.library_top
+            && state.continuously_revealed[player.index()].is_some()
+        {
+            state.continuous_interrupted[player.index()] = true;
+        }
         if let Some(state) = &mut self.state.library_top
             && let Some(tops) = &mut state.private_known_top
         {

@@ -703,6 +703,9 @@ pub(super) trait CharacteristicWorld {
         self.game().battle_protector(object)
     }
     fn object(&self, id: CardId) -> &Object;
+    fn library_top_hidden_by_payment(&self, _owner: Player) -> bool {
+        false
+    }
     /// The immutable layer-one definition is materialized in both actual and
     /// speculative objects; physical identity lives separately while copying.
     fn definition(&self, id: CardId) -> Card {
@@ -2921,6 +2924,10 @@ struct SourceTappedWorld<'a, W: CharacteristicWorld + ?Sized> {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<'_, W> {
+    fn library_top_hidden_by_payment(&self, owner: Player) -> bool {
+        self.parent.library_top_hidden_by_payment(owner)
+    }
+
     fn departed_source_power(&self, source: ObjectRef) -> Option<i128> {
         self.parent.departed_source_power(source)
     }

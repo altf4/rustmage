@@ -82,10 +82,12 @@ impl Game {
             .get_or_insert_with(|| Box::new(ExploreState::default()))
     }
     pub(super) fn public_library_top(&self, p: Player) -> Option<ObjectRef> {
-        self.state
-            .explore_data
-            .as_ref()
-            .and_then(|d| d.known_top[p.index()])
+        self.continuously_revealed_library_top(p).or_else(|| {
+            self.state
+                .explore_data
+                .as_ref()
+                .and_then(|d| d.known_top[p.index()])
+        })
     }
     pub(super) fn forget_library_top(&mut self, p: Player) {
         self.library_top_changed(p);

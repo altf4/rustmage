@@ -183,12 +183,30 @@ pub(super) fn donors<W: CharacteristicWorld + ?Sized>(
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn library_top_donor<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    recipient: CardId,
+    subtype: &str,
+) -> Option<CardId> {
+    let game = world.game();
+    let player = world.object(recipient).controller;
+    let top = game.top_library_card(player)?;
+    // A prospective payment may move the currently visible top. Its
+    // replacement remains hidden until the enclosing action has committed.
+    (!game.library_top_deferred(player)
+        && !world.library_top_hidden_by_payment(player)
+        && world.object(top).zone == Zone::Library
+        && world.reference(top) == game.object_ref(top)
+        && world.subtypes(top).has(world.definition(top), subtype))
+    .then_some(top)
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn has_provider<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
     world.static_sources().iter().any(|&id| {
         let object = world.object(id);
         object.zone == Zone::Battlefield
-            && (object.card.inherits_creature_activations()
-                || object.card.grants_other_walkers_loyalty())
+            && (object.card.inherits_activations() || object.card.grants_other_walkers_loyalty())
     })
 }
 
@@ -197,7 +215,7 @@ pub(super) fn may_receive<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId
     if object.zone != Zone::Battlefield {
         return false;
     }
-    world.definition(id).inherits_creature_activations()
+    world.definition(id).inherits_activations()
         || (world.static_sources().iter().any(|&source| {
             source != id
                 && world.object(source).controller == object.controller

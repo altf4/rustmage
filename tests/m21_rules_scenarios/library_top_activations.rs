@@ -1,0 +1,222 @@
+use crate::support::*;
+use rustmage_core::cards::authored::CardRules;
+use rustmage_core::{cards::*, engine::*};
+
+const RED: Mana = [0, 0, 0, 1, 0, 0];
+
+const SNOOP: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[
+        StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::RevealLibraryTop],
+        },
+        StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::CastFromLibraryTop(
+                CastFilter::Subtype("Goblin"),
+            )],
+        },
+        StaticAbilityGroup {
+            line: 2,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::InheritLibraryTopActivations(
+                "Goblin",
+            )],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+const ACTIVATE: ActivatedAbility = ActivatedAbility {
+    cost: ActivationCost::ZERO,
+    guard: ActivationGuard::Always,
+    origin: ActivationOrigin::Battlefield,
+    cycling: false,
+    targets: TargetPlan::NONE,
+    program: &[],
+    sorcery: false,
+    once_per_turn: false,
+    exhaust: false,
+};
+
+const DONOR: CardRules = CardRules {
+    effect: Effect::Permanent,
+    keywords: Keywords::FLYING,
+    activated: &[
+        ActivatedAbility {
+            cost: ActivationCost {
+                tap: true,
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::AddMana(ManaProduction::Fixed(RED))],
+            ..ACTIVATE
+        },
+        ActivatedAbility {
+            cost: ActivationCost {
+                colored: RED,
+                mana_component: true,
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::PlusOne,
+                amount: 1,
+            }],
+            ..ACTIVATE
+        },
+        ActivatedAbility {
+            origin: ActivationOrigin::Hand,
+            ..ACTIVATE
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+fn inherited(game: &Game, source: CardId, ability: u16) -> InheritedAbilityView {
+    game.observe(Player::P0)
+        .inherited_abilities
+        .into_iter()
+        .find(|entry| entry.source.card == source && entry.ability == ability)
+        .unwrap()
+}
+
+fn announce_ability(entry: InheritedAbilityView) -> Action {
+    Action::AnnounceInheritedAbility {
+        source: entry.source,
+        slot: entry.slot,
+        counter_payment: Counters::default(),
+    }
+}
+
+#[test]
+fn revealed_kindred_top_supplies_activated_abilities_to_the_exact_recipient() {
+    let player = Player::P0;
+    let goblin = Card::from_name("Boggart Mischief").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP), (goblin, &DONOR)]);
+    let mut game = scenario(player);
+    let top = spawn(&mut game, player, goblin, Zone::Library);
+    let source = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+    let other_source = spawn(
+        &mut game,
+        player.other(),
+        Card::GoblinPiker,
+        Zone::Battlefield,
+    );
+    game.state.players[player.index()].mana = [0; 6];
+    for viewer in [player, player.other()] {
+        let seen = game.observe(viewer);
+        assert_eq!(
+            seen.known_library_top[player.index()].unwrap().object,
+            game.object_ref(top)
+        );
+        assert!(seen.known_library_top[player.other().index()].is_some());
+        assert!(
+            seen.inherited_abilities
+                .iter()
+                .all(|entry| entry.source.card != other_source)
+        );
+    }
+
+    let mana = inherited(&game, source, 0);
+    assert_eq!(mana.donor, game.object_ref(top));
+    reject(&mut game, announce_ability(inherited(&game, source, 2)));
+    act(
+        &mut game,
+        Action::ActivateInheritedMana {
+            source: mana.source,
+            slot: mana.slot,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: RED,
+        },
+    );
+    assert!(game.object_view(source).tapped);
+    assert!(!game.object_view(top).tapped);
+    assert_eq!(game.state.players[player.index()].mana, RED);
+
+    let action = announce_ability(inherited(&game, source, 1));
+    let checkpoint = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| a == &action)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(player, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, action.clone());
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&checkpoint).unwrap();
+    act(&mut indexed, action);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    pay(&mut game);
+    game.move_object(top, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.counter_count(source, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(top, CounterKind::PlusOne), 0);
+    assert!(game.observe(player).inherited_abilities.is_empty());
+}
+
+#[test]
+fn casting_the_top_uses_neither_the_departing_nor_the_deferred_replacement_donor() {
+    let player = Player::P0;
+    let below = Card::from_name("Boggart Mischief").unwrap();
+    let top = Card::from_name("Fanatical Firebrand").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP), (below, &DONOR), (top, &DONOR)]);
+    let mut game = scenario(player);
+    let replacement = spawn(&mut game, player, below, Zone::Library);
+    let cast_top = spawn(&mut game, player, top, Zone::Library);
+    let source = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+    game.state.players[player.index()].mana = [0; 6];
+    let announce = Action::AnnounceCast { card: cast_top };
+    reject(&mut game, announce.clone());
+
+    game.state.players[player.index()].mana = RED;
+    act(&mut game, announce);
+    for viewer in [player, player.other()] {
+        let seen = game.observe(viewer);
+        assert!(seen.known_library_top[player.index()].is_none());
+        assert!(seen.inherited_abilities.is_empty());
+    }
+    assert!(!game.legal_actions().iter().any(|action| {
+        matches!(
+            action,
+            Action::AnnounceInheritedMana { .. } | Action::ActivateInheritedMana { .. }
+        )
+    }));
+    pay(&mut game);
+    assert_eq!(inherited(&game, source, 0).donor.card, replacement);
+    assert_eq!(
+        game.observe(player.other()).known_library_top[player.index()]
+            .unwrap()
+            .object
+            .card,
+        replacement
+    );
+}
+
+#[test]
+fn unrevealed_library_card_gets_a_new_identity_when_it_becomes_top_again() {
+    let player = Player::P0;
+    let donor = Card::from_name("Boggart Mischief").unwrap();
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP), (donor, &DONOR)]);
+    let mut game = scenario(player);
+    let top = spawn(&mut game, player, donor, Zone::Library);
+    let source = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+    act(&mut game, Action::Pass);
+    let prior = inherited(&game, source, 0);
+    let cover = spawn(&mut game, player, Card::Forest, Zone::Hand);
+    game.move_object(cover, Zone::Library);
+    act(&mut game, Action::Pass);
+    assert!(game.observe(player).inherited_abilities.is_empty());
+    game.move_object(cover, Zone::Hand);
+    let returned = inherited(&game, source, 0);
+    assert_eq!(returned.donor.card, top);
+    assert_ne!(returned.donor, prior.donor);
+    assert_ne!(returned.slot, prior.slot);
+}

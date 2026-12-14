@@ -8477,7 +8477,8 @@ impl Game {
                                 != 0
                                 || self.foreign_stash(actor, card)
                                 || (obj.zone == Zone::Library
-                                    && cast_origins::foreign_library_top(self, actor, card))
+                                    && (cast_origins::foreign_library_top(self, actor, card)
+                                        || inherited_activations::has_provider(self)))
                                 || exile.any_type
                                 || exile.any_color
                                 || self.opposing_ice_exile(actor, card)
@@ -13504,12 +13505,13 @@ impl Game {
         let enters_library = destination == Zone::Library && was_card;
         let changes_library_top =
             enters_library && (!library_bottom || self.top_library_card(before.owner).is_none());
+        let revealed_top = before.zone == Zone::Library
+            && self.public_library_top(before.owner) == Some(before.reference);
         if (before.zone == Zone::Library && self.top_library_card(before.owner) == Some(id))
             || changes_library_top
         {
             self.library_top_changed(before.owner);
         }
-        let revealed_top = self.public_library_top(before.owner) == Some(before.reference);
         if before.zone == Zone::Library && revealed_top || changes_library_top {
             self.forget_library_top(before.owner);
         }
@@ -16873,14 +16875,9 @@ impl Game {
             + s.player_control.as_ref().map_or(0, |_| {
                 std::mem::size_of::<player_control::PlayerControlState>()
             })
-            + s.library_top.as_ref().map_or(0, |top| {
-                std::mem::size_of::<library_top::LibraryTopState>()
-                    + top.cast_uses.len() * std::mem::size_of::<LibraryTopCastUse>()
-                    + top
-                        .private_known_top
-                        .as_ref()
-                        .map_or(0, |_| std::mem::size_of::<[Option<(ObjectRef, u8)>; 2]>())
-            })
+            + s.library_top
+                .as_deref()
+                .map_or(0, library_top::LibraryTopState::bytes)
             + s.cast_rollback.as_ref().map_or(0, |r| r.bytes())
             + self.mana_lot_bytes()
             + self.mana_announcement_bytes()

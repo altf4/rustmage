@@ -626,6 +626,8 @@ pub(super) struct Source {
     pub foreign_stash: bool,
     /// Frozen cast origin; irrelevant for abilities and non-cast payments.
     pub cast_from_hand: bool,
+    /// A library card whose announcement has yet to move it to the stack.
+    pub library_departure: Option<CardId>,
     pub cast_from_exile: bool,
     pub opposing_ice_exile: bool,
     pub cast_from_own_graveyard: bool,
@@ -669,6 +671,7 @@ impl Source {
             subtypes: world.subtypes(id),
             foreign_stash: false,
             cast_from_hand: false,
+            library_departure: None,
             cast_from_exile: false,
             opposing_ice_exile: false,
             cast_from_own_graveyard: false,
@@ -698,6 +701,7 @@ impl Source {
             subtypes: GrantedSubtypes::default(),
             foreign_stash: false,
             cast_from_hand: false,
+            library_departure: None,
             cast_from_exile: false,
             opposing_ice_exile: false,
             cast_from_own_graveyard: false,
@@ -727,6 +731,7 @@ impl From<DamageFacts> for Source {
             subtypes: facts.granted_subtypes,
             foreign_stash: false,
             cast_from_hand: false,
+            library_departure: None,
             cast_from_exile: false,
             opposing_ice_exile: false,
             cast_from_own_graveyard: false,
@@ -1944,6 +1949,7 @@ impl Game {
             .and_then(|a| a.item.cast);
         let object = &self.state.objects[card as usize];
         let origin = cast.map_or(object.zone, |cast| cast.origin);
+        source.library_departure = (object.zone == Zone::Library).then_some(card);
         source.cast_from_hand = object.owner == actor && origin == Zone::Hand;
         source.cast_from_exile = origin == Zone::Exile;
         source.opposing_ice_exile = cast.map_or_else(

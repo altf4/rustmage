@@ -199,6 +199,7 @@ pub(super) struct FundingState<'g> {
     other_life: i128,
     life_replacement_possible: bool,
     inheritance_possible: bool,
+    hidden_library_tops: u8,
     resources: Vec<Resource>,
     named_counters: live_counters::Rows,
     copy_recipes: copies::Rows,
@@ -231,6 +232,10 @@ pub(super) struct FundingState<'g> {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ability_world::CharacteristicWorld for FundingState<'_> {
+    fn library_top_hidden_by_payment(&self, owner: Player) -> bool {
+        self.hidden_library_tops & (1 << owner.index()) != 0
+    }
+
     fn projected_craft_materials(&self, source: ObjectRef) -> &[ObjectRef] {
         self.entry_projection.as_ref().map_or(&[], |projection| {
             projection
@@ -680,6 +685,7 @@ struct FundingKey {
     lots: Vec<mana_lots::Lot>,
     life: i128,
     payment_libraries: Option<[Vec<ObjectRef>; 2]>,
+    hidden_library_tops: u8,
     // Equivalent sources are interchangeable for feasibility. Protect the
     // enclosing ability's source separately, even if its printed card matches.
     resources: Vec<ResourceKey>,
@@ -1280,6 +1286,15 @@ impl<'g> FundingState<'g> {
 
     fn set_purpose(&mut self, purpose: mana_lots::Purpose) {
         self.purpose = purpose;
+        if self.inheritance_possible
+            && let mana_lots::Purpose::Spell(spell) = purpose
+            && let Some(card) = spell.library_departure
+        {
+            let owner = self.game.state.objects[card as usize].owner;
+            if self.game.top_library_card(owner) == Some(card) {
+                self.hidden_library_tops |= 1 << owner.index();
+            }
+        }
         let needs_convoke_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::potential(self, spell.card, spell.cast_from_exile));
         self.convoke |= needs_convoke_resources;
         let needs_improvise_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if improvise::potential(self, spell.card));
@@ -1813,6 +1828,7 @@ impl<'g> FundingState<'g> {
                 }),
             game,
             inheritance_possible,
+            hidden_library_tops: 0,
             convoke,
             activation_tap_payment,
             power_sensitive: power_sensitive || color_count_sensitive,
@@ -2860,9 +2876,7 @@ impl<'g> FundingState<'g> {
                         0,
                         None,
                         wait_for_sacrifice,
-                        |cost| {
-                            cast_origins::PaymentRequirements::new(cost.colored, cost.generic)
-                        },
+                        |cost| cast_origins::PaymentRequirements::new(cost.colored, cost.generic),
                         |payment, deferred| {
                             if deferred_only.is_some_and(|only| only != deferred.is_some()) {
                                 return;
@@ -2966,9 +2980,7 @@ impl<'g> FundingState<'g> {
                         0,
                         None,
                         false,
-                        |cost| {
-                            cast_origins::PaymentRequirements::new(cost.colored, cost.generic)
-                        },
+                        |cost| cast_origins::PaymentRequirements::new(cost.colored, cost.generic),
                         |payment, deferred| {
                             if deferred_only.is_some_and(|only| only != deferred.is_some()) {
                                 return;
@@ -3226,6 +3238,7 @@ impl<'g> FundingState<'g> {
                             ),
                             foreign_stash: false,
                             cast_from_hand: false,
+                            library_departure: None,
                             cast_from_exile: false,
                             opposing_ice_exile: false,
                             cast_from_own_graveyard: false,
@@ -4316,6 +4329,7 @@ impl<'g> FundingState<'g> {
             mana: key_mana,
             lots: key_lots,
             life: self.life,
+            hidden_library_tops: self.hidden_library_tops,
             payment_libraries: self.life_replacement_possible.then(|| {
                 [Player::P0, Player::P1].map(|player| {
                     self.game.state.players[player.index()]

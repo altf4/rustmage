@@ -14164,12 +14164,13 @@ impl Card {
             })
         })
     }
-    pub(crate) fn inherits_creature_activations(self) -> bool {
+    pub(crate) fn inherits_activations(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|fragment| {
                 matches!(
                     fragment,
                     StaticAbilityFragment::InheritControlledCreatureActivations
+                        | StaticAbilityFragment::InheritLibraryTopActivations(_)
                         | StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
                         | StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor
                 )

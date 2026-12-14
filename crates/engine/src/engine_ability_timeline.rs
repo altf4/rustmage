@@ -93,6 +93,7 @@ impl Card {
                         StaticAbilityFragment::BorrowGraveyardActivations(..)
                             | StaticAbilityFragment::BorrowAllGraveyardLandActivations
                             | StaticAbilityFragment::InheritControlledCreatureActivations
+                            | StaticAbilityFragment::InheritLibraryTopActivations(_)
                             | StaticAbilityFragment::GrantOtherPlaneswalkersSourceLoyaltyAbilities
                             | StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
                             | StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor
