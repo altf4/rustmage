@@ -171,3 +171,38 @@ fn sentinels_attack_with_plus_one_counters_while_keeping_defender() {
         }
     }
 }
+
+#[test]
+fn monument_boosts_live_colorless_creatures_adds_colorless_mana_and_gains_life() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let golem = put(&mut game, player, "Meteor Golem", Zone::Battlefield);
+    let bear = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let foreign = put(&mut game, player.other(), "Meteor Golem", Zone::Battlefield);
+    let archive = put(&mut game, player, "Hedron Archive", Zone::Battlefield);
+    let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+    let provider = put(&mut game, player, "Forsaken Monument", Zone::Hand);
+    cast(&mut game, provider, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, golem), (5, 5));
+    assert_eq!(stats(&game, bear), (2, 2));
+    assert_eq!(stats(&game, foreign), (3, 3));
+    assert_eq!(game.state.players[player.index()].life, 20);
+
+    let mut expected = game.state.players[player.index()].mana;
+    act(&mut game, produce(archive, 0, [0, 0, 0, 0, 0, 2]));
+    expected[5] += 3;
+    assert_eq!(game.state.players[player.index()].mana, expected);
+    act(&mut game, Action::TapMana { card: forest });
+    expected[4] += 1;
+    assert_eq!(game.state.players[player.index()].mana, expected);
+
+    let spare = put(&mut game, player, "Spare Supplies", Zone::Hand);
+    let colored = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+    cast(&mut game, spare, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 22);
+    cast(&mut game, colored, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, 22);
+}

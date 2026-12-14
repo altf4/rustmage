@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "a8d299857fe25410f08f5200eaad66e256259d63ed2ed5b8d110b696630388db",
+  "catalogue_version": "16906dd090125237c5e4fb9976e45ec188530a8654fefc849e2dcb979fffc951",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8661,
+  "implemented_total": 8662,
   "token_definitions": 340,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -69314,8 +69314,8 @@
     {
       "name": "Forsaken Monument",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/forsaken_monument.rs",
       "set": "znr"
     },
