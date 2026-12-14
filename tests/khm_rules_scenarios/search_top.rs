@@ -146,7 +146,13 @@ fn the_player_who_controlled_the_search_keeps_their_knowledge_after_control_ends
     choose_top(&mut game, wanted);
     reach(&mut game, owner, Step::Main2);
     assert_eq!(game.actor(), Some(owner));
-    for witness in [owner, controller] {
-        assert_eq!(known(&game, witness, owner), Some(game.object_ref(wanted)));
-    }
+    assert_eq!(known(&game, owner, owner), Some(game.object_ref(wanted)));
+    let seen = game.observe(controller).known_library_top[owner.index()].unwrap();
+    assert_eq!(
+        (seen.object, seen.card),
+        (
+            RevealedLibraryCard::FACE_ONLY,
+            game.object_view(wanted).card
+        )
+    );
 }

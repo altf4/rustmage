@@ -137,10 +137,17 @@ fn private_cast_price(view: &Observation) -> bool {
     view.resolution_free_casts.as_ref().is_some_and(|offer| {
         offer.alternative_cost.is_some()
             && !(offer.origin == Zone::Library
-                && view
-                    .last_library_reveal
-                    .as_ref()
-                    .is_some_and(|reveal| offer.remaining.as_slice() == [reveal.revealed.object]))
+                && view.last_library_reveal.as_ref().is_some_and(|reveal| {
+                    offer.remaining.as_slice() == [reveal.revealed.object]
+                        || (reveal.revealed.object == RevealedLibraryCard::FACE_ONLY
+                            && offer.player == reveal.player
+                            && offer.remaining.len() == 1
+                            && view
+                                .resolving
+                                .as_ref()
+                                .and_then(SpellView::source_identity)
+                                .is_some_and(|(source, _)| source == reveal.source))
+                }))
     })
 }
 

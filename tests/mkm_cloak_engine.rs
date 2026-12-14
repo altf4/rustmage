@@ -199,12 +199,10 @@ fn private_cloak_choices_cannot_be_matched_to_a_previously_revealed_library_card
             graveyard: false,
         },
     );
+    let seen = game.observe(opponent).known_library_top[player.index()].unwrap();
     assert_eq!(
-        game.observe(opponent).known_library_top[player.index()]
-            .as_ref()
-            .unwrap()
-            .object,
-        revealed
+        (seen.object, seen.card),
+        (RevealedLibraryCard::FACE_ONLY, Card::Shock)
     );
 
     start(&mut game, player, spell);

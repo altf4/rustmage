@@ -399,15 +399,13 @@ fn arena_kickers_and_a_single_blind_choice_per_combat_damage_batch_compose() {
         assert_eq!(game.object_view(top).zone, Zone::Hand);
         assert_eq!(game.state.players[player.index()].life, life - 4);
         assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
-        assert_eq!(
-            game.observe(player.other())
-                .last_library_reveal
-                .unwrap()
-                .revealed
-                .object
-                .card,
-            top
-        );
+        let public_reveal = game
+            .observe(player.other())
+            .last_library_reveal
+            .unwrap()
+            .revealed;
+        assert_eq!(public_reveal.object, RevealedLibraryCard::FACE_ONLY);
+        assert_eq!(public_reveal.card, game.object_view(top).card);
     }
 }
 
@@ -457,8 +455,8 @@ fn filtered_public_top_reveal_moves_matches_or_offers_to_bottom_the_exact_miss()
                 assert_eq!(game.top_library_card(player), Some(top));
                 assert_eq!(
                     game.observe(player.other()).known_library_top[player.index()]
-                        .map(|revealed| revealed.object),
-                    Some(game.object_ref(top))
+                        .map(|revealed| (revealed.object, revealed.card)),
+                    Some((RevealedLibraryCard::FACE_ONLY, game.object_view(top).card))
                 );
             } else {
                 assert_eq!(game.object_view(top).zone, Zone::Hand);
@@ -494,10 +492,15 @@ fn bottoming_the_only_revealed_card_keeps_its_exact_top_public() {
     compare_indexed(&mut game, Action::OrderLibraryBottom { card: top });
     assert_eq!(game.top_library_card(player), Some(top));
     assert_eq!(game.object_ref(top), exact);
-    for viewer in [player, player.other()] {
-        assert_eq!(
-            game.observe(viewer).known_library_top[player.index()].map(|known| known.object),
-            Some(exact)
-        );
-    }
+    assert_eq!(
+        game.observe(player).known_library_top[player.index()]
+            .unwrap()
+            .object,
+        exact
+    );
+    let seen = game.observe(player.other()).known_library_top[player.index()].unwrap();
+    assert_eq!(
+        (seen.object, seen.card),
+        (RevealedLibraryCard::FACE_ONLY, Card::Island)
+    );
 }

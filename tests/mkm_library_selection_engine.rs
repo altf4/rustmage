@@ -626,8 +626,13 @@ fn private_top_card_reveal_funds_mana_of_that_cards_colors_before_moving_it() {
     act(&mut game, reveal);
     assert_eq!(game.snapshot(), indexed.snapshot());
 
+    let seen = game.observe(opponent).last_library_reveal.unwrap().revealed;
     assert_eq!(
-        game.observe(opponent)
+        (seen.object, seen.card),
+        (RevealedLibraryCard::FACE_ONLY, game.object_view(top).card)
+    );
+    assert_eq!(
+        game.observe(player)
             .last_library_reveal
             .unwrap()
             .revealed

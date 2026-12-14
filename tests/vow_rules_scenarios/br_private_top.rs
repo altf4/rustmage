@@ -52,7 +52,11 @@ fn top_card_stays_private_on_decline_and_becomes_public_and_costs_its_mana_value
     settle(&mut game);
     assert_eq!(game.object_view(top).zone, Zone::Hand);
     let other = game.observe(p.other());
-    assert_eq!(other.last_library_reveal.unwrap().revealed.object, object);
+    let seen = other.last_library_reveal.unwrap().revealed;
+    assert_eq!(
+        (seen.object, seen.card),
+        (RevealedLibraryCard::FACE_ONLY, game.object_view(top).card)
+    );
     assert!(other.known_hand.contains(&game.object_ref(top)));
     assert_eq!(game.state.players[p.index()].life, 16);
     game.restore(&saved).unwrap();

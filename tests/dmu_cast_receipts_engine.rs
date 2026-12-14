@@ -324,10 +324,13 @@ fn public_reveal_forgets_randomized_positions_but_keeps_singleton_knowledge() {
     };
 
     let (game, cards) = short_library(&["Shock", "Opt"]);
-    let initial_top = game.object_ref(cards[1]);
+    let seen = game.observe(opponent).known_library_top[player.index()].unwrap();
     assert_eq!(
-        game.observe(opponent).known_library_top[player.index()].map(|card| card.object),
-        Some(initial_top)
+        (seen.object, seen.card),
+        (
+            RevealedLibraryCard::FACE_ONLY,
+            game.object_view(cards[1]).card
+        )
     );
     for (seed, draw_index) in [(0, 1), (2, 0)] {
         let mut branch = game.clone();
@@ -359,9 +362,12 @@ fn public_reveal_forgets_randomized_positions_but_keeps_singleton_knowledge() {
         act(&mut game, Action::FinishLibrarySelection);
         assert_eq!(game.object_view(cards[0]).zone, Zone::Hand);
         assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
-        let still_top = cards.get(1).map(|&card| game.object_ref(card));
+        let still_top = cards
+            .get(1)
+            .map(|&card| (RevealedLibraryCard::FACE_ONLY, game.object_view(card).card));
         assert_eq!(
-            game.observe(opponent).known_library_top[player.index()].map(|card| card.object),
+            game.observe(opponent).known_library_top[player.index()]
+                .map(|card| (card.object, card.card)),
             still_top
         );
     }

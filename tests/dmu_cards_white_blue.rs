@@ -2006,14 +2006,10 @@ fn ajani_compleated_and_all_loyalty_abilities_use_the_typed_costs_and_emblem() {
         act(&mut plus, announce_ability(ajani, 0));
         pay_if_needed(&mut plus);
         resolve(&mut plus);
+        let seen = plus.observe(foe).last_library_reveal.unwrap().revealed;
         assert_eq!(
-            plus.observe(foe)
-                .last_library_reveal
-                .unwrap()
-                .revealed
-                .object
-                .card,
-            top
+            (seen.object, seen.card),
+            (RevealedLibraryCard::FACE_ONLY, plus.object_view(top).card)
         );
         if into_hand {
             assert_eq!(plus.object_view(top).zone, Zone::Hand);

@@ -173,12 +173,15 @@ fn ecl_lluwen_optional_mill_recovery_is_one_exact_public_creature_or_land() {
                 settle(&mut g);
                 assert_eq!(g.state.players[p.index()].library.last(), Some(&chosen));
                 for viewer in [p, p.other()] {
+                    let seen = g.observe(viewer).known_library_top[p.index()].unwrap();
+                    assert_eq!(seen.card, g.object_view(chosen).card);
                     assert_eq!(
-                        g.observe(viewer).known_library_top[p.index()]
-                            .as_ref()
-                            .unwrap()
-                            .object,
-                        g.object_ref(chosen)
+                        seen.object,
+                        if viewer == p {
+                            g.object_ref(chosen)
+                        } else {
+                            RevealedLibraryCard::FACE_ONLY
+                        }
                     );
                 }
             } else {

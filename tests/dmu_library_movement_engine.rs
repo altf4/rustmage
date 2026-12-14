@@ -76,7 +76,13 @@ fn reordered_top_is_known_to_the_chooser_but_a_random_top_is_not() {
         };
         let (mut game, cards) = look(player, &["Shock", "Opt"], true);
         let [lower, old_top] = [game.object_ref(cards[0]), game.object_ref(cards[1])];
-        assert_eq!(known(&game, opponent), Some(old_top));
+        assert_eq!(known(&game, opponent), Some(RevealedLibraryCard::FACE_ONLY));
+        assert_eq!(
+            game.observe(opponent).known_library_top[player.index()]
+                .unwrap()
+                .card,
+            Card::from_name("Opt").unwrap()
+        );
         assert!(game.observe(opponent).library_selection.is_none());
         let fork = game.snapshot();
         for pick in [lower, old_top] {
@@ -108,7 +114,10 @@ fn reordered_top_is_known_to_the_chooser_but_a_random_top_is_not() {
             let top = singleton.object_ref(cards[0]);
             act(&mut singleton, Action::FinishLibrarySelection);
             assert_eq!(known(&singleton, player), Some(top));
-            assert_eq!(known(&singleton, opponent), public.then_some(top));
+            assert_eq!(
+                known(&singleton, opponent),
+                public.then_some(RevealedLibraryCard::FACE_ONLY)
+            );
         }
     }
 }

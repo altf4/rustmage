@@ -62,7 +62,16 @@ fn the_public_card_is_moved_without_drawing_and_pays_its_frozen_mana_value() {
     assert_eq!(game.snapshot(), indexed.snapshot());
     let seen = game.observe(player.other());
     let reveal = seen.last_library_reveal.unwrap();
-    assert_eq!(reveal.revealed.object, before);
+    assert_eq!(reveal.revealed.object, RevealedLibraryCard::FACE_ONLY);
+    assert_eq!(reveal.revealed.card, game.object_view(top).card);
+    assert_eq!(
+        game.observe(player)
+            .last_library_reveal
+            .unwrap()
+            .revealed
+            .object,
+        before
+    );
     assert!(reveal.drawn.is_none());
     assert!(seen.known_hand.contains(&game.object_ref(top)));
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
@@ -81,13 +90,14 @@ fn the_public_card_is_moved_without_drawing_and_pays_its_frozen_mana_value() {
     act(&mut game, Action::Pass);
     assert_eq!(game.state.players[player.index()].life, 16);
     assert_eq!(game.object_view(top).zone, Zone::Library);
+    let seen = game
+        .observe(player.other())
+        .last_library_reveal
+        .unwrap()
+        .revealed;
     assert_eq!(
-        game.observe(player.other())
-            .last_library_reveal
-            .unwrap()
-            .revealed
-            .object,
-        before
+        (seen.object, seen.card),
+        (RevealedLibraryCard::FACE_ONLY, game.object_view(top).card)
     );
 }
 

@@ -263,8 +263,16 @@ fn a_revealed_singleton_without_a_creature_remains_public_after_shuffling() {
     assert_eq!(game.object_view(island).zone, Zone::Library);
     for viewer in [caster, opponent] {
         assert_eq!(
-            game.observe(viewer).known_library_top[opponent.index()].map(|top| top.object),
-            Some(game.object_ref(island))
+            game.observe(viewer).known_library_top[opponent.index()]
+                .map(|top| (top.object, top.card)),
+            Some((
+                if viewer == opponent {
+                    game.object_ref(island)
+                } else {
+                    RevealedLibraryCard::FACE_ONLY
+                },
+                Card::Island
+            ))
         );
     }
     let resolved = game.snapshot();

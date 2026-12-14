@@ -63,8 +63,8 @@ fn fountainport_bell_may_search_and_its_paid_sacrifice_draws_the_selected_basic(
     assert_eq!(
         game.observe(player.other()).known_library_top[player.index()]
             .as_ref()
-            .map(|top| top.object),
-        Some(game.object_ref(basic))
+            .map(|top| (top.object, top.card)),
+        Some((RevealedLibraryCard::FACE_ONLY, game.object_view(basic).card))
     );
 
     choose(&mut game, |action| {

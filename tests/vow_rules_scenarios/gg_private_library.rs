@@ -144,12 +144,13 @@ fn reveal_in_place_is_optional_and_public_even_when_the_card_cannot_transform_th
                 front
             }
         );
+        let seen = g.observe(p.other()).last_library_reveal.unwrap().revealed;
         assert_eq!(
-            g.observe(p.other())
-                .last_library_reveal
-                .unwrap()
-                .revealed
-                .object,
+            (seen.object, seen.card),
+            (RevealedLibraryCard::FACE_ONLY, g.object_view(top).card)
+        );
+        assert_eq!(
+            g.observe(p).last_library_reveal.unwrap().revealed.object,
             reference
         );
         assert_eq!(g.object_view(top).zone, Zone::Library);

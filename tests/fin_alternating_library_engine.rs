@@ -193,7 +193,10 @@ fn short_libraries_complete_the_available_steps_and_auto_assign_the_last_card() 
         assert_eq!(game.state.players[player.index()].library.len(), count / 2);
         if let Some(&top) = game.state.players[player.index()].library.last() {
             let known = game.observe(player.other()).known_library_top[player.index()].unwrap();
-            assert_eq!(known.object, game.object_ref(top));
+            assert_eq!(
+                (known.object, known.card),
+                (RevealedLibraryCard::FACE_ONLY, game.object_view(top).card)
+            );
         }
     }
 }
