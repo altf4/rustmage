@@ -4,7 +4,7 @@
   "oracle_id": "b3998d9c-56b1-486c-818c-a6882e999d54",
   "facts_sha256": "342c1341abcf7fddb796c578fed653e8562b464f0fe777d8f1d2d4ad05ee63e9",
   "physical_metadata_sha256": "9abbcb910d987063af8cd3d82898be159a002e2912106fe6fcb73dfc17b56b09",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RelicAmulet.java",
   "java_sha256": "4078f954ddd34faa3eee24d39bf98454054244e7b965f17aee75db0ff5b4d3d5",

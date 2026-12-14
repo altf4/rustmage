@@ -4,7 +4,7 @@
   "oracle_id": "8ba2a7ad-a09b-4f52-9c76-c70510dc4feb",
   "facts_sha256": "5ce9c75ee530d29b22e8137dfae82c222c6b27857afb1e6cbf27a7e578db5b51",
   "physical_metadata_sha256": "ff1a1bf0f3772b5d49d803466aeaf2d4a4c5262f52bd717e2a66081e713ed922",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VastwoodSurge.java",
   "java_sha256": "b789f560c143074bc0a0826f5c74dfb16e922e6ccae3f3a6b9deb654930668a8",

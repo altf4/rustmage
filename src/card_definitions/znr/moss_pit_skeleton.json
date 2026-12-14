@@ -4,7 +4,7 @@
   "oracle_id": "edf0e7c0-d9a1-4d29-9cee-5267d3a3978f",
   "facts_sha256": "9b98e7b1115295c958d24764486d41ebec95097cffb13d4e9b3d82eea779e91f",
   "physical_metadata_sha256": "ccbfa72b6b1f46d2219ff651e43ab55c216fc68cde1e8fbb254f81a91e9b076b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MossPitSkeleton.java",
   "java_sha256": "6af97f29e6a6f522228a6d57ea33e2a8360c25088064850523c8a5d87af98380",

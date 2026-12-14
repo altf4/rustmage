@@ -4,7 +4,7 @@
   "oracle_id": "6dc23410-4d8f-4c8a-92b4-a8b3fae1af4e",
   "facts_sha256": "2a6cae076eeb48413448be6c54a826086d5b5607d68c23b2d569aab6e3140668",
   "physical_metadata_sha256": "88d3b8a90d7744590e2c82dbbbc9ec34f667684ea21b0b5ca0be4b92f9194bdd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YasharnImplacableEarth.java",
   "java_sha256": "4a90ad097ec5a3dd600ea3219b6d60f6eecae38083180cf08df8180a0224275c",

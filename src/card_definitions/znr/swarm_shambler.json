@@ -4,7 +4,7 @@
   "oracle_id": "f46c72b8-e2e8-42e6-a2e7-ffa5810a9bf3",
   "facts_sha256": "352b7bd2f401cb4ab67d0b2de045027a8fda4a0c2f37fa1b610abf2981ba0ceb",
   "physical_metadata_sha256": "9c72166ffe06ba64d98105f30544ced8153a536d9e1e9c393436fc194b46bb22",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SwarmShambler.java",
   "java_sha256": "b7c30bd65fa58814812e985d0b16b1dbf8174f91890469f333a963f460405257",

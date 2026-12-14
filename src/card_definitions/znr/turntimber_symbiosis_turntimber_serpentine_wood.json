@@ -4,7 +4,7 @@
   "oracle_id": "403b59f3-7ade-4bc2-a3e6-de0c3c700f18",
   "facts_sha256": "fbc1cead39b76f9bf486a94098e623328646f0de1ff46e17cb8a6ab91ffcf2a7",
   "physical_metadata_sha256": "91cc78415ee1e4145a6cd8a0ad5db17f2fd1406c2ea1d0d2657df9ba251abafa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TurntimberSymbiosis.java",
   "java_sha256": "19ecf97bfdbb3affb9100c5e4a49a83004a36b5da9c169a347b326856f6d3c51",

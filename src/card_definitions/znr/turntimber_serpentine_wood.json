@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "caff167ce18d56925498e083dbded712529a768e1db44d8508fa550f3354c623",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TurntimberSymbiosis.java",
   "java_sha256": "19ecf97bfdbb3affb9100c5e4a49a83004a36b5da9c169a347b326856f6d3c51",

@@ -4,7 +4,7 @@
   "oracle_id": "14d9bb24-df7b-4f41-aeca-aad639b280db",
   "facts_sha256": "9bd573e687a69770501577c984d8883fcc88834bc28bf881c1d23f8cd0baab12",
   "physical_metadata_sha256": "8487a8bdb36e20113e1c9175d68c5057c8fdbdfae05c03268fa5b3cd176124d4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RelicGolem.java",
   "java_sha256": "e577b5455b095c9d0cb749e2c570254a3fac9757b7dec334e37d494eba2ce081",

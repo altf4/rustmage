@@ -4,7 +4,7 @@
   "oracle_id": "7e86d4a6-e4cd-418a-8bbc-72cdad753e3a",
   "facts_sha256": "e8ee2c0d79446173cfe14e338de85a6fcd73caa7e149c158bb74ffff612087e2",
   "physical_metadata_sha256": "23480079a8ef7658bbd6d1b33b6b7a6bac96eb554969a585adf59616967ca8fd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RelicVial.java",
   "java_sha256": "8de4f0b130b79edf6279dc7def8dc4451a52b2194d6b965f9146fb253d32ee27",

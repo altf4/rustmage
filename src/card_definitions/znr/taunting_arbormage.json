@@ -4,7 +4,7 @@
   "oracle_id": "58254569-0ba6-4ac1-9403-dc21a1b5c2e8",
   "facts_sha256": "e777e6ef2ae1d92da428c9bd3c780c27078b8d4a41296bd30905621576646403",
   "physical_metadata_sha256": "6bdbf7d4a1801ce13085aea2c63eeda2352ec457e6c64d4ea1d260b1fcd5bc04",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TauntingArbormage.java",
   "java_sha256": "2b90286c37acf40fcb3136cdf44fbb8c8b4a575d42008c9289e8f831ff6e6cc3",

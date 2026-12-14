@@ -4,7 +4,7 @@
   "oracle_id": "15e3e226-0dd1-4c9b-a7ec-af67509cbfc5",
   "facts_sha256": "1dbd9d04f6d72a96dd194ac544e10b385b67f0688e577d4760e87e358d8a78f9",
   "physical_metadata_sha256": "1b0a3c1bdaf70802fc2056b1f804632441ed0e0ffdba1a6872ffd4a827e21113",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NissaOfShadowedBoughs.java",
   "java_sha256": "166c07b636218748bd0b8f204a20f968b22fdf655b357403b2752e098e2669fa",
