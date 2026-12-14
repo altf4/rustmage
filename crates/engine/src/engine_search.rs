@@ -1074,9 +1074,6 @@ impl Game {
             let sequence = resolution.optional_searches.take().unwrap();
             if sequence.simultaneous.is_some() {
                 for player in sequence.players {
-                    if self.library_card_count(player) > 1 {
-                        self.forget_library_top(player);
-                    }
                     self.shuffle_library_cards(player);
                 }
             }

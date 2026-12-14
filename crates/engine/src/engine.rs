@@ -12112,7 +12112,6 @@ impl Game {
                 for id in hand {
                     self.move_object(id, Zone::Library);
                 }
-                self.forget_library_top(p);
                 self.shuffle_library_cards(p);
                 for _ in 0..7 {
                     self.draw(p);

@@ -712,9 +712,6 @@ impl Game {
             .collect();
         if remaining.is_empty() {
             if spec.remainder == LibraryRemainder::Shuffle {
-                if self.state.players[owner.index()].library.len() > 1 {
-                    self.forget_library_top(owner);
-                }
                 self.shuffle_library_cards(owner);
             }
             return false;
@@ -1868,9 +1865,6 @@ impl Game {
             }
             LibraryRemainder::Keep => (),
             LibraryRemainder::Shuffle => {
-                if self.state.players[owner.index()].library.len() > 1 {
-                    self.forget_library_top(owner);
-                }
                 self.shuffle_library_cards(owner);
             }
             LibraryRemainder::Graveyard => {

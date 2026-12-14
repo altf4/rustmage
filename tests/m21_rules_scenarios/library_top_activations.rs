@@ -900,3 +900,60 @@ fn a_no_match_transformation_shuffle_replaces_old_top_knowledge() {
         }
     }
 }
+
+#[test]
+fn feldons_cane_keeps_a_singleton_donors_used_exhaust_when_its_graveyard_is_empty() {
+    let player = Player::P0;
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP)]);
+    let mut game = scenario(player);
+    while let Some(card) = game.top_library_card(player) {
+        game.move_object(card, Zone::Exile);
+    }
+    let top = put(&mut game, player, "Greasewrench Goblin", Zone::Library);
+    let snoop = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+    let cane = put(&mut game, player, "Feldon's Cane", Zone::Battlefield);
+    spawn(&mut game, player, Card::Island, Zone::Hand);
+
+    let exhaust = announce_ability(inherited(&game, snoop, 0));
+    act(&mut game, exhaust.clone());
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::DeclineEffectPayment);
+    settle(&mut game);
+    let used = inherited(&game, snoop, 0);
+    assert!(used.used);
+    assert_eq!(used.donor, game.object_ref(top));
+    assert!(
+        !game
+            .state
+            .objects
+            .iter()
+            .any(|object| object.zone == Zone::Graveyard)
+    );
+
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: cane,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    assert_eq!(game.object_view(cane).zone, Zone::Exile);
+    assert_eq!(game.state.stack.len(), 1);
+    settle(&mut game);
+
+    assert_eq!(game.state.players[player.index()].library, [top]);
+    assert_eq!(inherited(&game, snoop, 0), used);
+    assert_eq!(
+        game.observe(player.other()).known_library_top[player.index()]
+            .unwrap()
+            .object,
+        used.donor
+    );
+    reject(&mut game, exhaust);
+}

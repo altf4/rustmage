@@ -336,7 +336,6 @@ impl Game {
         for slot in library.into_iter().rev() {
             self.admit_revealed_outside_to_library(owner, slot);
         }
-        self.forget_library_top(owner);
         self.shuffle_library_cards(owner);
         false
     }

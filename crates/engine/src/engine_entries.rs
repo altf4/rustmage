@@ -2536,9 +2536,6 @@ impl Game {
             }
         }
         if let Some(player) = batch.shuffle_after {
-            if self.state.players[player.index()].library.len() > 1 {
-                self.forget_library_top(player);
-            }
             self.shuffle_library_cards(player);
         }
         // A separate counter event starts only after all entry observers retained

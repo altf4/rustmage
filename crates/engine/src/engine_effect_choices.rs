@@ -5140,7 +5140,6 @@ impl Game {
             })
             .count();
         self.finish_zone_events(&events, &[]);
-        self.forget_library_top(owner);
         self.shuffle_library_cards(owner);
         if draws_for_hand {
             self.draw_many(owner, hand_count as u128);

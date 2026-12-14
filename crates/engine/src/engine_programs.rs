@@ -5949,7 +5949,6 @@ impl Game {
                 let events = self.move_objects_raw(&cards, Zone::Library);
                 for player in [wheel.first, wheel.first.other()] {
                     if wheel.choices[player.index()] == Some(true) {
-                        self.forget_library_top(player);
                         self.shuffle_library_cards(player);
                     }
                 }
@@ -7491,7 +7490,6 @@ impl Game {
                     self.exchange_hand_with(item.controller, Zone::Graveyard)
                 }
                 Instruction::ShuffleYourLibrary => {
-                    self.forget_library_top(item.controller);
                     self.shuffle_library_cards(item.controller);
                 }
                 Instruction::ShuffleGraveyardIntoLibrary => {
@@ -7508,7 +7506,6 @@ impl Game {
                     for id in ids {
                         self.move_object(id, Zone::Library);
                     }
-                    self.forget_library_top(item.controller);
                     self.shuffle_library_cards(item.controller);
                 }
                 Instruction::DoubleTargetPowerTimes(count) => {
@@ -14571,7 +14568,6 @@ impl Game {
                             .unwrap()
                             .deferred_search_shuffle,
                     ) {
-                        self.forget_library_top(item.controller);
                         self.shuffle_library_cards(item.controller);
                     }
                 }

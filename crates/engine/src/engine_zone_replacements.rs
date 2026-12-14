@@ -1440,7 +1440,6 @@ impl Game {
         if shuffle == ZoneShuffle::Reveal {
             self.record_zone_reveal(before.card, before.owner, before.zone);
         }
-        self.forget_library_top(before.owner);
         self.shuffle_library_cards(before.owner);
     }
     pub(super) fn suspend_zone_replacement(
