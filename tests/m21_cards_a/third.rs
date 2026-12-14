@@ -201,7 +201,7 @@ fn falconer_sends_a_tapped_bird_at_its_chosen_defender_and_tyrannodon_uses_live_
     let bird = game.state.objects.len() as CardId;
     pass_pair(&mut game);
     let defender = CombatDefender::Planeswalker(game.object_ref(walker));
-    act(&mut game, Action::ChooseEntryAttackingDefender { defender });
+    act(&mut game, Action::ChooseMobilizeDefender { defender });
     settle(&mut game);
     let token = game.object_view(bird);
     assert!(token.is_token() && token.has_subtype("Bird") && token.tapped && token.attacking);
@@ -441,6 +441,7 @@ fn aegis_and_firemaw_search_the_exact_named_planeswalker_in_the_chosen_zones() {
             graveyard: false,
         },
     );
+    act(&mut declined, Action::FinishSearch);
     settle(&mut declined);
     assert_eq!(declined.object_view(chandra).zone, Zone::Library);
     act(

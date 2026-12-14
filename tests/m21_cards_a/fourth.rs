@@ -242,11 +242,7 @@ fn snoop_reveals_all_top_cards_but_only_casts_and_borrows_from_goblins() {
     settle(&mut borrowed);
     assert_eq!(borrowed.object_view(foreign_creature).damage, 1);
 
-    let donor_ref = game.object_ref(donor);
-    choose(
-        &mut game,
-        |a| matches!(a, Action::AnnounceLibraryTop { object, .. } if *object == donor_ref),
-    );
+    act(&mut game, Action::AnnounceCast { card: donor });
     finish_announcement(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(donor).zone, Zone::Battlefield);
@@ -436,6 +432,7 @@ fn conclave_mentor_adds_one_even_for_an_opposing_players_counters_and_remembers_
             graveyard: false,
         },
     );
+    act(&mut game, Action::FinishSearch);
     settle(&mut game);
     game.move_object(mentor, Zone::Graveyard);
     game.prepare_triggers();
@@ -492,17 +489,20 @@ fn overload_freezes_the_weirds_size_before_returning_a_spell_and_exiles_itself()
     pass_pair(&mut game);
     assert_eq!(stats(&game, token), (2, 2));
     for card in [creature, foreign] {
-        let action = Action::ChooseEffectObject {
+        let action = Action::SelectGraveyardReturn {
             object: game.object_ref(card),
         };
         reject(&mut game, action);
     }
-    let choose = Action::ChooseEffectObject {
+    let choose = Action::SelectGraveyardReturn {
         object: game.object_ref(instant),
     };
     act(&mut game, choose);
-    if game.legal_actions().contains(&Action::FinishEffectChoice) {
-        act(&mut game, Action::FinishEffectChoice);
+    if game
+        .legal_actions()
+        .contains(&Action::FinishGraveyardReturn)
+    {
+        act(&mut game, Action::FinishGraveyardReturn);
     }
     settle(&mut game);
     assert_eq!(game.object_view(instant).zone, Zone::Hand);

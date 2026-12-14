@@ -181,7 +181,7 @@ fn flames_catalyst_damages_the_opponent_offers_paid_red_graveyard_casts_and_refi
     let burn_ref = reuse.object_ref(burn);
     choose(
         &mut reuse,
-        |a| matches!(a, Action::CastFreeDuringResolution { object, .. } if *object == burn_ref),
+        |a| matches!(a, Action::CastExiledDuringResolution { object, .. } if *object == burn_ref),
     );
     act(
         &mut reuse,
@@ -202,6 +202,9 @@ fn flames_catalyst_damages_the_opponent_offers_paid_red_graveyard_casts_and_refi
     let discarded = put(&mut game, player, "Forest", Zone::Hand);
     let incoming = put(&mut game, player, "Shock", Zone::Library);
     loyalty(&mut game, walker, 2, None);
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(incoming).zone, Zone::Library);
+    act(&mut game, Action::Discard { card: discarded });
     settle(&mut game);
     assert_eq!(game.object_view(discarded).zone, Zone::Graveyard);
     assert_eq!(game.object_view(incoming).zone, Zone::Hand);
@@ -242,6 +245,9 @@ fn heart_of_fire_plays_the_top_three_hits_any_target_and_can_cast_red_spells_fou
     let victim = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
     let mut impulse = game.clone();
     loyalty(&mut impulse, walker, 0, None);
+    pass_pair(&mut impulse);
+    assert_eq!(impulse.object_view(top[0]).zone, Zone::Library);
+    act(&mut impulse, Action::Discard { card: card_in_hand });
     settle(&mut impulse);
     assert_eq!(impulse.object_view(card_in_hand).zone, Zone::Graveyard);
     for id in top {
