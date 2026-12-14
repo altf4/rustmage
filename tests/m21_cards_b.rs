@@ -39,3 +39,6 @@ mod combat;
 
 #[path = "m21_cards_b/resources.rs"]
 mod resources;
+
+#[path = "m21_cards_b/auras.rs"]
+mod auras;
