@@ -1,8 +1,6 @@
-use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
 
-mod support;
-use support::*;
+use crate::support::*;
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;

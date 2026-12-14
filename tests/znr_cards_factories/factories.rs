@@ -1,8 +1,6 @@
-use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
 
-mod support;
-use support::*;
+use crate::support::*;
 
 const ANGEL_WARRIOR: Card = Card::from_catalogue_id(9595);
 const CAT: Card = Card::from_catalogue_id(9596);

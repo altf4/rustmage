@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/zendikar-rising-release-notes-2020-09-10",
-  "rules_tests": "tests/znr_cards_green_gold.rs",
+  "rules_tests": "tests/znr_cards_green_gold/main.rs",
   "scryfall_reference": {
     "scryfall_id": "0885acdc-9b4c-4e28-8785-9e721a27e81e",
     "set": "znr",

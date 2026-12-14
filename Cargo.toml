@@ -432,27 +432,27 @@ path = "tests/suite_woe_scenarios.rs"
 
 [[test]]
 name = "znr_cards_black_red"
-path = "tests/znr_cards_black_red.rs"
+path = "tests/znr_cards_black_red/main.rs"
 
 [[test]]
 name = "znr_cards_factories"
-path = "tests/znr_cards_factories.rs"
+path = "tests/znr_cards_factories/main.rs"
 
 [[test]]
 name = "znr_cards_green_gold"
-path = "tests/znr_cards_green_gold.rs"
+path = "tests/znr_cards_green_gold/main.rs"
 
 [[test]]
 name = "znr_cards_remaining"
-path = "tests/znr_cards_remaining.rs"
+path = "tests/znr_cards_remaining/main.rs"
 
 [[test]]
 name = "znr_cards_white_blue"
-path = "tests/znr_cards_white_blue.rs"
+path = "tests/znr_cards_white_blue/main.rs"
 
 [[test]]
 name = "znr_reprints"
-path = "tests/znr_reprints.rs"
+path = "tests/znr_reprints/main.rs"
 
 [[test]]
 name = "znr_complete_games"
