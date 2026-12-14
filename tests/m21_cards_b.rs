@@ -33,3 +33,6 @@ fn next_turn(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);
 }
+
+#[path = "m21_cards_b/combat.rs"]
+mod combat;
