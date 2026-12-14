@@ -38,6 +38,68 @@ fn discontinuity_costs_one_and_blue_on_own_turn_and_exiles_the_whole_stack() {
 }
 
 #[test]
+fn discontinuitys_spell_exiles_trigger_the_active_familiar_during_cleanup() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let ours = put(
+        &mut game,
+        player,
+        "Stonebinder's Familiar",
+        Zone::Battlefield,
+    );
+    let theirs = put(
+        &mut game,
+        opponent,
+        "Stonebinder's Familiar",
+        Zone::Battlefield,
+    );
+    let shock = put(&mut game, player, "Shock", Zone::Hand);
+    let end = candidate(&mut game, player, "Discontinuity", Zone::Hand);
+    let hand = ["Island"; 8].map(|name| put(&mut game, player, name, Zone::Hand));
+    let turn = game.state.turn;
+
+    cast(&mut game, shock, Some(Target::Player(opponent)));
+    cast(&mut game, end, None);
+    pass_pair(&mut game);
+
+    assert_eq!(game.state.step, Step::Cleanup);
+    assert_eq!(game.state.pending, Pending::Discard);
+    assert!(game.state.stack.is_empty());
+    for card in [shock, end] {
+        assert_eq!(game.object_view(card).zone, Zone::Exile);
+    }
+
+    let discard = Action::Discard { card: hand[0] };
+    let snapshot = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == discard)
+        .unwrap();
+    let mut branch = game.clone();
+    branch.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, discard.clone());
+    assert_eq!(game.snapshot(), branch.snapshot());
+    branch.restore(&snapshot).unwrap();
+    act(&mut branch, discard);
+    assert_eq!(game.snapshot(), branch.snapshot());
+
+    assert_eq!(game.state.step, Step::Cleanup);
+    assert_eq!(game.state.stack.len(), 1);
+    let trigger = game.state.stack.last().unwrap();
+    assert_eq!(trigger.source.unwrap().object, game.object_ref(ours));
+    settle(&mut game);
+    assert_eq!(game.state.turn, turn);
+    assert_eq!(game.counter_count(ours, CounterKind::PlusOne), 1);
+    assert_eq!(game.counter_count(theirs, CounterKind::PlusOne), 0);
+    assert_eq!(game.state.players[opponent.index()].life, STARTING_LIFE);
+    pass_pair(&mut game);
+    assert_eq!(game.state.turn, turn + 1);
+    assert_eq!(game.state.active, opponent);
+}
+
+#[test]
 fn carrion_grub_mills_four_and_uses_the_live_greatest_graveyard_power() {
     let player = Player::P0;
     let mut game = scenario(player);
