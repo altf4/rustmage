@@ -2768,6 +2768,9 @@ impl Game {
                 .source
                 .map_or_else(|| card.keywords(), |id| self.keywords(id))
                 .intersects(keywords),
+            CastFilter::CreatureWithKeyword(keywords) => {
+                spell_traits.kinds & 1 != 0 && spell_traits.keywords.intersects(keywords)
+            }
             CastFilter::SourceChosenCreatureType => {
                 matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if spell_traits.subtypes.has(card, typ.name()))
             }
@@ -3307,7 +3310,7 @@ impl Game {
                 || card.has_convoke(),
                 |index| self.item_convoke(&self.state.stack[index]),
             ),
-            keywords: if card.is_creature() {
+            keywords: if cast_kinds & 1 != 0 {
                 stack.map_or_else(
                     || card.keywords(),
                     |i| {

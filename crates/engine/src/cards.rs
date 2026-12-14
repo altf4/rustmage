@@ -10828,6 +10828,8 @@ pub enum CastFilter {
     Colorless,
     ColorCount(ColorCount),
     HasAnyKeyword(Keywords),
+    /// A creature spell with at least one of the listed effective keywords.
+    CreatureWithKeyword(Keywords),
     Creature,
     Noncreature,
     Convoke,
@@ -10938,6 +10940,7 @@ impl CastFilter {
             Self::Colorless => card.colors() == 0,
             Self::ColorCount(count) => count.matches(card.colors()),
             Self::HasAnyKeyword(keywords) => has_any_keyword(keywords),
+            Self::CreatureWithKeyword(keywords) => kinds & 1 != 0 && has_any_keyword(keywords),
             Self::HasX => card.x_symbols() > 0,
             Self::PermanentAdventure => {
                 card.adventure_spell().is_some()

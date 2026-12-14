@@ -978,6 +978,7 @@ impl Game {
         );
         let subtypes = subtypes::spell_subtypes(world, actor, definition, traits.subtypes);
         let stats = |id| characteristic_query::CharacteristicQuery::in_world(world).stats(id);
+        let spell_keywords = std::cell::OnceCell::new();
         let applies = |rule: &crate::cards::SpellReduction, source: CardId| {
             let object = world.object(source);
             (match rule.filter {
@@ -1026,7 +1027,19 @@ impl Game {
                     mana_value,
                     kinds,
                     |subtype| subtypes.has(definition, subtype),
-                    |wanted| definition.keywords().intersects(wanted),
+                    |wanted| {
+                        spell_keywords
+                            .get_or_init(|| {
+                                let query =
+                                    characteristic_query::CharacteristicQuery::in_world(world);
+                                if recipient.zone == Zone::Stack && recipient.card == definition {
+                                    query.keywords(id)
+                                } else {
+                                    query.proposed_spell_keywords(actor, definition, subtypes)
+                                }
+                            })
+                            .intersects(wanted)
+                    },
                 ),
             }) && match rule.turn {
                 CostTurn::Any => true,
