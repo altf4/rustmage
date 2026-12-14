@@ -1,5 +1,6 @@
 //! Event-qualified ability grants reuse immutable programs and owned packets.
 use super::ability_world::CharacteristicWorld;
+use super::characteristic_query::CharacteristicQuery;
 use super::*;
 use crate::cards::{StaticAbilityFragment, TriggeredAbility};
 
@@ -133,6 +134,32 @@ impl Game {
     ) -> Option<(ObjectView, Vec<AttachmentTriggerView>)> {
         let recipient = self.attachment_recipient(provider.id)?;
         let world = self.characteristic_query();
+        Self::attachment_trigger_at(&world, provider, recipient, index)
+    }
+
+    /// Look back at the active grant just before a simultaneous departure.
+    /// The current attachment can still exist when a state-based action is
+    /// about to remove it for protection or another enchantment restriction.
+    pub(super) fn departure_attachment_trigger_source(
+        world: &CharacteristicQuery<'_>,
+        provider: &ObjectView,
+        index: usize,
+    ) -> Option<(ObjectView, Vec<AttachmentTriggerView>)> {
+        let recipient = provider.attached_to?;
+        if world.object_ref(recipient.card) != recipient
+            || !world.attached(provider.reference, recipient.card)
+        {
+            return None;
+        }
+        Self::attachment_trigger_at(world, provider, recipient, index)
+    }
+
+    fn attachment_trigger_at(
+        world: &CharacteristicQuery<'_>,
+        provider: &ObjectView,
+        recipient: ObjectRef,
+        index: usize,
+    ) -> Option<(ObjectView, Vec<AttachmentTriggerView>)> {
         let grants = world.indexed_static_triggers(
             AttachmentTriggerView {
                 grantor: provider.reference,

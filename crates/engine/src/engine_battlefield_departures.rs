@@ -285,20 +285,25 @@ impl Game {
                         Vec::new()
                     };
                     let mut death_grants = if has_attachment_grant {
+                        let world = query.get_or_init(|| self.characteristic_query());
                         object
                             .card
                             .triggers()
                             .iter()
                             .enumerate()
                             .filter_map(|(index, ability)| {
-                                is_attachment_death_trigger(ability)
-                                    .then(|| self.attachment_trigger_source(&source, index))
-                                    .flatten()
-                                    .map(|(recipient, grants)| {
-                                        grants
-                                            .into_iter()
-                                            .map(move |grant| (index, recipient.clone(), grant))
-                                    })
+                                if !is_attachment_death_trigger(ability) {
+                                    return None;
+                                }
+                                let (recipient, grants) =
+                                    Self::departure_attachment_trigger_source(
+                                        world, &source, index,
+                                    )?;
+                                Some(
+                                    grants
+                                        .into_iter()
+                                        .map(move |grant| (index, recipient.clone(), grant)),
+                                )
                             })
                             .flatten()
                             .collect()

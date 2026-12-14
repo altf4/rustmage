@@ -219,3 +219,65 @@ fn attached_death_trigger_is_queued_by_a_paid_spell_and_replays_by_index() {
         1
     );
 }
+
+#[test]
+fn protection_and_the_legend_rule_leave_the_grant_intact_until_the_sba_batch() {
+    let aura = Card::from_name("Ethereal Armor").unwrap();
+    let _scope = fixture_rules::activate(&[(aura, &DEATH_AURA)]);
+    let player = Player::P0;
+    let (mut game, aura, bearer) = attached(aura);
+    let aura_ref = game.object_ref(aura);
+    let bearer_ref = game.object_ref(bearer);
+    game.change_controller(bearer_ref, player);
+    let original = put(
+        &mut game,
+        player,
+        "Ureni, the Song Unending",
+        Zone::Battlefield,
+    );
+    let original_ref = game.object_ref(original);
+    let polymorph = put(&mut game, player, "True Polymorph", Zone::Hand);
+    announce(
+        &mut game,
+        polymorph,
+        &[Target::Card(bearer), Target::Card(original)],
+    );
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(matches!(game.state.pending, Pending::Legend { .. }));
+    assert!(
+        game.object_view(bearer)
+            .keywords
+            .contains(Keywords::PROTECTION_WHITE)
+    );
+    assert!(!game.battlefield_aura_can_enchant(aura, bearer_ref));
+    assert_eq!(game.object_view(aura).attached_to, Some(bearer_ref));
+
+    let mut keep_original = game.clone();
+    act(
+        &mut keep_original,
+        Action::KeepLegend {
+            object: original_ref,
+        },
+    );
+    assert_eq!(keep_original.object_view(aura).zone, Zone::Graveyard);
+    assert_eq!(keep_original.object_view(bearer).zone, Zone::Graveyard);
+    assert_eq!(keep_original.object_view(original).zone, Zone::Battlefield);
+    let [trigger] = keep_original.state.stack.as_slice() else {
+        panic!("one grant for the dying copy");
+    };
+    check_source(trigger, player, aura_ref, bearer_ref);
+    settle_triggers(&mut keep_original);
+    assert_eq!(
+        keep_original.state.players[player.index()].cards_drawn_this_turn,
+        1
+    );
+
+    act(&mut game, Action::KeepLegend { object: bearer_ref });
+    assert_eq!(game.object_view(aura).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(original).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(bearer).zone, Zone::Battlefield);
+    assert!(game.state.stack.is_empty());
+    settle_triggers(&mut game);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+}
