@@ -11534,6 +11534,8 @@ pub enum TriggerCondition {
     SelfBecomesAttachedToCreature,
     /// The controller committed an activation of a loyalty ability.
     LoyaltyAbilityActivated,
+    /// The controller completed a loyalty activation of a planeswalker of this subtype.
+    LoyaltyAbilityActivatedOfPlaneswalkerSubtype(&'static str),
     /// Committed loyalty activation paid at least this many loyalty counters.
     LoyaltyAbilityActivatedRemoving(u64),
     /// An opponent committed a loyalty activation.
@@ -12228,6 +12230,8 @@ pub enum TriggerCondition {
     AttachedAttacks,
     AttachedAttacksOrBlocks,
     SelfBecomesTapped,
+    /// This exact permanent changed from tapped to untapped.
+    SelfBecomesUntapped,
     /// The controller untapped at least one permanent during their untap step.
     OwnUntapStepUntaps,
     /// One event after the complete simultaneous tap group, using post-event types.

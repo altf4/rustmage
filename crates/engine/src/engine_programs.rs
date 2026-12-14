@@ -1458,6 +1458,7 @@ impl Game {
                     | TriggerCondition::ControlledAuraAttachesToOpponentNonland
                     | TriggerCondition::SelfBecomesAttachedToCreature
                     | TriggerCondition::LoyaltyAbilityActivated
+                    | TriggerCondition::LoyaltyAbilityActivatedOfPlaneswalkerSubtype(_)
                     | TriggerCondition::LoyaltyAbilityActivatedRemoving(_)
                     | TriggerCondition::OpponentLoyaltyAbilityActivated
                     | TriggerCondition::CardsLeaveGraveyard
@@ -1697,6 +1698,7 @@ impl Game {
                     | TriggerCondition::AttachedCreatureBecomesTapped
                     | TriggerCondition::AttachedBecomesUntapped
                     | TriggerCondition::SelfBecomesTapped
+                    | TriggerCondition::SelfBecomesUntapped
                     | TriggerCondition::ControlledCreaturesBecomeTapped
                     | TriggerCondition::ControlledPermanentBecomesTapped { .. }
                     | TriggerCondition::ControlledPermanentsOfSubtypeTapped { .. }

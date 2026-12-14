@@ -474,6 +474,7 @@ impl Game {
                         | TriggerCondition::YouForetell
                         | TriggerCondition::Chapter { .. }
                         | TriggerCondition::OwnUntapStepUntaps
+                        | TriggerCondition::SelfBecomesUntapped
                 )
         }) {
             register(&mut self.state.step_sources);

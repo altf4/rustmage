@@ -15,3 +15,4 @@ mod noncombat_damage;
 mod permanent_counters;
 mod resolution_copy;
 mod spell_discounts;
+mod untap_and_loyalty_events;

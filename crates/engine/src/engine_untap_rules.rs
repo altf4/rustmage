@@ -103,7 +103,12 @@ impl Game {
         }) {
             return true;
         }
-        if self.state.attachment_sources.iter().any(|&id| {
+        if self.state.step_sources.iter().any(|&id| {
+            self.on_battlefield(id)
+                && self.has_trigger(id, |ability| {
+                    ability.condition.event() == TriggerCondition::SelfBecomesUntapped
+                })
+        }) || self.state.attachment_sources.iter().any(|&id| {
             self.has_trigger(id, |a| {
                 a.condition.event() == TriggerCondition::AttachedBecomesUntapped
             })
@@ -274,8 +279,34 @@ impl Game {
             self.end_waiting_tap_durations(&untapped);
             self.forget_untapped_source_effects(&untapped);
             self.attached_untap_triggers(&untapped);
+            self.self_untap_triggers(&untapped);
         }
         count
+    }
+
+    fn self_untap_triggers(&mut self, untapped: &[ObjectRef]) {
+        if self
+            .state
+            .cast_rollback
+            .as_ref()
+            .is_some_and(|rollback| rollback.replay.is_some())
+        {
+            return;
+        }
+        for &object in untapped {
+            if !self.state.step_sources.contains(&object.card)
+                || !self.on_battlefield(object.card)
+                || self.object_ref(object.card) != object
+            {
+                continue;
+            }
+            let source = self.object_view(object.card);
+            for (index, ability) in source.trigger_templates() {
+                if ability.condition.event() == TriggerCondition::SelfBecomesUntapped {
+                    self.queue_trigger(&source, index);
+                }
+            }
+        }
     }
 
     /// Return true when the turn-based action pauses for an optional decision.

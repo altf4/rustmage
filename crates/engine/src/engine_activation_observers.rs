@@ -18,6 +18,7 @@ impl Game {
                     | TriggerCondition::OpponentCastsOrActivatesChosenName
                     | TriggerCondition::ExhaustAbilityActivated
                     | TriggerCondition::LoyaltyAbilityActivated
+                    | TriggerCondition::LoyaltyAbilityActivatedOfPlaneswalkerSubtype(_)
                     | TriggerCondition::LoyaltyAbilityActivatedRemoving(_)
                     | TriggerCondition::OpponentLoyaltyAbilityActivated
             )
@@ -368,6 +369,20 @@ impl Game {
                     let triggered = match ability.condition.event() {
                         TriggerCondition::LoyaltyAbilityActivated => {
                             source.controller == item.controller
+                        }
+                        TriggerCondition::LoyaltyAbilityActivatedOfPlaneswalkerSubtype(subtype) => {
+                            let object = identity.object;
+                            source.controller == item.controller
+                                && if self.on_battlefield(object.card)
+                                    && self.object_ref(object.card) == object
+                                {
+                                    self.current_kinds(object.card) & 64 != 0
+                                        && self.has_subtype(object.card, subtype)
+                                } else {
+                                    identity.facts.battlefield
+                                        && identity.facts.kinds & 64 != 0
+                                        && identity.facts.has_subtype(subtype)
+                                }
                         }
                         TriggerCondition::LoyaltyAbilityActivatedRemoving(minimum) => {
                             source.controller == item.controller
