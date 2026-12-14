@@ -7229,6 +7229,7 @@ impl Game {
                             | EffectChoiceKind::ReturnCombatDamageContributor
                             | EffectChoiceKind::DrawChosenCreatureToxic
                             | EffectChoiceKind::GrowEquippedOrControlledNamedByHand(_)
+                            | EffectChoiceKind::UnattachEquipmentTapBearer(_)
                             | EffectChoiceKind::CountersOnTarget { .. }
                             | EffectChoiceKind::CounterDistribution { .. }
                             | EffectChoiceKind::CounterDistributionForPlayer { .. }

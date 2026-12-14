@@ -1652,6 +1652,7 @@ impl Game {
                     | TriggerCondition::DelayedControlledCreatureAttacksSubtypeAny(_)
                     | TriggerCondition::SelfAttacksOrBlocks
                     | TriggerCondition::SelfBlocksCreatureWithKeyword(_)
+                    | TriggerCondition::SelfBlocksCreature
                     | TriggerCondition::SelfBlocksOrBecomesBlockedByCreature
                     | TriggerCondition::SelfBecomesBlockedByCreature
                     | TriggerCondition::SelfBecomesBlocked
@@ -4679,6 +4680,7 @@ impl Game {
     ) {
         for pair in first_new_block..self.state.blocks.len() {
             let (blocker, attacker) = self.state.blocks[pair];
+            self.block_subject_triggers(blocker, attacker, TriggerCondition::SelfBlocksCreature);
             self.block_subject_triggers(
                 attacker,
                 blocker,

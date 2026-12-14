@@ -138,6 +138,14 @@ fn public_library_choice_uses_the_source_types_live_or_at_exact_departure() {
         indexed.restore(&checkpoint).unwrap();
         act(&mut indexed, action);
         assert_eq!(indexed.snapshot(), game.snapshot());
+        if game
+            .legal_actions()
+            .contains(&Action::FinishLibrarySelection)
+        {
+            act(&mut game, Action::FinishLibrarySelection);
+            act(&mut indexed, Action::FinishLibrarySelection);
+        }
+        assert_eq!(indexed.snapshot(), game.snapshot());
         assert_eq!(game.object_view(next_match).zone, Zone::Hand);
         assert_eq!(game.object_view(old_match).zone, Zone::Library);
     }

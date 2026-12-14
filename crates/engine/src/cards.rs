@@ -12006,6 +12006,8 @@ pub enum TriggerCondition {
     SelfAttacksOrBlocks,
     /// One trigger for each attacker with this effective ability that the source blocks.
     SelfBlocksCreatureWithKeyword(Keywords),
+    /// One event for each attacking creature this exact blocker was declared against.
+    SelfBlocksCreature,
     /// One event for each opposing creature paired with this source by a block.
     SelfBlocksOrBecomesBlockedByCreature,
     /// One event for each creature that blocks this attacker.

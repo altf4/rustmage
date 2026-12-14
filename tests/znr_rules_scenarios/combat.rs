@@ -736,3 +736,68 @@ fn the_two_restrictions_follow_the_same_incarnation_until_the_resolving_players_
     act(&mut game, Action::Pass);
     assert!(game.legal_actions().contains(&tap));
 }
+
+const BLOCK_AND_FREEZE: CardRules = CardRules {
+    effect: Effect::Creature(1, 5),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfBlocksCreature,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PreventNextControllerUntap(Subject::Entering)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_blocker_freezes_only_the_exact_creature_it_was_declared_against() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BLOCK_AND_FREEZE)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let blocked = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let unblocked = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let blocker = spawn(&mut game, p.other(), Card::GrizzlyBears, Zone::Battlefield);
+    reach_combat_step(&mut game, Step::Attackers);
+    for card in [blocked, unblocked] {
+        act(&mut game, Action::Attack { card });
+    }
+    act(&mut game, Action::FinishAttackers);
+    reach_combat_step(&mut game, Step::Blockers);
+    act(
+        &mut game,
+        Action::Block {
+            blocker,
+            attacker: blocked,
+        },
+    );
+    assert!(game.observe(p).next_controller_untap_locks.is_empty());
+    act(&mut game, Action::FinishBlockers);
+    assert_eq!(game.state.stack.len(), 1);
+
+    let mut returned = game.clone();
+    returned.move_object(blocked, Zone::Exile);
+    returned.move_object(blocked, Zone::Battlefield);
+    settle(&mut returned);
+    assert!(returned.observe(p).next_controller_untap_locks.is_empty());
+
+    game.move_object(blocker, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(
+        game.observe(p).next_controller_untap_locks,
+        [game.object_ref(blocked)]
+    );
+    reach_combat_step(&mut game, Step::Upkeep);
+    assert_eq!(game.state.active, p.other());
+    assert_eq!(
+        game.observe(p).next_controller_untap_locks,
+        [game.object_ref(blocked)]
+    );
+    for _ in 0..96 {
+        if game.state.active == p && game.state.step == Step::Upkeep {
+            break;
+        }
+        pass_combat_choice(&mut game);
+    }
+    assert_eq!((game.state.active, game.state.step), (p, Step::Upkeep));
+    assert!(game.object_view(blocked).tapped);
+    assert!(!game.object_view(unblocked).tapped);
+    assert!(game.observe(p).next_controller_untap_locks.is_empty());
+}
