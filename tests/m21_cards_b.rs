@@ -42,3 +42,6 @@ mod resources;
 
 #[path = "m21_cards_b/auras.rs"]
 mod auras;
+
+#[path = "m21_cards_b/planeswalkers.rs"]
+mod planeswalkers;

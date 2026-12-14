@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_b.rs",
+  "rules_tests": "tests/m21_cards_b/planeswalkers.rs",
   "scryfall_reference": {
     "scryfall_id": "921e3dc3-f8eb-4498-a6a8-b424952230cd",
     "set": "m21",
