@@ -355,6 +355,53 @@ impl Game {
     ) -> bool {
         self.start_library_selection_completion(item, effect, LibrarySelectionCompletion::None)
     }
+
+    pub(super) fn reveal_and_deploy_first_library_creature(&mut self, player: Player) {
+        let mut revealed = Vec::new();
+        let mut entrant = None;
+        for &id in self.state.players[player.index()].library.iter().rev() {
+            let object = &self.state.objects[id as usize];
+            if object.is_card() {
+                revealed.push(self.object_ref(id));
+                if self.is_creature(id) {
+                    entrant = Some(id);
+                    break;
+                }
+            }
+        }
+        for reference in &revealed {
+            let card = self.state.objects[reference.card as usize].card;
+            self.record_zone_reveal(card, player, Zone::Library);
+        }
+        // Entry choices can outlast the reveal journal while this card stays on top.
+        if let Some(&top) = revealed.first() {
+            self.remember_library_top(player, top);
+        }
+        if let Some(card) = entrant {
+            let mut movement = self.entry_move(card, Zone::Battlefield, false);
+            movement.controller = player;
+            movement.public_origin = true;
+            self.stage_revealed_library_entry(movement, player, revealed.into_boxed_slice());
+        } else {
+            self.shuffle_library_cards(player);
+            self.remember_revealed_library_singleton(player, &revealed);
+        }
+    }
+
+    pub(super) fn remember_revealed_library_singleton(
+        &mut self,
+        owner: Player,
+        revealed: &[ObjectRef],
+    ) {
+        if self.library_card_position(owner, 1).is_none()
+            && let Some(card) = self.top_library_card(owner)
+        {
+            let top = self.object_ref(card);
+            if revealed.contains(&top) {
+                self.remember_library_top(owner, top);
+            }
+        }
+    }
     pub(super) fn start_library_selection_completion(
         &mut self,
         item: &SpellView,
@@ -681,9 +728,6 @@ impl Game {
             .collect();
         if remaining.is_empty() {
             if spec.remainder == LibraryRemainder::Shuffle {
-                if self.state.players[owner.index()].library.len() > 1 {
-                    self.forget_library_top(owner);
-                }
                 self.shuffle_library_cards(owner);
             }
             return false;
@@ -1472,6 +1516,25 @@ impl Game {
         // Keep the same private choice boundary even when no looked land qualifies.
         self.state.pending = Pending::EffectLibrarySelection { player: owner };
     }
+    fn witnessed_pick_with_one_library_card_left(
+        &self,
+        selection: &LibrarySelection,
+    ) -> Option<(ObjectRef, ObjectRef)> {
+        let [chosen] = selection.selected.as_slice() else {
+            return None;
+        };
+        let remaining = match (selection.remaining.as_slice(), selection.bottom.as_slice()) {
+            ([remaining], []) | ([], [remaining]) => *remaining,
+            _ => return None,
+        };
+        if self.library_card_position(selection.owner, 2).is_some() {
+            return None;
+        }
+        let witnesses = self.library_top_witnesses(selection.owner);
+        (witnesses.public == Some(*chosen) || witnesses.opponent == Some(*chosen))
+            .then_some((*chosen, remaining))
+    }
+
     fn commit_library_selection(&mut self) {
         let mut f = self
             .state
@@ -1503,7 +1566,26 @@ impl Game {
             }
             _ => None,
         };
-        let preserve_top = f.top_land == Some(TopLandStage::BattlefieldOrHand)
+        // A deterministic hand move carries an existing top witness into the hand.
+        // Other private selections can hide which of several looked cards moved.
+        let all_looked_to_hand = f.spec.remainder == LibraryRemainder::Hand
+            && (f.selected.is_empty() || f.destination == LibraryPickDestination::Hand);
+        let all_looked_cards_selected_for_hand = f.destination == LibraryPickDestination::Hand
+            && !f.selected.is_empty()
+            && f.remaining.is_empty()
+            && f.bottom.is_empty();
+        let private_hand_pick = !f.public
+            && !f.spec.reveal
+            && !all_looked_to_hand
+            && !all_looked_cards_selected_for_hand;
+        let witnessed_pick = if private_hand_pick && f.destination == LibraryPickDestination::Hand {
+            self.witnessed_pick_with_one_library_card_left(&f)
+        } else {
+            None
+        };
+        let preserve_top = all_looked_to_hand
+            || all_looked_cards_selected_for_hand
+            || f.top_land == Some(TopLandStage::BattlefieldOrHand)
             || f.completion.preserves_private_keep_look(f.spec, f.public)
             || preserves_looked_top
             || (f.spec.remainder == LibraryRemainder::OptionalBottom
@@ -1582,6 +1664,9 @@ impl Game {
             }
         }
         let events = match f.destination {
+            LibraryPickDestination::Hand if private_hand_pick => {
+                self.move_private_library_picks_to_hand(&ids)
+            }
             LibraryPickDestination::Hand => self.move_objects_raw(&ids, Zone::Hand),
             LibraryPickDestination::Graveyard => self.move_objects_raw(&ids, Zone::Graveyard),
             LibraryPickDestination::Exile
@@ -1754,6 +1839,27 @@ impl Game {
                 .collect();
         }
         self.commit_library_remainder(owner, *f);
+        // A fresh public singleton can identify the original witnessed top's move
+        // only when the two visible faces are distinguishable.
+        if let Some((chosen, remaining)) = witnessed_pick
+            && self.library_card_position(owner, 1).is_none()
+            && self.continuously_revealed_library_top(owner) == Some(remaining)
+            && let Some(event) = events.iter().find(|event| {
+                event.before.reference == chosen
+                    && event.before.card.front_face().identity()
+                        != self.state.objects[remaining.card as usize]
+                            .card
+                            .front_face()
+                            .identity()
+                    && event.moved
+                    && event.destination == Zone::Hand
+                    && self.object_ref(event.after.card) == event.after
+                    && self.state.objects[event.after.card as usize].zone == Zone::Hand
+            })
+            && !self.state.known_hand.contains(&event.after)
+        {
+            self.state.known_hand.push(event.after);
+        }
         if let Some(top) = privately_known_top
             && self.top_library_card(owner) == Some(top.card)
             && self.object_ref(top.card) == top
@@ -1789,7 +1895,7 @@ impl Game {
         }
         self.finish_zone_events(&events, &[]);
     }
-    fn public_library_entry_redirect(&self, object: ObjectRef) -> bool {
+    pub(super) fn public_library_entry_redirect(&self, object: ObjectRef) -> bool {
         let card = &self.state.objects[object.card as usize];
         self.object_ref(object.card) == object
             && matches!(card.zone, Zone::Exile | Zone::Graveyard | Zone::Command)
@@ -1837,9 +1943,6 @@ impl Game {
             }
             LibraryRemainder::Keep => (),
             LibraryRemainder::Shuffle => {
-                if self.state.players[owner.index()].library.len() > 1 {
-                    self.forget_library_top(owner);
-                }
                 self.shuffle_library_cards(owner);
             }
             LibraryRemainder::Graveyard => {

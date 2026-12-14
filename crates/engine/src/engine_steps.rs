@@ -269,7 +269,7 @@ impl Game {
             acquired_link_cohort: None,
             self_granted_activation: None,
             target_controller_lki: None,
-            target_types_lki: None,
+            targeting_lki: None,
             gift: None,
             reflexive_subject: None,
             delayed_warp_exile: None,
@@ -576,20 +576,41 @@ impl Game {
         if let TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(minimum) =
             condition.event()
             && !item.event_object.as_ref().is_some_and(|event| {
-                self.state
+                let minimum = usize::from(minimum);
+                let live = self
+                    .state
                     .attackers
                     .iter()
                     .filter(|attack| {
-                        let object = self.object_ref(attack.card);
-                        (object == event.object
-                            || event.semantic_objects.as_ref().is_some_and(|objects| {
-                                objects.contains(&DamageSourceRef::Object(object))
-                            }))
+                        event.refers_to_object(self.object_ref(attack.card))
                             && self.attack_threatens_player_or_planeswalker(attack, item.controller)
                     })
-                    .take(usize::from(minimum))
-                    .count()
-                    >= usize::from(minimum)
+                    .take(minimum)
+                    .count();
+                live >= minimum
+                    || matches!(
+                        &event.facts,
+                        EventObjectFacts::DefenderAttackDepartures(departures)
+                            if departures.iter().filter(|&&(attacker, defender, controller_lki)| {
+                                !self.has_not_left_battlefield(attacker)
+                                    && match defender {
+                                        CombatDefender::Player(player) => player == item.controller,
+                                        // Recheck the attacked incarnation until it changes zones.
+                                        CombatDefender::Planeswalker(object)
+                                            if self.has_not_left_battlefield(object) =>
+                                        {
+                                            self.player_or_planeswalker_defender(defender)
+                                                == Some(item.controller)
+                                                && self.current_kinds(object.card)
+                                                    & crate::cards::PLANESWALKER_KIND != 0
+                                        }
+                                        CombatDefender::Planeswalker(_) => {
+                                            controller_lki == Some(item.controller)
+                                        }
+                                        CombatDefender::Battle(_) => false,
+                                    }
+                            }).take(minimum - live).count() >= minimum - live
+                    )
             })
         {
             return false;

@@ -24,6 +24,7 @@ pub(super) struct ZoneSearch {
     source: ObjectRef,
     filter: SearchFilter,
     x: u32,
+    maximum_mana_value: Option<u32>,
     counter: Option<CounterKind>,
     haste: bool,
     zones: Option<(bool, bool)>,
@@ -64,6 +65,7 @@ impl Game {
         &mut self,
         item: &SpellView,
         filter: SearchFilter,
+        maximum_mana_value: Option<u32>,
         counter: Option<CounterKind>,
         haste_at: Option<u32>,
     ) {
@@ -79,6 +81,7 @@ impl Game {
             source: source.object,
             filter,
             x,
+            maximum_mana_value,
             counter,
             haste: haste_at.is_some_and(|n| x >= n),
             zones: None,
@@ -97,7 +100,7 @@ impl Game {
         filter: SearchFilter,
         may_decline_zones: bool,
     ) {
-        self.start_zone_search(item, filter, None, None);
+        self.start_zone_search(item, filter, None, None, None);
         let Some(search) = self
             .state
             .linked_choices
@@ -135,7 +138,8 @@ impl Game {
             && o.owner == s.player
             && ((library && o.zone == Zone::Library) || (graveyard && o.zone == Zone::Graveyard))
             && self.object_search_filter_matches(s.filter, id)
-            && (s.to_hand || o.card.fixed_mana_value() <= u64::from(s.x))
+            && s.maximum_mana_value
+                .is_none_or(|maximum| o.card.fixed_mana_value() <= u64::from(maximum))
     }
     fn zone_search_selected(&self, s: &ZoneSearch) -> Option<ObjectRef> {
         s.selected
@@ -351,7 +355,7 @@ impl Game {
             to_hand: s.to_hand,
             library,
             graveyard,
-            maximum_mana_value: if s.to_hand { u64::MAX } else { u64::from(s.x) },
+            maximum_mana_value: s.maximum_mana_value.map_or(u64::MAX, u64::from),
             counter: s.counter.unwrap_or(CounterKind::PlusOne),
             counter_amount: s.counter.map_or(0, |_| u64::from(s.x)),
             haste: s.haste,

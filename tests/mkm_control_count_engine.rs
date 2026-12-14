@@ -336,8 +336,9 @@ fn revealing_a_land_or_double_faced_card_uses_the_actual_draw_event() {
         cast(&mut game, spell, None);
         settle(&mut game);
         let reveal = game.observe(p.other()).last_library_reveal.unwrap();
-        assert_eq!(reveal.revealed.object.card, top);
-        assert_eq!(reveal.drawn.is_some(), drawn);
+        assert_eq!(reveal.revealed.object, RevealedLibraryCard::FACE_ONLY);
+        assert_eq!(reveal.revealed.card, game.object_view(top).card);
+        assert_eq!(reveal.drawn, drawn.then(|| game.object_ref(top)));
         assert_eq!(
             game.state.players[p.index()].cards_drawn_this_turn,
             u64::from(drawn)

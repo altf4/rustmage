@@ -67,7 +67,8 @@ fn voluntary_reveal_is_public_and_matching_cards_move_without_drawing() {
             assert_eq!(declined.object_view(top).zone, Zone::Library);
             act(&mut game, Action::ChooseOptional { accept: true });
             let view = game.observe(opponent).last_library_reveal.unwrap();
-            assert_eq!(view.revealed.object.card, top);
+            assert_eq!(view.revealed.object, RevealedLibraryCard::FACE_ONLY);
+            assert_eq!(view.revealed.card, game.object_view(top).card);
             assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
             assert_eq!(game.object_view(top).zone, destination);
         }

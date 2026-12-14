@@ -1,0 +1,65 @@
+{
+  "name": "Liliana's Scorn",
+  "catalogue_id": 9824,
+  "oracle_id": "2359db1c-6029-4748-9f09-d57bb0ae92e9",
+  "facts_sha256": "9448bc3bd640b89d5ee29799a8469ef11c0c329547fbaf44b38d03f67d3c9891",
+  "physical_metadata_sha256": "3e161a804d1c3af3b75adc7e645c28edc406acfe6eac12a5d87667ebdb689f4b",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LilianasScorn.java",
+  "java_sha256": "50288e29fa2d9d042b995f8952be6619ea20a4ca54b468687e7ed2eadba82e98",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryGraveyardPutInHandEffect.java",
+      "sha256": "e066ab1d23be04ff8f341311d68ea02f0efcc7888b0140eb4503fd943a8fe3af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/NamePredicate.java",
+      "sha256": "dd549c35b34f063ea5ec3f405a726fbee961e09b9a10f1cacf821f9125db9858"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_b/planeswalkers.rs",
+  "scryfall_reference": {
+    "scryfall_id": "b231f941-4acb-46f2-81ae-16e5a28e65af",
+    "set": "m21",
+    "collector_number": "329",
+    "uri": "https://scryfall.com/card/m21/329/lilianas-scorn?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b231f941-4acb-46f2-81ae-16e5a28e65af",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "956c3b3a707431d216da9ec842f199ab393d66a5cc3452e68659999ff0490c44",
+    "response_sha256": "99459ad3570549acc9b0af401d1c2dd86f3132e9434977603b03ce29616cca5a"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "name": "Angelic Ascension",
+  "catalogue_id": 9603,
+  "oracle_id": "5a898412-5b1e-4217-ac78-5b4099ed8e16",
+  "facts_sha256": "b5374e888e8157049e25bb1485700ad8fa41aa8c9c01a54c957a4b9609891c80",
+  "physical_metadata_sha256": "78e601ca5c60fc03fd9a0bc8953bba387b49d7534298616c37db7d08d9f0c999",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AngelicAscension.java",
+  "java_sha256": "c8838907ef36d745a4f9ef8f7a1bd382fa9b8cdcbac773407552ab130aa18a53",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenControllerTargetEffect.java",
+      "sha256": "ee33348ac4782cb614e73ec2dfab077cbf80dd86c9d71f5fdb7cd45c6c0c7139"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/AngelToken.java",
+      "sha256": "4f78aa841c29516043b96c2deed0d2424ca84a7d8833b9bd0d6db2325ffdca72"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreatureOrPlaneswalker.java",
+      "sha256": "74a515df49ac9de9bab546fb06aa877375286ce8bb4ea19113e77d811177d85f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_a/second.rs::angelic_ascension_gives_the_white_flying_token_to_the_last_target_controller",
+  "scryfall_reference": {
+    "scryfall_id": "e8cca776-b0e4-4cd2-815f-36c1f86cf497",
+    "set": "m21",
+    "collector_number": "3",
+    "uri": "https://scryfall.com/card/m21/3/angelic-ascension?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e8cca776-b0e4-4cd2-815f-36c1f86cf497",
+    "type_line": "Instant",
+    "oracle_text_sha256": "8030b46b26e16e99736365d8522203637c2cae93df452cfa77b2a488af9dbff2",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

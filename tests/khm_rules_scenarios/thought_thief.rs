@@ -74,14 +74,28 @@ fn target_owns_the_library_but_the_controller_owns_the_private_choice_and_its_me
                 vec![top]
             );
             assert!(g.observe(actor.other()).library_selection.is_none());
-            assert_eq!(known(&g, actor, owner), Some(top));
+            let observed = if actor == owner {
+                top
+            } else {
+                RevealedLibraryCard::FACE_ONLY
+            };
+            assert_eq!(g.visible_library_top(actor, owner), Some(top));
+            assert_eq!(known(&g, actor, owner), Some(observed));
             assert_eq!(known(&g, actor.other(), owner), None);
             reject(&mut g, Action::SelectLibrary { card: under });
             let checkpoint = g.snapshot();
             let mut kept = g.clone();
             act(&mut kept, Action::FinishLibrarySelection);
             settle(&mut kept);
-            assert_eq!(known(&kept, actor, owner), Some(top));
+            assert_eq!(kept.visible_library_top(actor, owner), Some(top));
+            assert_eq!(known(&kept, actor, owner), Some(observed));
+            assert_eq!(
+                kept.observe(actor).known_library_top[owner.index()]
+                    .unwrap()
+                    .card,
+                kept.object_view(card).card
+            );
+            assert_eq!(kept.visible_library_top(actor.other(), owner), None);
             assert_eq!(known(&kept, actor.other(), owner), None);
             assert_eq!(kept.object_view(card).zone, Zone::Library);
             let action = Action::SelectLibrary { card };

@@ -91,7 +91,10 @@ fn twists_and_turns_scries_privately_before_one_explore_then_transforms_at_seven
     assert_eq!(game.counter_count(own, CounterKind::PlusOne), 0);
     let explore = game.observe(p).last_explore.unwrap();
     assert_eq!(explore.sequence, 1);
-    assert_eq!(game.observe(foe).last_explore, Some(explore));
+    assert_eq!(explore.result, Some(game.object_ref(second)));
+    let mut seen = explore;
+    seen.revealed.as_mut().unwrap().object = RevealedLibraryCard::FACE_ONLY;
+    assert_eq!(game.observe(foe).last_explore, Some(seen));
     game.move_object(second_provider, Zone::Graveyard);
 
     for _ in 0..5 {

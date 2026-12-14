@@ -68,7 +68,11 @@ fn a_publicly_revealed_singleton_stays_known_and_a_shuffled_pair_loses_its_order
                 game.observe(viewer).known_library_top[p.index()]
                     .as_ref()
                     .map(|v| v.object),
-                expected
+                expected.map(|top| if viewer == p {
+                    top
+                } else {
+                    RevealedLibraryCard::FACE_ONLY
+                })
             );
         }
         assert_eq!(game.state.players[p.index()].library.len(), ids.len());
@@ -98,7 +102,16 @@ fn a_revealed_land_enters_after_the_land_play_while_a_nonland_can_stay_or_cost_o
         let object = g.object_ref(card);
         for viewer in [p, p.other()] {
             let obs = g.observe(viewer);
-            assert_eq!(obs.last_library_reveal.unwrap().revealed.object, object);
+            let seen = obs.last_library_reveal.unwrap().revealed;
+            assert_eq!(seen.card, g.object_view(card).card);
+            assert_eq!(
+                seen.object,
+                if viewer == p {
+                    object
+                } else {
+                    RevealedLibraryCard::FACE_ONLY
+                }
+            );
             assert_eq!(obs.resolution_free_casts.unwrap().remaining, vec![object]);
         }
         let mut decline = g.clone();

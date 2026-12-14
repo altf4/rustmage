@@ -1,0 +1,65 @@
+{
+  "name": "Bad Deal",
+  "catalogue_id": 9685,
+  "oracle_id": "47258c3e-b4a7-466d-9464-3924f75d9293",
+  "facts_sha256": "e62ebce73831e3cc2730b519c34eeed1c989009c1c03b435e7deb30926886afb",
+  "physical_metadata_sha256": "4c8d658d240ec1b80d29984fbe22cb021ea9935b1bfdea09b7c98c6b9885fc54",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BadDeal.java",
+  "java_sha256": "31f723a49192d287fa5f7a25686b689a6602056c0a0aa8251d73c0fa5f71f447",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/StaticValue.java",
+      "sha256": "b951c6dd7da1b7d51d1725096d1884d2fc195a74614a0ea8713716216ebfbe36"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeAllPlayersEffect.java",
+      "sha256": "8a6c60097cf05e798d15af38c93d29d53044b9aa7accfa79da31f82e3e12e4e4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardEachPlayerEffect.java",
+      "sha256": "f8ba858157ec21e41dbda51ea2176cba7c3e46cd51af4ff57e12af803f8fa24c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_a/third.rs::bad_deal_draws_before_the_opponents_private_discard_and_each_player_loses_two",
+  "scryfall_reference": {
+    "scryfall_id": "7a3f8bc2-ef66-474f-92a3-9c4df1670cec",
+    "set": "m21",
+    "collector_number": "89",
+    "uri": "https://scryfall.com/card/m21/89/bad-deal?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7a3f8bc2-ef66-474f-92a3-9c4df1670cec",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "4e53e0bbff28eb0967bfdd0f87fd00d6a0ce912973dc864b5054768afa5e5971",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

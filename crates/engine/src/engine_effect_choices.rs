@@ -605,8 +605,9 @@ impl Game {
             ..
         } = choice.kind.payment_kind()
         {
-            return choice.selected[player.index()].len() < usize::from(maximum)
-                && o.owner == owner
+            return maximum.is_none_or(|maximum| {
+                choice.selected[player.index()].len() < usize::from(maximum)
+            }) && o.owner == owner
                 && o.is_card()
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
                 && self.object_ref(object.card) == object
@@ -1006,7 +1007,10 @@ impl Game {
                 && o.is_card()
                 && self.object_ref(object.card) == object
                 && !choice.selected[player.index()].contains(&object)
-                && (!nonland || !o.card.is_land());
+                && match choice.kind {
+                    EffectChoiceKind::SacrificeOrDiscardCreature => o.card.is_creature(),
+                    _ => !nonland || !o.card.is_land(),
+                };
         }
         let hand_choice = matches!(
             choice.kind.payment_kind(),
@@ -1975,7 +1979,13 @@ impl Game {
         }
         if card.enchants_player() {
             [Player::P0, Player::P1].into_iter().any(|player| {
-                ability_world::player_aura_can_enchant(self, card, controller, player)
+                ability_world::player_aura_can_enchant(
+                    self,
+                    card,
+                    self.object_name(object.card),
+                    controller,
+                    player,
+                )
             })
         } else if card.aura().is_some() {
             self.state.objects.iter().enumerate().any(|(id, _)| {
@@ -2477,7 +2487,10 @@ impl Game {
         {
             return false;
         }
-        if matches!(kind, EffectChoiceKind::SacrificeOrDiscard { .. }) {
+        if matches!(
+            kind.payment_kind(),
+            EffectChoiceKind::SacrificeOrDiscard { .. }
+        ) {
             assert_eq!(amount, 1, "one alternative resolution cost");
             assert!(matches!(
                 players,
@@ -2853,6 +2866,7 @@ impl Game {
                 || matches!(
                     kind,
                     EffectChoiceKind::SacrificeOrDiscard { .. }
+                        | EffectChoiceKind::SacrificeOrDiscardCreature
                         | EffectChoiceKind::DiscardOneMatchingOr { .. }
                         | EffectChoiceKind::BottomHand
                         | EffectChoiceKind::HandExileCopy
@@ -3149,7 +3163,9 @@ impl Game {
         }
         if let EffectChoiceKind::NamedSearch { maximum, .. } = choice.kind.payment_kind() {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
-            if choice.selected[player.index()].len() >= usize::from(maximum) {
+            if maximum.is_some_and(|maximum| {
+                choice.selected[player.index()].len() >= usize::from(maximum)
+            }) {
                 self.complete_name_search();
                 return false;
             }
@@ -4685,36 +4701,20 @@ impl Game {
             return;
         }
         self.obscure_private_hand_selection(player);
-        let bottom = choice.kind.payment_kind() == EffectChoiceKind::BottomHand;
-        let prior_top = bottom.then(|| self.public_library_top(player)).flatten();
-        self.forget_library_top(player);
-        let events = self.move_objects_raw(&ids, Zone::Library);
-        if bottom {
-            let library = &mut self.state.players[player.index()].library;
-            let mut moved = 0;
-            for event in events
-                .iter()
-                .rev()
-                .filter(|e| e.moved && e.destination == Zone::Library)
-            {
-                let position = library
-                    .iter()
-                    .position(|&id| id == event.after.card)
-                    .unwrap();
-                let id = library.remove(position);
-                library.insert(0, id);
-                moved += 1;
-            }
+        let events = if choice.kind.payment_kind() == EffectChoiceKind::BottomHand {
+            let events = self.move_objects_to_library_bottom(&ids, false);
             if choice.kind == EffectChoiceKind::BottomHandRememberCount {
+                let moved = events
+                    .iter()
+                    .filter(|event| event.moved && event.destination == Zone::Library)
+                    .count() as u64;
                 self.state.resolving.as_mut().unwrap().moved_count = Some(moved);
             }
-            if let Some(prior) = prior_top
-                && self.top_library_card(player) == Some(prior.card)
-                && self.object_ref(prior.card) == prior
-            {
-                self.remember_library_top(player, prior);
-            }
-        }
+            events
+        } else {
+            self.forget_library_top(player);
+            self.move_objects_raw(&ids, Zone::Library)
+        };
         self.finish_zone_events(&events, &[]);
     }
 
@@ -5054,8 +5054,9 @@ impl Game {
     pub(super) fn start_named_card_search(
         &mut self,
         item: &SpellView,
-        maximum: u16,
+        maximum: Option<u16>,
         draw_for_hand: bool,
+        hand_exile_token: Option<Card>,
     ) -> bool {
         let Some(owner) = self.program_players(PlayerSet::Targeted, item).next() else {
             return false;
@@ -5074,6 +5075,7 @@ impl Game {
                 name,
                 maximum,
                 draw_for_hand,
+                hand_exile_token,
             },
             PlayerSet::Controller,
             evidence::cost(0).filter,
@@ -5094,17 +5096,18 @@ impl Game {
             .choice
             .take()
             .unwrap();
-        let (owner, draws_for_hand) = match choice.kind.payment_kind() {
+        let (owner, draws_for_hand, hand_exile_token) = match choice.kind.payment_kind() {
             EffectChoiceKind::CoverUpSearch {
                 owner,
                 remember_exiles,
                 ..
-            } => (owner, !remember_exiles),
+            } => (owner, !remember_exiles, None),
             EffectChoiceKind::NamedSearch {
                 owner,
                 draw_for_hand,
+                hand_exile_token,
                 ..
-            } => (owner, draw_for_hand),
+            } => (owner, draw_for_hand, hand_exile_token),
             _ => unreachable!(),
         };
         let player = self.state.resolving.as_ref().unwrap().item.controller;
@@ -5137,10 +5140,11 @@ impl Game {
             })
             .count();
         self.finish_zone_events(&events, &[]);
-        self.forget_library_top(owner);
         self.shuffle_library_cards(owner);
         if draws_for_hand {
             self.draw_many(owner, hand_count as u128);
+        } else if let Some(token) = hand_exile_token {
+            self.create_tokens(owner, token, hand_count as u128, false);
         }
     }
     pub(super) fn effect_choice_view(&self, viewer: Player) -> Option<EffectChoiceView> {

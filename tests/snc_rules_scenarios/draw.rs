@@ -113,8 +113,13 @@ fn both_post_draw_tops_are_private_and_survive_owned_replay() {
             Some(branch.object_ref(new_top))
         );
         assert_eq!(
-            seen_top(branch, player, opponent),
+            branch.visible_library_top(player, opponent),
             Some(branch.object_ref(opposing_top))
+        );
+        let seen = branch.observe(player).known_library_top[opponent.index()].unwrap();
+        assert_eq!(
+            (seen.object, seen.card),
+            (RevealedLibraryCard::FACE_ONLY, Card::Swamp)
         );
         assert_eq!(seen_top(branch, opponent, player), None);
         assert_eq!(seen_top(branch, opponent, opponent), None);
@@ -135,7 +140,11 @@ fn both_post_draw_tops_are_private_and_survive_owned_replay() {
     assert_eq!(seen_top(&indexed, player, opponent), None);
     act(&mut indexed, Action::Pass);
     assert_eq!(
-        seen_top(&indexed, player, opponent),
+        indexed.visible_library_top(player, opponent),
         Some(indexed.object_ref(opposing_top))
+    );
+    assert_eq!(
+        seen_top(&indexed, player, opponent),
+        Some(RevealedLibraryCard::FACE_ONLY)
     );
 }

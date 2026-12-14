@@ -145,10 +145,9 @@ fn target_is_mandatory_copies_optional_and_one_spell_can_use_any_color_of_mana()
         assert!(phased.observe(player).paid_exile_allowances.is_empty());
         act(&mut game, play);
         let purpose = game.purpose_for_item(&game.state.announcing.as_ref().unwrap().item);
-        assert_eq!(
-            cast_origins::payment_requirements(&game, player, purpose, [0, 0, 0, 1, 0, 1], 0),
-            ([0, 0, 0, 0, 0, 1], 1)
-        );
+        let payment =
+            cast_origins::payment_requirements(&game, player, purpose, [0, 0, 0, 1, 0, 1], 0);
+        assert_eq!((payment.required, payment.generic), ([0, 0, 0, 0, 0, 1], 1));
         pay(&mut game);
         settle(&mut game);
         assert_eq!(game.object_view(library).controller, player);

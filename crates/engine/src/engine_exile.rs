@@ -429,7 +429,7 @@ impl Game {
         self.select_random_hand_cards(player, 1, &mut selected);
         if let Some(card) = selected.pop() {
             let movement = self.entry_move(card, Zone::Exile, false);
-            self.stage_entries_remembering_objects(vec![movement], Zone::Exile);
+            self.stage_entries_remembering_objects(vec![movement], Zone::Exile, None);
         }
     }
 
@@ -1310,6 +1310,49 @@ impl Game {
         Some(events)
     }
 
+    pub(super) fn exile_graveyard_creatures_until_source_leaves(
+        &mut self,
+        item: &SpellView,
+        maximum_mana_value: u64,
+    ) {
+        let Some(source) = item.source else {
+            return;
+        };
+        let objects: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.owner == item.controller
+                    && object.zone == Zone::Graveyard
+                    && object.is_card()
+                    && self.is_creature(id)
+                    && self.object_mana_value(id) <= maximum_mana_value)
+                    .then(|| self.object_ref(id))
+            })
+            .collect();
+        let Some(events) =
+            self.link_exiled_objects(source.object, &objects, item.source_ability_origin)
+        else {
+            return;
+        };
+        for event in &events {
+            if event.moved && event.destination == Zone::Exile {
+                for exiled in event.objects_after() {
+                    self.link_exile_with_cohort(
+                        source.object,
+                        item.source_ability_origin,
+                        item.linked_activation_cohort(),
+                        exiled,
+                    );
+                }
+            }
+        }
+        self.finish_zone_events(&events, &[]);
+    }
+
     pub(super) fn linked_exile_to_graveyard_tokens(&mut self, item: &SpellView, token: Card) {
         let Some(source) = item.source else {
             return;
@@ -1599,10 +1642,7 @@ impl Game {
             let link = self.state.exile_links[index];
             let valid = self.object_ref(link.exiled.card) == link.exiled
                 && self.state.objects[link.exiled.card as usize].zone == Zone::Exile;
-            if valid
-                && self.on_battlefield(link.source.card)
-                && self.object_ref(link.source.card) == link.source
-            {
+            if valid && self.has_not_left_battlefield(link.source) {
                 index += 1;
             } else {
                 self.state.exile_links.swap_remove(index);

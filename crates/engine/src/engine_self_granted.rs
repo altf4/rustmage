@@ -13,6 +13,8 @@ pub enum SelfGrantedAbilityKind {
     ControllerArtifactBonus,
     /// Source-independent granted attack requirement while this exact permanent remains.
     AttacksEachCombat,
+    /// This creature's controller may assign its combat damage as though it were unblocked.
+    CombatDamageAsUnblocked,
     /// Replace this permanent's departure from the battlefield with exile.
     ExileOnLeavingBattlefield,
     /// Replace this exact permanent’s move from battlefield to graveyard with exile.
@@ -321,6 +323,7 @@ impl Game {
                     kind,
                     SelfGrantedAbilityKind::Activated { .. }
                         | SelfGrantedAbilityKind::AttacksEachCombat
+                        | SelfGrantedAbilityKind::CombatDamageAsUnblocked
                         | SelfGrantedAbilityKind::ExileOnLeavingBattlefield
                         | SelfGrantedAbilityKind::ExileOnDeath
                 ) {

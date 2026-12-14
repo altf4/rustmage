@@ -390,7 +390,7 @@ impl Game {
                 acquired_link_cohort: None,
                 self_granted_activation: None,
                 target_controller_lki: None,
-                target_types_lki: None,
+                targeting_lki: None,
                 target_type_slots: None,
                 gift: None,
                 reflexive_subject: None,

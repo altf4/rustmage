@@ -1,6 +1,6 @@
 //! Exact public damage facts and state-trigger latching derive from owned packets.
 use super::*;
-use crate::cards::DamageHistorySource;
+use crate::cards::{BATTLE_KIND, DamageHistorySource, PLANESWALKER_KIND};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -112,7 +112,7 @@ pub(super) struct PermanentDamageRecord {
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum CombatDamageRecipient {
     Player(Player),
-    Battle(ObjectRef),
+    Permanent(ObjectRef),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -196,7 +196,7 @@ impl Game {
         for event in events.iter().filter(|event| {
             !event.combat && event.amount > 0 && event.source.reference == source.object
         }) {
-            let Some(recipient) = self.combat_damage_recipient(event.target) else {
+            let Some(recipient) = self.combat_damage_recipient(event.target, BATTLE_KIND) else {
                 continue;
             };
             if recipient == CombatDamageRecipient::Player(controller) {
@@ -237,7 +237,7 @@ impl Game {
                                 combat: false,
                             });
                         }
-                        CombatDamageRecipient::Battle(object) => {
+                        CombatDamageRecipient::Permanent(object) => {
                             packet.set_event_object(EventObjectView {
                                 object,
                                 facts: EventObjectFacts::DamageDealt { amount },
@@ -252,14 +252,17 @@ impl Game {
         }
     }
 
-    fn combat_damage_recipient(&self, target: Target) -> Option<CombatDamageRecipient> {
+    fn combat_damage_recipient(
+        &self,
+        target: Target,
+        permanent_kinds: u16,
+    ) -> Option<CombatDamageRecipient> {
         match target {
             Target::Player(player) => Some(CombatDamageRecipient::Player(player)),
             Target::Card(id)
-                if self.on_battlefield(id)
-                    && self.current_kinds(id) & crate::cards::BATTLE_KIND != 0 =>
+                if self.on_battlefield(id) && self.current_kinds(id) & permanent_kinds != 0 =>
             {
-                Some(CombatDamageRecipient::Battle(self.object_ref(id)))
+                Some(CombatDamageRecipient::Permanent(self.object_ref(id)))
             }
             _ => None,
         }
@@ -289,10 +292,7 @@ impl Game {
             })
     }
 
-    pub(super) fn source_combat_damage_player_or_battle_triggers(
-        &mut self,
-        events: &[DamageEvent],
-    ) {
+    pub(super) fn source_combat_damage_recipient_triggers(&mut self, events: &[DamageEvent]) {
         let qualifies = |event: &DamageEvent| {
             event.combat
                 && event.amount > 0
@@ -302,7 +302,11 @@ impl Game {
         if !events.iter().any(qualifies) {
             return;
         }
-        let condition = TriggerCondition::SourceCombatDamagePlayerOrBattle;
+        let observed_kinds = |condition: TriggerCondition| match condition.event() {
+            TriggerCondition::SourceCombatDamagePlayerOrBattle => Some(BATTLE_KIND),
+            TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker => Some(PLANESWALKER_KIND),
+            _ => None,
+        };
         let grants: Vec<_> = self
             .state
             .temporary_abilities
@@ -310,10 +314,10 @@ impl Game {
             .flat_map(|rows| rows.iter().copied())
             .filter(|grant| {
                 (grant.permanent || grant.expires_turn == self.state.turn)
-                    && grant.granting_card.triggers()[usize::from(grant.ability)]
-                        .condition
-                        .event()
-                        == condition
+                    && observed_kinds(
+                        grant.granting_card.triggers()[usize::from(grant.ability)].condition,
+                    )
+                    .is_some()
             })
             .collect();
         let mut hits = std::collections::BTreeMap::<_, u128>::new();
@@ -322,14 +326,16 @@ impl Game {
             if !self.on_battlefield(dealer.card)
                 || self.object_ref(dealer.card) != dealer
                 || !(self.has_trigger(dealer.card, |ability| {
-                    !ability.condition.is_granted() && ability.condition.event() == condition
+                    !ability.condition.is_granted() && observed_kinds(ability.condition).is_some()
                 }) || grants.iter().any(|grant| grant.recipient == dealer))
             {
                 continue;
             }
             // CR120.4b: the actual recipient is observed after prevention and
-            // before removing defense counters or applying other damage results.
-            let Some(recipient) = self.combat_damage_recipient(event.target) else {
+            // before removing defense or loyalty counters or applying other results.
+            let Some(recipient) =
+                self.combat_damage_recipient(event.target, BATTLE_KIND | PLANESWALKER_KIND)
+            else {
                 continue;
             };
             let amount = hits.entry((dealer, recipient)).or_default();
@@ -340,16 +346,24 @@ impl Game {
         for ((dealer, recipient), amount) in hits {
             let source = self.object_view(dealer.card);
             let receipt = CreatureCombatEventView { dealer, amount };
+            let recipient_kinds = match recipient {
+                CombatDamageRecipient::Player(_) => None,
+                CombatDamageRecipient::Permanent(object) => Some(self.current_kinds(object.card)),
+            };
+            let accepts = |condition| {
+                observed_kinds(condition).is_some_and(|observed| {
+                    recipient_kinds.is_none_or(|kinds| kinds & observed != 0)
+                })
+            };
             for (index, ability) in source.trigger_templates() {
-                if !ability.condition.is_granted() && ability.condition.event() == condition {
+                if !ability.condition.is_granted() && accepts(ability.condition) {
                     self.queue_combat_damage_recipient(&source, index, None, recipient, receipt);
                 }
             }
-            for grant in grants
-                .iter()
-                .copied()
-                .filter(|grant| grant.recipient == dealer)
-            {
+            for grant in grants.iter().copied().filter(|grant| {
+                grant.recipient == dealer
+                    && accepts(grant.granting_card.triggers()[usize::from(grant.ability)].condition)
+            }) {
                 if source.grant_available(
                     grant.grantor,
                     grant.granting_card,
@@ -402,7 +416,8 @@ impl Game {
                     && event.source.facts.battlefield
                     && event.source.facts.is_creature()
             }) {
-                let Some(recipient) = self.combat_damage_recipient(event.target) else {
+                let Some(recipient) = self.combat_damage_recipient(event.target, BATTLE_KIND)
+                else {
                     continue;
                 };
                 let amount = hits.entry(recipient).or_default();
@@ -464,7 +479,7 @@ impl Game {
                     && event.source.facts.is_creature()
             })
             .filter_map(|event| {
-                self.combat_damage_recipient(event.target)
+                self.combat_damage_recipient(event.target, BATTLE_KIND)
                     .map(|recipient| (recipient, event))
             })
             .collect();
@@ -537,7 +552,7 @@ impl Game {
                             });
                             None
                         }
-                        CombatDamageRecipient::Battle(battle) => Some(battle),
+                        CombatDamageRecipient::Permanent(battle) => Some(battle),
                     };
                     packet.event_object.as_mut().unwrap().facts =
                         EventObjectFacts::CombatDamageCohort { battle, amount };
@@ -569,7 +584,7 @@ impl Game {
                     combat: true,
                 });
             }
-            CombatDamageRecipient::Battle(object) => {
+            CombatDamageRecipient::Permanent(object) => {
                 trigger.set_event_object(EventObjectView {
                     object,
                     facts: EventObjectFacts::Controller(
@@ -692,7 +707,7 @@ impl Game {
                     && grant.granting_card.triggers()[usize::from(grant.ability)]
                         .condition
                         .event()
-                        .is_growth_damage_event()
+                        == TriggerCondition::SourceDealtCombatDamage
                     && events.iter().any(|event| {
                         event.amount > 0
                             && event.combat
@@ -719,34 +734,7 @@ impl Game {
                 granted: true,
                 origin: grant.origin,
             };
-            let event = grant.granting_card.triggers()[usize::from(grant.ability)]
-                .condition
-                .event();
-            if event == TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker {
-                let hits: std::collections::BTreeSet<_> = events
-                    .iter()
-                    .filter(|event| {
-                        event.amount > 0
-                            && event.combat
-                            && event.source.reference == grant.recipient
-                            && self.is_player_or_planeswalker_damage(event)
-                    })
-                    .map(|event| event.target)
-                    .collect();
-                for _ in hits {
-                    self.queue_trigger_from(
-                        &source,
-                        usize::from(grant.ability),
-                        Some(Box::new(context)),
-                    );
-                }
-            } else {
-                self.queue_trigger_from(
-                    &source,
-                    usize::from(grant.ability),
-                    Some(Box::new(context)),
-                );
-            }
+            self.queue_trigger_from(&source, usize::from(grant.ability), Some(Box::new(context)));
         }
     }
 
@@ -865,10 +853,10 @@ impl Game {
                 {
                     continue;
                 }
-                let first_acquired = granted_abilities::ACQUIRED_TRIGGER_INDEX;
-                let cohort = (index >= first_acquired)
-                    .then(|| source.acquired_triggers.as_ref().unwrap().cohort);
-                let slot = u16::try_from(index % first_acquired).expect("trigger slot");
+                let Some((definition, slot, cohort)) = source.trigger_template_identity(index)
+                else {
+                    continue;
+                };
                 let matches = |item: &SpellView| {
                     !item.is_copy
                         && item.source_ability_origin == origin
@@ -877,6 +865,11 @@ impl Game {
                             identity.object == source.reference && identity.card == source.card
                         })
                         && item.kind == (StackKind::TriggeredAbility { ability: slot })
+                        && item.trigger_definition() == definition
+                        && item
+                            .attachment_trigger
+                            .as_ref()
+                            .is_none_or(|grant| !grant.granted)
                 };
                 if !self.state_ability_pending(matches) {
                     self.queue_trigger(&source, index);

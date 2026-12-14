@@ -876,11 +876,12 @@ impl Game {
         let has_colored_rule = |card: Card, source_only: bool| {
             card.cost_reductions().iter().any(|rule| {
                 rule.source_only == source_only
-                    && matches!(
-                        rule.amount,
+                    && match rule.amount {
                         SpellReductionAmount::ColoredStat { .. }
-                            | SpellReductionAmount::MatchingColors(_)
-                    )
+                        | SpellReductionAmount::MatchingColors(_) => true,
+                        SpellReductionAmount::Mana(mana) => mana.colored != [0; 6],
+                        _ => false,
+                    }
             })
         };
         if !has_generic
@@ -977,6 +978,7 @@ impl Game {
         );
         let subtypes = subtypes::spell_subtypes(world, actor, definition, traits.subtypes);
         let stats = |id| characteristic_query::CharacteristicQuery::in_world(world).stats(id);
+        let spell_keywords = std::cell::OnceCell::new();
         let applies = |rule: &crate::cards::SpellReduction, source: CardId| {
             let object = world.object(source);
             (match rule.filter {
@@ -1025,7 +1027,19 @@ impl Game {
                     mana_value,
                     kinds,
                     |subtype| subtypes.has(definition, subtype),
-                    |wanted| definition.keywords().intersects(wanted),
+                    |wanted| {
+                        spell_keywords
+                            .get_or_init(|| {
+                                let query =
+                                    characteristic_query::CharacteristicQuery::in_world(world);
+                                if recipient.zone == Zone::Stack && recipient.card == definition {
+                                    query.keywords(id)
+                                } else {
+                                    query.proposed_spell_keywords(actor, definition, subtypes)
+                                }
+                            })
+                            .intersects(wanted)
+                    },
                 ),
             }) && match rule.turn {
                 CostTurn::Any => true,
@@ -1078,7 +1092,9 @@ impl Game {
                 u64::from((kinds & linked).count_ones())
             }
             crate::cards::SpellReductionAmount::Fixed(n) => u64::from(n),
-            SpellReductionAmount::MatchingColors(_) => unreachable!("vector-valued reduction"),
+            SpellReductionAmount::MatchingColors(_) | SpellReductionAmount::Mana(_) => {
+                unreachable!("vector-valued reduction")
+            }
             crate::cards::SpellReductionAmount::Attackers { factor } => {
                 u64::try_from(self.state.attacked_this_turn.len())
                     .unwrap_or(u64::MAX)
@@ -1214,19 +1230,26 @@ impl Game {
                 }
                 return;
             }
-            let amount = amount(rule, source);
-            let total = match rule.amount {
-                SpellReductionAmount::ColoredStat { color, .. } => {
-                    if let Some(order) = order.as_deref_mut() {
-                        let mut amounts = [0; 6];
-                        amounts[color.index()] = amount;
-                        order.add(group(), amounts, false);
-                    }
-                    &mut reduction.colored[color.index()]
+            let (generic, colored) = match rule.amount {
+                SpellReductionAmount::Mana(mana) => {
+                    (u64::from(mana.generic), mana.colored.map(u64::from))
                 }
-                _ => &mut reduction.generic,
+                SpellReductionAmount::ColoredStat { color, .. } => {
+                    let mut colored = [0; 6];
+                    colored[color.index()] = amount(rule, source);
+                    (0, colored)
+                }
+                _ => (amount(rule, source), [0; 6]),
             };
-            *total = total.saturating_add(amount);
+            reduction.generic = reduction.generic.saturating_add(generic);
+            if colored != [0; 6] {
+                for (sum, amount) in reduction.colored.iter_mut().zip(colored) {
+                    *sum = sum.saturating_add(amount);
+                }
+                if let Some(order) = order.as_deref_mut() {
+                    order.add(group(), colored, false);
+                }
+            }
         };
         for (index, rule) in definition.cost_reductions().iter().enumerate() {
             if rule.source_only && applies(rule, id) {

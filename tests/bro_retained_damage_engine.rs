@@ -148,7 +148,7 @@ fn retaining_redirected_damage_keeps_the_original_counter_losses_and_lifelink() 
         assert!(g.state.objects[walker as usize].damaged_this_turn);
         assert_eq!(g.state.players[p.index()].life, 21);
         assert_eq!(g.state.players[p.index()].life_gained_this_turn, 1);
-        assert!(!g.state.players[p.index()].noncombat_damage_this_turn);
+        assert!(!g.damage_turn_facts(p).received_noncombat);
         let history = g.state.permanent_damage_history.as_ref().unwrap();
         assert_eq!(history.len(), 1);
         assert!(history[0].was_creature);

@@ -49,6 +49,87 @@ pub(super) enum EntryReveal {
     CounterIfRevealOrControl(&'static str, CounterKind),
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum EarlyEntryChoice {
+    Selected,
+    Finished(bool),
+    ValueFinished,
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum ObservableEntryEffect {
+    Reveal(EntryReveal),
+    PayLife(u32),
+    Value(EntryChoiceKind),
+}
+
+impl ObservableEntryEffect {
+    pub(super) fn for_move(movement: &entries::EntryMove) -> Option<Self> {
+        if movement.face_down.is_some() {
+            return None;
+        }
+        if movement.choice.is_none()
+            && let Some(kind) = movement.intrinsic_entry_choice()
+        {
+            return Some(Self::Value(kind));
+        }
+        if let Some(reveal) = EntryReveal::counter_for(movement) {
+            return Some(Self::Reveal(reveal));
+        }
+        match movement.intrinsic_entry_tapped() {
+            EntryTapped::PayLife(cost) => Some(Self::PayLife(cost)),
+            EntryTapped::UnlessBehold(kind) => Some(Self::Reveal(EntryReveal::Behold(kind))),
+            EntryTapped::UnlessRevealOrControlSubtype(kind) => {
+                Some(Self::Reveal(EntryReveal::RevealOrControl(kind)))
+            }
+            EntryTapped::UnlessRevealEitherSubtype(first, second) => Some(Self::Reveal(
+                EntryReveal::RevealEitherSubtype(first, second),
+            )),
+            _ => None,
+        }
+    }
+
+    pub(super) fn order_kind(self) -> entry_devour::EntryReplacementEffectKind {
+        use entry_devour::EntryReplacementEffectKind;
+        match self {
+            Self::Reveal(_) => EntryReplacementEffectKind::Reveal,
+            Self::PayLife(_) => EntryReplacementEffectKind::PayLife,
+            Self::Value(kind) if kind.looks_at_opponent_hand() => {
+                EntryReplacementEffectKind::LookAtOpponentHand
+            }
+            Self::Value(_) => EntryReplacementEffectKind::Value,
+        }
+    }
+
+    pub(super) fn is_available(
+        self,
+        world: &impl ability_world::CharacteristicWorld,
+        movement: &entries::EntryMove,
+    ) -> bool {
+        match self {
+            Self::Value(EntryChoiceKind::OtherControlledCreature) => {
+                entry_choices::other_controlled_creatures(
+                    world,
+                    movement.before.reference,
+                    movement.controller,
+                )
+                .next()
+                .is_some()
+            }
+            _ => true,
+        }
+    }
+
+    pub(super) fn apply_completed_reveal(movement: &mut entries::EntryMove) {
+        if let Some(EarlyEntryChoice::Finished(satisfied)) = movement.early_entry_choice
+            && let Some(Self::Reveal(reveal)) = Self::for_move(movement)
+        {
+            reveal.apply(movement, satisfied);
+        }
+    }
+}
+
 impl EntryReveal {
     pub(super) fn counter_for(movement: &entries::EntryMove) -> Option<Self> {
         if movement.face_down.is_some() {
@@ -391,7 +472,8 @@ impl Game {
             };
             // Recheck for every event: advancing the previous event can expose
             // another land that must choose its type before its tap replacements.
-            if batch.moves[event.index].choice.is_none()
+            if !batch.copying
+                && batch.moves[event.index].choice.is_none()
                 && batch.moves[event.index].intrinsic_entry_choice()
                     == Some(EntryChoiceKind::BasicLandType)
             {
@@ -402,7 +484,8 @@ impl Game {
             }
             let player = batch.moves[event.index].controller;
             if let Some(rule) = event.reveal {
-                if matches!(rule, EntryReveal::Behold(_))
+                if !batch.copying
+                    && matches!(rule, EntryReveal::Behold(_))
                     && self.entry_behold_candidates().is_empty()
                 {
                     self.choose_entry_behold(None);
@@ -492,7 +575,12 @@ impl Game {
         let batch = self.state.entry_batch.as_mut().unwrap();
         let event = &mut batch.tap_events[batch.tap_next];
         event.reveal = None;
-        rule.apply(&mut batch.moves[event.index], satisfied);
+        let movement = &mut batch.moves[event.index];
+        if batch.copying {
+            movement.early_entry_choice = Some(EarlyEntryChoice::Finished(satisfied));
+        } else {
+            rule.apply(movement, satisfied);
+        }
     }
     pub(super) fn entry_tap_payment(&self) -> Option<(&entries::EntryMove, u32)> {
         let batch = self.state.entry_batch.as_ref()?;
@@ -509,6 +597,9 @@ impl Game {
         event.payment = None;
         let movement = &mut batch.moves[event.index];
         movement.life_paid = Some(pay);
+        if batch.copying {
+            movement.early_entry_choice = Some(EarlyEntryChoice::Finished(pay));
+        }
         if !pay {
             movement.tapped = true;
         }

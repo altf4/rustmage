@@ -5697,12 +5697,15 @@ fn special_embermouth_basic_land_is_revealed_shuffled_then_top_or_tapped_field_o
                         assert!(g.observe(p.other()).objects.iter().any(|o| o.id == basic));
                     } else {
                         for viewer in [p, p.other()] {
+                            let seen = g.observe(viewer).known_library_top[p.index()].unwrap();
+                            assert_eq!(seen.card, g.object_view(basic).card);
                             assert_eq!(
-                                g.observe(viewer).known_library_top[p.index()]
-                                    .unwrap()
-                                    .object
-                                    .card,
-                                basic
+                                seen.object,
+                                if viewer == p {
+                                    g.object_ref(basic)
+                                } else {
+                                    RevealedLibraryCard::FACE_ONLY
+                                }
                             );
                         }
                     }

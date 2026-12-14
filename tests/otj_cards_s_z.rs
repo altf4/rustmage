@@ -855,6 +855,56 @@ fn terror_taxes_opposing_spell_targets_and_uses_live_entrant_power() {
     assert_eq!(game.object_view(terror).zone, Zone::Graveyard);
 }
 
+#[test]
+fn terror_uses_the_power_at_which_its_entrant_phased_out() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let terror = put(&mut game, player, "Terror of the Peaks", Zone::Battlefield);
+    let entrant = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+    let slip = put(&mut game, player, "Slip Out the Back", Zone::Hand);
+    cast(&mut game, entrant, None);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    let exact = game.object_ref(entrant);
+    let trigger = game.state.stack.last().unwrap();
+    assert_eq!(
+        trigger.source_identity().unwrap().0,
+        game.object_ref(terror)
+    );
+    assert_eq!(trigger.entering_object, Some(exact));
+    cast(&mut game, slip, Some(Target::Card(entrant)));
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(entrant).zone, Zone::PhasedOut);
+    assert_eq!(game.object_ref(entrant), exact);
+    assert_eq!(game.counter_count(entrant, CounterKind::PlusOne), 1);
+    assert_eq!(game.state.players[opponent.index()].life, 20);
+
+    let saved = game.snapshot();
+    act(&mut game, Action::Pass);
+    let mut indexed = game.clone();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == Action::Pass)
+        .unwrap();
+    indexed
+        .apply_index(game.actor().unwrap(), game.revision(), index)
+        .unwrap();
+    act(&mut game, Action::Pass);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    assert_eq!(game.state.players[opponent.index()].life, 17);
+    assert_eq!(game.object_view(entrant).zone, Zone::PhasedOut);
+    indexed.restore(&saved).unwrap();
+    settle(&mut indexed);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+}
+
 fn saddle(game: &mut Game, mount: CardId, rider: CardId) {
     activate(game, mount, None);
     let object = game.object_ref(rider);

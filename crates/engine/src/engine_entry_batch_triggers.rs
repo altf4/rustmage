@@ -77,6 +77,21 @@ impl SpellView {
         }
     }
 }
+
+impl EventObjectView {
+    fn capture_controller_and_creature_kind(&mut self, before: &[&ObjectView]) {
+        if let EventObjectFacts::Controller(controller) = &mut self.facts
+            && let Some(view) = before.iter().find(|view| {
+                matches!(view.zone, Zone::Battlefield | Zone::Stack)
+                    && view.reference == self.object
+            })
+        {
+            *controller = view.controller;
+            self.conniver_creature = Some(view.is_creature());
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn entry_trigger_rules(&self) -> EntryTriggerRules {
@@ -149,6 +164,7 @@ impl Game {
     }
     pub(super) fn capture_owned_event_object_departures(&mut self, before: &[&ObjectView]) {
         let mut equipment_subjects = Vec::new();
+        let mut attack_subjects = Vec::new();
         self.visit_owned_entry_packets(|item| {
             item.capture_entering_explorer_departure(before);
             item.capture_entry_group_departure(before);
@@ -171,8 +187,33 @@ impl Game {
                 {
                     equipment_subjects.push(event.object);
                 }
+                event.capture_controller_and_creature_kind(before);
+                if let EventObjectFacts::DefenderAttackDepartures(saved) = &mut event.facts {
+                    for (_, defender, controller) in saved {
+                        if let CombatDefender::Planeswalker(object) = *defender
+                            && let Some(view) = before.iter().find(|view| {
+                                view.zone == Zone::Battlefield && view.reference == object
+                            })
+                        {
+                            *controller = (view.kinds & crate::cards::PLANESWALKER_KIND != 0)
+                                .then_some(view.controller);
+                        }
+                    }
+                    attack_subjects.extend(
+                        before
+                            .iter()
+                            .filter(|view| {
+                                view.zone == Zone::Battlefield
+                                    && event.refers_to_object(view.reference)
+                            })
+                            .map(|view| view.reference),
+                    );
+                }
             });
         });
+        if !attack_subjects.is_empty() {
+            self.capture_departing_attack_defenders(attack_subjects);
+        }
         if equipment_subjects.is_empty() {
             return;
         }
@@ -200,12 +241,60 @@ impl Game {
             });
         });
     }
-    /// Phasing makes a permanent absent without a zone change. Capture its
-    /// latest explore characteristics and the power of a chosen cost object.
+
+    fn capture_departing_attack_defenders(&mut self, mut subjects: Vec<ObjectRef>) {
+        subjects.sort_unstable();
+        subjects.dedup();
+        let defenders: Vec<_> = subjects
+            .into_iter()
+            .map(|object| {
+                let defender = self
+                    .state
+                    .attackers
+                    .iter()
+                    .find(|attack| attack.card == object.card)
+                    .and_then(|attack| {
+                        let defender = attack.defender?;
+                        let controller = self.player_or_planeswalker_defender(defender)?;
+                        self.attack_threatens_player_or_planeswalker(attack, controller)
+                            .then_some((defender, controller))
+                    });
+                (object, defender)
+            })
+            .collect();
+        self.visit_owned_entry_packets(|item| {
+            item.visit_with_captured_copies_mut(|packet| {
+                let Some(event) = &mut packet.event_object else {
+                    return;
+                };
+                for &(object, defender) in &defenders {
+                    if event.refers_to_object(object)
+                        && let EventObjectFacts::DefenderAttackDepartures(saved) = &mut event.facts
+                    {
+                        // The plan can still be prevented. A later attempt must
+                        // replace this sample, even if combat membership changed.
+                        saved.retain(|&(previous, _, _)| previous != object);
+                        saved.extend(defender.map(|(defender, player)| {
+                            let controller = matches!(defender, CombatDefender::Planeswalker(_))
+                                .then_some(player);
+                            (object, defender, controller)
+                        }));
+                    }
+                }
+            });
+        });
+    }
+    /// Phasing makes a permanent absent without a zone change. Capture the
+    /// characteristics read by waiting explore, connive, endure, and cost effects.
     pub(super) fn capture_phased_object_facts(&mut self, before: &[&ObjectView]) {
         self.visit_owned_entry_packets(|item| {
             item.capture_entering_explorer_departure(before);
             item.capture_chosen_cost_creature_departure(before);
+            item.visit_with_captured_copies_mut(|packet| {
+                if let Some(event) = &mut packet.event_object {
+                    event.capture_controller_and_creature_kind(before);
+                }
+            });
         });
     }
     fn visit_owned_entry_packets(&mut self, mut capture: impl FnMut(&mut SpellView)) {

@@ -45,6 +45,10 @@ pub enum HandChoiceKind {
     ExileRevealedKindsUntilSourceLeaves {
         kinds: u16,
     },
+    /// Mandatory targeted-hand choice, excluding every card with any of these kinds.
+    ExileRevealedExceptKindsUntilSourceLeaves {
+        excluded: u16,
+    },
     /// Mandatory sequential choices from one player's two zones, followed by one exile event.
     ExileHandThenGraveyard {
         kinds: u16,
@@ -610,12 +614,15 @@ impl Game {
         } else {
             return false;
         };
-        let kinds = match kind {
+        let (included, excluded) = match kind {
             HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { kinds }
             | HandChoiceKind::DiscardRevealedKinds { kinds }
             | HandChoiceKind::MayDiscardRevealedKinds { kinds }
             | HandChoiceKind::ExileRevealedKinds { kinds }
-            | HandChoiceKind::ExileHandThenGraveyard { kinds, .. } => kinds,
+            | HandChoiceKind::ExileHandThenGraveyard { kinds, .. } => (Some(kinds), 0),
+            HandChoiceKind::ExileRevealedExceptKindsUntilSourceLeaves { excluded } => {
+                (None, excluded)
+            }
             _ => unreachable!("revealed hand kind choice"),
         };
         let hand = self.exact_hand(victim);
@@ -628,13 +635,17 @@ impl Game {
         if matches!(
             kind,
             HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { .. }
+                | HandChoiceKind::ExileRevealedExceptKindsUntilSourceLeaves { .. }
         ) && !self.has_not_left_battlefield(source)
         {
             return false;
         }
         let candidates: Vec<_> = hand
             .into_iter()
-            .filter(|r| self.current_kinds(r.card) & kinds != 0)
+            .filter(|r| {
+                let kinds = self.current_kinds(r.card);
+                kinds & excluded == 0 && included.is_none_or(|required| kinds & required != 0)
+            })
             .collect();
         let mut interaction = HandInteraction {
             kind,
@@ -793,6 +804,9 @@ impl Game {
                     && Some(o.owner) == interaction.victim
                     && o.is_card()
                     && self.current_kinds(reference.card) & kinds != 0
+            }
+            HandChoiceKind::ExileRevealedExceptKindsUntilSourceLeaves { excluded } => {
+                in_hand && self.current_kinds(reference.card) & excluded == 0
             }
             HandChoiceKind::ExileRevealedNonland
             | HandChoiceKind::ExileRevealedNonlandRemember
@@ -1076,7 +1090,8 @@ impl Game {
                         permission.spend_any_mana = true;
                     }
                 }
-                HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { .. } => {
+                HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { .. }
+                | HandChoiceKind::ExileRevealedExceptKindsUntilSourceLeaves { .. } => {
                     let item = self.state.resolving.as_ref().unwrap().item.clone();
                     let events = self.exile_objects_until_source_leaves_origin(
                         interaction.source,

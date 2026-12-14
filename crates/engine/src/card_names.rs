@@ -86,6 +86,19 @@ impl CardName {
     pub fn is_land(self) -> bool {
         lands().binary_search_by_key(&self.0, |name| name.0).is_ok()
     }
+    pub fn is_basic_land(self) -> bool {
+        static BASIC_LANDS: OnceLock<Box<[CardName]>> = OnceLock::new();
+        BASIC_LANDS
+            .get_or_init(|| {
+                crate::cards::generated::catalogue()
+                    .basic_land_names
+                    .lines()
+                    .map(|name| CardName::from_name(name).expect("pinned basic land name"))
+                    .collect()
+            })
+            .binary_search_by_key(&self.0, |name| name.0)
+            .is_ok()
+    }
     pub fn lands() -> impl Iterator<Item = Self> {
         lands().iter().copied()
     }

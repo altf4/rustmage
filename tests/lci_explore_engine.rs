@@ -70,10 +70,9 @@ fn arrange(card: CardId, destination: LibraryDestination) -> Action {
 fn revealed_choice(g: &Game, player: Player, card: CardId, graveyard: bool) -> Action {
     let choice = g.observe(player).explore_choice.expect("public reveal");
     assert_eq!(choice.revealed.object, g.object_ref(card));
-    assert_eq!(
-        g.observe(player.other()).explore_choice.as_ref(),
-        Some(&choice)
-    );
+    let mut public = choice.clone();
+    public.revealed.object = RevealedLibraryCard::FACE_ONLY;
+    assert_eq!(g.observe(player.other()).explore_choice, Some(public));
     Action::ChooseExplore {
         object: choice.revealed.object,
         graveyard,

@@ -191,7 +191,6 @@ impl Game {
             self.move_object(source.id, Zone::Library);
         }
         // CR701.24c requires this shuffle even if the source cannot be moved.
-        self.forget_library_top(owner);
         self.shuffle_library_cards(owner);
     }
 
@@ -239,7 +238,6 @@ impl Game {
         self.finish_zone_events(&events, &[]);
         for player in [Player::P0, Player::P1] {
             if owners[player.index()] {
-                self.forget_library_top(player);
                 self.shuffle_library_cards(player);
             }
         }
@@ -354,8 +352,7 @@ impl Game {
     ) -> Vec<ZoneChange> {
         let events = self.move_objects_raw(ids, Zone::Library);
         self.finish_zone_events(&events, &[]);
-        // An instruction to shuffle still randomizes the library with no arrivals.
-        self.forget_library_top(player);
+        // Shuffle even when no card arrives.
         self.shuffle_library_cards(player);
         events
     }
@@ -372,7 +369,6 @@ impl Game {
             let before = self.object_view(object.card);
             let event = self.move_object(object.card, Zone::Library);
             // CR701.24c: replacement of the move does not cancel the shuffle.
-            self.forget_library_top(before.owner);
             self.shuffle_library_cards(before.owner);
             if event.moved && event.destination == Zone::Library {
                 self.state.last_target_library_move = Some(Box::new(TargetLibraryMovement {

@@ -248,20 +248,16 @@ fn a_private_outside_card_displaces_a_known_top_and_is_drawn_normally() {
         offer_outside(&mut g, p);
         assert_eq!(g.observe(p).outside_choice.unwrap().pool, Some(own.clone()));
         assert!(g.observe(q).outside_choice.unwrap().pool.is_none());
+        let seen = g.observe(q).known_library_top[p.index()].unwrap();
         assert_eq!(
-            g.observe(q).known_library_top[p.index()].unwrap().object,
-            g.object_ref(previous)
+            (seen.object, seen.card),
+            (RevealedLibraryCard::FACE_ONLY, g.object_view(previous).card)
         );
         reject(&mut g, Action::ChooseOutsideCard { index: 2 });
         reject(&mut g, Action::ChooseOutsideBasic { card: Card::Forest });
         let mut declined = g.clone();
         both(&mut declined, Action::DeclineOutsideCards);
-        assert_eq!(
-            declined.observe(q).known_library_top[p.index()]
-                .unwrap()
-                .object,
-            declined.object_ref(previous)
-        );
+        assert_eq!(declined.observe(q).known_library_top[p.index()], Some(seen));
         assert_eq!(
             declined.observe(p).owned_outside.unwrap()[p.index()],
             Some(own)

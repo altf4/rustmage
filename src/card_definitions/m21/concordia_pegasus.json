@@ -1,0 +1,55 @@
+{
+  "name": "Concordia Pegasus",
+  "catalogue_id": 9612,
+  "oracle_id": "93c35f9e-3346-4269-b1af-df9f216bfd7a",
+  "facts_sha256": "707b2edb9aba76c4302a9e26c5ef4ae3510e6ac2bda8a7e66d5d1a02a3a596f1",
+  "physical_metadata_sha256": "0abcc726e023c5fb8675a04918f4bae5cf7ca1aa922e3b3f9a06bf37267d14f2",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ConcordiaPegasus.java",
+  "java_sha256": "71f583fd9bdef873efee8f3422036716acd12e3da816630bca24a749ea81a702",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_a/first.rs::vigilance_haste_and_a_declared_attack_boost_only_other_present_allies",
+  "scryfall_reference": {
+    "scryfall_id": "600d3517-e370-47ae-ac4f-c7ef8995a89c",
+    "set": "m21",
+    "collector_number": "12",
+    "uri": "https://scryfall.com/card/m21/12/concordia-pegasus?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/600d3517-e370-47ae-ac4f-c7ef8995a89c",
+    "type_line": "Creature — Pegasus",
+    "oracle_text_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

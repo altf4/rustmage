@@ -497,14 +497,43 @@ impl Game {
         if found == LIMIT {
             return found;
         }
+        use crate::cards::StaticAbilityFragment;
         let controller = self.state.objects[id as usize].controller;
-        found + self.state.static_sources.iter().copied().filter(|&provider| {
-            self.state.objects[provider as usize].controller == controller
-                && self.active_rule_fragment(provider, |fragment| {
-                    matches!(fragment, crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(subtype)
-                        if self.has_subtype(id, subtype))
-                })
-        }).take(LIMIT - found).count()
+        let mut count = found;
+        for &provider in &self.state.static_sources {
+            let object = &self.state.objects[provider as usize];
+            let controls_recipient = object.controller == controller;
+            let attached_to_recipient = object.attached_to == Some(recipient);
+            if !self.on_battlefield(provider) || !(controls_recipient || attached_to_recipient) {
+                continue;
+            }
+            let source = self.object_ref(provider);
+            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+                let applies = group.fragments.iter().any(|fragment| match fragment {
+                    StaticAbilityFragment::ControlledCreaturesAttackEachCombat => {
+                        controls_recipient
+                    }
+                    StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(subtype) => {
+                        controls_recipient && self.has_subtype(id, subtype)
+                    }
+                    StaticAbilityFragment::AttachedCreatureAttacksEachCombat => {
+                        attached_to_recipient
+                    }
+                    _ => false,
+                });
+                if applies
+                    && query
+                        .get_or_init(|| self.characteristic_query())
+                        .continuous_group_available(source, index, group)
+                {
+                    count += 1;
+                    if count == LIMIT {
+                        return count;
+                    }
+                }
+            }
+        }
+        count
     }
 
     /// A partial declaration may need to be revised after consuming a limited slot.
@@ -576,15 +605,27 @@ impl Game {
             .self_granted_abilities
             .as_deref()
             .map_or(&[][..], |rows| rows.as_slice());
-        let requires_subtypes = self.state.static_sources.iter().copied().any(|source| {
-            self.active_rule_fragment(source, |fragment| {
-                matches!(
-                    fragment,
-                    crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(_)
-                )
+        use crate::cards::StaticAbilityFragment;
+        // Recipient-bearing effects may compel objects outside static_sources.
+        let has_external_requirement = self.state.static_sources.iter().copied().any(|source| {
+            let object = &self.state.objects[source as usize];
+            self.active_rule_fragment(source, |fragment| match fragment {
+                StaticAbilityFragment::ControlledCreaturesAttackEachCombat
+                | StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(_) => {
+                    object.controller == self.state.active
+                }
+                StaticAbilityFragment::AttachedCreatureAttacksEachCombat => {
+                    object.attached_to.is_some_and(|recipient| {
+                        self.on_battlefield(recipient.card)
+                            && self.object_ref(recipient.card) == recipient
+                            && self.state.objects[recipient.card as usize].controller
+                                == self.state.active
+                    })
+                }
+                _ => false,
             })
         });
-        let global_candidates = requires_subtypes
+        let global_candidates = has_external_requirement
             .then_some(&self.state.objects)
             .into_iter()
             .flat_map(|objects| objects.iter().enumerate())
@@ -651,7 +692,7 @@ impl Game {
                     })
                     .map(|(_, row)| row.blocker.card)
             }))
-            .filter(move |_| !requires_subtypes)
+            .filter(move |_| !has_external_requirement)
             .chain(global_candidates)
     }
     pub(super) fn combat_requires_company(&self, id: CardId) -> bool {

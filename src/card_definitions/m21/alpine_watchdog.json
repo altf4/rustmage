@@ -1,0 +1,55 @@
+{
+  "name": "Alpine Watchdog",
+  "catalogue_id": 9602,
+  "oracle_id": "6a0419c3-4bfa-46c1-932b-fe10f2fa2ad7",
+  "facts_sha256": "63c3fb3d3be34284e5bf445c9766b802d8aa5b9f9449eb3b3d75b27bed16c840",
+  "physical_metadata_sha256": "5fdb2b80b7615c0f1b43309d3910f9816ec16e606a1cf2520b5c90ea93632f4d",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AlpineWatchdog.java",
+  "java_sha256": "9a0823d9a64c9523bb18fb9c1ac3f0f9295582875d7f84f182cbebfb73e6331c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_a/first.rs::vigilance_haste_and_a_declared_attack_boost_only_other_present_allies",
+  "scryfall_reference": {
+    "scryfall_id": "c392a7e5-6ff5-4c2f-9590-f8811a724f44",
+    "set": "m21",
+    "collector_number": "2",
+    "uri": "https://scryfall.com/card/m21/2/alpine-watchdog?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c392a7e5-6ff5-4c2f-9590-f8811a724f44",
+    "type_line": "Creature — Dog",
+    "oracle_text_sha256": "713185635adb649f365b07ed8e8b0bd39a7dc84b34a41ece29fb179fdd2086ef",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

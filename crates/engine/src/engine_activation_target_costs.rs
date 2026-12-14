@@ -717,7 +717,7 @@ impl Game {
                             cast_origins::activation_payment_cost(self, actor, source, None, total);
                         payments(
                             self.state.players[actor.index()].mana,
-                            payment_cost.colored,
+                            payment_cost.required,
                             payment_cost.generic,
                             |payment| {
                                 if !done && seen.insert(payment) {
@@ -767,7 +767,7 @@ impl Game {
                     cast_origins::activation_payment_cost(self, actor, source, None, total);
                 payments(
                     self.state.players[actor.index()].mana,
-                    payment_cost.colored,
+                    payment_cost.required,
                     payment_cost.generic,
                     |payment| {
                         if !done {

@@ -1,0 +1,50 @@
+{
+  "name": "@token/m21-demon",
+  "catalogue_id": 9837,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "be8e27a05cfb57142a483afa051decd50399d5c9e6d7f2ac54c521a80bd081d1",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/DemonToken.java",
+  "java_sha256": "8bcc2555de12f4d946ff1eb3b2388a2645ee602888cf799c61240e4d45560f60",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_factories/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "f54c7f9f-a1ea-4bf0-8ab3-cca49f393f4a",
+    "set": "tm21",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/tm21/6/demon?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f54c7f9f-a1ea-4bf0-8ab3-cca49f393f4a",
+    "type_line": "Token Creature — Demon",
+    "oracle_text_sha256": "75a4c2fe3b9e4d3cd2bd3d7787c7c138adf405fad5c27011227787947baf9b14",
+    "response_sha256": "4952806f5e0958288635aa257b54434d011f1964a7ad74bd23097d72f2526b20"
+  }
+}

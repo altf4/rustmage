@@ -103,7 +103,7 @@ impl Game {
             .filter(|(_, o)| o.zone == Zone::Stack)
             .map(|(id, _)| id as CardId)
             .collect();
-        self.move_objects_raw(&spells, Zone::Exile);
+        let exile = self.move_objects_raw(&spells, Zone::Exile);
         self.state.stack.clear();
         self.state.resolving = None;
         self.state.announcing = None;
@@ -114,6 +114,8 @@ impl Game {
         if let Some(crew) = &mut self.state.crew {
             crew.payment = None;
         }
+        self.finish_zone_events(&exile, &[]);
+        self.queue_state_triggers();
         self.state.ending_turn = true;
         self.give_priority();
         // apply_transaction performs SBAs before permitting cleanup to begin.
@@ -126,7 +128,7 @@ impl Game {
         if self.state.outcome.is_some() || self.state.sba_batch.is_some() {
             return true;
         }
-        // Current CR724.1c-d checks SBAs before ending the current combat step.
+        // CR725.1c-d checks SBAs before ending the current combat step.
         self.state.attackers.clear();
         self.state.blocking.clear();
         self.state.blocks.clear();

@@ -116,6 +116,8 @@ pub(super) struct EntryMove {
     pub public_origin: bool,
     pub played_land: bool,
     pub life_paid: Option<bool>,
+    pub early_entry_choice: Option<entry_tap::EarlyEntryChoice>,
+    pub entry_replacement_selected: bool,
     pub offspring_paid: bool,
     pub cast_payment: Option<Mana>,
     pub phyrexian_life: u16,
@@ -299,6 +301,7 @@ enum EntryCompletion {
     RememberMovedObjectsTo(Zone),
     GainReturnedToughness(Player),
     ExiledTypeReplacements,
+    RememberRevealedLibrarySingleton(Box<[ObjectRef]>),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -406,6 +409,19 @@ impl EntryMove {
         {
             self.skipped = true;
         }
+    }
+    pub(super) fn is_uncast_card_entry<W: ability_world::CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+    ) -> bool {
+        self.destination == Zone::Battlefield
+            && !self.skipped
+            && world.reference(self.before.id) == self.before.reference
+            && world.object(self.before.id).is_card()
+            && self
+                .cast_event
+                .as_ref()
+                .is_none_or(|event| event.object != self.before.reference)
     }
 
     pub(super) fn reject_aura_entry(&mut self) {
@@ -644,6 +660,8 @@ impl EntryMove {
             public_origin: false,
             played_land: false,
             life_paid: None,
+            early_entry_choice: None,
+            entry_replacement_selected: false,
             offspring_paid: false,
             cast_payment: None,
             phyrexian_life: 0,
@@ -682,6 +700,9 @@ impl EntryBatch {
                 }
                 Some(EntryCompletion::LinkedExileReturns(rows)) => {
                     delayed_target_events::owned_bytes(rows)
+                }
+                Some(EntryCompletion::RememberRevealedLibrarySingleton(revealed)) => {
+                    std::mem::size_of_val(revealed.as_ref())
                 }
                 _ => 0,
             }
@@ -906,6 +927,22 @@ impl Game {
     pub(super) fn stage_entries(&mut self, moves: Vec<EntryMove>, shuffle_after: Option<Player>) {
         self.stage_entries_inner(moves, shuffle_after, None, None, None, None);
     }
+    pub(super) fn stage_revealed_library_entry(
+        &mut self,
+        movement: EntryMove,
+        player: Player,
+        revealed: Box<[ObjectRef]>,
+    ) {
+        self.stage_entries_inner(
+            vec![movement],
+            Some(player),
+            None,
+            None,
+            None,
+            Some(EntryCompletion::RememberRevealedLibrarySingleton(revealed)),
+        );
+    }
+
     pub(super) fn return_target_and_gain_toughness(&mut self, item: &SpellView) {
         let Some(target) = item.targets.first().and_then(|bound| bound.object) else {
             return;
@@ -962,10 +999,11 @@ impl Game {
         &mut self,
         moves: Vec<EntryMove>,
         destination: Zone,
+        shuffle_after: Option<Player>,
     ) {
         self.stage_entries_inner(
             moves,
-            None,
+            shuffle_after,
             None,
             None,
             None,
@@ -1085,6 +1123,8 @@ impl Game {
             riot: None,
         };
         if !next_entry_copies::rows(self).is_empty()
+            || (batch.moves.iter().any(|m| m.is_uncast_card_entry(self))
+                && ability_world::CharacteristicWorld::exiles_uncast_creature_entries(self))
             || batch.moves.iter().any(|m| {
                 entry_copies::needs_copy(m)
                     || entry_exiles::needs_exile(m)
@@ -1130,6 +1170,7 @@ impl Game {
                     if ability_world::player_aura_can_enchant(
                         self,
                         entrant.card,
+                        entrant.name,
                         movement.controller,
                         player,
                     ) =>
@@ -1182,6 +1223,10 @@ impl Game {
                 self.ghost_entry_preview(&m.replacement_preview())
             });
             self.initialize_entry_counters(movement);
+            if movement.destination == Zone::Battlefield {
+                entry_choices::reapply_early_value_counters(self, movement);
+                entry_tap::ObservableEntryEffect::apply_completed_reveal(movement);
+            }
         }
         let mut tap_events = Vec::new();
         for (index, movement) in moves.iter_mut().enumerate() {
@@ -1197,7 +1242,8 @@ impl Game {
             if movement.destination != Zone::Battlefield {
                 continue;
             }
-            if let Some(reveal) = entry_tap::EntryReveal::counter_for(movement)
+            if movement.early_entry_choice.is_none()
+                && let Some(reveal) = entry_tap::EntryReveal::counter_for(movement)
                 && self
                     .ghost_entry_preview(&movement.replacement_preview())
                     .is_none_or(|v| v.printed_abilities_available())
@@ -1242,7 +1288,8 @@ impl Game {
                     movement.choose_attacking_defender = true;
                 }
             }
-            if movement.face_down.is_none()
+            if movement.early_entry_choice.is_none()
+                && movement.face_down.is_none()
                 && let Some(kind) = entry_tap::reveal_effect(movement.intrinsic_entry_tapped())
             {
                 effects.push(EntryTapEffect {
@@ -1269,7 +1316,9 @@ impl Game {
                         kind: EntryTapKind::Tapped,
                     });
                 }
-                if let EntryTapped::PayLife(cost) = movement.intrinsic_entry_tapped() {
+                if movement.life_paid.is_none()
+                    && let EntryTapped::PayLife(cost) = movement.intrinsic_entry_tapped()
+                {
                     effects.push(EntryTapEffect {
                         source: movement.before.reference,
                         intrinsic: true,
@@ -1334,6 +1383,7 @@ impl Game {
         batch.choices = choices;
         batch.counter_order = counter_order;
         batch.tap_events = tap_events;
+        batch.tap_next = 0;
         batch.copying = false;
         if batch.choices.is_empty()
             && batch.riot.is_none()
@@ -1380,6 +1430,68 @@ impl Game {
         } else {
             self.state.entry_batch = Some(Box::new(batch));
         }
+    }
+
+    /// Copy replacements have determined the effective face. Do not introduce
+    /// the other simultaneously entering objects into this replacement world.
+    fn replace_uncast_creature_entries(&mut self) {
+        let Some(batch) = &self.state.entry_batch else {
+            return;
+        };
+        if !batch.moves.iter().any(|m| m.is_uncast_card_entry(self))
+            || !ability_world::CharacteristicWorld::exiles_uncast_creature_entries(self)
+        {
+            return;
+        }
+        let replacements: Vec<_> = batch
+            .moves
+            .iter()
+            .enumerate()
+            .filter(|(_, movement)| {
+                movement.is_uncast_card_entry(self)
+                    && !entry_devour::needs_devour(movement)
+                    && self.uncast_entry_is_projected_creature(movement)
+            })
+            .map(|(index, _)| index)
+            .collect();
+        for index in replacements {
+            self.apply_uncast_creature_entry_exile(index);
+        }
+    }
+
+    pub(super) fn apply_uncast_creature_entry_exile(&mut self, index: usize) {
+        let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
+        let before = movement
+            .source_before
+            .as_deref()
+            .unwrap_or(&movement.before)
+            .clone();
+        let mut rules = self.freeze_zone_rules(&before, Zone::Battlefield, None);
+        rules.prevalidated_entry = true;
+        rules.exile_on_entry = true;
+        let plan = self.plan_zone_move(&before, Zone::Battlefield, rules);
+        let movement = &mut self.state.entry_batch.as_mut().unwrap().moves[index];
+        movement.destination = plan.destination;
+        movement.skipped = plan.prevented;
+        movement.zone_plan = Some(plan);
+        movement.entry_replacement_selected = false;
+    }
+
+    pub(super) fn uncast_entry_is_projected_creature(&self, movement: &EntryMove) -> bool {
+        let mut preview = movement.replacement_preview();
+        preview.apply_daybound_entry(self.state.day_night, true, |entry| {
+            self.ghost_entry_preview(entry)
+                .is_none_or(|view| view.printed_abilities_available())
+        });
+        preview.counters = self.pre_entry_counters_with_payment(
+            &preview.before,
+            Zone::Battlefield,
+            Some(&preview),
+        );
+        entry_choices::reapply_early_value_counters(self, &mut preview);
+        entry_tap::ObservableEntryEffect::apply_completed_reveal(&mut preview);
+        self.ghost_entry_preview(&preview)
+            .map_or_else(|| preview.entry_kinds() & 1 != 0, |view| view.is_creature())
     }
     fn initialize_entry_counters(&self, movement: &mut EntryMove) {
         if movement.intrinsic_entry_card().is_none() {
@@ -1799,6 +1911,7 @@ impl Game {
                     graveyard: graveyard_observers.clone(),
                     returned_hand: returned_hand_observers.clone(),
                     battlefield_departure: battlefield_departure.clone(),
+                    ..ZoneObservers::default()
                 },
             );
             event.token_created =
@@ -2334,9 +2447,14 @@ impl Game {
                 }
             }
         }
-        if let Some(EntryCompletion::LinkedExileReturns(rows)) = batch.completion {
-            self.queue_linked_exile_return_triggers(*rows, &events);
-        }
+        let revealed_library = match batch.completion {
+            Some(EntryCompletion::LinkedExileReturns(rows)) => {
+                self.queue_linked_exile_return_triggers(*rows, &events);
+                None
+            }
+            Some(EntryCompletion::RememberRevealedLibrarySingleton(revealed)) => Some(revealed),
+            _ => None,
+        };
         for (equipment, recipient) in equipment_on_entry {
             self.attach_equipment_with_event(equipment, recipient, false);
         }
@@ -2443,10 +2561,10 @@ impl Game {
             }
         }
         if let Some(player) = batch.shuffle_after {
-            if self.state.players[player.index()].library.len() > 1 {
-                self.forget_library_top(player);
-            }
             self.shuffle_library_cards(player);
+            if let Some(revealed) = revealed_library {
+                self.remember_revealed_library_singleton(player, &revealed);
+            }
         }
         // A separate counter event starts only after all entry observers retained
         // their pre-counter facts. The exact successful results survive choices.
@@ -2498,13 +2616,43 @@ impl Game {
                 batch.resume = Some(self.state.pending.clone());
             }
             if batch.copying {
-                if self.advance_entry_copies() || self.advance_entry_exiles() {
+                if self.advance_entry_copies() {
+                    return true;
+                }
+                if self.advance_entry_replacement_entrant() {
+                    return true;
+                }
+                let pending_devour = self
+                    .state
+                    .entry_batch
+                    .as_ref()
+                    .unwrap()
+                    .moves
+                    .iter()
+                    .any(entry_devour::needs_devour);
+                if !pending_devour {
+                    if self.advance_observable_entry_order(None) {
+                        return true;
+                    }
+                    self.replace_uncast_creature_entries();
+                }
+                if self.advance_entry_exiles() {
                     return true;
                 }
                 match self.advance_entry_devour() {
                     entry_devour::Advance::Choosing => return true,
                     entry_devour::Advance::NestedEntry => continue,
                     entry_devour::Advance::Ready => (),
+                }
+                // A selected as-entry sacrifice may have removed the source
+                // before this previously deferred replacement is considered.
+                if pending_devour {
+                    if self.advance_entry_replacement_entrant()
+                        || self.advance_observable_entry_order(None)
+                    {
+                        return true;
+                    }
+                    self.replace_uncast_creature_entries();
                 }
                 let mut batch = *self.state.entry_batch.take().unwrap();
                 // Devour can immediately return a card that was also scheduled
@@ -2792,6 +2940,7 @@ impl Game {
                 ability_world::player_aura_can_enchant(
                     self,
                     movement.before.card,
+                    movement.before.name,
                     controller,
                     player,
                 )
@@ -2808,6 +2957,7 @@ impl Game {
             && ability_world::player_aura_can_enchant(
                 self,
                 movement.before.card,
+                movement.before.name,
                 movement.controller,
                 player,
             )
@@ -2851,7 +3001,22 @@ impl Game {
         batch.moves[batch.choices[batch.next]].player_attachment = Some(player);
         batch.next += 1;
     }
+    pub(super) fn early_entry_value_index(&self) -> Option<usize> {
+        let batch = self.state.entry_batch.as_ref()?;
+        batch.copying.then_some(())?;
+        batch.moves.iter().position(|movement| {
+            movement.early_entry_choice == Some(entry_tap::EarlyEntryChoice::Selected)
+                && matches!(
+                    entry_tap::ObservableEntryEffect::for_move(movement),
+                    Some(entry_tap::ObservableEntryEffect::Value(_))
+                )
+        })
+    }
+
     pub(super) fn current_entry_value_index(&self) -> Option<usize> {
+        if let Some(index) = self.early_entry_value_index() {
+            return Some(index);
+        }
         let batch = self.state.entry_batch.as_ref()?;
         if let Some(event) = batch.tap_events.get(batch.tap_next) {
             let movement = &batch.moves[event.index];

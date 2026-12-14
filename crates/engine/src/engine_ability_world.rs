@@ -32,6 +32,21 @@ pub(super) trait CharacteristicWorld {
             .stats(id)
             .power
     }
+    fn effective_keywords(&self, id: CardId) -> Keywords {
+        characteristic_query::CharacteristicQuery::in_world(self).keywords(id)
+    }
+    fn controlled_creature_power_at_least(
+        &self,
+        player: Player,
+        exclude: Option<ObjectRef>,
+        minimum: i32,
+    ) -> usize {
+        characteristic_query::CharacteristicQuery::in_world(self).controlled_creature_power_count(
+            player,
+            exclude,
+            i128::from(minimum)..,
+        )
+    }
     /// Derived toughness is sampled only by resolving quantities and costs, never
     /// as an earlier-layer StatValue that could recursively define its own stats.
     fn greatest_creature_toughness(&self, player: Player) -> i128 {
@@ -703,6 +718,9 @@ pub(super) trait CharacteristicWorld {
         self.game().battle_protector(object)
     }
     fn object(&self, id: CardId) -> &Object;
+    fn library_top_hidden_by_payment(&self, _owner: Player) -> bool {
+        false
+    }
     /// The immutable layer-one definition is materialized in both actual and
     /// speculative objects; physical identity lives separately while copying.
     fn definition(&self, id: CardId) -> Card {
@@ -1231,6 +1249,29 @@ pub(super) trait CharacteristicWorld {
     fn battlefield_entry_prohibited(&self, id: CardId, entering_kinds: u16) -> bool {
         entering_kinds & (4 | 8) != 0 || self.direct_entry_prohibited(id)
     }
+    fn exiles_uncast_creature_entries(&self) -> bool {
+        self.uncast_creature_entry_exile_source().is_some()
+    }
+    fn uncast_creature_entry_exile_source(&self) -> Option<ObjectRef> {
+        let query = characteristic_query::CharacteristicQuery::in_world(self);
+        let matches = |fragment: &StaticAbilityFragment| {
+            matches!(fragment, StaticAbilityFragment::ExileUncastCreatureEntries)
+        };
+        self.static_sources()
+            .iter()
+            .copied()
+            .find(|&source| {
+                let object = self.object(source);
+                object.zone == Zone::Battlefield
+                    && object
+                        .card
+                        .static_ability_groups()
+                        .iter()
+                        .any(|group| group.fragments.iter().any(matches))
+                    && query.continuous_fragment_available(source, matches)
+            })
+            .map(|source| self.reference(source))
+    }
     fn direct_entry_prohibited(&self, id: CardId) -> bool {
         let card = self.object(id);
         if !matches!(card.zone, Zone::Graveyard | Zone::Library) || !card.is_card() {
@@ -1679,12 +1720,11 @@ pub(super) trait CharacteristicWorld {
                         .continuous_group_available(self.reference(target), index, group)
             })
             || {
-                // Avoid building the full layer-six query when no exact linked
-                // or attached provider could have granted a protection instance.
-                let attached = self.static_sources().iter().copied().any(|id| {
+                // Avoid a layer-six query when no indexed source could grant
+                // protection against this source's subtype.
+                let possible_grant = self.static_sources().iter().copied().any(|id| {
                     let object = self.object(id);
                     object.zone == Zone::Battlefield
-                        && object.attached_to == Some(self.reference(target))
                         && self
                             .definition(id)
                             .static_ability_groups()
@@ -1692,7 +1732,19 @@ pub(super) trait CharacteristicWorld {
                             .flat_map(|group| group.fragments)
                             .any(|fragment| match fragment {
                                 StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) => {
-                                    matches_source_rule(SubtypeProtection::Any(subtype))
+                                    object.attached_to == Some(self.reference(target))
+                                        && matches_source_rule(SubtypeProtection::Any(subtype))
+                                }
+                                StaticAbilityFragment::OtherControlledSubtypeProtection {
+                                    subtype,
+                                    from,
+                                } => {
+                                    id != target
+                                        && object.controller == self.object(target).controller
+                                        && matches_source_rule(SubtypeProtection::Any(from))
+                                        && self
+                                            .subtypes(target)
+                                            .has(self.definition(target), subtype)
                                 }
                                 _ => false,
                             })
@@ -1709,7 +1761,7 @@ pub(super) trait CharacteristicWorld {
                                 })
                     })
                 });
-                (attached || linked)
+                (possible_grant || linked)
                     && query
                         .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
                         .granted_subtype_protection(target, matches_source_rule)
@@ -2378,6 +2430,15 @@ pub(super) trait CharacteristicWorld {
                 })
                 || (self.is_equipment(source.card) && self.kinds(recipient) & 1 != 0))
     }
+    /// A static Aura trigger grant follows the actual attachment. An illegal
+    /// recipient remains enchanted until the state-based action moves the Aura.
+    fn attached_trigger_recipient(&self, source: ObjectRef, recipient: ObjectRef) -> bool {
+        if self.is_aura(source.card) {
+            self.kinds(source.card) & 1 == 0 && self.attachment_link(source, recipient)
+        } else {
+            self.reference(recipient.card) == recipient && self.attached(source, recipient.card)
+        }
+    }
     fn live_applies(&self, source: ObjectRef, effect: &LiveStaticEffect, id: CardId) -> bool {
         let target = self.object(id);
         let provider = self.object(source.card);
@@ -2546,29 +2607,81 @@ impl CharacteristicWorld for CastDepartureWorld<'_> {
     }
 }
 
-/// An active provider for this player. Identical instances of protection are redundant.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn player_protection_source<W: CharacteristicWorld + ?Sized>(
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum PlayerProtection {
+    Opponents,
+    CardName(crate::CardName),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl PlayerProtection {
+    pub(super) fn matches<'a>(
+        self,
+        source_is_opposing: bool,
+        source_name: impl FnOnce() -> &'a str,
+    ) -> bool {
+        match self {
+            Self::Opponents => source_is_opposing,
+            Self::CardName(name) => name.matches(source_name()),
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn player_protections<W: CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
-) -> Option<CardId> {
-    let grants_protection = |fragment: &crate::cards::StaticAbilityFragment| {
-        matches!(
-            fragment,
-            crate::cards::StaticAbilityFragment::PlayerProtectionFromOpponents
-        )
-    };
-    world.static_sources().iter().copied().find(|&id| {
-        let object = world.object(id);
-        object.zone == Zone::Battlefield
-            && object.controller == player
-            && object
-                .card
+) -> impl Iterator<Item = (CardId, PlayerProtection)> + '_ {
+    world
+        .static_sources()
+        .iter()
+        .copied()
+        .filter(move |&id| {
+            let object = world.object(id);
+            object.zone == Zone::Battlefield && object.controller == player
+        })
+        .flat_map(move |id| {
+            let source = world.reference(id);
+            world
+                .definition(id)
                 .static_ability_groups()
                 .iter()
-                .any(|group| group.fragments.iter().any(grants_protection))
-            && characteristic_query::CharacteristicQuery::in_world(world)
-                .continuous_fragment_available(id, grants_protection)
+                .enumerate()
+                .flat_map(move |(index, group)| {
+                    group.fragments.iter().filter_map(move |fragment| {
+                        let protection = match fragment {
+                            StaticAbilityFragment::PlayerProtectionFromOpponents => {
+                                PlayerProtection::Opponents
+                            }
+                            StaticAbilityFragment::PlayerProtectionFromChosenName => {
+                                let Some(EntryChoiceValue::CardName(name)) =
+                                    world.entry_value(source)
+                                else {
+                                    return None;
+                                };
+                                PlayerProtection::CardName(name)
+                            }
+                            _ => return None,
+                        };
+                        characteristic_query::CharacteristicQuery::in_world(world)
+                            .continuous_group_available(source, index, group)
+                            .then_some((id, protection))
+                    })
+                })
+        })
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn player_protected_from_source<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    controller: Player,
+    source_name: impl Fn() -> &'static str,
+) -> bool {
+    let name = std::cell::OnceCell::new();
+    player_protections(world, player).any(|(_, protection)| {
+        protection.matches(controller != player, || name.get_or_init(&source_name))
     })
 }
 
@@ -2577,12 +2690,13 @@ pub(super) fn player_protection_source<W: CharacteristicWorld + ?Sized>(
 pub(super) fn player_aura_can_enchant<W: CharacteristicWorld + ?Sized>(
     world: &W,
     aura: Card,
+    aura_name: &'static str,
     controller: Player,
     player: Player,
 ) -> bool {
     aura.enchants_player()
         && !world.game().player_protected_from_everything(player)
-        && (controller == player || player_protection_source(world, player).is_none())
+        && !player_protected_from_source(world, player, controller, || aura_name)
 }
 
 /// Check the prospective Aura and its exact prospective recipient in the same world.
@@ -2910,6 +3024,10 @@ struct SourceTappedWorld<'a, W: CharacteristicWorld + ?Sized> {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<'_, W> {
+    fn library_top_hidden_by_payment(&self, owner: Player) -> bool {
+        self.parent.library_top_hidden_by_payment(owner)
+    }
+
     fn departed_source_power(&self, source: ObjectRef) -> Option<i128> {
         self.parent.departed_source_power(source)
     }

@@ -81,6 +81,8 @@ pub enum EventObjectFacts {
         battle: Option<ObjectRef>,
         amount: u128,
     },
+    /// The departed attacker, its exact last defender, and a planeswalker's controller in LKI.
+    DefenderAttackDepartures(Vec<(ObjectRef, CombatDefender, Option<Player>)>),
     /// Frozen amount of one counter kind placed in the triggering event.
     CountersPlaced {
         amount: u64,
@@ -190,7 +192,7 @@ pub struct EventObjectView {
         reason = "Cold semantic groups retain one pointer in the existing event packet"
     )]
     pub semantic_objects: Option<Box<Vec<DamageSourceRef>>>,
-    /// Only saved on the actual departure of an untargeted conniver.
+    /// Last-known type of an untargeted conniver when it leaves or phases out.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub conniver_creature: Option<bool>,
     /// Opt-in last-known characteristics for a later subtype condition.
@@ -200,6 +202,14 @@ pub struct EventObjectView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EventObjectView {
+    pub(super) fn refers_to_object(&self, object: ObjectRef) -> bool {
+        self.object == object
+            || self
+                .semantic_objects
+                .as_ref()
+                .is_some_and(|rows| rows.contains(&DamageSourceRef::Object(object)))
+    }
+
     pub(super) fn with_attached_equipment(object: ObjectRef, equipment: Vec<ObjectRef>) -> Self {
         Self {
             object,
@@ -265,6 +275,9 @@ impl EventObjectView {
                 }
                 EventObjectFacts::DiscardGraveyardArrivals(arrivals) => {
                     arrivals.len() * std::mem::size_of::<ObjectRef>()
+                }
+                EventObjectFacts::DefenderAttackDepartures(rows) => {
+                    rows.len() * std::mem::size_of::<(ObjectRef, CombatDefender, Option<Player>)>()
                 }
                 EventObjectFacts::DeathCopy(_) => std::mem::size_of::<DeathCopyFacts>(),
                 _ => 0,
@@ -751,6 +764,7 @@ impl Game {
                     | EventObjectFacts::DamagePrevented { .. }
                     | EventObjectFacts::DamageActorAtEvent(_)
                     | EventObjectFacts::CombatDamageCohort { .. }
+                    | EventObjectFacts::DefenderAttackDepartures(_)
                     | EventObjectFacts::DepartureManaValue(_)
                     | EventObjectFacts::InstantSorcerySpell { .. }
                     | EventObjectFacts::DepartureQuantities(_)
@@ -761,6 +775,7 @@ impl Game {
                     | EventObjectFacts::CountersPlaced { .. }
                     | EventObjectFacts::ChosenCostCreaturePower(_)
                     | EventObjectFacts::LinkedExileCost(_)
+                    | EventObjectFacts::Controller(_)
                     | EventObjectFacts::RevealedCostCreature { .. } => {
                         continue;
                     }
@@ -779,10 +794,6 @@ impl Game {
                     }
                     EventObjectFacts::DamageActor(_) => EventObjectFacts::DamageActor(*damage),
                     EventObjectFacts::Copiable(_) => EventObjectFacts::Copiable(*recipe),
-                    EventObjectFacts::Controller(_) => {
-                        e.conniver_creature = Some(stats.creature);
-                        EventObjectFacts::Controller(damage.controller)
-                    }
                     EventObjectFacts::CreatureComparison(_) => {
                         EventObjectFacts::CreatureComparison(*stats)
                     }

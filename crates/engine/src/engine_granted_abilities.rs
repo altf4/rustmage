@@ -1,5 +1,6 @@
 //! Event-qualified ability grants reuse immutable programs and owned packets.
 use super::ability_world::CharacteristicWorld;
+use super::characteristic_query::CharacteristicQuery;
 use super::*;
 use crate::cards::{StaticAbilityFragment, TriggeredAbility};
 
@@ -40,19 +41,31 @@ pub(super) fn trigger_templates(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ObjectView {
-    pub(super) fn trigger_link_cohort(&self, index: usize) -> Option<u64> {
+    /// Decode a dispatch slot to the definition, original ability and donor cohort.
+    pub(super) fn trigger_template_identity(
+        &self,
+        index: usize,
+    ) -> Option<(Card, u16, Option<u64>)> {
         if let Some(slot) = index.checked_sub(COPIED_TRIGGER_INDEX) {
-            self.copied_triggers
-                .as_ref()?
-                .templates()
-                .get(slot)
-                .map(|template| template.cohort)
-        } else if index >= ACQUIRED_TRIGGER_INDEX {
-            self.acquired_triggers.as_ref().map(|grant| grant.cohort)
+            let template = self.copied_triggers.as_ref()?.templates().get(slot)?;
+            Some((template.definition, template.ability, Some(template.cohort)))
+        } else if let Some(slot) = index.checked_sub(ACQUIRED_TRIGGER_INDEX) {
+            let grant = self.acquired_triggers.as_ref()?;
+            Some((
+                grant.definition,
+                u16::try_from(slot).ok()?,
+                Some(grant.cohort),
+            ))
         } else {
-            None
+            Some((self.card, u16::try_from(index).ok()?, None))
         }
     }
+
+    pub(super) fn trigger_link_cohort(&self, index: usize) -> Option<u64> {
+        self.trigger_template_identity(index)
+            .and_then(|(_, _, cohort)| cohort)
+    }
+
     pub(super) fn trigger_templates(
         &self,
     ) -> impl Iterator<Item = (usize, &'static TriggeredAbility)> + use<> {
@@ -131,8 +144,48 @@ impl Game {
         provider: &ObjectView,
         index: usize,
     ) -> Option<(ObjectView, Vec<AttachmentTriggerView>)> {
-        let recipient = self.attachment_recipient(provider.id)?;
+        let recipient = provider.attached_to?;
         let world = self.characteristic_query();
+        if !self.live_attachment_grants_trigger(&world, provider, recipient) {
+            return None;
+        }
+        Self::attachment_trigger_at(&world, provider, recipient, index)
+    }
+
+    fn live_attachment_grants_trigger(
+        &self,
+        world: &CharacteristicQuery<'_>,
+        provider: &ObjectView,
+        recipient: ObjectRef,
+    ) -> bool {
+        if world.is_aura(provider.id) {
+            world.attached_trigger_recipient(provider.reference, recipient)
+        } else {
+            self.attachment_recipient(provider.id) == Some(recipient)
+        }
+    }
+
+    /// Look back at the active grant just before a simultaneous departure.
+    /// The current attachment can still exist when a state-based action is
+    /// about to remove it for protection or another enchantment restriction.
+    pub(super) fn departure_attachment_trigger_source(
+        world: &CharacteristicQuery<'_>,
+        provider: &ObjectView,
+        index: usize,
+    ) -> Option<(ObjectView, Vec<AttachmentTriggerView>)> {
+        let recipient = provider.attached_to?;
+        if !world.attached_trigger_recipient(provider.reference, recipient) {
+            return None;
+        }
+        Self::attachment_trigger_at(world, provider, recipient, index)
+    }
+
+    fn attachment_trigger_at(
+        world: &CharacteristicQuery<'_>,
+        provider: &ObjectView,
+        recipient: ObjectRef,
+        index: usize,
+    ) -> Option<(ObjectView, Vec<AttachmentTriggerView>)> {
         let grants = world.indexed_static_triggers(
             AttachmentTriggerView {
                 grantor: provider.reference,
@@ -204,6 +257,7 @@ impl Game {
                             | TriggerCondition::CreatureDamaged { .. }
                             | TriggerCondition::PermanentDamaged { .. }
                             | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
+                            | TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker
                             | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
                             | TriggerCondition::ExcessDamageToCreatureOrPlaneswalker { .. }
                             | TriggerCondition::SelfDamaged
@@ -216,6 +270,8 @@ impl Game {
                             | TriggerCondition::ControlledSpellDealsDamage
                             | TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle
                             | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
+                            | TriggerCondition::LifeGained { .. }
+                            | TriggerCondition::LifeGainedOrLostOwnTurn
                             | TriggerCondition::DayNightChanged
                             | TriggerCondition::DungeonCompleted
                             | TriggerCondition::AtStep { .. }
@@ -247,8 +303,14 @@ impl Game {
             }
             let harnessed =
                 ability_world::CharacteristicWorld::harnessed(self, id).then_some(giver.reference);
-            for recipient in harnessed.into_iter().chain(self.attachment_recipient(id)) {
-                let world = query.get_or_init(|| self.characteristic_query());
+            if harnessed.is_none() && giver.attached_to.is_none() {
+                continue;
+            }
+            let world = query.get_or_init(|| self.characteristic_query());
+            let attachment = giver
+                .attached_to
+                .filter(|&recipient| self.live_attachment_grants_trigger(world, &giver, recipient));
+            for recipient in harnessed.into_iter().chain(attachment) {
                 let grants = world.indexed_static_triggers(
                     AttachmentTriggerView {
                         grantor: giver.reference,

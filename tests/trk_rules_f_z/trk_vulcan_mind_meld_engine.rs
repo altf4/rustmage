@@ -130,13 +130,18 @@ fn second_looked_card_remains_privately_known_if_its_exile_is_prevented() {
     settle(&mut game);
     assert_eq!(game.object_view(shock).zone, Zone::Exile);
     assert_eq!(game.object_view(forest).zone, Zone::Library);
+    let opponent = player.other();
     assert_eq!(
-        game.observe(player).known_library_top[player.other().index()]
-            .unwrap()
-            .object,
-        game.object_ref(forest)
+        game.visible_library_top(player, opponent),
+        Some(game.object_ref(forest))
     );
-    assert!(game.observe(player.other()).known_library_top[player.other().index()].is_none());
+    let seen = game.observe(player).known_library_top[opponent.index()].unwrap();
+    assert_eq!(
+        (seen.object, seen.card),
+        (RevealedLibraryCard::FACE_ONLY, Card::Forest)
+    );
+    assert_eq!(game.visible_library_top(opponent, opponent), None);
+    assert!(game.observe(opponent).known_library_top[opponent.index()].is_none());
     assert!(
         game.state
             .exile_permissions

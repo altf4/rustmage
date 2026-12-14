@@ -66,6 +66,7 @@ pub(super) struct CombatRulesState {
     pub cannot_attack_this_turn: [bool; 2],
     /// Blocking prohibitions follow the defending creature's current controller.
     pub cannot_block_this_turn: [bool; 2],
+    pub nonflying_cannot_block_this_turn: bool,
     pub damaged_players: Vec<CombatDamagePlayerView>,
     pub player_damage_this_turn: PlayerCombatDamageView,
     excess: Option<ExcessDamage>,
@@ -167,17 +168,31 @@ impl CombatRulesState {
 impl Game {
     pub(super) fn may_assign_combat_damage_as_unblocked(&self, attacker: CardId) -> bool {
         let controller = self.state.objects[attacker as usize].controller;
-        self.state.static_sources.iter().copied().any(|source| {
-            self.state.objects[source as usize].controller == controller
-                && self.active_rule_fragment(source, |fragment| match fragment {
-                    StaticAbilityFragment::ControlledCombatDamageAsUnblocked {
-                        excluded_subtype,
-                    } => {
-                        excluded_subtype.is_none_or(|subtype| !self.has_subtype(attacker, subtype))
-                    }
-                    _ => false,
+        let has_recipient_grant = self
+            .state
+            .self_granted_abilities
+            .as_ref()
+            .is_some_and(|rows| {
+                rows.iter().any(|row| {
+                    row.recipient.card == attacker
+                        && row.kind == SelfGrantedAbilityKind::CombatDamageAsUnblocked
+                        && row.expires_turn.is_none_or(|turn| turn == self.state.turn)
+                        && self
+                            .characteristic_query()
+                            .self_grant_available(row.recipient, row.timestamp)
                 })
-        })
+            });
+        has_recipient_grant
+            || self.state.static_sources.iter().copied().any(|source| {
+                self.state.objects[source as usize].controller == controller
+                    && self.active_rule_fragment(source, |fragment| match fragment {
+                        StaticAbilityFragment::ControlledCombatDamageAsUnblocked {
+                            excluded_subtype,
+                        } => excluded_subtype
+                            .is_none_or(|subtype| !self.has_subtype(attacker, subtype)),
+                        _ => false,
+                    })
+            })
     }
 
     pub(super) fn distribute_counters(&mut self, item: &SpellView, kind: CounterKind) {

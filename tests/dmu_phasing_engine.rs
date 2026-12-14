@@ -75,6 +75,16 @@ const SAGA: CardRules = CardRules {
 
 const SAGA_NAME: &str = "Amok Time";
 
+const PHASE_HOLD_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
+            opponent_only: true,
+        })),
+        &[Instruction::PhaseOutTargetPlayerCreaturesUntilNextTurnEnd],
+    ),
+    ..CardRules::EMPTY
+};
+
 fn rules() -> fixture_rules::Guard {
     fixture_rules::activate(&[
         (Card::from_name("Opt").unwrap(), &FIRESTORM),
@@ -85,6 +95,68 @@ fn rules() -> fixture_rules::Guard {
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);
+}
+
+fn next_turn(game: &mut Game) {
+    let turn = game.state.turn;
+    game.state.step = Step::End;
+    for _ in 0..6 {
+        if game.state.turn != turn {
+            return;
+        }
+        act(game, Action::Pass);
+    }
+    assert_ne!(game.state.turn, turn);
+}
+
+#[test]
+fn phased_target_cohort_stays_out_until_the_resolving_players_next_turn_ends() {
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &PHASE_HOLD_SPELL)]);
+    let caster = Player::P0;
+    let opponent = caster.other();
+    let mut game = scenario(caster);
+    let controlled = put(&mut game, caster, "Bear Cub", Zone::Battlefield);
+    let creature = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let second = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let land = put(&mut game, opponent, "Forest", Zone::Battlefield);
+    let gear = put(&mut game, caster, "Short Bow", Zone::Battlefield);
+    let creature_ref = game.object_ref(creature);
+    let gear_ref = game.object_ref(gear);
+    assert!(game.attach_equipment(gear_ref, creature_ref));
+    let card = spawn(&mut game, caster, spell, Zone::Hand);
+    cast(&mut game, card, Some(Target::Player(opponent)));
+    settle(&mut game);
+    for id in [creature, second, gear] {
+        assert_eq!(game.object_view(id).zone, Zone::PhasedOut);
+    }
+    for id in [controlled, land] {
+        assert_eq!(game.object_view(id).zone, Zone::Battlefield);
+    }
+    assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+
+    let unrelated = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    game.phase_out_batch(&[unrelated]);
+    let before_untap = game.snapshot();
+    next_turn(&mut game);
+    assert_eq!(game.state.active, opponent);
+    assert_eq!(game.object_view(unrelated).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(creature).zone, Zone::PhasedOut);
+    assert_eq!(game.object_view(gear).zone, Zone::PhasedOut);
+    next_turn(&mut game);
+    assert_eq!(game.state.active, caster);
+    assert_eq!(game.object_view(creature).zone, Zone::PhasedOut);
+    next_turn(&mut game);
+    assert_eq!(game.state.active, opponent);
+    for id in [creature, second, gear] {
+        assert_eq!(game.object_view(id).zone, Zone::Battlefield);
+    }
+    assert_eq!(game.object_ref(creature), creature_ref);
+    assert_eq!(game.object_view(gear).attached_to, Some(creature_ref));
+
+    game.restore(&before_untap).unwrap();
+    next_turn(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::PhasedOut);
 }
 
 fn firestorm(game: &mut Game, player: Player, slots: u8) {

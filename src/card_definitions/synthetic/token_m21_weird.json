@@ -1,0 +1,46 @@
+{
+  "name": "@token/m21-weird",
+  "catalogue_id": 9840,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "eaba44c02afc7942f928c8a43c9e545850cdaa1c586a9dea2c72e0a1d8e660fe",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/WeirdXXToken.java",
+  "java_sha256": "fdd0a32da8ce2330a8a5c7483b74b1aef6ebe85a37b431285aa1d807bde84a27",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_factories/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "2a0d9c67-69ee-48c4-af4c-18cc3c2ef3cd",
+    "set": "tm21",
+    "collector_number": "13",
+    "uri": "https://scryfall.com/card/tm21/13/weird?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2a0d9c67-69ee-48c4-af4c-18cc3c2ef3cd",
+    "type_line": "Token Creature — Weird",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "4952806f5e0958288635aa257b54434d011f1964a7ad74bd23097d72f2526b20"
+  },
+  "has_rules_abilities": false
+}

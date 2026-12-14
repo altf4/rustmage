@@ -7,7 +7,7 @@ use super::*;
 pub(super) struct DamageHistory {
     sources: [Vec<ObjectRef>; 2],
     damage_to_players: Vec<PlayerDamageHistoryView>,
-    received: [bool; 2],
+    received_noncombat: [u128; 2],
     received_total: [u128; 2],
     by_color: [[u128; 5]; 2],
     permanents: Option<SharedVec<event_counter_core::PermanentDamageRecord>>,
@@ -21,11 +21,8 @@ impl DamageHistory {
             sources: players.map(|p| game.damage_turn_facts(p).sources.to_vec()),
             damage_to_players: game.damage_to_players_this_turn().to_vec(),
             received_total: players.map(|p| game.damage_turn_facts(p).received_total),
-            received: game
-                .state
-                .players
-                .each_ref()
-                .map(|p| p.noncombat_damage_this_turn),
+            received_noncombat: players
+                .map(|p| game.damage_turn_facts(p).received_noncombat_amount),
             by_color: game
                 .state
                 .players
@@ -39,7 +36,8 @@ impl DamageHistory {
         let seat = player.index();
         turn_facts::PlayerDamageTurn {
             sources: &self.sources[seat],
-            received_noncombat: self.received[seat],
+            received_noncombat: self.received_noncombat[seat] != 0,
+            received_noncombat_amount: self.received_noncombat[seat],
             received_total: self.received_total[seat],
             dealt_by_color: &self.by_color[seat],
         }
@@ -48,6 +46,7 @@ impl DamageHistory {
     fn write_to(&self, game: &mut Game) {
         let history = game.turn_event_history_mut();
         history.damage_sources.clone_from(&self.sources);
+        history.noncombat_damage_received = self.received_noncombat;
         history
             .damage_to_players
             .clone_from(&self.damage_to_players);
@@ -55,7 +54,6 @@ impl DamageHistory {
             .permanent_damage_history
             .clone_from(&self.permanents);
         for (seat, player) in game.state.players.iter_mut().enumerate() {
-            player.noncombat_damage_this_turn = self.received[seat];
             player.damage_received_this_turn = self.received_total[seat];
             player.noncombat_damage_dealt_by_color_this_turn = self.by_color[seat];
         }
@@ -237,7 +235,10 @@ impl FundingState<'_> {
                 self.actor,
                 amount as u128,
             );
-            history.received[self.actor.index()] = true;
+            let received = &mut history.received_noncombat[self.actor.index()];
+            *received = received
+                .checked_add(amount as u128)
+                .capacity("noncombat damage total exhausted");
             let received = &mut history.received_total[self.actor.index()];
             *received = received
                 .checked_add(amount as u128)

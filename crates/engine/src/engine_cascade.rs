@@ -185,7 +185,7 @@ impl Game {
         if let Some(object) = found {
             self.grant_exile_free_permission_until_end(item.controller, object);
         }
-        self.bottom_exact_library_exiles(item.controller, &remainder);
+        self.bottom_exact_library_exiles(&remainder);
     }
 
     pub(super) fn counter_target_then_discover(&mut self, item: &SpellView) -> bool {
@@ -526,7 +526,7 @@ impl Game {
             if view.leave_discovered_exiled {
                 exiled.retain(|object| Some(*object) != view.discovered);
             }
-            self.bottom_exact_library_exiles(view.controller, &exiled);
+            self.bottom_exact_library_exiles(&exiled);
         }
         if let Some(result) = discover {
             self.state.resolving.as_mut().unwrap().cascade =
@@ -582,11 +582,11 @@ impl Game {
         let CascadeState::CastAndHand { bottom, .. } = *resolution.cascade.take().unwrap() else {
             unreachable!("active cast-and-hand sequence");
         };
-        self.bottom_exact_library_exiles(player, &bottom);
+        self.bottom_exact_library_exiles(&bottom);
         false
     }
 
-    fn bottom_exact_library_exiles(&mut self, player: Player, exiled: &[ObjectRef]) {
+    fn bottom_exact_library_exiles(&mut self, exiled: &[ObjectRef]) {
         let mut cards: Vec<_> = exiled
             .iter()
             .filter(|&&r| {
@@ -599,23 +599,7 @@ impl Game {
             return;
         }
         self.state.rng.shuffle(&mut cards);
-        let top = self.capture_library_top_knowledge(player);
-        self.forget_library_top(player);
-        let events = self.move_objects_raw(&cards, Zone::Library);
-        let returned: Vec<_> = events
-            .iter()
-            .filter(|e| {
-                e.moved
-                    && e.destination == Zone::Library
-                    && self.object_ref(e.after.card) == e.after
-                    && self.state.objects[e.after.card as usize].zone == Zone::Library
-            })
-            .map(|e| e.after.card)
-            .collect();
-        let library = &mut self.state.players[player.index()].library;
-        library.retain(|id| !returned.contains(id));
-        library.splice(0..0, returned);
-        self.restore_library_top_knowledge(player, top);
+        let events = self.move_objects_to_library_bottom(&cards, false);
         self.finish_zone_events(&events, &[]);
     }
 

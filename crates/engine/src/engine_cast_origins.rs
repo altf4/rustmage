@@ -7,12 +7,22 @@ fn is_false(value: &bool) -> bool {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Card {
+    pub(super) fn reveals_library_top(self) -> bool {
+        self.static_ability_groups().iter().any(|group| {
+            group
+                .fragments
+                .iter()
+                .any(|fragment| matches!(fragment, StaticAbilityFragment::RevealLibraryTop))
+        })
+    }
+
     pub(super) fn has_activation_mana_flexibility(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|fragment| {
                 matches!(
                     fragment,
-                    StaticAbilityFragment::SpendAnyColorForCreatureActivations
+                    StaticAbilityFragment::SpendManaAsAnyColor
+                        | StaticAbilityFragment::SpendAnyColorForCreatureActivations
                 )
             })
         })
@@ -26,6 +36,7 @@ impl Card {
                         | StaticAbilityFragment::CascadeFromHand { .. }
                         | StaticAbilityFragment::LookAtLibraryTop
                         | StaticAbilityFragment::LookAtLibraryTopIf(_)
+                        | StaticAbilityFragment::RevealLibraryTop
                         | StaticAbilityFragment::CastCreatureFromLibraryTop
                         | StaticAbilityFragment::CastCreatureOfChosenTypeFromLibraryTop
                         | StaticAbilityFragment::CastFromLibraryTop(_)
@@ -417,17 +428,22 @@ fn activation_spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
     slot: Option<u64>,
 ) -> bool {
     let object = world.object(source.card);
-    object.zone == Zone::Battlefield
+    let live = object.zone == Zone::Battlefield
         && object.controller == player
-        && world.reference(source.card) == source
-        && (slot.is_some_and(|slot| inherited_activations::spends_any_color(world, source, slot))
-            || (world.kinds(source.card) & 1 != 0
-                && has_fragment(world, player, |f| {
-                    matches!(
-                        f,
-                        StaticAbilityFragment::SpendAnyColorForCreatureActivations
-                    )
-                })))
+        && world.reference(source.card) == source;
+    if live && slot.is_some_and(|slot| inherited_activations::spends_any_color(world, source, slot))
+    {
+        return true;
+    }
+    let creature = live && world.kinds(source.card) & 1 != 0;
+    has_fragment(world, player, |fragment| {
+        matches!(fragment, StaticAbilityFragment::SpendManaAsAnyColor)
+            || (creature
+                && matches!(
+                    fragment,
+                    StaticAbilityFragment::SpendAnyColorForCreatureActivations
+                ))
+    })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn spends_snow_as_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -443,6 +459,16 @@ pub(super) fn spends_snow_as_any_color<W: ability_world::CharacteristicWorld + ?
             )
         })
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn spends_mana_as_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+) -> bool {
+    has_fragment(world, player, |fragment| {
+        matches!(fragment, StaticAbilityFragment::SpendManaAsAnyColor)
+    })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -475,9 +501,9 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
                             return world.game().state.linked_choices.as_ref().is_some_and(
                                 |state| {
                                     state.paid_exile_allowances.iter().any(|grant| {
-                                        grant.id == allowance
-                                            && grant.player == player
-                                            && grant.source == provider.object()
+                                        grant.view.id == allowance
+                                            && grant.view.player == player
+                                            && grant.view.source == provider.object()
                                     })
                                 },
                             );
@@ -502,19 +528,20 @@ pub(super) fn spends_any_color<W: ability_world::CharacteristicWorld + ?Sized>(
                             })
                         })
                 })
-                || has_fragment(world, player, |fragment| {
-                    let StaticAbilityFragment::SpendAnyColorForSpellSubtype(subtype) = *fragment
-                    else {
-                        return false;
-                    };
-                    subtypes::spell_subtypes(world, player, source.card, source.subtypes)
-                        .has(source.card, subtype)
+                || has_fragment(world, player, |fragment| match *fragment {
+                    StaticAbilityFragment::SpendManaAsAnyColor => true,
+                    StaticAbilityFragment::SpendAnyColorForSpellSubtype(subtype) => {
+                        subtypes::spell_subtypes(world, player, source.card, source.subtypes)
+                            .has(source.card, subtype)
+                    }
+                    _ => false,
                 })
         }
-        mana_lots::Purpose::Activation(source) => source.activation_object.is_some_and(|object| {
-            activation_spends_any_color(world, player, object, source.activation_slot)
-        }),
-        _ => false,
+        mana_lots::Purpose::Activation(source) => source.activation_object.map_or_else(
+            || spends_mana_as_any_color(world, player),
+            |object| activation_spends_any_color(world, player, object, source.activation_slot),
+        ),
+        _ => spends_mana_as_any_color(world, player),
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -551,14 +578,30 @@ pub(super) fn linked_class_play_level<W: ability_world::CharacteristicWorld + ?S
             .then_some(minimum)
         })
 }
-fn substitute_mana(mut required: Mana, mut generic: u32, symbols: usize) -> (Mana, u32) {
-    for amount in &mut required[..symbols] {
-        generic = generic
-            .checked_add(std::mem::take(amount))
-            .capacity("mana substitution cost exhausted");
-    }
-    (required, generic)
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy)]
+pub(super) struct PaymentRequirements {
+    pub required: Mana,
+    pub generic: u64,
 }
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl PaymentRequirements {
+    pub(super) fn new(required: Mana, generic: u32) -> Self {
+        Self {
+            required,
+            generic: u64::from(generic),
+        }
+    }
+
+    fn substitute(mut self, symbols: usize) -> Self {
+        for amount in &mut self.required[..symbols] {
+            self.generic += u64::from(std::mem::take(amount));
+        }
+        self
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn activation_payment_cost<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -566,12 +609,12 @@ pub(super) fn activation_payment_cost<W: ability_world::CharacteristicWorld + ?S
     source: ObjectRef,
     slot: Option<u64>,
     cost: ManaCost,
-) -> ManaCost {
+) -> PaymentRequirements {
+    let payment = PaymentRequirements::new(cost.colored, cost.generic);
     if cost.colored[..5] != [0; 5] && activation_spends_any_color(world, player, source, slot) {
-        let (colored, generic) = substitute_mana(cost.colored, cost.generic, 5);
-        ManaCost { colored, generic }
+        payment.substitute(5)
     } else {
-        cost
+        payment
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -581,13 +624,14 @@ pub(super) fn payment_requirements<W: ability_world::CharacteristicWorld + ?Size
     purpose: mana_lots::Purpose,
     required: Mana,
     generic: u32,
-) -> (Mana, u32) {
+) -> PaymentRequirements {
+    let payment = PaymentRequirements::new(required, generic);
     if spends_any_type(world, player, purpose) {
-        substitute_mana(required, generic, 6)
+        payment.substitute(6)
     } else if required[..5] != [0; 5] && spends_any_color(world, player, purpose) {
-        substitute_mana(required, generic, 5)
+        payment.substitute(5)
     } else {
-        (required, generic)
+        payment
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -595,14 +639,8 @@ pub(super) fn payment_goal<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     goal: &FundingGoal,
     purpose: mana_lots::Purpose,
-) -> FundingGoal {
-    let (required, generic) =
-        payment_requirements(world, goal.actor, purpose, goal.required, goal.generic);
-    FundingGoal {
-        required,
-        generic,
-        ..goal.clone()
-    }
+) -> PaymentRequirements {
+    payment_requirements(world, goal.actor, purpose, goal.required, goal.generic)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
@@ -725,7 +763,10 @@ impl Game {
             || self.attached_library_top_permission(player)
     }
     pub(super) fn visible_library_top(&self, viewer: Player, owner: Player) -> Option<ObjectRef> {
-        if let Some(object) = self.private_library_top(viewer, owner) {
+        if let Some(object) = self
+            .private_library_top(viewer, owner)
+            .or_else(|| self.continuously_revealed_library_top(owner))
+        {
             return Some(object);
         }
         if self.library_top_deferred(owner) {

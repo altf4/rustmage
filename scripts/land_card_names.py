@@ -14,13 +14,14 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def derive(root=ROOT):
+def derive(root=ROOT, *, basic=False):
     facts = json.loads((root/'data/land-card-name-facts.json').read_text())
     if facts['schema'] != 1:
         raise ValueError('unknown land-name source snapshot version')
     selectable = set((root/'data/card-names.txt').read_text().splitlines())
+    required = {'Basic', 'Land'} if basic else {'Land'}
     names = {face['name'] for card in facts['cards'] for face in card['faces']
-             if 'Land' in face['type_line'].split(' — ')[0].split()}
+             if required.issubset(face['type_line'].split(' — ')[0].split())}
     # CR201.4d uses the chosen face's characteristics. CR201.4g identifies
     # interchangeable names, while the existing pool excludes cosmetic titles.
     pairs = [line.split('\t') for line in

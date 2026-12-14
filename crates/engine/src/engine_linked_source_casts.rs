@@ -37,6 +37,7 @@ pub(super) struct LinkedExilePaidCast {
     pub grants_flash: bool,
     pub spend_any_mana: bool,
     pub life_instead_of_mana: bool,
+    pub free: bool,
     pub exile_on_graveyard: bool,
     pub usage: Option<LinkedExilePaidUse>,
 }
@@ -542,6 +543,7 @@ impl Game {
                 grants_flash: false,
                 spend_any_mana: false,
                 life_instead_of_mana: false,
+                free: false,
                 exile_on_graveyard: false,
                 usage: Some(LinkedExilePaidUse::Collection {
                     ability_origin: self.copy_ability_origin(source),
@@ -559,6 +561,7 @@ impl Game {
                 grants_flash: false,
                 spend_any_mana: false,
                 life_instead_of_mana: false,
+                free: false,
                 exile_on_graveyard: false,
                 usage: Some(LinkedExilePaidUse::Class {
                     ability_origin: origin,
@@ -582,6 +585,7 @@ impl Game {
                         grants_flash: false,
                         spend_any_mana: false,
                         life_instead_of_mana: false,
+                        free: false,
                         exile_on_graveyard: false,
                         usage: None,
                     },
@@ -594,6 +598,7 @@ impl Game {
                             grants_flash: true,
                             spend_any_mana: true,
                             life_instead_of_mana: false,
+                            free: false,
                             exile_on_graveyard: false,
                             usage: None,
                         }
@@ -994,7 +999,9 @@ impl Game {
         self.permitted_cast_with_alternative(
             player,
             card,
-            if permission.life_instead_of_mana {
+            if permission.free {
+                CastMethod::Free
+            } else if permission.life_instead_of_mana {
                 CastMethod::ExileLife
             } else {
                 CastMethod::Normal
@@ -1005,7 +1012,7 @@ impl Game {
             None,
             None,
             None,
-            false,
+            permission.free,
             cast_permissions::OriginAlternative {
                 linked_exile_paid: Some(permission),
                 ..Default::default()
@@ -1024,7 +1031,9 @@ impl Game {
         let mut item = self.cast_item(player, object.card, [0; 6]);
         self.set_cast_face(&mut item, face);
         self.select_linked_paid_cast(&mut item, Some(permission));
-        if permission.life_instead_of_mana {
+        if permission.free {
+            Self::configure_exile_free_cast(&mut item, flash_surcharge);
+        } else if permission.life_instead_of_mana {
             Self::configure_mana_value_life_cast(&mut item, CastMethod::ExileLife, flash_surcharge);
         } else {
             item.cast.as_mut().unwrap().flash_surcharge = flash_surcharge;

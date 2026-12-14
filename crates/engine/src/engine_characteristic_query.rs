@@ -1951,6 +1951,20 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuery<'_, W> {
+    fn power(&self, id: CardId) -> i128 {
+        self.stats(id).power
+    }
+    fn effective_keywords(&self, id: CardId) -> Keywords {
+        self.keywords(id)
+    }
+    fn controlled_creature_power_at_least(
+        &self,
+        player: Player,
+        exclude: Option<ObjectRef>,
+        minimum: i32,
+    ) -> usize {
+        self.controlled_creature_power_count(player, exclude, i128::from(minimum)..)
+    }
     fn distinct_controlled_creature_powers(&self, controller: Player) -> usize {
         CharacteristicQuery::distinct_controlled_creature_powers(self, controller)
     }

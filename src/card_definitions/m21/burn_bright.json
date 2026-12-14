@@ -1,0 +1,50 @@
+{
+  "name": "Burn Bright",
+  "catalogue_id": 9723,
+  "oracle_id": "ed14c7fa-632c-47ee-9db0-8c492771121a",
+  "facts_sha256": "3d5e533f70e40c83ac2cedbf0166b3234bacebb8ad390f1ff5970857b86a53a6",
+  "physical_metadata_sha256": "9445f7615a1e7a7aa4f12d1976ab84cab4618760d7ec1e159078e7cfdcd005eb",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BurnBright.java",
+  "java_sha256": "6d876dd8e46e8e2fe4247b80291954d9caa5d31d4a1ec6565787b8e9bd0d1bc7",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_a/first.rs::solidarity_counters_the_current_creatures_and_burn_bright_boosts_only_its_cohort",
+  "scryfall_reference": {
+    "scryfall_id": "f19b4a80-41e1-4c5f-869a-682f08543f12",
+    "set": "m21",
+    "collector_number": "134",
+    "uri": "https://scryfall.com/card/m21/134/burn-bright?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f19b4a80-41e1-4c5f-869a-682f08543f12",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a10e667bcbb5e6ca64bf497e213969bd09c1f7802974d5a8f72f9dd721b0e6aa",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

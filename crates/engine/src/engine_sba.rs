@@ -243,6 +243,7 @@ impl Game {
                         (None, Some(player)) => ability_world::player_aura_can_enchant(
                             self,
                             object.card,
+                            self.object_name(id),
                             object.controller,
                             player,
                         ),

@@ -1,0 +1,65 @@
+{
+  "name": "@emblem/m21-liliana-waker-of-the-dead",
+  "catalogue_id": 9844,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "3ace30816add230cfa4eaaaaa140641be7281eb6b8fbc6b01dbc4c711e31d5f8",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/LilianaWakerOfTheDeadEmblem.java",
+  "java_sha256": "e71f079b10b199960e151d2bdbf242ebcfa7027474f93b1430dab7f6d404b418",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnCreatureFromGraveyardToBattlefieldAndGainHasteEffect.java",
+      "sha256": "64dbb60c2af91f78cc816629fb261f2083ec6b6b772700e285ab7d8d3ac84e6d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfCombatTriggeredAbility.java",
+      "sha256": "c8f16a3b46db04f428d1bebc9c1ee8171d14dc9879ff0f6f825a2b49909f2f41"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInGraveyard.java",
+      "sha256": "906e86825eed8b6d1a0e9e72c0761aa181aabdc61abbf99fd526f2d3531020b7"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_factories/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "968f207e-8e60-4dad-935c-71e0267c2399",
+    "set": "tm21",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/tm21/18/liliana-waker-of-the-dead-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/968f207e-8e60-4dad-935c-71e0267c2399",
+    "type_line": "Emblem",
+    "oracle_text_sha256": "4da33c76e451f2f16a85842dd3262d7b6beb010e94179d5977b2d28448960698",
+    "response_sha256": "4952806f5e0958288635aa257b54434d011f1964a7ad74bd23097d72f2526b20"
+  }
+}

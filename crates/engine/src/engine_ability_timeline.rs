@@ -93,6 +93,7 @@ impl Card {
                         StaticAbilityFragment::BorrowGraveyardActivations(..)
                             | StaticAbilityFragment::BorrowAllGraveyardLandActivations
                             | StaticAbilityFragment::InheritControlledCreatureActivations
+                            | StaticAbilityFragment::InheritLibraryTopActivations(_)
                             | StaticAbilityFragment::GrantOtherPlaneswalkersSourceLoyaltyAbilities
                             | StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor
                             | StaticAbilityFragment::InheritChosenPermanentNonloyaltyActivationsWithAnyColor
@@ -172,6 +173,7 @@ impl Card {
                             | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | StaticAbilityFragment::AttachmentToxic(_)
                             | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
+                            | StaticAbilityFragment::OtherControlledSubtypeProtection { .. }
                             | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
                             | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                             | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }

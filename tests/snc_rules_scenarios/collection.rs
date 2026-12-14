@@ -127,22 +127,19 @@ fn an_older_ability_acquisition_keeps_its_player_and_requires_an_exact_counter()
         assert!(game.observe(player).source_play_uses.is_empty());
         let item = &game.state.announcing.as_ref().unwrap().item;
         let purpose = game.purpose_for_item(item);
-        assert_eq!(
-            cast_origins::payment_requirements(&game, player, purpose, [0, 1, 0, 0, 0, 1], 0),
-            ([0, 0, 0, 0, 0, 1], 1)
-        );
+        let payment =
+            cast_origins::payment_requirements(&game, player, purpose, [0, 1, 0, 0, 0, 1], 0);
+        assert_eq!((payment.required, payment.generic), ([0, 0, 0, 0, 0, 1], 1));
         let mut lost_flexibility = game.clone();
         lost_flexibility.move_object(provider.card, Zone::Graveyard);
-        assert_eq!(
-            cast_origins::payment_requirements(
-                &lost_flexibility,
-                player,
-                purpose,
-                [0, 1, 0, 0, 0, 1],
-                0,
-            ),
-            ([0, 1, 0, 0, 0, 1], 0)
+        let payment = cast_origins::payment_requirements(
+            &lost_flexibility,
+            player,
+            purpose,
+            [0, 1, 0, 0, 0, 1],
+            0,
         );
+        assert_eq!((payment.required, payment.generic), ([0, 1, 0, 0, 0, 1], 0));
         pay(&mut game);
         let receipt = game.state.stack.last().unwrap().cast.unwrap();
         assert_eq!(receipt.payment, [0, 0, 0, 3, 0, 0]);

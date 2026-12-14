@@ -51,7 +51,7 @@ pub use entry_exiles::EntryExileChoiceView;
 #[doc(hidden)]
 #[path = "engine_entry_devour.rs"]
 pub mod entry_devour;
-pub use entry_devour::EntryDevourChoiceView;
+pub use entry_devour::{EntryDevourChoiceView, EntryReplacementOrderView};
 #[doc(hidden)]
 #[path = "engine_riot.rs"]
 pub mod riot;
@@ -398,9 +398,10 @@ pub use replacements::{
     CopiedSagaLoreView, CreatedTokenChoiceView, CreatureCounterIncreaseView,
     CreatureDamageRedirectionView, CreatureDamageShieldScope, CreatureDamageShieldView,
     DamageDoublerView, DamageEventOrderView, DamagePreventionKind, DamagePreventionView,
-    NoncombatDamageIncreaseView, PermanentCounterIncreaseView, PlayerCounterPlacementView,
-    PlayerOrBattleDamageIncreaseView, ProliferateReplacementView, ReplacementChoiceView,
-    ReplacementEffectView, SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView,
+    DamageSourceCounterView, NoncombatDamageIncreaseView, PermanentCounterIncreaseView,
+    PlayerCounterPlacementView, PlayerOrBattleDamageIncreaseView, ProliferateReplacementView,
+    ReplacementChoiceView, ReplacementEffectView, SelfPlayerCounterReplacement, TokenDoublerView,
+    TokenGroupView,
 };
 
 use crate::shared_vec::SharedVec;
@@ -1164,6 +1165,7 @@ define_actions! {
     ChoosePowerDifferenceCreature { object: ObjectRef },
     FinishMilledSelection,
     ChooseEntryTimestamp { object: ObjectRef },
+    ChooseEntryReplacementEntrant { object: ObjectRef },
     ChooseEntryReplacement { source: ObjectRef, intrinsic: bool },
     ChooseEntryBehold { object: Option<ObjectRef> },
     ChooseEntryValue { value: EntryChoiceValue },
@@ -1796,7 +1798,6 @@ struct PlayerState {
     committed_crime_this_turn: bool,
     loyalty_ability_activated_this_turn: bool,
     legend_rule_ignored_this_turn: bool,
-    noncombat_damage_this_turn: bool,
     damage_received_this_turn: u128,
     noncombat_damage_last_turn: bool,
     combat_damage_since_last_own_turn: bool,
@@ -2290,6 +2291,14 @@ pub(crate) struct TargetTypeLki {
     creature_types: subtypes::CreatureTypeSet,
 }
 
+/// Rare targeting facts that survive the referenced objects leaving.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct TargetingLki {
+    source_name: Option<&'static str>,
+    target_types: Vec<(ObjectRef, TargetTypeLki)>,
+}
+
 /// Last controlled characteristics of an ability source when it leaves the
 /// battlefield. The packet's event-time DamageFacts remain unchanged.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2360,10 +2369,9 @@ pub struct SpellView {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[allow(clippy::box_collection)]
     pub target_controller_lki: Option<Box<Vec<(ObjectRef, Player)>>>,
-    /// Internal exact departure facts for a relational card-type target constraint.
+    /// Exact departure facts for a changed source name or relational target constraint.
     #[serde(skip)]
-    #[allow(clippy::box_collection)]
-    pub(crate) target_types_lki: Option<Box<Vec<(ObjectRef, TargetTypeLki)>>>,
+    pub(crate) targeting_lki: Option<Box<TargetingLki>>,
     /// Public card-type or color slots retained through copying and retargeting.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[allow(clippy::box_collection)]
@@ -2561,6 +2569,15 @@ impl SpellView {
                 kinds: before.kinds,
                 colors: before.colors,
             });
+            // Keep the event-time name available without allocating for an unchanged name.
+            if before.name != source.facts.name {
+                self.targeting_lki.get_or_insert_default().source_name = Some(before.name);
+            } else if let Some(facts) = &mut self.targeting_lki {
+                facts.source_name = None;
+                if facts.target_types.is_empty() {
+                    self.targeting_lki = None;
+                }
+            }
         }
     }
 
@@ -2570,7 +2587,7 @@ impl SpellView {
         self.target_type_slots = None;
         self.target_allocations = None;
         self.target_controller_lki = None;
-        self.target_types_lki = None;
+        self.clear_target_type_lki();
         if self.event_object.as_ref().is_some_and(|event| {
             matches!(
                 event.facts,
@@ -2683,9 +2700,22 @@ impl SpellView {
     fn needs_target_controller_lki(&self) -> bool {
         self.needs_target_relation_lki(TargetGroupConstraint::DifferentControllers)
     }
+    pub(super) fn source_name_lki(&self) -> Option<&'static str> {
+        self.targeting_lki.as_ref()?.source_name
+    }
+    pub(super) fn clear_target_type_lki(&mut self) {
+        if let Some(facts) = &mut self.targeting_lki {
+            if facts.source_name.is_some() {
+                facts.target_types = Vec::new();
+            } else {
+                self.targeting_lki = None;
+            }
+        }
+    }
     pub(super) fn target_type_lki(&self, object: ObjectRef) -> Option<TargetTypeLki> {
-        self.target_types_lki
+        self.targeting_lki
             .as_ref()?
+            .target_types
             .iter()
             .find_map(|(reference, facts)| (*reference == object).then_some(*facts))
     }
@@ -2762,9 +2792,9 @@ impl SpellView {
             + self.target_type_slots.as_ref().map_or(0, |v| {
                 std::mem::size_of::<Vec<u16>>() + v.len() * std::mem::size_of::<u16>()
             })
-            + self.target_types_lki.as_ref().map_or(0, |v| {
-                std::mem::size_of::<Vec<(ObjectRef, TargetTypeLki)>>()
-                    + v.len() * std::mem::size_of::<(ObjectRef, TargetTypeLki)>()
+            + self.targeting_lki.as_ref().map_or(0, |facts| {
+                std::mem::size_of::<TargetingLki>()
+                    + facts.target_types.len() * std::mem::size_of::<(ObjectRef, TargetTypeLki)>()
             })
             + self.target_controller_lki.as_ref().map_or(0, |v| {
                 std::mem::size_of::<Vec<(ObjectRef, Player)>>()
@@ -3743,6 +3773,9 @@ enum Pending {
     EntryTimestamp {
         player: Player,
     },
+    EntryReplacementEntrant {
+        player: Player,
+    },
     EntryReplacement {
         player: Player,
     },
@@ -3769,7 +3802,7 @@ enum Pending {
     },
     CardName {
         player: Player,
-        nonland: bool,
+        kind: crate::cards::EntryChoiceKind,
     },
     EntryLife {
         player: Player,
@@ -4378,12 +4411,24 @@ struct ZoneObservers {
     graveyard: Option<std::sync::Arc<[ObjectView]>>,
     returned_hand: Option<std::sync::Arc<[ObjectView]>>,
     battlefield_departure: Option<std::sync::Arc<battlefield_departures::DepartureObservers>>,
+    library_arrangement: Option<Player>,
+    library_top_witnesses: Option<LibraryTopWitnesses>,
+    private_library_hand_pick: bool,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy)]
+struct LibraryTopWitnesses {
+    public: Option<ObjectRef>,
+    opponent: Option<ObjectRef>,
 }
 
 #[derive(Clone, Copy)]
 enum BatchMoveCause {
     Ordinary,
+    PrivateLibraryHandPick,
     Discard(Option<Player>),
+    PutOnLibraryBottom { first_highest: bool },
 }
 
 /// A single zone transition with the departing object's last-known characteristics.
@@ -4502,6 +4547,9 @@ pub struct PlayerView {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub next_subtype_spell_reductions: Vec<NextSubtypeSpellReductionView>,
     pub hexproof_until_end_turn: bool,
+    /// Names protected by this player's active battlefield sources.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub protection_from_card_names: Vec<crate::CardName>,
     pub token_creation_attempted_this_turn: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mountain_mana_bonus: Option<u32>,
@@ -4588,6 +4636,8 @@ pub struct PlayerView {
 pub struct PaymentRequestView {
     pub required: Mana,
     pub generic: u32,
+    #[serde(skip_serializing_if = "mana_lots::is_zero")]
+    pub additional_generic: u64,
     pub counters: Counters,
     pub production: Option<Mana>,
 }
@@ -5090,6 +5140,8 @@ pub struct Observation {
     pub require_opposing_attack_until_next_turn: Option<[usize; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cannot_block_this_turn: Option<[bool; 2]>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub nonflying_cannot_block_this_turn: bool,
     pub combat_damaged_players: Vec<combat_allocations::CombatDamagePlayerView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub player_combat_damage_this_turn: Option<PlayerCombatDamageView>,
@@ -5389,6 +5441,10 @@ pub struct Observation {
     pub as_transform: Option<ObjectRef>,
     pub entry_life: Option<entries::EntryLifeView>,
     pub entry_replacement: Option<entry_tap::EntryTapView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entry_replacement_order: Option<EntryReplacementOrderView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entry_replacement_entrants: Option<Vec<ObjectRef>>,
     pub entry_timestamps: Option<entries::EntryTimestampView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_copy: Option<EntryCopyChoiceView>,
@@ -5634,7 +5690,6 @@ impl Game {
             committed_crime_this_turn: false,
             loyalty_ability_activated_this_turn: false,
             legend_rule_ignored_this_turn: false,
-            noncombat_damage_this_turn: false,
             damage_received_this_turn: 0,
             noncombat_damage_last_turn: false,
             combat_damage_since_last_own_turn: false,
@@ -6007,6 +6062,7 @@ impl Game {
             | Pending::BlockPayment { player }
             | Pending::AdditionalCost { player }
             | Pending::EntryTimestamp { player }
+            | Pending::EntryReplacementEntrant { player }
             | Pending::EntryReplacement { player }
             | Pending::LinkedChoice { player }
             | Pending::CreatureTypeChoice { player }
@@ -6810,13 +6866,33 @@ impl Game {
                     }
                 }
             }
+            Pending::EntryReplacementEntrant { .. } => {
+                let batch = self.state.entry_batch.as_ref().unwrap();
+                for index in self.entry_replacement_entrant_indices() {
+                    let object = batch.moves[index].before.reference;
+                    if emit(Action::ChooseEntryReplacementEntrant { object }) {
+                        return true;
+                    }
+                }
+            }
             Pending::EntryReplacement { .. } => {
-                for effect in self.entry_tap_candidates() {
-                    if emit(Action::ChooseEntryReplacement {
-                        source: effect.source,
-                        intrinsic: effect.intrinsic,
+                if let Some((_, order)) = self.current_entry_replacement_order() {
+                    if order.effects.iter().any(|effect| {
+                        emit(Action::ChooseEntryReplacement {
+                            source: effect.source,
+                            intrinsic: effect.intrinsic,
+                        })
                     }) {
                         return true;
+                    }
+                } else {
+                    for effect in self.entry_tap_candidates() {
+                        if emit(Action::ChooseEntryReplacement {
+                            source: effect.source,
+                            intrinsic: effect.intrinsic,
+                        }) {
+                            return true;
+                        }
                     }
                 }
             }
@@ -8472,7 +8548,8 @@ impl Game {
                                 != 0
                                 || self.foreign_stash(actor, card)
                                 || (obj.zone == Zone::Library
-                                    && cast_origins::foreign_library_top(self, actor, card))
+                                    && (cast_origins::foreign_library_top(self, actor, card)
+                                        || inherited_activations::has_provider(self)))
                                 || exile.any_type
                                 || exile.any_color
                                 || self.opposing_ice_exile(actor, card)
@@ -8537,14 +8614,14 @@ impl Game {
                     let purpose = self.spell_mana_purpose_for_card(actor, card, obj.card);
                     let pool = self.available_mana(actor, purpose);
                     let payment_cost = |cost: ManaCost| {
-                        let (colored, generic) = cast_origins::payment_requirements(
+                        let adjusted = cast_origins::payment_requirements(
                             self,
                             actor,
                             purpose,
                             cost.colored,
                             cost.generic,
                         );
-                        ManaCost { colored, generic }
+                        (adjusted.required, adjusted.generic)
                     };
                     if target_cost
                         && self.spell_generic_tax(actor, card, self.effective_spell_card(card)) == 0
@@ -8574,8 +8651,8 @@ impl Game {
                                     else {
                                         continue;
                                     };
-                                    let total = payment_cost(total);
-                                    payments(pool, total.colored, total.generic, |payment| {
+                                    let (required, generic) = payment_cost(total);
+                                    payments(pool, required, generic, |payment| {
                                         if !done {
                                             done = emit(Action::Cast {
                                                 card,
@@ -9708,8 +9785,25 @@ impl Game {
             Action::ChooseAdditionalLife => self.choose_additional_life(),
             Action::FinishGraveyardSymbolCost => self.finish_graveyard_symbol_cost(),
             Action::ChooseEntryTimestamp { object } => self.choose_entry_timestamp(object),
+            Action::ChooseEntryReplacementEntrant { object } => {
+                let batch = self.state.entry_batch.as_mut().unwrap();
+                batch
+                    .moves
+                    .iter_mut()
+                    .find(|m| m.before.reference == object)
+                    .expect("eligible replacement entrant")
+                    .entry_replacement_selected = true;
+            }
             Action::ChooseEntryReplacement { source, intrinsic } => {
-                self.choose_entry_tap_effect(source, intrinsic)
+                if let Some((index, order)) = self.current_entry_replacement_order() {
+                    if intrinsic {
+                        self.choose_intrinsic_entry_first(index, order.effects[0].kind);
+                    } else {
+                        self.apply_uncast_creature_entry_exile(index);
+                    }
+                } else {
+                    self.choose_entry_tap_effect(source, intrinsic);
+                }
             }
             Action::AssignLibraryPile { object, pile } => {
                 self.assign_linked_pile(object, pile.index())
@@ -9764,9 +9858,6 @@ impl Game {
                 self.next_mulligan(actor);
             }
             Action::Bottom { card } => {
-                self.move_object(card, Zone::Library);
-                // move_object appends at the top; bottom ordering is this choice's rule.
-                self.state.players[actor.index()].library.pop();
                 // Chosen first is put lowest. Subsequent choices go above prior ones.
                 let already_bottomed = match self.state.pending {
                     Pending::Bottom { remaining, .. } => {
@@ -9774,9 +9865,7 @@ impl Game {
                     }
                     _ => unreachable!(),
                 } as usize;
-                self.state.players[actor.index()]
-                    .library
-                    .insert(already_bottomed, card);
+                self.move_object_to_library_at(card, Some(already_bottomed));
                 if let Pending::Bottom { remaining, .. } = &mut self.state.pending {
                     *remaining -= 1;
                     if *remaining == 0 {
@@ -12051,7 +12140,6 @@ impl Game {
                 for id in hand {
                     self.move_object(id, Zone::Library);
                 }
-                self.forget_library_top(p);
                 self.shuffle_library_cards(p);
                 for _ in 0..7 {
                     self.draw(p);
@@ -12119,7 +12207,15 @@ impl Game {
     }
 
     fn shuffle_library_except(&mut self, p: Player, held: &[CardId]) {
-        self.library_top_changed(p);
+        if held.is_empty() {
+            // Zero or one physical card cannot acquire an unknown order.
+            if self.library_card_position(p, 1).is_none() {
+                return;
+            }
+            self.forget_library_top(p);
+        } else {
+            self.library_top_changed(p);
+        }
         let library = &self.state.players[p.index()].library;
         if held.is_empty()
             && library
@@ -12151,6 +12247,16 @@ impl Game {
             .iter()
             .filter(|&&id| self.state.objects[id as usize].is_card())
             .count()
+    }
+    fn library_card_position(&self, p: Player, from_top: usize) -> Option<usize> {
+        self.state.players[p.index()]
+            .library
+            .iter()
+            .enumerate()
+            .rev()
+            .filter(|&(_, &id)| self.state.objects[id as usize].is_card())
+            .nth(from_top)
+            .map(|(index, _)| index)
     }
     fn top_library_card(&self, p: Player) -> Option<CardId> {
         self.state.players[p.index()]
@@ -12217,8 +12323,7 @@ impl Game {
         self.characteristic_query().object_view(id)
     }
 
-    /// All real zone changes go through here. The library's default insertion is
-    /// its top; effects that specify ordering reposition after the transition.
+    /// Move an object to a zone, placing cards on top by default in the library.
     /// The returned event is owned so later trigger processing can retain LKI.
     fn move_object(&mut self, id: CardId, destination: Zone) -> ZoneChange {
         self.refresh_enduring_stories();
@@ -12234,6 +12339,24 @@ impl Game {
         event
     }
 
+    fn move_object_to_library_at(&mut self, id: CardId, index: Option<usize>) -> ZoneChange {
+        self.refresh_enduring_stories();
+        let before = self.object_view(id);
+        let control_watch = self.freeze_control_watch();
+        let event = self.transition_object_configured(
+            before,
+            Zone::Library,
+            false,
+            Counters::default(),
+            None,
+            index,
+            |_| {},
+        );
+        self.refresh_controllers_after(Some(control_watch));
+        self.finish_zone_events(std::slice::from_ref(&event), &[]);
+        event
+    }
+
     fn move_object_as_exile_cost(&mut self, id: CardId, payer: Player) -> ZoneChange {
         self.refresh_enduring_stories();
         let before = self.object_view(id);
@@ -12243,6 +12366,7 @@ impl Game {
             Zone::Exile,
             false,
             Counters::default(),
+            None,
             None,
             |rules| rules.meld_exiler = Some(payer),
         );
@@ -12376,6 +12500,7 @@ impl Game {
                         graveyard: graveyard_observers.clone(),
                         battlefield_departure: battlefield_departure.clone(),
                         returned_hand: returned_hand_observers.clone(),
+                        ..ZoneObservers::default()
                     },
                 )
             })
@@ -12596,6 +12721,29 @@ impl Game {
         self.move_objects_raw_configured(ids, destination, positions, BatchMoveCause::Ordinary)
     }
 
+    fn move_private_library_picks_to_hand(&mut self, ids: &[CardId]) -> Vec<ZoneChange> {
+        self.move_objects_raw_configured(
+            ids,
+            Zone::Hand,
+            None,
+            BatchMoveCause::PrivateLibraryHandPick,
+        )
+    }
+
+    /// Commit all arrivals at the bottom in the order specified for this batch.
+    fn move_objects_to_library_bottom(
+        &mut self,
+        ids: &[CardId],
+        first_highest: bool,
+    ) -> Vec<ZoneChange> {
+        self.move_objects_raw_configured(
+            ids,
+            Zone::Library,
+            None,
+            BatchMoveCause::PutOnLibraryBottom { first_highest },
+        )
+    }
+
     pub(super) fn move_discard_batch_raw(
         &mut self,
         ids: &[CardId],
@@ -12680,7 +12828,11 @@ impl Game {
                 let view = self.object_view(id);
                 let counters = self.pre_entry_counters(&view, destination);
                 let rules = match cause {
-                    BatchMoveCause::Ordinary => self.freeze_zone_rules(&view, destination, None),
+                    BatchMoveCause::Ordinary
+                    | BatchMoveCause::PrivateLibraryHandPick
+                    | BatchMoveCause::PutOnLibraryBottom { .. } => {
+                        self.freeze_zone_rules(&view, destination, None)
+                    }
                     BatchMoveCause::Discard(cause) => self.freeze_discard_rules(&view, cause),
                 };
                 let tapped = destination == Zone::Battlefield && self.enters_tapped(id);
@@ -12697,11 +12849,20 @@ impl Game {
         self.capture_event_object_facts(before.iter().map(|(view, _, _, _)| view));
         self.capture_source_quantities(before.iter().map(|(view, _, _, _)| view));
         let planned = self.plan_zone_batch(before);
-        if let Some((player, top, bottom)) = positions {
-            self.state.players[player.index()]
+        // A simultaneous move never shows an intermediate top as each card leaves.
+        let mut library_top_witnesses = [None; 2];
+        for (view, _, _) in &planned {
+            if view.zone == Zone::Library && library_top_witnesses[view.owner.index()].is_none() {
+                library_top_witnesses[view.owner.index()] =
+                    Some(self.library_top_witnesses(view.owner));
+            }
+        }
+        let arrangement = positions.map(|(owner, top, bottom)| {
+            self.state.players[owner.index()]
                 .library
                 .retain(|card| !top.contains(card) && !bottom.contains(card));
-        }
+            owner
+        });
         let battlefield_departure = ids
             .iter()
             .any(|&id| self.on_battlefield(id))
@@ -12712,11 +12873,17 @@ impl Game {
             })
             .flatten();
         let control_watch = self.freeze_control_watch();
+        let mut library_bottom = [0; 2];
         let events = planned
             .into_iter()
             .map(
-                |(before, plan, (tapped, counters, establishes_day, entry_emblem))| {
-                    self.commit_planned_zone_move(
+                |(before, mut plan, (tapped, counters, establishes_day, entry_emblem))| {
+                    let bottom = &mut library_bottom[before.owner.index()];
+                    if matches!(cause, BatchMoveCause::PutOnLibraryBottom { .. }) {
+                        plan.library_index = Some(*bottom);
+                    }
+                    let witnesses = library_top_witnesses[before.owner.index()];
+                    let event = self.commit_planned_zone_move(
                         before,
                         plan,
                         tapped,
@@ -12730,8 +12897,26 @@ impl Game {
                             graveyard: graveyard_observers.clone(),
                             battlefield_departure: battlefield_departure.clone(),
                             returned_hand: returned_hand_observers.clone(),
+                            library_arrangement: arrangement,
+                            library_top_witnesses: witnesses,
+                            private_library_hand_pick: matches!(
+                                cause,
+                                BatchMoveCause::PrivateLibraryHandPick
+                            ),
                         },
-                    )
+                    );
+                    if matches!(
+                        cause,
+                        BatchMoveCause::PutOnLibraryBottom {
+                            first_highest: false
+                        }
+                    ) && event.moved
+                        && event.was_card
+                        && event.destination == Zone::Library
+                    {
+                        *bottom += event.objects_after().count();
+                    }
+                    event
                 },
             )
             .collect();
@@ -13076,6 +13261,7 @@ impl Game {
             tapped,
             counters,
             entry_controller,
+            None,
             |rules| rules.shuffle_spell = shuffle_instead_of_graveyard,
         )
     }
@@ -13101,6 +13287,7 @@ impl Game {
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn transition_object_configured(
         &mut self,
         before: ObjectView,
@@ -13108,13 +13295,15 @@ impl Game {
         tapped: bool,
         counters: Counters,
         entry_controller: Option<Player>,
+        library_index: Option<usize>,
         configure: impl FnOnce(&mut zone_replacements::FrozenRules),
     ) -> ZoneChange {
         self.capture_event_object_facts(std::iter::once(&before));
         self.capture_source_quantities(std::iter::once(&before));
         let mut rules = self.freeze_zone_rules(&before, destination, None);
         configure(&mut rules);
-        let plan = self.plan_zone_move(&before, destination, rules);
+        let mut plan = self.plan_zone_move(&before, destination, rules);
+        plan.library_index = library_index;
         let returned_hand_observers =
             if before.zone == Zone::Battlefield && destination == Zone::Hand {
                 self.freeze_returned_hand_observers()
@@ -13151,8 +13340,16 @@ impl Game {
                 graveyard: graveyard_observers,
                 returned_hand: returned_hand_observers,
                 battlefield_departure,
+                ..ZoneObservers::default()
             },
         )
+    }
+
+    fn library_top_witnesses(&self, owner: Player) -> LibraryTopWitnesses {
+        LibraryTopWitnesses {
+            public: self.public_library_top(owner),
+            opponent: self.private_library_top(owner.other(), owner),
+        }
     }
 
     fn commit_planned_zone_move(
@@ -13177,6 +13374,9 @@ impl Game {
             graveyard: graveyard_observers,
             returned_hand: returned_hand_observers,
             battlefield_departure: battlefield_departure_observers,
+            library_arrangement,
+            library_top_witnesses,
+            private_library_hand_pick,
         } = observers;
         let id = before.id;
         let was_card = self.state.objects[id as usize].is_card();
@@ -13323,6 +13523,7 @@ impl Game {
         }
         let granted_departure_mana_value =
             if before.zone == Zone::Battlefield && destination != Zone::Battlefield {
+                self.capture_copiable_resolution_target(before.reference);
                 battlefield_departure_observers
                     .as_ref()
                     .and_then(|observers| observers.mana_value(before.reference))
@@ -13477,7 +13678,7 @@ impl Game {
                     .capacity("controlled creature departure history exhausted");
             }
             self.state.void_active_this_turn |= before.kinds & 2 == 0;
-            self.capture_stat_subject_departure(&before);
+            self.capture_stat_subject_battlefield_power(&before);
             self.forget_vehicle_animation(before.reference);
             self.forget_exertions(before.reference);
             self.forget_next_controller_untap_lock(before.reference);
@@ -13493,19 +13694,40 @@ impl Game {
             self.forget_graveyard_cast_permission(before.reference);
             self.forget_embalm(before.reference);
         }
-        let library_bottom =
-            plan.completion == Some(zone_replacements::ZoneMoveCompletion::LibraryBottom);
-        let enters_library = destination == Zone::Library && was_card;
-        let changes_library_top =
-            enters_library && (!library_bottom || self.top_library_card(before.owner).is_none());
-        if (before.zone == Zone::Library && self.top_library_card(before.owner) == Some(id))
-            || changes_library_top
-        {
-            self.library_top_changed(before.owner);
-        }
-        let revealed_top = self.public_library_top(before.owner) == Some(before.reference);
-        if before.zone == Zone::Library && revealed_top || changes_library_top {
-            self.forget_library_top(before.owner);
+        let library_index = plan.library_index.or_else(|| {
+            (plan.completion == Some(zone_replacements::ZoneMoveCompletion::LibraryBottom))
+                .then_some(0)
+        });
+        let arranged = library_arrangement == Some(before.owner);
+        let (revealed_top, library_to_known_hand) = if before.zone == Zone::Library {
+            let witnesses =
+                library_top_witnesses.unwrap_or_else(|| self.library_top_witnesses(before.owner));
+            let revealed_top = witnesses.public == Some(before.reference);
+            (
+                revealed_top,
+                destination == Zone::Hand
+                    && !private_library_hand_pick
+                    && (revealed_top || witnesses.opponent == Some(before.reference)),
+            )
+        } else {
+            (false, false)
+        };
+        // Compare the completed arrangement with its original top after reserved
+        // cards are restored. Replacement shuffles still invalidate it directly.
+        if !arranged {
+            let changes_library_top = destination == Zone::Library
+                && was_card
+                && library_index.is_none_or(|index| {
+                    self.library_card_position(before.owner, 0)
+                        .is_none_or(|top| index > top)
+                });
+            if before.zone == Zone::Library && revealed_top || changes_library_top {
+                self.forget_library_top(before.owner);
+            } else if before.zone == Zone::Library
+                && self.top_library_card(before.owner) == Some(id)
+            {
+                self.library_top_changed(before.owner);
+            }
         }
         if before.zone == Zone::Hand {
             self.state
@@ -13774,15 +13996,23 @@ impl Game {
         // Preserve the zone order of physical cards and transient spell/card
         // copies until state-based cleanup. Card-only library operations filter
         // copies; tokens do not enter this ordered index.
-        if destination == Zone::Library && !obj.is_token() {
+        let library_insertion = if destination == Zone::Library && !obj.is_token() {
             let library = &mut self.state.players[obj.owner.index()].library;
-            if library_bottom {
-                library.insert(0, id);
+            if let Some(index) = library_index.filter(|_| was_card) {
+                library.insert(index, id);
+                Some(index)
             } else {
+                let index = library.len();
                 library.push(id);
+                Some(index)
             }
-        }
+        } else {
+            None
+        };
         let entry_identity = (obj.controller, obj.card);
+        if before.zone == Zone::Battlefield && destination != Zone::Battlefield {
+            self.departed_continuous_library_reveal_source(id);
+        }
         if let Some(row) = disguised_spell
             && destination == Zone::Battlefield
         {
@@ -13894,7 +14124,7 @@ impl Game {
                 self.state.known_hand.push(reference);
             }
         }
-        if revealed_top && before.zone == Zone::Library && destination == Zone::Hand {
+        if library_to_known_hand {
             let reference = self.object_ref(id);
             if !self.state.known_hand.contains(&reference) {
                 self.state.known_hand.push(reference);
@@ -13905,7 +14135,13 @@ impl Game {
             self.continue_entering_trigger_grants(before.reference, after, destination);
         }
         let melded_after = departing_meld.map(|meld| {
-            self.split_melded_permanent(after, meld, destination, plan.meld_companion_first)
+            self.split_melded_permanent(
+                after,
+                meld,
+                destination,
+                plan.meld_companion_first,
+                library_insertion,
+            )
         });
         if let Some(shuffle) = plan.shuffle {
             self.shuffle_zone_card(&before, shuffle);
@@ -14198,7 +14434,13 @@ impl Game {
         }
         self.state.permanent_damage_history = None;
         self.state.excess_damage_controllers = 0;
-        self.state.turn_event_history = None;
+        let noncombat_damage_last_turn = self
+            .state
+            .turn_event_history
+            .take()
+            .map_or([false; 2], |history| {
+                history.noncombat_damage_received.map(|amount| amount != 0)
+            });
         self.state.tap_history = None;
         self.state.counter_placement_history = None;
         self.state.first_counter_kind_events = None;
@@ -14213,7 +14455,12 @@ impl Game {
         self.state.graveyard_entries = None;
         self.state.mayhem_discards = None;
         self.state.battlefield_graveyard_entries = None;
-        for player in &mut self.state.players {
+        for (player, took_noncombat_damage) in self
+            .state
+            .players
+            .iter_mut()
+            .zip(noncombat_damage_last_turn)
+        {
             player.turn_facts = TurnFactsView::default();
             player.nonland_permanents_entered_this_turn = 0;
             player.lands_entered_this_turn = 0;
@@ -14230,8 +14477,7 @@ impl Game {
             player.scried_or_surveilled_this_turn = false;
             player.committed_crime_this_turn = false;
             player.loyalty_ability_activated_this_turn = false;
-            player.noncombat_damage_last_turn = player.noncombat_damage_this_turn;
-            player.noncombat_damage_this_turn = false;
+            player.noncombat_damage_last_turn = took_noncombat_damage;
             player.damage_received_this_turn = 0;
             player.noncombat_damage_dealt_by_color_this_turn = [0; 5];
             player.cards_discarded_this_turn = 0;
@@ -14433,6 +14679,7 @@ impl Game {
             rules.player_attack_prohibitions = [0; 2];
             rules.cannot_attack_this_turn = [false; 2];
             rules.cannot_block_this_turn = [false; 2];
+            rules.nonflying_cannot_block_this_turn = false;
         }
         self.state.casting_prohibited = false;
         self.state.noncreature_casting_prohibited = false;
@@ -14448,6 +14695,7 @@ impl Game {
             state.temporary_opposing_look = [false; 2];
         }
         self.expire_next_turn_callbacks();
+        self.expire_phase_in_holds_at_cleanup();
         if let Some(roles) = &mut self.state.roles {
             roles.token_doublers.clear();
             roles.noncombat_damage_increases.clear();
@@ -14662,8 +14910,12 @@ impl Game {
         }
         if let Target::Player(player) = event.target {
             return self.player_protected_from_everything(player)
-                || (event.source.controller != player
-                    && ability_world::player_protection_source(self, player).is_some());
+                || ability_world::player_protected_from_source(
+                    self,
+                    player,
+                    event.source.controller,
+                    || event.source.facts.name,
+                );
         }
         let Target::Card(id) = event.target else {
             return false;
@@ -14731,13 +14983,13 @@ impl Game {
         self.refresh_excess_threshold(events);
         self.source_damage_triggers(events);
         self.opposing_damage_to_you_or_permanent_triggers(events);
-        self.source_combat_damage_player_or_battle_triggers(events);
+        self.source_combat_damage_recipient_triggers(events);
         self.attached_combat_damage_player_or_battle_triggers(events);
         self.controlled_spell_target_damage_triggers(events);
         self.controlled_spell_damage_triggers(events);
         self.controlled_spell_player_or_battle_damage_triggers(events);
         self.creature_toughness_damage_triggers(events);
-        self.controlled_creature_combat_damage_to_planeswalker_triggers(events);
+        self.controlled_creature_damage_to_planeswalker_triggers(events);
         let (excess_recipients, excess_damage_controllers) = self.excess_damage_results(events);
         DamageResults {
             gains,
@@ -14897,14 +15149,6 @@ impl Game {
         self.qualify_damage_destruction(event);
         match (event.target, permanent) {
             (Target::Player(player), None) => {
-                if event.source.facts.battlefield {
-                    event_counter_core::add_player_damage(
-                        &mut self.turn_event_history_mut().damage_to_players,
-                        event.source.reference,
-                        player,
-                        event.amount.unsigned_abs(),
-                    );
-                }
                 let player = &mut self.state.players[player.index()];
                 player.damage_received_this_turn = player
                     .damage_received_this_turn
@@ -14912,8 +15156,6 @@ impl Game {
                     .capacity("player damage total exhausted");
                 if event.combat {
                     player.combat_damage_since_last_own_turn = true;
-                } else {
-                    player.noncombat_damage_this_turn = true;
                 }
             }
             (Target::Card(id), Some(hit)) => {
@@ -14938,7 +15180,7 @@ impl Game {
             }
             _ => unreachable!("damage recipient and result disagree"),
         }
-        self.record_damage_source_this_turn(event.source);
+        self.record_damage_this_turn(event);
         self.record_noncombat_damage_dealt(event);
         // An ability can retain a departed source's last-known reference;
         // do not transfer this history to its new zone incarnation.
@@ -15709,6 +15951,10 @@ impl Game {
             cannot_block_this_turn: s.combat_rules.as_ref().and_then(|rules| {
                 (rules.cannot_block_this_turn != [false; 2]).then_some(rules.cannot_block_this_turn)
             }),
+            nonflying_cannot_block_this_turn: s
+                .combat_rules
+                .as_ref()
+                .is_some_and(|rules| rules.nonflying_cannot_block_this_turn),
             must_be_blocked: s
                 .combat_rules
                 .as_ref()
@@ -15962,6 +16208,7 @@ impl Game {
                 Pending::CardName { .. } => "card_name",
                 Pending::EntryLife { .. } => "entry_life",
                 Pending::EntryBehold { .. } => "entry_behold",
+                Pending::EntryReplacementEntrant { .. } => "entry_replacement_entrant",
                 Pending::EntryReplacement { .. } => "entry_replacement",
                 Pending::AuraEntry { .. } => "aura_entry",
                 Pending::AsTransform { .. } => "as_transform",
@@ -15999,6 +16246,15 @@ impl Game {
                 turns_started: s.players[i].turns_started,
                 has_begun_extra_turn_this_game: s.players[i].has_begun_extra_turn_this_game,
                 hexproof_until_end_turn: s.players[i].hexproof_until_end_turn,
+                protection_from_card_names: ability_world::player_protections(
+                    self,
+                    [Player::P0, Player::P1][i],
+                )
+                .filter_map(|(_, protection)| match protection {
+                    ability_world::PlayerProtection::CardName(name) => Some(name),
+                    ability_world::PlayerProtection::Opponents => None,
+                })
+                .collect(),
                 token_creation_attempted_this_turn: s.players[i].token_creation_attempted_this_turn,
                 mountain_mana_bonus: (s.players[i].mountain_mana_bonus > 0)
                     .then_some(s.players[i].mountain_mana_bonus),
@@ -16027,7 +16283,10 @@ impl Game {
                 loyalty_ability_activated_this_turn: s.players[i]
                     .loyalty_ability_activated_this_turn,
                 legend_rule_ignored_this_turn: s.players[i].legend_rule_ignored_this_turn,
-                noncombat_damage_this_turn: s.players[i].noncombat_damage_this_turn,
+                noncombat_damage_this_turn: s
+                    .turn_event_history
+                    .as_ref()
+                    .is_some_and(|history| history.noncombat_damage_received[i] != 0),
                 damage_received_this_turn: s.players[i].damage_received_this_turn,
                 noncombat_damage_last_turn: s.players[i].noncombat_damage_last_turn,
                 noncombat_damage_dealt_by_color_this_turn: s.players[i]
@@ -16116,6 +16375,8 @@ impl Game {
             as_transform: self.current_transform_choice().map(|c| c.object),
             entry_life: self.entry_life_view(viewer),
             entry_replacement: self.entry_tap_view(viewer),
+            entry_replacement_order: self.entry_replacement_order_view(viewer),
+            entry_replacement_entrants: self.entry_replacement_entrant_view(viewer),
             entry_timestamps: self.entry_timestamp_view(viewer),
             entry_copy: self.entry_copy_view(viewer),
             next_entry_copies: self.next_entry_copy_view(),
@@ -16144,13 +16405,10 @@ impl Game {
                 .filter(|p| self.can_view_hideaway(viewer, p.object))
                 .copied()
                 .collect(),
-            paid_exile_allowances: s
-                .linked_choices
-                .as_ref()
-                .map_or_else(Vec::new, |state| state.paid_exile_allowances.clone()),
+            paid_exile_allowances: self.paid_exile_allowance_views(),
             borrowed_abilities: self.borrowed_ability_views(),
             graveyard_borrowed_abilities: self.graveyard_borrowed_ability_views(),
-            inherited_abilities: self.inherited_ability_views(),
+            inherited_abilities: self.inherited_ability_views(viewer),
             cascade: s
                 .resolving
                 .as_ref()
@@ -16740,24 +16998,16 @@ impl Game {
                 .and_then(|r| r.proliferate.as_ref())
                 .map(|p| p.view()),
             known_hand: s.known_hand.clone(),
-            explore_choice: s
-                .resolving
-                .as_ref()
-                .and_then(|r| r.explore.as_ref())
-                .and_then(|explore| explore.choice.clone()),
-            last_library_reveal: s.library_top.as_ref().and_then(|s| s.reveal.clone()),
-            last_explore: s.explore_data.as_ref().and_then(|d| d.last.clone()),
+            explore_choice: self.observe_explore_choice(viewer),
+            last_library_reveal: self.observe_last_library_reveal(viewer),
+            last_explore: self.observe_last_explore(viewer),
             last_dice_roll: s.last_dice_roll.as_deref().cloned(),
             copied_trigger_groups: s
                 .copied_trigger_groups
                 .as_ref()
                 .map_or_else(Vec::new, |rows| rows.to_vec()),
             known_library_top: std::array::from_fn(|i| {
-                self.visible_library_top(viewer, if i == 0 { Player::P0 } else { Player::P1 })
-                    .map(|object| RevealedLibraryCard {
-                        object,
-                        card: s.objects[object.card as usize].card,
-                    })
+                self.observe_library_top(viewer, if i == 0 { Player::P0 } else { Player::P1 })
             }),
             waiting_triggers: s.ordering_triggers.clone(),
             optional_effect_discards: self.optional_effect_discards(),
@@ -16861,14 +17111,9 @@ impl Game {
             + s.player_control.as_ref().map_or(0, |_| {
                 std::mem::size_of::<player_control::PlayerControlState>()
             })
-            + s.library_top.as_ref().map_or(0, |top| {
-                std::mem::size_of::<library_top::LibraryTopState>()
-                    + top.cast_uses.len() * std::mem::size_of::<LibraryTopCastUse>()
-                    + top
-                        .private_known_top
-                        .as_ref()
-                        .map_or(0, |_| std::mem::size_of::<[Option<(ObjectRef, u8)>; 2]>())
-            })
+            + s.library_top
+                .as_deref()
+                .map_or(0, library_top::LibraryTopState::bytes)
             + s.cast_rollback.as_ref().map_or(0, |r| r.bytes())
             + self.mana_lot_bytes()
             + self.mana_announcement_bytes()

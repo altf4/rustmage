@@ -348,8 +348,11 @@ fn jadelight_spelunker_resolves_each_paid_explore_before_priority_returns() {
     pass_pair(&mut game);
     pass_pair(&mut game);
     for (graveyard, counters) in [(false, 1), (true, 2)] {
-        let choice = game.observe(p.other()).explore_choice.unwrap();
+        let choice = game.observe(p).explore_choice.unwrap();
         assert_eq!(choice.revealed.object, game.object_ref(top));
+        let mut seen = choice.clone();
+        seen.revealed.object = RevealedLibraryCard::FACE_ONLY;
+        assert_eq!(game.observe(p.other()).explore_choice, Some(seen));
         assert_eq!(
             game.counter_count(spelunker, CounterKind::PlusOne),
             counters

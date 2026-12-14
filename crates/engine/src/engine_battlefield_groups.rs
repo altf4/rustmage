@@ -631,6 +631,9 @@ impl Game {
                 facts.controller = last.controller;
             }
         }
+        if let Some(name) = item.source_name_lki() {
+            facts.name = name;
+        }
         DamageSource {
             facts,
             object: source.id,

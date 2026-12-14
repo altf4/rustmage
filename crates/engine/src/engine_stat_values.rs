@@ -204,6 +204,49 @@ impl Game {
         };
         match value {
             StatValue::PartySize => i128::from(party_size(world, owner)),
+            StatValue::ControlledCreatureKeywordCount(keyword) => objects()
+                .filter(|&(id, object)| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == owner
+                        && kinds(id, object) & 1 != 0
+                        && world.effective_keywords(id).contains(keyword)
+                })
+                .count() as i128,
+            StatValue::ControlledCreaturePowerAtLeast { minimum, other } => world
+                .controlled_creature_power_at_least(owner, other.then_some(source), minimum)
+                as i128,
+            StatValue::GreatestCreatureCardPowerInGraveyard => objects()
+                .filter(|&(id, object)| {
+                    object.owner == owner
+                        && object.zone == Zone::Graveyard
+                        && object.is_card()
+                        && kinds(id, object) & 1 != 0
+                })
+                .map(|(id, _)| world.power(id))
+                .max()
+                .unwrap_or(0)
+                .max(0),
+            StatValue::ControlledNonlandNontokenSharedName => {
+                let mut seen = std::collections::HashSet::new();
+                i128::from(objects().any(|(id, object)| {
+                    if object.zone != Zone::Battlefield
+                        || object.controller != owner
+                        || world.is_token(id)
+                        || kinds(id, object) & 2 != 0
+                    {
+                        return false;
+                    }
+                    let keys = names(id)
+                        .split(" // ")
+                        .filter(|name| !name.is_empty())
+                        .map(crate::card_names::comparison_key);
+                    if keys.clone().any(|name| seen.contains(name)) {
+                        return true;
+                    }
+                    seen.extend(keys);
+                    false
+                }))
+            }
             StatValue::SourceColorCountMatches(count) => i128::from(
                 world.reference(source.card) == source && count.matches(colors(source.card)),
             ),
@@ -944,6 +987,10 @@ impl Game {
             StatValue::LifeGainOccurredThisTurn => i128::from(world.gained_life(owner)),
             StatValue::OpponentNoncombatDamageThisTurn => {
                 i128::from(world.damage_turn(owner.other()).received_noncombat)
+            }
+            StatValue::OpponentNoncombatDamageReceivedThisTurn => {
+                i128::try_from(world.damage_turn(owner.other()).received_noncombat_amount)
+                    .unwrap_or(i128::MAX)
             }
             StatValue::NoncombatDamageDealtByColorThisTurn(color) => {
                 i128::try_from(world.damage_turn(owner).dealt_by_color[color.index()])

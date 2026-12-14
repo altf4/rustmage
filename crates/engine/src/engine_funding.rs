@@ -199,6 +199,7 @@ pub(super) struct FundingState<'g> {
     other_life: i128,
     life_replacement_possible: bool,
     inheritance_possible: bool,
+    hidden_library_tops: u8,
     resources: Vec<Resource>,
     named_counters: live_counters::Rows,
     copy_recipes: copies::Rows,
@@ -231,6 +232,10 @@ pub(super) struct FundingState<'g> {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ability_world::CharacteristicWorld for FundingState<'_> {
+    fn library_top_hidden_by_payment(&self, owner: Player) -> bool {
+        self.hidden_library_tops & (1 << owner.index()) != 0
+    }
+
     fn projected_craft_materials(&self, source: ObjectRef) -> &[ObjectRef] {
         self.entry_projection.as_ref().map_or(&[], |projection| {
             projection
@@ -680,6 +685,7 @@ struct FundingKey {
     lots: Vec<mana_lots::Lot>,
     life: i128,
     payment_libraries: Option<[Vec<ObjectRef>; 2]>,
+    hidden_library_tops: u8,
     // Equivalent sources are interchangeable for feasibility. Protect the
     // enclosing ability's source separately, even if its printed card matches.
     resources: Vec<ResourceKey>,
@@ -697,7 +703,7 @@ struct ContinuationMemo {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn payable<N: Copy + Into<u128>>(pool: [N; 6], required: Mana, generic: u32) -> bool {
+fn payable<N: Copy + Into<u128>>(pool: [N; 6], required: Mana, generic: u64) -> bool {
     let pool = pool.map(Into::into);
     if (0..6).any(|i| pool[i] < u128::from(required[i])) {
         return false;
@@ -717,13 +723,13 @@ fn payable<N: Copy + Into<u128>>(pool: [N; 6], required: Mana, generic: u32) -> 
 fn snow_payable(
     pool: [u128; 6],
     fixed: Mana,
-    generic: u32,
+    generic: u64,
     snow: u32,
     lots: &[mana_lots::Lot],
     purpose: mana_lots::Purpose,
 ) -> bool {
     snow == 0
-        || (snow <= generic
+        || (u64::from(snow) <= generic
             && mana_lots::available_snow(lots, purpose)
                 .into_iter()
                 .zip(pool)
@@ -774,7 +780,7 @@ fn mana_requirements_payable<W: CharacteristicWorld + ?Sized>(
     pool: [u128; 6],
     lots: &[mana_lots::Lot],
     required: Mana,
-    generic: u32,
+    generic: u64,
 ) -> bool {
     if required[..5] != [0; 5] && cast_origins::spends_snow_as_any_color(world, player, purpose) {
         let eligible = mana_lots::available_snow(lots, purpose);
@@ -787,7 +793,7 @@ fn mana_requirements_payable<W: CharacteristicWorld + ?Sized>(
 // Funding is counterfactual. Its pools can exceed the concrete mana storage
 // bound without overflowing an observation or excluding a mathematically legal plan.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn funding_payments(pool: [u128; 6], colored: Mana, generic: u32, mut emit: impl FnMut([u64; 6])) {
+fn funding_payments(pool: [u128; 6], colored: Mana, generic: u64, mut emit: impl FnMut([u64; 6])) {
     visit_funding_payments(pool, colored, generic, |payment| {
         emit(payment);
         false
@@ -799,39 +805,50 @@ fn funding_payments(pool: [u128; 6], colored: Mana, generic: u32, mut emit: impl
 fn visit_funding_payments(
     pool: [u128; 6],
     colored: Mana,
-    generic: u32,
+    generic: u64,
     mut emit: impl FnMut([u64; 6]) -> bool,
 ) -> bool {
     if (0..6).any(|i| pool[i] < u128::from(colored[i])) {
         return false;
     }
+    if generic == 0 {
+        return emit(colored.map(u64::from));
+    }
     fn visit(
         i: usize,
-        left: u32,
+        left: u64,
         pool: [u128; 6],
+        later: [u128; 6],
         mut paid: [u64; 6],
         emit: &mut impl FnMut([u64; 6]) -> bool,
     ) -> bool {
         if i == 5 {
             if pool[i] >= u128::from(left) {
-                paid[i] += u64::from(left);
+                paid[i] += left;
                 return emit(paid);
             }
             return false;
         }
-        for n in 0..=pool[i].min(u128::from(left)) as u32 {
-            paid[i] += u64::from(n);
-            if visit(i + 1, left - n, pool, paid, emit) {
+        let first = u128::from(left).saturating_sub(later[i]) as u64;
+        for amount in first..=pool[i].min(u128::from(left)) as u64 {
+            paid[i] += amount;
+            if visit(i + 1, left - amount, pool, later, paid, emit) {
                 return true;
             }
-            paid[i] -= u64::from(n);
+            paid[i] -= amount;
         }
         false
+    }
+    let remaining = std::array::from_fn(|i| pool[i] - u128::from(colored[i]));
+    let mut later = [0u128; 6];
+    for i in (0..5).rev() {
+        later[i] = later[i + 1].saturating_add(remaining[i + 1]);
     }
     visit(
         0,
         generic,
-        std::array::from_fn(|i| pool[i] - u128::from(colored[i])),
+        remaining,
+        later,
         colored.map(u64::from),
         &mut emit,
     )
@@ -850,7 +867,7 @@ fn funding_cost_payments(
     snow: u32,
     reductions: Option<&power_up::ActivationCostReductions>,
     wait_for_sacrifice: bool,
-    payment_cost: impl Fn(ManaCost) -> ManaCost,
+    payment_cost: impl Fn(ManaCost) -> cast_origins::PaymentRequirements,
     mut emit: impl FnMut([u64; 6], Option<ManaCost>),
 ) {
     let mut seen = std::collections::HashSet::new();
@@ -862,19 +879,19 @@ fn funding_cost_payments(
                     .flatten()
             {
                 let adjusted = payment_cost(equivalent);
-                if wait_for_sacrifice && snow == 0 && adjusted == ManaCost::ZERO {
+                if wait_for_sacrifice && snow == 0 && equivalent == ManaCost::ZERO {
                     continue;
                 }
                 if wait_for_sacrifice
                     || snow != 0
-                    || !payable(pool, adjusted.colored, adjusted.generic)
+                    || !payable(pool, adjusted.required, adjusted.generic)
                 {
                     // A deferred activation locks its symbols, but spending
                     // permissions are evaluated again in the world that pays.
                     emit([0; 6], Some(equivalent));
                     continue;
                 }
-                funding_payments(pool, adjusted.colored, adjusted.generic, |payment| {
+                funding_payments(pool, adjusted.required, adjusted.generic, |payment| {
                     if (cost.alternatives.is_empty() && reductions.is_none())
                         || seen.insert(payment)
                     {
@@ -1269,6 +1286,15 @@ impl<'g> FundingState<'g> {
 
     fn set_purpose(&mut self, purpose: mana_lots::Purpose) {
         self.purpose = purpose;
+        if self.inheritance_possible
+            && let mana_lots::Purpose::Spell(spell) = purpose
+            && let Some(card) = spell.library_departure
+        {
+            let owner = self.game.state.objects[card as usize].owner;
+            if self.game.top_library_card(owner) == Some(card) {
+                self.hidden_library_tops |= 1 << owner.index();
+            }
+        }
         let needs_convoke_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if convoke::potential(self, spell.card, spell.cast_from_exile));
         self.convoke |= needs_convoke_resources;
         let needs_improvise_resources = matches!(purpose, mana_lots::Purpose::Spell(spell) if improvise::potential(self, spell.card));
@@ -1802,6 +1828,7 @@ impl<'g> FundingState<'g> {
                 }),
             game,
             inheritance_possible,
+            hidden_library_tops: 0,
             convoke,
             activation_tap_payment,
             power_sensitive: power_sensitive || color_count_sensitive,
@@ -2849,7 +2876,7 @@ impl<'g> FundingState<'g> {
                         0,
                         None,
                         wait_for_sacrifice,
-                        |cost| cost,
+                        |cost| cast_origins::PaymentRequirements::new(cost.colored, cost.generic),
                         |payment, deferred| {
                             if deferred_only.is_some_and(|only| only != deferred.is_some()) {
                                 return;
@@ -2953,7 +2980,7 @@ impl<'g> FundingState<'g> {
                         0,
                         None,
                         false,
-                        |cost| cost,
+                        |cost| cast_origins::PaymentRequirements::new(cost.colored, cost.generic),
                         |payment, deferred| {
                             if deferred_only.is_some_and(|only| only != deferred.is_some()) {
                                 return;
@@ -3211,6 +3238,7 @@ impl<'g> FundingState<'g> {
                             ),
                             foreign_stash: false,
                             cast_from_hand: false,
+                            library_departure: None,
                             cast_from_exile: false,
                             opposing_ice_exile: false,
                             cast_from_own_graveyard: false,
@@ -4301,6 +4329,7 @@ impl<'g> FundingState<'g> {
             mana: key_mana,
             lots: key_lots,
             life: self.life,
+            hidden_library_tops: self.hidden_library_tops,
             payment_libraries: self.life_replacement_possible.then(|| {
                 [Player::P0, Player::P1].map(|player| {
                     self.game.state.players[player.index()]
@@ -5097,9 +5126,7 @@ impl<'g> FundingState<'g> {
                 && !payable(
                     upper,
                     adjusted.required,
-                    adjusted
-                        .generic
-                        .saturating_sub(u32::try_from(contribution_upper).unwrap_or(u32::MAX)),
+                    adjusted.generic.saturating_sub(contribution_upper),
                 ))
     }
     /// A flexible producer can contribute to several individual color bounds,
@@ -5174,6 +5201,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
                                         | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                                         | StaticAbilityFragment::SpendAnyColorForCreatureActivations
+                                        | StaticAbilityFragment::SpendManaAsAnyColor
                                 ) || fragment.controlled_subtype_mana_template(card, true).is_some()
                             })
                 })
@@ -5428,12 +5456,13 @@ impl<'g> FundingState<'g> {
         {
             return true;
         }
-        if matches!(self.purpose, mana_lots::Purpose::Activation(_))
-            && goal.required[..5] != [0; 5]
-            && self
-                .static_sources()
-                .iter()
-                .any(|&id| self.object(id).card.has_activation_mana_flexibility())
+        if goal.required[..5] != [0; 5]
+            && (cast_origins::spends_mana_as_any_color(self, goal.actor)
+                || (matches!(self.purpose, mana_lots::Purpose::Activation(_))
+                    && self
+                        .static_sources()
+                        .iter()
+                        .any(|&id| self.object(id).card.has_activation_mana_flexibility())))
         {
             return true;
         }
@@ -5645,6 +5674,21 @@ impl<'g> FundingState<'g> {
             .map(|o| u128::from(o.card.fixed_mana_value()))
             .sum()
     }
+    fn visit_available_payments(
+        &self,
+        goal: &FundingGoal,
+        emit: impl FnMut([u64; 6]) -> bool,
+    ) -> bool {
+        let purpose = self.live_mana_purpose();
+        let adjusted = cast_origins::payment_goal(self, goal, purpose);
+        visit_funding_payments(
+            mana_lots::available(self.mana, &self.lots, purpose),
+            adjusted.required,
+            adjusted.generic,
+            emit,
+        )
+    }
+
     pub(super) fn live_mana_purpose(&self) -> mana_lots::Purpose {
         self.purpose.with_live_characteristics(self, self.actor)
     }
@@ -6531,10 +6575,11 @@ impl Game {
             return None;
         }
         let goal = self.funding_goal(a);
-        let goal = cast_origins::payment_goal(self, &goal, self.purpose_for_item(&a.item));
+        let adjusted = cast_origins::payment_goal(self, &goal, self.purpose_for_item(&a.item));
         Some(PaymentRequestView {
-            required: goal.required,
-            generic: goal.generic,
+            required: adjusted.required,
+            generic: adjusted.generic.min(u64::from(u32::MAX)) as u32,
+            additional_generic: adjusted.generic.saturating_sub(u64::from(u32::MAX)),
             counters: a.counter_payment.clone(),
             production: a.production,
         })
@@ -7528,11 +7573,16 @@ impl Game {
             let request = self.state.combat_payment.as_ref()?;
             let available = self.available_mana(request.player, mana_lots::Purpose::Other);
             return (self.enlist_payable_in(self, request.player)
-                && payable(available.map(u128::from), [0; 6], request.generic))
+                && payable(
+                    available.map(u128::from),
+                    [0; 6],
+                    u64::from(request.generic),
+                ))
             .then_some(ManaPaymentDomain {
                 available,
                 required: [0; 6],
                 generic: request.generic,
+                additional_generic: 0,
                 snow: None,
                 snow_as_any_color: None,
             });
@@ -7566,7 +7616,7 @@ impl Game {
         let purpose = self.purpose_for_item(&a.item);
         let pool = self.available_mana(a.item.controller, purpose);
         let snow = self.funding_goal(a).snow_cost();
-        let (required, generic) = if let Some(frame) = &a.convoke {
+        let adjusted = if let Some(frame) = &a.convoke {
             if matches!(a.item.kind, StackKind::ActivatedAbility { .. }) {
                 let goal = self.funding_goal(a);
                 if !goal.activation_life_payable(self) || !goal.source_sacrifice_payable(self) {
@@ -7617,6 +7667,7 @@ impl Game {
             )
         };
         let lots = self.mana_lots(a.item.controller);
+        let cast_origins::PaymentRequirements { required, generic } = adjusted;
         (mana_requirements_payable(
             self,
             a.item.controller,
@@ -7629,7 +7680,8 @@ impl Game {
         .then(|| ManaPaymentDomain {
             available: pool,
             required,
-            generic,
+            generic: generic.min(u64::from(u32::MAX)) as u32,
+            additional_generic: generic.saturating_sub(u64::from(u32::MAX)),
             snow: (snow != 0).then(|| SnowPaymentConstraint {
                 required: snow,
                 available: mana_lots::available_snow(lots, purpose)
@@ -8193,16 +8245,11 @@ impl Game {
         let mut state = FundingState::from_game(self, &goal);
         state.set_purpose(mana_lots::Purpose::face_up(self, request.object));
         if !manifest::face_up_prohibited(self, request.object)
-            && visit_funding_payments(
-                mana_lots::available(state.mana, &state.lots, state.live_mana_purpose()),
-                goal.required,
-                goal.generic,
-                |payment| {
-                    emit(Action::PayFaceUp {
-                        payment: concrete_payment(payment),
-                    })
-                },
-            )
+            && state.visit_available_payments(&goal, |payment| {
+                emit(Action::PayFaceUp {
+                    payment: concrete_payment(payment),
+                })
+            })
         {
             return true;
         }
@@ -8236,16 +8283,11 @@ impl Game {
         let goal = request.goal();
         let mut world = FundingState::from_game(self, &goal);
         world.set_purpose(mana_lots::Purpose::UnlockDoor);
-        if visit_funding_payments(
-            mana_lots::available(world.mana, &world.lots, world.live_mana_purpose()),
-            goal.required,
-            goal.generic,
-            |payment| {
-                emit(Action::PayRoomUnlock {
-                    payment: concrete_payment(payment),
-                })
-            },
-        ) {
+        if world.visit_available_payments(&goal, |payment| {
+            emit(Action::PayRoomUnlock {
+                payment: concrete_payment(payment),
+            })
+        }) {
             return true;
         }
         world.visit_distinct_actions(
@@ -8277,19 +8319,14 @@ impl Game {
         }
         let goal = request.goal();
         let state = FundingState::from_game(self, &goal);
-        if visit_funding_payments(
-            mana_lots::available(state.mana, &state.lots, state.live_mana_purpose()),
-            goal.required,
-            goal.generic,
-            |payment| {
-                let payment = concrete_payment(payment);
-                emit(if request.foretell {
-                    Action::PayForetell { payment }
-                } else {
-                    Action::PayPlot { payment }
-                })
-            },
-        ) {
+        if state.visit_available_payments(&goal, |payment| {
+            let payment = concrete_payment(payment);
+            emit(if request.foretell {
+                Action::PayForetell { payment }
+            } else {
+                Action::PayPlot { payment }
+            })
+        }) {
             return true;
         }
         state.visit_distinct_actions(
@@ -8375,16 +8412,11 @@ impl Game {
         if request.route_selected() && can_pay_life && self.resolution_objects_ready(request) {
             for goal in costs().map(goal_for) {
                 let state = FundingState::from_game(self, &goal);
-                if visit_funding_payments(
-                    mana_lots::available(state.mana, &state.lots, state.live_mana_purpose()),
-                    goal.required,
-                    goal.generic,
-                    |payment| {
-                        emit(Action::PayResolutionMana {
-                            payment: concrete_payment(payment),
-                        })
-                    },
-                ) {
+                if state.visit_available_payments(&goal, |payment| {
+                    emit(Action::PayResolutionMana {
+                        payment: concrete_payment(payment),
+                    })
+                }) {
                     return true;
                 }
             }
@@ -8396,6 +8428,18 @@ impl Game {
                 .available_mana(player, mana_lots::Purpose::Other)
                 .map(u128::from);
             let remaining = request.remaining_mana();
+            let payable = |generic, masks: &[u64; 32]| {
+                convoke::payable_in(
+                    self,
+                    player,
+                    mana_lots::Purpose::Other,
+                    pool,
+                    self.mana_lots(player),
+                    remaining.colored,
+                    generic,
+                    masks,
+                )
+            };
             if let Some(selected) = &waterbend.selected {
                 if remaining.generic == 0 || selected.len() as u64 == payment.cap() {
                     return false;
@@ -8416,7 +8460,7 @@ impl Game {
                         &excluded,
                         excluded.len(),
                     );
-                    if convoke::payable(pool, remaining.colored, remaining.generic - 1, &masks)
+                    if payable(remaining.generic - 1, &masks)
                         && emit(Action::ChooseWaterbender { object })
                     {
                         return true;
@@ -8427,10 +8471,7 @@ impl Game {
             }
             let mut masks = [0; 32];
             payment.add_exclusive_masks(self, player, &mut masks, (false, false), &[], 0);
-            if masks[0] != 0
-                && convoke::payable(pool, remaining.colored, remaining.generic, &masks)
-                && emit(Action::BeginWaterbend)
-            {
+            if masks[0] != 0 && payable(remaining.generic, &masks) && emit(Action::BeginWaterbend) {
                 return true;
             }
         }
@@ -9080,7 +9121,7 @@ impl Game {
             && visit_funding_payments(
                 mana_lots::available(state.mana, &state.lots, state.live_mana_purpose()),
                 goal.required,
-                goal.generic,
+                u64::from(goal.generic),
                 |mana| emit(payment.payment_action(concrete_payment(mana))),
             )
         {

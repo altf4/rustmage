@@ -1451,9 +1451,11 @@ struct TargetSourceCharacteristics<'a> {
     reference: ObjectRef,
     snapshot: Option<&'a DamageFacts>,
     target_lki: Option<SourceTargetLki>,
+    source_name_lki: Option<&'static str>,
     attachment: Option<ObjectRef>,
     attachment_event_recipient: Option<ObjectRef>,
     spell: Option<Card>,
+    choosing_cast_targets: bool,
     source_quantities: Option<&'a SourceQuantityView>,
     source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
@@ -1470,9 +1472,11 @@ impl<'a> TargetSourceCharacteristics<'a> {
             reference,
             snapshot: None,
             target_lki: None,
+            source_name_lki: None,
             attachment: None,
             attachment_event_recipient: None,
             spell: Some(definition),
+            choosing_cast_targets: true,
             source_quantities: None,
             source_counters: None,
             event_object: None,
@@ -1483,6 +1487,13 @@ impl<'a> TargetSourceCharacteristics<'a> {
             acquired_link_cohort: None,
         }
     }
+    fn initial_selection(item: &'a SpellView) -> Self {
+        Self {
+            choosing_cast_targets: item.kind == StackKind::Spell,
+            ..Self::from_item(item)
+        }
+    }
+
     fn from_item(item: &'a SpellView) -> Self {
         let source = item
             .source
@@ -1492,12 +1503,14 @@ impl<'a> TargetSourceCharacteristics<'a> {
             reference: source.object,
             snapshot: Some(&source.facts),
             target_lki: source.target_lki,
+            source_name_lki: item.source_name_lki(),
             attachment: item.source_attachment,
             attachment_event_recipient: item
                 .attachment_trigger
                 .as_ref()
                 .map(|event| event.recipient),
             spell: (item.kind == StackKind::Spell).then_some(source.card),
+            choosing_cast_targets: false,
             source_quantities: item.source_quantity_lki.as_deref(),
             source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
             event_object: item.event_object.as_deref(),
@@ -1956,7 +1969,7 @@ impl Game {
             plan,
             item.controller,
             item.target_source(),
-            Some(TargetSourceCharacteristics::from_item(item)),
+            Some(TargetSourceCharacteristics::initial_selection(item)),
         )
     }
     fn targets_available_with(
@@ -2328,8 +2341,9 @@ impl Game {
                     kinds: before.kinds,
                     creature_types: before.granted_subtypes.creature_type_set(before.card),
                 });
-                item.target_types_lki
-                    .get_or_insert_with(|| Box::new(Vec::new()))
+                item.targeting_lki
+                    .get_or_insert_default()
+                    .target_types
                     .push((before.reference, facts));
             }
             if let Some(event) = &mut item.copy_event {
@@ -3232,6 +3246,37 @@ impl Game {
             })
         }
     }
+    fn target_source_name<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        source: ObjectRef,
+        qualification: Option<TargetSourceCharacteristics<'_>>,
+    ) -> &'static str {
+        let qualification = self.target_source_context(source, qualification);
+        let source = qualification.map_or(source, |q| q.reference);
+        let current = self.state.objects.get(source.card as usize).is_some()
+            && world.reference(source.card) == source;
+        if let Some(definition) = qualification.and_then(|q| q.spell) {
+            if current
+                && world.object(source.card).zone == Zone::Stack
+                && self.effective_spell_card(source.card) == definition
+            {
+                world.name(source.card)
+            } else {
+                definition.name()
+            }
+        } else if current && world.object(source.card).zone != Zone::PhasedOut {
+            world.name(source.card)
+        } else {
+            qualification
+                .and_then(|q| {
+                    q.source_name_lki
+                        .or_else(|| q.snapshot.map(|snapshot| snapshot.name))
+                })
+                .unwrap_or_default()
+        }
+    }
+
     fn target_matches_in_world<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
@@ -3701,6 +3746,11 @@ impl Game {
                             || self.state.blocking.contains(&id)
                     }
                     TargetPredicate::Untapped => object.zone == Zone::Battlefield && !object.tapped,
+                    TargetPredicate::TappedAsCastTarget => {
+                        !qualification.is_some_and(|source| source.choosing_cast_targets)
+                            || (object.zone == Zone::Battlefield && object.tapped)
+                    }
+
                     TargetPredicate::FaceDown => {
                         object.zone == Zone::Battlefield && self.is_face_down(world.reference(id))
                     }
@@ -3777,9 +3827,13 @@ impl Game {
                 // CR 702.16k uses the spell or ability controller when targeting.
                 allowed
                     && !self.player_protected_from_everything(player)
-                    && (player == controller
-                        || (!self.player_has_hexproof(player)
-                            && ability_world::player_protection_source(world, player).is_none()))
+                    && (player == controller || !self.player_has_hexproof(player))
+                    && !ability_world::player_protected_from_source(
+                        world,
+                        player,
+                        controller,
+                        || self.target_source_name(world, source, qualification),
+                    )
             }
             Target::Stack(id) => self.stack_items_for_targets().any(|item| {
                 item.id == id && self.stack_target_rule_matches(rule, item, controller)
@@ -3947,10 +4001,37 @@ impl Game {
         &self,
         item: &SpellView,
         rule: TargetRule,
+        emit: impl FnMut(Target) -> bool,
+    ) -> bool {
+        self.visit_qualified_item_targets(
+            item,
+            rule,
+            TargetSourceCharacteristics::initial_selection(item),
+            emit,
+        )
+    }
+    pub(super) fn visit_retarget_candidates(
+        &self,
+        item: &SpellView,
+        rule: TargetRule,
+        emit: impl FnMut(Target) -> bool,
+    ) -> bool {
+        self.visit_qualified_item_targets(
+            item,
+            rule,
+            TargetSourceCharacteristics::from_item(item),
+            emit,
+        )
+    }
+    fn visit_qualified_item_targets(
+        &self,
+        item: &SpellView,
+        rule: TargetRule,
+        qualification: TargetSourceCharacteristics<'_>,
         mut emit: impl FnMut(Target) -> bool,
     ) -> bool {
         let source = item.target_source();
-        let qualification = Some(TargetSourceCharacteristics::from_item(item));
+        let qualification = Some(qualification);
         let filter = |target| {
             target != Target::Stack(item.id)
                 && self.paid_cost_target_matches(item, target)
@@ -4198,7 +4279,7 @@ impl Game {
             acquired_link_cohort: None,
             self_granted_activation: None,
             target_controller_lki: None,
-            target_types_lki: None,
+            targeting_lki: None,
             target_type_slots: None,
             reflexive_subject: None,
             crew: None,
@@ -5104,7 +5185,7 @@ impl Game {
                                     state
                                         .paid_exile_allowances
                                         .iter()
-                                        .any(|g| g.id == allowance)
+                                        .any(|grant| grant.view.id == allowance)
                                 }) {
                                     self.use_exile_allowance(allowance, player);
                                 }

@@ -223,7 +223,7 @@ def suite_results(names, output):
     return tests, complete
 
 
-def run_suite(command, *, env, log, timeout, test_timeout):
+def run_suite(command, *, env, log, timeout, test_timeout, case_timeouts=None):
     """Bound the suite and the unfinished case reported by serial libtest.
 
     libtest flushes `test NAME ... ` before entering each case. A single process
@@ -231,6 +231,7 @@ def run_suite(command, *, env, log, timeout, test_timeout):
     """
     started = time.monotonic()
     members_before = group_members()
+    case_timeouts = case_timeouts or {}
     active = None
     active_since = started
     timed_out_case = None
@@ -251,7 +252,8 @@ def run_suite(command, *, env, log, timeout, test_timeout):
                         current = last[1]
                 if current != active:
                     active, active_since = current, now
-                if now-started >= timeout or (active and now-active_since >= test_timeout):
+                case_timeout = case_timeouts.get(active, test_timeout)
+                if now-started >= timeout or (active and now-active_since >= case_timeout):
                     timed_out = True
                     timed_out_case = active
                     timeout_scope = 'suite' if now-started >= timeout else 'case'
@@ -362,6 +364,8 @@ def main():
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--compile-timeout', type=float, default=1800)
     parser.add_argument('--test-timeout', type=float, default=45)
+    parser.add_argument('--case-timeout', metavar=('TEST', 'SECONDS'), nargs=2,
+                        action='append', default=[], help='override a named native test deadline')
     parser.add_argument('--suite-timeout', type=float, default=240)
     parser.add_argument('--test-target', help='select original test targets by name or glob, or name a complete suite exactly')
     parser.add_argument('--filter', default='', help='execute matching cases in selected targets')
@@ -370,7 +374,14 @@ def main():
     parser.add_argument('--batch-size', type=int, default=32,
                         help='targets per compile when retiring binaries (default: 32)')
     args = parser.parse_args()
-    if any(not math.isfinite(v) or v <= 0 for v in (args.compile_timeout, args.test_timeout, args.suite_timeout)):
+    try:
+        case_timeouts = {name: float(seconds) for name, seconds in args.case_timeout}
+    except ValueError:
+        parser.error('--case-timeout requires a numeric duration')
+    if len(case_timeouts) != len(args.case_timeout) or '' in case_timeouts:
+        parser.error('--case-timeout requires distinct nonempty test names')
+    timeouts = [args.compile_timeout, args.test_timeout, args.suite_timeout, *case_timeouts.values()]
+    if any(not math.isfinite(v) or v <= 0 for v in timeouts):
         parser.error('timeouts must be positive')
     if args.batch_size < 1:
         parser.error('--batch-size must be positive')
@@ -467,7 +478,7 @@ def main():
                     execution = run_suite(
                         [str(binary), *case_args, '--include-ignored', '--test-threads=1'],
                         env=env, log=args.report.with_name(f'native-execution-{len(result["binaries"])}.log'),
-                        timeout=remaining, test_timeout=args.test_timeout)
+                        timeout=remaining, test_timeout=args.test_timeout, case_timeouts=case_timeouts)
                     output = Path(execution['log']).read_text()
                     tests, accounted = suite_results(names, output)
                     for test in tests:
@@ -480,8 +491,9 @@ def main():
                             result['budget_exceeded'] = True
                             print(f'Native suite execution budget exhausted ({args.suite_timeout:g}s)', flush=True)
                         elif execution.get('timeout_scope') == 'case':
-                            print(f"Native case deadline exceeded ({args.test_timeout:g}s): "
-                                  f"{execution['timed_out_case']}", flush=True)
+                            case = execution['timed_out_case']
+                            timeout = case_timeouts.get(case, args.test_timeout)
+                            print(f'Native case deadline exceeded ({timeout:g}s): {case}', flush=True)
                         print(output[-12000:], flush=True)
                         break
                 if not complete:

@@ -327,7 +327,14 @@ fn failed_cast_restores_the_exact_top_and_preserves_its_public_announcement() {
     game.finish_cast_rollback(false);
     assert_eq!(game.snapshot(), expected.snapshot());
     assert_eq!(visible_top(&game, Player::P0), Some(original));
-    assert_eq!(visible_top(&game, Player::P1), Some(original));
+    assert_eq!(
+        visible_top(&game, Player::P1),
+        Some(RevealedLibraryCard::FACE_ONLY)
+    );
+    assert_eq!(
+        game.observe(Player::P1).known_library_top[0].unwrap().card,
+        game.object_view(top).card
+    );
     reject(&mut game, announce(next, CastFace::Normal));
     assert!(game.legal_actions().contains(&action));
 }

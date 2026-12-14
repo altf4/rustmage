@@ -2019,9 +2019,11 @@ impl FundingState<'_> {
         if rest.is_empty() {
             return true;
         }
-        let (required, generic) =
+        let adjusted =
             cast_origins::payment_requirements(self, c.actor, purpose, cost.colored, cost.generic);
-        if payable(pool, required, generic) && self.complete_cost_rows(later, rest) {
+        if payable(pool, adjusted.required, adjusted.generic)
+            && self.complete_cost_rows(later, rest)
+        {
             return true;
         }
         for resource in &self.resources {
@@ -2709,7 +2711,7 @@ impl FundingState<'_> {
             if !later.delve_selected
                 && !self.purpose.treasure_only()
                 && self.lots.is_empty()
-                && payable(self.mana, cost.colored, cost.generic)
+                && payable(self.mana, cost.colored, u64::from(cost.generic))
             {
                 return true;
             }

@@ -1290,7 +1290,16 @@ fn dark_confidants_upkeep_reveals_and_moves_the_top_card_without_drawing() {
         settle_triggers(&mut game);
         let observed = game.observe(player.other());
         let reveal = observed.last_library_reveal.unwrap();
-        assert_eq!(reveal.revealed.object, exact);
+        assert_eq!(reveal.revealed.object, RevealedLibraryCard::FACE_ONLY);
+        assert_eq!(reveal.revealed.card, game.object_view(top).card);
+        assert_eq!(
+            game.observe(player)
+                .last_library_reveal
+                .unwrap()
+                .revealed
+                .object,
+            exact
+        );
         assert_eq!(reveal.source, game.object_ref(source));
         assert!(reveal.drawn.is_none());
         assert!(observed.known_hand.contains(&game.object_ref(top)));

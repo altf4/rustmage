@@ -259,6 +259,8 @@ pub enum StaticAbilityFragment {
     GraveyardPermanentEntryProhibited,
     /// Nonland permanent cards from a graveyard or library cannot enter directly.
     NonlandEntryFromGraveyardOrLibraryProhibited,
+    /// Exile an entering nontoken creature unless this exact object was cast.
+    ExileUncastCreatureEntries,
     CastFromGraveyardOrLibraryProhibited,
     /// Noncreature spells may not be cast from either named public zone.
     NoncreatureGraveyardOrExileCastsProhibited,
@@ -295,6 +297,8 @@ pub enum StaticAbilityFragment {
     BorrowAllGraveyardLandActivations,
     /// Gain the activated abilities of controlled creatures with no name in common.
     InheritControlledCreatureActivations,
+    /// Gain the activations of your revealed library top if it has this subtype.
+    InheritLibraryTopActivations(&'static str),
     /// Other controlled planeswalkers gain each currently effective loyalty ability of this source.
     GrantOtherPlaneswalkersSourceLoyaltyAbilities,
     /// Gain opposing creatures' activations and spend mana as any color on those instances.
@@ -316,6 +320,8 @@ pub enum StaticAbilityFragment {
     AttachedCreaturePreventsSourceAttack,
     /// Creatures attack the attached creature’s controller each combat if able.
     RequireAttacksAgainstAttachedController,
+    /// The exact attached creature attacks each combat if able.
+    AttachedCreatureAttacksEachCombat,
     /// Controlled creatures with greater toughness assign combat damage using toughness.
     ControlledCombatDamageByGreaterToughness,
     /// Controlled attackers may assign their combat damage as though unblocked.
@@ -418,6 +424,7 @@ pub enum StaticAbilityFragment {
         ability: u16,
     },
     LookAtLibraryTop,
+    RevealLibraryTop,
     LookAtLibraryTopIf(StatValue),
     /// Nonland cards on top of this controller's library may be plotted, including for their mana cost.
     PlotFromLibraryTop,
@@ -490,6 +497,8 @@ pub enum StaticAbilityFragment {
         life: u32,
     },
     SpendAnyManaForCreatures,
+    /// Spend mana as though it were any color for all payments.
+    SpendManaAsAnyColor,
     /// Spend any mana as a color when casting a spell with this effective subtype.
     SpendAnyColorForSpellSubtype(&'static str),
     /// Actual mana can meet WUBRG requirements of controlled creatures' activations.
@@ -676,6 +685,8 @@ pub enum StaticAbilityFragment {
     SourcePlaneswalkerAttackLimit,
     /// Its controller may activate loyalty abilities of this permanent twice each turn.
     SourceLoyaltyTwice,
+    /// Its controller may activate this permanent's loyalty abilities at instant speed.
+    SourceLoyaltyAtInstantSpeed,
     /// Effective on this exact permanent from its most recent entry until the end of that turn.
     SourceEntryTurnLoyaltyAtInstantSpeed,
     ControlledSubtypeKeywords {
@@ -720,12 +731,19 @@ pub enum StaticAbilityFragment {
     OpponentsVentureOncePerTurn,
     AdditionalOwnedDungeonRoomTrigger,
     PlayerProtectionFromOpponents,
+    /// The current controller has protection from this exact source's selected card name.
+    PlayerProtectionFromChosenName,
     /// This permanent has protection from sources with the specified effective subtype.
     ProtectionFromSubtype(&'static str),
     /// The source must also be a creature at the relevant rules event.
     ProtectionFromCreatureSubtype(&'static str),
     /// Grant a separate instance to the exact enchanted or equipped permanent.
     AttachmentProtectionFromSubtype(&'static str),
+    /// Other controlled permanents of this subtype have protection from the source subtype.
+    OtherControlledSubtypeProtection {
+        subtype: &'static str,
+        from: &'static str,
+    },
     ActivateControlledCreaturesAsHaste,
     PlayerHexproofIfSourceCounter {
         kind: CounterKind,
@@ -1245,6 +1263,8 @@ pub enum StaticAbilityFragment {
     AttacksEachCombat,
     BlocksEachCombat,
     ControlledSubtypeAttacksEachCombat(&'static str),
+    /// Creatures controlled by this permanent's controller attack each combat if able.
+    ControlledCreaturesAttackEachCombat,
     /// Flying creatures cannot attack this controller or block their creatures.
     FlyingCombatRestriction,
     /// Creatures enchanted by an Aura you control cannot attack you or your planeswalkers.

@@ -11,6 +11,9 @@ pub struct ManaPaymentDomain {
     pub available: Mana,
     pub required: Mana,
     pub generic: u32,
+    /// Generic-equivalent mana beyond the ordinary single-component range.
+    #[serde(skip_serializing_if = "mana_lots::is_zero")]
+    pub additional_generic: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub snow: Option<SnowPaymentConstraint>,
     /// Available snow-produced mana of each actual type, usable as any color.
@@ -45,7 +48,7 @@ impl ManaPaymentDomain {
             .zip(self.required)
             .map(|(p, r)| u64::from(p - r))
             .sum::<u64>()
-            == u64::from(self.generic)
+            == self.generic_total()
             && self.snow.is_none_or(|snow| {
                 payment
                     .into_iter()
@@ -56,8 +59,12 @@ impl ManaPaymentDomain {
                     >= u64::from(snow.required)
             })
     }
+    pub fn generic_total(&self) -> u64 {
+        u64::from(self.generic) + self.additional_generic
+    }
+
     fn total_cost(&self) -> u64 {
-        self.required.into_iter().map(u64::from).sum::<u64>() + u64::from(self.generic)
+        self.required.into_iter().map(u64::from).sum::<u64>() + self.generic_total()
     }
     /// Exhaustive for spaces up to 64 points, bounded for larger numeric spaces.
     pub(super) fn representatives(&self, mut emit: impl FnMut(Mana)) {
@@ -68,20 +75,20 @@ impl ManaPaymentDomain {
         fn visit(
             d: &ManaPaymentDomain,
             i: usize,
-            left: u32,
+            left: u64,
             snow_left: u32,
             mut paid: Mana,
             count: &mut usize,
             emit: &mut impl FnMut(Mana),
         ) {
-            if *count == 64 || snow_left > left {
+            if *count == 64 || u64::from(snow_left) > left {
                 return;
             }
             if i == 5 {
-                if d.available[i] - d.required[i] >= left
-                    && left.min(d.snow.map_or(0, |snow| snow.available[i])) >= snow_left
+                if u64::from(d.available[i] - d.required[i]) >= left
+                    && (left as u32).min(d.snow.map_or(0, |snow| snow.available[i])) >= snow_left
                 {
-                    paid[i] += left;
+                    paid[i] += left as u32;
                     *count += 1;
                     emit(paid);
                 }
@@ -103,18 +110,20 @@ impl ManaPaymentDomain {
             if minimum_snow > snow_here {
                 return;
             }
-            let minimum =
-                (u64::from(left).saturating_sub(remaining_capacity) as u32).max(minimum_snow);
-            let maximum = spare
+            let minimum = left
+                .saturating_sub(remaining_capacity)
+                .max(u64::from(minimum_snow));
+            let maximum = u64::from(spare)
                 .min(left)
-                .min(left.saturating_sub(snow_left.saturating_sub(snow_here)));
-            for n in minimum..=maximum {
-                paid[i] = d.required[i] + n;
+                .min(left.saturating_sub(u64::from(snow_left.saturating_sub(snow_here))));
+            for amount in minimum..=maximum {
+                let mana = amount as u32;
+                paid[i] = d.required[i] + mana;
                 visit(
                     d,
                     i + 1,
-                    left - n,
-                    snow_left.saturating_sub(n.min(snow_here)),
+                    left - amount,
+                    snow_left.saturating_sub(mana.min(snow_here)),
                     paid,
                     count,
                     emit,
@@ -130,7 +139,7 @@ impl ManaPaymentDomain {
         visit(
             self,
             0,
-            self.generic,
+            self.generic_total(),
             self.snow.map_or(0, |snow| snow.required),
             self.required,
             &mut 0,

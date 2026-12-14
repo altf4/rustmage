@@ -274,8 +274,17 @@ fn empty_library_does_not_draw_and_a_prevented_move_keeps_the_top_public() {
     assert_eq!(game.state.players[opponent.index()].life, 20);
     assert_eq!(game.object_ref(foreign), top);
     assert_eq!(game.object_view(foreign).zone, Zone::Library);
+    assert_eq!(game.visible_library_top(player, opponent), Some(top));
+    let seen = game.observe(player).known_library_top[opponent.index()].unwrap();
     assert_eq!(
-        game.observe(player).known_library_top[opponent.index()]
+        (seen.object, seen.card),
+        (
+            RevealedLibraryCard::FACE_ONLY,
+            game.object_view(foreign).card
+        )
+    );
+    assert_eq!(
+        game.observe(opponent).known_library_top[opponent.index()]
             .unwrap()
             .object,
         top

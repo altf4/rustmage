@@ -254,13 +254,16 @@ impl Game {
         entry: MeldEntry,
         destination: Zone,
         companion_first: bool,
+        library_insertion: Option<usize>,
     ) -> [ObjectRef; 2] {
         let companion = self.object_view(entry.companion.card);
         assert_eq!(companion.reference, entry.companion);
         assert_eq!(companion.zone, Zone::Outside);
+        let mut plan = zone_replacements::Plan::unreplaced(destination);
+        plan.library_index = library_insertion.map(|index| index + usize::from(companion_first));
         let event = self.commit_planned_zone_move(
             companion,
-            zone_replacements::Plan::unreplaced(destination),
+            plan,
             false,
             Counters::default(),
             EntryIdentity::default(),
@@ -272,11 +275,6 @@ impl Game {
         } else {
             [permanent, event.after]
         };
-        if destination == Zone::Library && !companion_first {
-            let library = &mut self.state.players[event.before.owner.index()].library;
-            let len = library.len();
-            library.swap(len - 2, len - 1);
-        }
         if matches!(destination, Zone::Graveyard | Zone::Exile) {
             self.state
                 .roles

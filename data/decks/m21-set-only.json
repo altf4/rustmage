@@ -1,0 +1,703 @@
+{
+  "decks": [
+    {
+      "id": "five_color_shrines",
+      "name": "Five-color Shrines and Radha land value",
+      "cards": [
+        {
+          "name": "Sanctum of Stone Fangs",
+          "oracle_id": "a1d8fcb9-26b2-4d09-9db7-e644294749f8",
+          "count": 4
+        },
+        {
+          "name": "Sanctum of Calm Waters",
+          "oracle_id": "1cd1e3a8-e09d-4b61-8244-92b317132d6a",
+          "count": 3
+        },
+        {
+          "name": "Sanctum of Fruitful Harvest",
+          "oracle_id": "132859dd-de66-45c6-8af4-ab5e202a17b0",
+          "count": 3
+        },
+        {
+          "name": "Sanctum of Shattered Heights",
+          "oracle_id": "5e39d311-efb5-4f51-82cd-e8079e32907a",
+          "count": 2
+        },
+        {
+          "name": "Sanctum of Tranquil Light",
+          "oracle_id": "1818b0b1-0104-4673-9be8-acfc773ef87d",
+          "count": 2
+        },
+        {
+          "name": "Sanctum of All",
+          "oracle_id": "63f60dfc-2bc4-411f-ae53-504156fe0102",
+          "count": 2
+        },
+        {
+          "name": "Cultivate",
+          "oracle_id": "8b755881-a72d-4e21-a369-d2924eb4585a",
+          "count": 4
+        },
+        {
+          "name": "Llanowar Visionary",
+          "oracle_id": "f75ed312-3a23-4624-80c5-03980aa22d0b",
+          "count": 4
+        },
+        {
+          "name": "Prismite",
+          "oracle_id": "feb4fcec-6f3a-4643-9ffb-69d3f5953322",
+          "count": 4
+        },
+        {
+          "name": "Radha, Heart of Keld",
+          "oracle_id": "927fb139-0493-48be-8cc4-2c7d854d6a55",
+          "count": 2
+        },
+        {
+          "name": "Scavenging Ooze",
+          "oracle_id": "1ff25f67-36a7-4cfa-a2b1-2135b5b6fb67",
+          "count": 2
+        },
+        {
+          "name": "Eliminate",
+          "oracle_id": "cf307f81-488c-4df5-8b08-ba46e3e7f3d9",
+          "count": 2
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 7
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 4
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 3
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 2
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 2
+        },
+        {
+          "name": "Fabled Passage",
+          "oracle_id": "0c85b8f7-0bd0-4680-9ec5-d4b110460a54",
+          "count": 4
+        },
+        {
+          "name": "Jungle Hollow",
+          "oracle_id": "6de714e1-446d-4fb9-9e3d-bcd3ec6af9ca",
+          "count": 2
+        },
+        {
+          "name": "Temple of Mystery",
+          "oracle_id": "7e26f0b7-20e6-46d5-8130-d98c14d6aa29",
+          "count": 1
+        },
+        {
+          "name": "Temple of Triumph",
+          "oracle_id": "6f0d94d9-64bb-4175-83bc-301e8f79f54f",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "uw_fliers_control",
+      "name": "White-blue fliers and control",
+      "cards": [
+        {
+          "name": "Watcher of the Spheres",
+          "oracle_id": "d43463d2-4395-4616-acc3-c4f80ebe3242",
+          "count": 4
+        },
+        {
+          "name": "Shacklegeist",
+          "oracle_id": "7a1e4880-9abb-4018-84bd-91b5ec702c51",
+          "count": 4
+        },
+        {
+          "name": "Niambi, Esteemed Speaker",
+          "oracle_id": "91c9dbd8-a8d8-4a4e-8408-3ad92e974d11",
+          "count": 3
+        },
+        {
+          "name": "Roaming Ghostlight",
+          "oracle_id": "0d5eb0b9-9b08-4d26-b141-a9d612a680a6",
+          "count": 3
+        },
+        {
+          "name": "Lofty Denial",
+          "oracle_id": "d799a2c4-628a-45da-b9ca-0337c46e3e14",
+          "count": 3
+        },
+        {
+          "name": "Swift Response",
+          "oracle_id": "5820d760-8ed7-4abf-a959-c06ed86a3730",
+          "count": 3
+        },
+        {
+          "name": "Stormwing Entity",
+          "oracle_id": "ea43fd04-e9fa-42fb-ba20-22dcc21c6c43",
+          "count": 3
+        },
+        {
+          "name": "Frantic Inventory",
+          "oracle_id": "a7865331-4c53-46db-b2d7-7e5cb21b6b9d",
+          "count": 3
+        },
+        {
+          "name": "Barrin, Tolarian Archmage",
+          "oracle_id": "f98f7cb7-90ca-41e7-9f1d-8054931ecf0e",
+          "count": 2
+        },
+        {
+          "name": "Teferi, Master of Time",
+          "oracle_id": "e802fb53-7cf5-46bc-8a0b-f99cf5c20f74",
+          "count": 2
+        },
+        {
+          "name": "Baneslayer Angel",
+          "oracle_id": "0e11792b-7fe5-4208-aa0b-e5d09b2b65fe",
+          "count": 2
+        },
+        {
+          "name": "Opt",
+          "oracle_id": "713332c1-5bd8-400f-bfff-c1ca0697a043",
+          "count": 2
+        },
+        {
+          "name": "Cancel",
+          "oracle_id": "7d00fb28-ea6c-49a9-b4af-ffb38860a9a7",
+          "count": 2
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 11
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 9
+        },
+        {
+          "name": "Tranquil Cove",
+          "oracle_id": "5d641bf6-0f93-4189-8dc1-ec7ea446dade",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ur_noncombat",
+      "name": "Blue-red spells and noncombat damage",
+      "cards": [
+        {
+          "name": "Chandra's Pyreling",
+          "oracle_id": "5291deb9-0b89-42c2-bde6-26f88931c3f4",
+          "count": 4
+        },
+        {
+          "name": "Chandra's Magmutt",
+          "oracle_id": "a2c4537e-70a6-416d-9e8b-f549ad535147",
+          "count": 4
+        },
+        {
+          "name": "Shock",
+          "oracle_id": "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d",
+          "count": 4
+        },
+        {
+          "name": "Opt",
+          "oracle_id": "713332c1-5bd8-400f-bfff-c1ca0697a043",
+          "count": 4
+        },
+        {
+          "name": "Frantic Inventory",
+          "oracle_id": "a7865331-4c53-46db-b2d7-7e5cb21b6b9d",
+          "count": 4
+        },
+        {
+          "name": "Scorching Dragonfire",
+          "oracle_id": "d14f313c-fea6-49c4-8197-5b74ee584a6b",
+          "count": 3
+        },
+        {
+          "name": "Stormwing Entity",
+          "oracle_id": "ea43fd04-e9fa-42fb-ba20-22dcc21c6c43",
+          "count": 3
+        },
+        {
+          "name": "Experimental Overload",
+          "oracle_id": "7851e4c8-020c-4a3d-88ed-0c97609cdfed",
+          "count": 3
+        },
+        {
+          "name": "Chandra's Incinerator",
+          "oracle_id": "515cee6a-a2e1-4eeb-8e1d-293724313b14",
+          "count": 2
+        },
+        {
+          "name": "Kinetic Augur",
+          "oracle_id": "98e0b1a8-902d-4285-b13c-e63f2e1692f1",
+          "count": 2
+        },
+        {
+          "name": "Riddleform",
+          "oracle_id": "cc261487-060f-47e6-ac5e-a204254058b3",
+          "count": 2
+        },
+        {
+          "name": "Double Vision",
+          "oracle_id": "6629a48b-be9a-4636-8add-69d096a1ca7e",
+          "count": 1
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 9
+        },
+        {
+          "name": "Swiftwater Cliffs",
+          "oracle_id": "2f4ad084-2062-44c0-9975-15f100204531",
+          "count": 3
+        },
+        {
+          "name": "Temple of Epiphany",
+          "oracle_id": "79f94050-d850-41ca-b1db-5ae0cf743f0a",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "rw_dogs",
+      "name": "Red-white Dogs",
+      "cards": [
+        {
+          "name": "Selfless Savior",
+          "oracle_id": "49dc3434-2501-4788-84f2-93e55730f67c",
+          "count": 4
+        },
+        {
+          "name": "Pack Leader",
+          "oracle_id": "3701ed34-a97c-4d7b-a15a-4faec02ef24b",
+          "count": 4
+        },
+        {
+          "name": "Alpine Houndmaster",
+          "oracle_id": "88939cb3-5f61-4857-95cb-9446c6c1f1aa",
+          "count": 4
+        },
+        {
+          "name": "Alpine Watchdog",
+          "oracle_id": "6a0419c3-4bfa-46c1-932b-fe10f2fa2ad7",
+          "count": 4
+        },
+        {
+          "name": "Igneous Cur",
+          "oracle_id": "0d899095-cef7-43d2-aaf7-eb73b62f5ec8",
+          "count": 4
+        },
+        {
+          "name": "Bolt Hound",
+          "oracle_id": "60555f06-dc85-4a34-ae3c-fc1cdb923be7",
+          "count": 4
+        },
+        {
+          "name": "Chandra's Magmutt",
+          "oracle_id": "a2c4537e-70a6-416d-9e8b-f549ad535147",
+          "count": 3
+        },
+        {
+          "name": "Rambunctious Mutt",
+          "oracle_id": "48a53d6e-0320-4b9c-b692-6d0fc00e46cc",
+          "count": 2
+        },
+        {
+          "name": "Shock",
+          "oracle_id": "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d",
+          "count": 3
+        },
+        {
+          "name": "Feat of Resistance",
+          "oracle_id": "2038f505-7b03-4c63-bc44-c5139729dd05",
+          "count": 2
+        },
+        {
+          "name": "Glorious Anthem",
+          "oracle_id": "e3886fe8-9b76-4613-8891-4ec74657c087",
+          "count": 2
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 9
+        },
+        {
+          "name": "Wind-Scarred Crag",
+          "oracle_id": "b0af0c54-2a59-4075-8543-d41ff20c4c87",
+          "count": 2
+        },
+        {
+          "name": "Temple of Triumph",
+          "oracle_id": "6f0d94d9-64bb-4175-83bc-301e8f79f54f",
+          "count": 2
+        },
+        {
+          "name": "Animal Sanctuary",
+          "oracle_id": "f3c40943-1d7c-4ea2-b34f-8df8b6775701",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "gw_counters",
+      "name": "Green-white counters and Cats",
+      "cards": [
+        {
+          "name": "Conclave Mentor",
+          "oracle_id": "a2fe5937-212c-4e71-8d6e-f408b38100aa",
+          "count": 4
+        },
+        {
+          "name": "Basri's Solidarity",
+          "oracle_id": "68281e06-64e3-490b-8691-8f4169614ec0",
+          "count": 4
+        },
+        {
+          "name": "Wildwood Scourge",
+          "oracle_id": "b9dec104-c636-4770-a7fc-7a3331face15",
+          "count": 4
+        },
+        {
+          "name": "Tempered Veteran",
+          "oracle_id": "c19f3f00-2c7b-4e85-a034-e65760d9cc13",
+          "count": 3
+        },
+        {
+          "name": "Pridemalkin",
+          "oracle_id": "f9672b63-415a-448b-a3da-140df63a0f0c",
+          "count": 3
+        },
+        {
+          "name": "Basri's Acolyte",
+          "oracle_id": "92c824da-2351-43bd-9fa0-d09709ad8205",
+          "count": 3
+        },
+        {
+          "name": "Cultivate",
+          "oracle_id": "8b755881-a72d-4e21-a369-d2924eb4585a",
+          "count": 3
+        },
+        {
+          "name": "Anointed Chorister",
+          "oracle_id": "61859443-e298-41c7-a179-6e6554de91c9",
+          "count": 3
+        },
+        {
+          "name": "Feline Sovereign",
+          "oracle_id": "05f0feb6-6783-49fd-acf6-68b44aaff846",
+          "count": 2
+        },
+        {
+          "name": "Feat of Resistance",
+          "oracle_id": "2038f505-7b03-4c63-bc44-c5139729dd05",
+          "count": 2
+        },
+        {
+          "name": "Llanowar Visionary",
+          "oracle_id": "f75ed312-3a23-4624-80c5-03980aa22d0b",
+          "count": 2
+        },
+        {
+          "name": "Basri Ket",
+          "oracle_id": "497d7ab8-07f1-4c8a-a45a-52b9a4d9400f",
+          "count": 2
+        },
+        {
+          "name": "Basri's Lieutenant",
+          "oracle_id": "57d0c688-6206-4c83-9fcb-27fd29e2a9ed",
+          "count": 1
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Blossoming Sands",
+          "oracle_id": "45429b2c-be3b-4b2e-9bab-a059ccbda8cd",
+          "count": 2
+        },
+        {
+          "name": "Fabled Passage",
+          "oracle_id": "0c85b8f7-0bd0-4680-9ec5-d4b110460a54",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "ub_graveyard",
+      "name": "Blue-black graveyard and reanimation",
+      "cards": [
+        {
+          "name": "Archfiend's Vessel",
+          "oracle_id": "62c240ac-f2dd-4e39-9e82-50307efa833e",
+          "count": 4
+        },
+        {
+          "name": "Obsessive Stitcher",
+          "oracle_id": "e8210145-a6ac-4f84-a74c-a5799c5e9434",
+          "count": 4
+        },
+        {
+          "name": "Village Rites",
+          "oracle_id": "365548fb-5acc-4a8a-b20b-26d28b7d029f",
+          "count": 4
+        },
+        {
+          "name": "Carrion Grub",
+          "oracle_id": "c54b375d-a456-4886-96f2-8dc7a0024a5b",
+          "count": 4
+        },
+        {
+          "name": "Eliminate",
+          "oracle_id": "cf307f81-488c-4df5-8b08-ba46e3e7f3d9",
+          "count": 4
+        },
+        {
+          "name": "Liliana's Devotee",
+          "oracle_id": "b3b8c7d0-46b9-4519-808a-154e503a58b6",
+          "count": 3
+        },
+        {
+          "name": "Demonic Embrace",
+          "oracle_id": "d185c829-ef12-403a-a071-7520a0293d4a",
+          "count": 3
+        },
+        {
+          "name": "Thieves' Guild Enforcer",
+          "oracle_id": "84c0db59-255d-41af-a3d4-3f3548f1195f",
+          "count": 3
+        },
+        {
+          "name": "Rise Again",
+          "oracle_id": "4600e968-fe3a-446a-a306-bd10e6763e0d",
+          "count": 2
+        },
+        {
+          "name": "Liliana, Waker of the Dead",
+          "oracle_id": "e0df8e2a-96d2-4e4d-b065-aa2e162abbfe",
+          "count": 2
+        },
+        {
+          "name": "Waker of Waves",
+          "oracle_id": "3a19a959-ea83-404b-89f7-e5dbf4cb7995",
+          "count": 2
+        },
+        {
+          "name": "Teferi's Tutelage",
+          "oracle_id": "c6b94e03-61c0-4077-b3da-a70795e97278",
+          "count": 1
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 11
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 9
+        },
+        {
+          "name": "Dismal Backwater",
+          "oracle_id": "865a2194-fca0-446e-aae3-ca475cd66e00",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "five_color_shrines",
+      "p1": "uw_fliers_control",
+      "runs": [
+        {
+          "seed": 21101,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 21101,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 21102,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 21102,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "uw_fliers_control",
+      "p1": "ur_noncombat",
+      "runs": [
+        {
+          "seed": 21111,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 21111,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 21112,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 21112,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ur_noncombat",
+      "p1": "rw_dogs",
+      "runs": [
+        {
+          "seed": 21121,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 21121,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 21122,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 21122,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "rw_dogs",
+      "p1": "gw_counters",
+      "runs": [
+        {
+          "seed": 21131,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 21131,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 21132,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 21132,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "gw_counters",
+      "p1": "ub_graveyard",
+      "runs": [
+        {
+          "seed": 21141,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 21141,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 21142,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 21142,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ub_graveyard",
+      "p1": "five_color_shrines",
+      "runs": [
+        {
+          "seed": 21151,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 21151,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 21152,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 21152,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "name": "Grasp of Darkness",
+  "catalogue_id": 9697,
+  "oracle_id": "494c819d-7d73-432b-8c96-4cb9dcd31094",
+  "facts_sha256": "a7e3bba8324b2eea1b27d64caeab56b82f3fa45b6065479dc05742101c10ea24",
+  "physical_metadata_sha256": "1d5fc1086de085ac395cea1ae92819d900a0557522d3b8cca7d5ef0402765775",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GraspOfDarkness.java",
+  "java_sha256": "6839d60fa0b6ccb1bc8b807360e6e07097d051705c5425eafd9e3eb5da1db3bb",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_b/basics.rs",
+  "scryfall_reference": {
+    "scryfall_id": "7737b578-8ae3-4846-b508-93ef40f25244",
+    "set": "m21",
+    "collector_number": "102",
+    "uri": "https://scryfall.com/card/m21/102/grasp-of-darkness?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7737b578-8ae3-4846-b508-93ef40f25244",
+    "type_line": "Instant",
+    "oracle_text_sha256": "be69225ab88ad8cfba49baae01c9b5d81b3d8a14549329dff337313624ee9855",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

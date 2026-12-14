@@ -1,0 +1,50 @@
+{
+  "name": "@token/m21-goblin-wizard",
+  "catalogue_id": 9838,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "eab4345b1288825cd3dde6e9c3c5c773f04bcc961bf24fd8614074cf5af8d943",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/GoblinWizardToken.java",
+  "java_sha256": "16aaafc96252f8cd9da445495b2d15d66a02e37c5f2b2f028f8a1f0333fde7fa",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ProwessAbility.java",
+      "sha256": "4841a6c5a32b09d6a63e326d29c8ce04f2fdad3575e1897f202cae110718c8a4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_factories/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "fd7094d6-6e23-47f2-a9da-4dd680294ac8",
+    "set": "tm21",
+    "collector_number": "8",
+    "uri": "https://scryfall.com/card/tm21/8/goblin-wizard?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fd7094d6-6e23-47f2-a9da-4dd680294ac8",
+    "type_line": "Token Creature — Goblin Wizard",
+    "oracle_text_sha256": "bdfaacc6e6c4e6b44bbe0981484511438fafa14c57405d80011c6aa9914b6402",
+    "response_sha256": "4952806f5e0958288635aa257b54434d011f1964a7ad74bd23097d72f2526b20"
+  }
+}

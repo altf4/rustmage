@@ -5,8 +5,17 @@ use crate::cards::StaticAbilityFragment;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct RevealedLibraryCard {
+    /// The observation may show the card face without exposing its physical slot.
     pub object: ObjectRef,
     pub card: Card,
+}
+
+impl RevealedLibraryCard {
+    /// An observation-only handle for a revealed face. It cannot identify a target or action.
+    pub const FACE_ONLY: ObjectRef = ObjectRef {
+        card: CardId::MAX,
+        generation: 0,
+    };
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -59,6 +68,7 @@ pub(super) struct ExploreSequence {
     /// Frozen number of equivalent scry replacements left for this event.
     scries: Option<usize>,
     pub(super) choice: Option<ExploreChoiceView>,
+    reference_viewers: u8,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -66,6 +76,7 @@ pub(super) struct ExploreState {
     pub sources: Vec<CardId>,
     pub known_top: [Option<ObjectRef>; 2],
     pub last: Option<ExploreEventView>,
+    last_reference_viewers: u8,
     pub(super) sequence: u64,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -82,13 +93,22 @@ impl Game {
             .get_or_insert_with(|| Box::new(ExploreState::default()))
     }
     pub(super) fn public_library_top(&self, p: Player) -> Option<ObjectRef> {
-        self.state
-            .explore_data
-            .as_ref()
-            .and_then(|d| d.known_top[p.index()])
+        self.continuously_revealed_library_top(p).or_else(|| {
+            self.state
+                .explore_data
+                .as_ref()
+                .and_then(|d| d.known_top[p.index()])
+        })
     }
     pub(super) fn forget_library_top(&mut self, p: Player) {
         self.library_top_changed(p);
+        self.forget_public_library_top(p);
+    }
+    pub(super) fn forget_library_top_witnesses(&mut self, p: Player) {
+        self.forget_public_library_top(p);
+        self.forget_private_library_top(p);
+    }
+    fn forget_public_library_top(&mut self, p: Player) {
         if let Some(d) = &mut self.state.explore_data {
             d.known_top[p.index()] = None;
         }
@@ -98,6 +118,29 @@ impl Game {
         assert_eq!(self.object_ref(object.card), object);
         self.explore_data().known_top[p.index()] = Some(object);
     }
+    pub(super) fn observe_last_explore(&self, viewer: Player) -> Option<ExploreEventView> {
+        let data = self.state.explore_data.as_ref()?;
+        let mut event = data.last.clone()?;
+        if data.last_reference_viewers & (1 << viewer.index()) == 0
+            && let Some(revealed) = &mut event.revealed
+        {
+            if event.destination == Some(Zone::Library) && event.result == Some(revealed.object) {
+                event.result = Some(RevealedLibraryCard::FACE_ONLY);
+            }
+            revealed.object = RevealedLibraryCard::FACE_ONLY;
+        }
+        Some(event)
+    }
+
+    pub(super) fn observe_explore_choice(&self, viewer: Player) -> Option<ExploreChoiceView> {
+        let sequence = self.state.resolving.as_ref()?.explore.as_ref()?;
+        let mut choice = sequence.choice.clone()?;
+        if sequence.reference_viewers & (1 << viewer.index()) == 0 {
+            choice.revealed.object = RevealedLibraryCard::FACE_ONLY;
+        }
+        Some(choice)
+    }
+
     pub(super) fn register_explore_source(&mut self, id: CardId) {
         let d = self.explore_data();
         if !d.sources.contains(&id) {
@@ -112,7 +155,14 @@ impl Game {
         result: Option<ObjectRef>,
         counter_added: bool,
     ) {
+        let reference_viewers = self
+            .state
+            .resolving
+            .as_ref()
+            .and_then(|resolution| resolution.explore.as_ref())
+            .map_or(0, |sequence| sequence.reference_viewers);
         let data = self.explore_data();
+        data.last_reference_viewers = reference_viewers;
         data.sequence = data
             .sequence
             .checked_add(1)
@@ -174,6 +224,7 @@ impl Game {
                 remaining: amount,
                 scries: None,
                 choice: None,
+                reference_viewers: 0,
             }));
         }
     }
@@ -320,6 +371,15 @@ impl Game {
             card: self.state.objects[id as usize].card,
         });
         if let Some(card) = revealed {
+            let reference_viewers = self.reveal_library_reference_viewers(player);
+            self.state
+                .resolving
+                .as_mut()
+                .unwrap()
+                .explore
+                .as_mut()
+                .unwrap()
+                .reference_viewers = reference_viewers;
             self.remember_library_top(player, card.object);
             if card.card.is_land() {
                 let movement = self.move_object(card.object.card, Zone::Hand);

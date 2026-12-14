@@ -63,7 +63,7 @@ impl Game {
             .is_some()
     }
 
-    fn iter_linked_exile_for_cohort(
+    pub(super) fn iter_linked_exile_for_cohort(
         &self,
         source: ObjectRef,
         origin: Option<u64>,

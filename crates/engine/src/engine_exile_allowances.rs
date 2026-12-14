@@ -1,4 +1,4 @@
-//! A finite number of committed plays from an exact cohort exiled by a single resolution.
+//! A finite number of committed plays from a remembered batch or current linked exiles.
 use super::*;
 use crate::cards::CastFilter;
 use linked_source_casts::{LinkedExilePaidCast, LinkedExilePaidUse};
@@ -8,28 +8,80 @@ pub(super) enum AllowedUse {
     InstantSorcery,
     Play,
     CastThenExile,
+    FreeCreature,
 }
 
-/// A source-independent right to commit eligible spells or lands from this exile batch.
+/// A finite right to commit eligible spells or lands from these exiled cards.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct PaidExileAllowance {
     pub id: u64,
     pub resolution: u64,
     pub source: ObjectRef,
     pub player: Player,
-    /// The original public exile incarnations, including any that have since left exile.
+    /// The original public incarnations for a fixed batch, or the current face-up linked exiles.
     pub objects: Vec<ObjectRef>,
     pub expiry: ExilePlayExpiry,
     pub remaining: u16,
     /// Spells played this way cost life equal to their mana value instead of their mana cost.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub life_instead_of_mana: bool,
+    /// Only creature spells cast without paying their mana cost use this allowance.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub free_creature: bool,
     /// Authorize all legal spell faces and land plays through this allowance.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub allow_all_card_types: bool,
     /// The spell announced through this particular allowance is exiled instead of going to graveyard.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cast_then_exile: bool,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct LinkedCohort {
+    ability_origin: Option<u64>,
+    acquisition: Option<u64>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct ExileAllowance {
+    pub view: PaidExileAllowance,
+    linked: Option<LinkedCohort>,
+}
+
+impl ExileAllowance {
+    fn linked_objects<'a>(
+        &'a self,
+        game: &'a Game,
+        linked: LinkedCohort,
+    ) -> impl Iterator<Item = ObjectRef> + 'a {
+        game.iter_linked_exile_for_cohort(
+            self.view.source,
+            linked.ability_origin,
+            linked.acquisition,
+        )
+    }
+
+    fn contains(&self, game: &Game, object: ObjectRef) -> bool {
+        match self.linked {
+            Some(linked) => self
+                .linked_objects(game, linked)
+                .any(|candidate| candidate == object),
+            None => self.view.objects.contains(&object),
+        }
+    }
+
+    fn observation(&self, game: &Game) -> PaidExileAllowance {
+        let mut view = self.view.clone();
+        if let Some(linked) = self.linked {
+            view.objects = self
+                .linked_objects(game, linked)
+                .filter(|&object| game.is_exact_face_up_exile_card(object))
+                .collect();
+        }
+        view
+    }
 }
 
 impl Game {
@@ -60,18 +112,66 @@ impl Game {
             .linked_choices
             .get_or_insert_default()
             .paid_exile_allowances
-            .push(PaidExileAllowance {
-                id,
-                resolution: item.id,
-                source: source.object,
-                player: item.controller,
-                objects,
-                expiry,
-                remaining,
-                life_instead_of_mana,
-                allow_all_card_types: allowed_use == AllowedUse::Play,
-                cast_then_exile: allowed_use == AllowedUse::CastThenExile,
+            .push(ExileAllowance {
+                view: PaidExileAllowance {
+                    id,
+                    resolution: item.id,
+                    source: source.object,
+                    player: item.controller,
+                    objects,
+                    expiry,
+                    remaining,
+                    life_instead_of_mana,
+                    free_creature: allowed_use == AllowedUse::FreeCreature,
+                    allow_all_card_types: allowed_use == AllowedUse::Play,
+                    cast_then_exile: allowed_use == AllowedUse::CastThenExile,
+                },
+                linked: None,
             });
+    }
+
+    pub(super) fn grant_linked_exile_free_creature_allowance(&mut self, item: &SpellView) {
+        let Some(source) = item.source else {
+            return;
+        };
+        let id = self.next_stack_id();
+        let expiry = ExilePlayExpiry::Turn(self.state.turn);
+        self.state
+            .linked_choices
+            .get_or_insert_default()
+            .paid_exile_allowances
+            .push(ExileAllowance {
+                view: PaidExileAllowance {
+                    id,
+                    resolution: item.id,
+                    source: source.object,
+                    player: item.controller,
+                    objects: Vec::new(),
+                    expiry,
+                    remaining: 1,
+                    life_instead_of_mana: false,
+                    free_creature: true,
+                    allow_all_card_types: false,
+                    cast_then_exile: false,
+                },
+                linked: Some(LinkedCohort {
+                    ability_origin: item.source_ability_origin,
+                    acquisition: item.linked_activation_cohort(),
+                }),
+            });
+    }
+
+    pub(super) fn paid_exile_allowance_views(&self) -> Vec<PaidExileAllowance> {
+        self.state
+            .linked_choices
+            .as_ref()
+            .map_or_else(Vec::new, |state| {
+                state
+                    .paid_exile_allowances
+                    .iter()
+                    .map(|grant| grant.observation(self))
+                    .collect()
+            })
     }
 
     pub(super) fn is_exact_face_up_exile_card(&self, reference: ObjectRef) -> bool {
@@ -96,7 +196,6 @@ impl Game {
         if !self.is_exact_face_up_exile_card(object) {
             return None;
         }
-        let spell = face.definition(self.state.objects[object.card as usize].card)?;
         let grant = self
             .state
             .linked_choices
@@ -104,17 +203,29 @@ impl Game {
             .paid_exile_allowances
             .iter()
             .find(|grant| {
-                grant.player == player
-                    && grant.id == allowance
-                    && grant.expiry.active(self.state.turn)
-                    && grant.objects.contains(&object)
+                grant.view.player == player
+                    && grant.view.id == allowance
+                    && grant.view.expiry.active(self.state.turn)
+                    && grant.contains(self, object)
             })?;
-        if spell.is_land()
-            || (!grant.allow_all_card_types
-                && !grant.cast_then_exile
-                && !CastFilter::InstantSorcery.matches(spell))
-            || matches!(spell.effect(), Effect::Unsupported)
-        {
+        let physical = self.state.objects[object.card as usize].card;
+        Self::exile_allowance_cast_receipt(&grant.view, physical, face)
+    }
+
+    fn exile_allowance_cast_receipt(
+        grant: &PaidExileAllowance,
+        physical: Card,
+        face: CastFace,
+    ) -> Option<LinkedExilePaidCast> {
+        let spell = face.definition(physical)?;
+        let permitted_face = if grant.free_creature {
+            face != CastFace::Prototype && CastFilter::Creature.matches(spell)
+        } else {
+            grant.allow_all_card_types
+                || grant.cast_then_exile
+                || CastFilter::InstantSorcery.matches(spell)
+        };
+        if spell.is_land() || !permitted_face || matches!(spell.effect(), Effect::Unsupported) {
             return None;
         }
         Some(LinkedExilePaidCast {
@@ -123,6 +234,7 @@ impl Game {
             grants_flash: false,
             spend_any_mana: false,
             life_instead_of_mana: grant.life_instead_of_mana,
+            free: grant.free_creature,
             exile_on_graveyard: grant.cast_then_exile,
             usage: Some(if grant.expiry == ExilePlayExpiry::WhileSourceControlled {
                 LinkedExilePaidUse::ControlledAllowance(grant.id)
@@ -144,20 +256,30 @@ impl Game {
         let Some(data) = &self.state.linked_choices else {
             return false;
         };
+        if data.paid_exile_allowances.is_empty() {
+            return false;
+        }
         let object = self.object_ref(card);
+        if !self.is_exact_face_up_exile_card(object) {
+            return false;
+        }
         let physical = self.state.objects[card as usize].card;
-        for grant in &data.paid_exile_allowances {
-            if grant.player != player || !grant.objects.contains(&object) {
+        for allowance in &data.paid_exile_allowances {
+            let grant = &allowance.view;
+            if grant.player != player
+                || !grant.expiry.active(self.state.turn)
+                || !allowance.contains(self, object)
+            {
                 continue;
             }
             let allowance = grant.id;
             for face in CastFace::choices(physical) {
-                let Some(receipt) =
-                    self.exile_allowance_permission(player, object, face, allowance)
+                let Some(receipt) = Self::exile_allowance_cast_receipt(grant, physical, face)
                 else {
                     continue;
                 };
                 if !grant.life_instead_of_mana
+                    && !grant.free_creature
                     && face == CastFace::Normal
                     && self.exile_blitz_available(player, card, sorcery, receipt)
                     && emit(Action::AnnounceExileAllowanceBlitz { object, allowance })
@@ -165,6 +287,7 @@ impl Game {
                     return true;
                 }
                 if !grant.life_instead_of_mana
+                    && !grant.free_creature
                     && (self.visit_exile_zero_face(
                         player,
                         object,
@@ -233,6 +356,7 @@ impl Game {
             && data
                 .paid_exile_allowances
                 .iter()
+                .map(|grant| &grant.view)
                 .filter(|grant| {
                     grant.allow_all_card_types
                         && grant.player == player
@@ -282,9 +406,9 @@ impl Game {
             .paid_exile_allowances;
         let index = grants
             .iter()
-            .position(|grant| grant.id == allowance && grant.player == player)
+            .position(|grant| grant.view.id == allowance && grant.view.player == player)
             .expect("unspent approved exile allowance");
-        let grant = &mut grants[index];
+        let grant = &mut grants[index].view;
         grant.remaining -= 1;
         if grant.remaining == 0 {
             grants.remove(index);
@@ -294,8 +418,8 @@ impl Game {
     pub(super) fn end_controlled_exile_allowances(&mut self, sources: &[ObjectRef]) {
         if let Some(data) = &mut self.state.linked_choices {
             data.paid_exile_allowances.retain(|grant| {
-                grant.expiry != ExilePlayExpiry::WhileSourceControlled
-                    || !sources.contains(&grant.source)
+                grant.view.expiry != ExilePlayExpiry::WhileSourceControlled
+                    || !sources.contains(&grant.view.source)
             });
         }
     }
@@ -303,6 +427,7 @@ impl Game {
     pub(super) fn begin_exile_allowance_turn(&mut self) {
         if let Some(data) = &mut self.state.linked_choices {
             for grant in &mut data.paid_exile_allowances {
+                let grant = &mut grant.view;
                 if grant.player == self.state.active {
                     grant.expiry.reach_next_turn(self.state.turn);
                 }
@@ -313,7 +438,7 @@ impl Game {
     pub(super) fn expire_exile_allowances(&mut self) {
         if let Some(data) = &mut self.state.linked_choices {
             data.paid_exile_allowances
-                .retain(|grant| !grant.expiry.ends_in_cleanup(self.state.turn));
+                .retain(|grant| !grant.view.expiry.ends_in_cleanup(self.state.turn));
         }
     }
 
@@ -321,7 +446,7 @@ impl Game {
         if let Some(data) = &mut self.state.linked_choices {
             let boundary = ExilePlayExpiry::StartOfNextEndStep(self.state.active);
             data.paid_exile_allowances
-                .retain(|grant| grant.expiry != boundary);
+                .retain(|grant| grant.view.expiry != boundary);
         }
     }
 }

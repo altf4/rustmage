@@ -22,6 +22,7 @@ pub struct Catalogue {
     pub emblem_info: fn(Card) -> Option<&'static EmblemInfo>,
     pub card_names: &'static str,
     pub land_names: &'static str,
+    pub basic_land_names: &'static str,
     pub interchangeable_names: &'static str,
     pub outside_names: &'static str,
 }

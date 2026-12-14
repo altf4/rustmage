@@ -73,7 +73,10 @@ fn remembered_private_tops_belong_to_the_players_who_witnessed_the_look() {
             assert_eq!(game.state.active, next);
             assert_eq!(game.state.step, Step::Upkeep);
             assert_eq!(known(&game, owner), Some(top));
-            assert_eq!(known(&game, other), controlled_when_looking.then_some(top));
+            assert_eq!(
+                known(&game, other),
+                controlled_when_looking.then_some(RevealedLibraryCard::FACE_ONLY)
+            );
         }
         if !controlled_when_looking {
             assert_eq!(game.actor(), Some(other));
@@ -89,7 +92,10 @@ fn remembered_private_tops_belong_to_the_players_who_witnessed_the_look() {
             [bear, forest]
         );
         assert_eq!(known(&game, owner), Some(top));
-        assert_eq!(known(&game, other), controlled_when_looking.then_some(top));
+        assert_eq!(
+            known(&game, other),
+            controlled_when_looking.then_some(RevealedLibraryCard::FACE_ONLY)
+        );
         let before_move = game.snapshot();
         game.move_object(forest, Zone::Hand);
         game.move_object(forest, Zone::Library);
@@ -98,7 +104,10 @@ fn remembered_private_tops_belong_to_the_players_who_witnessed_the_look() {
         assert_eq!(known(&game, other), None);
         game.restore(&before_move).unwrap();
         assert_eq!(known(&game, owner), Some(top));
-        assert_eq!(known(&game, other), controlled_when_looking.then_some(top));
+        assert_eq!(
+            known(&game, other),
+            controlled_when_looking.then_some(RevealedLibraryCard::FACE_ONLY)
+        );
     }
 }
 

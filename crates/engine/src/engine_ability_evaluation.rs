@@ -260,8 +260,23 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: Vec::new(),
             });
     }
-    if let StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) = *fragment {
-        return world.attached(source, id).then(|| LayerSixGrant {
+    let protected_from = match *fragment {
+        StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype)
+            if world.attached(source, id) =>
+        {
+            Some(subtype)
+        }
+        StaticAbilityFragment::OtherControlledSubtypeProtection { subtype, from }
+            if own
+                && world.reference(id) != source
+                && world.subtypes(id).has(world.definition(id), subtype) =>
+        {
+            Some(from)
+        }
+        _ => None,
+    };
+    if let Some(subtype) = protected_from {
+        return Some(LayerSixGrant {
             recipient: id,
             toxic: 0,
             requires_toxic: false,
@@ -573,7 +588,17 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         | StaticAbilityFragment::AttachmentConditionalTrigger { ability, .. }
         | StaticAbilityFragment::AttachmentActivation { ability, .. }
         | StaticAbilityFragment::AttachmentManaActivation(ability) => {
-            if !world.attached(source, id)
+            let grants_trigger = matches!(
+                *fragment,
+                StaticAbilityFragment::AttachmentTrigger(_)
+                    | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
+            );
+            let attached = if grants_trigger {
+                world.attached_trigger_recipient(source, world.reference(id))
+            } else {
+                world.attached(source, id)
+            };
+            if !attached
                 || matches!(*fragment, StaticAbilityFragment::AttachmentConditionalTrigger { condition, .. }
                     if world.value(condition, source.card) == 0)
             {
@@ -584,12 +609,10 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 toxic: 0,
                 requires_toxic: false,
                 keywords: Keywords::NONE,
-                abilities: vec![match *fragment {
-                    StaticAbilityFragment::AttachmentTrigger(_)
-                    | StaticAbilityFragment::AttachmentConditionalTrigger { .. } => {
-                        triggered(ability)
-                    }
-                    _ => activated(ability),
+                abilities: vec![if grants_trigger {
+                    triggered(ability)
+                } else {
+                    activated(ability)
                 }],
                 mana: Vec::new(),
             });
@@ -1039,7 +1062,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                 || source.zone == Zone::Command && source.card.is_emblem())
                 && source.card.static_ability_groups().iter().any(|group| {
                     group.fragments.iter().any(|fragment| {
-                        matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
+                        matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
                     })
                 })
         })
@@ -1410,6 +1433,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                         | StaticAbilityFragment::AttachmentToxic(_)
                         | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
+                        | StaticAbilityFragment::OtherControlledSubtypeProtection { .. }
                         | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
                         | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                         | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
@@ -1422,6 +1446,10 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     origin.fragments.iter().find_map(|fragment| match fragment {
                         StaticAbilityFragment::InheritControlledCreatureActivations => {
                             Some((inherited_activations::donors(world, id, false), vec![id], false, inherited_activations::AbilityFilter::All))
+                        }
+                        StaticAbilityFragment::InheritLibraryTopActivations(subtype) => {
+                            inherited_activations::library_top_donor(world, id, subtype)
+                                .map(|donor| (vec![donor], vec![id], false, inherited_activations::AbilityFilter::All))
                         }
                         StaticAbilityFragment::InheritOpposingCreatureActivationsWithAnyColor => {
                             Some((inherited_activations::donors(world, id, true), vec![id], true, inherited_activations::AbilityFilter::All))

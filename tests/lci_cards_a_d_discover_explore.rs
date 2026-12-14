@@ -235,10 +235,9 @@ fn defossilize_explores_twice_on_the_exact_returned_creature() {
     assert_ne!(original, game.object_ref(creature));
     let choice = game.observe(player).explore_choice.unwrap();
     assert_eq!(choice.explorer.object, game.object_ref(creature));
-    assert_eq!(
-        game.observe(player.other()).explore_choice,
-        Some(choice.clone())
-    );
+    let mut seen = choice.clone();
+    seen.revealed.object = RevealedLibraryCard::FACE_ONLY;
+    assert_eq!(game.observe(player.other()).explore_choice, Some(seen));
     let keep = Action::ChooseExplore {
         object: choice.revealed.object,
         graveyard: false,

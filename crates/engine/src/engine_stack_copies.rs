@@ -512,7 +512,7 @@ impl Game {
                 trigger.source_quantity_lki = None;
                 trigger.event_object = None;
                 trigger.target_controller_lki = None;
-                trigger.target_types_lki = None;
+                trigger.targeting_lki = None;
                 trigger.is_copy = false;
                 trigger.targets.clear();
                 trigger.target_type_slots = None;
@@ -1520,7 +1520,7 @@ impl Game {
                 return true;
             }
             let spec = self.target_spec(&r.item).group(old.group).unwrap();
-            if self.visit_item_targets(&r.item, spec.rule, |target| {
+            if self.visit_retarget_candidates(&r.item, spec.rule, |target| {
                 self.new_stack_target_legal(r, index, target)
                     && emit(Action::SetStackTarget {
                         index: index as u32,

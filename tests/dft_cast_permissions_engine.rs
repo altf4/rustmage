@@ -396,11 +396,11 @@ fn prevented_exile_retains_only_beneficiary_top_knowledge_with_owned_restore_and
         raw.apply(owner, action.clone()).unwrap();
         indexed.apply_index(owner, rev, index).unwrap();
         assert_eq!(raw.snapshot(), indexed.snapshot());
+        assert_eq!(raw.visible_library_top(p, owner), Some(exact));
+        let seen = raw.observe(p).known_library_top[owner.index()].unwrap();
         assert_eq!(
-            raw.observe(p).known_library_top[owner.index()]
-                .unwrap()
-                .object,
-            exact
+            (seen.object, seen.card),
+            (RevealedLibraryCard::FACE_ONLY, named("Shock"))
         );
         assert!(raw.observe(owner).known_library_top[owner.index()].is_none());
         assert!(raw.public_library_top(owner).is_none());
@@ -433,6 +433,7 @@ fn prevented_exile_retains_only_beneficiary_top_knowledge_with_owned_restore_and
                 matches!(action, Action::Pass | Action::PutTrigger { .. })
             });
         }
+        let mut bottomed = reordered.clone();
         act(
             &mut reordered,
             Action::ArrangeLibrary {
@@ -442,10 +443,24 @@ fn prevented_exile_retains_only_beneficiary_top_knowledge_with_owned_restore_and
         );
         drain(&mut reordered);
         assert_eq!(reordered.top_library_card(owner), Some(top));
-        assert!(
-            reordered.observe(p).known_library_top[owner.index()].is_none(),
-            "a private reorder decision invalidates prior correlation even if it happens to retain the same top"
+        assert_eq!(reordered.visible_library_top(p, owner), Some(exact));
+        let kept = reordered.observe(p).known_library_top[owner.index()].unwrap();
+        assert_eq!(
+            (kept.object, kept.card),
+            (RevealedLibraryCard::FACE_ONLY, named("Shock")),
+            "keeping the only inspected top card preserves its known face"
         );
+        act(
+            &mut bottomed,
+            Action::ArrangeLibrary {
+                card: top,
+                destination: LibraryDestination::Bottom,
+            },
+        );
+        drain(&mut bottomed);
+        assert_ne!(bottomed.top_library_card(owner), Some(top));
+        assert!(bottomed.visible_library_top(p, owner).is_none());
+        assert!(bottomed.observe(p).known_library_top[owner.index()].is_none());
         let mut moved = raw.clone();
         moved.move_object(top, Zone::Graveyard);
         moved.move_object(top, Zone::Library);

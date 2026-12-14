@@ -133,14 +133,29 @@ fn normalized_views(game: &Game) -> Value {
     serde_json::to_value(views).unwrap()
 }
 
-fn private_cast_price(view: &Observation) -> bool {
+fn private_cast_price(view: &Observation, actor_view: &Observation) -> bool {
     view.resolution_free_casts.as_ref().is_some_and(|offer| {
         offer.alternative_cost.is_some()
             && !(offer.origin == Zone::Library
-                && view
-                    .last_library_reveal
-                    .as_ref()
-                    .is_some_and(|reveal| offer.remaining.as_slice() == [reveal.revealed.object]))
+                && view.last_library_reveal.as_ref().is_some_and(|reveal| {
+                    offer.remaining.as_slice() == [reveal.revealed.object]
+                        || (reveal.revealed.object == RevealedLibraryCard::FACE_ONLY
+                            && offer.player == reveal.player
+                            && actor_view
+                                .last_library_reveal
+                                .as_ref()
+                                .is_some_and(|exact| {
+                                    exact.player == reveal.player
+                                        && exact.source == reveal.source
+                                        && exact.sequence == reveal.sequence
+                                        && offer.remaining.as_slice() == [exact.revealed.object]
+                                })
+                            && view
+                                .resolving
+                                .as_ref()
+                                .and_then(SpellView::source_identity)
+                                .is_some_and(|(source, _)| source == reveal.source))
+                }))
     })
 }
 
@@ -162,10 +177,10 @@ fn has_private_choice(view: &Observation) -> bool {
             .library_selection
             .as_ref()
             .is_some_and(|choice| !choice.public)
-        || private_cast_price(view)
+        || private_cast_price(view, view)
 }
 
-fn check_privacy(view: &Observation) {
+fn check_privacy(view: &Observation, actor_view: &Observation) {
     assert!(view.actions.is_empty(), "nonactor received legal actions");
     assert!(
         view.library_choice.is_none()
@@ -180,7 +195,7 @@ fn check_privacy(view: &Observation) {
                 .effect_choice
                 .as_ref()
                 .is_none_or(|choice| choice.inspected_cards.is_none())
-            && !private_cast_price(view),
+            && !private_cast_price(view, actor_view),
         "nonactor saw a private choice during {}",
         view.decision
     );
@@ -411,7 +426,7 @@ pub(super) fn run_pair<M: Mechanics>(
             while game.outcome().is_none() && journal.len() < MAX_DECISIONS {
                 let actor = game.actor().unwrap();
                 let before = game.observe(actor);
-                check_privacy(&game.observe(actor.other()));
+                check_privacy(&game.observe(actor.other()), &before);
                 let private = has_private_choice(&before);
                 coverage.private_choices += usize::from(private);
                 let eligible: Vec<_> = before

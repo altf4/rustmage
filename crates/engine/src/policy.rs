@@ -197,7 +197,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceOmen { .. }
             | Action::AnnounceBack { .. } => 30,
             Action::ChooseManaLotSpend { amount } => 120 + i128::from(*amount != 0),
-            Action::ChooseEntryTimestamp { .. } => 120,
+            Action::ChooseEntryTimestamp { .. } | Action::ChooseEntryReplacementEntrant { .. } => {
+                120
+            }
             Action::ChooseDrawReplacement { .. }
             | Action::ChooseDrawExileReplacement { .. }
             | Action::ChoosePersistentDrawExile { .. }
@@ -886,14 +888,14 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 if tap_for_payment { 10 } else { -20 }
             }
             Action::ChooseEntryReplacement { source, intrinsic } => {
-                let effect = observation
-                    .entry_replacement
-                    .as_ref()
-                    .unwrap()
-                    .effects
-                    .iter()
-                    .find(|effect| effect.source == *source && effect.intrinsic == *intrinsic)
-                    .unwrap();
+                let Some(effect) = observation.entry_replacement.as_ref().and_then(|entry| {
+                    entry
+                        .effects
+                        .iter()
+                        .find(|effect| effect.source == *source && effect.intrinsic == *intrinsic)
+                }) else {
+                    return 0;
+                };
                 if effect.kind == crate::EntryTapKind::Untapped {
                     5
                 } else {

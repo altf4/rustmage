@@ -283,6 +283,7 @@ impl Game {
                         | Action::ChooseAuraAttachment { .. }
                         | Action::ChooseAuraPlayerAttachment { .. }
                         | Action::ChooseEntryReplacement { .. }
+                        | Action::ChooseEntryReplacementEntrant { .. }
                         | Action::ChooseEntryTimestamp { .. }
                         | Action::ChooseReplacement { .. }
                         | Action::ChooseResolvedDamageReplacement { .. }

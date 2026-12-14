@@ -1,0 +1,51 @@
+{
+  "name": "Staunch Shieldmate",
+  "catalogue_id": 9638,
+  "oracle_id": "0a1a0911-dcd5-4a2f-8deb-abb5b273b0fb",
+  "facts_sha256": "aba8ecd59224ac03d2f8d1dee0ee95a628f24ccfa4ad48346defeae9cd5de428",
+  "physical_metadata_sha256": "00716ad70f589e804e6c86ab9e191a6dd0f7fb807335e1e0614f20cabb45d7b4",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/StaunchShieldmate.java",
+  "java_sha256": "a6629fa39c2660d8ce45b9a83efd11ccf2d1114a7b3c7b641e755c041ef16cb2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_d/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "db17f25a-32d1-469b-bb5f-f1761e227990",
+    "set": "m21",
+    "collector_number": "39",
+    "uri": "https://scryfall.com/card/m21/39/staunch-shieldmate?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/db17f25a-32d1-469b-bb5f-f1761e227990",
+    "type_line": "Creature — Dwarf Soldier",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  },
+  "has_rules_abilities": false
+}

@@ -4,6 +4,20 @@ use super::*;
 use crate::cards::StaticAbilityFragment;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct PhaseInHold {
+    recipients: Vec<ObjectRef>,
+    controller: Player,
+    created_on_turn: u32,
+}
+
+impl PhaseInHold {
+    pub(super) fn bytes(&self) -> usize {
+        std::mem::size_of::<Self>() + self.recipients.len() * std::mem::size_of::<ObjectRef>()
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     /// Phase out one simultaneous group. Attached permanents phase out
     /// indirectly even when they also match the direct effect.
@@ -61,6 +75,7 @@ impl Game {
         }
         self.capture_source_quantities(&before);
         for source in &before {
+            self.capture_stat_subject_battlefield_power(source);
             self.capture_waiting_source_types(source, true);
         }
         let control_watch = self.freeze_control_watch();
@@ -155,9 +170,63 @@ impl Game {
         self.phase_out_batch(&direct);
     }
 
-    fn phase_in_link_prohibited(&self, recipient: ObjectRef) -> bool {
+    pub(super) fn phase_out_target_player_creatures_until_next_turn_end(
+        &mut self,
+        item: &SpellView,
+    ) {
+        let Some(player) = self.program_players(PlayerSet::Targeted, item).next() else {
+            return;
+        };
+        let direct: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(id, object)| {
+                object.zone == Zone::Battlefield
+                    && object.controller == player
+                    && self.is_creature(*id as CardId)
+            })
+            .map(|(id, _)| id as CardId)
+            .collect();
+        if direct.is_empty() {
+            return;
+        }
+        let hold = PhaseInHold {
+            recipients: direct.iter().map(|&id| self.object_ref(id)).collect(),
+            controller: item.controller,
+            created_on_turn: self.state.turn,
+        };
+        self.state
+            .roles
+            .get_or_insert_default()
+            .phase_in_holds
+            .get_or_insert_default()
+            .push(hold);
+        self.phase_out_batch(&direct);
+    }
+
+    pub(super) fn expire_phase_in_holds_at_cleanup(&mut self) {
+        let Some(roles) = &mut self.state.roles else {
+            return;
+        };
+        if let Some(holds) = &mut roles.phase_in_holds {
+            let active = self.state.active;
+            let turn = self.state.turn;
+            holds.retain(|row| row.controller != active || row.created_on_turn == turn);
+            if holds.is_empty() {
+                roles.phase_in_holds = None;
+            }
+        }
+    }
+
+    fn phase_in_prohibited_for(&self, recipient: ObjectRef) -> bool {
         self.state.roles.as_ref().is_some_and(|roles| {
-            roles.source_linked_effects.iter().any(|row| {
+            roles.phase_in_holds.as_ref().is_some_and(|holds| {
+                holds
+                    .iter()
+                    .any(|hold| hold.recipients.contains(&recipient))
+            }) || roles.source_linked_effects.iter().any(|row| {
                 row.kind == SourceLinkedEffectKind::PreventPhaseIn
                     && row.recipient == recipient
                     && source_linked_effects::active(self, row)
@@ -204,7 +273,7 @@ impl Game {
             returning[id] = object.zone == Zone::PhasedOut
                 && !object.phased_out_indirectly
                 && object.phased_out_under == Some(active)
-                && !self.phase_in_link_prohibited(self.object_ref(id as CardId));
+                && !self.phase_in_prohibited_for(self.object_ref(id as CardId));
         }
         let mut changed = true;
         while changed {

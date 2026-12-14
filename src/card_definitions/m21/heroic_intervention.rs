@@ -1,0 +1,9 @@
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::GrantPermanentsThisTurn(
+            Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
+        )],
+    ),
+    ..CardRules::EMPTY
+};

@@ -343,7 +343,7 @@ impl FundingState<'_> {
             .filter(|link| {
                 let source = self.object(link.source.card);
                 let exiled = self.object(link.exiled.card);
-                (source.zone != Zone::Battlefield
+                (!matches!(source.zone, Zone::Battlefield | Zone::PhasedOut)
                     || self.reference(link.source.card) != link.source)
                     && exiled.zone == Zone::Exile
                     && self.reference(link.exiled.card) == link.exiled
@@ -399,6 +399,61 @@ impl FundingState<'_> {
             characteristic_query::CharacteristicQuery::in_world(world)
                 .object_view(movement.before.id)
         })
+    }
+
+    pub(super) fn projected_uncast_entry_is_creature(&self, movement: &entries::EntryMove) -> bool {
+        let mut preview = movement.replacement_preview();
+        preview.counters = self.entry_counters(&preview);
+        entry_choices::reapply_early_value_counters(self, &mut preview);
+        entry_tap::ObservableEntryEffect::apply_completed_reveal(&mut preview);
+        self.preview_entry_view(&preview)
+            .map_or_else(|| preview.entry_kinds() & 1 != 0, |view| view.is_creature())
+    }
+
+    pub(super) fn exile_projected_entry(&self, movement: &mut entries::EntryMove) {
+        movement.entry_replacement_selected = false;
+        if self.graveyard_exile_prohibited(movement.before.id) {
+            movement.skipped = true;
+        } else {
+            movement.destination = Zone::Exile;
+            movement.zone_plan = None;
+        }
+    }
+
+    fn projected_entry_replacement_entrant_kind(
+        &self,
+        moves: &[entries::EntryMove],
+        index: usize,
+        movement: &entries::EntryMove,
+    ) -> Option<entry_devour::EntryReplacementEffectKind> {
+        use entry_devour::EntryReplacementEffectKind;
+        if !movement.is_uncast_card_entry(self)
+            || !self.projected_uncast_entry_is_creature(movement)
+        {
+            return None;
+        }
+        let abilities = || {
+            self.preview_entry_view(&movement.replacement_preview())
+                .is_some_and(|view| view.printed_abilities_available())
+        };
+        if entry_devour::needs_devour(movement)
+            && movement.devour_preparation.is_none()
+            && abilities()
+            && self
+                .resources
+                .iter()
+                .any(|r| entry_devour::is_candidate(self, moves, index, r.id))
+        {
+            return Some(EntryReplacementEffectKind::Devour);
+        }
+        if movement.early_entry_choice.is_none()
+            && let Some(effect) = entry_tap::ObservableEntryEffect::for_move(movement)
+            && effect.is_available(self, movement)
+            && abilities()
+        {
+            return Some(effect.order_kind());
+        }
+        Some(EntryReplacementEffectKind::Exile)
     }
 
     /// Replacement selection uses existing effects and the entrant's own
@@ -1139,14 +1194,17 @@ impl FundingState<'_> {
                 kind: entry_tap::EntryTapKind::Tapped,
             });
         }
-        if let EntryTapped::PayLife(n) = m.intrinsic_entry_tapped() {
+        if m.life_paid.is_none()
+            && let EntryTapped::PayLife(n) = m.intrinsic_entry_tapped()
+        {
             effects.push(entry_tap::EntryTapEffect {
                 source: m.before.reference,
                 intrinsic: true,
                 kind: entry_tap::EntryTapKind::PayLife(n),
             });
         }
-        if m.face_down.is_none()
+        if m.early_entry_choice.is_none()
+            && m.face_down.is_none()
             && let Some(kind) = entry_tap::reveal_effect(m.intrinsic_entry_tapped())
         {
             effects.push(entry_tap::EntryTapEffect {
@@ -1203,6 +1261,92 @@ impl FundingState<'_> {
             movement.establishes_day = self.day_night.is_none()
                 && movement.establishes_day_on_entry(|entry| self.preview_entry_view(entry));
         }
+        if initial
+            && let Some(index) = moves.iter().position(|movement| {
+                movement.early_entry_choice == Some(entry_tap::EarlyEntryChoice::Selected)
+            })
+        {
+            return self.visit_selected_observable_entry_effect(moves, index, actual, emit);
+        }
+        if initial
+            && moves.iter().any(|m| m.is_uncast_card_entry(self))
+            && self.exiles_uncast_creature_entries()
+        {
+            use entry_devour::EntryReplacementEffectKind;
+            let selected = moves
+                .iter()
+                .position(|movement| movement.entry_replacement_selected);
+            if let Some(index) = selected {
+                let movement = &moves[index];
+                if !(entry_devour::needs_devour(movement) && movement.devour_preparation.is_some())
+                    && self.projected_entry_replacement_entrant_kind(&moves, index, movement)
+                        == Some(EntryReplacementEffectKind::Exile)
+                {
+                    self.exile_projected_entry(&mut moves[index]);
+                    return self.visit_entry_moves(moves, initial, actual, emit);
+                }
+            } else if moves.len() > 1 {
+                let group = entry_devour::replacement_entrant_group(
+                    &moves,
+                    self.active,
+                    |index, movement| {
+                        self.projected_entry_replacement_entrant_kind(&moves, index, movement)
+                    },
+                );
+                if !group.is_empty() {
+                    return group.into_iter().any(|index| {
+                        let mut next = moves.clone();
+                        next[index].entry_replacement_selected = true;
+                        self.visit_entry_moves(next, initial, actual, emit)
+                    });
+                }
+            }
+            let pending_devour = moves.iter().any(entry_devour::needs_devour);
+            let next_devour = entry_devour::selection_index(&moves, self.active);
+            let order = |index: usize| {
+                (
+                    !moves[index].entry_replacement_selected,
+                    moves[index].controller != self.active,
+                    index,
+                )
+            };
+            let observable_choice = moves
+                .iter()
+                .enumerate()
+                .filter(|(index, movement)| {
+                    selected.is_none_or(|selected| selected == *index)
+                        && (!pending_devour
+                            || next_devour.is_some_and(|later| order(*index) < order(later)))
+                        && movement.is_uncast_card_entry(self)
+                        && movement.early_entry_choice.is_none()
+                        && entry_tap::ObservableEntryEffect::for_move(movement)
+                            .is_some_and(|effect| effect.is_available(self, movement))
+                        && self.projected_uncast_entry_is_creature(movement)
+                        && self
+                            .preview_entry_view(&movement.replacement_preview())
+                            .is_some_and(|view| view.printed_abilities_available())
+                })
+                .min_by_key(|(index, movement)| (movement.controller != self.active, *index))
+                .map(|(index, _)| index);
+            if let Some(index) = observable_choice {
+                let mut redirected = moves.clone();
+                self.exile_projected_entry(&mut redirected[index]);
+                if self.visit_entry_moves(redirected, initial, actual, emit) {
+                    return true;
+                }
+                moves[index].early_entry_choice = Some(entry_tap::EarlyEntryChoice::Selected);
+                return self.visit_selected_observable_entry_effect(moves, index, actual, emit);
+            }
+            if !pending_devour {
+                for movement in &mut moves {
+                    if movement.is_uncast_card_entry(self)
+                        && self.projected_uncast_entry_is_creature(movement)
+                    {
+                        self.exile_projected_entry(movement);
+                    }
+                }
+            }
+        }
         if moves.iter().any(entry_exiles::needs_exile) {
             return self.visit_entry_exile_choices(moves, &mut |world, moves| {
                 world.visit_entry_moves(moves, initial, actual, emit)
@@ -1231,7 +1375,10 @@ impl FundingState<'_> {
                 });
                 m.counters = self.entry_counters(m);
                 if m.destination == Zone::Battlefield {
-                    if let Some(reveal) = entry_tap::EntryReveal::counter_for(m)
+                    entry_choices::reapply_early_value_counters(self, m);
+                    entry_tap::ObservableEntryEffect::apply_completed_reveal(m);
+                    if m.early_entry_choice.is_none()
+                        && let Some(reveal) = entry_tap::EntryReveal::counter_for(m)
                         && self
                             .preview_entry_view(&m.replacement_preview())
                             .is_none_or(|v| v.printed_abilities_available())
@@ -1257,6 +1404,67 @@ impl FundingState<'_> {
         }
         self.visit_entry_taps(moves, taps, 0, actual, emit)
     }
+    fn visit_selected_observable_entry_effect(
+        &self,
+        moves: Vec<entries::EntryMove>,
+        index: usize,
+        actual: Option<&entries::EntryBatch>,
+        emit: &mut dyn FnMut(&Self) -> bool,
+    ) -> bool {
+        use entry_tap::{EarlyEntryChoice, ObservableEntryEffect};
+        let movement = &moves[index];
+        match ObservableEntryEffect::for_move(movement).expect("selected observable entry effect") {
+            ObservableEntryEffect::Reveal(reveal) => {
+                let (options, already_controls) = reveal.options(self, movement, &moves);
+                for satisfied in [already_controls, true] {
+                    if satisfied && !already_controls && options.is_empty() {
+                        continue;
+                    }
+                    let mut next = moves.clone();
+                    next[index].early_entry_choice = Some(EarlyEntryChoice::Finished(satisfied));
+                    if self.visit_entry_moves(next, true, actual, emit) {
+                        return true;
+                    }
+                    if already_controls {
+                        break;
+                    }
+                }
+                false
+            }
+            ObservableEntryEffect::Value(kind) => {
+                // A hand look changes information, not the funding world.
+                self.projected_entry_value_choices(kind, movement)
+                    .into_iter()
+                    .any(|value| {
+                        let mut next = moves.clone();
+                        next[index].choice = Some(value);
+                        next[index].early_entry_choice = Some(EarlyEntryChoice::ValueFinished);
+                        self.visit_entry_moves(next, true, actual, emit)
+                    })
+            }
+            ObservableEntryEffect::PayLife(cost) => {
+                for pay in [false, true] {
+                    if pay && self.life(movement.controller) < i128::from(cost) {
+                        continue;
+                    }
+                    let mut next = moves.clone();
+                    next[index].early_entry_choice = Some(EarlyEntryChoice::Finished(pay));
+                    next[index].life_paid = Some(pay);
+                    next[index].tapped |= !pay;
+                    if self.visit_life_payment(
+                        movement.controller,
+                        if pay { i128::from(cost) } else { 0 },
+                        &moves,
+                        &mut |world| world.visit_entry_moves(next.clone(), true, actual, emit),
+                    ) {
+                        return true;
+                    }
+                }
+                false
+            }
+        }
+    }
+
     fn visit_entry_taps(
         &self,
         moves: Vec<entries::EntryMove>,
@@ -1446,6 +1654,96 @@ impl FundingState<'_> {
             self.preview_entry_view(&m.replacement_preview())
         })
     }
+    fn projected_entry_card_names(&self, kind: EntryChoiceKind) -> Vec<EntryChoiceValue> {
+        // Names absent from this world are equivalent for cost completion.
+        let mut unmatched = false;
+        crate::CardName::all()
+            .filter(|&name| kind.matches(EntryChoiceValue::CardName(name)))
+            .filter(|&name| {
+                let present = self.resources.iter().any(|r| name.matches(self.name(r.id)));
+                let include = present || !unmatched;
+                unmatched |= !present;
+                include
+            })
+            .map(EntryChoiceValue::CardName)
+            .collect()
+    }
+
+    fn projected_entry_value_choices(
+        &self,
+        kind: EntryChoiceKind,
+        m: &entries::EntryMove,
+    ) -> Vec<EntryChoiceValue> {
+        let mut choices = Vec::new();
+        match kind {
+            crate::cards::EntryChoiceKind::NamedModes(names) => {
+                choices.extend(names.iter().enumerate().map(|(index, _)| {
+                    EntryChoiceValue::NamedMode(u16::try_from(index).expect("bounded entry modes"))
+                }))
+            }
+            crate::cards::EntryChoiceKind::NumberRange { minimum, maximum } => {
+                choices.extend((minimum..=maximum).map(EntryChoiceValue::Number));
+            }
+            crate::cards::EntryChoiceKind::NoncreatureCardTypeAfterOpponentHand
+            | crate::cards::EntryChoiceKind::NonlandNoncreatureCardType => {
+                choices.extend(kind.card_type_choices().map(EntryChoiceValue::CardType));
+            }
+            crate::cards::EntryChoiceKind::ManaValueParity => choices.extend(
+                [ManaValueParity::Odd, ManaValueParity::Even]
+                    .into_iter()
+                    .map(EntryChoiceValue::ManaValueParity),
+            ),
+            crate::cards::EntryChoiceKind::Color => choices.extend(
+                crate::cards::ChoiceColor::ALL
+                    .into_iter()
+                    .map(EntryChoiceValue::Color),
+            ),
+            crate::cards::EntryChoiceKind::BasicLandType => choices.extend(
+                crate::cards::BasicLandType::ALL
+                    .into_iter()
+                    .map(EntryChoiceValue::BasicLandType),
+            ),
+            crate::cards::EntryChoiceKind::PlaneswalkerType => choices.extend(
+                crate::cards::PlaneswalkerType::all().map(EntryChoiceValue::PlaneswalkerType),
+            ),
+            crate::cards::EntryChoiceKind::CreatureType
+            | crate::cards::EntryChoiceKind::CreatureTypes(_) => {
+                choices.extend(kind.creature_type_names().unwrap().iter().map(|name| {
+                    EntryChoiceValue::CreatureType(
+                        crate::cards::CreatureType::from_name(name).unwrap(),
+                    )
+                }))
+            }
+            crate::cards::EntryChoiceKind::OtherControlledCreature => {
+                choices.extend(
+                    entry_choices::other_controlled_creatures(
+                        self,
+                        m.before.reference,
+                        m.controller,
+                    )
+                    .map(EntryChoiceValue::Object),
+                );
+            }
+            crate::cards::EntryChoiceKind::OptionalNonlandPermanent => {
+                choices.push(EntryChoiceValue::Declined);
+                choices.extend(
+                    entry_choices::nonland_permanents(self, m.before.reference)
+                        .map(EntryChoiceValue::Object),
+                );
+            }
+            crate::cards::EntryChoiceKind::LandCardName => {
+                choices.extend(crate::CardName::lands().map(EntryChoiceValue::CardName));
+            }
+            crate::cards::EntryChoiceKind::CardName
+            | crate::cards::EntryChoiceKind::NonlandCardName
+            | crate::cards::EntryChoiceKind::NonbasicCardName
+            | crate::cards::EntryChoiceKind::CardNameAfterOpponentHand => {
+                choices.extend(self.projected_entry_card_names(kind));
+            }
+        }
+        choices
+    }
+
     fn visit_entry_values(
         &self,
         moves: Vec<entries::EntryMove>,
@@ -1465,84 +1763,7 @@ impl FundingState<'_> {
         if let Some(kind) = m.intrinsic_entry_choice()
             && m.choice.is_none()
         {
-            let mut choices = Vec::new();
-            match kind {
-                crate::cards::EntryChoiceKind::NamedModes(names) => {
-                    choices.extend(names.iter().enumerate().map(|(index, _)| {
-                        EntryChoiceValue::NamedMode(
-                            u16::try_from(index).expect("bounded entry modes"),
-                        )
-                    }))
-                }
-                crate::cards::EntryChoiceKind::NumberRange { minimum, maximum } => {
-                    choices.extend((minimum..=maximum).map(EntryChoiceValue::Number));
-                }
-                crate::cards::EntryChoiceKind::NoncreatureCardTypeAfterOpponentHand
-                | crate::cards::EntryChoiceKind::NonlandNoncreatureCardType => {
-                    choices.extend(kind.card_type_choices().map(EntryChoiceValue::CardType));
-                }
-                crate::cards::EntryChoiceKind::ManaValueParity => choices.extend(
-                    [ManaValueParity::Odd, ManaValueParity::Even]
-                        .into_iter()
-                        .map(EntryChoiceValue::ManaValueParity),
-                ),
-                crate::cards::EntryChoiceKind::Color => choices.extend(
-                    crate::cards::ChoiceColor::ALL
-                        .into_iter()
-                        .map(EntryChoiceValue::Color),
-                ),
-                crate::cards::EntryChoiceKind::BasicLandType => choices.extend(
-                    crate::cards::BasicLandType::ALL
-                        .into_iter()
-                        .map(EntryChoiceValue::BasicLandType),
-                ),
-                crate::cards::EntryChoiceKind::PlaneswalkerType => choices.extend(
-                    crate::cards::PlaneswalkerType::all().map(EntryChoiceValue::PlaneswalkerType),
-                ),
-                crate::cards::EntryChoiceKind::CreatureType
-                | crate::cards::EntryChoiceKind::CreatureTypes(_) => {
-                    choices.extend(kind.creature_type_names().unwrap().iter().map(|name| {
-                        EntryChoiceValue::CreatureType(
-                            crate::cards::CreatureType::from_name(name).unwrap(),
-                        )
-                    }))
-                }
-                crate::cards::EntryChoiceKind::OtherControlledCreature => {
-                    choices.extend(
-                        entry_choices::other_controlled_creatures(
-                            self,
-                            m.before.reference,
-                            m.controller,
-                        )
-                        .map(EntryChoiceValue::Object),
-                    );
-                }
-                crate::cards::EntryChoiceKind::OptionalNonlandPermanent => {
-                    choices.push(EntryChoiceValue::Declined);
-                    choices.extend(
-                        entry_choices::nonland_permanents(self, m.before.reference)
-                            .map(EntryChoiceValue::Object),
-                    );
-                }
-                crate::cards::EntryChoiceKind::LandCardName => {
-                    choices.extend(crate::CardName::lands().map(EntryChoiceValue::CardName));
-                }
-                crate::cards::EntryChoiceKind::CardName
-                | crate::cards::EntryChoiceKind::NonlandCardName
-                | crate::cards::EntryChoiceKind::CardNameAfterOpponentHand => {
-                    // Names absent from this world are equivalent for cost completion.
-                    let mut unmatched = false;
-                    for name in crate::CardName::all().filter(|name| {
-                        kind != crate::cards::EntryChoiceKind::NonlandCardName || !name.is_land()
-                    }) {
-                        let present = self.resources.iter().any(|r| name.matches(self.name(r.id)));
-                        if present || !unmatched {
-                            choices.push(EntryChoiceValue::CardName(name));
-                            unmatched |= !present;
-                        }
-                    }
-                }
-            }
+            let choices = self.projected_entry_value_choices(kind, m);
             let skip_unavailable =
                 kind == EntryChoiceKind::OtherControlledCreature && choices.is_empty();
             for value in choices {
@@ -1600,6 +1821,7 @@ impl FundingState<'_> {
                     if ability_world::player_aura_can_enchant(
                         self,
                         m.before.card,
+                        m.before.name,
                         m.controller,
                         player,
                     ) {
@@ -2763,6 +2985,7 @@ impl Game {
                 | Action::ChooseAuraAttachment { .. }
                 | Action::ChooseAuraPlayerAttachment { .. }
                 | Action::ChooseEntryReplacement { .. }
+                | Action::ChooseEntryReplacementEntrant { .. }
                 | Action::ChooseEntryTimestamp { .. }
                 | Action::ChooseReplacement { .. }
                 | Action::ChooseResolvedCounterReplacement { .. }
@@ -2892,10 +3115,9 @@ impl Game {
             }
             Some(Action::FinishEntryDevour) => {
                 let index = self.current_entry_devour_index().unwrap();
-                batch.moves[index]
-                    .devour_preparation
-                    .get_or_insert_default()
-                    .closed = true;
+                let movement = &mut batch.moves[index];
+                movement.entry_replacement_selected = false;
+                movement.devour_preparation.get_or_insert_default().closed = true;
             }
             Some(Action::ChooseNextEntryCopy { effect }) => {
                 let index = self
@@ -2940,6 +3162,9 @@ impl Game {
                     .expect("active entry choice");
                 let m = &mut batch.moves[i];
                 m.set_entry_choice(*value);
+                if batch.copying {
+                    m.early_entry_choice = Some(entry_tap::EarlyEntryChoice::ValueFinished);
+                }
                 if let (Some(kind), EntryChoiceValue::CreatureType(typ)) =
                     (m.before.card.chosen_entry_counters(), *value)
                 {
@@ -2980,6 +3205,9 @@ impl Game {
                 m.life_paid = Some(*pay);
                 m.tapped |= !*pay;
                 let payer = m.controller;
+                if batch.copying {
+                    m.early_entry_choice = Some(entry_tap::EarlyEntryChoice::Finished(*pay));
+                }
                 if payment.is_some() {
                     batch.tap_events[batch.tap_next].payment = None;
                 }
@@ -3009,10 +3237,45 @@ impl Game {
                 if object.is_some_and(|object| !options.contains(&object)) {
                     return false;
                 }
-                rule.apply(
-                    &mut batch.moves[event.index],
-                    object.is_some() || already_controls,
-                );
+                let satisfied = object.is_some() || already_controls;
+                let movement = &mut batch.moves[event.index];
+                if batch.copying {
+                    movement.early_entry_choice =
+                        Some(entry_tap::EarlyEntryChoice::Finished(satisfied));
+                } else {
+                    rule.apply(movement, satisfied);
+                }
+            }
+            Some(Action::ChooseEntryReplacementEntrant { object }) => {
+                let Some(movement) = batch
+                    .moves
+                    .iter_mut()
+                    .find(|m| m.before.reference == *object)
+                else {
+                    return false;
+                };
+                movement.entry_replacement_selected = true;
+            }
+            Some(Action::ChooseEntryReplacement { source, intrinsic }) if batch.copying => {
+                let Some((index, order)) = self.current_entry_replacement_order() else {
+                    return false;
+                };
+                if !order
+                    .effects
+                    .iter()
+                    .any(|effect| effect.source == *source && effect.intrinsic == *intrinsic)
+                {
+                    return false;
+                }
+                let movement = &mut batch.moves[index];
+                if !*intrinsic {
+                    world.exile_projected_entry(movement);
+                } else if order.effects[0].kind == entry_devour::EntryReplacementEffectKind::Devour
+                {
+                    movement.devour_preparation.get_or_insert_default();
+                } else {
+                    movement.early_entry_choice = Some(entry_tap::EarlyEntryChoice::Selected);
+                }
             }
             Some(Action::ChooseEntryReplacement { source, intrinsic }) => {
                 let event = &mut batch.tap_events[batch.tap_next];

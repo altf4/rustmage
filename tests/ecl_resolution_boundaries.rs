@@ -268,14 +268,15 @@ fn owner_library_moves_uncounterable_spells_and_copies_with_exact_owned_choices(
                     );
                     assert!(g.observe(p.other()).known_library_top[p.index()].is_none());
                 } else {
-                    for viewer in [p, p.other()] {
-                        assert_eq!(
-                            g.observe(viewer).known_library_top[p.index()]
-                                .as_ref()
-                                .map(|top| top.object),
-                            Some(g.object_ref(target))
-                        );
-                    }
+                    assert_eq!(
+                        g.observe(p).known_library_top[p.index()].unwrap().object,
+                        g.object_ref(target)
+                    );
+                    let seen = g.observe(p.other()).known_library_top[p.index()].unwrap();
+                    assert_eq!(
+                        (seen.object, seen.card),
+                        (RevealedLibraryCard::FACE_ONLY, g.object_view(target).card)
+                    );
                 }
                 if copy {
                     assert_eq!(g.object_view(target).zone, Zone::Outside);

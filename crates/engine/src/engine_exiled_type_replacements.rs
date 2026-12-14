@@ -181,6 +181,11 @@ impl Game {
             movement.public_origin = true;
             self.stage_entries(vec![movement], Some(player));
         } else {
+            if let [only] = revealed.as_slice()
+                && self.library_card_position(player, 1).is_none()
+            {
+                self.remember_library_top(player, *only);
+            }
             self.shuffle_library_cards(player);
         }
     }

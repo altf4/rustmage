@@ -1,0 +1,55 @@
+{
+  "name": "Radiant Fountain",
+  "catalogue_id": 9813,
+  "oracle_id": "6db442e5-fbcc-4456-a4c5-bea1aee3fc8e",
+  "facts_sha256": "9a5fd87f8b67da24697dd8c4a0f7e1f49f1dc31bc76ecbf867cb9392c37ea89b",
+  "physical_metadata_sha256": "e4a2b66c917fc58e82f17a7da703ea24763cd5ac1b43096317e006c8c07a78c4",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RadiantFountain.java",
+  "java_sha256": "767288301d4597e178566d0b97f9d1c9098ea299ad073b15b4d2c5a303166ec8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/ColorlessManaAbility.java",
+      "sha256": "4987cb71ee89f496075de0f3a30824281e53300d701d9c7442230e7a7ec2e03a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_c/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "0296c34b-120b-483e-8b49-6d432c04f9a4",
+    "set": "m21",
+    "collector_number": "248",
+    "uri": "https://scryfall.com/card/m21/248/radiant-fountain?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0296c34b-120b-483e-8b49-6d432c04f9a4",
+    "type_line": "Land",
+    "oracle_text_sha256": "01244d4d17f9805fdade29fc2a03f243c97a0fe74896916e071be81043e29027",
+    "response_sha256": "99459ad3570549acc9b0af401d1c2dd86f3132e9434977603b03ce29616cca5a"
+  }
+}

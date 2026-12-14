@@ -1,0 +1,37 @@
+#[path = "../support/mod.rs"]
+mod support;
+
+mod attachment_granted_events;
+mod cast_target_restrictions;
+mod combat_damage_receipts;
+mod combat_requirements;
+mod combined_searches;
+mod counter_increases;
+mod creature_payment;
+mod creature_protection;
+mod damage_replacements;
+mod death_controller;
+mod declaration_callbacks;
+mod filtered_discard;
+mod free_hand_cast;
+mod half_library_draw;
+mod keyword_grant_choice;
+mod library_top_activations;
+mod library_visibility;
+mod linked_exile_allowance;
+mod linked_hand;
+mod live_stats;
+mod loyalty_and_zones;
+mod mana_colors;
+mod mandatory_discard;
+mod named_protection;
+mod named_search;
+mod noncombat_damage;
+mod optional_loyalty;
+mod permanent_counters;
+mod priest_entries;
+mod resolution_copy;
+mod self_graveyard_entry;
+mod spell_discounts;
+mod unblocked_damage;
+mod untap_and_loyalty_events;

@@ -322,6 +322,135 @@ fn planeswalker_hit_queues_one_untargeted_trigger_per_dealer_even_if_loyalty_run
 }
 
 #[test]
+fn deathtouch_damage_to_a_planeswalker_uses_the_sacrificed_dealers_traits() {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::DestroyEventPermanent],
+        }],
+        ..CardRules::EMPTY
+    };
+    const DEALER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Battlefield,
+                kinds: 64,
+                relation: -1,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            })),
+            program: &[Instruction::Damage(1)],
+            guard: ActivationGuard::Always,
+            origin: ActivationOrigin::Battlefield,
+            cycling: false,
+            sorcery: false,
+            once_per_turn: false,
+            exhaust: false,
+        }],
+        ..CardRules::EMPTY
+    };
+    const DEATHTOUCH_DEALER: CardRules = CardRules {
+        keywords: Keywords::DEATHTOUCH,
+        ..DEALER
+    };
+    let observer_definition = named("Impact Tremors");
+    let plain_definition = named("Bear Cub");
+    let _rules = fixture_rules::activate(&[
+        (observer_definition, &OBSERVER),
+        (Card::GrizzlyBears, &DEATHTOUCH_DEALER),
+        (plain_definition, &DEALER),
+    ]);
+    let player = Player::P0;
+    let enemy = player.other();
+    for (deathtouch, shielded) in [(false, false), (true, true), (true, false)] {
+        let mut game = scenario(player);
+        let observer = spawn(&mut game, player, observer_definition, Zone::Battlefield);
+        let enemy_observer = spawn(&mut game, enemy, observer_definition, Zone::Battlefield);
+        let dealer = spawn(
+            &mut game,
+            player,
+            if deathtouch {
+                Card::GrizzlyBears
+            } else {
+                plain_definition
+            },
+            Zone::Battlefield,
+        );
+        let walker = put(
+            &mut game,
+            enemy,
+            "Ajani, Caller of the Pride",
+            Zone::Battlefield,
+        );
+        let recipient = game.object_ref(walker);
+        game.add_counter(walker, CounterKind::Loyalty, 4);
+        if shielded {
+            game.add_counter(walker, CounterKind::Shield, 1);
+        }
+        let target = Target::Card(walker);
+        if let Some(action) = game.legal_actions().into_iter().find(|action| {
+            matches!(action, Action::Activate { card, target: Some(subject), .. }
+                if *card == dealer && *subject == target)
+        }) {
+            act(&mut game, action);
+        } else {
+            act(
+                &mut game,
+                Action::AnnounceActivate {
+                    card: dealer,
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                },
+            );
+            act(&mut game, Action::ChooseTarget { target });
+            if game.legal_actions().contains(&Action::FinishTargets) {
+                act(&mut game, Action::FinishTargets);
+            }
+            if matches!(game.state.pending, Pending::PayCosts { .. }) {
+                pay(&mut game);
+            }
+        }
+        assert_eq!(game.object_view(dealer).zone, Zone::Graveyard);
+        resolve_top(&mut game);
+        assert!(triggered_by(&game, enemy_observer).is_empty());
+        assert_eq!(
+            game.counter_count(walker, CounterKind::Loyalty),
+            if shielded { 4 } else { 3 }
+        );
+        if !deathtouch || shielded {
+            assert!(triggered_by(&game, observer).is_empty());
+            continue;
+        }
+        let triggers = triggered_by(&game, observer);
+        assert_eq!(triggers.len(), 1);
+        assert!(triggers[0].targets.is_empty());
+        assert_eq!(
+            triggers[0].damage_received.as_ref().unwrap().recipient,
+            recipient
+        );
+        let mut blinked = game.clone();
+        blinked.move_object(walker, Zone::Exile);
+        blinked.move_object(walker, Zone::Battlefield);
+        blinked.add_counter(walker, CounterKind::Loyalty, 4);
+        assert_ne!(blinked.object_ref(walker), recipient);
+        settle(&mut blinked);
+        assert_eq!(blinked.object_view(walker).zone, Zone::Battlefield);
+        settle(&mut game);
+        assert_eq!(game.object_view(walker).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
 fn conditional_creature_death_grant_uses_the_world_before_the_entire_batch() {
     let definition = named("Soul-Guide Lantern");
     let _rules = fixture_rules::activate(&[(definition, &CLERIC_DEATH_GRANT)]);

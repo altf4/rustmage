@@ -1,0 +1,46 @@
+{
+  "name": "@token/m21-cat",
+  "catalogue_id": 9845,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "3bb4e739348769d8dd8337b9313f19048b19c0cd1abc79ebdfc4a75aa1602dc7",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/GreenCatToken.java",
+  "java_sha256": "2086a571338cbd30d5363a8046d734b478f9f36f55ca141d90cfa851a90e7769",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_factories/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "fbdf8dc1-1b10-4fce-97b9-1f5600500cc1",
+    "set": "tm21",
+    "collector_number": "20",
+    "uri": "https://scryfall.com/card/tm21/20/cat?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fbdf8dc1-1b10-4fce-97b9-1f5600500cc1",
+    "type_line": "Token Creature — Cat",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "4952806f5e0958288635aa257b54434d011f1964a7ad74bd23097d72f2526b20"
+  },
+  "has_rules_abilities": false
+}

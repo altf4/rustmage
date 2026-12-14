@@ -1,0 +1,65 @@
+{
+  "name": "Falconer Adept",
+  "catalogue_id": 9618,
+  "oracle_id": "e2106eba-15f5-42b5-b797-6582ae94f3de",
+  "facts_sha256": "2d75adf6af46c1c4cf299e0a551a724229a0a46b035ddda73e1ca168e4cb3bd3",
+  "physical_metadata_sha256": "6957254b61599ffc16b54dc7934803fb29405ddd863a2738dee51d1dce6a7022",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FalconerAdept.java",
+  "java_sha256": "4e4bcabc7c34d37fc7a84b4dd6cee3fea8abc4db44840ece6a089c8b2b3b0052",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksTriggeredAbility.java",
+      "sha256": "b1c0703d44571516618d87d74855690f965709f078391ae7cdb7709ce9871cc3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/BirdToken.java",
+      "sha256": "4164e87b73f38a228ea027058ba1d4591183a1b09d4420ce944e140346b873c1"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_a/third.rs::falconer_sends_a_tapped_bird_at_its_chosen_defender_and_tyrannodon_uses_live_power",
+  "scryfall_reference": {
+    "scryfall_id": "fb4733e6-6fe2-4460-ac9f-82feb583d790",
+    "set": "m21",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/m21/18/falconer-adept?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fb4733e6-6fe2-4460-ac9f-82feb583d790",
+    "type_line": "Creature — Human Soldier",
+    "oracle_text_sha256": "f3c3fb0e156f9247f1181443fd62921fbe8228172b7184c6a7a4ebaa1c5958d7",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

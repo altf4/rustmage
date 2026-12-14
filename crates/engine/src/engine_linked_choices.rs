@@ -199,7 +199,7 @@ pub(super) struct ChoiceState {
     pub free_cast_approvals: Vec<LinkedFreeCastApprovalView>,
     pub exile_zero_uses: Option<Box<exile_zero::ExileZeroUses>>,
     pub graveyard_paid_permissions: Vec<PaidGraveyardCastPermission>,
-    pub paid_exile_allowances: Vec<PaidExileAllowance>,
+    pub paid_exile_allowances: Vec<exile_allowances::ExileAllowance>,
     pub collected_exiles: Vec<CollectedExile>,
     pub linked_exile_mode: Option<linked_exile_effects::LinkedExileMode>,
     pub linked_exile_selected: Option<ObjectRef>,
@@ -250,7 +250,7 @@ impl ChoiceState {
             + self
                 .paid_exile_allowances
                 .iter()
-                .map(|grant| std::mem::size_of_val(grant.objects.as_slice()))
+                .map(|grant| std::mem::size_of_val(grant.view.objects.as_slice()))
                 .sum::<usize>()
             + self
                 .legendary_search
