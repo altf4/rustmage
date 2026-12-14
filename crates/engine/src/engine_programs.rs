@@ -16,6 +16,7 @@ pub(super) struct SpellCastTraits {
     subtypes: GrantedSubtypes,
     keywords: Keywords,
     convoke: bool,
+    kicked: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1686,6 +1687,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureFirstTapOwnTurn
                     | TriggerCondition::OpponentCreatureTappedByYou { .. }
                     | TriggerCondition::SelfCast
+                    | TriggerCondition::SelfCastKicked
                     | TriggerCondition::SelfCastAfterRangedSacrifice
                     | TriggerCondition::SelfCastOrAttacks
                     | TriggerCondition::SpellCast { .. }
@@ -2675,6 +2677,11 @@ impl Game {
                 })
             }
             CastFilter::Convoke => spell_traits.convoke,
+            CastFilter::Kicked => spell_traits.kicked,
+            CastFilter::FirstKicked => {
+                spell_traits.kicked
+                    && self.state.players[caster.index()].turn_facts.kicked_casts == 1
+            }
             CastFilter::ColorCount(count) => count.matches(spell_traits.source.map_or_else(
                 || card.colors(),
                 |id| ability_world::CharacteristicWorld::colors(self, id),
@@ -3215,6 +3222,11 @@ impl Game {
             source: spell_source,
             kinds: cast_kinds,
             subtypes: spell_subtypes,
+            kicked: stack.is_some_and(|index| {
+                self.state.stack[index]
+                    .cast
+                    .is_some_and(|cast| cast.kicker_count() > 0)
+            }),
             convoke: stack.map_or_else(
                 || card.has_convoke(),
                 |index| self.item_convoke(&self.state.stack[index]),
@@ -3257,6 +3269,9 @@ impl Game {
             player.turn_facts.noncreature_spell_kinds |= cast_kinds;
         }
         player.turn_facts.cast_spell_colors |= colors;
+        if spell_traits.kicked {
+            player.turn_facts.kicked_casts = (player.turn_facts.kicked_casts + 1).min(2);
+        }
         if colors.count_ones() >= 2 {
             // Only the first occurrence is observed. Two denotes every later one.
             player.multicolored_cast_count = (player.multicolored_cast_count + 1).min(2);
@@ -3612,6 +3627,7 @@ impl Game {
                 for (ability, trigger) in source.trigger_templates() {
                     let matched = match trigger.condition.event() {
                         TriggerCondition::SelfCast | TriggerCondition::SelfCastOrAttacks => true,
+                        TriggerCondition::SelfCastKicked => spell_traits.kicked,
                         TriggerCondition::SelfCastAfterRangedSacrifice => sacrificed,
                         _ => false,
                     };

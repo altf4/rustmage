@@ -683,6 +683,8 @@ pub enum TargetPredicate {
     HasForetell,
     /// Current rules text contains the disturb ability.
     HasDisturb,
+    /// The card has a kicker ability, independent of any casting choice.
+    HasKicker,
     SourceChosenCreatureType,
     OwnedByController,
     EnteredGraveyardThisTurn,
@@ -1343,6 +1345,8 @@ pub enum ManaRestriction {
     InstantSorcery,
     /// Cast an instant, sorcery, or spell with at least one declared kicker cost.
     InstantSorceryOrKickedSpell,
+    /// Any part of the cost of a spell cast with at least one kicker cost.
+    KickedSpell,
     /// Only an instant, sorcery, or spell cast using its disturb cost.
     InstantSorceryOrDisturb,
     /// Cast an instant or sorcery spell, or activate a Class level bar (CR 716.2c).
@@ -1683,6 +1687,7 @@ pub enum LibrarySelectionFilter {
     /// The physical card has a second full face, including a modal double-faced card.
     DoubleFaced,
     HasX,
+    HasKicker,
     Any,
     /// Any permanent card, including lands.
     Permanent,
@@ -10536,6 +10541,10 @@ pub enum CastFilter {
     NonCreatureOrdinal(u64),
     /// First spell of two or more colors cast by this caster this turn.
     FirstMulticolored,
+    /// At least one kicker cost was selected for this spell.
+    Kicked,
+    /// The first kicked spell by this caster in the current turn.
+    FirstKicked,
     /// The caster's first matching creature spell this turn.
     FirstQualifiedCreature(CreatureCastQualifier),
     InstantSorcery,
@@ -10656,6 +10665,8 @@ impl CastFilter {
             | Self::InstantSorceryOrdinal(_)
             | Self::NonCreatureOrdinal(_)
             | Self::FirstMulticolored
+            | Self::Kicked
+            | Self::FirstKicked
             | Self::FirstQualifiedCreature(_) => false,
             Self::Multicolored => card.colors().count_ones() >= 2,
             Self::MulticoloredInstantSorcery => {
@@ -11226,6 +11237,8 @@ pub enum TriggerCondition {
     InstantSorceryCastOrCopied(CastRelation),
     /// The physical source spell itself was cast; stack copies never dispatch it.
     SelfCast,
+    /// This spell's actual kicked cast, observed from the stack.
+    SelfCastKicked,
     /// The printed ranged sacrifice cost of this spell actually sacrificed one or more objects.
     SelfCastAfterRangedSacrifice,
     /// The source was cast as a spell or was declared as an attacker.

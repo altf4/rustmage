@@ -4145,6 +4145,7 @@ impl<'g> FundingState<'g> {
                         | mana_lots::ManaRestrictionView::InstantSorceryOrDisturb
                         | mana_lots::ManaRestrictionView::CastFromOwnGraveyard
                         | mana_lots::ManaRestrictionView::InstantSorceryOrKickedSpell
+                        | mana_lots::ManaRestrictionView::KickedSpell
                         | mana_lots::ManaRestrictionView::NoncreatureSpell
                         | mana_lots::ManaRestrictionView::PlaneswalkerSpell
                         | mana_lots::ManaRestrictionView::SpellSubtype(_)

@@ -798,6 +798,7 @@ fn target_count_counts_repeated_target_instances() {
                     subtypes: GrantedSubtypes::default(),
                     keywords: Keywords::NONE,
                     convoke: false,
+                    kicked: false,
                     source: None,
                 },
             ),

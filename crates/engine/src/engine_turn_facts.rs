@@ -379,6 +379,9 @@ pub struct TurnFactsView {
     /// Committed casts of flying non-Lemur creature spells, capped at two.
     #[serde(skip_serializing_if = "is_zero")]
     pub flying_non_lemur_creature_casts: u8,
+    /// Committed kicked casts this turn, capped after the second.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub kicked_casts: u8,
     /// Actual committed activation history, retained even before a provider enters.
     #[serde(skip_serializing_if = "is_false")]
     pub exhaust_activated_this_turn: bool,
@@ -566,7 +569,7 @@ fn condition_uses_facts(condition: TriggerCondition) -> bool {
     match condition {
         TriggerCondition::AtStep { guard, .. } => guard_uses_facts(guard),
         TriggerCondition::SpellCast {
-            filter: CastFilter::FirstQualifiedCreature(_),
+            filter: CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked,
             ..
         }
         | TriggerCondition::BendsYou => true,
@@ -762,7 +765,10 @@ impl Game {
                                 grant.condition == Some(StatValue::ArtifactEnteredThisTurn)
                             }
                             StaticAbilityFragment::CostReduction(_, rule) => {
-                                matches!(rule.filter, CastFilter::FirstQualifiedCreature(_))
+                                matches!(
+                                    rule.filter,
+                                    CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked
+                                )
                             }
                             _ => false,
                         })

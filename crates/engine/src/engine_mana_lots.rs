@@ -33,6 +33,7 @@ pub enum ManaRestrictionView {
     SubtypeSpellOrBattlefieldActivation(&'static str),
     InstantSorcery,
     InstantSorceryOrKickedSpell,
+    KickedSpell,
     InstantSorceryOrDisturb,
     /// Cast an instant or sorcery spell, or activate a Class level bar (CR 716.2c).
     InstantSorceryOrClassLevel,
@@ -299,6 +300,7 @@ impl Quality {
                 ManaRestriction::InstantSorceryOrKickedSpell => {
                     ManaRestrictionView::InstantSorceryOrKickedSpell
                 }
+                ManaRestriction::KickedSpell => ManaRestrictionView::KickedSpell,
                 ManaRestriction::NoncreatureSpell => ManaRestrictionView::NoncreatureSpell,
                 ManaRestriction::CreatureSpells => ManaRestrictionView::CreatureSpells,
                 ManaRestriction::SpellKinds(kinds) => ManaRestrictionView::SpellKinds(kinds),
@@ -495,6 +497,9 @@ impl Quality {
             }
             ManaRestrictionView::InstantSorceryOrKickedSpell => {
                 matches!(purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0 || facts.kicked)
+            }
+            ManaRestrictionView::KickedSpell => {
+                matches!(purpose, Purpose::Spell(facts) if facts.kicked)
             }
             ManaRestrictionView::NoncreatureSpell => {
                 matches!(purpose, Purpose::Spell(facts) if facts.kinds & CREATURE_KIND == 0)

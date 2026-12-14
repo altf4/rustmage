@@ -193,6 +193,7 @@ impl Game {
             }
             LibrarySelectionFilter::DoubleFaced => c.back_face().is_some(),
             LibrarySelectionFilter::HasX => c.x_symbols() > 0,
+            LibrarySelectionFilter::HasKicker => c.has_kicker(),
             LibrarySelectionFilter::Any => true,
             LibrarySelectionFilter::Permanent => {
                 self.current_kinds(id) & crate::cards::PERMANENT_KINDS != 0
