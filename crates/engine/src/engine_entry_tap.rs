@@ -54,16 +54,26 @@ pub(super) enum EntryReveal {
 pub(super) enum EarlyEntryChoice {
     Selected,
     Finished(bool),
+    ValueFinished,
 }
 
 #[derive(Clone, Copy)]
 pub(super) enum ObservableEntryEffect {
     Reveal(EntryReveal),
     PayLife(u32),
+    Value(EntryChoiceKind),
 }
 
 impl ObservableEntryEffect {
     pub(super) fn for_move(movement: &entries::EntryMove) -> Option<Self> {
+        if movement.face_down.is_some() {
+            return None;
+        }
+        if movement.choice.is_none()
+            && let Some(kind) = movement.intrinsic_entry_choice()
+        {
+            return Some(Self::Value(kind));
+        }
         if let Some(reveal) = EntryReveal::counter_for(movement) {
             return Some(Self::Reveal(reveal));
         }
@@ -77,6 +87,37 @@ impl ObservableEntryEffect {
                 EntryReveal::RevealEitherSubtype(first, second),
             )),
             _ => None,
+        }
+    }
+
+    pub(super) fn order_kind(self) -> entry_devour::EntryReplacementEffectKind {
+        use entry_devour::EntryReplacementEffectKind;
+        match self {
+            Self::Reveal(_) => EntryReplacementEffectKind::Reveal,
+            Self::PayLife(_) => EntryReplacementEffectKind::PayLife,
+            Self::Value(kind) if kind.looks_at_opponent_hand() => {
+                EntryReplacementEffectKind::LookAtOpponentHand
+            }
+            Self::Value(_) => EntryReplacementEffectKind::Value,
+        }
+    }
+
+    pub(super) fn is_available(
+        self,
+        world: &impl ability_world::CharacteristicWorld,
+        movement: &entries::EntryMove,
+    ) -> bool {
+        match self {
+            Self::Value(EntryChoiceKind::OtherControlledCreature) => {
+                entry_choices::other_controlled_creatures(
+                    world,
+                    movement.before.reference,
+                    movement.controller,
+                )
+                .next()
+                .is_some()
+            }
+            _ => true,
         }
     }
 

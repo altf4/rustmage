@@ -211,6 +211,8 @@ fn devour_or_external_exile_may_be_applied_first_to_an_uncast_entry() {
         None,
     );
     assert!(game.advance_entries());
+    let object = game.object_ref(entrant);
+    act(&mut game, Action::ChooseEntryReplacementEntrant { object });
     assert_eq!(
         game.observe(player)
             .entry_replacement_order
@@ -484,5 +486,179 @@ fn simultaneous_reveal_and_devour_order_choices_follow_active_player_first() {
         for entrant in [disc, devourer] {
             assert_eq!(game.object_view(entrant).zone, Zone::Exile);
         }
+    }
+}
+
+#[test]
+fn one_controller_chooses_which_exact_entrant_applies_its_replacements_first() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PRIEST)]);
+    let player = Player::P0;
+    for reverse in [false, true] {
+        let mut game = scenario(player);
+        let priest = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        put(
+            &mut game,
+            player,
+            "Ashaya, Soul of the Wild",
+            Zone::Battlefield,
+        );
+        let devourer = put(&mut game, player, "Famished Worldsire", Zone::Graveyard);
+        let disciple = put(&mut game, player, "Dragon's Disciple", Zone::Graveyard);
+        let from_priest = game.object_ref(priest);
+        let world = game.object_ref(devourer);
+        let dragon = game.object_ref(disciple);
+        let mut entrants = [devourer, disciple];
+        if reverse {
+            entrants.reverse();
+        }
+        game.stage_entries(
+            entrants
+                .map(|id| game.entry_move(id, Zone::Battlefield, false))
+                .to_vec(),
+            None,
+        );
+        assert!(game.advance_entries());
+        let shown = game.observe(player).entry_replacement_entrants.unwrap();
+        assert_eq!(shown.len(), 2);
+        assert!(shown.contains(&world) && shown.contains(&dragon));
+        assert!(
+            game.observe(player.other())
+                .entry_replacement_entrants
+                .is_none()
+        );
+        reject(
+            &mut game,
+            Action::ChooseEntryReplacementEntrant {
+                object: from_priest,
+            },
+        );
+
+        let saved = game.snapshot();
+        let mut indexed = game.clone();
+        let choose_entrant = |object| Action::ChooseEntryReplacementEntrant { object };
+        let choice = choose_entrant(dragon);
+        let action_index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == choice)
+            .unwrap();
+        indexed
+            .apply_index(player, game.revision(), action_index)
+            .unwrap();
+        act(&mut game, choice);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(
+            game.observe(player)
+                .entry_replacement_order
+                .unwrap()
+                .entrant,
+            dragon
+        );
+
+        let exile_first = Action::ChooseEntryReplacement {
+            source: from_priest,
+            intrinsic: false,
+        };
+        let devour_first = Action::ChooseEntryReplacement {
+            source: world,
+            intrinsic: true,
+        };
+        let eat_priest = Action::ChooseEntryDevour {
+            object: from_priest,
+        };
+        act(&mut game, exile_first);
+        act(&mut game, devour_first.clone());
+        act(&mut game, eat_priest.clone());
+        act(&mut game, Action::FinishEntryDevour);
+        assert_eq!(game.object_view(disciple).zone, Zone::Exile);
+        assert_eq!(game.object_view(devourer).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(priest).zone, Zone::Graveyard);
+
+        indexed.restore(&saved).unwrap();
+        assert_eq!(indexed.snapshot(), saved);
+        act(&mut indexed, choose_entrant(world));
+        act(&mut indexed, devour_first);
+        act(&mut indexed, eat_priest);
+        act(&mut indexed, Action::FinishEntryDevour);
+        assert_eq!(indexed.state.pending, Pending::EntryBehold { player });
+        act(&mut indexed, Action::ChooseEntryBehold { object: None });
+        for id in [disciple, devourer] {
+            assert_eq!(indexed.object_view(id).zone, Zone::Battlefield);
+        }
+        assert_eq!(indexed.object_view(priest).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn priest_orders_public_entry_names_and_private_hand_looks_before_exile() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PRIEST)]);
+    let player = Player::P0;
+    let rival = player.other();
+    let shock = EntryChoiceValue::CardName(rustmage::CardName::from_name("Shock").unwrap());
+    for (name, choice, sees_hand) in [
+        ("Anointed Peacekeeper", shock, true),
+        (
+            "Arachne, Psionic Weaver",
+            EntryChoiceValue::CardType(NoncreatureCardType::Instant),
+            true,
+        ),
+        ("Silverquill Silencer", shock, false),
+    ] {
+        let mut game = scenario(player);
+        let priest = put(&mut game, rival, "Hill Giant", Zone::Battlefield);
+        let entrant = put(&mut game, player, name, Zone::Graveyard);
+        let hidden = put(&mut game, rival, "Shock", Zone::Hand);
+        let hidden_ref = game.object_ref(hidden);
+        recommission(&mut game, player, entrant);
+
+        assert!(game.observe(player).entry_value.is_none());
+        let mut exiled = game.clone();
+        let exile = Action::ChooseEntryReplacement {
+            source: game.object_ref(priest),
+            intrinsic: false,
+        };
+        let entry_choice = Action::ChooseEntryReplacement {
+            source: game.object_ref(entrant),
+            intrinsic: true,
+        };
+        act(&mut exiled, exile);
+        assert_eq!(exiled.object_view(entrant).zone, Zone::Exile);
+        assert!(exiled.observe(player).entry_value.is_none());
+        assert!(
+            !exiled
+                .observe(player)
+                .objects
+                .iter()
+                .any(|o| o.reference == hidden_ref)
+        );
+
+        act(&mut game, entry_choice);
+        let private = game.observe(player).entry_value.unwrap();
+        assert_eq!(private.object, game.object_ref(entrant));
+        assert_eq!(
+            private.opponent_hand.map(|cards| cards
+                .into_iter()
+                .map(|card| card.reference)
+                .collect::<Vec<_>>()),
+            sees_hand.then_some(vec![hidden_ref])
+        );
+        assert!(
+            game.observe(rival)
+                .entry_value
+                .unwrap()
+                .opponent_hand
+                .is_none()
+        );
+        act(&mut game, Action::ChooseEntryValue { value: choice });
+        assert_eq!(game.object_view(entrant).zone, Zone::Exile);
+        assert!(game.observe(player).entry_value.is_none());
+        assert!(
+            !game
+                .observe(player)
+                .objects
+                .iter()
+                .any(|o| o.reference == hidden_ref)
+        );
+        assert!(game.entry_value(game.object_ref(entrant)).is_none());
     }
 }

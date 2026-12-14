@@ -70,6 +70,7 @@ impl FundingState<'_> {
         emit: &mut dyn FnMut(&Self, Vec<entries::EntryMove>) -> bool,
     ) -> bool {
         let mut finished = moves.clone();
+        finished[index].entry_replacement_selected = false;
         finished[index]
             .devour_preparation
             .get_or_insert_default()

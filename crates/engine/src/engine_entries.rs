@@ -117,6 +117,7 @@ pub(super) struct EntryMove {
     pub played_land: bool,
     pub life_paid: Option<bool>,
     pub early_entry_choice: Option<entry_tap::EarlyEntryChoice>,
+    pub entry_replacement_selected: bool,
     pub offspring_paid: bool,
     pub cast_payment: Option<Mana>,
     pub phyrexian_life: u16,
@@ -659,6 +660,7 @@ impl EntryMove {
             played_land: false,
             life_paid: None,
             early_entry_choice: None,
+            entry_replacement_selected: false,
             offspring_paid: false,
             cast_payment: None,
             phyrexian_life: 0,
@@ -1202,6 +1204,7 @@ impl Game {
             });
             self.initialize_entry_counters(movement);
             if movement.destination == Zone::Battlefield {
+                entry_choices::reapply_early_value_counters(self, movement);
                 entry_tap::ObservableEntryEffect::apply_completed_reveal(movement);
             }
         }
@@ -1451,6 +1454,7 @@ impl Game {
         movement.destination = plan.destination;
         movement.skipped = plan.prevented;
         movement.zone_plan = Some(plan);
+        movement.entry_replacement_selected = false;
     }
 
     pub(super) fn uncast_entry_is_projected_creature(&self, movement: &EntryMove) -> bool {
@@ -1464,6 +1468,7 @@ impl Game {
             Zone::Battlefield,
             Some(&preview),
         );
+        entry_choices::reapply_early_value_counters(self, &mut preview);
         entry_tap::ObservableEntryEffect::apply_completed_reveal(&mut preview);
         self.ghost_entry_preview(&preview)
             .map_or_else(|| preview.entry_kinds() & 1 != 0, |view| view.is_creature())
@@ -2589,6 +2594,9 @@ impl Game {
                 if self.advance_entry_copies() {
                     return true;
                 }
+                if self.advance_entry_replacement_entrant() {
+                    return true;
+                }
                 let pending_devour = self
                     .state
                     .entry_batch
@@ -2614,7 +2622,9 @@ impl Game {
                 // A selected as-entry sacrifice may have removed the source
                 // before this previously deferred replacement is considered.
                 if pending_devour {
-                    if self.advance_observable_entry_order(None) {
+                    if self.advance_entry_replacement_entrant()
+                        || self.advance_observable_entry_order(None)
+                    {
                         return true;
                     }
                     self.replace_uncast_creature_entries();
@@ -2966,7 +2976,22 @@ impl Game {
         batch.moves[batch.choices[batch.next]].player_attachment = Some(player);
         batch.next += 1;
     }
+    pub(super) fn early_entry_value_index(&self) -> Option<usize> {
+        let batch = self.state.entry_batch.as_ref()?;
+        batch.copying.then_some(())?;
+        batch.moves.iter().position(|movement| {
+            movement.early_entry_choice == Some(entry_tap::EarlyEntryChoice::Selected)
+                && matches!(
+                    entry_tap::ObservableEntryEffect::for_move(movement),
+                    Some(entry_tap::ObservableEntryEffect::Value(_))
+                )
+        })
+    }
+
     pub(super) fn current_entry_value_index(&self) -> Option<usize> {
+        if let Some(index) = self.early_entry_value_index() {
+            return Some(index);
+        }
         let batch = self.state.entry_batch.as_ref()?;
         if let Some(event) = batch.tap_events.get(batch.tap_next) {
             let movement = &batch.moves[event.index];

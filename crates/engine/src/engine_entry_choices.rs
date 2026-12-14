@@ -24,6 +24,35 @@ impl entries::EntryMove {
     }
 }
 
+/// Carry entry counters from a choice made before the ordinary entry setup.
+pub(super) fn reapply_early_value_counters<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    movement: &mut entries::EntryMove,
+) {
+    if movement.early_entry_choice != Some(entry_tap::EarlyEntryChoice::ValueFinished) {
+        return;
+    }
+    let Some(value) = movement.choice else {
+        return;
+    };
+    movement.set_entry_choice(value);
+    if let (Some(kind), EntryChoiceValue::CreatureType(typ)) =
+        (movement.before.card.chosen_entry_counters(), value)
+    {
+        let count = (0..world.game().state.objects.len())
+            .map(|index| index as CardId)
+            .filter(|&id| {
+                let object = world.object(id);
+                object.zone == Zone::Battlefield
+                    && object.controller == movement.controller
+                    && world.kinds(id) & 1 != 0
+                    && world.subtypes(id).has(world.definition(id), typ.name())
+            })
+            .count() as u64;
+        movement.counters.add(kind, count);
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Serialize)]
 pub struct EntryChoiceView {
@@ -234,6 +263,10 @@ impl Game {
         };
         let batch = self.state.entry_batch.as_mut().unwrap();
         batch.moves[index].set_entry_choice(value);
+        if batch.copying {
+            batch.moves[index].early_entry_choice =
+                Some(entry_tap::EarlyEntryChoice::ValueFinished);
+        }
         if let Some(kind) = counter {
             batch.moves[index].counters.add(kind, count);
             if count != 0 && !batch.counter_order.contains(&index) {

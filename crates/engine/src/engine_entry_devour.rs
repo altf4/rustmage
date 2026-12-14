@@ -32,6 +32,8 @@ pub enum EntryReplacementEffectKind {
     Devour,
     Reveal,
     PayLife,
+    LookAtOpponentHand,
+    Value,
     Exile,
 }
 
@@ -84,8 +86,50 @@ pub(super) fn selection_index(moves: &[entries::EntryMove], active: Player) -> O
                     .as_ref()
                     .is_none_or(|prep| !prep.closed)
         })
-        .min_by_key(|(index, movement)| (movement.controller != active, *index))
+        .min_by_key(|(index, movement)| {
+            (
+                !movement.entry_replacement_selected,
+                movement.controller != active,
+                *index,
+            )
+        })
         .map(|(index, _)| index)
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn replacement_entrant_group(
+    moves: &[entries::EntryMove],
+    active: Player,
+    mut kind: impl FnMut(usize, &entries::EntryMove) -> Option<EntryReplacementEffectKind>,
+) -> Vec<usize> {
+    if moves
+        .iter()
+        .any(|movement| movement.entry_replacement_selected)
+        || selection_index(moves, active).is_none() && moves.iter().any(needs_devour)
+    {
+        return Vec::new();
+    }
+    let kinds: Vec<_> = moves
+        .iter()
+        .enumerate()
+        .filter_map(|(i, m)| kind(i, m).map(|kind| (i, kind)))
+        .collect();
+    let devour = kinds
+        .iter()
+        .any(|(_, kind)| *kind == EntryReplacementEffectKind::Devour);
+    let controller = kinds
+        .iter()
+        .filter(|(_, kind)| devour || *kind != EntryReplacementEffectKind::Exile)
+        .map(|(index, _)| moves[*index].controller)
+        .min_by_key(|&player| player != active);
+    kinds
+        .into_iter()
+        .filter(|(index, kind)| {
+            Some(moves[*index].controller) == controller
+                && (devour || *kind != EntryReplacementEffectKind::Exile)
+        })
+        .map(|(index, _)| index)
+        .collect()
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -192,10 +236,9 @@ impl Game {
 
     pub(super) fn finish_entry_devour(&mut self) {
         let index = self.current_entry_devour_index().unwrap();
-        self.state.entry_batch.as_mut().unwrap().moves[index]
-            .devour_preparation
-            .get_or_insert_default()
-            .closed = true;
+        let movement = &mut self.state.entry_batch.as_mut().unwrap().moves[index];
+        movement.entry_replacement_selected = false;
+        movement.devour_preparation.get_or_insert_default().closed = true;
     }
 
     fn competing_entry_replacements(
@@ -247,14 +290,18 @@ impl Game {
             .iter()
             .enumerate()
             .filter_map(|(index, movement)| {
-                if movement.early_entry_choice.is_some() || !movement.is_uncast_card_entry(self) {
+                if batch.moves.iter().any(|m| m.entry_replacement_selected)
+                    && !movement.entry_replacement_selected
+                    || movement.early_entry_choice.is_some()
+                    || !movement.is_uncast_card_entry(self)
+                {
                     return None;
                 }
-                let kind = match ObservableEntryEffect::for_move(movement)? {
-                    ObservableEntryEffect::Reveal(_) => EntryReplacementEffectKind::Reveal,
-                    ObservableEntryEffect::PayLife(_) => EntryReplacementEffectKind::PayLife,
-                };
-                let order = self.competing_entry_replacements(index, kind)?;
+                let effect = ObservableEntryEffect::for_move(movement)?;
+                if !effect.is_available(self, movement) {
+                    return None;
+                }
+                let order = self.competing_entry_replacements(index, effect.order_kind())?;
                 // Never use the presence of a private reveal candidate to decide
                 // whether to show this public order choice.
                 self.ghost_entry_preview(&movement.replacement_preview())
@@ -266,8 +313,126 @@ impl Game {
 
     fn entry_replacement_precedes(&self, earlier: usize, later: usize) -> bool {
         let moves = &self.state.entry_batch.as_ref().unwrap().moves;
-        let key = |index: usize| (moves[index].controller != self.state.active, index);
+        let key = |index: usize| {
+            (
+                !moves[index].entry_replacement_selected,
+                moves[index].controller != self.state.active,
+                index,
+            )
+        };
         key(earlier) < key(later)
+    }
+
+    pub(super) fn entry_replacement_entrant_indices(&self) -> Vec<usize> {
+        let batch = self.state.entry_batch.as_ref().expect("entry batch");
+        if !batch.copying
+            || batch.moves.len() < 2
+            || self.uncast_creature_entry_exile_source().is_none()
+        {
+            return Vec::new();
+        }
+        replacement_entrant_group(&batch.moves, self.state.active, |index, movement| {
+            self.entry_replacement_entrant_kind(index, movement)
+        })
+    }
+
+    fn entry_replacement_entrant_kind(
+        &self,
+        index: usize,
+        movement: &entries::EntryMove,
+    ) -> Option<EntryReplacementEffectKind> {
+        if !movement.is_uncast_card_entry(self)
+            || !self.uncast_entry_is_projected_creature(movement)
+        {
+            return None;
+        }
+        let abilities = || {
+            self.ghost_entry_preview(&movement.replacement_preview())
+                .is_some_and(|view| view.printed_abilities_available())
+        };
+        let moves = &self.state.entry_batch.as_ref().unwrap().moves;
+        if needs_devour(movement)
+            && movement.devour_preparation.is_none()
+            && abilities()
+            && (0..self.state.objects.len())
+                .any(|id| is_candidate(self, moves, index, id as CardId))
+        {
+            return Some(EntryReplacementEffectKind::Devour);
+        }
+        if movement.early_entry_choice.is_none()
+            && let Some(effect) = ObservableEntryEffect::for_move(movement)
+            && effect.is_available(self, movement)
+            && abilities()
+        {
+            return Some(effect.order_kind());
+        }
+        Some(EntryReplacementEffectKind::Exile)
+    }
+
+    pub(super) fn advance_entry_replacement_entrant(&mut self) -> bool {
+        loop {
+            let batch = self.state.entry_batch.as_ref().unwrap();
+            if let Some((index, movement)) = batch
+                .moves
+                .iter()
+                .enumerate()
+                .find(|(_, m)| m.entry_replacement_selected)
+            {
+                if movement.early_entry_choice == Some(EarlyEntryChoice::Selected)
+                    || needs_devour(movement) && movement.devour_preparation.is_some()
+                {
+                    return false;
+                }
+                let kind = self
+                    .uncast_creature_entry_exile_source()
+                    .and_then(|_| self.entry_replacement_entrant_kind(index, movement));
+                match kind {
+                    Some(EntryReplacementEffectKind::Exile) => {
+                        self.apply_uncast_creature_entry_exile(index);
+                    }
+                    None => {
+                        self.state.entry_batch.as_mut().unwrap().moves[index]
+                            .entry_replacement_selected = false;
+                    }
+                    _ => return false,
+                }
+                continue;
+            }
+            let candidates = self.entry_replacement_entrant_indices();
+            match candidates.as_slice() {
+                [] => return false,
+                &[index] => {
+                    self.state.entry_batch.as_mut().unwrap().moves[index]
+                        .entry_replacement_selected = true
+                }
+                &[first, ..] => {
+                    let player = batch.moves[first].controller;
+                    self.state.pending = Pending::EntryReplacementEntrant { player };
+                    return true;
+                }
+            }
+        }
+    }
+
+    pub(super) fn entry_replacement_entrant_view(&self, viewer: Player) -> Option<Vec<ObjectRef>> {
+        let Pending::EntryReplacementEntrant { player } = self.state.pending else {
+            return None;
+        };
+        if !self.shares_information(viewer, player) {
+            return None;
+        }
+        let batch = self.state.entry_batch.as_ref()?;
+        let viewers = self.information_mask(viewer);
+        Some(
+            self.entry_replacement_entrant_indices()
+                .into_iter()
+                .filter_map(|index| {
+                    let movement = &batch.moves[index];
+                    entries::visible_mask(movement, viewers, &self.state.known_hand)
+                        .then_some(movement.before.reference)
+                })
+                .collect(),
+        )
     }
 
     pub(super) fn current_entry_replacement_order(
@@ -289,6 +454,11 @@ impl Game {
 
     pub(super) fn advance_observable_entry_order(&mut self, before: Option<usize>) -> bool {
         if self.advance_entry_tap_effects() {
+            return true;
+        }
+        if let Some(index) = self.early_entry_value_index() {
+            let player = self.state.entry_batch.as_ref().unwrap().moves[index].controller;
+            self.state.pending = Pending::EntryValue { player };
             return true;
         }
         let Some((index, _)) = self.competing_observable_entry_replacements() else {
@@ -313,6 +483,13 @@ impl Game {
             movement.devour_preparation.get_or_insert_default();
             return;
         }
+        movement.early_entry_choice = Some(EarlyEntryChoice::Selected);
+        if matches!(
+            kind,
+            EntryReplacementEffectKind::LookAtOpponentHand | EntryReplacementEffectKind::Value
+        ) {
+            return;
+        }
         let mut event = EntryTapEvent {
             index,
             effects: Vec::new(),
@@ -322,8 +499,8 @@ impl Game {
         match ObservableEntryEffect::for_move(movement).expect("chosen observable entry effect") {
             ObservableEntryEffect::Reveal(reveal) => event.reveal = Some(reveal),
             ObservableEntryEffect::PayLife(cost) => event.payment = Some(cost),
+            ObservableEntryEffect::Value(_) => unreachable!("entry value choice"),
         }
-        movement.early_entry_choice = Some(EarlyEntryChoice::Selected);
         batch.tap_events.push(event);
     }
 

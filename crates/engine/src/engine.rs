@@ -1165,6 +1165,7 @@ define_actions! {
     ChoosePowerDifferenceCreature { object: ObjectRef },
     FinishMilledSelection,
     ChooseEntryTimestamp { object: ObjectRef },
+    ChooseEntryReplacementEntrant { object: ObjectRef },
     ChooseEntryReplacement { source: ObjectRef, intrinsic: bool },
     ChooseEntryBehold { object: Option<ObjectRef> },
     ChooseEntryValue { value: EntryChoiceValue },
@@ -3746,6 +3747,9 @@ enum Pending {
     EntryTimestamp {
         player: Player,
     },
+    EntryReplacementEntrant {
+        player: Player,
+    },
     EntryReplacement {
         player: Player,
     },
@@ -5410,6 +5414,8 @@ pub struct Observation {
     pub entry_replacement: Option<entry_tap::EntryTapView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_replacement_order: Option<EntryReplacementOrderView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entry_replacement_entrants: Option<Vec<ObjectRef>>,
     pub entry_timestamps: Option<entries::EntryTimestampView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_copy: Option<EntryCopyChoiceView>,
@@ -6028,6 +6034,7 @@ impl Game {
             | Pending::BlockPayment { player }
             | Pending::AdditionalCost { player }
             | Pending::EntryTimestamp { player }
+            | Pending::EntryReplacementEntrant { player }
             | Pending::EntryReplacement { player }
             | Pending::LinkedChoice { player }
             | Pending::CreatureTypeChoice { player }
@@ -6827,6 +6834,15 @@ impl Game {
             Pending::EntryTimestamp { .. } => {
                 for object in self.entry_timestamp_candidates() {
                     if emit(Action::ChooseEntryTimestamp { object }) {
+                        return true;
+                    }
+                }
+            }
+            Pending::EntryReplacementEntrant { .. } => {
+                let batch = self.state.entry_batch.as_ref().unwrap();
+                for index in self.entry_replacement_entrant_indices() {
+                    let object = batch.moves[index].before.reference;
+                    if emit(Action::ChooseEntryReplacementEntrant { object }) {
                         return true;
                     }
                 }
@@ -9741,6 +9757,15 @@ impl Game {
             Action::ChooseAdditionalLife => self.choose_additional_life(),
             Action::FinishGraveyardSymbolCost => self.finish_graveyard_symbol_cost(),
             Action::ChooseEntryTimestamp { object } => self.choose_entry_timestamp(object),
+            Action::ChooseEntryReplacementEntrant { object } => {
+                let batch = self.state.entry_batch.as_mut().unwrap();
+                batch
+                    .moves
+                    .iter_mut()
+                    .find(|m| m.before.reference == object)
+                    .expect("eligible replacement entrant")
+                    .entry_replacement_selected = true;
+            }
             Action::ChooseEntryReplacement { source, intrinsic } => {
                 if let Some((index, order)) = self.current_entry_replacement_order() {
                     if intrinsic {
@@ -16119,6 +16144,7 @@ impl Game {
                 Pending::CardName { .. } => "card_name",
                 Pending::EntryLife { .. } => "entry_life",
                 Pending::EntryBehold { .. } => "entry_behold",
+                Pending::EntryReplacementEntrant { .. } => "entry_replacement_entrant",
                 Pending::EntryReplacement { .. } => "entry_replacement",
                 Pending::AuraEntry { .. } => "aura_entry",
                 Pending::AsTransform { .. } => "as_transform",
@@ -16283,6 +16309,7 @@ impl Game {
             entry_life: self.entry_life_view(viewer),
             entry_replacement: self.entry_tap_view(viewer),
             entry_replacement_order: self.entry_replacement_order_view(viewer),
+            entry_replacement_entrants: self.entry_replacement_entrant_view(viewer),
             entry_timestamps: self.entry_timestamp_view(viewer),
             entry_copy: self.entry_copy_view(viewer),
             next_entry_copies: self.next_entry_copy_view(),

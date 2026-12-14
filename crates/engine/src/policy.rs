@@ -197,7 +197,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceOmen { .. }
             | Action::AnnounceBack { .. } => 30,
             Action::ChooseManaLotSpend { amount } => 120 + i128::from(*amount != 0),
-            Action::ChooseEntryTimestamp { .. } => 120,
+            Action::ChooseEntryTimestamp { .. } | Action::ChooseEntryReplacementEntrant { .. } => {
+                120
+            }
             Action::ChooseDrawReplacement { .. }
             | Action::ChooseDrawExileReplacement { .. }
             | Action::ChoosePersistentDrawExile { .. }
