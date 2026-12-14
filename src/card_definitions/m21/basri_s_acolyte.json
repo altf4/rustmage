@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/second.rs::acolyte_checks_other_controlled_targets_and_lieutenant_sees_simultaneous_deaths",
   "scryfall_reference": {
     "scryfall_id": "08d1dd97-2675-4953-ab95-d47d23abfe05",
     "set": "m21",

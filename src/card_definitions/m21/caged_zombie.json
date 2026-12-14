@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/second.rs::canopy_requires_a_block_and_its_real_combat_deaths_enable_caged_zombie",
   "scryfall_reference": {
     "scryfall_id": "f8067745-35b6-4abd-9ae9-712159a26c89",
     "set": "m21",

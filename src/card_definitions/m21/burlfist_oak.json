@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/second.rs::burlfist_oak_only_grows_for_actual_own_draws_and_each_trigger_adds_two",
   "scryfall_reference": {
     "scryfall_id": "3d0ec3bd-d894-4861-abcb-7b2e4f4de05c",
     "set": "m21",

@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/second.rs::adherent_requires_a_basri_planeswalker_both_at_combat_start_and_resolution",
   "scryfall_reference": {
     "scryfall_id": "ce2bc7ad-458d-445e-a0a9-7897b596fdd0",
     "set": "m21",

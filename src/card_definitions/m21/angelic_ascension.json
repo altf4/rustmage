@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/second.rs::angelic_ascension_gives_the_white_flying_token_to_the_last_target_controller",
   "scryfall_reference": {
     "scryfall_id": "e8cca776-b0e4-4cd2-815f-36c1f86cf497",
     "set": "m21",

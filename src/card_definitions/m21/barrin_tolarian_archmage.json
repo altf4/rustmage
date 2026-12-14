@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/second.rs::barrin_bounces_to_the_owner_and_draws_only_for_his_controllers_returned_permanent",
   "scryfall_reference": {
     "scryfall_id": "cb078fbb-beb9-4c0b-be93-ed1e73e6f8d8",
     "set": "m21",

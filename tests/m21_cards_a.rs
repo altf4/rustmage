@@ -3,6 +3,8 @@ use rustmage_core::{cards::*, engine::*};
 
 #[path = "m21_cards_a/first.rs"]
 mod first;
+#[path = "m21_cards_a/second.rs"]
+mod second;
 mod support;
 
 fn candidate(game: &mut Game, player: Player, name: &str, zone: Zone) -> CardId {

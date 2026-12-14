@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/second.rs::alchemists_gift_and_feat_choose_at_resolution_after_their_stat_changes",
   "scryfall_reference": {
     "scryfall_id": "6e4c9574-1ee3-461e-848f-8f02c6a8b7ee",
     "set": "m21",

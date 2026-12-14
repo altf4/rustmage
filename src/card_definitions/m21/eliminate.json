@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/second.rs::eliminate_checks_permanent_mana_value_and_epitaph_golem_moves_only_own_exact_cards",
   "scryfall_reference": {
     "scryfall_id": "f8eb4087-3a4c-4de8-8e29-f4cd71acb180",
     "set": "m21",
