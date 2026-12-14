@@ -175,7 +175,7 @@ fn priest_distinguishes_uncast_returns_casts_and_permanent_spell_copies() {
         act(
             &mut game,
             Action::ChooseCastCost {
-                clause: u8::try_from(index).unwrap(),
+                clause: index.try_into().unwrap(),
             },
         );
     }
