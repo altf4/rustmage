@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
             optional: true,
         }),
-        entry_copy_options: Some(EntryCopyOptions {
+        entry_copy_options: Some(&EntryCopyOptions {
             exceptions: CopyExceptions::SHAPESHIFTER_ROGUE,
             ..EntryCopyOptions::DEFAULT
         }),

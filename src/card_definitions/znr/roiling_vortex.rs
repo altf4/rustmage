@@ -14,6 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SpellCast {
                 relation: CastRelation::Any,
                 filter: CastFilter::NoManaSpent,
+                ordinal: None,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::DamagePlayers(PlayerSet::CastingPlayer, 5)],

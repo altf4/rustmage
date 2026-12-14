@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "afa722687e951a1c4ccb3cc849e9c9627a9abb6a9d87106bba6c7f6e8330c6f7",
+  "catalogue_version": "f5b0dca885a22cf99d17374876478ba14e12af13156148c8616cb7bf2ebdf069",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8630,
+  "implemented_total": 8631,
   "token_definitions": 340,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -67938,8 +67938,8 @@
     {
       "name": "Inscription of Insight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/inscription_of_insight.rs",
       "set": "znr"
     },
