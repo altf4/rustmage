@@ -4,7 +4,7 @@
   "oracle_id": "a786e495-ae3a-4e15-ab32-661d524e2b2d",
   "facts_sha256": "12fb49c66704defcdef4fe3d20b4f41d5eeee8b818d79e3e22a660ba7cad13a1",
   "physical_metadata_sha256": "b32fc1cc8acc812fc8924a51d5394725dcc3adf0497f510f1c85fd6daa3bb1e6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThunderingSparkmage.java",
   "java_sha256": "0c22ebf3bdd5903b59b33b784d2b46973a45077e70c295650f130c9c38ec01b6",

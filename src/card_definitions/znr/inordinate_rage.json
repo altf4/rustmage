@@ -4,7 +4,7 @@
   "oracle_id": "50402103-14ea-49b0-8e66-d2b7f7a69a41",
   "facts_sha256": "3a9b87f53b176c2628099973866fe2256fc2834d725f186bb08eed436923e30b",
   "physical_metadata_sha256": "828590f17c1956f7c004685fadbe950c8a38444c5068a35b6e893350784bd181",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InordinateRage.java",
   "java_sha256": "837257f370685d8b10d88e2a129d027026fb41b21591a14e48c633f548a46872",

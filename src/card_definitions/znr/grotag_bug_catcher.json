@@ -4,7 +4,7 @@
   "oracle_id": "1b6bfd22-2964-4274-a566-81964348b003",
   "facts_sha256": "9d9a0d434a6e422bc664d617854ad330391ab3f2d4fe37b96d0e6cf21b5bbff4",
   "physical_metadata_sha256": "c79b61ae1049c5e159ff7a7ffc2ed2cfb9b954965664a4b3ab4481e139466bdc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GrotagBugCatcher.java",
   "java_sha256": "86d7a6430885311c3652dda8391e29f6dfdea90d49d2576c77202c1d3daf334b",

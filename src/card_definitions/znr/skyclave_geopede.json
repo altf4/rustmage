@@ -4,7 +4,7 @@
   "oracle_id": "e00d601f-ac73-47a6-8920-779d71b482c9",
   "facts_sha256": "b7721239d440aef16b7ca47cf2cea2290626292be87ba545074056083df928b2",
   "physical_metadata_sha256": "802401e0b1ffbcb007fbc59dea6ef52e472a2c11cfbfadb4fea030d141e9b0c2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkyclaveGeopede.java",
   "java_sha256": "7e78d0de425c5d60b57796807c2e14aad6c6e2731b50966609ea78e3510639ed",

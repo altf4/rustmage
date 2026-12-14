@@ -4,7 +4,7 @@
   "oracle_id": "bfdb13b9-7050-43a3-ac5f-d427942b1616",
   "facts_sha256": "45a8183aecc7f2dce8532f90705ca144fb632227d99d301c15eb17a792ef1b0d",
   "physical_metadata_sha256": "f843fcb521bbb2bfe0f41ab35f77304d3bef497b5f98620a2c5bf6c5578cd2de",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SynchronizedSpellcraft.java",
   "java_sha256": "e986e208d3a9ad2ba032e85bf962ccbc8c131c04d9f87457df0bd21b213eb3d9",

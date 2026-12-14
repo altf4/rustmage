@@ -4,7 +4,7 @@
   "oracle_id": "623e261c-d4b9-4dea-930d-e0573a1deaee",
   "facts_sha256": "d9218f04e9f59dec18c12a5e1128272e0e1127a7d130b37160da87ee39d1a032",
   "physical_metadata_sha256": "5143a803d52128c5c6ba13a11babce1492f683c3ca6649450e0be6777431a9da",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GrotagNightRunner.java",
   "java_sha256": "7d270510cc483f713c72bbec4911f7171b83a4ecf09bc78ef44288a9d45fa2c4",

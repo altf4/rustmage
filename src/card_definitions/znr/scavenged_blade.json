@@ -4,7 +4,7 @@
   "oracle_id": "2e7b4df3-7c36-469f-8db8-b3081a2c5691",
   "facts_sha256": "136d3dca5f139af79f3cf894eca8df5147b3bcbed30840200d6f84ec35a7657a",
   "physical_metadata_sha256": "5c0b3e748bf00ac7540a017c7ecea0abc5dc5c94784b86a35f1956a02d85910c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScavengedBlade.java",
   "java_sha256": "ae80f2eba6451caf52e4fe8609647579c4349813cd0a016931fd0e68d9ca5936",

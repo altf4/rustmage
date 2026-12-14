@@ -4,7 +4,7 @@
   "oracle_id": "bb4d9770-f230-4413-a7a4-bb1f1303661a",
   "facts_sha256": "c6ee8c80a33e4384c08425b5e75f5203fe7b216ebb139d94ae4702c3fd9c37f6",
   "physical_metadata_sha256": "9f4bc635cc1ffcb233cfcbae1cef7f41f3a5712cadbdf55fbeeeec02cb6d3b6b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThunderingRebuke.java",
   "java_sha256": "36f51c4b24b6534e2501863a666ab3eca403ed227ce66f79eb10cc57d7280b06",

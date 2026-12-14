@@ -4,7 +4,7 @@
   "oracle_id": "d432857f-cff6-421e-949b-ce2f65854e1d",
   "facts_sha256": "7b7ab6f1974dc8d8b45c70981a3944d19eb0b957c6c7437c6965b03a476602e9",
   "physical_metadata_sha256": "4d95748ed1e6b3a9568fd9c005deb5e2f74517a3ec02a17cff0417e6ee5fb4c7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExpeditionChampion.java",
   "java_sha256": "df02550b6e7ae00e0a05edd01f402f76f8b47689bfc1e84f198e707e1af652ae",

@@ -4,7 +4,7 @@
   "oracle_id": "48dab180-4ffd-4b39-9f5a-6bdc017a1eae",
   "facts_sha256": "354a31e7adbda6b9a431a4eec3f9d47f238265ff751d1f1036b42b64b065f91b",
   "physical_metadata_sha256": "3d253f281a278354bbda9109ee9f0114703ea52e9db36af862c16709e139d3f9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TuktukRubblefort.java",
   "java_sha256": "77b137abc774ab9fae840a62e90a9945174c2771b439d4f75a5e71fde2ff20cc",

@@ -4,7 +4,7 @@
   "oracle_id": "6798163a-864f-4844-96b1-77585a7e7ab4",
   "facts_sha256": "a625dc627c6362329fcccf49cd8928c5bb03ede70b5b7c4c8974e1a049ccc079",
   "physical_metadata_sha256": "b4958c4b4efefb4e1a9950acbc301025a6084216376ab2833bde1a64f2a51a07",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RoilEruption.java",
   "java_sha256": "5693954e2759a18f6052ad00c72bd5cf010deec7adf9b3347ffef4ab0e10cb45",

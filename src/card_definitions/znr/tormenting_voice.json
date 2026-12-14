@@ -4,7 +4,7 @@
   "oracle_id": "f307b5b4-e949-4f69-8dc7-856e33a45a16",
   "facts_sha256": "9eb33a0901a083c1bdef0ad74121e7f1518f50c43d37a37868a326a306680bc1",
   "physical_metadata_sha256": "916720c0822d3590f38aa99f6f1c7ba54e2cdbe2edb0720ca838121ed99eac90",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TormentingVoice.java",
   "java_sha256": "3aaf25d0f590386c887136332d455be5f12f63351530a71521adabda4f3079e6",

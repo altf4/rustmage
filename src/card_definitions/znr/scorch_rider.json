@@ -4,7 +4,7 @@
   "oracle_id": "8165acd4-ac62-47f1-97dd-01860aee29ee",
   "facts_sha256": "29c34e0a6ed738f37afde43b1c32b5d4b63a9e265614efd48d2fc561258735d1",
   "physical_metadata_sha256": "082cbdd5eb1d8debd481afa3db96b17b82a6a422c2622006086bd8d1c66bc848",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScorchRider.java",
   "java_sha256": "3fe152a76d609c7346419d549a308895269c8c3ef18df71c7a2376a8e070f700",

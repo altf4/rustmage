@@ -4,7 +4,7 @@
   "oracle_id": "5a680186-a84d-400f-9452-76f19bdfafa3",
   "facts_sha256": "c710105fec67407f0e359f57db6a0fb8eeca5b9c0cbd69b41f44d2eac32d45e4",
   "physical_metadata_sha256": "a13f430c2427e27a24b01f22c3f5471ade6735c10beaa5cda54d7f39981b3c12",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoltenBlast.java",
   "java_sha256": "f700e6c18730a1a0c2628130398ce7d518d776f870fd32e26e3dad55310dca79",

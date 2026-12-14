@@ -4,7 +4,7 @@
   "oracle_id": "2019004c-ebcf-4665-8736-f01ce7d8fcd2",
   "facts_sha256": "00edac6d61a7aced9eef47c1de861ab2d8760f7b69490b9800a0d72e6a071daa",
   "physical_metadata_sha256": "f71c16167d6e3b30635408d67e091771e487d97f659ae3bccf2fe1c0538d2995",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShatterskullMinotaur.java",
   "java_sha256": "5b42859d4589f820efe918161a4f573e0ea9c011efd9b25ff527064f423e1971",

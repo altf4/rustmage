@@ -4,7 +4,7 @@
   "oracle_id": "fe769071-3f99-411b-878a-57a2200649a0",
   "facts_sha256": "14cf768c0d951cf214c73ffc9ccde655a7ce2aa85e54c84e8c4d9206cff5980f",
   "physical_metadata_sha256": "50f97ed9e7250566de699740ac584024bbca96e1b3258fb7a093cbfb5e3ef60c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TeeterpeakAmbusher.java",
   "java_sha256": "5879f017fcf4daefad3bd3203a564a09018e92214029ba324a8fe9527b622451",
