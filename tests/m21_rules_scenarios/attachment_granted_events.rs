@@ -135,6 +135,48 @@ fn attached_life_triggers_belong_to_the_bearer_and_keep_each_gain() {
 }
 
 #[test]
+fn life_gain_during_resolution_can_trigger_an_aura_awaiting_state_based_actions() {
+    let aura_definition = Card::from_name("Ethereal Armor").unwrap();
+    let _scope = fixture_rules::activate(&[(aura_definition, &LIFE_AURA)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let artifact = put(&mut game, player, "Candy Trail", Zone::Battlefield);
+    let artifact_ref = game.object_ref(artifact);
+    assert!(!game.object_view(artifact).is_creature());
+    let glyph = put(&mut game, player, "Zoetic Glyph", Zone::Hand);
+    cast(&mut game, glyph, Some(Target::Card(artifact)));
+    settle(&mut game);
+    assert!(game.object_view(artifact).is_creature());
+    let aura = spawn(&mut game, player, aura_definition, Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(artifact)));
+    settle(&mut game);
+    let aura_ref = game.object_ref(aura);
+    assert_eq!(game.object_view(aura).attached_to, Some(artifact_ref));
+
+    let invoke = put(&mut game, player, "Invoke the Divine", Zone::Hand);
+    cast(&mut game, invoke, Some(Target::Card(glyph)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.object_view(glyph).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(aura).zone, Zone::Graveyard);
+    assert!(!game.object_view(artifact).is_creature());
+    assert_eq!(game.object_ref(artifact), artifact_ref);
+    let trigger = game
+        .state
+        .stack
+        .iter()
+        .chain(&game.state.ordering_triggers)
+        .chain(&game.state.pending_triggers)
+        .find(|packet| packet.life_event.is_some())
+        .expect("Invoke gains life while the Aura is still attached");
+    check_source(trigger, player, aura_ref, artifact_ref);
+    assert_eq!(trigger.life_event.unwrap().amount, 4);
+    settle_triggers(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Battlefield);
+    assert_eq!(game.counter_count(artifact, CounterKind::PlusOne), 4);
+}
+
+#[test]
 fn a_bearers_granted_death_trigger_uses_the_pre_batch_attachment() {
     let aura = Card::from_name("Ethereal Armor").unwrap();
     let _scope = fixture_rules::activate(&[(aura, &DEATH_AURA)]);

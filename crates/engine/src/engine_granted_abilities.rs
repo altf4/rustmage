@@ -132,9 +132,25 @@ impl Game {
         provider: &ObjectView,
         index: usize,
     ) -> Option<(ObjectView, Vec<AttachmentTriggerView>)> {
-        let recipient = self.attachment_recipient(provider.id)?;
+        let recipient = provider.attached_to?;
         let world = self.characteristic_query();
+        if !self.live_attachment_grants_trigger(&world, provider, recipient) {
+            return None;
+        }
         Self::attachment_trigger_at(&world, provider, recipient, index)
+    }
+
+    fn live_attachment_grants_trigger(
+        &self,
+        world: &CharacteristicQuery<'_>,
+        provider: &ObjectView,
+        recipient: ObjectRef,
+    ) -> bool {
+        if world.is_aura(provider.id) {
+            world.attached_trigger_recipient(provider.reference, recipient)
+        } else {
+            self.attachment_recipient(provider.id) == Some(recipient)
+        }
     }
 
     /// Look back at the active grant just before a simultaneous departure.
@@ -275,8 +291,14 @@ impl Game {
             }
             let harnessed =
                 ability_world::CharacteristicWorld::harnessed(self, id).then_some(giver.reference);
-            for recipient in harnessed.into_iter().chain(self.attachment_recipient(id)) {
-                let world = query.get_or_init(|| self.characteristic_query());
+            if harnessed.is_none() && giver.attached_to.is_none() {
+                continue;
+            }
+            let world = query.get_or_init(|| self.characteristic_query());
+            let attachment = giver
+                .attached_to
+                .filter(|&recipient| self.live_attachment_grants_trigger(world, &giver, recipient));
+            for recipient in harnessed.into_iter().chain(attachment) {
                 let grants = world.indexed_static_triggers(
                     AttachmentTriggerView {
                         grantor: giver.reference,
