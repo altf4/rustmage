@@ -4,7 +4,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
         cost: ActivationCost {
-            discard: true,
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::Discard,
+                filter: SacrificeFilter {
+                    keywords: Keywords::NONE,
+                    source_only: false,
+                    kinds: 0,
+                    nonland: false,
+                    other: false,
+                    tokens: None,
+                    artifact_enchantment_or_token: false,
+                    subtype: None,
+                },
+            }),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,

@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             tap: true,
             additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::DiscardMatchingLegendary,
+                kind: EffectChoiceKind::DiscardLegendary,
                 filter: SacrificeFilter {
                     artifact_enchantment_or_token: false,
                     keywords: Keywords::NONE,

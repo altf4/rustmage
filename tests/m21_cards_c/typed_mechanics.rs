@@ -524,12 +524,18 @@ fn seasoned_hallowblade_can_pay_while_already_tapped() {
     let mut game = scenario(player);
     let blade = put(&mut game, player, "Seasoned Hallowblade", Zone::Battlefield);
     let discard = put(&mut game, player, "Forest", Zone::Hand);
+    let keep = put(&mut game, player, "Opt", Zone::Hand);
+    let hostile = put(&mut game, player.other(), "Island", Zone::Hand);
     game.state.objects[blade as usize].tapped = true;
     announce_activation(&mut game, blade, 0);
+    let object = game.object_ref(hostile);
+    reject(&mut game, Action::ChooseAdditionalCost { object });
     let object = game.object_ref(discard);
     act(&mut game, Action::ChooseAdditionalCost { object });
     pay(&mut game);
     assert_eq!(game.object_view(discard).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(keep).zone, Zone::Hand);
+    assert_eq!(game.object_view(blade).zone, Zone::Battlefield);
     assert!(
         !game
             .object_view(blade)
