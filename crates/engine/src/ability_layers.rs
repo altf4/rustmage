@@ -807,6 +807,8 @@ pub enum StaticAbilityFragment {
     },
     IntrinsicKeywords(Keywords),
     Changeling,
+    /// A characteristic-defining ability that adds these creature subtypes in every zone.
+    IntrinsicCreatureSubtypes(&'static [&'static str]),
     /// Predefined Cursed Role sets both axes in layer 7b.
     PredefinedRoleBase,
     RemoveAttachedAbilities,

@@ -311,6 +311,12 @@ impl GrantedSubtypes {
                     }
                 }
             }
+            for subtype in card.intrinsic_creature_subtype_bundles().flatten() {
+                result.insert(
+                    crate::cards::CreatureType::from_name(subtype)
+                        .expect("authenticated intrinsic creature subtype"),
+                );
+            }
             return result;
         }
         for (index, subtype) in crate::cards::CREATURE_TYPES.iter().enumerate() {
@@ -336,6 +342,7 @@ impl GrantedSubtypes {
             } else if recipe.replacement_subtype.is_some() {
                 self.replace_creature_types(&[]);
             }
+            self.apply_intrinsic_creature_subtypes(recipe.definition, recipe.kinds());
             if types.human_villain {
                 self.insert("Human");
                 self.insert("Villain");
@@ -421,6 +428,17 @@ impl GrantedSubtypes {
     pub(super) fn add_creature_types(&mut self, types: &'static [&'static str]) {
         for subtype in types {
             self.insert(subtype);
+        }
+    }
+    fn apply_intrinsic_creature_subtypes(&mut self, definition: Card, kinds: u16) {
+        // A copy effect that sets creature subtypes excludes the copied CDA (CR 707.9d).
+        if kinds & CREATURE_OR_KINDRED != 0
+            && !self.flag(SUPPRESS_PRINTED)
+            && self.creature_types.is_none()
+        {
+            for types in definition.intrinsic_creature_subtype_bundles() {
+                self.add_creature_types(types);
+            }
         }
     }
     fn insert(&mut self, subtype: &str) {
@@ -871,6 +889,7 @@ pub(super) fn spell_subtypes<W: super::ability_world::CharacteristicWorld + ?Siz
     definition: Card,
     mut subtypes: GrantedSubtypes,
 ) -> GrantedSubtypes {
+    subtypes.apply_intrinsic_creature_subtypes(definition, definition.kind_mask());
     if definition.is_creature() {
         add_cross_zone_creature_subtypes(world, controller, &mut subtypes);
     }

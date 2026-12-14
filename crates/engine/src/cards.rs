@@ -13190,12 +13190,27 @@ impl Card {
     pub fn colors(self) -> u8 {
         generated::catalogue().colors[self.index()]
     }
-    /// Intrinsic subtype membership in every zone. Dynamic type/ability-changing
-    /// effects use Game/ObjectView membership; changeling adds creature types, never other subtypes.
+    /// Intrinsic subtype membership in every zone. Use ObjectView for live type effects.
     pub fn has_subtype(self, subtype: &str) -> bool {
         self.keywords().contains(Keywords::CHANGELING) && is_creature_type(subtype)
             || printed_subtype(self.info().type_line, subtype)
             || subtype == "Room" && (self.room().is_some() || self.room_parent().is_some())
+            || (self.kind_mask() & (1 | 128) != 0
+                && self
+                    .intrinsic_creature_subtype_bundles()
+                    .any(|types| types.contains(&subtype)))
+    }
+    pub(crate) fn intrinsic_creature_subtype_bundles(
+        self,
+    ) -> impl Iterator<Item = &'static [&'static str]> {
+        self.static_ability_groups()
+            .iter()
+            .filter(|group| group.first_layer == AbilityLayer::Type)
+            .flat_map(|group| group.fragments)
+            .filter_map(|fragment| match *fragment {
+                StaticAbilityFragment::IntrinsicCreatureSubtypes(types) => Some(types),
+                _ => None,
+            })
     }
     pub fn from_name(name: &str) -> Option<Self> {
         // Accept the foundation's JSON tokens as aliases for canonical names.

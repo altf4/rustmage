@@ -162,6 +162,16 @@ impl CardRules {
                     "entry mode fragment consumer is not integrated"
                 );
                 match self.static_groups[group].fragments[fragment] {
+                    StaticAbilityFragment::IntrinsicCreatureSubtypes(types) => {
+                        assert!(
+                            !types.is_empty()
+                                && matches!(
+                                    self.static_groups[group].first_layer,
+                                    AbilityLayer::Type
+                                ),
+                            "intrinsic creature subtypes need a nonempty type-layer bundle"
+                        );
+                    }
                     StaticAbilityFragment::EntryMode(mode) => {
                         assert!((mode as usize) < mode_count, "invalid static entry mode");
                     }
