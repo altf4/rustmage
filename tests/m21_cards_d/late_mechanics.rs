@@ -116,9 +116,8 @@ fn arcanists_colorless_mana_funds_only_instant_and_sorcery_spells() {
     act(&mut game, Action::Pass);
     let removal = put(&mut game, p.other(), "Shock", Zone::Hand);
     cast(&mut game, removal, Some(Target::Player(p)));
-    let stack_id = game.state.stack.last().unwrap().id;
     act(&mut game, Action::Pass);
-    cast(&mut game, negate, Some(Target::Stack(stack_id)));
+    cast(&mut game, negate, Some(Target::Spell(removal)));
     settle(&mut game);
     assert_eq!(game.state.players[p.index()].life, STARTING_LIFE);
     assert_eq!(game.object_view(removal).zone, Zone::Graveyard);
@@ -274,10 +273,9 @@ fn unsubstantiate_returns_a_spell_without_countering_and_can_return_a_creature()
     let mut game = scenario(other);
     let shock = put(&mut game, other, "Shock", Zone::Hand);
     cast(&mut game, shock, Some(Target::Player(p)));
-    let pending = game.state.stack.last().unwrap().id;
     act(&mut game, Action::Pass);
     let answer = put(&mut game, p, "Unsubstantiate", Zone::Hand);
-    cast(&mut game, answer, Some(Target::Stack(pending)));
+    cast(&mut game, answer, Some(Target::Spell(shock)));
     settle(&mut game);
     assert_eq!(game.object_view(shock).zone, Zone::Hand);
     assert_eq!(game.state.players[p.index()].life, STARTING_LIFE);
