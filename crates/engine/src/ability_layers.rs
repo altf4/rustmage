@@ -729,6 +729,8 @@ pub enum StaticAbilityFragment {
     OpponentsVentureOncePerTurn,
     AdditionalOwnedDungeonRoomTrigger,
     PlayerProtectionFromOpponents,
+    /// The current controller has protection from this exact source's selected card name.
+    PlayerProtectionFromChosenName,
     /// This permanent has protection from sources with the specified effective subtype.
     ProtectionFromSubtype(&'static str),
     /// The source must also be a creature at the relevant rules event.

@@ -205,6 +205,7 @@ pub enum DamagePreventionKind {
     ProtectionColorless,
     ProtectionMulticolored,
     ProtectionPlaneswalkers,
+    ProtectionCardName(crate::CardName),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -2210,15 +2211,29 @@ impl Game {
         if !prevention_allowed {
             return out;
         }
-        if let Target::Player(player) = event.target
-            && event.source.controller != player
-            && let Some(source) = ability_world::player_protection_source(self, player)
-        {
-            out.push(DamagePreventionView {
-                source: self.object_ref(source),
-                source_card: self.state.objects[source as usize].card,
-                kind: DamagePreventionKind::ProtectionOpponents,
-            });
+        if let Target::Player(player) = event.target {
+            for (source, protection) in ability_world::player_protections(self, player) {
+                if !protection.matches(event.source.controller != player, || {
+                    event.source.facts.name
+                }) {
+                    continue;
+                }
+                let kind = match protection {
+                    ability_world::PlayerProtection::Opponents => {
+                        DamagePreventionKind::ProtectionOpponents
+                    }
+                    ability_world::PlayerProtection::CardName(name) => {
+                        DamagePreventionKind::ProtectionCardName(name)
+                    }
+                };
+                if !out.iter().any(|choice| choice.kind == kind) {
+                    out.push(DamagePreventionView {
+                        source: self.object_ref(source),
+                        source_card: self.state.objects[source as usize].card,
+                        kind,
+                    });
+                }
+            }
         }
         if let Some(roles) = &self.state.roles {
             if !roles.creature_damage_shields.is_empty() {

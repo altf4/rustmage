@@ -3232,6 +3232,38 @@ impl Game {
             })
         }
     }
+    fn target_source_name<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        source: ObjectRef,
+        qualification: Option<TargetSourceCharacteristics<'_>>,
+    ) -> &'static str {
+        let qualification = self.target_source_context(source, qualification);
+        let source = qualification.map_or(source, |q| q.reference);
+        let current = self.state.objects.get(source.card as usize).is_some()
+            && world.reference(source.card) == source;
+        if let Some(definition) = qualification.and_then(|q| q.spell) {
+            if current
+                && world.object(source.card).zone == Zone::Stack
+                && self.effective_spell_card(source.card) == definition
+            {
+                world.name(source.card)
+            } else {
+                definition.name()
+            }
+        } else if current && world.object(source.card).zone != Zone::PhasedOut {
+            world.name(source.card)
+        } else {
+            qualification
+                .and_then(|q| {
+                    q.target_lki
+                        .map(|last| last.name)
+                        .or_else(|| q.snapshot.map(|snapshot| snapshot.name))
+                })
+                .unwrap_or_default()
+        }
+    }
+
     fn target_matches_in_world<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
@@ -3777,9 +3809,13 @@ impl Game {
                 // CR 702.16k uses the spell or ability controller when targeting.
                 allowed
                     && !self.player_protected_from_everything(player)
-                    && (player == controller
-                        || (!self.player_has_hexproof(player)
-                            && ability_world::player_protection_source(world, player).is_none()))
+                    && (player == controller || !self.player_has_hexproof(player))
+                    && !ability_world::player_protected_from_source(
+                        world,
+                        player,
+                        controller,
+                        || self.target_source_name(world, source, qualification),
+                    )
             }
             Target::Stack(id) => self.stack_items_for_targets().any(|item| {
                 item.id == id && self.stack_target_rule_matches(rule, item, controller)

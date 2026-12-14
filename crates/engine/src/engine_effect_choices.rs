@@ -1975,7 +1975,13 @@ impl Game {
         }
         if card.enchants_player() {
             [Player::P0, Player::P1].into_iter().any(|player| {
-                ability_world::player_aura_can_enchant(self, card, controller, player)
+                ability_world::player_aura_can_enchant(
+                    self,
+                    card,
+                    self.object_name(object.card),
+                    controller,
+                    player,
+                )
             })
         } else if card.aura().is_some() {
             self.state.objects.iter().enumerate().any(|(id, _)| {

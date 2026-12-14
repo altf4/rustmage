@@ -1131,6 +1131,7 @@ impl Game {
                     if ability_world::player_aura_can_enchant(
                         self,
                         entrant.card,
+                        entrant.name,
                         movement.controller,
                         player,
                     ) =>
@@ -2793,6 +2794,7 @@ impl Game {
                 ability_world::player_aura_can_enchant(
                     self,
                     movement.before.card,
+                    movement.before.name,
                     controller,
                     player,
                 )
@@ -2809,6 +2811,7 @@ impl Game {
             && ability_world::player_aura_can_enchant(
                 self,
                 movement.before.card,
+                movement.before.name,
                 movement.controller,
                 player,
             )

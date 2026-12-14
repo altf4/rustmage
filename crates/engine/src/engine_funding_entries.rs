@@ -1600,6 +1600,7 @@ impl FundingState<'_> {
                     if ability_world::player_aura_can_enchant(
                         self,
                         m.before.card,
+                        m.before.name,
                         m.controller,
                         player,
                     ) {

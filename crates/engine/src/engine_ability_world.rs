@@ -2560,29 +2560,81 @@ impl CharacteristicWorld for CastDepartureWorld<'_> {
     }
 }
 
-/// An active provider for this player. Identical instances of protection are redundant.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn player_protection_source<W: CharacteristicWorld + ?Sized>(
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum PlayerProtection {
+    Opponents,
+    CardName(crate::CardName),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl PlayerProtection {
+    pub(super) fn matches<'a>(
+        self,
+        source_is_opposing: bool,
+        source_name: impl FnOnce() -> &'a str,
+    ) -> bool {
+        match self {
+            Self::Opponents => source_is_opposing,
+            Self::CardName(name) => name.matches(source_name()),
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn player_protections<W: CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
-) -> Option<CardId> {
-    let grants_protection = |fragment: &crate::cards::StaticAbilityFragment| {
-        matches!(
-            fragment,
-            crate::cards::StaticAbilityFragment::PlayerProtectionFromOpponents
-        )
-    };
-    world.static_sources().iter().copied().find(|&id| {
-        let object = world.object(id);
-        object.zone == Zone::Battlefield
-            && object.controller == player
-            && object
-                .card
+) -> impl Iterator<Item = (CardId, PlayerProtection)> + '_ {
+    world
+        .static_sources()
+        .iter()
+        .copied()
+        .filter(move |&id| {
+            let object = world.object(id);
+            object.zone == Zone::Battlefield && object.controller == player
+        })
+        .flat_map(move |id| {
+            let source = world.reference(id);
+            world
+                .definition(id)
                 .static_ability_groups()
                 .iter()
-                .any(|group| group.fragments.iter().any(grants_protection))
-            && characteristic_query::CharacteristicQuery::in_world(world)
-                .continuous_fragment_available(id, grants_protection)
+                .enumerate()
+                .flat_map(move |(index, group)| {
+                    group.fragments.iter().filter_map(move |fragment| {
+                        let protection = match fragment {
+                            StaticAbilityFragment::PlayerProtectionFromOpponents => {
+                                PlayerProtection::Opponents
+                            }
+                            StaticAbilityFragment::PlayerProtectionFromChosenName => {
+                                let Some(EntryChoiceValue::CardName(name)) =
+                                    world.entry_value(source)
+                                else {
+                                    return None;
+                                };
+                                PlayerProtection::CardName(name)
+                            }
+                            _ => return None,
+                        };
+                        characteristic_query::CharacteristicQuery::in_world(world)
+                            .continuous_group_available(source, index, group)
+                            .then_some((id, protection))
+                    })
+                })
+        })
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn player_protected_from_source<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    controller: Player,
+    source_name: impl Fn() -> &'static str,
+) -> bool {
+    let name = std::cell::OnceCell::new();
+    player_protections(world, player).any(|(_, protection)| {
+        protection.matches(controller != player, || name.get_or_init(&source_name))
     })
 }
 
@@ -2591,12 +2643,13 @@ pub(super) fn player_protection_source<W: CharacteristicWorld + ?Sized>(
 pub(super) fn player_aura_can_enchant<W: CharacteristicWorld + ?Sized>(
     world: &W,
     aura: Card,
+    aura_name: &'static str,
     controller: Player,
     player: Player,
 ) -> bool {
     aura.enchants_player()
         && !world.game().player_protected_from_everything(player)
-        && (controller == player || player_protection_source(world, player).is_none())
+        && !player_protected_from_source(world, player, controller, || aura_name)
 }
 
 /// Check the prospective Aura and its exact prospective recipient in the same world.

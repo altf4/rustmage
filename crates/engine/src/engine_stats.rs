@@ -684,6 +684,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentsVentureOncePerTurn
                             | crate::cards::StaticAbilityFragment::AdditionalOwnedDungeonRoomTrigger
                             | crate::cards::StaticAbilityFragment::PlayerProtectionFromOpponents
+                            | crate::cards::StaticAbilityFragment::PlayerProtectionFromChosenName
                             | crate::cards::StaticAbilityFragment::ActivateControlledCreaturesAsHaste
                             | crate::cards::StaticAbilityFragment::CantLoseGameAndOpponentsCantWin
                             | crate::cards::StaticAbilityFragment::CantLoseFromNonpositiveLife

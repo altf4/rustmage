@@ -2296,6 +2296,7 @@ pub(crate) struct TargetTypeLki {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct SourceTargetLki {
+    name: &'static str,
     controller: Player,
     kinds: u16,
     colors: u8,
@@ -2558,6 +2559,7 @@ impl SpellView {
             && self.kind != StackKind::Spell
         {
             source.target_lki = Some(SourceTargetLki {
+                name: before.name,
                 controller: before.controller,
                 kinds: before.kinds,
                 colors: before.colors,
@@ -4503,6 +4505,9 @@ pub struct PlayerView {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub next_subtype_spell_reductions: Vec<NextSubtypeSpellReductionView>,
     pub hexproof_until_end_turn: bool,
+    /// Names protected by this player's active battlefield sources.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub protection_from_card_names: Vec<crate::CardName>,
     pub token_creation_attempted_this_turn: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mountain_mana_bonus: Option<u32>,
@@ -14672,8 +14677,12 @@ impl Game {
         }
         if let Target::Player(player) = event.target {
             return self.player_protected_from_everything(player)
-                || (event.source.controller != player
-                    && ability_world::player_protection_source(self, player).is_some());
+                || ability_world::player_protected_from_source(
+                    self,
+                    player,
+                    event.source.controller,
+                    || event.source.facts.name,
+                );
         }
         let Target::Card(id) = event.target else {
             return false;
@@ -16013,6 +16022,15 @@ impl Game {
                 turns_started: s.players[i].turns_started,
                 has_begun_extra_turn_this_game: s.players[i].has_begun_extra_turn_this_game,
                 hexproof_until_end_turn: s.players[i].hexproof_until_end_turn,
+                protection_from_card_names: ability_world::player_protections(
+                    self,
+                    [Player::P0, Player::P1][i],
+                )
+                .filter_map(|(_, protection)| match protection {
+                    ability_world::PlayerProtection::CardName(name) => Some(name),
+                    ability_world::PlayerProtection::Opponents => None,
+                })
+                .collect(),
                 token_creation_attempted_this_turn: s.players[i].token_creation_attempted_this_turn,
                 mountain_mana_bonus: (s.players[i].mountain_mana_bonus > 0)
                     .then_some(s.players[i].mountain_mana_bonus),

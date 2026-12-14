@@ -565,7 +565,13 @@ impl Game {
                 }
                 crate::cards::AsTransformEffect::AttachToPlayer => {
                     if [Player::P0, Player::P1].into_iter().any(|player| {
-                        ability_world::player_aura_can_enchant(self, definition, controller, player)
+                        ability_world::player_aura_can_enchant(
+                            self,
+                            definition,
+                            self.object_name(object.card),
+                            controller,
+                            player,
+                        )
                     }) {
                         return Some(TransformChoice {
                             object,
@@ -635,6 +641,7 @@ impl Game {
                     ability_world::player_aura_can_enchant(
                         self,
                         self.state.objects[c.object.card as usize].card,
+                        self.object_name(c.object.card),
                         c.controller,
                         player,
                     ) && emit(Action::ChooseAuraPlayerAttachment { player })
