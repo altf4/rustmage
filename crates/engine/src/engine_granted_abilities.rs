@@ -146,9 +146,7 @@ impl Game {
         index: usize,
     ) -> Option<(ObjectView, Vec<AttachmentTriggerView>)> {
         let recipient = provider.attached_to?;
-        if world.object_ref(recipient.card) != recipient
-            || !world.attached(provider.reference, recipient.card)
-        {
+        if !world.attached_trigger_recipient(provider.reference, recipient) {
             return None;
         }
         Self::attachment_trigger_at(world, provider, recipient, index)

@@ -588,7 +588,17 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         | StaticAbilityFragment::AttachmentConditionalTrigger { ability, .. }
         | StaticAbilityFragment::AttachmentActivation { ability, .. }
         | StaticAbilityFragment::AttachmentManaActivation(ability) => {
-            if !world.attached(source, id)
+            let grants_trigger = matches!(
+                *fragment,
+                StaticAbilityFragment::AttachmentTrigger(_)
+                    | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
+            );
+            let attached = if grants_trigger {
+                world.attached_trigger_recipient(source, world.reference(id))
+            } else {
+                world.attached(source, id)
+            };
+            if !attached
                 || matches!(*fragment, StaticAbilityFragment::AttachmentConditionalTrigger { condition, .. }
                     if world.value(condition, source.card) == 0)
             {
@@ -599,12 +609,10 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 toxic: 0,
                 requires_toxic: false,
                 keywords: Keywords::NONE,
-                abilities: vec![match *fragment {
-                    StaticAbilityFragment::AttachmentTrigger(_)
-                    | StaticAbilityFragment::AttachmentConditionalTrigger { .. } => {
-                        triggered(ability)
-                    }
-                    _ => activated(ability),
+                abilities: vec![if grants_trigger {
+                    triggered(ability)
+                } else {
+                    activated(ability)
                 }],
                 mana: Vec::new(),
             });

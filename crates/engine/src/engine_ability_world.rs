@@ -2430,6 +2430,15 @@ pub(super) trait CharacteristicWorld {
                 })
                 || (self.is_equipment(source.card) && self.kinds(recipient) & 1 != 0))
     }
+    /// A static Aura trigger grant follows the actual attachment. An illegal
+    /// recipient remains enchanted until the state-based action moves the Aura.
+    fn attached_trigger_recipient(&self, source: ObjectRef, recipient: ObjectRef) -> bool {
+        if self.is_aura(source.card) {
+            self.kinds(source.card) & 1 == 0 && self.attachment_link(source, recipient)
+        } else {
+            self.reference(recipient.card) == recipient && self.attached(source, recipient.card)
+        }
+    }
     fn live_applies(&self, source: ObjectRef, effect: &LiveStaticEffect, id: CardId) -> bool {
         let target = self.object(id);
         let provider = self.object(source.card);
