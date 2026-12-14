@@ -31,14 +31,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: u32::MAX,
         }),
         program: &[
+            Instruction::IfTargetCardKinds {
+                group: 0,
+                kinds: 1,
+                skip: 4,
+            },
             Instruction::ExileGraveTargets,
-            Instruction::IfExiledCreature { skip: 2 },
             Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::PlusOne,
                 amount: 1,
             },
             Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::Skip(1),
+            Instruction::ExileGraveTargets,
         ],
         sorcery: false,
         once_per_turn: false,
