@@ -301,6 +301,7 @@ enum EntryCompletion {
     RememberMovedObjectsTo(Zone),
     GainReturnedToughness(Player),
     ExiledTypeReplacements,
+    RememberRevealedLibrarySingleton(Box<[ObjectRef]>),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -700,6 +701,9 @@ impl EntryBatch {
                 Some(EntryCompletion::LinkedExileReturns(rows)) => {
                     delayed_target_events::owned_bytes(rows)
                 }
+                Some(EntryCompletion::RememberRevealedLibrarySingleton(revealed)) => {
+                    std::mem::size_of_val(revealed.as_ref())
+                }
                 _ => 0,
             }
             + self.discard_context.as_ref().map_or(0, |c| c.owned_bytes())
@@ -923,6 +927,22 @@ impl Game {
     pub(super) fn stage_entries(&mut self, moves: Vec<EntryMove>, shuffle_after: Option<Player>) {
         self.stage_entries_inner(moves, shuffle_after, None, None, None, None);
     }
+    pub(super) fn stage_revealed_library_entry(
+        &mut self,
+        movement: EntryMove,
+        player: Player,
+        revealed: Box<[ObjectRef]>,
+    ) {
+        self.stage_entries_inner(
+            vec![movement],
+            Some(player),
+            None,
+            None,
+            None,
+            Some(EntryCompletion::RememberRevealedLibrarySingleton(revealed)),
+        );
+    }
+
     pub(super) fn return_target_and_gain_toughness(&mut self, item: &SpellView) {
         let Some(target) = item.targets.first().and_then(|bound| bound.object) else {
             return;
@@ -2427,9 +2447,14 @@ impl Game {
                 }
             }
         }
-        if let Some(EntryCompletion::LinkedExileReturns(rows)) = batch.completion {
-            self.queue_linked_exile_return_triggers(*rows, &events);
-        }
+        let revealed_library = match batch.completion {
+            Some(EntryCompletion::LinkedExileReturns(rows)) => {
+                self.queue_linked_exile_return_triggers(*rows, &events);
+                None
+            }
+            Some(EntryCompletion::RememberRevealedLibrarySingleton(revealed)) => Some(revealed),
+            _ => None,
+        };
         for (equipment, recipient) in equipment_on_entry {
             self.attach_equipment_with_event(equipment, recipient, false);
         }
@@ -2537,6 +2562,9 @@ impl Game {
         }
         if let Some(player) = batch.shuffle_after {
             self.shuffle_library_cards(player);
+            if let Some(revealed) = revealed_library {
+                self.remember_revealed_library_singleton(player, &revealed);
+            }
         }
         // A separate counter event starts only after all entry observers retained
         // their pre-counter facts. The exact successful results survive choices.

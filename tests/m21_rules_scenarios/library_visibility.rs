@@ -1,0 +1,245 @@
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::cards::authored::CardRules;
+use rustmage_core::{cards::*, engine::*};
+
+const CONTINUOUS_REVEAL: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::RevealLibraryTop],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn empty_library(game: &mut Game, player: Player) {
+    while let Some(top) = game.top_library_card(player) {
+        game.move_object(top, Zone::Exile);
+    }
+}
+
+fn known_top(game: &Game, viewer: Player, owner: Player) -> Option<ObjectRef> {
+    game.observe(viewer).known_library_top[owner.index()].map(|card| card.object)
+}
+
+fn witness_top_then_remove_source(game: &mut Game, player: Player, top: CardId) {
+    let opponent = player.other();
+    let snoop = spawn(
+        game,
+        player,
+        Card::from_name("Conspicuous Snoop").unwrap(),
+        Zone::Battlefield,
+    );
+    assert_eq!(
+        known_top(game, opponent, player),
+        Some(game.object_ref(top))
+    );
+    act(game, Action::Pass);
+    let removal = put(game, opponent, "Shock", Zone::Hand);
+    cast(game, removal, Some(Target::Card(snoop)));
+    settle(game);
+    assert_eq!(game.object_view(snoop).zone, Zone::Graveyard);
+    assert_eq!(
+        known_top(game, opponent, player),
+        Some(game.object_ref(top))
+    );
+}
+
+#[test]
+fn an_outside_hand_cast_moves_only_previously_witnessed_cards_into_public_hand_knowledge() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let snoop = Card::from_name("Conspicuous Snoop").unwrap();
+    let _rules = fixture_rules::activate(&[(snoop, &CONTINUOUS_REVEAL)]);
+    for witness in [false, true] {
+        let mut game = scenario(player);
+        let lier = put(
+            &mut game,
+            player,
+            "Lier, Disciple of the Drowned",
+            Zone::Battlefield,
+        );
+        assert!(game.on_battlefield(lier));
+        let [deep, middle, top] = ["Island", "Mountain", "Plains"]
+            .map(|name| put(&mut game, player, name, Zone::Library));
+        if witness {
+            witness_top_then_remove_source(&mut game, player, top);
+        }
+        let spell = put(&mut game, player, "See the Truth", Zone::Graveyard);
+        let flashback = Action::AnnounceGrantedFlashback {
+            card: spell,
+            flash_surcharge: false,
+        };
+        let saved = game.snapshot();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == flashback)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        act(&mut game, flashback.clone());
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&saved).unwrap();
+        act(&mut indexed, flashback);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(spell).zone, Zone::Exile);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+        let view = game.observe(opponent);
+        assert!(view.zone_reveals.is_empty());
+        for card in [deep, middle, top] {
+            assert_eq!(game.object_view(card).zone, Zone::Hand);
+            assert_eq!(
+                view.known_hand.contains(&game.object_ref(card)),
+                witness && card == top
+            );
+        }
+    }
+}
+
+#[test]
+fn a_forced_singleton_pick_keeps_its_witness_and_an_ordinary_private_choice_stays_hidden() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let _rules = fixture_rules::activate(&[(
+        Card::from_name("Conspicuous Snoop").unwrap(),
+        &CONTINUOUS_REVEAL,
+    )]);
+    for forced in [false, true] {
+        let mut game = scenario(player);
+        empty_library(&mut game, player);
+        let hidden = (!forced).then(|| put(&mut game, player, "Mountain", Zone::Library));
+        let top = put(&mut game, player, "Island", Zone::Library);
+        witness_top_then_remove_source(&mut game, player, top);
+        let spell = put(&mut game, player, "See the Truth", Zone::Hand);
+        cast(&mut game, spell, None);
+        if !forced {
+            act(&mut game, Action::Pass);
+            act(&mut game, Action::Pass);
+            assert!(game.observe(opponent).library_selection.is_none());
+            act(&mut game, Action::SelectLibrary { card: top });
+            act(&mut game, Action::FinishLibrarySelection);
+            if let Some(card) = hidden
+                && game
+                    .legal_actions()
+                    .contains(&Action::OrderLibraryBottom { card })
+            {
+                act(&mut game, Action::OrderLibraryBottom { card });
+            }
+        }
+        settle(&mut game);
+        assert_eq!(game.object_view(top).zone, Zone::Hand);
+        assert_eq!(
+            game.observe(opponent)
+                .known_hand
+                .contains(&game.object_ref(top)),
+            forced
+        );
+        assert!(game.observe(opponent).zone_reveals.is_empty());
+        if let Some(hidden) = hidden {
+            assert_eq!(game.top_library_card(player), Some(hidden));
+            assert_eq!(known_top(&game, opponent, player), None);
+        }
+    }
+}
+
+#[test]
+fn transmogrify_keeps_exact_public_knowledge_when_only_a_revealed_card_remains() {
+    let player = Player::P0;
+    let owner = player.other();
+    // Supply each library bottom first.
+    for (names, prevented, revealed_count, known_name) in [
+        (&["Bear Cub", "Island"][..], false, 2, Some("Island")),
+        (&["Bear Cub"][..], true, 1, Some("Bear Cub")),
+        (&["Island"][..], false, 1, Some("Island")),
+        (&["Bear Cub", "Bear Cub"][..], false, 1, None),
+        (&["Bear Cub", "Mountain", "Island"][..], false, 3, None),
+    ] {
+        let mut game = scenario(player);
+        empty_library(&mut game, owner);
+        let cards: Vec<_> = names
+            .iter()
+            .map(|name| put(&mut game, owner, name, Zone::Library))
+            .collect();
+        if prevented {
+            put(&mut game, player, "Weathered Runestone", Zone::Battlefield);
+        }
+        let victim = put(&mut game, owner, "Grizzly Bears", Zone::Battlefield);
+        let spell = put(&mut game, player, "Transmogrify", Zone::Hand);
+        cast(&mut game, spell, Some(Target::Card(victim)));
+        settle(&mut game);
+        assert_eq!(game.object_view(victim).zone, Zone::Exile);
+        assert_eq!(game.observe(player).zone_reveals.len(), revealed_count);
+        let observed = known_name.map(|name| {
+            let position = names.iter().position(|printed| *printed == name).unwrap();
+            game.object_ref(cards[position])
+        });
+        for viewer in [player, owner] {
+            assert_eq!(known_top(&game, viewer, owner), observed);
+        }
+
+        act(&mut game, Action::Pass);
+        assert!(game.observe(player).zone_reveals.is_empty());
+        for viewer in [player, owner] {
+            assert_eq!(known_top(&game, viewer, owner), observed);
+        }
+        let remaining = if prevented || names == ["Island"] {
+            names.len()
+        } else {
+            names.len() - 1
+        };
+        assert_eq!(game.state.players[owner.index()].library.len(), remaining);
+    }
+}
+
+#[test]
+fn an_entry_choice_can_clear_the_reveal_journal_before_the_singleton_is_known() {
+    let player = Player::P0;
+    let owner = player.other();
+    let mut game = scenario(player);
+    empty_library(&mut game, owner);
+    let mimic = put(
+        &mut game,
+        owner,
+        "Glasspool Mimic // Glasspool Shore",
+        Zone::Library,
+    );
+    let island = put(&mut game, owner, "Island", Zone::Library);
+    let victim = put(&mut game, owner, "Grizzly Bears", Zone::Battlefield);
+    let donor = put(&mut game, owner, "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut game, player, "Transmogrify", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Card(victim)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.observe(player).zone_reveals.len(), 2);
+
+    let choice = Action::ChooseEntryBatchCopy {
+        object: game.object_ref(donor),
+    };
+    let saved = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == choice)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(owner, game.revision(), index).unwrap();
+    act(&mut game, choice.clone());
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&saved).unwrap();
+    act(&mut indexed, choice);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+
+    settle(&mut game);
+    assert_eq!(game.object_view(mimic).zone, Zone::Battlefield);
+    assert_eq!(stats(&game, mimic), (3, 3));
+    assert!(game.observe(player).zone_reveals.is_empty());
+    assert_eq!(
+        known_top(&game, player, owner),
+        Some(game.object_ref(island))
+    );
+}

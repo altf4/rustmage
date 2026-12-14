@@ -17,6 +17,7 @@ mod free_hand_cast;
 mod half_library_draw;
 mod keyword_grant_choice;
 mod library_top_activations;
+mod library_visibility;
 mod linked_exile_allowance;
 mod linked_hand;
 mod live_stats;
