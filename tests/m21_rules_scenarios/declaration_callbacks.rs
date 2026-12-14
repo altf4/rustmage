@@ -207,7 +207,7 @@ fn declaration_qualifies_flying_and_self_membership_only_when_attackers_commit()
         }],
         ..CardRules::EMPTY
     };
-    let skimmer_definition = Card::from_name("Wind Drake").unwrap();
+    let skimmer_definition = Card::from_name("Serra Angel").unwrap();
     let _rules = fixture_rules::activate(&[
         (skimmer_definition, &FLYING_OBSERVER),
         (Card::HillGiant, &SELF_OBSERVER),

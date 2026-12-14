@@ -15,14 +15,15 @@ const PIRATE_REQUIREMENT: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
+const FUROR_BONUS: Stats = Stats {
+    power: 2,
+    toughness: 2,
+};
 const FUROR_AURA: AuraSpec = AuraSpec {
     kinds: 1,
     relation: -1,
     bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
+        stats: FUROR_BONUS,
         keywords: Keywords::NONE,
     },
 };
@@ -33,10 +34,7 @@ const ENCHANTMENT_REQUIREMENT: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Modify,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 2,
-                toughness: 2,
-            }),
+            StaticAbilityFragment::AttachmentStats(FUROR_BONUS),
             StaticAbilityFragment::AttachedCreatureAttacksEachCombat,
         ],
     }],
