@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "47e5a2beb7306105fbc61fe40d64154e35a84be189ada83990c488c3ff6b115c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/AngelToken.java",
   "java_sha256": "4f78aa841c29516043b96c2deed0d2424ca84a7d8833b9bd0d6db2325ffdca72",

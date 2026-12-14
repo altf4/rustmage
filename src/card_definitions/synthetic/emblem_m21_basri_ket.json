@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "fbeadfd95479173b38fe5754fccb922348a232eceecbd3ccbd54d599fa0e6b10",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/BasriKetEmblem.java",
   "java_sha256": "b8852930ec9d2ee4fadf3c2155f9dfad848eec231c4867f4438dc14b01da613c",

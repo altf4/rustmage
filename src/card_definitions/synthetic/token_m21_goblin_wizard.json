@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "eab4345b1288825cd3dde6e9c3c5c773f04bcc961bf24fd8614074cf5af8d943",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/GoblinWizardToken.java",
   "java_sha256": "16aaafc96252f8cd9da445495b2d15d66a02e37c5f2b2f028f8a1f0333fde7fa",

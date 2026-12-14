@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "38e8becabf290c23d88c1830615a38c7901b33d266b35bb717a3f66caa02d1f4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/PursuedWhaleToken.java",
   "java_sha256": "e2a290cb7083cd6813cb24fc83f0a4e59e9ae655d58eb841fcd47592d98baf9d",

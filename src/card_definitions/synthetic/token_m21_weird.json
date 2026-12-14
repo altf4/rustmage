@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "eaba44c02afc7942f928c8a43c9e545850cdaa1c586a9dea2c72e0a1d8e660fe",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/WeirdXXToken.java",
   "java_sha256": "fdd0a32da8ce2330a8a5c7483b74b1aef6ebe85a37b431285aa1d807bde84a27",

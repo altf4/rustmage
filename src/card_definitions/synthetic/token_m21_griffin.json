@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "2b3085908a712a147ab6d93578b2077cd00500509240759a076cc9de2d666d4c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/GriffinToken.java",
   "java_sha256": "7dd471c0ab60a0ea866ac45275889fc425490eaeac398ff44440d9f23803df0a",

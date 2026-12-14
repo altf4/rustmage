@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "3ace30816add230cfa4eaaaaa140641be7281eb6b8fbc6b01dbc4c711e31d5f8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/LilianaWakerOfTheDeadEmblem.java",
   "java_sha256": "e71f079b10b199960e151d2bdbf242ebcfa7027474f93b1430dab7f6d404b418",
