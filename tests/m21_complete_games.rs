@@ -3,6 +3,7 @@ use rustmage::*;
 use rustmage_core::engine::replacements::CreatureDamageShieldScope;
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
+use std::ops::Range;
 
 #[path = "support/complete_games.rs"]
 mod complete_games;
@@ -675,8 +676,7 @@ impl Mechanics for CoreSetMechanics {
     }
 }
 
-#[test]
-fn core_set_2021_complete_games() {
+fn run_complete_games(pair_indices: Range<usize>, required_events: &[&str]) -> WorkloadCoverage {
     let set = members(SET, 285);
     let workload: Workload = serde_json::from_str(DECKS).unwrap();
     let decks: BTreeSet<_> = workload
@@ -685,29 +685,41 @@ fn core_set_2021_complete_games() {
         .flat_map(|pair| [&pair.p0, &pair.p1])
         .collect();
     assert_eq!((decks.len(), workload.pairings.len()), (6, 6));
+    let expected_games = 4 * pair_indices.len();
     let mut coverage = WorkloadCoverage::default();
-    for pair in 0..workload.pairings.len() {
+    for pair in pair_indices {
         run_pair::<CoreSetMechanics>("m21", &workload, &set, pair, &mut coverage);
     }
-    assert_eq!(coverage.games, 24);
-    assert_eq!(coverage.cast_colors, 31);
+    assert_eq!(coverage.games, expected_games);
     assert!(coverage.private_branches > 0);
-    for event in [
-        SHRINE_DRAIN,
-        DOG_SEARCH,
-        DOG_SHIELD,
-        NONCOMBAT_PAYOFF,
-        COUNTER_AMPLIFICATION,
-        LAND_SEARCH,
-        COUNTERED,
-        REANIMATED,
-        PRIVATE_SEARCH,
-    ] {
+    for &event in required_events {
         assert!(
             coverage.events.contains_key(event),
             "Core Set 2021 games did not exercise {event}"
         );
     }
+    coverage
+}
+
+#[test]
+fn core_set_2021_complete_games_shrines_and_fliers() {
+    let coverage = run_complete_games(0..1, &[LAND_SEARCH, COUNTERED, PRIVATE_SEARCH]);
+    assert_eq!(coverage.cast_colors, 31);
+}
+
+#[test]
+fn core_set_2021_complete_games_five_matchups() {
+    run_complete_games(
+        1..6,
+        &[
+            SHRINE_DRAIN,
+            DOG_SEARCH,
+            DOG_SHIELD,
+            NONCOMBAT_PAYOFF,
+            COUNTER_AMPLIFICATION,
+            REANIMATED,
+        ],
+    );
 }
 
 #[test]
