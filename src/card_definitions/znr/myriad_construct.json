@@ -4,7 +4,7 @@
   "oracle_id": "f54111c8-9c20-4a73-a7c4-24d216e7de07",
   "facts_sha256": "316d1d62e2b143df6536b1f3b117d475921258fb6b485798eb011987f742709a",
   "physical_metadata_sha256": "e1cc0f8a44c3f270bf23d7f40792b569b93e8cf4467e0e5d4606854bf019804f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MyriadConstruct.java",
   "java_sha256": "1cb110acd0df0537e1ee05240a9303c7b8576d3c198df4d48e61e5c665299935",

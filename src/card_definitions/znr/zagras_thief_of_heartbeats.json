@@ -4,7 +4,7 @@
   "oracle_id": "a2375a23-a1f0-4514-87a0-e699f91acd7d",
   "facts_sha256": "c43207014822f812690126f054e4758e3bd10d6980b12473215ffea48c37a1e4",
   "physical_metadata_sha256": "964791a14d49b26d41cff3afc4cde80ee5dad1697ddc94b53e843a1640f7f694",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZagrasThiefOfHeartbeats.java",
   "java_sha256": "897cbf401b517337bc8db4c406bbff5e19d573874721cadcfcaf9963e5829e2b",

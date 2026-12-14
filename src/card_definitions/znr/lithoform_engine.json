@@ -4,7 +4,7 @@
   "oracle_id": "0bf299da-1854-4153-baea-3cee2eb01ee8",
   "facts_sha256": "8e254266b363c247f474403ea5c191c4e9d18930d8c796c0e3f134f4352e8e2c",
   "physical_metadata_sha256": "0f580ce1df5053da18b8100a4810c82ddbae4e37b1117c5b8bdf83b328f4e2a2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LithoformEngine.java",
   "java_sha256": "96f0adb6415c5134171fa4d89daa1cebc70ca1ccdb5476a06904df22c2533da1",

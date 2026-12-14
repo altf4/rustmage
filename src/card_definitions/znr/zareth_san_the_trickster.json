@@ -4,7 +4,7 @@
   "oracle_id": "a316b0ce-1f63-4a8e-9a6e-bfbe03ca4e9e",
   "facts_sha256": "94d17eaa0a5434204933a0db85c94821b946b13270a1466e98643521b565a6db",
   "physical_metadata_sha256": "7c55609d62c81fedeb3d2227c6d586f43411003fb5c34c11757214d5357c09ef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZarethSanTheTrickster.java",
   "java_sha256": "38fa3fcf2d65731dd397e89b8c0d02e29faefa419fc5008817e7da58b2d960db",
