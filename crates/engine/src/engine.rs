@@ -13617,7 +13617,7 @@ impl Game {
                     .capacity("controlled creature departure history exhausted");
             }
             self.state.void_active_this_turn |= before.kinds & 2 == 0;
-            self.capture_stat_subject_departure(&before);
+            self.capture_stat_subject_battlefield_power(&before);
             self.forget_vehicle_animation(before.reference);
             self.forget_exertions(before.reference);
             self.forget_next_controller_untap_lock(before.reference);

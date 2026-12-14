@@ -25,11 +25,12 @@ pub struct UntilNextTurnStatsView {
     pub toughness: i128,
 }
 /// Sparse facts only for exact entering subjects read by resolved expressions.
-/// Departure updates use the frozen pre-transition view, including simultaneous moves.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct ResolvedStatSubjectView {
     pub object: ObjectRef,
+    /// Power immediately before the latest departure or phase-out of this incarnation.
+    /// A currently phased-in subject still uses its live stats.
     pub departure_power: Option<i128>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -165,17 +166,18 @@ impl Game {
             });
         }
     }
-    pub(super) fn capture_stat_subject_departure(&mut self, before: &ObjectView) {
-        if let Some(state) = &mut self.state.roles {
-            for fact in &mut state.stat_subjects {
-                if fact.object == before.reference && fact.departure_power.is_none() {
-                    fact.departure_power = Some(if before.is_creature() {
-                        before.power
-                    } else {
-                        0
-                    });
-                }
-            }
+    pub(super) fn capture_stat_subject_battlefield_power(&mut self, before: &ObjectView) {
+        if let Some(fact) = self.state.roles.as_mut().and_then(|roles| {
+            roles
+                .stat_subjects
+                .iter_mut()
+                .find(|fact| fact.object == before.reference)
+        }) {
+            fact.departure_power = Some(if before.is_creature() {
+                before.power
+            } else {
+                0
+            });
         }
     }
     pub(super) fn resolved_stat_value(
@@ -238,18 +240,14 @@ impl Game {
                     .stat_subjects
                     .iter()
                     .find(|fact| fact.object == subject)?;
-                if let Some(power) = fact.departure_power {
-                    Some(power)
-                } else if self.on_battlefield(subject.card)
-                    && self.object_ref(subject.card) == subject
-                {
+                if self.on_battlefield(subject.card) && self.object_ref(subject.card) == subject {
                     Some(if self.is_creature(subject.card) {
                         self.stats(subject.card).power
                     } else {
                         0
                     })
                 } else {
-                    None
+                    fact.departure_power
                 }
             }
             ResolvedStatValue::GreatestOtherAttackingCreaturePower => {

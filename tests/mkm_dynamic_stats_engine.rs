@@ -235,6 +235,81 @@ fn exact_entrant_threshold_uses_live_power_or_departure_power() {
     assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
 }
 
+#[test]
+fn entrant_power_uses_the_latest_accessible_incarnation_across_phasing_and_blink() {
+    let definition = Card::from_name("Impact Tremors").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &ENTRANT_THRESHOLD)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    put(&mut game, player, "Impact Tremors", Zone::Battlefield);
+    let anthem = put(&mut game, player, "In the Trenches", Zone::Battlefield);
+    let entrant = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+    cast(&mut game, entrant, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let original = game.object_ref(entrant);
+    assert_eq!(game.stats(entrant).power, 3);
+    assert_eq!(game.state.stack.len(), 1);
+
+    game.phase_out_batch(&[entrant]);
+    game.move_object(anthem, Zone::Graveyard);
+    assert_eq!(game.object_ref(entrant), original);
+    assert_eq!(game.object_view(entrant).zone, Zone::PhasedOut);
+    let saved = game.snapshot();
+    game.phase_out_batch(&[entrant]);
+    assert_eq!(game.snapshot(), saved);
+
+    let mut still_phased = game.clone();
+    settle(&mut still_phased);
+    assert_eq!(
+        still_phased.state.players[player.index()].cards_drawn_this_turn,
+        1
+    );
+
+    let mut departed_while_phased = game.clone();
+    departed_while_phased.move_object(entrant, Zone::Exile);
+    assert_ne!(departed_while_phased.object_ref(entrant), original);
+    assert_eq!(departed_while_phased.object_view(entrant).zone, Zone::Exile);
+    settle(&mut departed_while_phased);
+    assert_eq!(
+        departed_while_phased.state.players[player.index()].cards_drawn_this_turn,
+        1
+    );
+
+    game.phase_in_for_untap(player);
+    assert_eq!(game.object_ref(entrant), original);
+    assert!(game.on_battlefield(entrant));
+    assert_eq!(game.stats(entrant).power, 2);
+    assert_eq!(game.state.stack.len(), 1);
+
+    let mut live = game.clone();
+    settle(&mut live);
+    assert_eq!(live.state.players[player.index()].cards_drawn_this_turn, 0);
+    assert_eq!(live.counter_count(entrant, CounterKind::PlusOne), 2);
+
+    let mut phased_again = game.clone();
+    phased_again.phase_out_batch(&[entrant]);
+    settle(&mut phased_again);
+    assert_eq!(
+        phased_again.state.players[player.index()].cards_drawn_this_turn,
+        0
+    );
+
+    game.move_object(entrant, Zone::Exile);
+    game.move_object(anthem, Zone::Battlefield);
+    game.move_object(entrant, Zone::Battlefield);
+    let replacement = game.object_ref(entrant);
+    assert_ne!(replacement, original);
+    assert_eq!(game.stats(entrant).power, 3);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 2);
+    assert_eq!(game.state.stack[0].entering_object, Some(original));
+    assert_eq!(game.state.stack[1].entering_object, Some(replacement));
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+    assert_eq!(game.counter_count(entrant, CounterKind::PlusOne), 0);
+}
+
 const ALL_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter {
     kinds: 1,
     relation: -1,

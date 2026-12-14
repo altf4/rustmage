@@ -75,6 +75,7 @@ impl Game {
         }
         self.capture_source_quantities(&before);
         for source in &before {
+            self.capture_stat_subject_battlefield_power(source);
             self.capture_waiting_source_types(source, true);
         }
         let control_watch = self.freeze_control_watch();
