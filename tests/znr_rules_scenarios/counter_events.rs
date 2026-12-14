@@ -9,7 +9,7 @@ const INSECT: Card = Card::from_catalogue_id(5249);
 const PERMANENT: TargetSpec = TargetSpec::one(TargetRule::Object {
     zone: TargetZone::Battlefield,
     kinds: 0,
-    relation: 0,
+    relation: -1,
     other: false,
     nonland: false,
     tapped: false,
