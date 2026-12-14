@@ -5,6 +5,8 @@ mod board_and_stack;
 #[path = "m21_cards_c/foundations.rs"]
 mod foundations;
 mod support;
+#[path = "m21_cards_c/typed_mechanics.rs"]
+mod typed_mechanics;
 
 use rustmage_core::{Counters, engine::*};
 use support::{act, pay};

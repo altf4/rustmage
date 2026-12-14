@@ -30,7 +30,7 @@ fn the_dilophosaur_rechecks_ferocious_after_attack_and_keeps_deathtouch() {
     for remove_enabler in [false, true] {
         let mut game = scenario(player);
         let dinosaur = put(&mut game, player, "Ornery Dilophosaur", Zone::Battlefield);
-        let enabler = put(&mut game, player, "Colossal Dreadmaw", Zone::Battlefield);
+        let enabler = put(&mut game, player, "Serra Angel", Zone::Battlefield);
         attack(&mut game, dinosaur);
         assert!(
             game.object_view(dinosaur)
@@ -131,9 +131,9 @@ fn quirion_dryad_counts_a_qualifying_multicolor_spell_once_and_skips_pure_green(
 #[test]
 fn rambunctious_mutt_destroys_an_opposing_artifact_or_enchantment() {
     let player = Player::P0;
-    for name in ["Sol Ring", "Glorious Anthem"] {
+    for name in ["Goldvein Pick", "Leyline of Hope"] {
         let mut game = scenario(player);
-        let own = put(&mut game, player, "Sol Ring", Zone::Battlefield);
+        let own = put(&mut game, player, "Goldvein Pick", Zone::Battlefield);
         let invalid = put(
             &mut game,
             player.other(),
@@ -221,7 +221,7 @@ fn rewind_counters_and_then_untaps_lands_from_both_sides() {
         let object = game.object_ref(card);
         act(&mut game, Action::SelectLand { object });
     }
-    act(&mut game, Action::FinishEffectChoice);
+    act(&mut game, Action::FinishLandSelection);
     settle(&mut game);
     assert!(!game.object_view(own).tapped);
     assert!(!game.object_view(enemy).tapped);
