@@ -4,7 +4,7 @@
   "oracle_id": "d6861319-ae16-4e6c-af87-a264f667d694",
   "facts_sha256": "8ee17bd5b40f8d4917eda2bcd9a8330a35807e3a535aeef4f35b345958ab5b0b",
   "physical_metadata_sha256": "9c5250148fbadeffa711b9b6acae9bd6254951caca71c04c9f9abef9a4895d82",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/ValakutExploration.java",
   "java_sha256": "8408dba36d33d5b3c2783415e1c9fc977c162a6d94a68d0c50fc1951668ef139",

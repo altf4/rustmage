@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "22991ff99f1045751b2e873a74abf7d6385bf8c492b3eaf7199b28df2e32b689",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShatterskullSmashing.java",
   "java_sha256": "58fe77fbcc7212509067edabc67482d669716f7db1afa141733c9b23d8f7384f",

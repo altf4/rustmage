@@ -4,7 +4,7 @@
   "oracle_id": "74027d31-6efb-471d-9499-cdb1cefc9eae",
   "facts_sha256": "efd4ffcca0f45bea6add266f21044650f152f2c0ead7aeb712492601f3b6fc6c",
   "physical_metadata_sha256": "2db2b2793980ae271def39170d06abef10801e5397a825a4cdbaada256b4ef4b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GomaFadaVanguard.java",
   "java_sha256": "75959684ffe5782df774ddd5345b0da0d131d5d811983c651f6330313a92d51e",

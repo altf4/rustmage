@@ -4,7 +4,7 @@
   "oracle_id": "045bf1fd-f375-47a0-9983-7e2ebfed7854",
   "facts_sha256": "d2793b275cc39b0869ee69e8ab9e55a71093ec1b79b6ecd035c67a335a241924",
   "physical_metadata_sha256": "2aeffc3fa9f977c426bf0d84a763f2c811de69efb2dbce56dbcfe3b5c5b708ab",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KarganIntimidator.java",
   "java_sha256": "55095d71a5db28c6c67d986458d4ba71b449a77abb9fe30b9417f123098d90d6",

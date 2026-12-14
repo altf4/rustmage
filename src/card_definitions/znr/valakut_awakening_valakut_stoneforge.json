@@ -4,7 +4,7 @@
   "oracle_id": "ff0ab867-b710-4b1a-baed-95fc3cf68f79",
   "facts_sha256": "66af0f20d3d2985ad8153e2bc709160549e0b2c4c1608fa7344f0008498dc30d",
   "physical_metadata_sha256": "687d3798da8298d1a6c03a3022ca72a9d891a8f10ec915b289dcb8f6bdeaa32b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/ValakutAwakening.java",
   "java_sha256": "c3fe35a97a6284f1d964c96cfeb3b3f2c13974b63535fe6763f250b944df512f",

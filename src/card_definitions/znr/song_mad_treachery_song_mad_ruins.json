@@ -4,7 +4,7 @@
   "oracle_id": "81b61770-2ed5-4a50-84d0-97790002fc5a",
   "facts_sha256": "498b1530364ced689524a9fb14556533605f304835673654f4df09d239762941",
   "physical_metadata_sha256": "821865b18edeb489dde63fd14aa7a6a7e3205fba4493f69148798e7795adfa6a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SongMadTreachery.java",
   "java_sha256": "bf5a87881c7230e38e7bcff4e3ec5f58d018fc5d0f9bc7ffc511020ec9041b0b",

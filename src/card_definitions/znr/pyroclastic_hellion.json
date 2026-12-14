@@ -4,7 +4,7 @@
   "oracle_id": "b2151d51-39f6-49cc-a5cc-8202dd028336",
   "facts_sha256": "cfd945b6aae01642b9fe744531f0e1bfee4be47eec1fff7c0083b712da4f73a1",
   "physical_metadata_sha256": "b5f8be2617654a92e5493f869c231534f0317e4a8a0c74e4a0d81c16e9f46f65",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PyroclasticHellion.java",
   "java_sha256": "f75b509451b7e1b016fdca9d8754c9c5d555e3ab3bdaa20029f1a536fa5b7be7",

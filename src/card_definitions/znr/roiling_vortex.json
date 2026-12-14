@@ -4,7 +4,7 @@
   "oracle_id": "34f83b7a-45a7-40a8-abcb-31d7aae4cea1",
   "facts_sha256": "c3cc68b9542162e2a837db30a5890a5533aa5996e3d7e16e0e58d03e65c4fe7a",
   "physical_metadata_sha256": "a3653c98a97e7c8d24be4a4ae38759c084b43472245c7b9499c4cebb15eff5de",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RoilingVortex.java",
   "java_sha256": "343d74c69c483142e99b62433e910c3ba219e97a2bb23246938d5771d794c7e4",

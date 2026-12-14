@@ -4,7 +4,7 @@
   "oracle_id": "26a55f91-91a1-4a1e-86fe-6551fd64ea87",
   "facts_sha256": "857ebecb3dfdf1e39427f6257919e07fde421c556df8006b850a4c678c078c58",
   "physical_metadata_sha256": "d3b2822a42a23fd293db889f1504361eee34e74076de1bea37b2677fd13432df",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SizzlingBarrage.java",
   "java_sha256": "a0cf765cd6e59d2b8e568415f792542168cad1cbfb496c39b5d1387c3ad7e49d",

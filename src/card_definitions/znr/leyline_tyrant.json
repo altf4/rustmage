@@ -4,7 +4,7 @@
   "oracle_id": "f92aaa00-6ece-4033-b3df-b2fc2c4718d9",
   "facts_sha256": "86ac3d634de9c91a9813d4e08aa87c23fc8a3454e93fd9e90f608fa2d7765c46",
   "physical_metadata_sha256": "f799a4e710f75d8fd162ec217cca1ad56512939f8a12a80e8d5e1a25d838e7a3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LeylineTyrant.java",
   "java_sha256": "37f0288a251c411d9b23491fd2624cf7ccd4b7fad72eae6c33710597be18c319",

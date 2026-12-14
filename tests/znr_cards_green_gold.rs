@@ -4,4 +4,6 @@ use rustmage as _;
 mod green;
 #[path = "znr_cards_green_gold/red.rs"]
 mod red;
+#[path = "znr_cards_green_gold/red_advanced.rs"]
+mod red_advanced;
 mod support;

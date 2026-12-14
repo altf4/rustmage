@@ -4,7 +4,7 @@
   "oracle_id": "f8410804-632b-4f18-9a73-6dccc7e4582d",
   "facts_sha256": "731b282988f777a9989c1004b467658782f7d917a7b636867d7c3e336a333d00",
   "physical_metadata_sha256": "b971c1dc9ddb86c589e145ba0ce6674a6ca822f6771d222d0914e6222d871336",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KazuulsFury.java",
   "java_sha256": "f9336ecca0265f390845949b464367d7c4bbde6f2fed733302cf8966f7f55648",

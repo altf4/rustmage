@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "478360e062b9b42aba7da0ee7fbb568be03f4e1bcec341464af8df3e62baf1a7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SongMadTreachery.java",
   "java_sha256": "bf5a87881c7230e38e7bcff4e3ec5f58d018fc5d0f9bc7ffc511020ec9041b0b",

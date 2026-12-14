@@ -4,7 +4,7 @@
   "oracle_id": "d8b7b78e-91b2-4ad5-aeb8-6ebdca363e71",
   "facts_sha256": "a579baf2f0626624270d9131d64f7ecdbaf2ca2c6391bcff00fbeb22cf597004",
   "physical_metadata_sha256": "8cec109b866f8514c5e4cceb42cf83293b9fbdb075a280d302a4307627661612",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RockslideSorcerer.java",
   "java_sha256": "1c8c671bedc82dd9349bb7673cab1c5bc5d32fe6d231520b1832c8fa7f4a5269",

@@ -4,7 +4,7 @@
   "oracle_id": "6288c0cb-cf32-4ae9-abf0-104ec71654fa",
   "facts_sha256": "486bac7191ce9d19edc77657c176a84fe288b118aec92a4d2965db57e6d143b9",
   "physical_metadata_sha256": "f370df065b8f6b9fb1a64069d7a39ecf2bfe9b2246ffd57d1bec0006ad1b39cb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoraugFuryOfAkoum.java",
   "java_sha256": "2ec2256a62bbe53db142eff2a65bc653b9a0a5f0982d29cd16b043d2c5d5a5b9",

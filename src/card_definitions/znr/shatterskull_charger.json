@@ -4,7 +4,7 @@
   "oracle_id": "571f9d80-9c37-474e-9524-400e7a238e2c",
   "facts_sha256": "0bbdd77969a3c826bd828619a811a90822c608ecfe7b52e4d07eed39e8299fd1",
   "physical_metadata_sha256": "79ec2fe38a7310d7c8cecca60b9091a7a084a6a42ebd6cebbcdf2d20ee8be1de",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShatterskullCharger.java",
   "java_sha256": "37e37112cb6d5e6c1b50e94d931106e4287e4d0662b6f470f33bfcb51bf0f860",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "1ddad446704168493e0d4e26e32667d3d73c13fe661d719962a103f900ad09e0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpikefieldHazard.java",
   "java_sha256": "59da1309b7a314f2b0e3469a41a0267a4408585a1b6e3759d4cc0321693e09e5",

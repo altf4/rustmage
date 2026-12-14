@@ -4,7 +4,7 @@
   "oracle_id": "888e711a-1251-4704-8ef1-b4b98ec54b5a",
   "facts_sha256": "312be9686cecfd40a18b465802f397b50e72f87aa6b3a3c9470e3b9a8d862027",
   "physical_metadata_sha256": "da97611cd3d6a5abf2691327ca549d01357e0af37e41a37152a689463b72378f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NahirisLithoforming.java",
   "java_sha256": "4ed9a40c0a934a23740ab6787d1a4e108ca44ae5384f6d005fa07f8a16570bcb",

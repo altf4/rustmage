@@ -4,7 +4,7 @@
   "oracle_id": "382267da-c63c-432e-8a11-f803cf0e3a3a",
   "facts_sha256": "94f4fb8e4956111c5a264d9d48b7e255b5737dbbb4dfc79aa014c41a37931ef5",
   "physical_metadata_sha256": "de2a687c020c8afc79cefb87e366e65a5061c87df027fee955994286580976cb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MagmaticChanneler.java",
   "java_sha256": "da92c80ac3e5b5fe64be82f791df0409eb2af410d277feea8afd49d333204382",

@@ -4,7 +4,7 @@
   "oracle_id": "4d83ad77-dbac-4a03-8034-43d950d0a18c",
   "facts_sha256": "b02263a17742c940fbb2af1d52353b56aabbd84394b768bb6bc2cfa2efc1ed63",
   "physical_metadata_sha256": "fd85b0785949aba082811d43c0c6826b4c6f0b2eb20b822d917d7f950334631e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FirebladeCharger.java",
   "java_sha256": "9699d4c0f0823b2f698db05e4f11c03ba2fefe4d8c552cfec9086457e25591c4",

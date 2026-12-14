@@ -4,7 +4,7 @@
   "oracle_id": "c752e001-56cc-46dc-acb3-3fca6c0bdd2e",
   "facts_sha256": "e7743352b128e1e6fbc34d2f86b0c84f6ae6962015de2a31d63683a8307d580b",
   "physical_metadata_sha256": "a18234e38f29be795ff64ceeffe411f7d0fba295ae76a2414bc97469c8bc0acb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WaywardGuideBeast.java",
   "java_sha256": "40908daed972d086dac3ae3a2602fe11d1bfe2fae27ad7d557ec788a6d61f150",
