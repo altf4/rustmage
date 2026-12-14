@@ -115,6 +115,7 @@ impl Game {
             crew.payment = None;
         }
         self.finish_zone_events(&exile, &[]);
+        self.queue_state_triggers();
         self.state.ending_turn = true;
         self.give_priority();
         // apply_transaction performs SBAs before permitting cleanup to begin.
@@ -127,7 +128,7 @@ impl Game {
         if self.state.outcome.is_some() || self.state.sba_batch.is_some() {
             return true;
         }
-        // Current CR724.1c-d checks SBAs before ending the current combat step.
+        // CR725.1c-d checks SBAs before ending the current combat step.
         self.state.attackers.clear();
         self.state.blocking.clear();
         self.state.blocks.clear();

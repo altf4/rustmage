@@ -100,6 +100,39 @@ fn discontinuitys_spell_exiles_trigger_the_active_familiar_during_cleanup() {
 }
 
 #[test]
+fn discontinuity_requeues_a_persisting_state_trigger_in_the_same_turns_cleanup() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let lives = put(&mut game, opponent, "Nine Lives", Zone::Battlefield);
+    game.add_counter(lives, CounterKind::Incarnation, 8);
+    let shock = put(&mut game, player, "Shock", Zone::Hand);
+    let end = candidate(&mut game, player, "Discontinuity", Zone::Hand);
+    let turn = game.state.turn;
+
+    cast(&mut game, shock, Some(Target::Player(opponent)));
+    pass_pair(&mut game);
+    let old_trigger = game.state.stack.last().unwrap();
+    assert_eq!(old_trigger.source.unwrap().object, game.object_ref(lives));
+    let old_id = old_trigger.id;
+    assert_eq!(game.counter_count(lives, CounterKind::Incarnation), 9);
+
+    cast(&mut game, end, None);
+    pass_pair(&mut game);
+    assert_eq!(game.state.turn, turn);
+    assert_eq!(game.state.step, Step::Cleanup);
+    assert_eq!(game.object_view(end).zone, Zone::Exile);
+    assert_eq!(game.state.stack.len(), 1);
+    let new_trigger = game.state.stack.last().unwrap();
+    assert_ne!(new_trigger.id, old_id);
+    assert_eq!(new_trigger.source.unwrap().object, game.object_ref(lives));
+
+    settle(&mut game);
+    assert_eq!(game.object_view(lives).zone, Zone::Exile);
+    assert_eq!(game.outcome(), Some(Outcome::Winner(player)));
+}
+
+#[test]
 fn carrion_grub_mills_four_and_uses_the_live_greatest_graveyard_power() {
     let player = Player::P0;
     let mut game = scenario(player);
