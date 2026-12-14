@@ -396,11 +396,11 @@ fn prevented_exile_retains_only_beneficiary_top_knowledge_with_owned_restore_and
         raw.apply(owner, action.clone()).unwrap();
         indexed.apply_index(owner, rev, index).unwrap();
         assert_eq!(raw.snapshot(), indexed.snapshot());
+        assert_eq!(raw.visible_library_top(p, owner), Some(exact));
+        let seen = raw.observe(p).known_library_top[owner.index()].unwrap();
         assert_eq!(
-            raw.observe(p).known_library_top[owner.index()]
-                .unwrap()
-                .object,
-            exact
+            (seen.object, seen.card),
+            (RevealedLibraryCard::FACE_ONLY, named("Shock"))
         );
         assert!(raw.observe(owner).known_library_top[owner.index()].is_none());
         assert!(raw.public_library_top(owner).is_none());
