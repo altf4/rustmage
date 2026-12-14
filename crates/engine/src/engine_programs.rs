@@ -6092,6 +6092,7 @@ impl Game {
                     | Instruction::AttachEquipmentByGroups { .. }
                     | Instruction::AttachEquipmentGroupsReflexive { .. }
                     | Instruction::ReturnAllTargetsToHand
+                    | Instruction::ReturnAllTargetsToBattlefield
                     | Instruction::UntapOwnAndTapOtherTargets
                     | Instruction::DestroyAllTargets
                     | Instruction::DestroyTargetsRememberCopies { .. }
@@ -19738,20 +19739,6 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::ReturnAllTargetsToHand => {
-                    // One printed movement shared by multiple targeting clauses.
-                    // Preserve their independently validated bindings while moving
-                    // an object chosen in multiple groups only once (CR115.3).
-                    let mut targets: Vec<BoundTarget> = Vec::new();
-                    for bound in &item.targets {
-                        if bound.object.is_some()
-                            && !targets.iter().any(|prior| prior.object == bound.object)
-                        {
-                            targets.push(*bound);
-                        }
-                    }
-                    self.move_target_batch(&targets, Zone::Hand);
-                }
                 Instruction::ChooseControlledPermanentToHand(filter) => {
                     if self.start_effect_choice(
                         &item,
@@ -19931,7 +19918,10 @@ impl Game {
                 Instruction::CreateRememberedCopiesThenCleanup { keywords, cleanup } => {
                     self.create_remembered_copies(&item, Some((keywords, cleanup)));
                 }
-                Instruction::ExileAllTargets => {
+                Instruction::ExileAllTargets
+                | Instruction::ReturnAllTargetsToHand
+                | Instruction::ReturnAllTargetsToBattlefield => {
+                    // Independent target clauses may bind the same exact object (CR 115.3).
                     let mut seen = std::collections::BTreeSet::new();
                     let targets: Vec<_> = item
                         .targets
@@ -19939,7 +19929,12 @@ impl Game {
                         .copied()
                         .filter(|target| target.object.is_some_and(|object| seen.insert(object)))
                         .collect();
-                    self.move_target_batch(&targets, Zone::Exile);
+                    let destination = match instruction {
+                        Instruction::ReturnAllTargetsToHand => Zone::Hand,
+                        Instruction::ReturnAllTargetsToBattlefield => Zone::Battlefield,
+                        _ => Zone::Exile,
+                    };
+                    self.move_target_batch(&targets, destination);
                 }
                 Instruction::DestroySource => {
                     self.destroy_objects_outcome(item.source.map(|source| source.object));

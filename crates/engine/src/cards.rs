@@ -8030,6 +8030,8 @@ pub enum Instruction {
     },
     /// Move all legal target groups together, deduplicating exact incarnations.
     ReturnAllTargetsToHand,
+    /// Return all surviving target groups in one battlefield entry, once per exact object.
+    ReturnAllTargetsToBattlefield,
     ReturnNonlandNontokenPermanents,
     /// Destroy every surviving target role as one deduplicated event.
     DestroyAllTargets,
