@@ -538,6 +538,7 @@ fn all_eligible_blockers_must_block_and_only_committed_blocker_incarnations_are_
     game.move_object(first, Zone::Battlefield);
     assert!(!game.permanent_blocked_this_turn(game.object_ref(first)));
     let blast = spawn(&mut game, p, Card::Shock, Zone::Hand);
+    game.state.players[p.index()].mana = [0, 0, 0, 1, 0, 0];
     act(&mut game, Action::AnnounceCast { card: blast });
     for stale in [first, tapped] {
         reject(
