@@ -8629,6 +8629,8 @@ pub enum Instruction {
         tapped: bool,
     },
     DrawPowerOfTwoChosenX(PlayerSet),
+    /// Each affected player draws half their current library size, rounded up.
+    DrawHalfLibraryRoundedUp(PlayerSet),
     Draw(PlayerSet, u16),
     /// Reveal the controller's exact unreplaced draw and remove loyalty from
     /// the unchanged source equal to the revealed card's mana value.

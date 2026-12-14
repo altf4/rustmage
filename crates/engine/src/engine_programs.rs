@@ -5546,6 +5546,7 @@ impl Game {
                     | Instruction::DamagePlayersScaled(PlayerSet::TargetController, _)
                     | Instruction::Draw(PlayerSet::TargetController, _)
                     | Instruction::DrawScaled(PlayerSet::TargetController, _)
+                    | Instruction::DrawHalfLibraryRoundedUp(PlayerSet::TargetController)
                     | Instruction::Mill(PlayerSet::TargetController, _)
                     | Instruction::DrawPowerOfTwoChosenX(PlayerSet::TargetController)
                     | Instruction::DrawToHandSize {
@@ -16647,6 +16648,12 @@ impl Game {
                 Instruction::DrawPowerOfTwoChosenX(set) => {
                     let amount = 1u128.checked_shl(item.x.unwrap_or(0)).unwrap_or(u128::MAX);
                     for player in self.program_players(set, &item) {
+                        self.draw_many(player, amount);
+                    }
+                }
+                Instruction::DrawHalfLibraryRoundedUp(set) => {
+                    for player in self.program_players(set, &item) {
+                        let amount = self.library_card_count(player).div_ceil(2) as u128;
                         self.draw_many(player, amount);
                     }
                 }

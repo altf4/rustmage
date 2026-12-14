@@ -6,7 +6,7 @@ const TARGET_CONTROLLER_ENTRANT: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Creature),
         &[
-            Instruction::ExileTargets,
+            Instruction::ExileAllTargets,
             Instruction::DeployFirstCreatureFromTargetControllersLibrary,
         ],
     ),

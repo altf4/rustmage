@@ -6,6 +6,7 @@ mod combined_searches;
 mod creature_protection;
 mod damage_replacements;
 mod declaration_callbacks;
+mod half_library_draw;
 mod library_top_activations;
 mod loyalty_and_zones;
 mod mana_colors;
