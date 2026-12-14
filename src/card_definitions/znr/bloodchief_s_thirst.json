@@ -4,7 +4,7 @@
   "oracle_id": "4236851b-5366-43a1-bde4-f525b4fbcbce",
   "facts_sha256": "cda43877c2f59bb6836e9cbc93ca6ad340d1c04845a9c89020203c31110f956d",
   "physical_metadata_sha256": "2bf1c9596d6a1a998d8ee094c6405b60275dbd367ff8d63d4de1263530ba9cc0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodchiefsThirst.java",
   "java_sha256": "ce4b338aadb082e1669d75edc5194b03423728bcbe3210be552fafb07fd24557",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "dbd02301542705b495db58889d1773da781533e6476c6dcc00a0bdd320f43ae7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AgadeemsAwakening.java",
   "java_sha256": "7880ab8ddb54b1e75639da85b0f131b9fdac0f99e7ac17c91b8027d3efdf56c1",

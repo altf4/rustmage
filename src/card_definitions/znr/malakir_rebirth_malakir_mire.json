@@ -4,7 +4,7 @@
   "oracle_id": "a731e87b-8d99-4b64-8ee3-8e540d652366",
   "facts_sha256": "2af0c862e0199402d0db161b06b505892c315a45fd1f263aece4719ebc236490",
   "physical_metadata_sha256": "9ea485bfa548418a06c2b8b5e9380217d58dd7a9bdb46701880bdb35823d3d92",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MalakirRebirth.java",
   "java_sha256": "41d4f5887dad6ffff2faa589edf1e1879824d32287255314a2fb7429b4d8c4d7",

@@ -4,7 +4,7 @@
   "oracle_id": "3ae3b901-4d36-40e2-b861-26209fa1e823",
   "facts_sha256": "1cc069b04ce2bce6f7affdc585ad001892059b04973e6f4e33bf5b37724ad9a0",
   "physical_metadata_sha256": "c6c7714c7c796aedb6768751904b7ef4d51e8a91a32f706ba56c2ef96c448f46",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DranaTheLastBloodchief.java",
   "java_sha256": "84d23465c801617868b994b8a9a09decf3413183acc5cbc0415974a09d84506d",

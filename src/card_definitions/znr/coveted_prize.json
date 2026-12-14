@@ -4,7 +4,7 @@
   "oracle_id": "56204530-7ab5-4610-9570-fba2673725ad",
   "facts_sha256": "3a0f274c03c806c3d27588ce361afb3ffb593d64af5356932028008e63cf850d",
   "physical_metadata_sha256": "d1507b1a0d3f7ad7a30588a76189273840a7b3afe673acacc5428840fd3b1ef4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CovetedPrize.java",
   "java_sha256": "51a4b3be7290b086c02914f026853bc52e18ef2180e02f9e401f96f58e8986f3",

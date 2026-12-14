@@ -4,7 +4,7 @@
   "oracle_id": "760e8561-4ec6-4594-ba5d-f79cb9f25fd0",
   "facts_sha256": "a82dc1e035a2a20c9349cf6d5753ca528c199cfffe7dedeb34b5e99879c977f3",
   "physical_metadata_sha256": "5a96c63a6899c32cc1740018899f700493f8d1a1c133edb7fa5c063afba0ed61",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InscriptionOfRuin.java",
   "java_sha256": "46bd5beab1c4cf8977572560db2f38933c6679844840c2d89db14c0347fe45d5",

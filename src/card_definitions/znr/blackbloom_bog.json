@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "359df294fd48a76a19ec3f0d1314d41932149bc5cda2a355f1627a176ec85a0d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlackbloomRogue.java",
   "java_sha256": "ec240841dd1bea4f6a2b6f5c186d404fdb158a0325cdc6503e52b93380d7a487",

@@ -4,7 +4,7 @@
   "oracle_id": "3a3cb6fe-24ef-4c09-8ff8-f303fc472a8b",
   "facts_sha256": "3a43c04bb6ffdac99c5ce36497e7574f9f37a88264d0cd60d28095fa2c996ba5",
   "physical_metadata_sha256": "18481f59bc51f965db00244a7e60650cdd805b1982ce717fe5d6dcae670513e8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MalakirBloodPriest.java",
   "java_sha256": "39c4b40296865944da189fc3fd9b0b8fafaa24cf0cdcbfaf313f0e2393a4b8d5",

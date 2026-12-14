@@ -4,7 +4,7 @@
   "oracle_id": "93c6554f-096d-4556-81ca-e87e29265887",
   "facts_sha256": "ca619947563ff6f6dd97b80026a204a89662b06b3fc00a6503dc40a87bcff78d",
   "physical_metadata_sha256": "5f7ec6913ad922c1e598a22271108dcb31bd4f593808580a9d533d96406cc07f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodPrice.java",
   "java_sha256": "d0385a9aaa0c18c8e2759919e7d6bb1a48ccfdf75c57dec54deff525d5c67111",

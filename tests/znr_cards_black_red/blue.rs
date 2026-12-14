@@ -4,12 +4,12 @@ use rustmage_core::{cards::*, engine::*};
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
 
-fn pass_pair(g: &mut Game) {
+pub(super) fn pass_pair(g: &mut Game) {
     act(g, Action::Pass);
     act(g, Action::Pass);
 }
 
-fn until(g: &mut Game, ready: impl Fn(&Game) -> bool) {
+pub(super) fn until(g: &mut Game, ready: impl Fn(&Game) -> bool) {
     for _ in 0..48 {
         if ready(g) {
             return;
@@ -25,7 +25,7 @@ fn until(g: &mut Game, ready: impl Fn(&Game) -> bool) {
     panic!("scenario did not reach the expected choice");
 }
 
-fn kicked(g: &mut Game, card: CardId, kick: bool, target: Option<Target>) {
+pub(super) fn kicked(g: &mut Game, card: CardId, kick: bool, target: Option<Target>) {
     act(g, Action::AnnounceCast { card });
     act(g, Action::ChooseKicker { pay: kick });
     if let Some(target) = target {
@@ -34,7 +34,7 @@ fn kicked(g: &mut Game, card: CardId, kick: bool, target: Option<Target>) {
     pay(g);
 }
 
-fn keyword(g: &Game, card: CardId, keyword: Keywords) -> bool {
+pub(super) fn keyword(g: &Game, card: CardId, keyword: Keywords) -> bool {
     g.object_view(card).keywords.contains(keyword)
 }
 
@@ -46,16 +46,21 @@ fn in_hand(g: &Game, owner: Player) -> usize {
         .count()
 }
 
-fn tap_land(g: &mut Game, card: CardId, color: usize) {
+pub(super) fn tap_land(g: &mut Game, card: CardId, color: usize) {
     g.state.players[P.index()].mana = [0; 6];
-    act(
-        g,
-        Action::AnnounceActivate {
-            card,
-            ability: 0,
-            counter_payment: Counters::default(),
-        },
-    );
+    let tap = Action::TapMana { card };
+    if g.legal_actions().contains(&tap) {
+        act(g, tap);
+    } else {
+        act(
+            g,
+            Action::AnnounceActivate {
+                card,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+    }
     if g.legal_actions()
         .iter()
         .any(|action| matches!(action, Action::PayCosts { .. }))

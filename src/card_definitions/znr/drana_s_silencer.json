@@ -4,7 +4,7 @@
   "oracle_id": "8e993c7a-606d-47f0-bdea-6ad197a59426",
   "facts_sha256": "af479354fd10a30f39e89b692abe25350ad98d1c4fd953f9786e9f598d66b291",
   "physical_metadata_sha256": "3b61c50e4d7b1b04e5d697afcb72292714ad105e8a9145fd5e4db750d555c0a9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DranasSilencer.java",
   "java_sha256": "598ec02b8ab8282c92ee75b8ab134e71d6f133191fb27e1c3de0723147425b1e",

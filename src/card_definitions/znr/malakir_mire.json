@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "6a02c633136aff5190db9675d9a0a1c60305b946e8097d14a64e9bcc83531828",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MalakirRebirth.java",
   "java_sha256": "41d4f5887dad6ffff2faa589edf1e1879824d32287255314a2fb7429b4d8c4d7",

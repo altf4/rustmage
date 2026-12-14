@@ -4,7 +4,7 @@
   "oracle_id": "34320ebf-da97-44a4-bbeb-a9da06548289",
   "facts_sha256": "336105db169c16253eced1c1a5732fc95cc459aba3f0e17bafeef9fb4487de08",
   "physical_metadata_sha256": "366534ab9ed060fbc85837b5cbe36e525fdfba0ea425abebefb374a33ab36d1a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlackbloomRogue.java",
   "java_sha256": "ec240841dd1bea4f6a2b6f5c186d404fdb158a0325cdc6503e52b93380d7a487",

@@ -4,7 +4,7 @@
   "oracle_id": "b256c311-e37d-4b3c-889c-85443e3d5e7e",
   "facts_sha256": "e55ce69051b03eb58352478ab801d75f0d9b9de1380cc9e4d38fd226f213bb5d",
   "physical_metadata_sha256": "f173a744d2b88734caf29f1285e35f5b783c0cbaec969fecbce9685719b89ab0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LithoformBlight.java",
   "java_sha256": "adf4f35bb94c75281bb83d4ba4e0d27792448c280dad7ee49bd0082ac7babd8f",

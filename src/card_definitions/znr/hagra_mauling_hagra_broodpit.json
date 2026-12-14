@@ -4,7 +4,7 @@
   "oracle_id": "37783ce6-af58-4ef6-8ab4-587079970307",
   "facts_sha256": "9c68c1a11cbf7e34abf61124f1c00ba70b034ece123a979ee5bb0d24a84a2655",
   "physical_metadata_sha256": "d0e6de0415cf5f8fc13436a2112bcd123fddbcece302eb0c32f024c8bd02667a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HagraMauling.java",
   "java_sha256": "5691eaa34d52e6baabf6d8babad1839301c2c0f853885a2bdc631b51e55b449e",

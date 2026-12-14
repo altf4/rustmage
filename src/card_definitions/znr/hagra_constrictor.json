@@ -4,7 +4,7 @@
   "oracle_id": "3282c7fb-b43d-4dd6-b5a3-cc7d93e01f19",
   "facts_sha256": "98c4f71afd5c3251024ae877d5b349f2f66a140a4cf9e4dc7f6da36414dafc5d",
   "physical_metadata_sha256": "6c835a7acd139d84b2dfbf0b8b8e49a6bcc35dc98357cf4d303b01606b8434cb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HagraConstrictor.java",
   "java_sha256": "4ec253a390a6a668525260dc5d5293590170f8818681451c0d1631e8a4cbbdcd",

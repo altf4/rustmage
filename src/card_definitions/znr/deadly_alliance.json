@@ -4,7 +4,7 @@
   "oracle_id": "0d2cdcc6-da65-4f66-ba38-111efad44919",
   "facts_sha256": "3ec91eceb2bc7d6000dc403f34e97d403235b365172db9fb4481f60d7a54fb63",
   "physical_metadata_sha256": "b3ca28f62ee444a9574563e376f27004a1eab10a48e44efe4f4937fd8f572218",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DeadlyAlliance.java",
   "java_sha256": "ef0079583b419b853cc35009b14ee6c336d66a574ca0080b848b027eb778423a",

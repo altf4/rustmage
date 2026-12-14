@@ -4,7 +4,7 @@
   "oracle_id": "d5a33091-a348-4b13-8dbd-79ab0ad99afe",
   "facts_sha256": "184bd176bb79910845748b87f7a66cb905eb8d5cfd3c122c155c4c25d868509e",
   "physical_metadata_sha256": "1cce6376c25dcd3b715791d2421ac1fdb496ab0caba767a0ff94b084de16f51e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DemonsDisciple.java",
   "java_sha256": "e2c2bafad2a5a815c6d0164842caf7f7e084ae5aa195788a363c16443e37bc82",

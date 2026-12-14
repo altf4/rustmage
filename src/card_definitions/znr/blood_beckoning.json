@@ -4,7 +4,7 @@
   "oracle_id": "67a48e3f-2388-42a9-a8b1-97c08761f807",
   "facts_sha256": "cb383401971b1aa8910bede363db4ab7dbc690a01efa59cd701dff78694f86b2",
   "physical_metadata_sha256": "29955c61bb18a4b27d7bd058d7485177cb2a362ca57f293feb3d67674acfa6bb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodBeckoning.java",
   "java_sha256": "f1157ff3bbcd9798877c86c1c743c39728701ee81962799a3546c981aad67025",
