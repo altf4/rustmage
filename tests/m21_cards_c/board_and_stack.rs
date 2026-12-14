@@ -366,6 +366,7 @@ fn sabertooth_mauler_uses_turn_death_history_and_untaps_once() {
         let mauler = put(&mut game, player, "Sabertooth Mauler", Zone::Battlefield);
         game.state.objects[mauler as usize].tapped = true;
         game.begin_step(Step::End);
+        game.prepare_triggers();
         settle(&mut game);
         assert_eq!(game.object_view(mauler).counters.plus_one, u64::from(death));
         assert_eq!(game.object_view(mauler).tapped, !death);
@@ -420,6 +421,7 @@ fn silversmote_ghoul_returns_tapped_at_three_life_and_can_still_be_sacrificed() 
         }
         settle(&mut game);
         game.begin_step(Step::End);
+        game.prepare_triggers();
         settle(&mut game);
         if amount == 2 {
             assert_eq!(game.object_view(ghoul).zone, Zone::Graveyard);

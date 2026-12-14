@@ -4,6 +4,8 @@ use rustmage as _;
 mod board_and_stack;
 #[path = "m21_cards_c/foundations.rs"]
 mod foundations;
+#[path = "m21_cards_c/shrines_and_combat.rs"]
+mod shrines_and_combat;
 mod support;
 #[path = "m21_cards_c/typed_mechanics.rs"]
 mod typed_mechanics;
