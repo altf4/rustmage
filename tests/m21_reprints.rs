@@ -2,6 +2,8 @@ use rustmage as _;
 
 #[path = "m21_reprints/graveyard.rs"]
 mod graveyard;
+#[path = "m21_reprints/lands_and_artifacts.rs"]
+mod lands_and_artifacts;
 mod support;
 
 use rustmage_core::{Counters, engine::*};
