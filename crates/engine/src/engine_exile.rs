@@ -1318,16 +1318,20 @@ impl Game {
         let Some(source) = item.source else {
             return;
         };
-        let objects: Vec<_> = self.state.players[item.controller.index()]
-            .graveyard
+        let objects: Vec<_> = self
+            .state
+            .objects
             .iter()
-            .copied()
-            .filter(|&id| {
-                self.state.objects[id as usize].is_card()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.owner == item.controller
+                    && object.zone == Zone::Graveyard
+                    && object.is_card()
                     && self.is_creature(id)
-                    && self.object_mana_value(id) <= maximum_mana_value
+                    && self.object_mana_value(id) <= maximum_mana_value)
+                    .then(|| self.object_ref(id))
             })
-            .map(|id| self.object_ref(id))
             .collect();
         let Some(events) =
             self.link_exiled_objects(source.object, &objects, item.source_ability_origin)

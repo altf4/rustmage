@@ -2051,6 +2051,7 @@ impl Game {
             | EffectChoiceKind::Forage
             | EffectChoiceKind::ForageOrBlack
             | EffectChoiceKind::SacrificeOrDiscard { .. }
+            | EffectChoiceKind::SacrificeOrDiscardCreature
             | EffectChoiceKind::ExileControlledOrGraveyard
             | EffectChoiceKind::ExileCraftNonlands(_)
             | EffectChoiceKind::ExileCraftMaterials(_)
