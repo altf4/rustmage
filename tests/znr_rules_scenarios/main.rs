@@ -5,6 +5,7 @@ mod combat;
 mod counter_events;
 mod defender_choices;
 mod draw_copy;
+mod funding_purpose;
 mod graveyard_batches;
 mod kicker_cast;
 mod land_permissions;
