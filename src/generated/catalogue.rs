@@ -39883,6 +39883,7 @@ names: &NAME_INDEX, rules: &RULES, supported: SUPPORTED,
 back_face, face_parent, physical_identity, token_info, emblem_info,
 card_names: include_str!("../../data/card-names.txt"),
 land_names: include_str!("../../data/land-card-names.txt"),
+basic_land_names: "Forest\nIsland\nMountain\nPlains\nSnow-Covered Forest\nSnow-Covered Island\nSnow-Covered Mountain\nSnow-Covered Plains\nSnow-Covered Swamp\nSnow-Covered Wastes\nSwamp\nWastes",
 interchangeable_names: include_str!("../../data/interchangeable-card-names.tsv"),
 outside_names: include_str!("../../data/outside-card-names.tsv"),
 };
