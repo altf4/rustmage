@@ -1310,6 +1310,45 @@ impl Game {
         Some(events)
     }
 
+    pub(super) fn exile_graveyard_creatures_until_source_leaves(
+        &mut self,
+        item: &SpellView,
+        maximum_mana_value: u64,
+    ) {
+        let Some(source) = item.source else {
+            return;
+        };
+        let objects: Vec<_> = self.state.players[item.controller.index()]
+            .graveyard
+            .iter()
+            .copied()
+            .filter(|&id| {
+                self.state.objects[id as usize].is_card()
+                    && self.is_creature(id)
+                    && self.object_mana_value(id) <= maximum_mana_value
+            })
+            .map(|id| self.object_ref(id))
+            .collect();
+        let Some(events) =
+            self.link_exiled_objects(source.object, &objects, item.source_ability_origin)
+        else {
+            return;
+        };
+        for event in &events {
+            if event.moved && event.destination == Zone::Exile {
+                for exiled in event.objects_after() {
+                    self.link_exile_with_cohort(
+                        source.object,
+                        item.source_ability_origin,
+                        item.linked_activation_cohort(),
+                        exiled,
+                    );
+                }
+            }
+        }
+        self.finish_zone_events(&events, &[]);
+    }
+
     pub(super) fn linked_exile_to_graveyard_tokens(&mut self, item: &SpellView, token: Card) {
         let Some(source) = item.source else {
             return;

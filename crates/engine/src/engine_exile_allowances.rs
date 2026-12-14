@@ -8,6 +8,7 @@ pub(super) enum AllowedUse {
     InstantSorcery,
     Play,
     CastThenExile,
+    FreeCreature,
 }
 
 /// A source-independent right to commit eligible spells or lands from this exile batch.
@@ -24,6 +25,9 @@ pub struct PaidExileAllowance {
     /// Spells played this way cost life equal to their mana value instead of their mana cost.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub life_instead_of_mana: bool,
+    /// Only creature spells cast without paying their mana cost use this allowance.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub free_creature: bool,
     /// Authorize all legal spell faces and land plays through this allowance.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub allow_all_card_types: bool,
@@ -69,6 +73,7 @@ impl Game {
                 expiry,
                 remaining,
                 life_instead_of_mana,
+                free_creature: allowed_use == AllowedUse::FreeCreature,
                 allow_all_card_types: allowed_use == AllowedUse::Play,
                 cast_then_exile: allowed_use == AllowedUse::CastThenExile,
             });
@@ -109,12 +114,14 @@ impl Game {
                     && grant.expiry.active(self.state.turn)
                     && grant.objects.contains(&object)
             })?;
-        if spell.is_land()
-            || (!grant.allow_all_card_types
-                && !grant.cast_then_exile
-                && !CastFilter::InstantSorcery.matches(spell))
-            || matches!(spell.effect(), Effect::Unsupported)
-        {
+        let permitted_face = if grant.free_creature {
+            face != CastFace::Prototype && CastFilter::Creature.matches(spell)
+        } else {
+            grant.allow_all_card_types
+                || grant.cast_then_exile
+                || CastFilter::InstantSorcery.matches(spell)
+        };
+        if spell.is_land() || !permitted_face || matches!(spell.effect(), Effect::Unsupported) {
             return None;
         }
         Some(LinkedExilePaidCast {
@@ -123,6 +130,7 @@ impl Game {
             grants_flash: false,
             spend_any_mana: false,
             life_instead_of_mana: grant.life_instead_of_mana,
+            free: grant.free_creature,
             exile_on_graveyard: grant.cast_then_exile,
             usage: Some(if grant.expiry == ExilePlayExpiry::WhileSourceControlled {
                 LinkedExilePaidUse::ControlledAllowance(grant.id)
@@ -158,6 +166,7 @@ impl Game {
                     continue;
                 };
                 if !grant.life_instead_of_mana
+                    && !grant.free_creature
                     && face == CastFace::Normal
                     && self.exile_blitz_available(player, card, sorcery, receipt)
                     && emit(Action::AnnounceExileAllowanceBlitz { object, allowance })
@@ -165,6 +174,7 @@ impl Game {
                     return true;
                 }
                 if !grant.life_instead_of_mana
+                    && !grant.free_creature
                     && (self.visit_exile_zero_face(
                         player,
                         object,

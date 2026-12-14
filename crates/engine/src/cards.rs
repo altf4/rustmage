@@ -4108,6 +4108,8 @@ pub enum Instruction {
     /// Allow a single ordinary instant or sorcery cast from the exact remembered
     /// exiles through the end of the controller's next turn.
     GrantRememberedExileSpellAllowance,
+    /// One exact remembered creature spell without its mana cost this turn.
+    GrantRememberedExileFreeCreatureAllowance,
     /// Cast one of the remembered cards this turn with a graveyard replacement on that chosen route.
     GrantRememberedExileCastThenExile,
     /// Allow one ordinary play from the remembered exile batch until your next end step.
@@ -8092,6 +8094,10 @@ pub enum Instruction {
     /// surcharge only for spells cast using this permission.
     ExileTargetsPlayForOwnersWithOpponentSurcharge(std::num::NonZeroU32),
     ExileUntilSourceLeaves,
+    /// Link qualifying creature cards from your graveyard to this exact source.
+    ExileGraveyardCreaturesUntilSourceLeaves {
+        maximum_mana_value: u64,
+    },
     /// Dispatch a delayed trigger when a linked card returns under your control.
     ExileUntilSourceLeavesWithReturnTrigger {
         ability: u16,

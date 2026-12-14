@@ -10083,6 +10083,15 @@ impl Game {
                     };
                     self.grant_remembered_exile_allowance(&item, allowed, expiry, 1, false);
                 }
+                Instruction::GrantRememberedExileFreeCreatureAllowance => {
+                    self.grant_remembered_exile_allowance(
+                        &item,
+                        exile_allowances::AllowedUse::FreeCreature,
+                        ExilePlayExpiry::Turn(self.state.turn),
+                        1,
+                        false,
+                    );
+                }
                 Instruction::GrantRememberedExileCastThenExile => {
                     self.grant_remembered_exile_allowance(
                         &item,
@@ -16586,6 +16595,9 @@ impl Game {
                 }
                 Instruction::ExileUntilSourceLeavesWithReturnTrigger { ability } => {
                     self.exile_until_source_leaves_with_return_trigger(&item, ability);
+                }
+                Instruction::ExileGraveyardCreaturesUntilSourceLeaves { maximum_mana_value } => {
+                    self.exile_graveyard_creatures_until_source_leaves(&item, maximum_mana_value);
                 }
                 Instruction::ExileUntilSourceLeavesRememberPrior => {
                     self.exile_until_source_leaves_remember_prior(&item);

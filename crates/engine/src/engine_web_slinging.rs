@@ -480,7 +480,7 @@ impl Game {
             }
             PaidCastOrigin::ExileAllowance { object, allowance } if object.card == card => {
                 let permission = self.exile_allowance_permission(actor, object, face, allowance)?;
-                if permission.life_instead_of_mana {
+                if permission.life_instead_of_mana || permission.free {
                     return None;
                 }
                 terms.alternative.linked_exile_paid = Some(permission);

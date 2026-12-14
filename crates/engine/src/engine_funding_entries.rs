@@ -343,7 +343,7 @@ impl FundingState<'_> {
             .filter(|link| {
                 let source = self.object(link.source.card);
                 let exiled = self.object(link.exiled.card);
-                (source.zone != Zone::Battlefield
+                (!matches!(source.zone, Zone::Battlefield | Zone::PhasedOut)
                     || self.reference(link.source.card) != link.source)
                     && exiled.zone == Zone::Exile
                     && self.reference(link.exiled.card) == link.exiled
