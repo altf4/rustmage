@@ -4,7 +4,7 @@
   "oracle_id": "15fc4e74-300e-4c2d-8ed7-004553b2f7c2",
   "facts_sha256": "2f475c5cc5a3969e594ff7f031958213caa9d76a78f6debcdaac5327a1afa73e",
   "physical_metadata_sha256": "0de0b8eae767c1d874e94e72e7c307bd4e9d0b88ca48de045660dfc521b07eed",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OnduInversion.java",
   "java_sha256": "0ea6dacfccb83440bcbc284c1b68b6554499ce128780acd2236045ab96c454e8",

@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "9b70dc5231835c41018d7d5b04c49abe6787bd08d5e3205d6a41efa1229f1807",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkyclaveCleric.java",
   "java_sha256": "c7ace57b4aa58754f9b47974e3a87c7125a6ee4a5f0237b326052ab49ead3702",

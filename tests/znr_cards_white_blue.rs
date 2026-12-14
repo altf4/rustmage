@@ -1,6 +1,8 @@
 use rustmage as _;
 
 mod support;
+#[path = "znr_cards_white_blue/white_value.rs"]
+mod white_value;
 mod white_party {
     use crate::support::*;
     use rustmage_core::{cards::*, engine::*};

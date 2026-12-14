@@ -4,7 +4,7 @@
   "oracle_id": "d54e4e37-042b-44a5-918d-757308545d4d",
   "facts_sha256": "432f01055e1af0a0863473f6d924999f423cf9657c4caadee23727605ae5cab3",
   "physical_metadata_sha256": "bbbc6b2d0e5543f7a285097032efd6037acb1120be546ce0afb80af14a42bf4e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SejiriShelter.java",
   "java_sha256": "78166aa36158b19255983daf56a1b083429ac0802a55d3a483d29f54e741800f",

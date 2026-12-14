@@ -4,7 +4,7 @@
   "oracle_id": "9442a18b-9093-4a10-ab61-6962f5af3bb6",
   "facts_sha256": "f22dc660b4b91f1481115c7e8bf209900a5427e25aa91bdb7bfa0dcedce7aa6a",
   "physical_metadata_sha256": "84bd327314621721a8779d71a73a8d6db7b69615381e8bfdcb0b96b538d45ea2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AttendedHealer.java",
   "java_sha256": "4ca3ce40cfbc4666ee6dca41e7e02ff9453778bfcde541a8c5ae395431002611",

@@ -4,7 +4,7 @@
   "oracle_id": "612c9079-adae-4fe5-9a72-8efc09ddfe5c",
   "facts_sha256": "b3950058679b70f7e3ce6f636621eb0606cc1230c8c92412830e3f204070a131",
   "physical_metadata_sha256": "fa2db8d13e9812809f789b3b311a079c104ff82e670f1b030061c99d050f2701",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PracticedTactics.java",
   "java_sha256": "b5457573a67bf6cada3039d077c00e754443e1c205872645711b9b4f95d2af2e",

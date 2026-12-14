@@ -4,7 +4,7 @@
   "oracle_id": "8f674382-78b5-462c-9a7f-c5f613c317d4",
   "facts_sha256": "a06204ec662a54571c3ef4e5591b0655bc168ffef17c3af7d2071f08e7aa0034",
   "physical_metadata_sha256": "83ba401a9ca435910fea65ad7ebc4bbf51e74d24411d1ca07a4386b3b31ade28",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NahirisBinding.java",
   "java_sha256": "fcc4aca3a20778165972e6d5821f62659c361fb81ce64fe3ad07b4965bcba385",

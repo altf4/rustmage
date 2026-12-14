@@ -4,7 +4,7 @@
   "oracle_id": "3111f8b7-36af-4390-af99-5b8976b2f241",
   "facts_sha256": "788e0f0754c73618daaab40313a6c463d7d44ed0b0bd6b6f4430ed9e9af56d89",
   "physical_metadata_sha256": "2a1742e14a3897a402348f86ae907e0e686b386510ea20b6e7979647d4d008c8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TazeemRaptor.java",
   "java_sha256": "493b28320ae9d0d7a9327f13eafcc1cad99137f82f31589e2ce92b076500f87c",

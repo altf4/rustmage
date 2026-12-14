@@ -4,7 +4,7 @@
   "oracle_id": "6a732900-6529-4d5c-ab94-52bd0048d483",
   "facts_sha256": "c2144be31aeb1f28c80c1eb47a6f8655134a75c84d1b71706233f98445efd74b",
   "physical_metadata_sha256": "84004c968c473a3fca18f53dd64407e6340e91c87d9ab6a857ba96d5b697b092",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShepherdOfHeroes.java",
   "java_sha256": "a9b19398366ad76daddc187146cdc2c73365d3c4206782a47c7c869acf94c8a9",

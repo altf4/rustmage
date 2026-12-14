@@ -4,7 +4,7 @@
   "oracle_id": "088a1f56-198c-41a1-b244-ec1c7a771041",
   "facts_sha256": "db0475f76cfe93a35e829c8b6ca64d529b97f4962fb1b5199816893a5584c8b8",
   "physical_metadata_sha256": "0b605b7626732fedcb18874bf7f0d860c54a9e7aa8f428eec91df4a57a75005f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MaulOfTheSkyclaves.java",
   "java_sha256": "681d0439e7d84a1024ea0fbca08af4f213034b65a85d8299975e41c669752c11",

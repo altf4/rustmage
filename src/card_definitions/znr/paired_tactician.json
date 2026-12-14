@@ -4,7 +4,7 @@
   "oracle_id": "99262e50-94c1-4796-a7bf-11d7b6164839",
   "facts_sha256": "630fae6b7e69cb2ba9739b3997985f22e594742082d54fdab97751a86de36ae9",
   "physical_metadata_sha256": "985425329ad921226bc50371c7a382c8b05e239d18cabb6d57f2c8c0b6613144",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PairedTactician.java",
   "java_sha256": "137c0709c15b89e13b0b82c9aea81bf03accaadfe0cd080dcd4626b122b4cf0f",

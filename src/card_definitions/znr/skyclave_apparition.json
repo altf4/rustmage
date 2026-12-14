@@ -4,7 +4,7 @@
   "oracle_id": "d90af00a-d322-4265-9954-7b1e80702e18",
   "facts_sha256": "9703322204193f9750b0df226ee76267c98eed87edbc090fcdddab9f6d15cd9a",
   "physical_metadata_sha256": "6e59b6b899c5418f450e2123d09297b16796621de299a5dc6e7c23c90bbde609",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkyclaveApparition.java",
   "java_sha256": "7516dc8be4bf689ef8cf01c4783a817deecb931318255116b2b0c5d96f2255e7",

@@ -4,7 +4,7 @@
   "oracle_id": "211add65-b63d-43ad-8d69-b0598e003fef",
   "facts_sha256": "3061f4d7543d049e0f8e54f1ed00c7bf985f4dc1615f7f3852202e3ec25aef2e",
   "physical_metadata_sha256": "23821e2d04e979e6b9441c31c39718392d7ee45cf11ebc9b6010fd92d3a74897",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MesaLynx.java",
   "java_sha256": "378ced1dbc9eca86a0a4d26c1ee4a9995d6b5ce1cef07c1f9d5f389d4cc4c0d0",

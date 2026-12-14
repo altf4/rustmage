@@ -4,7 +4,7 @@
   "oracle_id": "ddf12758-b356-4ff8-b0ce-547083498335",
   "facts_sha256": "49145f8349c30a2bbb3a8f4b7378873bfc7ad8c8fd17a3bde65735fb68f96af0",
   "physical_metadata_sha256": "97f1cf3b823344bd11290f223b82aba60767a552c0cf8177fcadd69cf6941305",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SeaGateBanneret.java",
   "java_sha256": "61f03603855d244b4778139356f0b770b2dba3c145f45d927d0a1ff565fabe31",

@@ -4,7 +4,7 @@
   "oracle_id": "02f46271-c90d-4318-9004-74e7bee64a89",
   "facts_sha256": "519da710c39b3fcb1258e3a80b8c264033b14069951a24ed6e7d1891381d45af",
   "physical_metadata_sha256": "a5c4dcc23e0c3a3352cdc2b0f054d27ea1d55378469993ad89b179f82e39f292",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AngelOfDestiny.java",
   "java_sha256": "02ef8c408db9031daa4645c58e42a103fceaf8b61d732c38f31ebd00e73257ec",

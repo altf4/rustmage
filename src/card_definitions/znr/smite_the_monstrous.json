@@ -4,7 +4,7 @@
   "oracle_id": "649512ed-4908-450a-9652-b2c80df5e24d",
   "facts_sha256": "b870be3f47d26e895626b7ed8d6931952e612525007c5426b56652e1b550f885",
   "physical_metadata_sha256": "69290577af57214fd7cd0f7a2142d3052f42cac779f08108d205bc791ddc1e8b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SmiteTheMonstrous.java",
   "java_sha256": "74044ff811ca3a3b2e99ae1654f454d53def4d3d63be6681d6e4be11535ed0e3",

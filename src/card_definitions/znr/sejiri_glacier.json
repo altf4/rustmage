@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "3e0e720b2b00ef272a0aa7f96d76c7d089aaa5f664282ba444a7ea78ede1c08d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SejiriShelter.java",
   "java_sha256": "78166aa36158b19255983daf56a1b083429ac0802a55d3a483d29f54e741800f",

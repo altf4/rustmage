@@ -4,7 +4,7 @@
   "oracle_id": "d4bbdd0c-e578-49ed-b2f7-b1decb04ee87",
   "facts_sha256": "2d3155216e6fd306e12a56665690d5953684285f95fb8f9edcf774dc7f4dff12",
   "physical_metadata_sha256": "5a320b6b8297ea83891fe9fa21cd8b635a95386681658b7f38789bd24467edcf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PressurePoint.java",
   "java_sha256": "9326f08c3d58c710ba623167442fdc56e94b1702331e5fa618ef702fb95a07f0",

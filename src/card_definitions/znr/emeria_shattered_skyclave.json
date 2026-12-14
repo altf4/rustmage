@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "230e24b5d0aa366ecae761d4ab85d391404d8b7fb0386efd51931a9f02eeb55f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EmeriasCall.java",
   "java_sha256": "bce73e1be10b9ee133d795bd96f9b0ebf7d2eb1939c0d4f3ba8ef9c22bd566f1",

@@ -4,7 +4,7 @@
   "oracle_id": "ce703e1d-b7b2-4b8b-a12c-714fc152d0a5",
   "facts_sha256": "bcd4701153431666b10821edb8362d8e28a245082fdc5092c1e5fffbf33bdd3b",
   "physical_metadata_sha256": "33bd7def73eb5bdc6bf6f9c165f0e7c51ced4e3a1c1787d46006210a69bb0dcd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TazriBeaconOfUnity.java",
   "java_sha256": "149a590907c23af7a1be4bfe72462148b8ca54b808e43e10dd22cb0297adc6e6",

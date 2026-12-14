@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "f07f90c5a1106ae1cfa52f17b352dc8bd3d63eb982d87ae1882a7c560aae43af",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MakindiStampede.java",
   "java_sha256": "6614bab47f721ae93ee57709f267bfdd08e191430c89de4c49ef1099c9f7cd9a",

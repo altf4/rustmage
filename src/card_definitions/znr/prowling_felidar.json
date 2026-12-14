@@ -4,7 +4,7 @@
   "oracle_id": "ed26f6bf-fcd6-4cf4-9b65-a492cb79f2df",
   "facts_sha256": "e3d453e10778528bb9a4991265092758f55627d9bf18327f505c860c4878822c",
   "physical_metadata_sha256": "649644944ccc21174d83fa7bb00ecd506b290305bd584cabb42a2a28c6abb016",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/ProwlingFelidar.java",
   "java_sha256": "906e6a11c1072b9c50fc21fb0de2ac7a4d45d751c605206828b2ce06e0cadfef",
