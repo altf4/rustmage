@@ -2,3 +2,4 @@
 mod support;
 
 mod combat;
+mod party;
