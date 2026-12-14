@@ -432,8 +432,13 @@ fn filtered_public_top_reveal_moves_matches_or_offers_to_bottom_the_exact_miss()
             );
             pass_pair(&mut game);
             let player_view = game.observe(player.other());
+            let spectator_reveal = player_view.last_library_reveal.as_ref().unwrap().revealed;
             assert_eq!(
-                player_view
+                (spectator_reveal.object, spectator_reveal.card),
+                (RevealedLibraryCard::FACE_ONLY, named(name))
+            );
+            assert_eq!(
+                game.observe(player)
                     .last_library_reveal
                     .unwrap()
                     .revealed
