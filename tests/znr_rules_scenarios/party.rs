@@ -7,7 +7,7 @@ const FLEXIBLE: &str = "Mutable Explorer";
 const CLERIC: &str = "Priest of Ancient Lore";
 const ROGUE: &str = "Brinebarrow Intruder";
 const WARRIOR: &str = "Beskir Shieldmate";
-const WIZARD: &str = "Lier, Disciple of the Drowned";
+const WIZARD: &str = "Academy Loremaster";
 
 const POWER: DynamicStats = DynamicStats {
     power: Some(StatExpr {
@@ -131,10 +131,13 @@ fn party_counts_the_largest_assignment_independent_of_battlefield_order() {
     for (members, expected) in [
         (&[][..], 0),
         (&[FLEXIBLE][..], 1),
-        (&[CLERIC, CLERIC][..], 1),
+        (&[CLERIC, "Dawnbringer Cleric"][..], 1),
         (&[FLEXIBLE, CLERIC, ROGUE, WARRIOR][..], 4),
         (&[WARRIOR, ROGUE, CLERIC, FLEXIBLE][..], 4),
-        (&[WIZARD, WIZARD, WIZARD, FLEXIBLE][..], 2),
+        (
+            &[WIZARD, "Aether Channeler", "Vodalian Mindsinger", FLEXIBLE][..],
+            2,
+        ),
     ] {
         let mut game = scenario(player);
         let observer = put(&mut game, player, "Grizzly Bears", Zone::Hand);
