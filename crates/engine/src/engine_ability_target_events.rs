@@ -74,8 +74,9 @@ impl Game {
         if self.has_trigger(id, |a| {
             let event = a.condition.event();
             match zone {
-                Zone::Battlefield => a.condition.origin() != Some(TargetZone::Graveyard)
-                    && matches!(
+                Zone::Battlefield => {
+                    a.condition.origin() != Some(TargetZone::Graveyard)
+                        && matches!(
                         event,
                         TriggerCondition::CommittedCrime
                             | TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
@@ -91,7 +92,8 @@ impl Game {
                             )
                             | TriggerCondition::OpponentTargetsControlledPermanent
                             | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
-                    ),
+                    )
+                }
                 Zone::Graveyard => {
                     a.condition.origin() == Some(TargetZone::Graveyard)
                         && event == TriggerCondition::CommittedCrime
