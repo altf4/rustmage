@@ -63,7 +63,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             program: &[
                 Instruction::GrantControlledCreatureSelfAbilityUntilEndOfTurn(
-                    SelfGrantedAbilityKind::CombatDamageAsUnblocked,
+                    crate::engine::SelfGrantedAbilityKind::CombatDamageAsUnblocked,
                 ),
             ],
             ..LOYALTY

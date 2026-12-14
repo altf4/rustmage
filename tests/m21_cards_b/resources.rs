@@ -1,6 +1,5 @@
 use crate::flows::{
-    announce_activation, apply_raw_and_index, attack, checkpoint, choose_targets, resolve,
-    start_step, tokens,
+    announce_activation, apply_raw_and_index, attack, checkpoint, choose_targets, resolve, tokens,
 };
 use crate::support::*;
 use crate::{activate, cast_named};
