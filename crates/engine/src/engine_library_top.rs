@@ -393,6 +393,19 @@ impl Game {
             .flatten()
     }
 
+    pub(super) fn departed_continuous_library_reveal_source(&mut self, source: CardId) {
+        if self
+            .state
+            .library_top
+            .as_ref()
+            .is_some_and(|state| state.continuous_sources.contains(&source))
+        {
+            // A later return of the same physical permanent is a separate event.
+            // Account for the interval without this provider before it can return.
+            self.refresh_continuously_revealed_library_tops();
+        }
+    }
+
     fn refresh_continuously_revealed_library_tops(&mut self) {
         let Some(state) = self.state.library_top.as_ref() else {
             return;
@@ -402,10 +415,11 @@ impl Game {
         }
         let prior = state.continuously_revealed;
         let interrupted = state.continuous_interrupted;
-        let mut revealed =
-            [Player::P0, Player::P1].map(|player| self.continuously_revealed_library_top(player));
-        for (index, object) in prior.into_iter().enumerate() {
-            let Some(prior) = object else {
+        let players = [Player::P0, Player::P1];
+        let mut revealed = players.map(|player| self.continuously_revealed_library_top(player));
+        for player in players {
+            let index = player.index();
+            let Some(prior) = prior[index] else {
                 continue;
             };
             if (revealed[index] != Some(prior) || interrupted[index])
@@ -419,10 +433,15 @@ impl Game {
                     .generation
                     .checked_add(1)
                     .capacity("revealed top object generation exhausted");
+                let next = self.object_ref(prior.card);
                 if revealed[index] == Some(prior) {
-                    revealed[index] = Some(self.object_ref(prior.card));
+                    revealed[index] = Some(next);
                 }
-                if let Some(data) = &mut self.state.explore_data
+                if !interrupted[index] && self.top_library_card(player) == Some(prior.card) {
+                    // Losing the reveal effect changes ability identity. Both
+                    // players still witnessed the same physical card at the top.
+                    self.remember_library_top(player, next);
+                } else if let Some(data) = &mut self.state.explore_data
                     && data.known_top[index] == Some(prior)
                 {
                     data.known_top[index] = None;
@@ -508,12 +527,8 @@ impl Game {
         {
             return;
         }
-        let starting_top = std::array::from_fn(|i| {
-            self.state.players[i]
-                .library
-                .last()
-                .map(|&id| self.object_ref(id))
-        });
+        let starting_top = [Player::P0, Player::P1]
+            .map(|player| self.top_library_card(player).map(|id| self.object_ref(id)));
         let land = matches!(
             action,
             Action::PlayLand { .. }
@@ -662,10 +677,7 @@ impl Game {
             .is_some_and(|o| {
                 o.changed[player.index()]
                     || o.starting_top[player.index()]
-                        != self.state.players[player.index()]
-                            .library
-                            .last()
-                            .map(|&id| self.object_ref(id))
+                        != self.top_library_card(player).map(|id| self.object_ref(id))
             })
     }
     fn reveal_top_for(&mut self, item: &SpellView) -> Option<LibraryRevealEvent> {

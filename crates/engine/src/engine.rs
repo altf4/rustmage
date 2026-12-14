@@ -13889,6 +13889,9 @@ impl Game {
             None
         };
         let entry_identity = (obj.controller, obj.card);
+        if before.zone == Zone::Battlefield && destination != Zone::Battlefield {
+            self.departed_continuous_library_reveal_source(id);
+        }
         if let Some(row) = disguised_spell
             && destination == Zone::Battlefield
         {

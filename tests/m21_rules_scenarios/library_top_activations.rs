@@ -322,3 +322,87 @@ fn below_top_placement_preserves_the_exact_used_exhaust_ability() {
     );
     reject(&mut game, exhaust);
 }
+
+const SHUFFLE_GRAVEYARD: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ShuffleGraveyardIntoLibrary],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn losing_the_only_revealer_keeps_both_players_knowledge_until_hidden_reordering() {
+    let player = Player::P0;
+    let draw = Card::from_name("Opt").unwrap();
+    let shuffle = Card::from_name("Consider").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GoblinPiker, &SNOOP),
+        (draw, &DRAW_TWO),
+        (shuffle, &SHUFFLE_GRAVEYARD),
+    ]);
+    let mut game = scenario(player);
+    let below = spawn(&mut game, player, Card::Island, Zone::Library);
+    let top = put(&mut game, player, "Greasewrench Goblin", Zone::Library);
+    let snoop = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+    let remove = spawn(&mut game, player, Card::Shock, Zone::Hand);
+    let draw = spawn(&mut game, player, draw, Zone::Hand);
+    let shuffle = spawn(&mut game, player, shuffle, Zone::Hand);
+    let prior = inherited(&game, snoop, 0).donor;
+
+    cast(&mut game, remove, Some(Target::Card(snoop)));
+    settle(&mut game);
+    assert_eq!(game.object_view(snoop).zone, Zone::Graveyard);
+    let rollover = game.object_ref(top);
+    assert_ne!(rollover, prior);
+    assert!(game.observe(player).inherited_abilities.is_empty());
+    for viewer in [player, player.other()] {
+        assert_eq!(
+            game.observe(viewer).known_library_top[player.index()]
+                .unwrap()
+                .object,
+            rollover
+        );
+    }
+
+    let mut shuffled = game.clone();
+    cast(&mut shuffled, shuffle, None);
+    settle(&mut shuffled);
+    assert!(shuffled.observe(player.other()).known_library_top[player.index()].is_none());
+
+    cast(&mut game, draw, None);
+    settle(&mut game);
+    let observation = game.observe(player.other());
+    assert!(observation.known_hand.contains(&game.object_ref(top)));
+    assert!(!observation.known_hand.contains(&game.object_ref(below)));
+}
+
+#[test]
+fn blinking_a_revealer_rolls_the_donor_only_when_all_public_reveal_stops() {
+    let player = Player::P0;
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP)]);
+    for has_second_provider in [false, true] {
+        let mut game = scenario(player);
+        let top = put(&mut game, player, "Greasewrench Goblin", Zone::Library);
+        let snoop = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+        if has_second_provider {
+            spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+        }
+        let prior = inherited(&game, snoop, 0);
+        let blink = put(&mut game, player, "Planar Incision", Zone::Hand);
+        cast(&mut game, blink, Some(Target::Card(snoop)));
+        settle(&mut game);
+
+        let current = inherited(&game, snoop, 0);
+        assert_ne!(current.source, prior.source);
+        assert_eq!(current.donor.card, top);
+        assert_eq!(current.donor, game.object_ref(top));
+        assert_eq!(current.donor == prior.donor, has_second_provider);
+        assert_eq!(
+            game.observe(player.other()).known_library_top[player.index()]
+                .unwrap()
+                .object,
+            current.donor
+        );
+    }
+}
