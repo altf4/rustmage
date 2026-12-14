@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "e8d793ef3067bdd11ea28506693d6bf2a3a7ab2d4fc09847629ba2bca5989a6a",
+  "catalogue_version": "7347b8a7328c22e83de453fcf9c64078e36adb5b823d313f08e7bcbd7d603948",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8431,
+  "implemented_total": 8553,
   "token_definitions": 340,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -67474,336 +67474,336 @@
     {
       "name": "Allied Assault",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/allied_assault.rs",
       "set": "znr"
     },
     {
       "name": "Angel of Destiny",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/angel_of_destiny.rs",
       "set": "znr"
     },
     {
       "name": "Angelheart Protector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/angelheart_protector.rs",
       "set": "znr"
     },
     {
       "name": "Archon of Emeria",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/archon_of_emeria.rs",
       "set": "znr"
     },
     {
       "name": "Archpriest of Iona",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/archpriest_of_iona.rs",
       "set": "znr"
     },
     {
       "name": "Attended Healer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/attended_healer.rs",
       "set": "znr"
     },
     {
       "name": "Canyon Jerboa",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/canyon_jerboa.rs",
       "set": "znr"
     },
     {
       "name": "Cliffhaven Sell-Sword",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/cliffhaven_sell_sword.rs",
       "set": "znr"
     },
     {
       "name": "Dauntless Unity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/dauntless_unity.rs",
       "set": "znr"
     },
     {
       "name": "Emeria Captain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/emeria_captain.rs",
       "set": "znr"
     },
     {
       "name": "Emeria's Call // Emeria, Shattered Skyclave",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/emeria_s_call_emeria_shattered_skyclave.rs",
       "set": "znr"
     },
     {
       "name": "Expedition Healer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/expedition_healer.rs",
       "set": "znr"
     },
     {
       "name": "Farsight Adept",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/farsight_adept.rs",
       "set": "znr"
     },
     {
       "name": "Fearless Fledgling",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/fearless_fledgling.rs",
       "set": "znr"
     },
     {
       "name": "Journey to Oblivion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/journey_to_oblivion.rs",
       "set": "znr"
     },
     {
       "name": "Kabira Outrider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/kabira_outrider.rs",
       "set": "znr"
     },
     {
       "name": "Kabira Takedown // Kabira Plateau",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/kabira_takedown_kabira_plateau.rs",
       "set": "znr"
     },
     {
       "name": "Kitesail Cleric",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/kitesail_cleric.rs",
       "set": "znr"
     },
     {
       "name": "Kor Blademaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/kor_blademaster.rs",
       "set": "znr"
     },
     {
       "name": "Kor Celebrant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/kor_celebrant.rs",
       "set": "znr"
     },
     {
       "name": "Legion Angel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/legion_angel.rs",
       "set": "znr"
     },
     {
       "name": "Luminarch Aspirant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/luminarch_aspirant.rs",
       "set": "znr"
     },
     {
       "name": "Makindi Ox",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/makindi_ox.rs",
       "set": "znr"
     },
     {
       "name": "Makindi Stampede // Makindi Mesas",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/makindi_stampede_makindi_mesas.rs",
       "set": "znr"
     },
     {
       "name": "Maul of the Skyclaves",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/maul_of_the_skyclaves.rs",
       "set": "znr"
     },
     {
       "name": "Mesa Lynx",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/mesa_lynx.rs",
       "set": "znr"
     },
     {
       "name": "Nahiri's Binding",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/nahiri_s_binding.rs",
       "set": "znr"
     },
     {
       "name": "Ondu Inversion // Ondu Skyruins",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/ondu_inversion_ondu_skyruins.rs",
       "set": "znr"
     },
     {
       "name": "Paired Tactician",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/paired_tactician.rs",
       "set": "znr"
     },
     {
       "name": "Practiced Tactics",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/practiced_tactics.rs",
       "set": "znr"
     },
     {
       "name": "Pressure Point",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/pressure_point.rs",
       "set": "znr"
     },
     {
       "name": "Prowling Felidar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/prowling_felidar.rs",
       "set": "znr"
     },
     {
       "name": "Resolute Strike",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/resolute_strike.rs",
       "set": "znr"
     },
     {
       "name": "Sea Gate Banneret",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/sea_gate_banneret.rs",
       "set": "znr"
     },
     {
       "name": "Sejiri Shelter // Sejiri Glacier",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/sejiri_shelter_sejiri_glacier.rs",
       "set": "znr"
     },
     {
       "name": "Shepherd of Heroes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/shepherd_of_heroes.rs",
       "set": "znr"
     },
     {
       "name": "Skyclave Apparition",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/skyclave_apparition.rs",
       "set": "znr"
     },
     {
       "name": "Skyclave Cleric // Skyclave Basilica",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/skyclave_cleric_skyclave_basilica.rs",
       "set": "znr"
     },
     {
       "name": "Squad Commander",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/squad_commander.rs",
       "set": "znr"
     },
     {
       "name": "Smite the Monstrous",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/smite_the_monstrous.rs",
       "set": "znr"
     },
     {
       "name": "Tazeem Raptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/tazeem_raptor.rs",
       "set": "znr"
     },
     {
       "name": "Tazri, Beacon of Unity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/tazri_beacon_of_unity.rs",
       "set": "znr"
     },
@@ -68010,304 +68010,304 @@
     {
       "name": "Nimble Trapfinder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/nimble_trapfinder.rs",
       "set": "znr"
     },
     {
       "name": "Risen Riptide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/risen_riptide.rs",
       "set": "znr"
     },
     {
       "name": "Roost of Drakes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/roost_of_drakes.rs",
       "set": "znr"
     },
     {
       "name": "Ruin Crab",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/ruin_crab.rs",
       "set": "znr"
     },
     {
       "name": "Sea Gate Restoration // Sea Gate, Reborn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/sea_gate_restoration_sea_gate_reborn.rs",
       "set": "znr"
     },
     {
       "name": "Sea Gate Stormcaller",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/sea_gate_stormcaller.rs",
       "set": "znr"
     },
     {
       "name": "Seafloor Stalker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/seafloor_stalker.rs",
       "set": "znr"
     },
     {
       "name": "Shell Shield",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/shell_shield.rs",
       "set": "znr"
     },
     {
       "name": "Silundi Vision // Silundi Isle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/silundi_vision_silundi_isle.rs",
       "set": "znr"
     },
     {
       "name": "Skyclave Plunder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/skyclave_plunder.rs",
       "set": "znr"
     },
     {
       "name": "Skyclave Squid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/skyclave_squid.rs",
       "set": "znr"
     },
     {
       "name": "Sure-Footed Infiltrator",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/sure_footed_infiltrator.rs",
       "set": "znr"
     },
     {
       "name": "Tazeem Roilmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/tazeem_roilmage.rs",
       "set": "znr"
     },
     {
       "name": "Thieving Skydiver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/thieving_skydiver.rs",
       "set": "znr"
     },
     {
       "name": "Umara Wizard // Umara Skyfalls",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/umara_wizard_umara_skyfalls.rs",
       "set": "znr"
     },
     {
       "name": "Windrider Wizard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/windrider_wizard.rs",
       "set": "znr"
     },
     {
       "name": "Zulaport Duelist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/zulaport_duelist.rs",
       "set": "znr"
     },
     {
       "name": "Acquisitions Expert",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/acquisitions_expert.rs",
       "set": "znr"
     },
     {
       "name": "Agadeem's Awakening // Agadeem, the Undercrypt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/agadeem_s_awakening_agadeem_the_undercrypt.rs",
       "set": "znr"
     },
     {
       "name": "Blackbloom Rogue // Blackbloom Bog",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/blackbloom_rogue_blackbloom_bog.rs",
       "set": "znr"
     },
     {
       "name": "Blood Beckoning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/blood_beckoning.rs",
       "set": "znr"
     },
     {
       "name": "Blood Price",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/blood_price.rs",
       "set": "znr"
     },
     {
       "name": "Bloodchief's Thirst",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/bloodchief_s_thirst.rs",
       "set": "znr"
     },
     {
       "name": "Coveted Prize",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/coveted_prize.rs",
       "set": "znr"
     },
     {
       "name": "Deadly Alliance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/deadly_alliance.rs",
       "set": "znr"
     },
     {
       "name": "Demon's Disciple",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/demon_s_disciple.rs",
       "set": "znr"
     },
     {
       "name": "Drana, the Last Bloodchief",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/drana_the_last_bloodchief.rs",
       "set": "znr"
     },
     {
       "name": "Drana's Silencer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/drana_s_silencer.rs",
       "set": "znr"
     },
     {
       "name": "Dreadwurm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/dreadwurm.rs",
       "set": "znr"
     },
     {
       "name": "Expedition Skulker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/expedition_skulker.rs",
       "set": "znr"
     },
     {
       "name": "Ghastly Gloomhunter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/ghastly_gloomhunter.rs",
       "set": "znr"
     },
     {
       "name": "Guul Draz Mucklord",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/guul_draz_mucklord.rs",
       "set": "znr"
     },
     {
       "name": "Hagra Constrictor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/hagra_constrictor.rs",
       "set": "znr"
     },
     {
       "name": "Hagra Mauling // Hagra Broodpit",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/hagra_mauling_hagra_broodpit.rs",
       "set": "znr"
     },
     {
       "name": "Inscription of Ruin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/inscription_of_ruin.rs",
       "set": "znr"
     },
     {
       "name": "Lithoform Blight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/lithoform_blight.rs",
       "set": "znr"
     },
     {
       "name": "Malakir Blood-Priest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/malakir_blood_priest.rs",
       "set": "znr"
     },
     {
       "name": "Malakir Rebirth // Malakir Mire",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/malakir_rebirth_malakir_mire.rs",
       "set": "znr"
     },
@@ -68498,8 +68498,8 @@
     {
       "name": "Expedition Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/expedition_champion.rs",
       "set": "znr"
     },
@@ -68514,8 +68514,8 @@
     {
       "name": "Fissure Wizard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/fissure_wizard.rs",
       "set": "znr"
     },
@@ -68530,24 +68530,24 @@
     {
       "name": "Grotag Bug-Catcher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/grotag_bug_catcher.rs",
       "set": "znr"
     },
     {
       "name": "Grotag Night-Runner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/grotag_night_runner.rs",
       "set": "znr"
     },
     {
       "name": "Inordinate Rage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/inordinate_rage.rs",
       "set": "znr"
     },
@@ -68586,8 +68586,8 @@
     {
       "name": "Molten Blast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/molten_blast.rs",
       "set": "znr"
     },
@@ -68634,8 +68634,8 @@
     {
       "name": "Roil Eruption",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/roil_eruption.rs",
       "set": "znr"
     },
@@ -68650,16 +68650,16 @@
     {
       "name": "Scavenged Blade",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/scavenged_blade.rs",
       "set": "znr"
     },
     {
       "name": "Scorch Rider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/scorch_rider.rs",
       "set": "znr"
     },
@@ -68674,8 +68674,8 @@
     {
       "name": "Shatterskull Minotaur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/shatterskull_minotaur.rs",
       "set": "znr"
     },
@@ -68698,16 +68698,16 @@
     {
       "name": "Skyclave Geopede",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/skyclave_geopede.rs",
       "set": "znr"
     },
     {
       "name": "Sneaking Guide",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/sneaking_guide.rs",
       "set": "znr"
     },
@@ -68730,48 +68730,48 @@
     {
       "name": "Synchronized Spellcraft",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/synchronized_spellcraft.rs",
       "set": "znr"
     },
     {
       "name": "Teeterpeak Ambusher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/teeterpeak_ambusher.rs",
       "set": "znr"
     },
     {
       "name": "Thundering Rebuke",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/thundering_rebuke.rs",
       "set": "znr"
     },
     {
       "name": "Thundering Sparkmage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/thundering_sparkmage.rs",
       "set": "znr"
     },
     {
       "name": "Tormenting Voice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/tormenting_voice.rs",
       "set": "znr"
     },
     {
       "name": "Tuktuk Rubblefort",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/tuktuk_rubblefort.rs",
       "set": "znr"
     },
@@ -68802,56 +68802,56 @@
     {
       "name": "Adventure Awaits",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/adventure_awaits.rs",
       "set": "znr"
     },
     {
       "name": "Ancient Greenwarden",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/ancient_greenwarden.rs",
       "set": "znr"
     },
     {
       "name": "Ashaya, Soul of the Wild",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/ashaya_soul_of_the_wild.rs",
       "set": "znr"
     },
     {
       "name": "Bala Ged Recovery // Bala Ged Sanctuary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/bala_ged_recovery_bala_ged_sanctuary.rs",
       "set": "znr"
     },
     {
       "name": "Canopy Baloth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/canopy_baloth.rs",
       "set": "znr"
     },
     {
       "name": "Cragplate Baloth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/cragplate_baloth.rs",
       "set": "znr"
     },
     {
       "name": "Dauntless Survivor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/dauntless_survivor.rs",
       "set": "znr"
     },
@@ -68866,136 +68866,136 @@
     {
       "name": "Iridescent Hornbeetle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/iridescent_hornbeetle.rs",
       "set": "znr"
     },
     {
       "name": "Joraga Visionary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/joraga_visionary.rs",
       "set": "znr"
     },
     {
       "name": "Kazandu Mammoth // Kazandu Valley",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/kazandu_mammoth_kazandu_valley.rs",
       "set": "znr"
     },
     {
       "name": "Kazandu Nectarpot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/kazandu_nectarpot.rs",
       "set": "znr"
     },
     {
       "name": "Kazandu Stomper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/kazandu_stomper.rs",
       "set": "znr"
     },
     {
       "name": "Khalni Ambush // Khalni Territory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/khalni_ambush_khalni_territory.rs",
       "set": "znr"
     },
     {
       "name": "Lotus Cobra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/lotus_cobra.rs",
       "set": "znr"
     },
     {
       "name": "Might of Murasa",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/might_of_murasa.rs",
       "set": "znr"
     },
     {
       "name": "Murasa Brute",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/murasa_brute.rs",
       "set": "znr"
     },
     {
       "name": "Murasa Sproutling",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/murasa_sproutling.rs",
       "set": "znr"
     },
     {
       "name": "Nissa's Zendikon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/nissa_s_zendikon.rs",
       "set": "znr"
     },
     {
       "name": "Oran-Rief Ooze",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/oran_rief_ooze.rs",
       "set": "znr"
     },
     {
       "name": "Reclaim the Wastes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/reclaim_the_wastes.rs",
       "set": "znr"
     },
     {
       "name": "Roiling Regrowth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/roiling_regrowth.rs",
       "set": "znr"
     },
     {
       "name": "Scale the Heights",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/scale_the_heights.rs",
       "set": "znr"
     },
     {
       "name": "Scute Swarm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/scute_swarm.rs",
       "set": "znr"
     },
     {
       "name": "Skyclave Pick-Axe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/skyclave_pick_axe.rs",
       "set": "znr"
     },
