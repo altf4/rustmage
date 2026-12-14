@@ -2712,6 +2712,8 @@ pub enum EffectChoiceKind {
     SacrificeOrDiscard {
         nonland: bool,
     },
+    /// During resolution, sacrifice a permanent matching the filter or discard a creature card.
+    SacrificeOrDiscardCreature,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2938,6 +2940,7 @@ impl EffectChoiceKind {
         match self {
             Self::BlightXCost => Self::BlightCost(0),
             Self::SacrificeAndDiscardCard => Self::Sacrifice,
+            Self::SacrificeOrDiscardCreature => Self::SacrificeOrDiscard { nonland: false },
             Self::ExileFromHandWithPlaySurcharge(_) => Self::ExileFromHand,
             Self::ExileFromHandLinked | Self::ExileFromHandLinkedFaceDownLook => {
                 Self::ExileFromHand

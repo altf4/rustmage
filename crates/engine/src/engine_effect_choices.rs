@@ -1007,7 +1007,10 @@ impl Game {
                 && o.is_card()
                 && self.object_ref(object.card) == object
                 && !choice.selected[player.index()].contains(&object)
-                && (!nonland || !o.card.is_land());
+                && match choice.kind {
+                    EffectChoiceKind::SacrificeOrDiscardCreature => o.card.is_creature(),
+                    _ => !nonland || !o.card.is_land(),
+                };
         }
         let hand_choice = matches!(
             choice.kind.payment_kind(),
@@ -2484,7 +2487,10 @@ impl Game {
         {
             return false;
         }
-        if matches!(kind, EffectChoiceKind::SacrificeOrDiscard { .. }) {
+        if matches!(
+            kind.payment_kind(),
+            EffectChoiceKind::SacrificeOrDiscard { .. }
+        ) {
             assert_eq!(amount, 1, "one alternative resolution cost");
             assert!(matches!(
                 players,
@@ -2860,6 +2866,7 @@ impl Game {
                 || matches!(
                     kind,
                     EffectChoiceKind::SacrificeOrDiscard { .. }
+                        | EffectChoiceKind::SacrificeOrDiscardCreature
                         | EffectChoiceKind::DiscardOneMatchingOr { .. }
                         | EffectChoiceKind::BottomHand
                         | EffectChoiceKind::HandExileCopy
