@@ -1,0 +1,95 @@
+{
+  "name": "Craven Hulk",
+  "catalogue_id": 9119,
+  "oracle_id": "3cd13364-3ee8-4a00-986a-489b0ccf90c7",
+  "facts_sha256": "8205799f1ecec61b85eac7e6aa25ae7aa51a5ad213cc05faed8218af95cd6e28",
+  "physical_metadata_sha256": "8b06458cdb064a961feda4384c97b9fa1a450c43bd0226ee2e86d50e716745a9",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CravenHulk.java",
+  "java_sha256": "b83c4c6378e1dd76eec6b68a83dd8c69ff3818158ae101a6e46a4db04ff3bf82",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/ContinuousEffectImpl.java",
+      "sha256": "fc5f4d8be136383f99f2d09b0ac9f8bb640058097b862f7479afb701439b5f47"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/RestrictionEffect.java",
+      "sha256": "408c7ac5e439f5c6f0f176525253ccdcf8a3ea563323128e2a167716ebe26a4f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CantBlockAloneSourceEffect.java",
+      "sha256": "b9833ca092b091ad4b6fa38dbc812a51868ad215bca1f6bec96fdc87bf7142e3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterBlockingCreature.java",
+      "sha256": "8be1e1678564e5beb1df38c11f1bfbb97f71844f1bf7033302da0f85d8eb93e8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/Predicate.java",
+      "sha256": "e00854875b3162d31ffbc065fc0e727d467506afe1e97b0e6ca6b2e7b36e00f0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/permanent/BlockingPredicate.java",
+      "sha256": "1fcfe3517912ad061f7fdd895594aa6780b6b08e5bcb34df86191c19369ae735"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
+  "rules_tests": "tests/khm_cards_black_red/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "2be804ab-1024-4eee-b339-48ed8b84d363",
+    "set": "khm",
+    "collector_number": "127",
+    "uri": "https://scryfall.com/card/khm/127/craven-hulk?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2be804ab-1024-4eee-b339-48ed8b84d363",
+    "type_line": "Creature — Giant Coward",
+    "oracle_text_sha256": "f785553afa003d3aefd67f0eb3850def4b2450f158bae34282bc9ba1173143ef",
+    "response_sha256": "77b78db6617956f91e6fc756fef1bbbcc62ca4f01896ca40671bf61d03adc30c"
+  }
+}

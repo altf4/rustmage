@@ -51,6 +51,37 @@ impl Game {
             self.assign_static_source_timestamp(source);
             return;
         }
+        let recorded = self.state.roles.as_ref().is_some_and(|r| {
+            r.ability_timestamps
+                .iter()
+                .any(|entry| entry.source == source)
+        });
+        if !recorded
+            && self.state.attachment_sources.iter().any(|&id| {
+                let aura = &self.state.objects[id as usize];
+                aura.attached_to == Some(source)
+                    && aura.card.static_ability_groups().iter().any(|group| {
+                        group.fragments.iter().any(|fragment| {
+                            matches!(
+                                fragment,
+                                crate::cards::StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
+                                    | crate::cards::StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
+                            )
+                        })
+                    })
+            })
+        {
+            // An otherwise untracked permanent can acquire a timestamped static ability
+            // from an attachment before it receives a new object timestamp.
+            self.state
+                .roles
+                .get_or_insert_default()
+                .ability_timestamps
+                .push(ability_timeline::AbilitySourceTimestampView {
+                    source,
+                    timestamp: 0,
+                });
+        }
         if !self.state.roles.as_ref().is_some_and(|r| {
             r.live_static.iter().any(|e| e.source == source)
                 || r.ability_timestamps.iter().any(|e| e.source == source)

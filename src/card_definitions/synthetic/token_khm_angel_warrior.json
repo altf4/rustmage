@@ -1,0 +1,55 @@
+{
+  "name": "@token/khm-angel-warrior",
+  "catalogue_id": 9294,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "ecb29e54356133e75b451326e3743aced5eed907e0bc4ff40a3eb83890a9e78b",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/AngelWarriorVigilanceToken.java",
+  "java_sha256": "fa37bfc6a5a00e69f242d27ac9f9473a1f07a10e51f1458dc2b716b341fa3f14",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
+  "rules_tests": "tests/khm_cards_factories/factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "3bd871a3-3802-4bdc-8033-3ecfd01c0449",
+    "set": "tkhm",
+    "collector_number": "2",
+    "uri": "https://scryfall.com/card/tkhm/2/angel-warrior?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3bd871a3-3802-4bdc-8033-3ecfd01c0449",
+    "type_line": "Token Creature — Angel Warrior",
+    "oracle_text_sha256": "771dc95bfdda131d16a82140c13461c4c334ac5742ce78e278c4943d23b5db37",
+    "response_sha256": "9bdb9e55f789fe3fcbc02de8b52f41ff643f47d363a927162e44bdf308167064"
+  }
+}

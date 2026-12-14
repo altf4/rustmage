@@ -159,9 +159,10 @@ impl Game {
                 self.current_kinds(blocker),
                 a.controller != b.controller,
             )
-            || ability_world::CharacteristicWorld::protected_from_subtype(
+            || ability_world::CharacteristicWorld::protected_from_source_subtype(
                 self,
                 attacker,
+                || self.current_kinds(blocker) & 1 != 0,
                 |subtype| self.has_subtype(blocker, subtype),
             )
             || keywords.contains(Keywords::NO_HUMAN_BLOCKERS) && self.has_subtype(blocker, "Human")

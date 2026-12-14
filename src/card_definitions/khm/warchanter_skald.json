@@ -1,0 +1,85 @@
+{
+  "name": "Warchanter Skald",
+  "catalogue_id": 9282,
+  "oracle_id": "dc7e259a-d965-4e25-8145-81ab3087f718",
+  "facts_sha256": "516009e17b138fd2d6118f91076611ed00d4d4c61f3b87940bfd0f8f51415c89",
+  "physical_metadata_sha256": "7347a72780cb223eda43adba645badb8135f9f0f7c26f65b56591cac2bae60a8",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WarchanterSkald.java",
+  "java_sha256": "aee4d1e109352673c81bd2f9d269baf64faa4fbd4e08d9ea365fe96f0c6d5970",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BecomesTappedSourceTriggeredAbility.java",
+      "sha256": "8a11b9ab0cb2d8e82af1f0bea26253e728f0a8f2c8d2e7847d99db88aa97519c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/Condition.java",
+      "sha256": "2bb4954fece34ca0921d09937e43ee498d0eb55cbd1d0902df94a3cd80fd3df0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/OrCondition.java",
+      "sha256": "8c5ed1735927b741a1289958b3ed8ea5de68e1a332b792c0590109b7783f661e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/EnchantedSourceCondition.java",
+      "sha256": "02b96cd7f475f265fa726ae1d4030e0f580a37d3793dc8f0c10b2f4d7ff5246e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/EquippedSourceCondition.java",
+      "sha256": "13dbc6ee9c36c3d082180fcba6165b21402d3be53b450a5d42fe7e26f5942979"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/DwarfBerserkerToken.java",
+      "sha256": "d8d3b26463328c2a8e249c9a3b9858e2c9918374ae3d0a5a928fb726d96b8a77"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
+  "rules_tests": "tests/khm_cards_remaining/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "f79c5e95-f6c6-4e2f-9c6c-d99addb757ac",
+    "set": "khm",
+    "collector_number": "381",
+    "uri": "https://scryfall.com/card/khm/381/warchanter-skald?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f79c5e95-f6c6-4e2f-9c6c-d99addb757ac",
+    "type_line": "Creature — Dwarf Cleric",
+    "oracle_text_sha256": "a867635499db001faa962c82f7257e93a68a2726553801495d563cc63dcca243",
+    "response_sha256": "6e02c2004fbfc235cf27206a4c24e12d59fe145fae914497742704d57835a52a"
+  }
+}

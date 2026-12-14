@@ -163,6 +163,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::IfTargetManaValueAtMostAmount { maximum: value, .. }
             | Instruction::DestroyTargetsAtMostManaValue(value)
             | Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value)
+            | Instruction::ChooseGraveyardPermanentReturnAtMost { amount: value, .. }
             | Instruction::DamageBattlefieldScaled { amount: value, .. }
             | Instruction::DestroyManaValueExactly { amount: value, .. }
             | Instruction::DiscardScaled(_, value)
@@ -199,6 +200,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::CounterUnlessPayScaled { amount: value, .. }
             | Instruction::CastHandFreeUpTo(value)
             | Instruction::CastHandPermanentFreeUpTo(value)
+            | Instruction::CastHandPermanentFreeAtManaValue(value)
             | Instruction::CastHandFreeUpToOfType { maximum: value, .. }
             | Instruction::PutCountersScaled { amount: value, .. }
             | Instruction::PutPlayerCountersScaled { amount: value, .. }

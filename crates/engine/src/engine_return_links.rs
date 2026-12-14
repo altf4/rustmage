@@ -2,6 +2,35 @@
 use super::*;
 use crate::cards::{ReturnDeathFilter, ReturnKind};
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl SpellView {
+    pub(super) fn capture_event_return(&mut self, event: &ZoneChange, program: &[Instruction]) {
+        let tapped = program.contains(&Instruction::ReturnEventCardToBattlefieldTapped)
+            || program.contains(&Instruction::ReturnEventCardToBattlefieldTappedUnderControl);
+        let under_control = program
+            .contains(&Instruction::ReturnEventCardToBattlefieldUnderControl)
+            || program.contains(&Instruction::ReturnEventCardToBattlefieldTappedUnderControl);
+        if !(tapped || under_control || program.contains(&Instruction::ReturnEventCardToHand)) {
+            return;
+        }
+        if event.destination != Zone::Graveyard
+            && program
+                .iter()
+                .any(|i| matches!(i, Instruction::MayIfEventCardCanReturnFromGraveyard { .. }))
+        {
+            return;
+        }
+        let controller = if under_control {
+            self.controller
+        } else {
+            event.before.owner
+        };
+        self.return_link = Some(Box::new(ReturnLinkView::from_event(
+            event, controller, None, tapped, false,
+        )));
+    }
+}
+
 /// Flat companion in one delayed return event; groups cannot nest.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -644,7 +673,12 @@ impl Game {
                 returning,
             } => {
                 let item = resolution.item.clone();
-                self.copy_to_controlled_subtype_until_end_step(item.controller, subtype, recipe);
+                self.copy_to_controlled_subtype(
+                    item.controller,
+                    subtype,
+                    recipe,
+                    CopyDeadline::NextEndStep,
+                );
                 self.register_delayed_return(&item, returning);
             }
         }
@@ -1019,6 +1053,16 @@ impl Game {
             self.state.delayed_returns = Some(Box::new(retained));
         }
     }
+    pub(super) fn event_card_can_return_from_graveyard(&self, item: &SpellView) -> bool {
+        item.return_link.as_ref().is_some_and(|link| {
+            link.cards().any(|card| {
+                card.zone == Zone::Graveyard
+                    && self.can_follow_return(card)
+                    && self.can_offer_permanent_entry(card.object.card, item.controller)
+            })
+        })
+    }
+
     pub(super) fn return_event_card_under_control(&mut self, item: &SpellView) {
         if let Some(mut link) = item.return_link.as_deref().cloned() {
             link.set_recipient_values(item.controller, None);

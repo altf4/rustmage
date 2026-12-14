@@ -195,6 +195,8 @@ pub(super) struct Announcement {
     pub activation_choice: Option<Box<ActivationCostChoice>>,
     pub activation_reductions: Option<Box<power_up::ActivationCostReductions>>,
     pub spell_order_costs: Option<Box<[ManaCost]>>,
+    /// Exact frozen alternative on the selected face, shared by owned funding branches.
+    pub foretold_face: Option<std::sync::Arc<plot::GrantedForetellCost>>,
     /// The selected independent use becomes spent only when this cast commits.
     pub limited_cast_permission: Option<Box<LimitedCastPermission>>,
     /// Mandatory nonmana cost belonging to the selected origin permission.
@@ -306,6 +308,9 @@ impl Announcement {
         // A granted printed-cost ability replaces only the base mana cost.
         // Keep either printed additional payment independently selectable.
         match cast.method {
+            CastMethod::Foretell if self.foretold_face.is_some() => {
+                card.mana_additional_alternative()
+            }
             CastMethod::GrantedFlashback | CastMethod::GrantedHarmonize => {
                 card.mana_additional_alternative()
             }
@@ -325,7 +330,10 @@ impl Announcement {
                 self.origin_alternative_cost
             }
             CastMethod::Disturb => self.item.cast?.physical_card?.disturb_cost(),
-            CastMethod::Foretell => self.item.source?.card.foretell_cost(),
+            CastMethod::Foretell => match &self.foretold_face {
+                Some(face) => face.mana_options(self.item.x).next(),
+                None => self.item.source?.card.foretell_cost(),
+            },
             CastMethod::GrantedFixedFlashback(cost) => Some(cost),
             CastMethod::WebSlinging => self.origin_alternative_cost,
             CastMethod::BeamMeUp | CastMethod::BeamMeUpGranted(_) => self.origin_alternative_cost,
@@ -583,6 +591,7 @@ impl Announcement {
             | StackKind::SuspendTick
             | StackKind::SuspendCast
             | StackKind::ExileCounterTick { .. }
+            | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
             | StackKind::CopyEndStepSacrifice
@@ -710,7 +719,9 @@ impl Announcement {
         if self.source_mana_alternative().is_some() || self.waterbend_alternative().is_some() {
             return None;
         }
-        match self.item.cast?.method {
+        let cast = self.item.cast?;
+        match cast.method {
+            CastMethod::Foretell if self.foretold_face.is_some() => {}
             CastMethod::Normal
             | CastMethod::GrantedFlashback
             | CastMethod::GraveyardCounterCost
@@ -827,8 +838,14 @@ impl Announcement {
                     )
                 }) =>
             {
-                std::iter::once(self.fixed_alternative_cost().expect("exile cast cost"))
-                    .chain([].iter().copied())
+                // A granted foretell route supplies its expanded payment options
+                // below, including an empty domain when announced X overflows.
+                let cost = if self.foretold_face.is_some() {
+                    ManaCost::ZERO
+                } else {
+                    self.fixed_alternative_cost().expect("exile cast cost")
+                };
+                std::iter::once(cost).chain([].iter().copied())
             }
             StackKind::Spell
                 if self.item.cast.is_some_and(|c| {
@@ -863,6 +880,7 @@ impl Announcement {
             | StackKind::SuspendTick
             | StackKind::SuspendCast
             | StackKind::ExileCounterTick { .. }
+            | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
             | StackKind::CopyEndStepSacrifice
@@ -882,6 +900,12 @@ impl Announcement {
         let mayhem = self.item.cast.is_some_and(|cast| cast.method.is_mayhem());
         let options = if mayhem {
             self.mayhem_cost_options()
+        } else if let Some(face) = &self.foretold_face {
+            crate::cards::mana_symbols::ManaOptions::Printed(
+                face.mana_options(self.item.x)
+                    .collect::<Vec<_>>()
+                    .into_iter(),
+            )
         } else if let StackKind::ActivatedAbility { ability } = self.item.kind {
             self.item
                 .source
@@ -978,10 +1002,17 @@ impl Announcement {
             .chain(impending)
             .chain(self.phyrexian_spell().into_iter().flat_map(|card| {
                 let (colored, generic) = card.cost();
-                crate::cards::mana_symbols::phyrexian_payment_options(
-                    ManaCost { colored, generic },
-                    card.phyrexian_spell_symbols(),
-                )
+                let base = if self.foretold_face.is_some() {
+                    self.fixed_alternative_cost()
+                } else {
+                    Some(ManaCost { colored, generic })
+                };
+                base.map_or_else(Vec::new, |base| {
+                    crate::cards::mana_symbols::phyrexian_payment_options(
+                        base,
+                        card.phyrexian_spell_symbols(),
+                    )
+                })
                 .into_iter()
                 .skip(1)
                 .map(|(cost, life)| {
@@ -1156,24 +1187,23 @@ impl Announcement {
         discounts: power_up::ActivationDiscounts,
         increase: u32,
     ) -> [Option<ManaCost>; 2] {
-        let x = match self.item.kind {
+        let (x, snow) = match self.item.kind {
             StackKind::ActivatedAbility { ability } if !choice.route.replaces_printed_cost() => {
-                u64::from(self.item.x.unwrap_or(0))
-                    * u64::from(
-                        self.item
-                            .source
-                            .expect("activation source")
-                            .card
-                            .activation_x_symbols(ability),
-                    )
+                let definition = self.item.source.expect("activation source").card;
+                (
+                    u64::from(self.item.x.unwrap_or(0))
+                        * u64::from(definition.activation_x_symbols(ability)),
+                    definition.activation_snow_cost(ability),
+                )
             }
-            _ => 0,
+            _ => (0, 0),
         };
         power_up::reduced_totals(
             choice.base,
             choice.reduction,
             discounts,
             x + u64::from(increase),
+            snow,
         )
     }
     pub(super) fn untargeted_activation_totals(&self) -> [Option<ManaCost>; 2] {
@@ -1400,6 +1430,7 @@ impl Announcement {
                 | StackKind::SuspendTick
                 | StackKind::SuspendCast
                 | StackKind::ExileCounterTick { .. }
+                | StackKind::ExileLandfallReturn { .. }
                 | StackKind::ExileCounterCast { .. }
                 | StackKind::ReboundCast
                 | StackKind::CopyEndStepSacrifice
@@ -3064,6 +3095,7 @@ impl Game {
         let monocolored = keywords.contains(Keywords::HEXPROOF_MONOCOLORED);
         let multicolored = keywords.contains(Keywords::HEXPROOF_MULTICOLORED);
         let instants = keywords.contains(Keywords::HEXPROOF_INSTANTS);
+        let planeswalkers = keywords.contains(Keywords::HEXPROOF_PLANESWALKERS);
         let hexproof_colors = keywords.hexproof_colors()
             | if keywords.contains(Keywords::HEXPROOF_OWN_COLORS) {
                 world.colors(id)
@@ -3074,6 +3106,7 @@ impl Game {
             && !monocolored
             && !multicolored
             && !instants
+            && !planeswalkers
             && hexproof_colors == 0
         {
             return false;
@@ -3086,6 +3119,7 @@ impl Game {
         if (monocolored && colors.count_ones() == 1)
             || (multicolored && colors.count_ones() >= 2)
             || (instants && Card::kinds_are_instant(kinds))
+            || (planeswalkers && kinds & 64 != 0)
             || hexproof_colors & colors != 0
         {
             return true;
@@ -3098,6 +3132,7 @@ impl Game {
                 }
                 crate::cards::SourceCharacteristicFilter::Instant => Card::kinds_are_instant(kinds),
                 crate::cards::SourceCharacteristicFilter::Multicolored => colors.count_ones() >= 2,
+                crate::cards::SourceCharacteristicFilter::Planeswalker => kinds & 64 != 0,
             };
             matches
                 && query.continuous_fragment_available(id, |fragment| {
@@ -3240,6 +3275,7 @@ impl Game {
             Some((spell, subtypes))
         } else if self.state.objects.get(source.card as usize).is_some()
             && world.reference(source.card) == source
+            && world.object(source.card).zone != Zone::PhasedOut
         {
             Some((world.definition(source.card), world.subtypes(source.card)))
         } else {
@@ -3349,15 +3385,24 @@ impl Game {
                 );
             }
             TargetRule::OtherThanEventObject { base, excluded } => {
-                let target_ref = match target {
-                    Target::Card(id) if lookup(id).is_some() => world.reference(id),
-                    _ => return false,
+                let Some(excluded) = excluded else {
+                    return false;
                 };
-                let distinct = excluded.is_some_and(|object| {
-                    target_ref != object
+                let target_ref = match target {
+                    Target::Card(id) | Target::Spell(id) => {
+                        if lookup(id).is_none() {
+                            return false;
+                        }
+                        Some(world.reference(id))
+                    }
+                    Target::Player(_) => None,
+                    Target::Stack(_) => self.bind_target(target).object,
+                };
+                let distinct = target_ref.is_none_or(|target_ref| {
+                    target_ref != excluded
                         && qualification
                             .and_then(|q| q.event_object)
-                            .filter(|event| event.object == object)
+                            .filter(|event| event.object == excluded)
                             .is_none_or(|event| {
                                 !event.graveyard_objects().any(|card| card == target_ref)
                             })
@@ -3546,6 +3591,15 @@ impl Game {
                 let object = world.object(id);
                 return match *predicate {
                     TargetPredicate::OtherThanEventPlayer => false,
+                    TargetPredicate::HasForetell => {
+                        world.printed_abilities_available(id)
+                            && object.card.foretell_cost().is_some()
+                            || object.zone == Zone::Hand
+                                && !object.card.is_land()
+                                && Game::foretell_permissions_in(world, object.owner)
+                                    .grant
+                                    .is_some()
+                    }
                     TargetPredicate::HasDisturb => {
                         object.card.disturb_cost().is_some()
                             && world.printed_abilities_available(id)
@@ -3673,6 +3727,17 @@ impl Game {
                     TargetPredicate::NoAbilities => !self.object_has_rules_abilities(id),
                     TargetPredicate::Suspected => world.suspected(id),
                     TargetPredicate::Equipped => world.equipped(id),
+                    TargetPredicate::EquipmentAttachedToSource => {
+                        world.equipment_attached_to(id, source)
+                    }
+                    TargetPredicate::AuraOrEquipmentAttachedToControlledCreature => {
+                        (world.is_aura(id) || world.is_equipment(id))
+                            && object.attached_to.is_some_and(|bearer| {
+                                world.attachment_link(world.reference(id), bearer)
+                                    && world.kinds(bearer.card) & 1 != 0
+                                    && world.object(bearer.card).controller == controller
+                            })
+                    }
                     TargetPredicate::Enchanted => {
                         let recipient = world.reference(id);
                         object.zone == Zone::Battlefield
@@ -3771,6 +3836,7 @@ impl Game {
                         world.kinds(id) & (1 | 2 | 16 | 32 | 64 | 256) != 0
                     }
                     TargetPredicate::Legendary => world.legendary(id),
+                    TargetPredicate::Snow => world.snow(id),
                     TargetPredicate::Nonlegendary => !world.legendary(id),
                     TargetPredicate::Nonbasic => !object.card.is_basic_land(),
                     TargetPredicate::Outlaw | TargetPredicate::NonOutlaw => {
@@ -3831,18 +3897,25 @@ impl Game {
                 }
                 if obj.zone == Zone::Battlefield {
                     let source_subtypes = std::cell::OnceCell::new();
-                    if world.protected_from_subtype(id, |subtype| {
-                        source_subtypes
-                            .get_or_init(|| {
-                                self.target_source_subtypes(
-                                    world,
-                                    source,
-                                    controller,
-                                    qualification,
-                                )
-                            })
-                            .is_some_and(|(card, types)| types.has(card, subtype))
-                    }) {
+                    if world.protected_from_source_subtype(
+                        id,
+                        || {
+                            self.target_source_qualities(world, controller, source, qualification)
+                                .is_some_and(|(_, kinds)| kinds & 1 != 0)
+                        },
+                        |subtype| {
+                            source_subtypes
+                                .get_or_init(|| {
+                                    self.target_source_subtypes(
+                                        world,
+                                        source,
+                                        controller,
+                                        qualification,
+                                    )
+                                })
+                                .is_some_and(|(card, types)| types.has(card, subtype))
+                        },
+                    ) {
                         return false;
                     }
                 }
@@ -4074,6 +4147,7 @@ impl Game {
         });
         self.state.passes = 0;
         let stash_origin = self.foreign_stash(actor, card);
+        let opposing_ice_exile = self.opposing_ice_exile(actor, card);
         let library_counter = self.library_entry_counter(actor, card);
         let linked_play = self
             .prepare_linked_exile_cast(actor, card)
@@ -4088,6 +4162,7 @@ impl Game {
             self.state.objects[card as usize].card = definition;
         }
         let before = self.object_view(card);
+        let was_foretold = origin == Zone::Exile && self.is_foretold(before.reference);
         let play_links = self.links_before_play(&before);
         let mut event = self.transition_object_under_control(
             before,
@@ -4139,7 +4214,9 @@ impl Game {
                 .play_approvals
                 .push((id, approval, independent_free));
         }
+        item.cast.as_mut().unwrap().was_foretold = was_foretold;
         item.cast.as_mut().unwrap().stash_origin = stash_origin;
+        item.cast.as_mut().unwrap().opposing_ice_exile = opposing_ice_exile;
         item.cast.as_mut().unwrap().spend_any_mana = modifiers.any_type;
         item.cast.as_mut().unwrap().spend_any_color = modifiers.any_color || foreign_library_color;
         item.cast.as_mut().unwrap().exile_on_graveyard = modifiers.exile_on_graveyard;
@@ -4239,9 +4316,13 @@ impl Game {
                 spend_any_mana: self.exile_cast_modifiers(actor, card).any_type
                     || self.resolution_offer_spends_any_mana(actor, card),
                 exile_on_graveyard: self.exile_cast_modifiers(actor, card).exile_on_graveyard,
+                permission_enters_tapped: false,
                 bottom_on_graveyard: false,
                 caster: actor,
                 first_spell_cast_this_game: false,
+                cast_ordinal: 0,
+                cast_from_own_hand: false,
+                was_foretold: origin == Zone::Exile && self.is_foretold(object),
                 cast_during_casters_main_phase: false,
                 gift: None,
                 physical_card: None,
@@ -4256,6 +4337,7 @@ impl Game {
                 modified_creatures_at_cast: 0,
                 origin,
                 stash_origin: self.foreign_stash(actor, card),
+                opposing_ice_exile: self.opposing_ice_exile(actor, card),
                 method: CastMethod::Normal,
                 granted_warp: false,
                 exile_play_surcharge: 0,
@@ -4398,6 +4480,7 @@ impl Game {
             mana_output: None,
             activation_reductions,
             spell_order_costs: None,
+            foretold_face: None,
             limited_cast_permission: None,
             origin_counter_cost: None,
             origin_additional_cost: None,
@@ -4651,6 +4734,7 @@ impl Game {
             mana_output,
             activation_reductions,
             spell_order_costs: None,
+            foretold_face: None,
             limited_cast_permission: None,
             origin_counter_cost,
             origin_additional_cost: None,
@@ -4894,6 +4978,7 @@ impl Game {
                         | EffectChoiceKind::SacrificePermanents(_)
                         | EffectChoiceKind::ExileSourceAndOtherPermanents { .. }
                         | EffectChoiceKind::ReturnToHand
+                        | EffectChoiceKind::ReturnSnowLands(_)
                         | EffectChoiceKind::UntapCreatures(_)
                 ) || forage::is_forage_cost(spec)
                     || evidence::threshold(spec).is_some()
@@ -5231,7 +5316,15 @@ impl Game {
         id: CardId,
     ) -> bool {
         match filter {
+            crate::SearchFilter::CreaturePowerOrToughnessAtLeast(minimum) => {
+                if self.current_kinds(id) & 1 == 0 {
+                    return false;
+                }
+                let stats = self.stats(id);
+                stats.power.max(stats.toughness) >= i128::from(minimum)
+            }
             crate::SearchFilter::NoAbilities => !self.object_has_rules_abilities(id),
+            crate::SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
             crate::SearchFilter::Subtype(subtype) => self.has_subtype(id, subtype),
             crate::SearchFilter::NonSubtype(subtype) => !self.has_subtype(id, subtype),
             crate::SearchFilter::AllOf(filters) => filters

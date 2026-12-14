@@ -1,0 +1,46 @@
+{
+  "name": "@token/khm-cat",
+  "catalogue_id": 9301,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "e00e114eeeccf5826beb5aa40c46f890b1950111bf26b389087e4d1445f5f6ab",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/GreenCat2Token.java",
+  "java_sha256": "259ece82fe3be19e8467aedc9476ae0a4221acba8c8730de9cf6e97dcc5490a5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
+  "rules_tests": "tests/khm_cards_factories/factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "2e07758f-0d1c-47d9-ba5a-43bc2a7423cd",
+    "set": "tkhm",
+    "collector_number": "14",
+    "uri": "https://scryfall.com/card/tkhm/14/cat?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2e07758f-0d1c-47d9-ba5a-43bc2a7423cd",
+    "type_line": "Token Creature — Cat",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "9bdb9e55f789fe3fcbc02de8b52f41ff643f47d363a927162e44bdf308167064"
+  },
+  "has_rules_abilities": false
+}

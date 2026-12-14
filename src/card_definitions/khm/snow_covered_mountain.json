@@ -1,0 +1,55 @@
+{
+  "name": "Snow-Covered Mountain",
+  "catalogue_id": 9273,
+  "oracle_id": "ca9f660b-e07d-4f42-a46e-abd0ca72510c",
+  "facts_sha256": "1d4ae7df21c16ed8fb5de89dce87b18abd37bbd30859fa9aa6e23a0dfdc2109b",
+  "physical_metadata_sha256": "4373c72196b11ae110a4922fe19652d7f7b231b03f7f3abb4dcd68efa3dd039a",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SnowCoveredMountain.java",
+  "java_sha256": "0e0177bb8f8d92c1f74965f468b0f754051fabfe5f6061e1b2346490608327ed",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/RedManaAbility.java",
+      "sha256": "1648a5c546271d42dd7cb1e3b988d6be224431812867755b96dd633593a5b8ee"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
+  "rules_tests": "tests/khm_cards_remaining/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "5474e67c-628f-41b0-aa31-3d85a267265a",
+    "set": "khm",
+    "collector_number": "282",
+    "uri": "https://scryfall.com/card/khm/282/snow-covered-mountain?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5474e67c-628f-41b0-aa31-3d85a267265a",
+    "type_line": "Basic Snow Land — Mountain",
+    "oracle_text_sha256": "91e8319d188a3c46e5c83ea1023ab6a453d5b028c8b00254c1168bdc23578e3c",
+    "response_sha256": "277c9e8814fcf3c37101e92a11ac7e45781504cede5bac08188827c2b5d9285c"
+  }
+}

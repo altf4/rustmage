@@ -233,6 +233,9 @@ impl Game {
             unreachable!("activated packet");
         };
         let source = packet.source.expect("activated packet source");
+        if !self.packet_boast_available(packet, ability, source) {
+            return false;
+        }
         let mut proposal =
             self.payment_announcement(packet.clone(), counter_payment.clone(), None, None);
         if let Some(base) = source.card.activation(ability).loyalty_target_value_base() {

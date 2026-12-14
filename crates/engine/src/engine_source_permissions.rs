@@ -501,7 +501,7 @@ impl Game {
                                 SourcePlayKind::GraveyardOrOutsidePermanent
                                     | SourcePlayKind::FilteredGraveyardPlay
                             ) && face == CastFace::Normal
-                                && !ability_world::CharacteristicWorld::graveyard_entry_prohibited(
+                                && !ability_world::CharacteristicWorld::direct_entry_prohibited(
                                     self, card,
                                 )
                                 && sorcery

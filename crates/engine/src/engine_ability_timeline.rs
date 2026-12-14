@@ -118,6 +118,7 @@ impl Card {
                             | StaticAbilityFragment::ControlledCreatureSubtype { .. }
                             | StaticAbilityFragment::ControlledCreatureWithCounterSubtype { .. }
                             | StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones
+                            | StaticAbilityFragment::AllCreatureSubtypesAcrossZones
                             | StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_)
                             | StaticAbilityFragment::AttachedAllCreatureTypes
                             | StaticAbilityFragment::SourceTappedCreatureTypes(_) | StaticAbilityFragment::SourceControllerTurnCreatureTypes(_)
@@ -147,6 +148,7 @@ impl Card {
                             | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
                             | StaticAbilityFragment::ControlledTappedKeywords { .. } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
                             | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
+                            | StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
                             | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                             | StaticAbilityFragment::SourceMaxSpeedActivation(..)
                             | StaticAbilityFragment::SourceEntryModeActivation { .. }
@@ -173,6 +175,8 @@ impl Card {
                             | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
                             | StaticAbilityFragment::AttachmentKeywords(..)
                             | StaticAbilityFragment::AttachmentConditionalBonus { .. }
+                            | StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
+                            | StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
                             | StaticAbilityFragment::AttachmentEntryTurnKeywords(..)
                             | StaticAbilityFragment::AttachmentAttackingKeywords(..)
                             | StaticAbilityFragment::AdditionalTriggers {
@@ -210,6 +214,7 @@ impl Card {
                             | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                             | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
                             | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
+                            | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
                             | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                             | StaticAbilityFragment::CounterKeyword(..)
                             | StaticAbilityFragment::CounterKeywordOther(..)

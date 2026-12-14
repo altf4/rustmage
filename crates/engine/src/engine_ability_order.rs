@@ -4,6 +4,25 @@ use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum SubtypeProtection {
+    Any(&'static str),
+    Creature(&'static str),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl SubtypeProtection {
+    pub(super) fn from_fragment(fragment: &crate::cards::StaticAbilityFragment) -> Option<Self> {
+        use crate::cards::StaticAbilityFragment as Fragment;
+        match *fragment {
+            Fragment::ProtectionFromSubtype(subtype) => Some(Self::Any(subtype)),
+            Fragment::ProtectionFromCreatureSubtype(subtype) => Some(Self::Creature(subtype)),
+            _ => None,
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum GrantedAbilityKind {
     ActivatedTemplate(u16),
     TriggeredTemplate(u16),
@@ -11,8 +30,10 @@ pub(super) enum GrantedAbilityKind {
     LinkedExileActivations,
     PlaneswalkerAttackLimit,
     EquippedCreatureDeathMultiplier,
+    EquippedCreatureBonus,
+    UntappedSelfKeywords(Keywords),
     LookAtLibraryTop,
-    ProtectionFromSubtype(&'static str),
+    ProtectionFromSubtype(SubtypeProtection),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -143,6 +164,12 @@ pub(super) enum LayerSixAction {
     SelfGrantedMana {
         acquisition: u64,
         mana: GrantedManaAbility,
+        activation: Option<GrantedAbilityKey>,
+    },
+    AcquiredStaticKeywords {
+        source: CardId,
+        acquisition: GrantedAbilityKey,
+        keywords: Keywords,
     },
     RemoveAndGrant(Vec<LayerSixGrant>),
     /// CR305.7 removes rules-text/copiable abilities, but not grants from other effects.
@@ -328,10 +355,18 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 continue;
             }
             let acquired = match effect.action {
-                LayerSixAction::SelfGrantedMana { acquisition, mana } => {
-                    Some((mana.source.card, acquisition))
-                }
+                LayerSixAction::SelfGrantedMana {
+                    acquisition, mana, ..
+                } => Some((mana.source.card, acquisition)),
                 LayerSixAction::SelfGrantedKeywords {
+                    source,
+                    acquisition,
+                    ..
+                } => Some((source, acquisition)),
+                _ => None,
+            };
+            let static_grant = match effect.action {
+                LayerSixAction::AcquiredStaticKeywords {
                     source,
                     acquisition,
                     ..
@@ -341,6 +376,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             let Some(source) = effect
                 .provider
                 .or_else(|| acquired.map(|(source, _)| source))
+                .or_else(|| static_grant.map(|(source, _)| source))
             else {
                 continue;
             };
@@ -352,12 +388,20 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                     && other.recipients.contains(&source)
                     && match other.action {
                         LayerSixAction::Remove | LayerSixAction::RemoveAndGrant(_) => true,
-                        LayerSixAction::RemovePrintedAndGrant(_) => acquired.is_none(),
+                        LayerSixAction::RemovePrintedAndGrant(_) => {
+                            acquired.is_none() && static_grant.is_none()
+                        }
                         LayerSixAction::GrantSelf(timestamp) => {
                             acquired.is_some_and(|(_, acquisition)| timestamp == acquisition)
                         }
                         _ => false,
                     };
+                let gains_static_ability = static_grant.is_some_and(|(source, grant)| {
+                    other
+                        .grants()
+                        .iter()
+                        .any(|row| row.recipient == source && row.abilities.contains(&grant))
+                });
                 let donor_dependency = match &effect.action {
                     LayerSixAction::InheritActivations {
                         donors: observed,
@@ -376,7 +420,8 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                             &objects[row.recipient as usize],
                         )
                 });
-                if source_dependency || donor_dependency || toxic_dependency {
+                if source_dependency || gains_static_ability || donor_dependency || toxic_dependency
+                {
                     dependencies[i].push(j);
                 }
             }
@@ -384,6 +429,20 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         let next = next_effect(&pending, &dependencies, &times);
         let effect = &effects[next];
         pending[next] = false;
+        if let LayerSixAction::AcquiredStaticKeywords {
+            source,
+            acquisition,
+            keywords,
+        } = effect.action
+        {
+            if objects[source as usize].grants.contains(&acquisition) {
+                started[next] = true;
+                for &recipient in &effect.recipients {
+                    objects[recipient as usize].grant_keywords(keywords);
+                }
+            }
+            continue;
+        }
         started[next] = true;
         if let LayerSixAction::InheritActivations {
             line,
@@ -471,13 +530,20 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             }
             continue;
         }
-        if let LayerSixAction::SelfGrantedMana { acquisition, mana } = effect.action {
+        if let LayerSixAction::SelfGrantedMana {
+            acquisition,
+            mana,
+            activation,
+        } = effect.action
+        {
             if objects[mana.source.card as usize]
                 .self_grants
                 .contains(&acquisition)
             {
                 for &recipient in &effect.recipients {
-                    objects[recipient as usize].mana.push(mana);
+                    let object = &mut objects[recipient as usize];
+                    object.mana.push(mana);
+                    object.grants.extend(activation);
                 }
             }
             continue;
@@ -504,6 +570,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                 | LayerSixAction::RemoveKeywordsAndGrant { .. }
                 | LayerSixAction::InheritActivations { .. }
                 | LayerSixAction::SelfGrantedMana { .. }
+                | LayerSixAction::AcquiredStaticKeywords { .. }
                 | LayerSixAction::SelfGrantedKeywords { .. } => unreachable!(),
                 LayerSixAction::RemoveSubtypeMana => {
                     object.mana.retain(|ability| !ability.subtype_derived);

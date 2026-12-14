@@ -196,41 +196,55 @@ impl CardRules {
                             "Celebration grant needs a battlefield activation slot"
                         );
                     }
-                    StaticAbilityFragment::OtherControlledSubtypeTapManaActivation {
+                    grant @ (StaticAbilityFragment::OtherControlledSubtypeTapManaActivation {
                         ability,
                         ..
-                    } => {
+                    }
+                    | StaticAbilityFragment::ControlledSubtypeActivation {
+                        ability, ..
+                    }) => {
                         assert!(matches!(
                             self.static_groups[group].first_layer,
                             AbilityLayer::Ability
                         ));
                         assert!((ability as usize) < self.activated.len());
                         let rules = &self.activated[ability as usize];
-                        let cost = rules.cost;
                         assert!(
-                            matches!(rules.origin, ActivationOrigin::Battlefield)
-                                && matches!(rules.guard, ActivationGuard::Always)
-                                && cost.tap
-                                && !cost.sacrifice
-                                && !cost.discard
-                                && !cost.exile_self
-                                && cost.additional.is_none()
-                                && cost.remove.is_none()
-                                && cost.loyalty.is_none()
-                                && !rules.exhaust
-                                && !rules.once_per_turn
-                                && !rules.sorcery
-                                && !rules.cycling
-                                && matches!(rules.program, [Instruction::AddMana(_)])
-                                && matches!(
-                                    rules.targets,
-                                    TargetPlan::Single(TargetSpec {
-                                        rule: TargetRule::None,
-                                        ..
-                                    })
-                                ),
-                            "controlled subtype grant needs an unconditional tap mana ability"
+                            matches!(rules.origin, ActivationOrigin::Battlefield),
+                            "controlled subtype grants need a battlefield activation slot"
                         );
+                        let untargeted = matches!(
+                            rules.targets,
+                            TargetPlan::Single(TargetSpec {
+                                rule: TargetRule::None,
+                                ..
+                            })
+                        );
+                        let cost = rules.cost;
+                        if matches!(
+                            grant,
+                            StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
+                        ) || untargeted
+                            && cost.loyalty.is_none()
+                            && matches!(rules.program, [Instruction::AddMana(_)])
+                        {
+                            assert!(
+                                matches!(rules.guard, ActivationGuard::Always)
+                                    && cost.tap
+                                    && !cost.discard
+                                    && !cost.exile_self
+                                    && cost.additional.is_none()
+                                    && cost.remove.is_none()
+                                    && cost.loyalty.is_none()
+                                    && !rules.exhaust
+                                    && !rules.once_per_turn
+                                    && !rules.sorcery
+                                    && !rules.cycling
+                                    && matches!(rules.program, [Instruction::AddMana(_)])
+                                    && untargeted,
+                                "controlled subtype mana grants need an unconditional tap mana ability"
+                            );
+                        }
                     }
                     grant @ (StaticAbilityFragment::ControlledArtifactFood(ability)
                     | StaticAbilityFragment::OtherCreaturesFood(ability)
@@ -280,7 +294,6 @@ impl CardRules {
                     }
                     StaticAbilityFragment::ControlledCreatureActivation(ability)
                     | StaticAbilityFragment::ControlledLandActivation(ability)
-                    | StaticAbilityFragment::ControlledSubtypeActivation { ability, .. }
                     | StaticAbilityFragment::ControlledNontokenCreatureActivation(ability)
                     | StaticAbilityFragment::ControlledFaceDownCreatureActivation(ability) => {
                         assert!(matches!(
@@ -495,6 +508,9 @@ pub const fn object(kinds: u8) -> TargetRule {
 pub struct CardExtras {
     /// Printed total toxic value before copy exceptions and continuous effects.
     pub toxic: u32,
+    pub snow: bool,
+    /// Snow symbols in the cost of each listed printed activation.
+    pub activation_snow_costs: &'static [(u16, u8)],
     /// Explicit source-audited absence/presence of rules abilities, including outside the battlefield.
     pub has_rules_abilities: Option<bool>,
     pub transforming_double_face: bool,
@@ -505,6 +521,8 @@ pub struct CardExtras {
     pub bound_face: Option<DayNight>,
     /// If the game has no designation, it becomes day as this permanent enters.
     pub establishes_day_as_enters: bool,
+    /// Create this command-zone emblem as the permanent enters.
+    pub linked_exile_emblem_as_enters: Option<Card>,
     pub dungeon_rooms: &'static [DungeonRoom],
     pub room: Option<&'static RoomSpec>,
     /// Static ability lines that apply only while this exact source is solved.
@@ -541,6 +559,8 @@ pub struct CardExtras {
     pub attachment_activation_exile_costs: &'static [u16],
     /// Attachment-granted templates that sacrifice their exact grantor as a cost.
     pub attachment_activation_sacrifice_costs: &'static [u16],
+    /// Granted activations that unattach this Equipment from their source as a cost.
+    pub attachment_activation_unattach_costs: &'static [u16],
     pub named_activation_lock: bool,
     pub zone_replacement: Option<ZoneReplacementRule>,
     pub opening_hand_battlefield: bool,
@@ -594,6 +614,8 @@ pub struct CardExtras {
     pub role: Option<RoleKind>,
     pub plot_cost: Option<ManaCost>,
     pub foretell_cost: Option<ManaCost>,
+    /// Number of X symbols in the intrinsic foretell alternative.
+    pub foretell_x_symbols: u8,
     pub adventure_identity: Option<&'static str>,
     pub adventure_spell: Option<Card>,
     pub adventure_parent: Option<Card>,
@@ -668,6 +690,8 @@ pub struct CardExtras {
     /// Added to the spell's total cost for every target beyond the first.
     pub additional_target_mana: Option<ManaCost>,
     pub behold_cast: Option<BeholdCastSpec>,
+    /// Reveal an eligible card from the caster's hand or increase the spell's cost.
+    pub reveal_hand_subtype_or_pay: Option<RevealHandSubtypeCost>,
     pub cast_timing_grants: &'static [CastFilter],
     pub cast_timing_requires_opponent_spell: bool,
     pub self_cast_timing: Option<SelfCastTiming>,
@@ -684,6 +708,7 @@ pub struct CardExtras {
     pub mana_alternative_replaces_additional: bool,
     /// Alternative mana cost of the source's own graveyard permission.
     pub self_graveyard_alternative_mana: Option<ManaCost>,
+    pub guarded_graveyard_alternative: Option<GuardedGraveyardAlternative>,
     /// Mandatory alternative to the printed nonmana additional cost, independent of the spell's mana base.
     pub additional_mana_alternative: Option<ManaCost>,
     /// Legacy reminder-text activation replaced by rules-derived basic-land mana.
@@ -703,7 +728,7 @@ pub struct CardExtras {
     pub uncounterable: bool,
     /// This Aura may enchant an artifact or a non-Aura enchantment.
     pub aura_artifact_or_non_aura_enchantment: bool,
-    /// Additional live subtype accepted by this Aura’s ordinary kind union.
+    /// Live subtype accepted in addition to the listed kinds, or alone when the kind mask is zero.
     pub aura_kind_or_subtype: Option<&'static str>,
     /// This Aura can enchant only an object that is currently legendary.
     pub enchant_legendary: bool,
@@ -716,6 +741,8 @@ pub struct CardExtras {
 impl CardExtras {
     pub const EMPTY: Self = Self {
         toxic: 0,
+        snow: false,
+        activation_snow_costs: &[],
         has_rules_abilities: None,
         transforming_double_face: false,
         disturb_cost: None,
@@ -723,6 +750,7 @@ impl CardExtras {
         as_transform: None,
         bound_face: None,
         establishes_day_as_enters: false,
+        linked_exile_emblem_as_enters: None,
         dungeon_rooms: &[],
         room: None,
         solved_static_groups: &[],
@@ -746,6 +774,7 @@ impl CardExtras {
         self_granted_activation_templates: &[],
         attachment_activation_exile_costs: &[],
         attachment_activation_sacrifice_costs: &[],
+        attachment_activation_unattach_costs: &[],
         zone_replacement: None,
         opening_hand_battlefield: false,
         power_up_abilities: &[],
@@ -790,6 +819,7 @@ impl CardExtras {
         role: None,
         plot_cost: None,
         foretell_cost: None,
+        foretell_x_symbols: 0,
         adventure_identity: None,
         adventure_spell: None,
         adventure_parent: None,
@@ -852,6 +882,7 @@ impl CardExtras {
         off_turn_spell_surcharge: 0,
         additional_target_mana: None,
         behold_cast: None,
+        reveal_hand_subtype_or_pay: None,
         cast_timing_grants: &[],
         cast_timing_requires_opponent_spell: false,
         self_cast_timing: None,
@@ -864,6 +895,7 @@ impl CardExtras {
         cost_alternative_guard: None,
         mana_alternative_replaces_additional: false,
         self_graveyard_alternative_mana: None,
+        guarded_graveyard_alternative: None,
         additional_mana_alternative: None,
         legacy_subtype_mana_activation: None,
         kicked_targets: None,

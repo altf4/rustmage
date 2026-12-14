@@ -106,6 +106,17 @@ pub struct DamageDoublerView {
     pub controller: Player,
     pub recipient: Player,
 }
+/// A resolution-created replacement whose fixed recipient can change controller.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct CreatureDamageRedirectionView {
+    pub id: u64,
+    pub source: ObjectRef,
+    pub source_card: Card,
+    /// Protects this player's current creatures and expires as their next turn starts.
+    pub controller: Player,
+    pub recipient: ObjectRef,
+}
 /// A resolved noncombat damage increase, independent of its original source.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -236,6 +247,8 @@ pub struct ReplacementChoiceView {
     pub damage: Option<DamageEvent>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub resolved_damage_effects: Vec<DamageDoublerView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub creature_damage_redirections: Vec<CreatureDamageRedirectionView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -705,6 +718,7 @@ enum DamageReplacementId {
 enum DamageReplacement {
     Printed(ReplacementEffectView),
     Resolved(DamageDoublerView),
+    Redirect(CreatureDamageRedirectionView),
     Increase(NoncombatDamageIncreaseView),
     IncreaseToPlayerOrBattle(PlayerOrBattleDamageIncreaseView),
 }
@@ -714,6 +728,7 @@ impl DamageReplacement {
         match self {
             Self::Printed(effect) => DamageReplacementId::Printed(effect.source, effect.ability),
             Self::Resolved(effect) => DamageReplacementId::Resolved(effect.id),
+            Self::Redirect(effect) => DamageReplacementId::Resolved(effect.id),
             Self::Increase(effect) => DamageReplacementId::Resolved(effect.id),
             Self::IncreaseToPlayerOrBattle(effect) => DamageReplacementId::Resolved(effect.id),
         }
@@ -962,8 +977,8 @@ impl ReplacementState {
                     } => {
                         events.len() * std::mem::size_of::<DamageEvent>()
                             + results.gains.len() * std::mem::size_of::<LifeTriggerView>()
-                            + results.excess_noncombat_recipients.len()
-                                * std::mem::size_of::<ObjectRef>()
+                            + results.excess_recipients.len()
+                                * std::mem::size_of::<ExcessDamageRecipient>()
                             + prevention_trigger_bytes(prevention_triggers)
                     }
                     Work::Proliferate(b) => b.used.len() * std::mem::size_of::<(ObjectRef, u16)>(),
@@ -1205,12 +1220,15 @@ fn modify_counter(spec: ReplacementSpec, p: &mut CounterPlacement) {
             (None, factor, 0)
         }
         ReplacementSpec::DoubleCountersPlacedByController { .. } => (None, 2, 0),
+        ReplacementSpec::HalveCountersPlacedByOpponents => (None, 1, 0),
         _ => unreachable!(),
     };
     let mut result = Counters::default();
     for k in CounterKind::ALL {
         let n = p.amount.get(k);
-        let n = if n > 0 && kind.is_none_or(|only| only == k) {
+        let n = if spec == ReplacementSpec::HalveCountersPlacedByOpponents {
+            n / 2
+        } else if n > 0 && kind.is_none_or(|only| only == k) {
             n.checked_mul(u64::from(factor))
                 .and_then(|n| n.checked_add(u64::from(add)))
                 .capacity("replacement counter quantity exhausted")
@@ -1232,9 +1250,7 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
     let mut out = Vec::new();
     for id in world.static_source_candidates() {
         let provider = world.object(id);
-        if provider.zone != Zone::Battlefield
-            || (provider.controller != p.controller && provider.controller != p.placed_by)
-        {
+        if provider.zone != Zone::Battlefield {
             continue;
         }
         let reference = world.reference(id);
@@ -1245,6 +1261,9 @@ pub(super) fn counter_replacements<W: super::ability_world::CharacteristicWorld 
                     provider.controller == p.placed_by
                         && p.amount.has_any()
                         && world.value(condition, id) != 0
+                }
+                ReplacementSpec::HalveCountersPlacedByOpponents => {
+                    provider.controller != p.placed_by && p.amount.has_any()
                 }
                 _ => provider.controller == p.controller && counter_applies(spec, p),
             };
@@ -1424,6 +1443,7 @@ fn modified_player_counters(spec: ReplacementSpec, amount: u64) -> u64 {
     let (factor, add) = match spec {
         ReplacementSpec::PlayerCounters { factor, add, .. } => (factor, add),
         ReplacementSpec::DoubleCountersPlacedByController { .. } => (2, 0),
+        ReplacementSpec::HalveCountersPlacedByOpponents => return amount / 2,
         _ => unreachable!(),
     };
     amount
@@ -1535,6 +1555,9 @@ impl Game {
                     ReplacementSpec::DoubleCountersPlacedByController { condition } => {
                         object.controller == placed_by
                             && ability_world::CharacteristicWorld::value(&world, condition, id) != 0
+                    }
+                    ReplacementSpec::HalveCountersPlacedByOpponents => {
+                        object.controller != placed_by
                     }
                     ReplacementSpec::FirstPoisonCountersToController => {
                         player == object.controller
@@ -1724,6 +1747,25 @@ impl Game {
             source_card: source.card,
             controller: item.controller,
         });
+    }
+
+    pub(super) fn redirect_damage_to_remembered_permanent(&mut self, item: &SpellView) {
+        let Some(recipient) = self.live_remembered_permanents().next() else {
+            return;
+        };
+        let source = item.source.expect("resolved damage replacement source");
+        let roles = self.state.roles.get_or_insert_default();
+        let id = roles.next_acquisition();
+        roles
+            .creature_damage_redirections
+            .get_or_insert_default()
+            .push(CreatureDamageRedirectionView {
+                id,
+                source: source.object,
+                source_card: source.card,
+                controller: item.controller,
+                recipient,
+            });
     }
 
     pub(super) fn double_damage_to_damaged_player_until_next_turn(&mut self, item: &SpellView) {
@@ -2006,6 +2048,12 @@ impl Game {
                         event.source.facts.spell
                             && self.damage_recipient_controller(event) != object.controller
                     }
+                    ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount) => {
+                        amount != 0
+                            && event.source.controller != object.controller
+                            && self.damage_recipient_controller(event) == object.controller
+                            && self.damage_prevention_allowed(event)
+                    }
                     ReplacementSpec::PreventSpellDamageToYouOrOtherPermanent => {
                         event.source.facts.spell
                             && self.damage_prevention_allowed(event)
@@ -2043,6 +2091,26 @@ impl Game {
             }
         }
         if let Some(roles) = &self.state.roles {
+            if let Some(redirections) = &roles.creature_damage_redirections
+                && let Target::Card(target) = event.target
+                && self.on_battlefield(target)
+                && self.is_creature(target)
+            {
+                let controller = self.state.objects[target as usize].controller;
+                out.extend(
+                    redirections
+                        .iter()
+                        .copied()
+                        .filter(|effect| {
+                            effect.controller == controller
+                                && target != effect.recipient.card
+                                && self.object_ref(effect.recipient.card) == effect.recipient
+                                && self.can_receive_damage(effect.recipient.card)
+                                && !used.contains(&DamageReplacementId::Resolved(effect.id))
+                        })
+                        .map(DamageReplacement::Redirect),
+                );
+            }
             if !roles.damage_doublers.is_empty() {
                 let recipient = self.damage_recipient_controller(event);
                 out.extend(roles.damage_doublers.iter().copied().filter_map(|effect| {
@@ -2260,9 +2328,12 @@ impl Game {
             {
                 add(DamagePreventionKind::ProtectionInstantSorcery);
             }
-            if ability_world::CharacteristicWorld::protected_from_subtype(self, id, |subtype| {
-                event.source.facts.has_subtype(subtype)
-            }) {
+            if ability_world::CharacteristicWorld::protected_from_source_subtype(
+                self,
+                id,
+                || event.source.facts.kinds & 1 != 0,
+                |subtype| event.source.facts.has_subtype(subtype),
+            ) {
                 add(DamagePreventionKind::ProtectionSubtype);
             }
             let protected_colors = keywords.protection_colors() & event.source.facts.colors;
@@ -2403,6 +2474,9 @@ impl Game {
                     &mut batch.prevention_triggers,
                 );
             }
+            ReplacementSpec::PreventOpposingDamageToControllerOrPermanent(amount) => {
+                event.amount = (event.amount - i128::from(amount)).max(0);
+            }
             ReplacementSpec::PreventOtherCreatureNoncombatDamage
             | ReplacementSpec::PreventSpellDamageToYouOrOtherPermanent
             | ReplacementSpec::PreventDamageToOtherAttackingSubtype(_)
@@ -2513,6 +2587,9 @@ impl Game {
         match choice {
             DamageReplacement::Printed(effect) => self.modify_damage(effect, batch),
             DamageReplacement::Resolved(_) => Self::double_damage(&mut batch.events[batch.next]),
+            DamageReplacement::Redirect(effect) => {
+                batch.events[batch.next].target = Target::Card(effect.recipient.card)
+            }
             DamageReplacement::Increase(effect) => {
                 Self::add_damage(&mut batch.events[batch.next], u64::from(effect.amount));
             }
@@ -5729,6 +5806,7 @@ impl Game {
                 resolved_permanent_counter_effects: Vec::new(),
                 self_counter_effects: Vec::new(),
                 resolved_damage_effects: Vec::new(),
+                creature_damage_redirections: Vec::new(),
                 noncombat_damage_increases: Vec::new(),
                 player_or_battle_damage_increases: Vec::new(),
                 kind: "Proliferate",
@@ -5755,12 +5833,16 @@ impl Game {
                 let choosing_replacement = damage_event_order.is_empty();
                 let mut effects = Vec::new();
                 let mut resolved_damage_effects = Vec::new();
+                let mut creature_damage_redirections = Vec::new();
                 let mut noncombat_damage_increases = Vec::new();
                 let mut player_or_battle_damage_increases = Vec::new();
                 if choosing_replacement {
                     for choice in self.damage_replacements(&batch.events[batch.next], &batch.used) {
                         match choice {
                             DamageReplacement::Printed(effect) => effects.push(effect),
+                            DamageReplacement::Redirect(effect) => {
+                                creature_damage_redirections.push(effect)
+                            }
                             DamageReplacement::Resolved(effect) => {
                                 resolved_damage_effects.push(effect)
                             }
@@ -5792,6 +5874,7 @@ impl Game {
                     role_attachments: Vec::new(),
                     effects,
                     resolved_damage_effects,
+                    creature_damage_redirections,
                     noncombat_damage_increases,
                     player_or_battle_damage_increases,
                     damage: choosing_replacement.then_some(batch.events[batch.next]),
@@ -5812,6 +5895,7 @@ impl Game {
                 let (player, kind) = current_player_counter(batch, self.state.active).unwrap();
                 Some(ReplacementChoiceView {
                     resolved_damage_effects: Vec::new(),
+                    creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
                     player_or_battle_damage_increases: Vec::new(),
                     resolved_counter_effects: Vec::new(),
@@ -5902,6 +5986,7 @@ impl Game {
                     resolved_token_effects: Vec::new(),
                     resolved_permanent_counter_effects,
                     resolved_damage_effects: Vec::new(),
+                    creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
                     player_or_battle_damage_increases: Vec::new(),
                     damage: None,
@@ -5937,6 +6022,7 @@ impl Game {
                     resolved_permanent_counter_effects: Vec::new(),
                     self_counter_effects: Vec::new(),
                     resolved_damage_effects: Vec::new(),
+                    creature_damage_redirections: Vec::new(),
                     noncombat_damage_increases: Vec::new(),
                     player_or_battle_damage_increases: Vec::new(),
                     damage: None,

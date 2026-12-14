@@ -172,6 +172,7 @@ pub struct GrantedSubtypes {
     added_basic_lands: u8,
     added_cave: bool,
     added_vehicle: bool,
+    added_aura: bool,
     effective_basic_lands: Option<u8>,
     suppress_printed_land: bool,
     suppress_printed_equipment: bool,
@@ -183,6 +184,14 @@ pub struct GrantedSubtypes {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl GrantedSubtypes {
+    pub(super) fn aura_only() -> Self {
+        Self {
+            added_aura: true,
+            added: SUPPRESS_PRINTED,
+            creature_types: Some(&[]),
+            ..Self::default()
+        }
+    }
     pub(super) fn food_only() -> Self {
         Self::only_artifact_subtype(ADDED_FOOD)
     }
@@ -198,6 +207,7 @@ impl GrantedSubtypes {
             added_basic_lands: 0,
             added_cave: false,
             added_vehicle: false,
+            added_aura: false,
             effective_basic_lands: None,
             suppress_printed_land: false,
             suppress_printed_equipment: false,
@@ -224,7 +234,8 @@ impl GrantedSubtypes {
         {
             return false;
         }
-        (self.added_cave && subtype == "Cave")
+        (self.added_aura && subtype == "Aura")
+            || (self.added_cave && subtype == "Cave")
             || (self.added_vehicle && subtype == "Vehicle")
             || self.basic_land.is_some_and(|kind| kind.name() == subtype)
             || (self.added_basic_lands != 0
@@ -435,13 +446,15 @@ impl Serialize for GrantedSubtypes {
             bits: u32,
             cave: bool,
             vehicle: bool,
+            aura: bool,
         }
         impl Serialize for Added {
             fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
                 let mut out = serializer.serialize_seq(Some(
                     self.bits.count_ones() as usize
                         + usize::from(self.cave)
-                        + usize::from(self.vehicle),
+                        + usize::from(self.vehicle)
+                        + usize::from(self.aura),
                 ))?;
                 for (i, subtype) in JOB_TYPES.iter().enumerate() {
                     if self.bits & (1 << i) != 0 {
@@ -464,6 +477,9 @@ impl Serialize for GrantedSubtypes {
                     if self.bits & bit != 0 {
                         out.serialize_element(subtype)?;
                     }
+                }
+                if self.aura {
+                    out.serialize_element("Aura")?;
                 }
                 if self.cave {
                     out.serialize_element("Cave")?;
@@ -495,6 +511,7 @@ impl Serialize for GrantedSubtypes {
                 bits: self.added & ADDED_MASK,
                 cave: self.added_cave,
                 vehicle: self.added_vehicle,
+                aura: self.added_aura,
             },
         )?;
         out.serialize_field("creature_types", &self.creature_types)?;
@@ -855,19 +872,38 @@ pub(super) fn spell_subtypes<W: super::ability_world::CharacteristicWorld + ?Siz
     mut subtypes: GrantedSubtypes,
 ) -> GrantedSubtypes {
     if definition.is_creature() {
-        add_chosen_creature_subtypes(world, controller, &mut subtypes);
+        add_cross_zone_creature_subtypes(world, controller, &mut subtypes);
     }
     subtypes
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn add_chosen_creature_subtypes<W: super::ability_world::CharacteristicWorld + ?Sized>(
+fn add_cross_zone_creature_subtypes<W: super::ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
     mask: &mut GrantedSubtypes,
 ) {
-    // All providers need a choice. Inspect the sparse choices instead of all
-    // static sources for each card in a private search or look.
+    // Layer-four providers have a timestamp even without an entry choice.
+    // Inspect only those sparse records when looking through a hidden zone.
+    if world.roles().is_some_and(|roles| {
+        roles.ability_timestamps.iter().any(|row| {
+            let source = row.source.card;
+            let permanent = world.object(source);
+            permanent.zone == Zone::Battlefield
+                && permanent.controller == player
+                && world.reference(source) == row.source
+                && permanent.card.static_ability_groups().iter().any(|group| {
+                    group.fragments.iter().any(|fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::AllCreatureSubtypesAcrossZones
+                        )
+                    }) && entry_modes::group_enabled(world, row.source, group)
+                })
+        })
+    }) {
+        mask.set_flag(ALL_CREATURE_TYPES, true);
+    }
     for row in world.entry_values() {
         let EntryChoiceValue::CreatureType(typ) = row.value else {
             continue;
@@ -890,6 +926,36 @@ fn add_chosen_creature_subtypes<W: super::ability_world::CharacteristicWorld + ?
             // Layer-six ability removal follows this type-changing effect.
             mask.additional_creature_types.insert(typ);
         }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
+    /// Subtypes of the chosen face, including copiable exceptions and current spell grants.
+    pub(super) fn proposed_spell_has_subtype(
+        &self,
+        player: Player,
+        object: ObjectRef,
+        face: Card,
+        subtype: &str,
+    ) -> bool {
+        let mut types = GrantedSubtypes::default();
+        let kinds = if let Some(mut recipe) = self.copy_recipe(object) {
+            recipe.definition = face;
+            types.apply_copy_subtypes(Some(recipe));
+            let kinds = recipe.kinds();
+            if kinds & CREATURE_OR_KINDRED != 0 && recipe.has_copied_changeling() {
+                types.set_flag(ALL_CREATURE_TYPES, true);
+            }
+            kinds
+        } else {
+            face.kind_mask()
+        };
+        types.card_types = Some(kinds);
+        if kinds & 1 != 0 {
+            add_cross_zone_creature_subtypes(self, player, &mut types);
+        }
+        types.has(face, subtype)
     }
 }
 
@@ -941,14 +1007,14 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
     if target.zone != Zone::Battlefield {
         let player = match target.zone {
             Zone::Stack => Some(target.controller),
-            Zone::Outside => None,
+            Zone::Outside | Zone::PhasedOut => None,
             _ => target.is_card().then_some(target.owner),
         };
         if let Some(player) = player
-            && !world.entry_values().is_empty()
+            && (world.roles().is_some() || !world.entry_values().is_empty())
             && world.kinds(id) & 1 != 0
         {
-            add_chosen_creature_subtypes(world, player, &mut mask);
+            add_cross_zone_creature_subtypes(world, player, &mut mask);
         }
         return mask;
     }
@@ -1118,6 +1184,16 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                         } if world.counter_count(id, counter) != 0 => {
                             (CreatureSubtypeGrant::Named(subtype), None)
                         }
+                        StaticAbilityFragment::AllCreatureSubtypesAcrossZones => {
+                            let timestamp = source_time(origin).max(
+                                *dependency_time.get_or_insert_with(|| {
+                                    characteristic_layers::creature_addition_timestamp(world, id)
+                                        .unwrap_or(0)
+                                }),
+                            );
+                            changes.push((timestamp, characteristic_layers::SubtypeChange::All));
+                            continue;
+                        }
                         StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones => {
                             (CreatureSubtypeGrant::Chosen, None)
                         }
@@ -1204,6 +1280,9 @@ pub(super) fn in_world<W: super::ability_world::CharacteristicWorld + ?Sized>(
                 if kinds(id, target) & 2 != 0 {
                     mask.added_basic_lands |= 1 << kind.index();
                 }
+            }
+            characteristic_layers::SubtypeChange::AuraOnly => {
+                mask = GrantedSubtypes::aura_only();
             }
             characteristic_layers::SubtypeChange::FoodOnly => {
                 mask = GrantedSubtypes::food_only();
@@ -1934,6 +2013,9 @@ impl Game {
     }
 
     fn entry_subtypes(m: &entries::EntryMove, include_return_effect: bool) -> GrantedSubtypes {
+        if m.land_aura.is_some() {
+            return GrantedSubtypes::aura_only();
+        }
         if m.food_return.is_some() {
             return GrantedSubtypes::food_only();
         }

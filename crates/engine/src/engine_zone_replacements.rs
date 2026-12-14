@@ -99,6 +99,10 @@ pub enum ZoneReplacementKind {
     ExileLinked {
         source: ObjectRef,
     },
+    ExileWithCounter {
+        source: ObjectRef,
+        counter: CounterKind,
+    },
     Battlefield,
     Shuffle,
     Madness,
@@ -269,6 +273,7 @@ pub(super) struct FrozenRules {
     pub madness: bool,
     pub reflexive_exiles: Vec<(u16, ObjectView)>,
     pub linked_graveyard_exiles: Vec<LinkedGraveyardExile>,
+    pub countered_graveyard_exiles: Vec<(ObjectRef, CounterKind)>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -292,6 +297,7 @@ pub(super) enum ZoneMoveCompletion {
     Adventure(Player),
     LibraryBottom,
     LinkedGraveyardExile(LinkedGraveyardExile),
+    ExileWithCounter(CounterKind),
     Madness,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -880,6 +886,7 @@ impl Game {
         let mut exile_from_providers = false;
         let mut reflexive_exiles = Vec::new();
         let mut linked_graveyard_exiles = Vec::new();
+        let mut countered_graveyard_exiles = Vec::new();
         for &id in &self.state.static_sources {
             let source = &self.state.objects[id as usize];
             let Some(rule) = source.card.zone_replacement() else {
@@ -917,6 +924,12 @@ impl Game {
                     if opposing_creature && !before.is_token() =>
                 {
                     Some((source.controller, life))
+                }
+                ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(counter)
+                    if opposing_creature && is_card && !before.is_token() =>
+                {
+                    countered_graveyard_exiles.push((self.object_ref(id), counter));
+                    continue;
                 }
                 ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked
                     if matches_opponent_card() =>
@@ -956,6 +969,7 @@ impl Game {
             prevalidated_entry: false,
             reflexive_exiles,
             linked_graveyard_exiles,
+            countered_graveyard_exiles,
             shuffle_spell: false,
             bottom_spell: before.zone == Zone::Stack
                 && self.stack_graveyard_bottom(before.reference),
@@ -1017,6 +1031,7 @@ impl Game {
                     || rules.madness
                     || !rules.reflexive_exiles.is_empty()
                     || !rules.linked_graveyard_exiles.is_empty()
+                    || !rules.countered_graveyard_exiles.is_empty()
             })
             && {
                 let mut order = frozen
@@ -1135,7 +1150,7 @@ impl Game {
         if (requested == Zone::Exile && self.graveyard_exile_prohibited(before.id))
             || (requested == Zone::Battlefield
                 && !rules.prevalidated_entry
-                && self.graveyard_entry_prohibited(before.id))
+                && self.battlefield_entry_prohibited(before.id, before.kinds))
         {
             return Plan {
                 completion: None,
@@ -1225,6 +1240,9 @@ impl Game {
             choices.push(ZoneReplacementKind::ExileLinked {
                 source: replacement.source,
             });
+        }
+        for &(source, counter) in &rules.countered_graveyard_exiles {
+            choices.push(ZoneReplacementKind::ExileWithCounter { source, counter });
         }
         if requested == Zone::Graveyard && rules.shuffle_self {
             choices.push(ZoneReplacementKind::RevealShuffle);
@@ -1331,6 +1349,9 @@ impl Game {
                             .expect("frozen linked replacement source"),
                     ))
                 }
+                ZoneReplacementKind::ExileWithCounter { counter, .. } => {
+                    Some(ZoneMoveCompletion::ExileWithCounter(counter))
+                }
                 _ => None,
             },
             destination: match effect {
@@ -1354,7 +1375,8 @@ impl Game {
                 | ZoneReplacementKind::Exile
                 | ZoneReplacementKind::Madness
                 | ZoneReplacementKind::ExileReflexive { .. }
-                | ZoneReplacementKind::ExileLinked { .. } => Zone::Exile,
+                | ZoneReplacementKind::ExileLinked { .. }
+                | ZoneReplacementKind::ExileWithCounter { .. } => Zone::Exile,
                 ZoneReplacementKind::Battlefield => Zone::Battlefield,
                 ZoneReplacementKind::DestructionShield
                 | ZoneReplacementKind::DestructionHeal

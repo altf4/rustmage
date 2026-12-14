@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "487f07e6e9ec4668257bed0b762ace575a5ef155f45ad461a78d9e06fa922ffd",
+  "catalogue_version": "484a9c69363fe1404638aca60114273e7a93e75b95eca88837641d9cf6bf1d48",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8121,
-  "token_definitions": 323,
-  "emblem_definitions": 30,
+  "implemented_total": 8411,
+  "token_definitions": 334,
+  "emblem_definitions": 33,
   "adventure_definitions": 75,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -65150,6 +65150,2326 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/stx/witherbloom_campus.rs",
       "set": "stx"
+    },
+    {
+      "name": "Axgard Braggart",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/axgard_braggart.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Battershield Warrior",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/battershield_warrior.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Battlefield Raptor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/battlefield_raptor.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Beskir Shieldmate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/beskir_shieldmate.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Bound in Gold",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/bound_in_gold.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Clarion Spirit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/clarion_spirit.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Codespell Cleric",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/codespell_cleric.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Divine Gambit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/divine_gambit.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Doomskar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/doomskar.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Doomskar Oracle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/doomskar_oracle.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Giant Ox",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/giant_ox.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Glorious Protector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/glorious_protector.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Gods' Hall Guardian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/gods_hall_guardian.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Goldmaw Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/goldmaw_champion.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Halvar, God of Battle // Sword of the Realms",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/halvar_god_of_battle_sword_of_the_realms.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Invoke the Divine",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/invoke_the_divine.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Iron Verdict",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/iron_verdict.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Kaya's Onslaught",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/kaya_s_onslaught.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Master Skald",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/master_skald.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Rally the Ranks",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/rally_the_ranks.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Reidane, God of the Worthy // Valkmira, Protector's Shield",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/reidane_god_of_the_worthy_valkmira_protector_s_shield.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Resplendent Marshal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/resplendent_marshal.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Revitalize",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/revitalize.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Righteous Valkyrie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/righteous_valkyrie.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Rune of Sustenance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/rune_of_sustenance.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Runeforge Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/runeforge_champion.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Search for Glory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/search_for_glory.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Shepherd of the Cosmos",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/shepherd_of_the_cosmos.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Sigrid, God-Favored",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/sigrid_god_favored.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Spectral Steel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/spectral_steel.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Stalwart Valkyrie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/stalwart_valkyrie.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Starnheim Courser",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/starnheim_courser.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Starnheim Unleashed",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/starnheim_unleashed.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Story Seeker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/story_seeker.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Usher of the Fallen",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/usher_of_the_fallen.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Valkyrie's Sword",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/valkyrie_s_sword.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Valor of the Worthy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/valor_of_the_worthy.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Warhorn Blast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/warhorn_blast.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Wings of the Cosmos",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/wings_of_the_cosmos.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/alrund_god_of_the_cosmos_hakka_whispering_raven.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Alrund's Epiphany",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/alrund_s_epiphany.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Ascendant Spirit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/ascendant_spirit.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Augury Raven",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/augury_raven.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Avalanche Caller",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/avalanche_caller.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Behold the Multiverse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/behold_the_multiverse.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Berg Strider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/berg_strider.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Bind the Monster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/bind_the_monster.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Brinebarrow Intruder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/brinebarrow_intruder.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Cosima, God of the Voyage // The Omenkeel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/cosima_god_of_the_voyage_the_omenkeel.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Cosmos Charger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/cosmos_charger.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Cyclone Summoner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/cyclone_summoner.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Depart the Realm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/depart_the_realm.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Draugr Thought-Thief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/draugr_thought_thief.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Frost Augur",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/frost_augur.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Frostpeak Yeti",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/frostpeak_yeti.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Frostpyre Arcanist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/frostpyre_arcanist.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Giant's Amulet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/giant_s_amulet.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Glimpse the Cosmos",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/glimpse_the_cosmos.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Graven Lore",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/graven_lore.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Icebind Pillar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/icebind_pillar.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Icebreaker Kraken",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/icebreaker_kraken.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Inga Rune-Eyes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/inga_rune_eyes.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Karfell Harbinger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/karfell_harbinger.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Littjara Kinseekers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/littjara_kinseekers.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Mists of Littjara",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/mists_of_littjara.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Mistwalker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/mistwalker.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Mystic Reflection",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/mystic_reflection.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Orvar, the All-Form",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/orvar_the_all_form.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Pilfering Hawk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/pilfering_hawk.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Ravenform",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/ravenform.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Reflections of Littjara",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/reflections_of_littjara.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Run Ashore",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/run_ashore.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Rune of Flight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/rune_of_flight.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Saw It Coming",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/saw_it_coming.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Strategic Planning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/strategic_planning.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Undersea Invader",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/undersea_invader.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Blood on the Snow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/blood_on_the_snow.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Bloodsky Berserker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/bloodsky_berserker.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Burning-Rune Demon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/burning_rune_demon.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Crippling Fear",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/crippling_fear.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Deathknell Berserker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/deathknell_berserker.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Demonic Gifts",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/demonic_gifts.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Dogged Pursuit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/dogged_pursuit.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Draugr Necromancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/draugr_necromancer.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Draugr Recruiter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/draugr_recruiter.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Draugr's Helm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/draugr_s_helm.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Dread Rider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/dread_rider.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Dream Devourer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/dream_devourer.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Duskwielder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/duskwielder.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Egon, God of Death // Throne of Death",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/egon_god_of_death_throne_of_death.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Elderfang Disciple",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/elderfang_disciple.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Eradicator Valkyrie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/eradicator_valkyrie.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Feed the Serpent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/feed_the_serpent.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Grim Draugr",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/grim_draugr.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Hailstorm Valkyrie",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/hailstorm_valkyrie.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Haunting Voyage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/haunting_voyage.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Infernal Pet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/infernal_pet.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Jarl of the Forsaken",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/jarl_of_the_forsaken.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Karfell Kennel-Master",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/karfell_kennel_master.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Koma's Faithful",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/koma_s_faithful.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Poison the Cup",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/poison_the_cup.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Priest of the Haunted Edge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/priest_of_the_haunted_edge.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Raise the Draugr",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/raise_the_draugr.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Return Upon the Tide",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/return_upon_the_tide.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Rise of the Dread Marn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/rise_of_the_dread_marn.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Rune of Mortality",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/rune_of_mortality.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Skemfar Avenger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/skemfar_avenger.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Skemfar Shadowsage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/skemfar_shadowsage.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Skull Raid",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/skull_raid.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Tergrid, God of Fright // Tergrid's Lantern",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/tergrid_god_of_fright_tergrid_s_lantern.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Tergrid's Shadow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/tergrid_s_shadow.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Valki, God of Lies // Tibalt, Cosmic Impostor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/valki_god_of_lies_tibalt_cosmic_impostor.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Varragoth, Bloodsky Sire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/varragoth_bloodsky_sire.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Vengeful Reaper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/vengeful_reaper.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Village Rites",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/village_rites.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Weigh Down",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/weigh_down.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Withercrown",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/withercrown.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Arni Brokenbrow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/arni_brokenbrow.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Basalt Ravager",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/basalt_ravager.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Birgi, God of Storytelling // Harnfel, Horn of Bounty",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/birgi_god_of_storytelling_harnfel_horn_of_bounty.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Breakneck Berserker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/breakneck_berserker.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Calamity Bearer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/calamity_bearer.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Cinderheart Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/cinderheart_giant.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Craven Hulk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/craven_hulk.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Crush the Weak",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/crush_the_weak.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Demon Bolt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/demon_bolt.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Doomskar Titan",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/doomskar_titan.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Dragonkin Berserker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/dragonkin_berserker.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Dual Strike",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/dual_strike.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Dwarven Hammer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/dwarven_hammer.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Dwarven Reinforcements",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/dwarven_reinforcements.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Fearless Liberator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/fearless_liberator.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Fearless Pup",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/fearless_pup.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Frenzied Raider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/frenzied_raider.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Frost Bite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/frost_bite.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Goldspan Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/goldspan_dragon.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Hagi Mob",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/hagi_mob.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Immersturm Raider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/immersturm_raider.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Magda, Brazen Outlaw",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/magda_brazen_outlaw.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Open the Omenpaths",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/open_the_omenpaths.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Provoke the Trolls",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/provoke_the_trolls.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Quakebringer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/quakebringer.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Reckless Crew",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/reckless_crew.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Run Amok",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/run_amok.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Rune of Speed",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/rune_of_speed.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Shackles of Treachery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/shackles_of_treachery.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Smashing Success",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/smashing_success.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Squash",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/squash.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Tibalt's Trickery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/tibalt_s_trickery.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Toralf, God of Fury // Toralf's Hammer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/toralf_god_of_fury_toralf_s_hammer.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Tormentor's Helm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/tormentor_s_helm.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Tundra Fumarole",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/tundra_fumarole.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Tuskeri Firewalker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/tuskeri_firewalker.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Vault Robber",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/vault_robber.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Arachnoform",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/arachnoform.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Battle Mammoth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/battle_mammoth.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Blessing of Frost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/blessing_of_frost.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Blizzard Brawl",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/blizzard_brawl.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Boreal Outrider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/boreal_outrider.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Elderleaf Mentor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/elderleaf_mentor.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Elven Bow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/elven_bow.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Elvish Warmaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/elvish_warmaster.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Esika, God of the Tree // The Prismatic Bridge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/esika_god_of_the_tree_the_prismatic_bridge.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Esika's Chariot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/esika_s_chariot.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Glittering Frost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/glittering_frost.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Gnottvold Recluse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/gnottvold_recluse.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Grizzled Outrider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/grizzled_outrider.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Guardian Gladewalker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/guardian_gladewalker.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Horizon Seeker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/horizon_seeker.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Icehide Troll",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/icehide_troll.rs",
+      "set": "khm"
+    },
+    {
+      "name": "In Search of Greatness",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/in_search_of_greatness.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Jaspera Sentinel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/jaspera_sentinel.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Jorn, God of Winter // Kaldring, the Rimestaff",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/jorn_god_of_winter_kaldring_the_rimestaff.rs",
+      "set": "khm"
+    },
+    {
+      "name": "King Harald's Revenge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/king_harald_s_revenge.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Kolvori, God of Kinship // The Ringhart Crest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/kolvori_god_of_kinship_the_ringhart_crest.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Littjara Glade-Warden",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/littjara_glade_warden.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Mammoth Growth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/mammoth_growth.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Masked Vandal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/masked_vandal.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Old-Growth Troll",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/old_growth_troll.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Path to the World Tree",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/path_to_the_world_tree.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Ravenous Lindwurm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/ravenous_lindwurm.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Realmwalker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/realmwalker.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Rootless Yew",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/rootless_yew.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Roots of Wisdom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/roots_of_wisdom.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Rune of Might",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/rune_of_might.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Sarulf's Packmate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/sarulf_s_packmate.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Sculptor of Winter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/sculptor_of_winter.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Spirit of the Aldergard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/spirit_of_the_aldergard.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Struggle for Skemfar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/struggle_for_skemfar.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Toski, Bearer of Secrets",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/toski_bearer_of_secrets.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Tyvar Kell",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/tyvar_kell.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Vorinclex, Monstrous Raider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/vorinclex_monstrous_raider.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Aegar, the Freezing Flame",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/aegar_the_freezing_flame.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Arni Slays the Troll",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/arni_slays_the_troll.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Ascent of the Worthy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/ascent_of_the_worthy.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Battle for Bretagard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/battle_for_bretagard.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Battle of Frost and Fire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/battle_of_frost_and_fire.rs",
+      "set": "khm"
+    },
+    {
+      "name": "The Bears of Littjara",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/the_bears_of_littjara.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Binding the Old Gods",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/binding_the_old_gods.rs",
+      "set": "khm"
+    },
+    {
+      "name": "The Bloodsky Massacre",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/the_bloodsky_massacre.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Fall of the Impostor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/fall_of_the_impostor.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Firja, Judge of Valor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/firja_judge_of_valor.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Firja's Retribution",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/firja_s_retribution.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Forging the Tyrite Sword",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/forging_the_tyrite_sword.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Harald, King of Skemfar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/harald_king_of_skemfar.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Harald Unites the Elves",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/harald_unites_the_elves.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Invasion of the Giants",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/invasion_of_the_giants.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Kardur, Doomscourge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/kardur_doomscourge.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Kardur's Vicious Return",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/kardur_s_vicious_return.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Kaya the Inexorable",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/kaya_the_inexorable.rs",
+      "set": "khm"
+    },
+    {
+      "name": "King Narfi's Betrayal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/king_narfi_s_betrayal.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Koll, the Forgemaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/koll_the_forgemaster.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Koma, Cosmos Serpent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/koma_cosmos_serpent.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Maja, Bretagard Protector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/maja_bretagard_protector.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Moritte of the Frost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/moritte_of_the_frost.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Narfi, Betrayer King",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/narfi_betrayer_king.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Niko Aris",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/niko_aris.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Niko Defies Destiny",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/niko_defies_destiny.rs",
+      "set": "khm"
+    },
+    {
+      "name": "The Raven's Warning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/the_raven_s_warning.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Sarulf, Realm Eater",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/sarulf_realm_eater.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Showdown of the Skalds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/showdown_of_the_skalds.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Svella, Ice Shaper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/svella_ice_shaper.rs",
+      "set": "khm"
+    },
+    {
+      "name": "The Three Seasons",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/the_three_seasons.rs",
+      "set": "khm"
+    },
+    {
+      "name": "The Trickster-God's Heist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/the_trickster_god_s_heist.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Vega, the Watcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/vega_the_watcher.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Waking the Trolls",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/waking_the_trolls.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Bloodline Pretender",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/bloodline_pretender.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Colossal Plow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/colossal_plow.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Cosmos Elixir",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/cosmos_elixir.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Funeral Longboat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/funeral_longboat.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Maskwood Nexus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/maskwood_nexus.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Pyre of Heroes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/pyre_of_heroes.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Raiders' Karve",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/raiders_karve.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Raven Wings",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/raven_wings.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Replicating Ring",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/replicating_ring.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Runed Crown",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/runed_crown.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Scorn Effigy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/scorn_effigy.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Weathered Runestone",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/weathered_runestone.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Alpine Meadow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/alpine_meadow.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Arctic Treeline",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/arctic_treeline.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Axgard Armory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/axgard_armory.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Barkchannel Pathway // Tidechannel Pathway",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/barkchannel_pathway_tidechannel_pathway.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Blightstep Pathway // Searstep Pathway",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/blightstep_pathway_searstep_pathway.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Bretagard Stronghold",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/bretagard_stronghold.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Darkbore Pathway // Slitherbore Pathway",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/darkbore_pathway_slitherbore_pathway.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Faceless Haven",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/faceless_haven.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Gates of Istfell",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/gates_of_istfell.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Glacial Floodplain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/glacial_floodplain.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Gnottvold Slumbermound",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/gnottvold_slumbermound.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Great Hall of Starnheim",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/great_hall_of_starnheim.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Hengegate Pathway // Mistgate Pathway",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/hengegate_pathway_mistgate_pathway.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Highland Forest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/highland_forest.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Ice Tunnel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/ice_tunnel.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Immersturm Skullcairn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/immersturm_skullcairn.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Littjara Mirrorlake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/littjara_mirrorlake.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Port of Karfell",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/port_of_karfell.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Rimewood Falls",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/rimewood_falls.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Shimmerdrift Vale",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/shimmerdrift_vale.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Skemfar Elderhall",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/skemfar_elderhall.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Snowfield Sinkhole",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/snowfield_sinkhole.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Sulfurous Mire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/sulfurous_mire.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Surtland Frostpyre",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/surtland_frostpyre.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Tyrite Sanctum",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/tyrite_sanctum.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Volatile Fjord",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/volatile_fjord.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Woodland Chasm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/woodland_chasm.rs",
+      "set": "khm"
+    },
+    {
+      "name": "The World Tree",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/the_world_tree.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Snow-Covered Plains",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/snow_covered_plains.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Snow-Covered Island",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/snow_covered_island.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Snow-Covered Swamp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/snow_covered_swamp.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Snow-Covered Mountain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/snow_covered_mountain.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Snow-Covered Forest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/snow_covered_forest.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Valkyrie Harbinger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/valkyrie_harbinger.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Surtland Elementalist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/surtland_elementalist.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Cleaving Reaper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/cleaving_reaper.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Surtland Flinger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/surtland_flinger.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Canopy Tactician",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/canopy_tactician.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Armed and Armored",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/armed_and_armored.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Starnheim Aspirant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/starnheim_aspirant.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Warchanter Skald",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/warchanter_skald.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Absorb Identity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/absorb_identity.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Giant's Grasp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/giant_s_grasp.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Elderfang Ritualist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/elderfang_ritualist.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Renegade Reaper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/renegade_reaper.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Thornmantle Striker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/thornmantle_striker.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Bearded Axe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/bearded_axe.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Fire Giant's Fury",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/fire_giant_s_fury.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Gilded Assault Cart",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/gilded_assault_cart.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Elven Ambush",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/elven_ambush.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Gladewalker Ritualist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/gladewalker_ritualist.rs",
+      "set": "khm"
+    },
+    {
+      "name": "Rampage of the Valkyries",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/khm/rampage_of_the_valkyries.rs",
+      "set": "khm"
     }
   ]
 }

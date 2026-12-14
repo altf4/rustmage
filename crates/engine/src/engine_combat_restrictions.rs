@@ -432,7 +432,9 @@ impl Game {
         let recipient = self.object_ref(id);
         let this_combat = self.state.combat_rules.as_ref().map_or(0, |rules| {
             let [p0, p1] = rules.require_all_attack_until_next_turn;
+            let opposing = self.state.objects[id as usize].controller.other();
             p0.saturating_add(p1)
+                .saturating_add(rules.require_opposing_attack_until_next_turn[opposing.index()])
                 .saturating_add(
                     rules
                         .must_attack_this_combat
@@ -657,6 +659,7 @@ impl Game {
             matches!(
                 fragment,
                 crate::cards::StaticAbilityFragment::CantAttackOrBlockAlone
+                    | crate::cards::StaticAbilityFragment::CantBlockAlone
             )
         })
     }
@@ -703,9 +706,10 @@ impl Game {
         company: bool,
     ) -> Option<usize> {
         let fixed = if extending { chosen } else { &[] };
-        let global = self.global_attack_requirements();
         let player_preference = self.player_attack_preference(actor);
-        let require_all = global != [0; 2] || company || self.has_player_attack_requirements(actor);
+        let require_all = self.has_global_attack_requirement(actor)
+            || company
+            || self.has_player_attack_requirements(actor);
         let all_controlled = require_all
             .then_some(&self.state.objects)
             .into_iter()
@@ -848,7 +852,7 @@ impl Game {
             // An ordinary proposal with no requirements only needs company for
             // its first restricted attacker. Most choices need no matching.
             if self.attack_declaration_has_company(&chosen)
-                && self.global_attack_requirements() == [0; 2]
+                && !self.has_global_attack_requirement(actor)
                 && !self.has_player_attack_requirements(actor)
                 && self.attack_requirement_sources().all(|id| {
                     self.state.objects[id as usize].controller != actor
@@ -973,10 +977,9 @@ impl Game {
                 return false;
             }
         }
-        let global = self.global_attack_requirements();
         let company = self.has_combat_company_rule(actor);
         if !company
-            && global == [0; 2]
+            && !self.has_global_attack_requirement(actor)
             && !self.has_player_attack_requirements(actor)
             && !self.has_planeswalker_attack_limit_provider()
         {

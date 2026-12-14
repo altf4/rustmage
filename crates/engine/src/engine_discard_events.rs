@@ -60,6 +60,7 @@ pub(super) enum DiscardAfter {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct DiscardContext {
+    cause: Option<Player>,
     sources: Vec<ObjectView>,
     cycled: Option<ObjectRef>,
     cycling_x: Option<u32>,
@@ -153,6 +154,7 @@ impl Game {
             sacrificed_klingon: false,
             sacrificed_legendary: false,
             sacrificed_characteristics: None,
+            sacrificed_creature_types: None,
             discarded_kinds: events
                 .iter()
                 .filter_map(|event| self.discarded_card_kinds(event))
@@ -220,6 +222,7 @@ impl Game {
             .map(|&id| self.object_view(id))
             .collect();
         let context = DiscardContext {
+            cause,
             sources,
             cycled,
             cycling_x,
@@ -264,6 +267,7 @@ impl Game {
     }
     pub(super) fn finish_discard_events(&mut self, events: &[ZoneChange], context: DiscardContext) {
         let DiscardContext {
+            cause,
             sources,
             cycled,
             cycling_x,
@@ -299,6 +303,9 @@ impl Game {
             let source = self.object_view(event.after.card);
             for (index, ability) in source.trigger_templates() {
                 if ability.condition.event() == TriggerCondition::SelfDiscarded
+                    || ability.condition.event() == TriggerCondition::SelfDiscardedByOpponentEffect
+                        && cause == Some(player.other())
+                        && self.discarded_card_kinds(event).is_some()
                     || cycling && ability.condition.event() == TriggerCondition::SelfCycled
                 {
                     let before = self.state.pending_triggers.len();
@@ -336,6 +343,9 @@ impl Game {
                     } => (relation, one_or_more, 0),
                     TriggerCondition::DiscardedKinds { relation, kinds } => {
                         (relation, false, kinds)
+                    }
+                    TriggerCondition::NontokenSacrificedOrPermanentDiscarded(relation) => {
+                        (relation, false, crate::cards::PERMANENT_KINDS)
                     }
                     TriggerCondition::DiscardedKindsOneOrMore { relation, kinds } => {
                         (relation, true, kinds)
@@ -447,6 +457,9 @@ impl Game {
                             for event in group {
                                 packet.refer_objects([event.before.reference]);
                                 packet.refer_zone_event(event);
+                            }
+                            if let [event] = group {
+                                packet.capture_event_return(event, ability.program);
                             }
                             if ability.program.iter().any(|instruction| {
                                 matches!(

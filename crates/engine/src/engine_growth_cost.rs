@@ -58,6 +58,7 @@ impl Game {
             if activations::pure_loyalty_placement_prohibited(self, source, &readiness)
                 || (ability.cost.sacrifice && CharacteristicWorld::sacrifice_prohibited(self, card))
                 || !self.activation_guard_available(ability.guard, card, actor)
+                || !self.printed_boast_available(actor, source, object.card, index, ability)
                 || !Self::object_activation_available_with_kinds(
                     self,
                     card,
@@ -152,6 +153,7 @@ impl Game {
         for &provider in grantors {
             let giver = &self.state.objects[provider as usize];
             let grantor = self.object_ref(provider);
+            let mut offered_boasts = Vec::new();
             for fragment in giver
                 .card
                 .static_ability_groups()
@@ -247,14 +249,19 @@ impl Game {
                     StaticAbilityFragment::ControlledSubtypeActivation {
                         subtype,
                         ability: index,
-                    } if giver.controller == actor && self.has_subtype(card, subtype) => (
-                        index,
-                        Action::AnnounceSubtypeGrant {
-                            source,
-                            grantor,
-                            ability: index,
-                        },
-                    ),
+                    } if giver.controller == actor
+                        && giver.card.activation(index).mana_production().is_none()
+                        && self.has_subtype(card, subtype) =>
+                    {
+                        (
+                            index,
+                            Action::AnnounceSubtypeGrant {
+                                source,
+                                grantor,
+                                ability: index,
+                            },
+                        )
+                    }
                     StaticAbilityFragment::ControlledCreatureActivation(index)
                     | StaticAbilityFragment::ControlledNontokenCreatureActivation(index)
                     | StaticAbilityFragment::ControlledFaceDownCreatureActivation(index)
@@ -281,6 +288,9 @@ impl Game {
                     _ => continue,
                 };
                 let ability = giver.card.activation(index);
+                if ability.guard == ActivationGuard::Boast && offered_boasts.contains(&index) {
+                    continue;
+                }
                 if CharacteristicWorld::activation_prohibited(self, actor, card)
                     || self.named_activation_prohibited(card)
                     || (ability.mana_production().is_none()
@@ -304,6 +314,7 @@ impl Game {
                     || (ability.cost.sacrifice
                         && CharacteristicWorld::sacrifice_prohibited(self, card))
                     || !recipient.grant_available(grantor, giver.card, index, None)
+                    || !self.granted_boast_available(actor, source, grantor, giver.card, index)
                     || !self.activation_guard_available(ability.guard, card, actor)
                     || !Self::object_activation_available_with_kinds(
                         self,
@@ -343,6 +354,9 @@ impl Game {
                 {
                     continue;
                 }
+                if ability.guard == ActivationGuard::Boast {
+                    offered_boasts.push(index);
+                }
                 if emit(action) {
                     return true;
                 }
@@ -365,17 +379,7 @@ impl Game {
             object.owner
         };
         let mut item = self.activation_item(actor, source.card, ability);
-        item.set_source_definition(giver);
-        item.source_ability_origin = self.copied_grant_origin(grantor);
-        item.attachment_trigger = Some(Box::new(AttachmentTriggerView {
-            grantor,
-            granting_card: giver,
-            recipient: source,
-            defender: None,
-            static_origin: None,
-            granted: true,
-            origin: item.source_ability_origin,
-        }));
+        self.bind_static_activation(&mut item, source, grantor, giver, ability);
         self.open_payment_announcement(item, Counters::default(), None);
     }
     pub(super) fn evolve_source(
@@ -460,23 +464,34 @@ impl Game {
             return false;
         };
         let source = self.object_view(recipient.card);
-        for (index, ability) in giver.card.activations().iter().enumerate() {
-            let Some(readiness) = self.external_exhaust_readiness(
-                recipient,
-                grantor,
-                giver.card,
-                index as u16,
-                actor,
-                ability,
-            ) else {
+        let granted = giver
+            .card
+            .activations()
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| giver.card.grants_activation(*index as u16))
+            .map(|(index, _)| (giver.card, index as u16, None));
+        let acquired = returned_land_auras::row(self, card).map(|row| {
+            (
+                row.definition,
+                row.spec.activation,
+                Some(row.effect_timestamp(self)),
+            )
+        });
+        for (definition, slot, acquired_at) in granted.chain(acquired) {
+            let index = usize::from(slot);
+            let ability = definition.activation(slot);
+            let Some(readiness) = self
+                .external_exhaust_readiness(recipient, grantor, definition, slot, actor, ability)
+            else {
                 continue;
             };
             if ability_world::CharacteristicWorld::activation_prohibited(
                 self,
                 actor,
                 recipient.card,
-            ) || !giver.card.grants_activation(index as u16)
-                || !source.grant_available(grantor, giver.card, index as u16, None)
+            ) || !source.grant_available(grantor, definition, slot, acquired_at)
+                || !self.granted_boast_available(actor, recipient, grantor, definition, slot)
                 || (ability.mana_production().is_none()
                     && (self.nonmana_actions_prohibited()
                         || self.named_activation_prohibited(recipient.card)
@@ -502,13 +517,24 @@ impl Game {
             {
                 continue;
             }
-            let item = self.attached_activation_packet(actor, recipient, grantor, index as u16);
+            let item = self.attached_activation_packet(
+                actor,
+                recipient,
+                grantor,
+                definition,
+                slot,
+                acquired_at,
+            );
             if (ability.declares_target_value_x()
                 || self.item_targets_available(&item, ability.targets))
                 && self.initial_activation_packet_target_fundable(&item, &Counters::default())
-                && emit(Action::AnnounceAttachedAbility {
-                    grantor,
-                    ability: index as u16,
+                && emit(if acquired_at.is_some() {
+                    Action::AnnounceReturnedAuraAbility { grantor }
+                } else {
+                    Action::AnnounceAttachedAbility {
+                        grantor,
+                        ability: slot,
+                    }
                 })
             {
                 return true;
@@ -516,10 +542,36 @@ impl Game {
         }
         false
     }
+    pub(super) fn announce_returned_aura_ability(&mut self, grantor: ObjectRef) {
+        let row = returned_land_auras::row(self, grantor.card).expect("active returned Aura");
+        self.announce_attached_template(
+            grantor,
+            row.definition,
+            row.spec.activation,
+            Some(row.effect_timestamp(self)),
+        );
+    }
     pub(super) fn announce_attached_ability(&mut self, grantor: ObjectRef, ability: u16) {
+        let definition = self.state.objects[grantor.card as usize].card;
+        self.announce_attached_template(grantor, definition, ability, None);
+    }
+    fn announce_attached_template(
+        &mut self,
+        grantor: ObjectRef,
+        definition: Card,
+        ability: u16,
+        acquired_at: Option<u64>,
+    ) {
         let recipient = self.attachment_recipient(grantor.card).unwrap();
         let actor = self.state.objects[recipient.card as usize].controller;
-        let mut item = self.attached_activation_packet(actor, recipient, grantor, ability);
+        let mut item = self.attached_activation_packet(
+            actor,
+            recipient,
+            grantor,
+            definition,
+            ability,
+            acquired_at,
+        );
         if item
             .program()
             .is_some_and(|(_, program)| program.contains(&Instruction::SacrificeAttachmentGrantor))
@@ -543,21 +595,16 @@ impl Game {
         actor: Player,
         recipient: ObjectRef,
         grantor: ObjectRef,
+        definition: Card,
         ability: u16,
+        acquired_at: Option<u64>,
     ) -> SpellView {
-        let giver = self.state.objects[grantor.card as usize].card;
         let mut item = self.activation_packet(actor, recipient.card, ability);
-        item.set_source_definition(giver);
-        item.source_ability_origin = self.copied_grant_origin(grantor);
-        item.attachment_trigger = Some(Box::new(AttachmentTriggerView {
-            grantor,
-            granting_card: giver,
-            recipient,
-            defender: None,
-            static_origin: None,
-            granted: true,
-            origin: item.source_ability_origin,
-        }));
+        self.bind_static_activation(&mut item, recipient, grantor, definition, ability);
+        if let Some(timestamp) = acquired_at {
+            item.source_ability_origin = Some(timestamp);
+            item.attachment_trigger.as_mut().unwrap().origin = Some(timestamp);
+        }
         item
     }
     pub(super) fn attached_untap_triggers(&mut self, untapped: &[ObjectRef]) {
@@ -769,11 +816,20 @@ impl SpellView {
             .then_some(grant.grantor)
     }
 
+    pub(super) fn attached_activation_unattach_cost(&self) -> Option<ObjectRef> {
+        let (grant, ability) = self.attached_activation_grant()?;
+        grant
+            .granting_card
+            .attached_activation_unattaches(ability)
+            .then_some(grant.grantor)
+    }
     pub(super) fn attached_activation_reserve(&self) -> Option<(ObjectRef, AdditionalCost)> {
         let (grantor, kind) = if let Some(grantor) = self.attached_activation_tap_cost() {
             (grantor, EffectChoiceKind::TapPermanents(1))
         } else if let Some(grantor) = self.attached_activation_sacrifice_cost() {
             (grantor, EffectChoiceKind::Sacrifice)
+        } else if let Some(grantor) = self.attached_activation_unattach_cost() {
+            (grantor, EffectChoiceKind::UnattachGrantingEquipment)
         } else {
             (
                 self.attached_activation_exile_cost()?,

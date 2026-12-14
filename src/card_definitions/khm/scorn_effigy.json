@@ -1,0 +1,55 @@
+{
+  "name": "Scorn Effigy",
+  "catalogue_id": 9236,
+  "oracle_id": "9ef2a604-4053-4ce0-bc08-43d9cc0b15cc",
+  "facts_sha256": "17102a388875d2605bdfec74bd74ed8eeb4962538129a5666f3ce94d34ca9486",
+  "physical_metadata_sha256": "ebe016cc1373fe2fa973463548eee544b2e551ced2ecb55b2c1599b3aff6b8ba",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ScornEffigy.java",
+  "java_sha256": "ee9e8c3c00a9cd9d02d09ea98c7638769c13f08bcce8e4310b9722701853e269",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ForetellAbility.java",
+      "sha256": "553d8171d589a57bceac045c83929ec82b6c64a658922ff5baf94fbdb5bf8992"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
+  "rules_tests": "tests/khm_cards_remaining/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "4fa13084-3e68-49f4-8cc9-6d02286fd150",
+    "set": "khm",
+    "collector_number": "246",
+    "uri": "https://scryfall.com/card/khm/246/scorn-effigy?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4fa13084-3e68-49f4-8cc9-6d02286fd150",
+    "type_line": "Artifact Creature — Scarecrow",
+    "oracle_text_sha256": "74b120a7dc0f95b44a88f8c622b2d11ef65afd5abc3f2e2ffbca2af60c1fca29",
+    "response_sha256": "277c9e8814fcf3c37101e92a11ac7e45781504cede5bac08188827c2b5d9285c"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "name": "Draugr Thought-Thief",
+  "catalogue_id": 9044,
+  "oracle_id": "0952cfaf-8031-4df7-b276-dcb0b8f19ab7",
+  "facts_sha256": "299cab840b9f9ae34f78654acc4406f345a4709828121df83d12f3757f15df0d",
+  "physical_metadata_sha256": "0f948b06c0133464524fda1c26b159ca9c3dfadbe43400c4c2431179df097346",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DraugrThoughtThief.java",
+  "java_sha256": "7e8e871bfa6f71da6a0d81572fea1ee5a57c5275b38399ef8cb0a68b67532a75",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryTopCardTargetPlayerEffect.java",
+      "sha256": "3df41b131976424a0cbe3c09cb96d6f42635448bb4c4a227c65b475ba1d15c3c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
+  "rules_tests": "tests/khm_cards_white_blue/blue_spells.rs",
+  "scryfall_reference": {
+    "scryfall_id": "31da60a2-d4d3-4954-be59-c7ff61fa2905",
+    "set": "khm",
+    "collector_number": "55",
+    "uri": "https://scryfall.com/card/khm/55/draugr-thought-thief?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/31da60a2-d4d3-4954-be59-c7ff61fa2905",
+    "type_line": "Creature — Zombie Rogue",
+    "oracle_text_sha256": "97b82e80bf1ea8d2910bfe9989c058544ba3ed852954479f4a7f7c777613eda0",
+    "response_sha256": "77b78db6617956f91e6fc756fef1bbbcc62ca4f01896ca40671bf61d03adc30c"
+  }
+}

@@ -150,11 +150,12 @@ impl Game {
         }
     }
 
-    pub(super) fn grant_controlled_creature_activation(
+    pub(super) fn grant_controlled_permanent_activation(
         &mut self,
         item: &SpellView,
         ability: u16,
         subtype: Option<&str>,
+        creatures_only: bool,
     ) {
         // CR611.2c: lock in the complete group before changing any abilities.
         let world = self.characteristic_query();
@@ -167,7 +168,7 @@ impl Game {
                 let id = index as CardId;
                 (object.zone == Zone::Battlefield
                     && object.controller == item.controller
-                    && world.kinds(id) & 1 != 0
+                    && (!creatures_only || world.kinds(id) & 1 != 0)
                     && subtype
                         .is_none_or(|kind| world.subtypes(id).has(world.definition(id), kind)))
                 .then(|| self.object_ref(id))

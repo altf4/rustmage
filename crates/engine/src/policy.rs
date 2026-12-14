@@ -465,6 +465,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceExileLife { .. }
             | Action::AnnounceExileForZero { .. }
             | Action::AnnounceCastWithManaAlternative { .. }
+            | Action::AnnouncePrintedManaAndGraveyardExile { .. }
             | Action::AnnouncePrintedManaAlternative { .. }
             | Action::AnnounceCastWithTreasureAlternative { .. }
             | Action::AnnounceCastWithEvidenceAlternative { .. }
@@ -496,6 +497,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::AnnounceActivate { .. }
             | Action::AnnounceExiledCopyGrant { .. }
             | Action::AnnounceAttachedAbility { .. }
+            | Action::AnnounceReturnedAuraAbility { .. }
             | Action::AnnouncePlaneswalkerGrant { .. }
             | Action::AnnounceGraveyardGrant { .. }
             | Action::AnnounceArtifactFood { .. }
@@ -509,7 +511,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceInheritedAbility { .. }
             | Action::AnnounceGraveyardBorrowedAbility { .. } => 34,
             Action::CancelOutsideSourcePlay => -1,
-            Action::PlaySourceGraveyardLand { .. } | Action::PlaySelectedOutsideLand => 79,
+            Action::PlaySourceGraveyardLand { .. }
+            | Action::PlayGrantedGraveyardLand { .. }
+            | Action::PlaySelectedOutsideLand => 79,
             Action::AnnounceMana { .. }
             | Action::AnnounceGrantedMana { .. }
             | Action::AnnounceGrantedManaTemplate { .. }
@@ -550,6 +554,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseCombinedOutsideCard { .. }
             | Action::ChooseSearchBattlefield { .. }
             | Action::ChooseSearchGraveyard { .. }
+            | Action::ChooseSearchHand { .. }
             | Action::ChooseSearchShuffle { .. }
             | Action::ChooseLegendaryFound { .. } => 60,
             Action::ChooseLegendarySearchZones { library, outside } => {
@@ -644,6 +649,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::ChooseEntryDevour { .. } => -1,
             Action::FinishEntryDevour => 0,
             Action::ChooseEntryRiot { counter } => i128::from(*counter),
+            Action::ChooseNextEntryCopy { .. } => 60,
             Action::ChooseEntryCopy { object } => {
                 // Copying an unchanged as-entry copier grants a fresh choice.
                 // Prefer a completed blueprint and decline copy-only loops.
@@ -901,6 +907,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseTargetExistingCounterKindToPut { .. }
             | Action::AdjustTargetCounter { .. }
             | Action::ChooseResolutionColor { .. }
+            | Action::ChooseResolutionCardType { .. }
             | Action::ChooseBasicLandType { .. }
             | Action::ChoosePermanentType { .. }
             | Action::ChoosePowerThreshold { .. }

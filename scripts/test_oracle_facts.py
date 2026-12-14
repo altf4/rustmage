@@ -69,7 +69,8 @@ class OracleFactsTests(_FactsFixture):
         normal = dict(name='Archived Fixture', layout='normal', oracle_text_sha256='a'*64)
         faces = [dict(name='Archived Front', oracle_text_sha256='b'*64),
                  dict(name='Archived Back', oracle_text_sha256='c'*64)]
-        for card in [normal, *[dict(name='Archived Front // Archived Back', layout=layout,
+        for card in [normal, dict(normal, layout='saga'),
+                     *[dict(name='Archived Front // Archived Back', layout=layout,
                                     card_faces=faces) for layout in ('transform', 'modal_dfc')]]:
             with self.subTest(layout=card['layout']):
                 facts, standard_ids = self.load_supplemental_body_fixture(card)
@@ -266,6 +267,14 @@ class CatalogueFactsTests(_FactsFixture):
                 card['kind'] ^= 12
                 with self.assertRaisesRegex(ValueError, 'spell type differs'):
                     link_catalogue.validate_spell_type(card)
+
+    def test_a_permanent_face_cannot_inherit_spell_type_bits(self):
+        card = dict(name='Test Adventure', type_line='Enchantment // Sorcery', kind=36,
+                    front_face=dict(type_line='Enchantment'))
+        with self.assertRaisesRegex(ValueError, 'spell type differs'):
+            link_catalogue.validate_spell_type(card)
+        card['front_face']['kind'] = 32
+        link_catalogue.validate_spell_type(card)
 
     def test_linker_accepts_supplemental_provenance_but_keeps_it_gated(self):
         metadata, records, _ = link_catalogue.load(self.root)

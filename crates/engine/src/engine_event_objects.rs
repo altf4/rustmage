@@ -64,6 +64,10 @@ pub enum EventObjectFacts {
     DamageDealt {
         amount: u128,
     },
+    /// Portion of the simultaneous damage beyond this exact recipient's lethal threshold.
+    ExcessDamage {
+        amount: u128,
+    },
     /// Frozen total actually prevented by one effect in a simultaneous damage batch.
     CountersRemovedByPrevention {
         kind: CounterKind,
@@ -591,10 +595,19 @@ impl Game {
                 .as_ref()
                 .is_some_and(|batch| batch.replacement_resume.is_some())
             || self.state.delayed_returns.is_some();
-        if !ordinary && !cold {
+        let next_entry = !next_entry_copies::rows(self).is_empty();
+        if !ordinary && !cold && !next_entry {
             return;
         }
         let before = before.into_iter().collect::<Vec<_>>();
+        if next_entry {
+            for &view in &before {
+                self.capture_next_entry_copy_departure(view);
+            }
+            if !ordinary && !cold {
+                return;
+            }
+        }
         // A departing Aura uses its last attachment. Bind the exact recipient
         // while the entire pre-move batch is intact, including simultaneous departures.
         let departing_attachments: Vec<_> = self
@@ -648,7 +661,13 @@ impl Game {
                         view.reference == source.object || Some(view.reference) == attached
                     })
                     || !packet.program().is_some_and(|(_, program)| {
-                        program.contains(&Instruction::AttachedCreaturePowerDamage)
+                        program.iter().any(|instruction| {
+                            matches!(
+                                instruction,
+                                Instruction::AttachedCreaturePowerDamage
+                                    | Instruction::AttachedCreaturePowerDamagePlayers(_)
+                            )
+                        })
                     })
                 {
                     return None;
@@ -727,6 +746,7 @@ impl Game {
                     | EventObjectFacts::UntapStepCount(_)
                     | EventObjectFacts::ManaAbilityOutput(_)
                     | EventObjectFacts::DamageDealt { .. }
+                    | EventObjectFacts::ExcessDamage { .. }
                     | EventObjectFacts::CountersRemovedByPrevention { .. }
                     | EventObjectFacts::DamagePrevented { .. }
                     | EventObjectFacts::DamageActorAtEvent(_)
@@ -1095,6 +1115,56 @@ impl Game {
                 .granted_subtypes
                 .creature_type_set(saved.facts.card)
         };
+        self.put_shared_type_counters(
+            item.controller,
+            types,
+            bearer,
+            true,
+            Counters::of(kind, amount),
+        );
+    }
+
+    pub(super) fn put_counters_on_other_creatures_sharing_exiled_type(
+        &mut self,
+        item: &SpellView,
+        kind: CounterKind,
+        amount: u64,
+    ) {
+        use ability_world::CharacteristicWorld;
+        let (Some(event), Some(source)) = (item.event_object.as_deref(), item.source) else {
+            return;
+        };
+        let Some(saved) = event.subtype_lki else {
+            return;
+        };
+        let id = event.object.card;
+        let types = if self.object_ref(id) == event.object
+            && self.state.objects[id as usize].zone == Zone::Exile
+        {
+            let query = self.characteristic_query();
+            query.subtypes(id).creature_type_set(query.definition(id))
+        } else {
+            saved.granted_subtypes.creature_type_set(saved.card)
+        };
+        self.put_shared_type_counters(
+            item.controller,
+            types,
+            source.object,
+            false,
+            Counters::of(kind, amount),
+        );
+    }
+
+    fn put_shared_type_counters(
+        &mut self,
+        controller: Player,
+        types: subtypes::CreatureTypeSet,
+        exception: ObjectRef,
+        include_exception: bool,
+        counters: Counters,
+    ) {
+        use ability_world::CharacteristicWorld;
+        let query = self.characteristic_query();
         let changes = self
             .state
             .objects
@@ -1106,20 +1176,26 @@ impl Game {
                 }
                 let id = id as CardId;
                 let recipient = self.object_ref(id);
-                (recipient == bearer
-                    || (!types.is_empty()
-                        && permanent.controller == item.controller
+                let receives = if recipient == exception {
+                    include_exception
+                } else {
+                    !types.is_empty()
+                        && permanent.controller == controller
                         && query.kinds(id) & 1 != 0
-                        && types.intersects(
-                            query.subtypes(id).creature_type_set(query.definition(id)),
-                        )))
-                .then(|| (recipient, Counters::of(kind, amount)))
+                        && types
+                            .intersects(query.subtypes(id).creature_type_set(query.definition(id)))
+                };
+                receives.then(|| (recipient, counters.clone()))
             })
             .collect();
         self.effect_counters(changes, replacements::ResumeMode::Program);
     }
 
-    pub(super) fn attached_creature_power_damage(&mut self, item: &SpellView) {
+    pub(super) fn attached_creature_power_damage(
+        &mut self,
+        item: &SpellView,
+        players: Option<PlayerSet>,
+    ) {
         let Some(aura) = item.source else {
             return;
         };
@@ -1131,14 +1207,24 @@ impl Game {
         let Some(attached) = attached else {
             return;
         };
-        if self.on_battlefield(attached.card) && self.object_ref(attached.card) == attached {
-            self.damage_targets_by_actor_power(item, self.damage_source(attached.card));
-        } else if item
-            .event_object
-            .as_ref()
-            .is_some_and(|event| event.object == attached)
-        {
-            self.event_object_power_damage(item);
+        let source =
+            if self.on_battlefield(attached.card) && self.object_ref(attached.card) == attached {
+                Some(self.damage_source(attached.card))
+            } else if item
+                .event_object
+                .as_ref()
+                .is_some_and(|event| event.object == attached)
+            {
+                self.event_object_damage_source(item)
+            } else {
+                None
+            };
+        if let Some(source) = source {
+            if let Some(players) = players {
+                self.damage_players_by_actor_power(item, players, source);
+            } else {
+                self.damage_targets_by_actor_power(item, source);
+            }
         }
     }
 
@@ -1205,6 +1291,15 @@ impl Game {
         let Some(source) = self.event_object_damage_source(item) else {
             return;
         };
+        self.damage_players_by_actor_power(item, players, source);
+    }
+
+    fn damage_players_by_actor_power(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+        source: DamageSource,
+    ) {
         let amount = if source.facts.is_creature() {
             source.facts.power.max(0)
         } else {

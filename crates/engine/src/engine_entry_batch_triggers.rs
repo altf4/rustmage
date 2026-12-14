@@ -153,16 +153,25 @@ impl Game {
             item.capture_entering_explorer_departure(before);
             item.capture_entry_group_departure(before);
             item.capture_chosen_cost_creature_departure(before);
-            for packet in item.with_captured_copies() {
-                if let Some(event) = &packet.event_object
-                    && matches!(event.facts, EventObjectFacts::AttachedEquipment(_))
+            item.visit_with_captured_copies_mut(|packet| {
+                let Some(event) = &mut packet.event_object else {
+                    return;
+                };
+                if event.subtype_lki.is_some()
+                    && let Some(view) = before
+                        .iter()
+                        .find(|view| view.zone == Zone::Exile && view.reference == event.object)
+                {
+                    event.subtype_lki = Some(DamageFacts::from_view(view));
+                }
+                if matches!(event.facts, EventObjectFacts::AttachedEquipment(_))
                     && before.iter().any(|view| {
                         view.zone == Zone::Battlefield && view.reference == event.object
                     })
                 {
                     equipment_subjects.push(event.object);
                 }
-            }
+            });
         });
         if equipment_subjects.is_empty() {
             return;
@@ -328,6 +337,9 @@ impl Game {
                 same || self.entry_predicate_matches(*other, source, entered)
             }
             EntryPredicate::Kinds(kinds) => entered.kinds & kinds != 0,
+            EntryPredicate::CreatureNamed(name) => {
+                entered.is_creature() && crate::card_names::same_name(entered.name(), name)
+            }
             EntryPredicate::CreatureWithKeyword(keyword) => {
                 entered.is_creature() && entered.keywords.contains(keyword)
             }

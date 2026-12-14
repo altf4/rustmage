@@ -1,0 +1,47 @@
+use rustmage as _;
+
+#[path = "../support/mod.rs"]
+mod support;
+
+mod angels;
+mod attachments;
+mod blue_spells;
+
+mod combat;
+mod demon;
+mod foretell;
+mod modal_gods;
+mod snow;
+
+fn until(
+    g: &mut rustmage_core::engine::Game,
+    ready: impl Fn(&rustmage_core::engine::Game) -> bool,
+) {
+    use rustmage_core::engine::*;
+    for _ in 0..128 {
+        if ready(g) {
+            return;
+        }
+        if g.state.pending == Pending::Damage {
+            let range = g.damage_assignment_range().unwrap();
+            support::act(
+                g,
+                Action::AssignDamage {
+                    target: range.target,
+                    amount: range.maximum,
+                },
+            );
+        } else {
+            support::choose(g, |action| {
+                matches!(
+                    action,
+                    Action::Pass
+                        | Action::FinishAttackers
+                        | Action::FinishBlockers
+                        | Action::PutTrigger { .. }
+                )
+            });
+        }
+    }
+    panic!("expected decision before the turn cutoff");
+}

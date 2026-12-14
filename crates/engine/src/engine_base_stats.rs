@@ -1,4 +1,5 @@
 //! Exact-object layer-7b effects share the Role timestamp clock (CR613.4/613.7).
+use super::ability_world::CharacteristicWorld as _;
 use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -268,6 +269,26 @@ impl Game {
                         .max()
                         .unwrap_or(0),
                 )
+            }
+            ResolvedStatValue::GreatestOtherControlledCreaturePowerPlusOne => {
+                let source = item.source?.object;
+                let query = self.characteristic_query();
+                let greatest = self
+                    .state
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(id, object)| {
+                        let id = id as CardId;
+                        (object.controller == item.controller
+                            && self.on_battlefield(id)
+                            && self.object_ref(id) != source
+                            && query.kinds(id) & 1 != 0)
+                            .then(|| query.stats(id).power)
+                    })
+                    .max()
+                    .unwrap_or(0);
+                Some(greatest.checked_add(1).capacity("power overflow"))
             }
         }
     }

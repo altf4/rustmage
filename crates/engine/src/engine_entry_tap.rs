@@ -185,6 +185,7 @@ pub(super) fn external_tap_provider<W: ability_world::CharacteristicWorld + ?Siz
     controller: Player,
     kinds: u16,
     basic: bool,
+    snow: bool,
 ) -> bool {
     use crate::cards::StaticAbilityFragment;
     let source = world.object(id);
@@ -213,11 +214,14 @@ pub(super) fn external_tap_provider<W: ability_world::CharacteristicWorld + ?Siz
                         StaticAbilityFragment::EnchantedPlayerCreaturesEnterTapped
                     )
                 }))
-            || (kinds & 2 != 0 && !basic && {
+            || (kinds & 2 != 0 && {
                 let applies = |fragment: &StaticAbilityFragment| match fragment {
-                    StaticAbilityFragment::NonbasicLandsEnterTapped => true,
+                    StaticAbilityFragment::NonbasicLandsEnterTapped => !basic,
                     StaticAbilityFragment::OpponentNonbasicLandsEnterTapped => {
-                        source.controller != controller
+                        !basic && source.controller != controller
+                    }
+                    StaticAbilityFragment::OpponentSnowLandsEnterTapped => {
+                        snow && source.controller != controller
                     }
                     _ => false,
                 };
@@ -342,6 +346,7 @@ impl Game {
                 movement.controller,
                 kinds,
                 movement.before.card.is_basic_land(),
+                movement.entry_snow(preview.as_ref()),
             ) || (subtype_rules
                 && preview
                     .as_ref()

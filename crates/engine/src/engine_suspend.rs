@@ -11,10 +11,18 @@ pub struct ExileCountdownView {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct ExileLandfallReturnView {
+    pub object: ObjectRef,
+    pub counter: CounterKind,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SuspendState {
     cards: Vec<ObjectRef>,
     countdowns: Vec<ExileCountdownView>,
+    landfall_returns: Vec<ExileLandfallReturnView>,
     offering: Option<ObjectRef>,
     casting: Option<(u64, ObjectRef)>,
 }
@@ -24,6 +32,7 @@ pub(super) fn owned_bytes(state: &Option<Box<SuspendState>>) -> usize {
         std::mem::size_of::<SuspendState>()
             + state.cards.len() * std::mem::size_of::<ObjectRef>()
             + state.countdowns.len() * std::mem::size_of::<ExileCountdownView>()
+            + state.landfall_returns.len() * std::mem::size_of::<ExileLandfallReturnView>()
     })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -32,6 +41,7 @@ impl Game {
         if self.state.suspend.as_ref().is_some_and(|state| {
             state.cards.is_empty()
                 && state.countdowns.is_empty()
+                && state.landfall_returns.is_empty()
                 && state.offering.is_none()
                 && state.casting.is_none()
         }) {
@@ -64,6 +74,9 @@ impl Game {
         if let Some(state) = &mut self.state.suspend {
             state.cards.retain(|&r| r != object);
             state.countdowns.retain(|grant| grant.object != object);
+            state
+                .landfall_returns
+                .retain(|grant| grant.object != object);
         }
         self.release_suspend();
     }
@@ -145,6 +158,99 @@ impl Game {
     pub(super) fn exile_countdown_views(&self) -> Option<Vec<ExileCountdownView>> {
         let grants = &self.state.suspend.as_ref()?.countdowns;
         (!grants.is_empty()).then(|| grants.clone())
+    }
+    pub(super) fn exile_landfall_return_views(&self) -> Option<Vec<ExileLandfallReturnView>> {
+        let grants = &self.state.suspend.as_ref()?.landfall_returns;
+        (!grants.is_empty()).then(|| grants.clone())
+    }
+
+    pub(super) fn exile_source_with_landfall_return(
+        &mut self,
+        item: &SpellView,
+        counter: CounterKind,
+    ) {
+        let Some(source) = item.source else { return };
+        if !self.on_battlefield(source.id) || self.object_ref(source.id) != source.object {
+            return;
+        }
+        let event = self.move_object(source.id, Zone::Exile);
+        if event.moved && event.destination == Zone::Exile && event.was_card {
+            for object in event.objects_after() {
+                self.state
+                    .suspend
+                    .get_or_insert_default()
+                    .landfall_returns
+                    .push(ExileLandfallReturnView { object, counter });
+            }
+        }
+    }
+
+    pub(super) fn queue_exile_landfall_returns(&mut self, entrant: &ObjectView) {
+        if entrant.kinds & 2 == 0 {
+            return;
+        }
+        let Some(state) = &self.state.suspend else {
+            return;
+        };
+        let grants: Vec<_> = state
+            .landfall_returns
+            .iter()
+            .copied()
+            .filter(|grant| {
+                self.state.objects[grant.object.card as usize].owner == entrant.controller
+            })
+            .collect();
+        for grant in grants {
+            self.queue_suspend_trigger(
+                grant.object,
+                StackKind::ExileLandfallReturn {
+                    counter: grant.counter,
+                },
+            );
+            self.state
+                .pending_triggers
+                .last_mut()
+                .unwrap()
+                .entering_object = Some(entrant.reference);
+        }
+    }
+
+    pub(super) fn offer_exile_landfall_counter(&mut self, item: &SpellView) -> bool {
+        let live = item
+            .source
+            .is_some_and(|source| self.is_exact_face_up_exile_card(source.object));
+        let resolution = self.state.resolving.as_mut().unwrap();
+        if !live {
+            resolution.pc = resolution.program.len();
+            return false;
+        }
+        self.state.pending = Pending::EffectOptional {
+            player: item.controller,
+            skip_to: resolution.pc + 2,
+        };
+        true
+    }
+
+    pub(super) fn apply_exile_landfall_counter(&mut self, item: &SpellView, return_source: bool) {
+        let StackKind::ExileLandfallReturn { counter } = item.kind else {
+            return;
+        };
+        let Some(source) = item
+            .source
+            .filter(|source| self.is_exact_face_up_exile_card(source.object))
+        else {
+            return;
+        };
+        if return_source {
+            let count = self.counter_count(source.id, counter);
+            self.state.resolving.as_mut().unwrap().moved_count = Some(count);
+            let mut entry = self.entry_move(source.id, Zone::Battlefield, false);
+            entry.controller = self.state.objects[source.id as usize].owner;
+            entry.effect_counter = Some((CounterKind::PlusOne, count));
+            self.stage_entries(vec![entry], None);
+        } else {
+            self.effect_counter(source.id, counter, 1, replacements::ResumeMode::Program);
+        }
     }
     pub(super) fn grant_exile_countdown(
         &mut self,
@@ -260,6 +366,7 @@ impl Game {
         self.state.suspend.as_mut().unwrap().offering = Some(source.object);
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
             additional_origin: None,
+            include_owned_viewable_exile: false,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,

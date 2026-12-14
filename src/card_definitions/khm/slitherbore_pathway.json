@@ -1,0 +1,60 @@
+{
+  "name": "Slitherbore Pathway",
+  "catalogue_id": 9247,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "3c85c35f4c8d709ab8110537d9b90251842ac5df77179f5112c95c461970ca12",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DarkborePathway.java",
+  "java_sha256": "a58b02b5d65e5cc30366cf01d3ad402b2dbe7a962c82e773693815cf917601fe",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/BlackManaAbility.java",
+      "sha256": "c7c69b99a3cc42aa1be3926c5f631440e6a34cb0156dd5065ab32204e954d28f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/GreenManaAbility.java",
+      "sha256": "77cae7fc213823ee0bdb2f8447f60c1323776dae061b5062edacc26fd304808c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/ModalDoubleFacedCard.java",
+      "sha256": "e5f3411b714da1f2b68d5003bc2bb7ef39a1fafbd3fef94fb69fdef21a8d0edb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
+  "rules_tests": "tests/khm_cards_remaining/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "87a4e5fe-161f-42da-9ca2-67c8e8970e94",
+    "set": "khm",
+    "collector_number": "254",
+    "uri": "https://scryfall.com/card/khm/254/darkbore-pathway-slitherbore-pathway?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/87a4e5fe-161f-42da-9ca2-67c8e8970e94",
+    "type_line": "Land",
+    "oracle_text_sha256": "9231ec8ed88e95d1df0ea928fdee13d6d3a0f8c2edfba8d1a59f03d364edfed3",
+    "response_sha256": "277c9e8814fcf3c37101e92a11ac7e45781504cede5bac08188827c2b5d9285c"
+  },
+  "oracle_face": {
+    "oracle_id": "868e6e68-4367-4073-a864-235d5961ae56",
+    "index": 1,
+    "sha256": "740151532eb47847cf6eb9e58056215f7b7ebd38d2f100822800c09f53821abb"
+  }
+}

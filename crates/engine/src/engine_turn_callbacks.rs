@@ -100,16 +100,40 @@ impl Game {
         let mut controlled = false;
         let mut named = false;
         let mut player_targeted = false;
+        let mut player_cohorts = false;
         for row in &rules.turn_callbacks {
             match row.event {
                 TurnCallbackEvent::ControlledCreatureCombatDamagePlayerOrPlaneswalker => {
                     controlled = true;
                 }
                 TurnCallbackEvent::NamedCreatureCombatDamagePlayer(_) => named = true,
+                TurnCallbackEvent::ControlledCreatureCombatDamagePlayerCohort(_) => {
+                    player_cohorts = true;
+                }
                 TurnCallbackEvent::ControlledCreatureCombatDamagePlayer(_) => {
                     player_targeted = true;
                 }
                 _ => {}
+            }
+        }
+        if player_cohorts {
+            for player in [self.state.active, self.state.active.other()] {
+                self.queue_matching_turn_callbacks(None, Some(player), |row| {
+                    let TurnCallbackEvent::ControlledCreatureCombatDamagePlayerCohort(keywords) =
+                        row.event
+                    else {
+                        return false;
+                    };
+                    events.iter().any(|event| {
+                        event.combat
+                            && event.amount > 0
+                            && event.target == Target::Player(player)
+                            && event.source.controller == row.item.controller
+                            && event.source.facts.battlefield
+                            && event.source.facts.is_creature()
+                            && event.source.keywords.contains(keywords)
+                    })
+                });
             }
         }
         if !controlled && !named && !player_targeted {
@@ -209,13 +233,16 @@ impl Game {
     pub(super) fn queue_cast_turn_callbacks(
         &mut self,
         caster: Player,
-        object: Option<ObjectRef>,
+        cast: Option<&CastPaymentEvent>,
         noncreature: bool,
     ) {
-        self.queue_matching_turn_callbacks(object, None, |row| {
+        self.queue_matching_turn_callbacks(cast.map(|event| event.object), None, |row| {
             row.item.controller == caster
                 && match row.event {
-                    TurnCallbackEvent::SpellCast => object.is_some(),
+                    TurnCallbackEvent::SpellCast => cast.is_some(),
+                    TurnCallbackEvent::SpellCastManaValueAtLeast(minimum) => {
+                        cast.is_some_and(|event| event.mana_value >= minimum)
+                    }
                     TurnCallbackEvent::NoncreatureCast => noncreature,
                     _ => false,
                 }

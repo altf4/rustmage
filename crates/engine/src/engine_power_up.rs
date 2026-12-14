@@ -72,6 +72,7 @@ pub(super) fn reduced_totals(
     reduction: ManaCost,
     discounts: ActivationDiscounts,
     x_and_increases: u64,
+    snow: u32,
 ) -> [Option<ManaCost>; 2] {
     let colored = std::array::from_fn(|i| base.colored[i].saturating_sub(reduction.colored[i]));
     let excess = (0..6)
@@ -89,9 +90,12 @@ pub(super) fn reduced_totals(
     // has to reduce the remaining generic mana and all colored mana is gone.
     let capped = discounts
         .leave_one
-        .min(raw.saturating_sub(u64::from(base.colored == [0; 6])));
+        .min(raw.saturating_sub(u64::from(base.colored == [0; 6] && snow == 0)));
     let uncapped = raw.saturating_sub(ordinary);
     let Ok(generic) = u32::try_from(uncapped.saturating_sub(capped)) else {
+        return [None; 2];
+    };
+    let Some(generic) = generic.checked_add(snow) else {
         return [None; 2];
     };
     [
@@ -112,6 +116,7 @@ pub(super) struct ActivationManaCosts {
     next_total: Option<ManaCost>,
     discounts: ActivationDiscounts,
     generic_increase: u32,
+    snow: u32,
     x: u64,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -137,6 +142,7 @@ impl Iterator for ActivationManaCosts {
                 reduction,
                 self.discounts,
                 self.x + u64::from(self.generic_increase),
+                self.snow,
             );
             if minimum.is_some() {
                 self.next_total = alternate;
@@ -275,6 +281,7 @@ impl Game {
                 ),
             x: u64::from(x.max(definition.activation(ability).minimum_x()))
                 * u64::from(definition.activation_x_symbols(ability)),
+            snow: definition.activation_snow_cost(ability),
         }
     }
     pub(super) fn record_power_up_use(&mut self, item: &SpellView, ability: u16) {

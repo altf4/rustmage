@@ -86,9 +86,20 @@ pub(super) enum PaidCastAlternative {
     WebSlinging(ManaCost),
     BeamMeUp(ManaCost),
     Printed(ManaCost),
+    PrintedGraveyardExile {
+        mana: ManaCost,
+        kinds: u8,
+    },
     Treasure(ManaCost),
-    Source { provider: ObjectRef, cost: ManaCost },
-    Evidence { provider: ObjectRef, threshold: u64 },
+    Source {
+        provider: ObjectRef,
+        cost: ManaCost,
+        subtype: Option<&'static str>,
+    },
+    Evidence {
+        provider: ObjectRef,
+        threshold: u64,
+    },
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -100,6 +111,7 @@ impl PaidCastAlternative {
             | Self::WebSlinging(cost)
             | Self::BeamMeUp(cost)
             | Self::Printed(cost)
+            | Self::PrintedGraveyardExile { mana: cost, .. }
             | Self::Treasure(cost)
             | Self::Source { cost, .. } => cost,
             Self::Evidence { .. } => ManaCost::ZERO,
@@ -123,8 +135,11 @@ impl PaidCastAlternative {
         announcement.origin_alternative_cost = Some(self.mana_base());
         let cast = announcement.item.cast.as_mut().unwrap();
         cast.treasure_mana_only = matches!(self, Self::Treasure(_));
-        if let Self::Printed(cost) = self {
+        if let Self::Printed(cost) | Self::PrintedGraveyardExile { mana: cost, .. } = self {
             cast.printed_mana_alternative = Some(cost);
+        }
+        if let Self::PrintedGraveyardExile { kinds, .. } = self {
+            announcement.add_origin_graveyard_exile(kinds);
         }
         if let Some(threshold) = self.evidence_threshold() {
             announcement.add_origin_evidence_cost(threshold);
@@ -140,16 +155,16 @@ impl PaidCastAlternative {
                 PaidCastOrigin::BeamMeUpGranted(provider) => CastMethod::BeamMeUpGranted(provider),
                 _ => CastMethod::BeamMeUp,
             },
-            Self::Source { .. } | Self::Evidence { .. } | Self::Treasure(_) | Self::Printed(_) => {
-                match origin {
-                    PaidCastOrigin::LinkedExileCounters { .. } => {
-                        CastMethod::LinkedExileCounterCost
-                    }
-                    PaidCastOrigin::GraveyardAdditional => CastMethod::GraveyardAdditionalCosts,
-                    PaidCastOrigin::GraveyardCounters => CastMethod::GraveyardCounterCost,
-                    _ => CastMethod::Normal,
-                }
-            }
+            Self::Source { .. }
+            | Self::Evidence { .. }
+            | Self::Treasure(_)
+            | Self::Printed(_)
+            | Self::PrintedGraveyardExile { .. } => match origin {
+                PaidCastOrigin::LinkedExileCounters { .. } => CastMethod::LinkedExileCounterCost,
+                PaidCastOrigin::GraveyardAdditional => CastMethod::GraveyardAdditionalCosts,
+                PaidCastOrigin::GraveyardCounters => CastMethod::GraveyardCounterCost,
+                _ => CastMethod::Normal,
+            },
         }
     }
 }
@@ -209,7 +224,18 @@ impl Game {
                 let provider = self.object_ref(id);
                 let row = match *fragment {
                     StaticAbilityFragment::SpellAlternativeManaCost(cost) => {
-                        PaidCastAlternative::Source { provider, cost }
+                        PaidCastAlternative::Source {
+                            provider,
+                            cost,
+                            subtype: None,
+                        }
+                    }
+                    StaticAbilityFragment::SubtypeSpellAlternativeManaCost { subtype, cost } => {
+                        PaidCastAlternative::Source {
+                            provider,
+                            cost,
+                            subtype: Some(subtype),
+                        }
                     }
                     StaticAbilityFragment::SpellAlternativeEvidenceCost(threshold) => {
                         PaidCastAlternative::Evidence {
@@ -549,6 +575,11 @@ impl Game {
                 StaticAbilityFragment::SelfTreasureManaAlternative(cost) => {
                     PaidCastAlternative::Treasure(cost)
                 }
+                StaticAbilityFragment::SelfAlternativeManaAndGraveyardExile { mana, kinds }
+                    if offers_normal_mana =>
+                {
+                    PaidCastAlternative::PrintedGraveyardExile { mana, kinds }
+                }
                 StaticAbilityFragment::SelfAlternativeManaCost(cost) if offers_normal_mana => {
                     PaidCastAlternative::Printed(cost)
                 }
@@ -585,13 +616,43 @@ impl Game {
                 .map(PaidCastAlternative::BeamMeUp)
                 .collect()
         } else {
-            web.into_iter()
+            let mut choices: Vec<_> = web
+                .into_iter()
                 .map(PaidCastAlternative::WebSlinging)
                 .chain(blitz.map(PaidCastAlternative::Blitz))
                 .chain(cleave.map(|spec| PaidCastAlternative::Cleave(spec.mana)))
                 .chain(intrinsic)
-                .chain(cast_alternatives.iter().copied())
-                .collect()
+                .collect();
+            if offers_normal_mana {
+                for &choice in cast_alternatives {
+                    let choice = match choice {
+                        PaidCastAlternative::Source {
+                            provider,
+                            cost,
+                            subtype: Some(subtype),
+                        } => {
+                            if !self.proposed_spell_has_subtype(
+                                actor,
+                                self.object_ref(card),
+                                definition,
+                                subtype,
+                            ) {
+                                continue;
+                            }
+                            PaidCastAlternative::Source {
+                                provider,
+                                cost,
+                                subtype: None,
+                            }
+                        }
+                        other => other,
+                    };
+                    if !choices.contains(&choice) {
+                        choices.push(choice);
+                    }
+                }
+            }
+            choices
         };
         for choice in choices {
             let method = choice.method(origin);
@@ -622,6 +683,10 @@ impl Game {
                         mana_base: (method != CastMethod::Blitz).then_some(cost),
                         treasure_mana_only: matches!(choice, PaidCastAlternative::Treasure(_)),
                         evidence_threshold: choice.evidence_threshold(),
+                        graveyard_exile: match choice {
+                            PaidCastAlternative::PrintedGraveyardExile { kinds, .. } => Some(kinds),
+                            _ => None,
+                        },
                         exact_paid_resolution_offer: terms.alternative.exact_paid_resolution_offer
                             && method != CastMethod::WebSlinging,
                         ..terms.alternative
@@ -674,6 +739,16 @@ impl Game {
                         flash_surcharge,
                         origin,
                     },
+                    PaidCastAlternative::PrintedGraveyardExile { kinds, .. } => {
+                        Action::AnnouncePrintedManaAndGraveyardExile {
+                            object: self.object_ref(card),
+                            face,
+                            cost,
+                            kinds,
+                            flash_surcharge,
+                            origin,
+                        }
+                    }
                     PaidCastAlternative::Printed(_) => Action::AnnouncePrintedManaAlternative {
                         object: self.object_ref(card),
                         face,

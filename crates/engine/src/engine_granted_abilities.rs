@@ -204,6 +204,7 @@ impl Game {
                             | TriggerCondition::CreatureDamaged { .. }
                             | TriggerCondition::PermanentDamaged { .. }
                             | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
+                            | TriggerCondition::ExcessDamageToCreatureOrPlaneswalker { .. }
                             | TriggerCondition::SelfDamaged
                             | TriggerCondition::SelfDamagedAtLeast(_)
                             | TriggerCondition::SelfDamagedBySource
@@ -228,6 +229,7 @@ impl Game {
                             | TriggerCondition::YouTurnPermanentFaceUp
                             | TriggerCondition::FaceDownPermanentEntersOrTurnsUpYou
                             | TriggerCondition::YouManifestDread
+                            | TriggerCondition::YouForetell
                             | TriggerCondition::Eerie
                     )
             }) {

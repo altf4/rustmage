@@ -28,6 +28,8 @@ pub struct ExilePlayPermission {
     /// A cast permission never authorizes a land play.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cast_only: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub land_only: bool,
     pub exile_on_graveyard: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub bottom_on_graveyard: bool,
@@ -67,6 +69,8 @@ pub enum ExilePlayExpiry {
     WhileExiledAfterCastingSpell,
     /// A resolution-created allowance lasts only during uninterrupted control of its source.
     WhileSourceControlled,
+    /// Granted by the exact command-zone emblem, independent of its originating permanent.
+    WhileSourceEmblem,
     Turn(u32),
     EndOfNextTurn,
     StartOfNextTurn(Player),
@@ -145,11 +149,27 @@ impl Game {
     pub(super) fn can_cast_exiled_independently(&self, player: Player, card: CardId) -> bool {
         self.can_cast_self_from_exile(player, card)
             || self.can_play_owned_countered_exile(player, card)
+            || (self.opposing_ice_exile(player, card)
+                && cast_origins::has_fragment(self, player, |fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::CastOpponentsIceExileWithSnowMana
+                    )
+                }))
             || self.can_cast_threshold_linked_exile(player, card)
             || self.can_play_foreign_stash(player, card)
             || self.can_cast_warped(player, card)
             || self.has_printed_cost_exile_permission(player, card)
             || self.has_linked_play_permission(player, card)
+    }
+    pub(super) fn opposing_ice_exile(&self, player: Player, card: CardId) -> bool {
+        self.state.objects.get(card as usize).is_some_and(|object| {
+            object.zone == Zone::Exile
+                && object.owner != player
+                && object.is_card()
+                && self.counter_count(card, CounterKind::Ice) != 0
+                && !self.exiled_face_down(self.object_ref(card))
+        })
     }
     fn can_play_owned_countered_exile(&self, player: Player, id: CardId) -> bool {
         let Some(card) = self.state.objects.get(id as usize) else {
@@ -180,6 +200,7 @@ impl Game {
         let object = self.object_ref(card);
         self.state.exile_permissions.iter().any(|p| {
             p.play_surcharge.is_none()
+                && !p.land_only
                 && !p.life_instead_of_mana
                 && !p.without_paying_mana_cost
                 && !p.airbend
@@ -244,6 +265,25 @@ impl Game {
     pub(super) fn can_play_exiled_land(&self, player: Player, card: CardId) -> bool {
         self.can_play_exiled_land_independently(player, card)
             || self.linked_exile_play(player, card).is_some()
+    }
+    pub(super) fn grant_remembered_exile_land_play(&mut self, player: Player) {
+        let cards = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        for object in cards {
+            let card = self.state.objects[object.card as usize].card;
+            let has_land_face = card.is_land()
+                || !card.transforming_double_face()
+                    && card.back_face().is_some_and(|back| back.is_land());
+            if has_land_face
+                && let Some(permission) = self.grant_exile_play_permission_with_expiry(
+                    player,
+                    object,
+                    None,
+                    ExilePlayExpiry::WhileExiled,
+                )
+            {
+                permission.land_only = true;
+            }
+        }
     }
     pub(super) fn can_play_exiled_land_independently(&self, player: Player, card: CardId) -> bool {
         self.can_play_foreign_stash(player, card)
@@ -783,6 +823,7 @@ impl Game {
                 spend_any_mana: false,
                 spend_any_color: false,
                 cast_only: false,
+                land_only: false,
                 exile_on_graveyard: false,
                 bottom_on_graveyard: false,
                 life_instead_of_mana: false,
@@ -1230,13 +1271,22 @@ impl Game {
         events
     }
 
+    /// Phasing preserves both the battlefield incarnation and the unexpired one-shot return.
+    pub(super) fn has_not_left_battlefield(&self, source: ObjectRef) -> bool {
+        self.object_ref(source.card) == source
+            && matches!(
+                self.state.objects[source.card as usize].zone,
+                Zone::Battlefield | Zone::PhasedOut
+            )
+    }
+
     fn link_exiled_objects(
         &mut self,
         source: ObjectRef,
         objects: &[ObjectRef],
         ability_origin: Option<u64>,
     ) -> Option<Vec<ZoneChange>> {
-        if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
+        if !self.has_not_left_battlefield(source) {
             return None;
         }
         let ids: Vec<_> = objects
@@ -1684,6 +1734,7 @@ impl Game {
                 spend_any_mana: false,
                 spend_any_color: false,
                 cast_only,
+                land_only: false,
                 exile_on_graveyard: false,
                 bottom_on_graveyard,
                 life_instead_of_mana: false,
@@ -1774,6 +1825,11 @@ impl Game {
     pub(super) fn exile_permission_guard(&self, permission: &ExilePlayPermission) -> bool {
         if permission.expiry == ExilePlayExpiry::WhileExiledAfterCastingSpell {
             return self.state.players[permission.player.index()].spells_cast_this_turn > 0;
+        }
+        if permission.expiry == ExilePlayExpiry::WhileSourceEmblem {
+            return permission.source.is_some_and(|source| {
+                self.linked_exile_emblem_controller(source) == Some(permission.player)
+            });
         }
         if permission.expiry == ExilePlayExpiry::SourceLoreTurns {
             return permission.source.is_some_and(|source| {
@@ -1874,6 +1930,7 @@ impl Game {
                     spend_any_mana: false,
                     spend_any_color: false,
                     cast_only: false,
+                    land_only: false,
                     exile_on_graveyard: false,
                     bottom_on_graveyard: false,
                     life_instead_of_mana: false,
@@ -2109,6 +2166,7 @@ impl Game {
                 spend_any_mana: false,
                 spend_any_color: false,
                 cast_only: true,
+                land_only: false,
                 exile_on_graveyard: false,
                 bottom_on_graveyard: false,
                 life_instead_of_mana: false,

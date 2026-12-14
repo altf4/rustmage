@@ -97,6 +97,7 @@ impl FundingState<'_> {
             game.state.battle_protectors = Some(p.battle_protectors.clone().into());
         }
         game.state.creatures_died_this_turn = self.creatures_died;
+        game.state.nontoken_creatures_died_this_turn = self.nontoken_creatures_died;
         game.state.non_zombie_creature_died_this_turn = self.non_zombie_creature_died;
         game.state.void_active_this_turn = self.void_active_this_turn;
         game.turn_event_history_mut().set_projected_cost_events(

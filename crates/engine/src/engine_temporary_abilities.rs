@@ -341,10 +341,10 @@ impl Game {
             .get_or_insert_with(|| Box::new(Vec::new()))
             .push(grant);
     }
-    /// Preserve each grant's timestamp and recipient. The player-damage matcher
-    /// determines the dealer from that recipient's characteristics at the event.
-    pub(super) fn temporary_player_damage_trigger_sources(
+    /// Preserve each active grant's exact recipient, slot and timestamp.
+    pub(super) fn temporary_damage_trigger_sources(
         &self,
+        matches: impl Fn(TriggerCondition) -> bool,
     ) -> Vec<(ObjectView, AttachmentTriggerView, usize)> {
         self.state
             .temporary_abilities
@@ -353,11 +353,8 @@ impl Game {
             .filter_map(|grant| {
                 let index = usize::from(grant.ability);
                 let condition = grant.granting_card.triggers()[index].condition.event();
-                if !matches!(
-                    condition,
-                    TriggerCondition::PlayerDamaged { .. }
-                        | TriggerCondition::AttachedDealtCombatDamageToPlayer
-                ) || (!grant.permanent && grant.expires_turn != self.state.turn)
+                if !matches(condition)
+                    || (!grant.permanent && grant.expires_turn != self.state.turn)
                     || !self.on_battlefield(grant.recipient.card)
                     || self.object_ref(grant.recipient.card) != grant.recipient
                 {
@@ -667,6 +664,7 @@ impl Game {
         item: &SpellView,
         counter: Option<(CounterKind, u64)>,
         role: Option<Card>,
+        tapped: bool,
     ) {
         let moves: Vec<_> = self
             .departed_source_in_graveyard(item)
@@ -680,7 +678,7 @@ impl Game {
                 {
                     return None;
                 }
-                let mut movement = self.granted_return_move(id);
+                let mut movement = self.granted_return_move(id, tapped);
                 movement.effect_counter = counter;
                 movement.role_after = role.map(|token| (token, item.controller));
                 Some(movement)
@@ -696,10 +694,10 @@ impl Game {
         if object.zone != Zone::Graveyard || self.object_ref(expected.card) != expected {
             return None;
         }
-        Some(self.granted_return_move(expected.card))
+        Some(self.granted_return_move(expected.card, true))
     }
-    fn granted_return_move(&self, id: CardId) -> entries::EntryMove {
-        let mut movement = self.entry_move(id, Zone::Battlefield, true);
+    fn granted_return_move(&self, id: CardId, tapped: bool) -> entries::EntryMove {
+        let mut movement = self.entry_move(id, Zone::Battlefield, tapped);
         movement.controller = movement.before.owner;
         movement
     }

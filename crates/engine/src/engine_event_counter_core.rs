@@ -1,5 +1,6 @@
 //! Exact public damage facts and state-trigger latching derive from owned packets.
 use super::*;
+use crate::cards::DamageHistorySource;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -16,6 +17,53 @@ pub struct PermanentDamageHistoryView {
     pub amount: u128,
     /// Seats that controlled this exact source when it dealt damage to this recipient.
     pub source_controllers: u8,
+    /// The source's controller and characteristics are evaluated together at each hit.
+    #[serde(skip_serializing_if = "is_zero_u8")]
+    pub spell_controllers: u8,
+    #[serde(skip_serializing_if = "is_zero_u8")]
+    pub giant_controllers: u8,
+    #[serde(skip_serializing_if = "is_zero_u8")]
+    pub wizard_controllers: u8,
+}
+
+impl PermanentDamageHistoryView {
+    pub(super) fn from_hit(hit: PermanentDamageResult, event: &DamageEvent) -> Self {
+        let seat = 1 << event.source.controller.index();
+        let facts = event.source.facts;
+        Self {
+            source: event.source.reference,
+            recipient: hit.recipient,
+            amount: event.amount.unsigned_abs(),
+            source_controllers: seat,
+            spell_controllers: if facts.spell { seat } else { 0 },
+            giant_controllers: if facts.battlefield && facts.has_subtype("Giant") {
+                seat
+            } else {
+                0
+            },
+            wizard_controllers: if facts.battlefield && facts.has_subtype("Wizard") {
+                seat
+            } else {
+                0
+            },
+        }
+    }
+
+    pub(super) fn has_contributor(
+        &self,
+        controller: Player,
+        kinds: &[DamageHistorySource],
+    ) -> bool {
+        let seat = 1 << controller.index();
+        kinds.iter().any(|kind| {
+            let controllers = match kind {
+                DamageHistorySource::Spell => self.spell_controllers,
+                DamageHistorySource::Giant => self.giant_controllers,
+                DamageHistorySource::Wizard => self.wizard_controllers,
+            };
+            seat & controllers != 0
+        })
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -556,6 +604,9 @@ impl Game {
                 .checked_add(view.amount)
                 .capacity("permanent damage amount exhausted");
             row.view.source_controllers |= view.source_controllers;
+            row.view.spell_controllers |= view.spell_controllers;
+            row.view.giant_controllers |= view.giant_controllers;
+            row.view.wizard_controllers |= view.wizard_controllers;
             row.was_creature |= was_creature;
             row.noncombat |= noncombat;
         } else {

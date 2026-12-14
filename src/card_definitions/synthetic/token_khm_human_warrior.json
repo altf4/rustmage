@@ -1,0 +1,46 @@
+{
+  "name": "@token/khm-human-warrior",
+  "catalogue_id": 9295,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "f013015ff1002919eae3f66471b540fc0409efc0115effeba830315d6425d04d",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/HumanWarriorToken.java",
+  "java_sha256": "6e038b2a3521ea0c658b5f123c479cf708f85aa4c2f8609fb22ff03901f91613",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
+  "rules_tests": "tests/khm_cards_factories/factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "06fbcd85-c54e-492e-9e42-5e101cac4255",
+    "set": "tkhm",
+    "collector_number": "3",
+    "uri": "https://scryfall.com/card/tkhm/3/human-warrior?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/06fbcd85-c54e-492e-9e42-5e101cac4255",
+    "type_line": "Token Creature — Human Warrior",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "9bdb9e55f789fe3fcbc02de8b52f41ff643f47d363a927162e44bdf308167064"
+  },
+  "has_rules_abilities": false
+}

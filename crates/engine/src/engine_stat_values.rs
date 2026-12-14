@@ -3,6 +3,19 @@ use super::*;
 use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn land_counts_in_world<W: CharacteristicWorld + ?Sized>(world: &W) -> [usize; 2] {
+    let mut counts = [0; 2];
+    for index in 0..world.game().state.objects.len() {
+        let id = index as CardId;
+        let object = world.object(id);
+        if object.zone == Zone::Battlefield && world.kinds(id) & 2 != 0 {
+            counts[object.controller.index()] += 1;
+        }
+    }
+    counts
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn nonbasic_lands_in_world<W: CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
@@ -296,6 +309,18 @@ impl Game {
                 }
                 i128::from(found & required == required)
             }
+            StatValue::ControlledSnow(allowed) | StatValue::OtherControlledSnow(allowed) => {
+                objects()
+                    .filter(|(id, object)| {
+                        object.zone == Zone::Battlefield
+                            && object.controller == owner
+                            && (!matches!(value, StatValue::OtherControlledSnow(_))
+                                || world.reference(*id) != source)
+                            && (allowed == 0 || kinds(*id, object) & allowed != 0)
+                            && world.snow(*id)
+                    })
+                    .count() as i128
+            }
             StatValue::ControlledCreaturesWithCounter(kind)
             | StatValue::ControlledLandsWithCounter(kind)
             | StatValue::ControlledPermanentsWithCounter(kind) => {
@@ -549,6 +574,7 @@ impl Game {
                 }
                 i128::from(sizes.into_iter().any(|size| size <= usize::from(maximum)))
             }
+            StatValue::ControllerForetoldCards => self.foretold_count_in(world, owner),
             StatValue::ControllerHandSize | StatValue::OpponentHandSize => {
                 let player = if value == StatValue::ControllerHandSize {
                     owner
@@ -864,6 +890,7 @@ impl Game {
                 })
                 .count() as i128,
             StatValue::CreaturesDiedThisTurn => i128::from(world.creatures_died()),
+            StatValue::NontokenCreaturesDiedThisTurn => i128::from(world.nontoken_creatures_died()),
             StatValue::LifeGainOccurredThisTurn => i128::from(world.gained_life(owner)),
             StatValue::OpponentNoncombatDamageThisTurn => {
                 i128::from(world.damage_turn(owner.other()).received_noncombat)
@@ -949,12 +976,7 @@ impl Game {
                 nonbasic_lands_in_world(world, owner, relation) as i128
             }
             StatValue::OpponentControlsMoreLands => {
-                let mut counts = [0usize; 2];
-                for (id, object) in objects() {
-                    if object.zone == Zone::Battlefield && kinds(id, object) & 2 != 0 {
-                        counts[object.controller.index()] += 1;
-                    }
-                }
+                let counts = land_counts_in_world(world);
                 i128::from(counts[owner.other().index()] > counts[owner.index()])
             }
             StatValue::OpponentLifeAtMost(maximum) => {
@@ -1360,6 +1382,7 @@ impl Game {
             | AmountValue::TargetDamagedThisTurn(_)
             | AmountValue::TargetNoncombatDamagedThisTurn(_)
             | AmountValue::TargetPlayerLibraryToGraveyardThisTurn
+            | AmountValue::ControllerLandSurplusOverTarget
             | AmountValue::TargetPlayerCreatureCount
             | AmountValue::TargetPlayersCreatureCount
             | AmountValue::DelayedExiledCardCount
@@ -1390,6 +1413,7 @@ impl Game {
             | AmountValue::NoncreatureSpellsCastByCastingPlayer
             | AmountValue::CaveManaSpent
             | AmountValue::TreasureManaSpent
+            | AmountValue::SnowManaSpent
             | AmountValue::ConvokingCreatures
             | AmountValue::DiscoverEventAmount
             | AmountValue::DiscoverManaValueShortfall
@@ -1406,6 +1430,7 @@ impl Game {
             | AmountValue::ChosenCostCreaturePower
             | AmountValue::TargetCreaturePower
             | AmountValue::EnteringCreaturePower
+            | AmountValue::EnteringCreatureToughness
             | AmountValue::SourceLastKnownPower
             | AmountValue::SacrificedToughness
             | AmountValue::SourcePower
@@ -1419,6 +1444,7 @@ impl Game {
             | AmountValue::DiscardEventAmount
             | AmountValue::DiscardedCardManaValue
             | AmountValue::DamageEventAmount
+            | AmountValue::ExcessDamageEventAmount
             | AmountValue::DamageDealtThisWay
             | AmountValue::CountersRemovedByPrevention
             | AmountValue::PreventedDamageAmount

@@ -36,6 +36,8 @@ pub enum ManaRestrictionView {
     InstantSorceryOrDisturb,
     /// Cast an instant or sorcery spell, or activate a Class level bar (CR 716.2c).
     InstantSorceryOrClassLevel,
+    ForetellOrInstantSorcery,
+    ForetellOrSpellWithForetell,
     CastFromOwnGraveyard,
     NoncreatureSpell,
     CreatureSpells,
@@ -57,6 +59,8 @@ pub enum ManaRestrictionView {
     TurnFaceUp,
     FaceDownSpellOrTurnCreatureFaceUp,
     SpellColorCount(ColorCount),
+    SpellKinds(u16),
+    ChosenTypeOrLegendaryCreatureSpell(Option<CreatureType>),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
@@ -130,6 +134,10 @@ pub(super) struct SpellManaProvenance {
     pub sources: Vec<ManaSourcePayment>,
     #[serde(skip_serializing_if = "is_zero")]
     pub creature_mana_spent: u64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub snow_mana_spent: u64,
+    #[serde(skip)]
+    pub snow_colors: u8,
     #[serde(skip)]
     pub convokers: Option<SharedVec<ObjectRef>>,
 }
@@ -166,6 +174,7 @@ pub(super) struct Quality {
     pub cave_source: bool,
     pub treasure_source: bool,
     pub creature_source: bool,
+    pub snow_source: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn quality_from_world<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -189,6 +198,7 @@ impl Quality {
         cave_source: false,
         treasure_source: false,
         creature_source: false,
+        snow_source: false,
     };
     pub(super) fn with_producer<W: ability_world::CharacteristicWorld + ?Sized>(
         mut self,
@@ -202,6 +212,7 @@ impl Quality {
         self.treasure_source = subtypes.has(card, "Treasure");
         self.creature_source = world.object(source).zone == Zone::Battlefield
             && world.kinds(source) & CREATURE_KIND != 0;
+        self.snow_source = world.snow(source);
         self
     }
     pub(super) fn capture<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -246,6 +257,12 @@ impl Quality {
                 }
                 ManaRestriction::LandActivation => ManaRestrictionView::LandActivation,
                 ManaRestriction::AbilityActivation => ManaRestrictionView::AbilityActivation,
+                ManaRestriction::ForetellOrInstantSorcery => {
+                    ManaRestrictionView::ForetellOrInstantSorcery
+                }
+                ManaRestriction::ForetellOrSpellWithForetell => {
+                    ManaRestrictionView::ForetellOrSpellWithForetell
+                }
                 ManaRestriction::TurnFaceUp => ManaRestrictionView::TurnFaceUp,
                 ManaRestriction::FaceDownSpellOrTurnCreatureFaceUp => {
                     ManaRestrictionView::FaceDownSpellOrTurnCreatureFaceUp
@@ -284,6 +301,7 @@ impl Quality {
                 }
                 ManaRestriction::NoncreatureSpell => ManaRestrictionView::NoncreatureSpell,
                 ManaRestriction::CreatureSpells => ManaRestrictionView::CreatureSpells,
+                ManaRestriction::SpellKinds(kinds) => ManaRestrictionView::SpellKinds(kinds),
                 ManaRestriction::CreatureSpellSubtype(subtype) => {
                     ManaRestrictionView::CreatureSpell(
                         CreatureType::from_name(subtype).expect("typed creature mana restriction"),
@@ -311,6 +329,13 @@ impl Quality {
                         }
                         _ => ManaRestrictionView::Unavailable,
                     }
+                }
+                ManaRestriction::ChosenTypeOrLegendaryCreatureSpell => {
+                    let chosen_type = match world.entry_value(world.reference(source)) {
+                        Some(EntryChoiceValue::CreatureType(kind)) => Some(kind),
+                        _ => None,
+                    };
+                    ManaRestrictionView::ChosenTypeOrLegendaryCreatureSpell(chosen_type)
                 }
                 ManaRestriction::ChosenCreatureSpellOrActivation => {
                     match world.entry_value(world.reference(source)) {
@@ -349,6 +374,7 @@ impl Quality {
             && self.retention == other.retention
             && self.treasure_source == other.treasure_source
             && self.creature_source == other.creature_source
+            && self.snow_source == other.snow_source
             && self.producer == other.producer
             && self.cave_source == other.cave_source
             && identity(self.copy_source) == identity(other.copy_source)
@@ -445,6 +471,14 @@ impl Quality {
                 Purpose::Activation(facts) => facts.on_battlefield && facts.has_subtype(subtype),
                 _ => false,
             },
+            ManaRestrictionView::ForetellOrInstantSorcery => {
+                matches!(purpose, Purpose::Foretell)
+                    || matches!(purpose, Purpose::Spell(spell) if spell.kinds & (4 | 8) != 0)
+            }
+            ManaRestrictionView::ForetellOrSpellWithForetell => {
+                matches!(purpose, Purpose::Foretell)
+                    || matches!(purpose, Purpose::Spell(spell) if spell.card.foretell_cost().is_some())
+            }
             ManaRestrictionView::InstantSorcery => {
                 matches!(purpose, Purpose::Spell(facts) if facts.kinds & (4 | 8) != 0)
             }
@@ -467,6 +501,13 @@ impl Quality {
             }
             ManaRestrictionView::CreatureSpells => {
                 matches!(purpose, Purpose::Spell(facts) if facts.kinds & CREATURE_KIND != 0)
+            }
+            ManaRestrictionView::SpellKinds(kinds) => {
+                matches!(purpose, Purpose::Spell(facts) if facts.kinds & kinds != 0)
+            }
+            ManaRestrictionView::ChosenTypeOrLegendaryCreatureSpell(chosen_type) => {
+                matches!(purpose, Purpose::Spell(facts) if facts.kinds & CREATURE_KIND != 0
+                    && (facts.legendary || chosen_type.is_some_and(|kind| facts.has_subtype(kind.name()))))
             }
             ManaRestrictionView::SpellSubtypeAny(subtypes) => {
                 matches!(purpose, Purpose::Spell(facts) if subtypes.iter().any(|subtype| facts.has_subtype(subtype)))
@@ -508,6 +549,7 @@ impl Quality {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Purpose {
     Other,
+    Foretell,
     UnlockDoor,
     FaceUp { object: ObjectRef, creature: bool },
     Spell(Source),
@@ -515,6 +557,10 @@ pub(super) enum Purpose {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Purpose {
+    pub(super) fn opposing_ice_exile(self) -> bool {
+        matches!(self, Self::Spell(source) if source.opposing_ice_exile)
+    }
+
     pub(super) fn treasure_only(self) -> bool {
         matches!(self, Self::Spell(source) if source.treasure_mana_only)
     }
@@ -564,6 +610,7 @@ pub(super) struct Source {
     /// Frozen cast origin; irrelevant for abilities and non-cast payments.
     pub cast_from_hand: bool,
     pub cast_from_exile: bool,
+    pub opposing_ice_exile: bool,
     pub cast_from_own_graveyard: bool,
     pub disturbed: bool,
     pub spend_any_mana: bool,
@@ -606,6 +653,7 @@ impl Source {
             foreign_stash: false,
             cast_from_hand: false,
             cast_from_exile: false,
+            opposing_ice_exile: false,
             cast_from_own_graveyard: false,
             disturbed: false,
             spend_any_mana: false,
@@ -634,6 +682,7 @@ impl Source {
             foreign_stash: false,
             cast_from_hand: false,
             cast_from_exile: false,
+            opposing_ice_exile: false,
             cast_from_own_graveyard: false,
             disturbed: false,
             spend_any_mana: false,
@@ -662,6 +711,7 @@ impl From<DamageFacts> for Source {
             foreign_stash: false,
             cast_from_hand: false,
             cast_from_exile: false,
+            opposing_ice_exile: false,
             cast_from_own_graveyard: false,
             disturbed: false,
             spend_any_mana: false,
@@ -700,6 +750,8 @@ pub struct ManaLotView {
     pub treasure_source: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub creature_source: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub snow_source: bool,
     pub amounts: Mana,
 }
 /// One scalar allocation domain; large pools never enumerate a Cartesian product.
@@ -1012,6 +1064,20 @@ pub(super) fn add_lot(lots: &mut Vec<Lot>, quality: Quality, amounts: [u128; 6])
         lots.push(Lot { quality, amounts });
     }
 }
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn available_snow(lots: &[Lot], purpose: Purpose) -> [u128; 6] {
+    let mut total = [0; 6];
+    for lot in lots
+        .iter()
+        .filter(|lot| lot.quality.snow_source && lot.quality.eligible(purpose))
+    {
+        for (total, amount) in total.iter_mut().zip(lot.amounts) {
+            *total += amount;
+        }
+    }
+    total
+}
 /// Restrictions are separable by color once the purpose is fixed. Each ordinary
 /// unit is the residual of the total pool after subtracting all explicit lots.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1167,6 +1233,7 @@ impl Game {
                 .has(source.facts.card, "Treasure");
             quality.creature_source =
                 source.facts.battlefield && source.facts.kinds & CREATURE_KIND != 0;
+            quality.snow_source = source.facts.snow;
         }
         (quality != Quality::ORDINARY).then_some(quality)
     }
@@ -1686,6 +1753,7 @@ impl Game {
                     cave_source: quality.cave_source,
                     treasure_source: quality.treasure_source,
                     creature_source: quality.creature_source,
+                    snow_source: quality.snow_source,
                     amounts: group
                         .lot
                         .amounts
@@ -1791,6 +1859,7 @@ impl Game {
                 let own = self.state.objects[identity.id as usize].owner == cast.caster;
                 source.cast_from_hand = own && cast.origin == Zone::Hand;
                 source.cast_from_exile = cast.origin == Zone::Exile;
+                source.opposing_ice_exile = cast.opposing_ice_exile;
                 source.cast_from_own_graveyard = own && cast.origin == Zone::Graveyard;
                 source.disturbed = cast.method == CastMethod::Disturb;
             }
@@ -1860,6 +1929,10 @@ impl Game {
         let origin = cast.map_or(object.zone, |cast| cast.origin);
         source.cast_from_hand = object.owner == actor && origin == Zone::Hand;
         source.cast_from_exile = origin == Zone::Exile;
+        source.opposing_ice_exile = cast.map_or_else(
+            || self.opposing_ice_exile(actor, card),
+            |cast| cast.opposing_ice_exile,
+        );
         source.cast_from_own_graveyard = object.owner == actor && origin == Zone::Graveyard;
         source.disturbed = cast.is_some_and(|cast| cast.method == CastMethod::Disturb);
         let independent_exile_announcement = self.state.announcing.as_ref().is_some_and(|a| {
@@ -2002,6 +2075,17 @@ impl Game {
                         .checked_add(amount)
                         .capacity("creature mana payment exhausted");
                 }
+                if original.quality.snow_source {
+                    provenance.snow_mana_spent = provenance
+                        .snow_mana_spent
+                        .checked_add(amount)
+                        .capacity("snow mana payment exhausted");
+                    for (color, mana) in allocation.into_iter().enumerate() {
+                        if mana != 0 {
+                            provenance.snow_colors |= 1 << color;
+                        }
+                    }
+                }
                 let sources = &mut provenance.sources;
                 if let Some(payment) = sources.iter_mut().find(|payment| {
                     payment.source == source && payment.cave == original.quality.cave_source
@@ -2138,8 +2222,8 @@ impl Game {
                 *payment,
                 self.guided_payment_mana_purpose(&self.state.pending),
             ),
+            Action::PayForetell { payment } => (*payment, Purpose::Foretell),
             Action::PayPlot { payment }
-            | Action::PayForetell { payment }
             | Action::PayResolutionMana { payment }
             | Action::PayAttackCost { payment }
             | Action::PayBlockCost { payment } => (*payment, Purpose::Other),
@@ -2320,6 +2404,9 @@ impl Game {
                 })
             }
             Pending::RoomUnlockPayment { .. } => Purpose::UnlockDoor,
+            Pending::PlotPayment { .. } if self.plot_payment().is_some_and(|p| p.foretell) => {
+                Purpose::Foretell
+            }
             _ => Purpose::Other,
         }
     }

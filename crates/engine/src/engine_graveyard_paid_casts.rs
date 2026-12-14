@@ -12,6 +12,7 @@ pub(super) enum PaidGraveyardGrant {
     ExactCard {
         object: ObjectRef,
         own_creature_target_surcharge: u32,
+        play_tapped: bool,
     },
 }
 
@@ -30,9 +31,12 @@ pub struct PaidGraveyardCastPermission {
     /// Covers both owners' graveyards. The selected route redirects the spell to exile.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub instant_sorcery_any_graveyard: bool,
-    /// An exact targeted card the player owns. Its spell is redirected to exile.
+    /// An exact targeted card the player owns.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exact_card: Option<ObjectRef>,
+    /// Authorizes a land play as well as a cast. Only this route makes the permanent enter tapped.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub play_tapped: bool,
     /// Generic increase on this cast route unless the spell targets a creature its caster controls.
     #[serde(skip_serializing_if = "crate::engine::is_zero_u32")]
     pub own_creature_target_surcharge: u32,
@@ -55,7 +59,13 @@ impl Announcement {
     ) {
         self.limited_cast_permission =
             Some(Box::new(LimitedCastPermission::PaidGraveyard(permission)));
-        if permission.instant_sorcery_any_graveyard || permission.exact_card.is_some() {
+        if permission.play_tapped {
+            self.item
+                .cast
+                .as_mut()
+                .expect("paid spell")
+                .permission_enters_tapped = true;
+        } else if permission.instant_sorcery_any_graveyard || permission.exact_card.is_some() {
             self.item
                 .cast
                 .as_mut()
@@ -111,6 +121,13 @@ impl Game {
                     PaidGraveyardGrant::ExactCard { object, .. } => Some(object),
                     _ => None,
                 },
+                play_tapped: matches!(
+                    grant,
+                    PaidGraveyardGrant::ExactCard {
+                        play_tapped: true,
+                        ..
+                    }
+                ),
                 own_creature_target_surcharge: match grant {
                     PaidGraveyardGrant::ExactCard {
                         own_creature_target_surcharge,
@@ -152,7 +169,12 @@ impl Game {
                     && row.turn == self.state.turn
                     && row.id == permission
                     && if let Some(exact) = row.exact_card {
-                        exact == object && card.owner == actor && !definition.is_land()
+                        exact == object
+                            && card.owner == actor
+                            && !definition.is_land()
+                            && (!row.play_tapped
+                                || face != CastFace::Back
+                                || !card.card.transforming_double_face())
                     } else if row.instant_sorcery_any_graveyard {
                         crate::cards::CastFilter::InstantSorcery.matches(definition)
                     } else {
@@ -234,7 +256,7 @@ impl Game {
                 ) {
                     return true;
                 }
-                let free = permission.repeat_with_forage
+                let free = (permission.repeat_with_forage || permission.play_tapped)
                     && self
                         .paid_graveyard_spell_definition(object, face, CastMethod::Normal)
                         .is_some_and(|definition| {
@@ -366,6 +388,52 @@ impl Game {
         if let Some(kind) = permission.entry_counter {
             self.record_cast_entry_counters(item.source.expect("paid spell").object, kind, 1);
         }
+    }
+
+    pub(super) fn visit_granted_graveyard_lands(
+        &self,
+        actor: Player,
+        card: CardId,
+        emit: &mut impl FnMut(Action) -> bool,
+    ) -> bool {
+        let Some(data) = &self.state.linked_choices else {
+            return false;
+        };
+        let object = self.object_ref(card);
+        let definition = self.state.objects[card as usize].card;
+        for grant in &data.graveyard_paid_permissions {
+            if !grant.play_tapped
+                || grant.exact_card != Some(object)
+                || grant.player != actor
+                || grant.turn != self.state.turn
+                || !self.can_play_land_now(actor)
+                || ability_world::CharacteristicWorld::direct_entry_prohibited(self, card)
+            {
+                continue;
+            }
+            for face in [CastFace::Normal, CastFace::Back] {
+                if (face != CastFace::Back || !definition.transforming_double_face())
+                    && face.definition(definition).is_some_and(Card::is_land)
+                    && emit(Action::PlayGrantedGraveyardLand {
+                        object,
+                        permission: grant.id,
+                        face,
+                    })
+                {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    pub(super) fn consume_graveyard_land_grant(&mut self, permission: u64) {
+        self.state
+            .linked_choices
+            .as_mut()
+            .unwrap()
+            .graveyard_paid_permissions
+            .retain(|row| row.id != permission);
     }
 
     pub(super) fn expire_paid_graveyard_permissions(&mut self) {

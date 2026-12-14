@@ -113,8 +113,18 @@ pub enum StaticAbilityFragment {
     ExileCastForZeroOncePerTurn,
     /// Optional fixed mana base for spells the controller can already cast.
     SpellAlternativeManaCost(ManaCost),
+    /// Independently authorized spells of this subtype may use the fixed mana base.
+    SubtypeSpellAlternativeManaCost {
+        subtype: &'static str,
+        cost: ManaCost,
+    },
     /// This spell may be cast for the specified fixed alternative mana cost.
     SelfAlternativeManaCost(ManaCost),
+    /// This fixed base also requires exiling one qualifying card from the caster's graveyard.
+    SelfAlternativeManaAndGraveyardExile {
+        mana: ManaCost,
+        kinds: u8,
+    },
     /// While in its owner's graveyard, this card may return instead of learning.
     ReturnFromGraveyardInsteadOfLearn,
     /// This permanent's controller cannot cast permanent spells.
@@ -161,8 +171,12 @@ pub enum StaticAbilityFragment {
     PlayCollectedExileOnceEachTurn,
     /// Ordinary land and spell play for each owned exiled card bearing this counter.
     PlayOwnedExileWithCounter(CounterKind),
+    /// Cast opponents' ice-marked exile cards, spending snow mana as any color.
+    CastOpponentsIceExileWithSnowMana,
     /// Use live toughness rather than power when paying Crew or Saddle costs.
     CrewSaddleWithToughness,
+    /// Substitute toughness when this creature contributes to crew on a Vehicle.
+    CrewVehiclesWithToughness,
     /// A layer-six activated-ability template granted to this source at max speed.
     SourceMaxSpeedActivation(u16),
     /// Generic increase for activations whose actual source has this chosen name.
@@ -175,6 +189,10 @@ pub enum StaticAbilityFragment {
     ReuseExhaustBeforeFirstActivationOwnTurn,
     /// Generic reduction for exhaust abilities of other controlled permanents.
     OtherControlledExhaustGenericReduction(u32),
+    /// This controller’s creatures may use each boast twice during their own turn.
+    BoastTwiceOnOwnTurn,
+    /// Reduce the generic cost of each boast its controller activates for each matching permanent.
+    BoastReductionPerControlledSubtype(&'static str),
     /// Reduce the generic portion of ninjutsu abilities activated by this controller.
     NinjutsuActivationReduction(u32),
     ArtifactTokenActivationReduction(u32),
@@ -235,6 +253,9 @@ pub enum StaticAbilityFragment {
     GraveyardCardsCannotBeTargeted,
     /// Permanent cards cannot move directly from any graveyard to the battlefield.
     GraveyardPermanentEntryProhibited,
+    /// Nonland permanent cards from a graveyard or library cannot enter directly.
+    NonlandEntryFromGraveyardOrLibraryProhibited,
+    CastFromGraveyardOrLibraryProhibited,
     /// Noncreature spells may not be cast from either named public zone.
     NoncreatureGraveyardOrExileCastsProhibited,
     /// Replace a controlled permanent's move to a graveyard with no move.
@@ -317,6 +338,11 @@ pub enum StaticAbilityFragment {
     AdditionalDrawWithAtMostOneCard,
     /// Increase opponents' noncreature spell costs by generic mana.
     OpponentNoncreatureSpellTax(u32),
+    /// Check the proposed spell face and its declared mana value, including X.
+    OpponentNoncreatureSpellTaxAtManaValue {
+        minimum: u64,
+        generic: u32,
+    },
     /// Increase opposing spell costs during the source controller’s turn.
     OpponentSpellTaxDuringOwnTurn(u32),
     /// Increase the cost of every noncreature spell independently of its controller.
@@ -390,6 +416,8 @@ pub enum StaticAbilityFragment {
     /// Nonland cards on top of this controller's library may be plotted, including for their mana cost.
     PlotFromLibraryTop,
     CastCreatureFromLibraryTop,
+    /// Creature spells matching the live choice on this exact provider.
+    CastCreatureOfChosenTypeFromLibraryTop,
     /// An ordinary cast from the current top, using the chosen spell face.
     CastFromLibraryTop(CastFilter),
     CastFromLibraryTopIf {
@@ -418,6 +446,8 @@ pub enum StaticAbilityFragment {
     /// This command-zone emblem lets its controller play their graveyard lands
     /// and cast their permanent spells subject to ordinary timing and costs.
     EmblemPlayPermanentFromGraveyard,
+    /// Its controller may play cards exiled by its linked source with normal timing.
+    EmblemPlaySourceExilesAnyColor,
     /// One artifact creature spell from this source controller's graveyard each own turn;
     /// the cast permanent enters with a finality counter.
     CastArtifactCreatureFromGraveyardOnceEachTurnWithFinality,
@@ -491,6 +521,8 @@ pub enum StaticAbilityFragment {
     },
     /// Add the source's chosen type to controlled creatures and creature spells, and owned creature cards.
     ChosenCreatureSubtypeAcrossZones,
+    /// All creature types for controlled creatures and creature spells, and owned creature cards elsewhere.
+    AllCreatureSubtypesAcrossZones,
     /// Add this subtype to controlled creatures owned by another player.
     ControlledForeignOwnedCreatureSubtype(&'static str),
     /// This source adds artifact and creature during another player’s turn.
@@ -508,6 +540,7 @@ pub enum StaticAbilityFragment {
     ControlledNonlandPermanentsAreArtifacts,
     NonbasicLandsEnterTapped,
     OpponentNonbasicLandsEnterTapped,
+    OpponentSnowLandsEnterTapped,
     /// Set all nonbasic land subtypes while the source has the specified counter.
     NonbasicLandTypeWhileCounter {
         kind: BasicLandType,
@@ -611,6 +644,7 @@ pub enum StaticAbilityFragment {
         other: bool,
         keywords: Keywords,
     },
+    OtherControlledLegendaryCreatureKeywords(Keywords),
     /// Live grant to other tapped legendary creatures while the provider qualifies.
     ControlledOtherTappedLegendaryCreatureKeywords {
         condition: StatValue,
@@ -675,6 +709,8 @@ pub enum StaticAbilityFragment {
     PlayerProtectionFromOpponents,
     /// This permanent has protection from sources with the specified effective subtype.
     ProtectionFromSubtype(&'static str),
+    /// The source must also be a creature at the relevant rules event.
+    ProtectionFromCreatureSubtype(&'static str),
     /// Grant a separate instance to the exact enchanted or equipped permanent.
     AttachmentProtectionFromSubtype(&'static str),
     ActivateControlledCreaturesAsHaste,
@@ -867,6 +903,7 @@ pub enum StaticAbilityFragment {
     },
     AttachedSubtype(&'static str),
     AttachedLegendary,
+    AttachedSnow,
     AttachmentStats(Stats),
     /// For each Aura or Equipment attached to the same recipient.
     AttachmentStatsPerAttachment(Stats),
@@ -887,6 +924,10 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         bonus: EquipmentSpec,
     },
+    /// Give enchanted Equipment a static ability modifying the creature it equips.
+    EnchantedEquipmentGrantsBonus(EquipmentSpec),
+    /// The equipped creature has a static ability granting itself these keywords while untapped.
+    EquippedCreatureGrantsSelfKeywordsWhileUntapped(Keywords),
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,
@@ -987,6 +1028,7 @@ pub enum StaticAbilityFragment {
     },
     /// Grant a tap mana ability to each other permanent its controller controls.
     OtherControlledPermanentTapMana(ManaProduction),
+    OtherControlledLegendaryCreatureTapMana(ManaProduction),
     /// Grant a tap mana ability to controlled permanents of the indicated card types.
     ControlledPermanentTapMana {
         kinds: u16,
@@ -1047,7 +1089,7 @@ pub enum StaticAbilityFragment {
     HandCreatureActivation(u16),
     /// Grant a nonmana activation to every creature this provider controls.
     ControlledCreatureActivation(u16),
-    /// Layer six gives each controlled permanent of this subtype a nonmana activation.
+    /// Layer six gives each controlled permanent of this subtype an indexed activation.
     ControlledSubtypeActivation {
         subtype: &'static str,
         ability: u16,
@@ -1148,6 +1190,12 @@ pub enum StaticAbilityFragment {
     CostReduction(u16, SpellReduction),
     /// Generic reduction for plotting a card from hand.
     PlotCostReduction(u32),
+    /// The controller can foretell during any turn and pays less for the special action.
+    ForetellAnyTurnWithReduction(u32),
+    /// Nonland cards without foretell in this controller's hand gain it.
+    HandNonlandsGainForetell {
+        generic_reduction: u32,
+    },
     RoomUnlockReduction(u32),
     /// Generic reduction for equip activations targeting this exact permanent.
     EquipTargetReduction(u32),
@@ -1170,6 +1218,8 @@ pub enum StaticAbilityFragment {
     CantAttackOrBlockAlone,
     /// The source cannot be the sole declared attacker; blocking is unrestricted.
     CantAttackAlone,
+    /// The source cannot be the sole declared blocking creature.
+    CantBlockAlone,
     /// Source attacks every combat when independently able to attack.
     AttacksEachCombat,
     BlocksEachCombat,
@@ -1229,6 +1279,23 @@ pub enum StaticAbilityFragment {
 }
 
 impl StaticAbilityFragment {
+    pub(crate) fn controlled_subtype_mana_template(
+        self,
+        provider: Card,
+        other: bool,
+    ) -> Option<(&'static str, u16)> {
+        match self {
+            Self::OtherControlledSubtypeTapManaActivation { subtype, ability } if other => {
+                Some((subtype, ability))
+            }
+            Self::ControlledSubtypeActivation { subtype, ability }
+                if provider.activation(ability).mana_production().is_some() =>
+            {
+                Some((subtype, ability))
+            }
+            _ => None,
+        }
+    }
     pub(crate) fn controlled_subtype_entry_counters(
         self,
         opponent_lost_life: impl FnOnce() -> bool,

@@ -30,6 +30,7 @@ impl EquipmentAttachment {
 pub(super) struct EntryMove {
     pub token_creation: bool,
     pub establishes_day: bool,
+    pub entry_emblem: Option<Card>,
     pub exile_preparation: Option<Box<entry_exiles::Preparation>>,
     pub devour_preparation: Option<Box<entry_devour::Preparation>>,
     pub riot: Option<riot::Preparation>,
@@ -101,6 +102,7 @@ pub(super) struct EntryMove {
     pub animation: Option<&'static AnimationSpec>,
     /// Source-independent enchantment-only form as it enters.
     pub enchantment_return: bool,
+    pub land_aura: Option<(Card, &'static crate::cards::LandAuraSpec)>,
     pub attacking: Option<CombatDefender>,
     pub sneak_paid: bool,
     pub choose_attacking_defender: bool,
@@ -372,6 +374,9 @@ impl EntryMove {
         }
     }
     pub(super) fn needs_aura_attachment(&self) -> bool {
+        if self.land_aura.is_some() {
+            return self.attachment.is_none() && self.specified_attachment.is_none();
+        }
         !self.artifact_return
             && !self.enchantment_return
             && self.specified_attachment.is_none()
@@ -396,7 +401,8 @@ impl EntryMove {
         &mut self,
         world: &W,
     ) {
-        if self.destination == Zone::Battlefield && world.graveyard_entry_prohibited(self.before.id)
+        if self.destination == Zone::Battlefield
+            && world.battlefield_entry_prohibited(self.before.id, self.entry_kinds())
         {
             self.skipped = true;
         }
@@ -425,6 +431,12 @@ impl EntryMove {
             self.attachment = None;
             self.player_attachment = None;
         }
+    }
+    pub(super) fn entry_snow(&self, preview: Option<&ObjectView>) -> bool {
+        preview.map_or_else(
+            || self.face_down.is_none() && self.before.card.is_snow(),
+            |view| view.snow,
+        )
     }
     pub(super) fn intrinsic_entry_tapped(&self) -> EntryTapped {
         self.intrinsic_entry_card()
@@ -576,6 +588,7 @@ impl EntryMove {
         EntryMove {
             token_creation: false,
             establishes_day: false,
+            entry_emblem: None,
             exile_preparation: None,
             devour_preparation: None,
             riot: None,
@@ -619,6 +632,7 @@ impl EntryMove {
             artifact_return: false,
             animation: None,
             enchantment_return: false,
+            land_aura: None,
             attacking: None,
             sneak_paid: false,
             choose_attacking_defender: false,
@@ -859,11 +873,24 @@ impl Game {
     }
     pub(super) fn battlefield_aura_can_enchant(&self, aura: CardId, target: ObjectRef) -> bool {
         let object = &self.state.objects[aura as usize];
-        ability_world::aura_can_enchant(
+        if let Some(row) = returned_land_auras::row(self, aura) {
+            return returned_land_auras::can_enchant(
+                self,
+                object.card,
+                object.controller,
+                ability_world::CharacteristicWorld::colors(self, aura),
+                self.current_kinds(aura),
+                self.granted_subtypes(aura),
+                row.spec,
+                target,
+            );
+        }
+        ability_world::aura_can_enchant_with_kinds(
             self,
             object.card,
             object.controller,
             ability_world::CharacteristicWorld::colors(self, aura),
+            self.current_kinds(aura),
             || self.granted_subtypes(aura),
             target,
         )
@@ -1057,11 +1084,13 @@ impl Game {
             tap_next: 0,
             riot: None,
         };
-        if batch.moves.iter().any(|m| {
-            entry_copies::needs_copy(m)
-                || entry_exiles::needs_exile(m)
-                || entry_devour::needs_devour(m)
-        }) {
+        if !next_entry_copies::rows(self).is_empty()
+            || batch.moves.iter().any(|m| {
+                entry_copies::needs_copy(m)
+                    || entry_exiles::needs_exile(m)
+                    || entry_devour::needs_devour(m)
+            })
+        {
             self.state.entry_batch = Some(Box::new(batch));
         } else {
             self.initialize_entry_batch(batch);
@@ -1084,11 +1113,12 @@ impl Game {
         if entrant.kinds & (1 | crate::cards::BATTLE_KIND) == 0 {
             match recipient {
                 EntryAttachmentTarget::Permanent(target)
-                    if ability_world::aura_can_enchant(
+                    if ability_world::aura_can_enchant_with_kinds(
                         self,
                         entrant.card,
                         movement.controller,
                         entrant.colors,
+                        entrant.kinds,
                         || entrant.granted_subtypes,
                         target,
                     ) =>
@@ -1193,12 +1223,13 @@ impl Game {
                 }
             };
             let mut effects = self.entry_tap_effects(movement);
-            let prospective_kinds = if movement.requires_characteristic_preview(self) {
-                self.ghost_entry_preview(&movement.replacement_preview())
-                    .map_or_else(|| movement.entry_kinds(), |view| view.kinds)
-            } else {
-                movement.entry_kinds()
-            };
+            let preview = movement
+                .requires_characteristic_preview(self)
+                .then(|| self.ghost_entry_preview(&movement.replacement_preview()))
+                .flatten();
+            let prospective_kinds = preview
+                .as_ref()
+                .map_or_else(|| movement.entry_kinds(), |view| view.kinds);
             if !entry_tap::controlled_creature_attacking_entry_sources(
                 self,
                 movement.controller,
@@ -1223,14 +1254,10 @@ impl Game {
             if effects.is_empty() {
                 movement.tapped |= intrinsic_tapped
                     || self.external_entry_kinds_require_tapped(
-                        if movement.requires_characteristic_preview(self) {
-                            self.ghost_entry_preview(&movement.replacement_preview())
-                                .map_or_else(|| movement.entry_kinds(), |view| view.kinds)
-                        } else {
-                            movement.entry_kinds()
-                        },
+                        prospective_kinds,
                         movement.controller,
                         movement.before.card.is_basic_land(),
+                        movement.entry_snow(preview.as_ref()),
                     );
             } else {
                 // The incoming event retains instruction-level tapped entry;
@@ -1571,6 +1598,8 @@ impl Game {
             self.validate_specified_aura_attachment(movement);
             movement.establishes_day = self.state.day_night.is_none()
                 && movement.establishes_day_on_entry(|entry| self.ghost_entry_preview(entry));
+            movement.entry_emblem =
+                movement.emblem_on_entry(|entry| self.ghost_entry_preview(entry));
             if movement.skipped
                 && let Some(origin) = movement.face_down.and_then(|face| face.obscured_origin)
             {
@@ -1750,6 +1779,7 @@ impl Game {
                 EntryIdentity {
                     controller: Some(movement.controller),
                     establishes_day: movement.establishes_day,
+                    entry_emblem: movement.entry_emblem,
                     face: entering_face,
                     copy: movement
                         .copy_preparation
@@ -1860,6 +1890,13 @@ impl Game {
                 {
                     choice.result = Some(event.after);
                 }
+                if let Some(recipe) = movement
+                    .copy_preparation
+                    .as_ref()
+                    .and_then(|p| p.masked_recipe.as_deref())
+                {
+                    self.install_entry_copy(event.after, face_down.physical, *recipe);
+                }
             }
             if event.moved
                 && event.destination == Zone::Battlefield
@@ -1895,7 +1932,7 @@ impl Game {
             }
             if event.moved && event.destination == Zone::Battlefield && movement.enchantment_return
             {
-                enchantment_results.push(event.after);
+                enchantment_results.push((event.after, movement.land_aura));
             }
             if event.moved
                 && event.destination == Zone::Battlefield
@@ -2164,11 +2201,24 @@ impl Game {
                 characteristic_layers::artifact_noncreature_form(recipient, timestamp),
             );
         }
-        for recipient in enchantment_results {
+        for (recipient, land_aura) in enchantment_results {
             let timestamp = self.next_role_timestamp();
-            self.state.roles.get_or_insert_default().animations.push(
-                characteristic_layers::enchantment_noncreature_form(recipient, timestamp),
-            );
+            let roles = self.state.roles.get_or_insert_default();
+            roles
+                .animations
+                .push(characteristic_layers::enchantment_noncreature_form(
+                    recipient, timestamp,
+                ));
+            if let Some((definition, spec)) = land_aura {
+                returned_land_auras::install(
+                    roles,
+                    &mut self.state.attachment_sources,
+                    recipient,
+                    timestamp,
+                    definition,
+                    spec,
+                );
+            }
         }
         // Riot haste exists on arrival and has its own timestamp and exact recipient.
         for recipient in riot_haste {
@@ -2522,17 +2572,18 @@ impl Game {
                     self.state.entry_batch.as_mut().unwrap().next += 1;
                     continue;
                 }
-                let eligible = if movement.before.card.enchants_player() {
-                    [Player::P0, Player::P1]
-                        .into_iter()
-                        .any(|player| self.entry_player_candidate(player))
-                } else {
-                    self.state
-                        .objects
-                        .iter()
-                        .enumerate()
-                        .any(|(id, _)| self.entry_candidate(self.object_ref(id as CardId)))
-                };
+                let eligible =
+                    if movement.land_aura.is_none() && movement.before.card.enchants_player() {
+                        [Player::P0, Player::P1]
+                            .into_iter()
+                            .any(|player| self.entry_player_candidate(player))
+                    } else {
+                        self.state
+                            .objects
+                            .iter()
+                            .enumerate()
+                            .any(|(id, _)| self.entry_candidate(self.object_ref(id as CardId)))
+                    };
                 if eligible {
                     self.state.pending = Pending::AuraEntry { player: owner };
                     return true;
@@ -2706,24 +2757,53 @@ impl Game {
     pub(super) fn entry_candidate(&self, target: ObjectRef) -> bool {
         let batch = self.state.entry_batch.as_ref().unwrap();
         let movement = &batch.moves[batch.choices[batch.next]];
-        ability_world::aura_can_enchant(
-            self,
-            movement.before.card,
-            movement.controller,
-            movement.before.colors,
-            || Self::entry_choice_subtypes(movement),
-            target,
-        ) && batch.moves.iter().all(|m| m.before.id != target.card)
+        self.aura_entry_can_enchant(movement, target)
+            && batch.moves.iter().all(|m| m.before.id != target.card)
+    }
+
+    fn aura_entry_can_enchant(&self, movement: &EntryMove, target: ObjectRef) -> bool {
+        movement.can_enter_attached_to(self, target, || {
+            self.ghost_entry_preview(&movement.replacement_preview())
+        })
+    }
+
+    /// A resolving optional return cannot choose an impossible entry. Include
+    /// the prospective controller when checking an Aura's enchant restriction.
+    pub(super) fn can_offer_permanent_entry(&self, id: CardId, controller: Player) -> bool {
+        if self.current_kinds(id) & crate::cards::PERMANENT_KINDS == 0
+            || ability_world::CharacteristicWorld::direct_entry_prohibited(self, id)
+        {
+            return false;
+        }
+        let mut movement = self.entry_move(id, Zone::Battlefield, false);
+        movement.controller = controller;
+        if !movement.needs_aura_attachment() {
+            return true;
+        }
+        if movement.before.card.enchants_player() {
+            [Player::P0, Player::P1].into_iter().any(|player| {
+                ability_world::player_aura_can_enchant(
+                    self,
+                    movement.before.card,
+                    controller,
+                    player,
+                )
+            })
+        } else {
+            (0..self.state.objects.len())
+                .any(|id| self.aura_entry_can_enchant(&movement, self.object_ref(id as CardId)))
+        }
     }
     pub(super) fn entry_player_candidate(&self, player: Player) -> bool {
         let batch = self.state.entry_batch.as_ref().unwrap();
         let movement = &batch.moves[batch.choices[batch.next]];
-        ability_world::player_aura_can_enchant(
-            self,
-            movement.before.card,
-            movement.controller,
-            player,
-        )
+        movement.land_aura.is_none()
+            && ability_world::player_aura_can_enchant(
+                self,
+                movement.before.card,
+                movement.controller,
+                player,
+            )
     }
     pub(super) fn visit_entry_attacking_defenders(
         &self,

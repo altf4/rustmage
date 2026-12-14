@@ -126,37 +126,39 @@ impl SpellView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    /// Keep the final modes and targets of an ability referenced by a
-    /// nontargeting copy effect, even after it leaves the stack (CR608.2h).
-    pub(super) fn retain_departing_ability_for_triggers(&mut self, departed: &SpellView) {
-        if !matches!(
+    /// Retain the last controller of an associated stack object and the final
+    /// choices of an ability referenced by a nontargeting copy effect (CR 608.2h).
+    pub(super) fn retain_departing_stack_for_triggers(&mut self, departed: &SpellView) {
+        let ability = matches!(
             departed.kind,
             StackKind::ActivatedAbility { .. }
                 | StackKind::TriggeredAbility { .. }
                 | StackKind::DecayedAttack
-        ) {
-            return;
-        }
+        )
+        .then_some(departed);
+        let link = StackLink {
+            id: departed.id,
+            controller: departed.controller,
+        };
         let retain = |packet: &mut SpellView| {
-            if packet
-                .related_stack
-                .is_some_and(|link| link.id == departed.id)
-                && packet.program().is_some_and(|(_, program)| {
-                    program.iter().any(|instruction| {
-                        matches!(
-                            instruction,
-                            Instruction::CounterUnlessPay {
-                                subject: crate::cards::CounterSubject::RelatedAbilityController,
-                                ..
-                            }
-                        )
-                    })
+            if packet.related_stack.is_some_and(|related| {
+                related.id == link.id && related.controller != link.controller
+            }) && packet.program().is_some_and(|(_, program)| {
+                program.iter().any(|instruction| {
+                    matches!(
+                        instruction,
+                        Instruction::CounterUnlessPay {
+                            subject: crate::cards::CounterSubject::RelatedAbilityController,
+                            ..
+                        }
+                    )
                 })
-            {
-                packet.related_stack.as_mut().unwrap().controller = departed.controller;
+            }) {
+                packet.related_stack = Some(link);
             }
-            if let Some(event) = packet.copy_event.as_mut()
-                && event.spell.id == departed.id
+            if let Some(departed) = ability
+                && let Some(event) = packet.copy_event.as_mut()
+                && event.spell.id == link.id
             {
                 event.spell = departed.clone();
             }
@@ -628,7 +630,8 @@ impl Game {
                 Instruction::CopyCapturedSpellModified { .. }
                 | Instruction::FlipCoinForCapturedSpell { .. }
                 | Instruction::MayCopyCastSpellWithKeywords(_)
-                | Instruction::MayCopyCastSpellTargetingSource => Some(1),
+                | Instruction::MayCopyCastSpellTargetingSource
+                | Instruction::CopyOneOtherControlledCastTarget => Some(1),
                 _ => None,
             }) {
                 trigger.copy_event = Some(Box::new(CopyEvent {
@@ -826,12 +829,16 @@ impl Game {
         if let Some(cast) = &mut copy.cast {
             cast.record_payment([0; 6], 0);
             cast.first_spell_cast_this_game = false;
+            cast.cast_ordinal = 0;
+            cast.cast_from_own_hand = false;
+            cast.was_foretold = false;
             cast.cast_during_casters_main_phase = false;
             cast.controlled_subtype_at_cast = false;
             cast.modified_creatures_at_cast = 0;
             cast.behold_exiled = None;
             // The permission-created replacement is external to copiable values.
             cast.exile_on_graveyard = false;
+            cast.permission_enters_tapped = false;
             cast.bottom_on_graveyard = false;
             cast.spend_any_mana = false;
             cast.treasure_mana_only = false;
@@ -1135,6 +1142,31 @@ impl Game {
             .as_deref()
             .filter(|event| event.amount > 0)?;
         self.copyable_event_template(event)
+    }
+
+    /// A permanent can remain a spell's target even after becoming illegal for that spell.
+    /// Use the spell's latest target declarations, including its final declarations on departure.
+    pub(super) fn is_other_controlled_cast_target(
+        &self,
+        item: &SpellView,
+        object: ObjectRef,
+    ) -> bool {
+        let Some(event) = &item.copy_event else {
+            return false;
+        };
+        let spell = self
+            .state
+            .stack
+            .iter()
+            .find(|spell| spell.id == event.spell.id)
+            .unwrap_or(&event.spell);
+        item.source.is_some_and(|source| source.object != object)
+            && self.on_battlefield(object.card)
+            && self.object_ref(object.card) == object
+            && self.state.objects[object.card as usize].controller == item.controller
+            && spell.targets.iter().any(|bound| {
+                bound.object == Some(object) && bound.target == Target::Card(object.card)
+            })
     }
 
     fn copyable_event_template<'a>(&'a self, event: &'a CopyEvent) -> Option<&'a SpellView> {

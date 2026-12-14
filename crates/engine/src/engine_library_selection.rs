@@ -30,6 +30,7 @@ struct AlternatingLibraryPicks {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum LibrarySelectionCompletion {
     None,
+    MayPutLookedTopInGraveyard,
     RememberHandCount,
     RevealHandsInTurnOrder,
     GainLifeForLegendary(u16),
@@ -56,7 +57,10 @@ impl LibrarySelectionCompletion {
     fn preserves_private_keep_look(self, spec: LibrarySelectionSpec, public: bool) -> bool {
         !public
             && spec.remainder == LibraryRemainder::Keep
-            && matches!(self, Self::RememberEnteredCount(_))
+            && matches!(
+                self,
+                Self::MayPutLookedTopInGraveyard | Self::RememberEnteredCount(_)
+            )
     }
 
     fn follows_public_entry_redirect(self) -> bool {
@@ -163,6 +167,9 @@ pub struct EntryTransformChoiceView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn resolution_card_type(&self) -> Option<crate::cards::CardTypeChoice> {
+        self.state.resolving.as_ref()?.facts.as_ref()?.card_type
+    }
     pub(super) fn library_selection_matches(
         &self,
         filter: LibrarySelectionFilter,
@@ -171,12 +178,16 @@ impl Game {
     ) -> bool {
         let c = self.state.objects[id as usize].card;
         match filter {
+            LibrarySelectionFilter::ResolutionChosenCardType => self
+                .resolution_card_type()
+                .is_some_and(|kind| kind.matches(self.current_kinds(id), c)),
             LibrarySelectionFilter::SourceChosenCreatureType => {
                 chosen_type.is_some_and(|kind| self.has_subtype(id, kind.name()))
             }
             LibrarySelectionFilter::Legendary => {
                 ability_world::CharacteristicWorld::legendary(self, id)
             }
+            LibrarySelectionFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
             LibrarySelectionFilter::Nonlegendary => {
                 !ability_world::CharacteristicWorld::legendary(self, id)
             }
@@ -466,6 +477,31 @@ impl Game {
         )
     }
 
+    pub(super) fn look_at_target_top_for_graveyard(&mut self, item: &SpellView) -> bool {
+        let Some(owner) = self.program_players(PlayerSet::Targeted, item).next() else {
+            return false;
+        };
+        self.start_library_selection_for_owner(
+            item,
+            owner,
+            LibrarySelectionEffect {
+                spec: LibrarySelectionSpec {
+                    look: 1,
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::Any,
+                    optional: true,
+                    reveal: false,
+                    remainder: LibraryRemainder::Keep,
+                },
+                look: LibraryLook::Fixed(1),
+                destination: LibraryPickDestination::Graveyard,
+                public: false,
+                maximum_mana_value: None,
+            },
+            LibrarySelectionCompletion::MayPutLookedTopInGraveyard,
+        )
+    }
+
     fn start_library_selection_for_owner(
         &mut self,
         item: &SpellView,
@@ -476,6 +512,7 @@ impl Game {
         let remembers_hand = completion.tracks_hand_selection();
         match completion {
             LibrarySelectionCompletion::None
+            | LibrarySelectionCompletion::MayPutLookedTopInGraveyard
             | LibrarySelectionCompletion::RevealHandsInTurnOrder => {}
             LibrarySelectionCompletion::BattlefieldFallbackToHand { .. }
             | LibrarySelectionCompletion::TopLandFallbackToHand => {
@@ -633,7 +670,7 @@ impl Game {
         let private_look = (remembers_hand && !effect.public)
             || completion.preserves_private_keep_look(spec, effect.public);
         if private_look {
-            self.remember_private_library_top(owner, owner, remaining[0]);
+            self.remember_private_library_top(owner, chooser, remaining[0]);
         } else if remembers_hand && spec.reveal {
             self.remember_library_top(owner, remaining[0]);
         }
@@ -985,14 +1022,25 @@ impl Game {
         }
     }
 
+    fn library_selection_object_available(
+        &self,
+        frame: &LibrarySelection,
+        object: ObjectRef,
+    ) -> bool {
+        if frame.completion == LibrarySelectionCompletion::MayPutLookedTopInGraveyard {
+            return self.top_library_card(frame.owner) == Some(object.card)
+                && self.object_ref(object.card) == object;
+        }
+        frame.alternating.is_none() || exact_library_card(&self.state.objects, frame.owner, object)
+    }
+
     pub(super) fn library_selection_candidate(
         &self,
         frame: &LibrarySelection,
         object: ObjectRef,
     ) -> bool {
         if !frame.eligible.contains(&object)
-            || frame.alternating.is_some()
-                && !exact_library_card(&self.state.objects, frame.owner, object)
+            || !self.library_selection_object_available(frame, object)
         {
             return false;
         }
@@ -1413,6 +1461,14 @@ impl Game {
             .take()
             .unwrap();
         let owner = f.owner;
+        if f.completion == LibrarySelectionCompletion::MayPutLookedTopInGraveyard {
+            if let Some(&top) = f.selected.first()
+                && self.library_selection_object_available(&f, top)
+            {
+                self.move_object(top.card, Zone::Graveyard);
+            }
+            return;
+        }
         let chooser = self.state.resolving.as_ref().unwrap().item.controller;
         let remembers_hand = f.completion.tracks_hand_selection();
         let private_top_pick = !f.public && f.destination == LibraryPickDestination::Top;
@@ -2009,6 +2065,8 @@ impl Game {
             && f.spec.count == LibrarySelectionCount::DistinctPower
             && !f.ordering
             && matches!(self.state.pending, Pending::EffectLibrarySelection { .. });
+        let private_order =
+            !chooser && f.public && f.ordering && f.spec.remainder == LibraryRemainder::BottomAny;
         let revealed_pick = matches!(
             f.completion,
             LibrarySelectionCompletion::BattlefieldFallbackToHand { .. }
@@ -2017,16 +2075,18 @@ impl Game {
         if !can_look && !revealed_pick {
             return None;
         }
-        let visible = |object: &&ObjectRef| {
-            can_look
-                && (f.alternating.is_none()
-                    || exact_library_card(&self.state.objects, f.owner, **object))
-        };
-        let remaining = if private_picks {
-            // The cards have been revealed, but the player has not committed a pick.
-            // Keep the entire exact cohort in library order for the other viewer.
+        let visible =
+            |object: &&ObjectRef| can_look && self.library_selection_object_available(f, **object);
+        let remaining = if private_picks || private_order {
+            // CR 401.4 keeps a chosen bottom order private even when the cards
+            // were revealed. Show the revealed cohort in its original order.
+            let hidden_choices = if private_order {
+                &f.bottom
+            } else {
+                &f.selected
+            };
             let revealed: std::collections::HashSet<_> =
-                f.remaining.iter().chain(&f.selected).copied().collect();
+                f.remaining.iter().chain(hidden_choices).copied().collect();
             self.state.players[f.owner.index()]
                 .library
                 .iter()
@@ -2047,20 +2107,24 @@ impl Game {
             candidates: f
                 .remaining
                 .iter()
-                .filter(|r| !private_picks && visible(r))
+                .filter(|r| !private_picks && !private_order && visible(r))
                 .copied()
                 .filter(|&r| self.library_selection_candidate(f, r))
                 .collect(),
             selected: f
                 .selected
                 .iter()
-                .filter(|_| !private_picks)
+                .filter(|object| {
+                    !private_picks
+                        && (f.completion != LibrarySelectionCompletion::MayPutLookedTopInGraveyard
+                            || self.library_selection_object_available(f, **object))
+                })
                 .map(|r| self.object_view(r.card))
                 .collect(),
             bottom: f
                 .bottom
                 .iter()
-                .filter(visible)
+                .filter(|object| !private_order && visible(object))
                 .map(|r| self.object_view(r.card))
                 .collect(),
             minimum: f.minimum,

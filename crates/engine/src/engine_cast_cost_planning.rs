@@ -242,6 +242,7 @@ impl FundingState<'_> {
                     .all(|row| match row.clause {
                         CastCostClause::Mana
                         | CastCostClause::Behold(_)
+                        | CastCostClause::RevealHandSubtype(_)
                         | CastCostClause::CraftSource
                         | CastCostClause::WebSlingingReturn(_)
                         | CastCostClause::BeamMeUpReturn(_, _) => true,
@@ -405,6 +406,7 @@ impl FundingState<'_> {
                 | CastCostClause::OriginEvidence(_)
                 | CastCostClause::OriginDiscard(_)
                 | CastCostClause::OriginSacrificeCreature(_)
+                | CastCostClause::OriginGraveyardExile { .. }
                 | CastCostClause::Additional
                 | CastCostClause::CraftSource
                 | CastCostClause::Mana
@@ -423,6 +425,7 @@ impl FundingState<'_> {
                     return false;
                 }
                 CastCostClause::Behold(_)
+                | CastCostClause::RevealHandSubtype(_)
                 | CastCostClause::SneakReturn(_)
                 | CastCostClause::WebSlingingReturn(_)
                 | CastCostClause::BeamMeUpReturn(_, _) => {}
@@ -482,7 +485,9 @@ impl FundingState<'_> {
             EffectChoiceKind::SacrificePermanents(n) => {
                 battlefield.saturating_add(self.game.state.exile_links.len()) >= n as usize
             }
-            EffectChoiceKind::TapPermanents(n) => battlefield >= n as usize,
+            EffectChoiceKind::TapPermanents(n) | EffectChoiceKind::ReturnSnowLands(n) => {
+                battlefield >= n as usize
+            }
             EffectChoiceKind::UntapCreatures(n) => battlefield >= usize::from(n.get()),
             EffectChoiceKind::ExileGraveyard => potential_graveyard > 0,
             EffectChoiceKind::ExileGraveyardCards(n) => potential_graveyard >= n as usize,
@@ -522,7 +527,10 @@ impl FundingState<'_> {
             || c.clauses.iter().filter(|row| !row.paid).any(|row| {
                 !matches!(
                     row.clause,
-                    CastCostClause::Mana | CastCostClause::Additional | CastCostClause::Behold(_)
+                    CastCostClause::Mana
+                        | CastCostClause::Additional
+                        | CastCostClause::Behold(_)
+                        | CastCostClause::RevealHandSubtype(_)
                 )
             })
         {
@@ -610,6 +618,7 @@ impl FundingState<'_> {
                 ManaProduction::Fixed(_)
                     | ManaProduction::Choice { .. }
                     | ManaProduction::Combination { .. }
+                    | ManaProduction::DistinctColorPair { .. }
                     | ManaProduction::ColorsAmongControlledPermanents
                     | ManaProduction::TapLegendaryPermanentColor
                     | ManaProduction::MonocoloredPermanentColors
@@ -648,6 +657,7 @@ impl FundingState<'_> {
                                 | CostReduction(..)
                                 | TargetCostReduction(..)
                                 | OpponentNoncreatureSpellTax(_)
+                                | OpponentNoncreatureSpellTaxAtManaValue { .. }
                                 | OpponentSpellTaxDuringOwnTurn(_)
                                 | NoncreatureSpellTax(_)
                                 | OpponentNamedSpellTax(_)
@@ -675,6 +685,7 @@ impl FundingState<'_> {
                                 AttachmentMana(production)
                                 | AttachmentManaBonus(production)
                                 | LandMana { production, .. }
+                                | OtherControlledLegendaryCreatureTapMana(production)
                                 | OtherControlledPermanentTapMana(production) => {
                                     !read_only_output(production)
                                 }
@@ -856,6 +867,12 @@ impl FundingState<'_> {
     ) -> bool {
         if spec.kind.chooses_cost_creature() {
             return additional_costs::chosen_cost_creature_matches(self, self.actor, r, spec.kind);
+        }
+        if matches!(
+            spec.kind.payment_kind(),
+            EffectChoiceKind::ReturnSnowLands(_)
+        ) {
+            return additional_costs::snow_land_return_candidate(self, self.actor, r);
         }
         if evidence::threshold(spec).is_some() {
             return r != source
@@ -1039,7 +1056,10 @@ impl FundingState<'_> {
                             ) => zone_replacements::opponent_graveyard_card_matches(
                                 rule, p.controller, o.owner, o.controller, o.zone, o.is_card(),
                             ),
-                            Some(ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { .. }) => {
+                            Some(
+                                ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { .. }
+                                | ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(_),
+                            ) => {
                                 o.zone == Zone::Battlefield
                                     && kinds & 1 != 0
                                     && p.controller != o.controller
@@ -1169,6 +1189,12 @@ impl FundingState<'_> {
                             .creatures_died
                             .checked_add(1)
                             .capacity("virtual death history exhausted");
+                        if !self.object(r.card).is_token() {
+                            let count = &mut n.nontoken_creatures_died;
+                            *count = count
+                                .checked_add(1)
+                                .capacity("virtual nontoken creature death history exhausted");
+                        }
                         n.non_zombie_creature_died |= non_zombie;
                         n.zone_change_turn_history
                             .death_names
@@ -1576,9 +1602,17 @@ impl FundingState<'_> {
                         return true;
                     }
                 }
-                CastCostClause::Behold(subtype) => {
-                    if hand_choices::visit_behold_candidates(self, c.actor, subtype, &[], |_| true)
-                        && self.complete_cost_rows(&later, &rest)
+                clause @ (CastCostClause::Behold(subtype)
+                | CastCostClause::RevealHandSubtype(subtype)) => {
+                    let allow_battlefield = matches!(clause, CastCostClause::Behold(_));
+                    if hand_choices::visit_subtype_witnesses(
+                        self,
+                        c.actor,
+                        subtype,
+                        &[c.source],
+                        allow_battlefield,
+                        |_| true,
+                    ) && self.complete_cost_rows(&later, &rest)
                     {
                         return true;
                     }
@@ -1674,13 +1708,10 @@ impl FundingState<'_> {
                         }
                     }
                 }
-                CastCostClause::OriginDiscard(selected)
-                | CastCostClause::OriginSacrificeCreature(selected) => {
-                    let cost = if matches!(clause, CastCostClause::OriginDiscard(_)) {
-                        equip_costs::discard_cost()
-                    } else {
-                        cast_costs::ORIGIN_CREATURE_SACRIFICE
-                    };
+                CastCostClause::OriginDiscard(_)
+                | CastCostClause::OriginSacrificeCreature(_)
+                | CastCostClause::OriginGraveyardExile { .. } => {
+                    let (cost, selected) = clause.origin_object_payment().unwrap();
                     let mut payment = c.clone();
                     payment.additional = Some(cost);
                     payment.selected = selected.into_iter().collect();
@@ -1917,6 +1948,7 @@ impl FundingState<'_> {
                                 | crate::cards::StaticAbilityFragment::ControlledTokenTapMana { .. }
                                 | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. }
                                 | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
+                        | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
                         | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                                 | crate::cards::StaticAbilityFragment::NoMaximumHandSize
                                 | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
@@ -1965,6 +1997,7 @@ impl FundingState<'_> {
             c.actor,
             purpose,
             mana_lots::available(self.mana, &self.lots, purpose),
+            &self.lots,
             cost.colored,
             cost.generic,
             &self.contribution_masks(c.tap_payment_used),
@@ -2375,6 +2408,10 @@ impl FundingState<'_> {
             }
             EffectChoiceKind::ReturnUnblockedAttacker | EffectChoiceKind::ReturnToHand => {
                 destination = Zone::Hand
+            }
+            EffectChoiceKind::ReturnSnowLands(count) => {
+                destination = Zone::Hand;
+                amount = count as usize;
             }
             EffectChoiceKind::Behold
             | EffectChoiceKind::ChooseControlledOrWarpedCreature
@@ -2866,27 +2903,17 @@ impl Game {
     ) -> bool {
         let a = self.state.announcing.as_ref().unwrap();
         let world = self.cast_cost_world(a);
-        let discard = matches!(clause, CastCostClause::OriginDiscard(_));
-        for (id, card) in self.state.objects.iter().enumerate() {
+        let (payment, _) = clause.origin_object_payment().unwrap();
+        let source = a.item.source.expect("object cost source").object;
+        for id in 0..self.state.objects.len() {
             let object = self.object_ref(id as CardId);
-            let candidate = if discard {
-                card.zone == Zone::Hand && card.owner == a.item.controller && card.is_card()
-            } else {
-                card.zone == Zone::Battlefield
-                    && card.controller == a.item.controller
-                    && self.is_creature(object.card)
-            };
-            if !candidate {
+            if !self.additional_candidate(payment, a.item.controller, source, object) {
                 continue;
             }
             let mut choice = world.clone();
             let costs = choice.cast_costs.as_mut().unwrap();
             let active = usize::from(costs.active.unwrap());
-            costs.clauses[active].clause = if discard {
-                CastCostClause::OriginDiscard(Some(object))
-            } else {
-                CastCostClause::OriginSacrificeCreature(Some(object))
-            };
+            costs.clauses[active].clause = clause.with_origin_object(object);
             if choice.cost_completion() && emit(Action::ChooseAdditionalCost { object }) {
                 return true;
             }

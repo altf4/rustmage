@@ -169,17 +169,31 @@ impl Game {
             .beheld = Some(pay);
         self.continue_announcement_choices(false);
     }
-    fn behold_cost_subtype(&self) -> &'static str {
+    fn behold_cost_requirement(&self) -> (&'static str, bool) {
         let a = self.state.announcing.as_ref().unwrap();
         let costs = a.cast_costs.as_ref().unwrap();
         match costs.clauses[usize::from(costs.active.unwrap())].clause {
-            CastCostClause::Behold(subtype) => subtype,
+            CastCostClause::Behold(subtype) => (subtype, true),
+            CastCostClause::RevealHandSubtype(subtype) => (subtype, false),
             _ => unreachable!("active behold cost"),
         }
     }
     pub(super) fn behold_cost_candidates(&self) -> Vec<ObjectRef> {
         let a = self.state.announcing.as_ref().unwrap();
-        hand_choices::behold_candidates(self, a.item.controller, self.behold_cost_subtype(), &[])
+        let (subtype, allow_battlefield) = self.behold_cost_requirement();
+        let mut candidates = Vec::new();
+        hand_choices::visit_subtype_witnesses(
+            self,
+            a.item.controller,
+            subtype,
+            &[a.item.source.unwrap().object],
+            allow_battlefield,
+            |object| {
+                candidates.push(object);
+                false
+            },
+        );
+        candidates
     }
     pub(super) fn behold_cost_view(&self, viewer: Player) -> Option<BeholdCostView> {
         let Pending::BeholdCost { player } = self.state.pending else {
@@ -187,7 +201,7 @@ impl Game {
         };
         self.shares_information(viewer, player)
             .then(|| BeholdCostView {
-                subtype: self.behold_cost_subtype(),
+                subtype: self.behold_cost_requirement().0,
                 candidates: self.behold_cost_candidates(),
             })
     }

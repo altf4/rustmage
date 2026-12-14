@@ -10,6 +10,7 @@ pub(super) struct OriginAlternative {
     pub mana_base: Option<ManaCost>,
     pub treasure_mana_only: bool,
     pub evidence_threshold: Option<u64>,
+    pub graveyard_exile: Option<u8>,
     pub linked_exile_paid: Option<linked_source_casts::LinkedExilePaidCast>,
     pub paid_graveyard: Option<PaidGraveyardCastPermission>,
     pub library_top: Option<LibraryTopCastPermission>,
@@ -123,10 +124,20 @@ impl Game {
         {
             return true;
         }
-        let restricted_origin = matches!(
-            self.state.objects[card as usize].zone,
-            Zone::Graveyard | Zone::Exile
-        );
+        let origin = self.state.objects[card as usize].zone;
+        if matches!(origin, Zone::Graveyard | Zone::Library)
+            && self.state.static_sources.iter().any(|&source| {
+                self.active_rule_fragment(source, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited
+                    )
+                })
+            })
+        {
+            return true;
+        }
+        let restricted_origin = matches!(origin, Zone::Graveyard | Zone::Exile);
         if (!restricted_origin && !self.state.noncreature_casting_prohibited)
             || self.spell_face_kinds(self.object_ref(card), definition) & 1 != 0
         {
@@ -356,7 +367,7 @@ impl Game {
             && object.owner == player
             && object.is_card()
             && (kind != GraveyardCastKind::Play
-                || !ability_world::CharacteristicWorld::graveyard_entry_prohibited(self, card))
+                || !ability_world::CharacteristicWorld::direct_entry_prohibited(self, card))
             && ((kind == GraveyardCastKind::Play
                 && object.card.is_land()
                 && object.card.has_mayhem_land()
@@ -930,6 +941,7 @@ impl Game {
             mana_base,
             treasure_mana_only,
             evidence_threshold,
+            graveyard_exile,
             linked_exile_paid,
             paid_graveyard,
             library_top,
@@ -957,7 +969,13 @@ impl Game {
                 || object.owner != actor
                 || !object.is_card()
                 || (intrinsic_alternative.is_none()
-                    && object.card.self_graveyard_cast_cost().is_none()))
+                    && object.card.self_graveyard_cast_cost().is_none())
+                || object
+                    .card
+                    .guarded_graveyard_alternative()
+                    .is_some_and(|rule| {
+                        self.stat_value(rule.condition, self.object_ref(card), actor) == 0
+                    }))
         {
             return false;
         }
@@ -1014,7 +1032,7 @@ impl Game {
         } else {
             face.definition(object.card)
         };
-        let Some(definition) = definition else {
+        let Some(definition) = definition.filter(|definition| !definition.is_land()) else {
             return false;
         };
         if method == CastMethod::GrantedFlashback && definition.info().mana_cost.is_empty() {
@@ -1029,17 +1047,17 @@ impl Game {
         {
             return false;
         }
-        if method == CastMethod::Plot && definition.is_land() {
-            return false;
-        }
-        if method == CastMethod::Foretell
-            && (definition.is_land() || definition.foretell_cost().is_none())
-        {
-            return false;
-        }
+        let foretold_face = if method == CastMethod::Foretell {
+            let Some(granted) = self.foretold_face_cost(self.object_ref(card), face, definition)
+            else {
+                return false;
+            };
+            granted
+        } else {
+            None
+        };
         if method.is_mayhem()
-            && (definition.is_land()
-                || object.owner != actor
+            && (object.owner != actor
                 || !self.discarded_to_graveyard_this_turn(card)
                 || match method {
                     CastMethod::Mayhem => definition.mayhem_cost_options().is_none(),
@@ -1053,8 +1071,7 @@ impl Game {
             return false;
         }
         if method == CastMethod::GrantedHarmonize
-            && (definition.is_land()
-                || !self.has_graveyard_cast(actor, card, GraveyardCastKind::Harmonize)
+            && (!self.has_graveyard_cast(actor, card, GraveyardCastKind::Harmonize)
                 || crate::cards::mana_symbols::printed_cost(definition.info().mana_cost).is_none())
         {
             return false;
@@ -1139,7 +1156,7 @@ impl Game {
             Self::configure_airbend_cast(&mut item, flash_surcharge);
         }
         if method == CastMethod::Foretell {
-            Self::configure_foretold_cast(&mut item, flash_surcharge);
+            Self::configure_foretold_cast(&mut item, flash_surcharge, foretold_face.is_some());
         }
         if method == CastMethod::LinkedExileWaterbend {
             Self::configure_linked_waterbend_cast(&mut item, flash_surcharge);
@@ -1168,7 +1185,6 @@ impl Game {
                     | CastMethod::LinkedExileWaterbend
                     | CastMethod::Free
                     | CastMethod::Plot
-                    | CastMethod::Foretell
                     | CastMethod::Disturb
                     | CastMethod::Flashback
                     | CastMethod::GrantedZeroFlashback
@@ -1223,7 +1239,13 @@ impl Game {
         );
         let waterbend_x =
             definition.waterbend_additional() == Some(crate::cards::WaterbendAdditional::RequiredX);
-        let scalar_x = flashback_counter_x
+        let foretell_x = method == CastMethod::Foretell
+            && foretold_face.as_ref().map_or_else(
+                || definition.foretell_x_symbols() > 0,
+                |face| face.x_symbols() > 0,
+            );
+        let scalar_x = foretell_x
+            || flashback_counter_x
             || waterbend_x
             || cleave.is_some_and(|spec| spec.x_symbols > 0)
             || cleave.is_none()
@@ -1295,6 +1317,7 @@ impl Game {
             return false;
         }
         if scalar_x
+            && method != CastMethod::Foretell
             && !flashback_counter_x
             && cleave.is_none()
             && timing.maximum_x().is_none()
@@ -1328,6 +1351,7 @@ impl Game {
             mana_output: None,
             activation_reductions: None,
             spell_order_costs: None,
+            foretold_face,
             limited_cast_permission: linked_exile_paid
                 .map(LimitedCastPermission::LinkedExilePaid)
                 .or_else(|| library_top.map(LimitedCastPermission::LibraryTop))
@@ -1372,6 +1396,9 @@ impl Game {
         if origin_discard {
             a.add_origin_discard_cost();
         }
+        if let Some(kinds) = graveyard_exile {
+            a.add_origin_graveyard_exile(kinds);
+        }
         if let Some(threshold) = evidence_threshold {
             a.add_origin_evidence_cost(threshold);
         }
@@ -1395,6 +1422,7 @@ impl Game {
             || origin_additional_cost.is_some()
             || life.is_some() && warp.is_none()
             || origin_discard
+            || graveyard_exile.is_some()
             || library_top
                 .and_then(LibraryTopCastPermission::counter_cost)
                 .is_some()

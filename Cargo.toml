@@ -40,6 +40,7 @@ rustmage-cards-hob = { path = "crates/cards/hob", version = "=0.1.0" }
 rustmage-cards-hoc = { path = "crates/cards/hoc", version = "=0.1.0" }
 rustmage-cards-inr = { path = "crates/cards/inr", version = "=0.1.0" }
 rustmage-cards-jmp = { path = "crates/cards/jmp", version = "=0.1.0" }
+rustmage-cards-khm = { path = "crates/cards/khm", version = "=0.1.0" }
 rustmage-cards-lcc = { path = "crates/cards/lcc", version = "=0.1.0" }
 rustmage-cards-lci = { path = "crates/cards/lci", version = "=0.1.0" }
 rustmage-cards-legacy = { path = "crates/cards/legacy", version = "=0.1.0" }
@@ -216,6 +217,38 @@ path = "tests/suite_eoe_scenarios.rs"
 [[test]]
 name = "fin_scenarios"
 path = "tests/suite_fin_scenarios.rs"
+
+[[test]]
+name = "khm_cards_black_red"
+path = "tests/khm_cards_black_red/main.rs"
+
+[[test]]
+name = "khm_cards_factories"
+path = "tests/khm_cards_factories/main.rs"
+
+[[test]]
+name = "khm_cards_green_gold"
+path = "tests/khm_cards_green_gold/main.rs"
+
+[[test]]
+name = "khm_cards_remaining"
+path = "tests/khm_cards_remaining/main.rs"
+
+[[test]]
+name = "khm_cards_white_blue"
+path = "tests/khm_cards_white_blue/main.rs"
+
+[[test]]
+name = "khm_reprints"
+path = "tests/khm_reprints/main.rs"
+
+[[test]]
+name = "khm_complete_games"
+path = "tests/khm_complete_games.rs"
+
+[[test]]
+name = "khm_rules_scenarios"
+path = "tests/khm_rules_scenarios/main.rs"
 
 [[test]]
 name = "lci_complete_games"

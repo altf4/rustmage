@@ -1,0 +1,55 @@
+{
+  "name": "Revitalize",
+  "catalogue_id": 9012,
+  "oracle_id": "b1385b03-cb4b-4812-857f-7421f1df39af",
+  "facts_sha256": "e04b67ce4acdd3f8cc899546b0ffe88c937c94aa8279255f9ffc5176f56378ec",
+  "physical_metadata_sha256": "975170dfe661402a0679cfcf6b332c62eae1c548f58d7656e95ee24005196ddc",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/Revitalize.java",
+  "java_sha256": "59159a7ca0b2dbd388974fb04f26a0baf4a689203088230ab3ec33864084297a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/StaticValue.java",
+      "sha256": "b951c6dd7da1b7d51d1725096d1884d2fc195a74614a0ea8713716216ebfbe36"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
+  "rules_tests": "tests/khm_cards_white_blue/combat.rs",
+  "scryfall_reference": {
+    "scryfall_id": "3a9fb75e-c8e5-417b-83d4-5105af9c66c1",
+    "set": "khm",
+    "collector_number": "23",
+    "uri": "https://scryfall.com/card/khm/23/revitalize?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3a9fb75e-c8e5-417b-83d4-5105af9c66c1",
+    "type_line": "Instant",
+    "oracle_text_sha256": "8e374d69f062e7a2c6382c859ac2f4f90e0eb9c00a8fa4fa659cb45f821e8f48",
+    "response_sha256": "77b78db6617956f91e6fc756fef1bbbcc62ca4f01896ca40671bf61d03adc30c"
+  }
+}

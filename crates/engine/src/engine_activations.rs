@@ -399,7 +399,7 @@ impl Game {
                 .is_some()
             }
             ActivationGuard::Always => true,
-            ActivationGuard::SourceAttackedThisTurn => self
+            ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => self
                 .state
                 .attacked_this_turn
                 .contains(&self.object_ref(source)),
@@ -558,6 +558,13 @@ impl Game {
                         self, card,
                     )))
             && self.activation_guard_available(ability.guard, card, actor)
+            && self.printed_boast_available(
+                actor,
+                self.object_ref(card),
+                self.state.objects[card as usize].card,
+                index as u16,
+                ability,
+            )
             && self.power_up_available(
                 self.object_ref(card),
                 self.state.objects[card as usize].card,
@@ -801,7 +808,10 @@ impl Game {
             ability_world::CharacteristicWorld::controlled_subtype_mana_grants(self, card)
         {
             let rules = grant.granting_card.activation(ability);
-            if self.state.players[actor.index()].life < i128::from(rules.cost.life) {
+            if self.state.players[actor.index()].life < i128::from(rules.cost.life)
+                || (rules.cost.sacrifice
+                    && ability_world::CharacteristicWorld::sacrifice_prohibited(self, card))
+            {
                 continue;
             }
             let source = self.object_ref(card);
@@ -956,6 +966,7 @@ impl Game {
                     // A direct action cannot declare which optional whole-cost
                     // route it pays; expose the explicit announcement instead.
                     if ability.has_phyrexian_activation_cost()
+                        || object.card.activation_snow_cost(index as u16) != 0
                         || ability.equip_discard_alternative()
                         || ability.equip_pays_life_for_hand()
                         || self.first_equip_zero_available(actor, ability)
@@ -1621,7 +1632,9 @@ impl Game {
         item: &mut SpellView,
         definition: &ActivatedAbility,
     ) {
-        if let Some(grantor) = item.attached_activation_sacrifice_cost() {
+        let sacrificed = item.attached_activation_sacrifice_cost();
+        let unattached = item.attached_activation_unattach_cost();
+        if let Some(grantor) = sacrificed.or(unattached) {
             assert_eq!(self.object_ref(grantor.card), grantor);
             if definition.program.iter().any(|instruction| {
                 matches!(
@@ -1637,7 +1650,18 @@ impl Game {
                     subtype_lki: None,
                 });
             }
-            assert!(self.sacrifice_cost_batch_atomic(&[(item.controller, grantor.card)]));
+            if sacrificed.is_some() {
+                assert!(self.sacrifice_cost_batch_atomic(&[(item.controller, grantor.card)]));
+            } else {
+                debug_assert_eq!(
+                    self.state.objects[grantor.card as usize].attached_to,
+                    item.source.map(|source| source.object)
+                );
+                assert!(
+                    self.unattach(grantor),
+                    "paid unattach cost needs the granting Equipment"
+                );
+            }
         } else if let Some(grantor) = item.attached_activation_exile_cost() {
             assert_eq!(self.object_ref(grantor.card), grantor);
             assert!(self.on_battlefield(grantor.card));

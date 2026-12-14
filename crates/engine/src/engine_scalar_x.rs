@@ -286,6 +286,21 @@ impl Game {
                         .min(SCALAR_X_END),
                 )
             };
+            for &id in &self.state.static_sources {
+                let source = &self.state.objects[id as usize];
+                if source.controller != actor {
+                    for fragment in source
+                        .card
+                        .static_ability_groups()
+                        .iter()
+                        .flat_map(|group| group.fragments)
+                    {
+                        if let crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTaxAtManaValue { minimum, .. } = fragment {
+                            add_minimum(*minimum);
+                        }
+                    }
+                }
+            }
             if let Some(state) = &self.state.mana_lots {
                 for lot in &state.pools[actor.index()] {
                     if let mana_lots::ManaRestrictionView::SpellManaValueAtLeast(minimum) =
@@ -761,6 +776,13 @@ impl Game {
                 }))
             }
             AmountValue::DelayedExiledCardCount => self.count_delayed_exiled_cards(item) as u128,
+            AmountValue::ControllerLandSurplusOverTarget => self
+                .program_players(crate::cards::PlayerSet::Targeted, item)
+                .next()
+                .map_or(0, |target| {
+                    let counts = stat_values::land_counts_in_world(self);
+                    counts[item.controller.index()].saturating_sub(counts[target.index()]) as u128
+                }),
             AmountValue::TargetPlayerCreatureCount | AmountValue::TargetPlayersCreatureCount => {
                 let mut chosen = 0u8;
                 for player in item.targets.iter().filter_map(|bound| match bound.target {
@@ -835,6 +857,11 @@ impl Game {
                 .cast_event
                 .as_ref()
                 .map_or(0, |event| u128::from(event.cave_mana_spent)),
+            AmountValue::SnowManaSpent => u128::from(
+                item.cast_event
+                    .as_ref()
+                    .map_or_else(|| item.snow_mana_spent(), |event| event.snow_mana_spent),
+            ),
             AmountValue::ConvokingCreatures => {
                 u128::from(item.convokers().map_or(0, |objects| objects.len() as u64))
             }
@@ -997,6 +1024,20 @@ impl Game {
                 .entering_subject(item)
                 .filter(|&id| self.is_creature(id))
                 .map_or(0, |id| self.stats(id).power.max(0) as u128),
+            AmountValue::EnteringCreatureToughness => {
+                let Some(event) = &item.event_object else {
+                    return 0;
+                };
+                let EventObjectFacts::CreatureComparison(saved) = event.facts else {
+                    return 0;
+                };
+                let current = self.comparison_facts(event.object, saved);
+                if current.creature {
+                    current.toughness.max(0) as u128
+                } else {
+                    0
+                }
+            }
             AmountValue::SourceLastKnownPower => item
                 .source
                 .filter(|source| source.facts.is_creature())
@@ -1081,6 +1122,12 @@ impl Game {
                 .map_or(0, |(source, player)| {
                     self.stat_value(value, source.object, player).max(0) as u128
                 }),
+            AmountValue::ExcessDamageEventAmount => {
+                match item.event_object.as_deref().map(|event| &event.facts) {
+                    Some(EventObjectFacts::ExcessDamage { amount }) => *amount,
+                    _ => panic!("excess damage amount requires its recipient event"),
+                }
+            }
             AmountValue::DamageEventAmount => {
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(

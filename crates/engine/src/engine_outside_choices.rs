@@ -41,6 +41,7 @@ pub enum Selection {
 enum ChoiceKind {
     Pair,
     PrivateOne,
+    PrivateTop,
     PublicOne,
     Learn,
 }
@@ -291,6 +292,9 @@ impl Game {
     pub(super) fn start_single_outside_choice(&mut self, owner: Player, origin: u64) {
         self.start_outside_choice_inner(owner, ChoiceKind::PrivateOne, Some(origin), &[]);
     }
+    pub(super) fn start_outside_top_choice(&mut self, owner: Player) {
+        self.start_outside_choice_inner(owner, ChoiceKind::PrivateTop, None, &[]);
+    }
     pub(super) fn start_learn(&mut self, owner: Player, origin: u64) {
         self.start_outside_choice_inner(owner, ChoiceKind::Learn, Some(origin), &[]);
     }
@@ -331,7 +335,7 @@ impl Game {
             // Layer evaluation has no battlefield group row for a card in a graveyard.
             if has_replacement
                 && self.printed_abilities_available(id)
-                && !ability_world::CharacteristicWorld::graveyard_entry_prohibited(self, id)
+                && !ability_world::CharacteristicWorld::direct_entry_prohibited(self, id)
                 && emit(Action::SelectGraveyardReturn { object: reference })
             {
                 return true;
@@ -480,6 +484,17 @@ impl Game {
         }
         let state = self.state.outside_game.as_mut().unwrap();
         let choice = state.choice.as_mut().unwrap();
+        if choice.kind == ChoiceKind::PrivateTop {
+            let owner = choice.owner;
+            state.choice = None;
+            let card = state.take_card(owner, selected, true);
+            self.forget_library_top(owner);
+            let top =
+                self.admit_outside_card(owner, card, OutsideAdmissionDestination::Library, false);
+            self.remember_private_library_top(owner, owner, top);
+            self.run_program();
+            return;
+        }
         if choice.kind != ChoiceKind::Pair {
             choice.first = Some(selected);
             assert!(
@@ -1166,7 +1181,7 @@ impl Game {
         card: Card,
         destination: OutsideAdmissionDestination,
         reveal_hand: bool,
-    ) {
+    ) -> ObjectRef {
         let zone = match destination {
             OutsideAdmissionDestination::Hand => Zone::Hand,
             OutsideAdmissionDestination::Exile => Zone::Exile,
@@ -1180,6 +1195,7 @@ impl Game {
             destination,
             reveal_hand,
         });
+        object
     }
 
     fn allocate_outside_card_object(&mut self, owner: Player, card: Card, zone: Zone) -> ObjectRef {

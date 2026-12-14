@@ -1,0 +1,600 @@
+{
+  "decks": [
+    {
+      "id": "uw_foretell",
+      "name": "Azorius foretell and fliers",
+      "cards": [
+        {
+          "name": "Doomskar",
+          "oracle_id": "38ece0fa-2c94-4eae-b6ab-74b783862f3e",
+          "count": 4
+        },
+        {
+          "name": "Behold the Multiverse",
+          "oracle_id": "d7d2f701-77df-4169-bf98-0d51d6886e9b",
+          "count": 4
+        },
+        {
+          "name": "Cosmos Charger",
+          "oracle_id": "603e518c-8f12-432c-ae03-790db5be77bf",
+          "count": 4
+        },
+        {
+          "name": "Saw It Coming",
+          "oracle_id": "90edaf33-d0ab-47e0-8f6a-6fba38286e6e",
+          "count": 4
+        },
+        {
+          "name": "Reflections of Littjara",
+          "oracle_id": "c3fdfb94-2d10-4743-864c-a59fdd57d8b7",
+          "count": 4
+        },
+        {
+          "name": "Berg Strider",
+          "oracle_id": "9bdd68e7-7787-4579-a128-09e78fdbf0e2",
+          "count": 4
+        },
+        {
+          "name": "The Raven's Warning",
+          "oracle_id": "74206de7-470b-4256-9207-9fb46d3c4356",
+          "count": 4
+        },
+        {
+          "name": "Giant's Amulet",
+          "oracle_id": "016a6ec3-f4f6-4b47-9931-e0b14a25bd5e",
+          "count": 4
+        },
+        {
+          "name": "Doomskar Oracle",
+          "oracle_id": "c1d8e97b-f34b-4e52-9795-a4433f26725a",
+          "count": 4
+        },
+        {
+          "name": "Snow-Covered Plains",
+          "oracle_id": "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45",
+          "count": 10
+        },
+        {
+          "name": "Snow-Covered Island",
+          "oracle_id": "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0",
+          "count": 10
+        },
+        {
+          "name": "Glacial Floodplain",
+          "oracle_id": "5d3563dd-a2c1-463c-a0ed-5ac22388bdbe",
+          "count": 4
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Ravenform",
+          "oracle_id": "d3d61a6a-7870-44df-92e5-513dac2c2c3e",
+          "count": 1
+        },
+        {
+          "name": "Depart the Realm",
+          "oracle_id": "ae069ba4-8ca6-4eda-8f5d-fc82072d7d40",
+          "count": 1
+        },
+        {
+          "name": "Bound in Gold",
+          "oracle_id": "ca597a0d-b510-4b25-9a83-4d4e613546f5",
+          "count": 1
+        },
+        {
+          "name": "Bind the Monster",
+          "oracle_id": "8d1a3935-8a8c-4754-b474-189611188bc5",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "br_boast",
+      "name": "Rakdos boast and Treasure",
+      "cards": [
+        {
+          "name": "Goldspan Dragon",
+          "oracle_id": "716b3ea2-45b7-4a8f-af72-de7f4e510eff",
+          "count": 4
+        },
+        {
+          "name": "Magda, Brazen Outlaw",
+          "oracle_id": "3d268e48-3004-4384-bf52-e63243fb5e02",
+          "count": 4
+        },
+        {
+          "name": "Dragonkin Berserker",
+          "oracle_id": "06b77a80-4968-4385-960a-fb66bb4faa94",
+          "count": 4
+        },
+        {
+          "name": "Deathknell Berserker",
+          "oracle_id": "4658ae19-d203-4c12-b56e-42cd8f0db91d",
+          "count": 4
+        },
+        {
+          "name": "Immersturm Predator",
+          "oracle_id": "fcb6c6d4-ea8d-49cf-b6df-377084bdb757",
+          "count": 4
+        },
+        {
+          "name": "Village Rites",
+          "oracle_id": "365548fb-5acc-4a8a-b20b-26d28b7d029f",
+          "count": 4
+        },
+        {
+          "name": "Valki, God of Lies // Tibalt, Cosmic Impostor",
+          "oracle_id": "907ae517-22d5-4ac7-bc3a-3f4d5eaeeb57",
+          "count": 4
+        },
+        {
+          "name": "Draugr Recruiter",
+          "oracle_id": "f854ea0d-aae3-4b6a-9767-6ac1788f2190",
+          "count": 4
+        },
+        {
+          "name": "Frenzied Raider",
+          "oracle_id": "1207881c-4c03-48e1-9ca7-a2330e8053d1",
+          "count": 4
+        },
+        {
+          "name": "Snow-Covered Swamp",
+          "oracle_id": "d8239a86-7184-4005-ba1e-2dddcd756c47",
+          "count": 10
+        },
+        {
+          "name": "Snow-Covered Mountain",
+          "oracle_id": "ca9f660b-e07d-4f42-a46e-abd0ca72510c",
+          "count": 10
+        },
+        {
+          "name": "Sulfurous Mire",
+          "oracle_id": "77cf536e-246e-4c18-8e04-c904fcad3f40",
+          "count": 2
+        },
+        {
+          "name": "Blightstep Pathway // Searstep Pathway",
+          "oracle_id": "e580a229-e800-4746-9d37-c32fcef8de28",
+          "count": 2
+        }
+      ],
+      "sideboard": []
+    },
+    {
+      "id": "ug_snow",
+      "name": "Simic snow and copying",
+      "cards": [
+        {
+          "name": "Frost Augur",
+          "oracle_id": "85aedc9f-df35-49bc-88c8-23efda9a4b1b",
+          "count": 4
+        },
+        {
+          "name": "Glittering Frost",
+          "oracle_id": "2013df0b-9e8c-4dbf-87b2-0dec983266fa",
+          "count": 4
+        },
+        {
+          "name": "Sculptor of Winter",
+          "oracle_id": "73109353-51fa-43a1-93e0-b74536f372a5",
+          "count": 4
+        },
+        {
+          "name": "Spirit of the Aldergard",
+          "oracle_id": "ff3bc67b-f435-4bb7-9c21-8d24d8808c1a",
+          "count": 4
+        },
+        {
+          "name": "Graven Lore",
+          "oracle_id": "0d9df234-520c-40aa-a37d-070181cf695c",
+          "count": 4
+        },
+        {
+          "name": "Boreal Outrider",
+          "oracle_id": "19ef24b7-25f5-4ae2-b892-3e15ed62d299",
+          "count": 4
+        },
+        {
+          "name": "Mystic Reflection",
+          "oracle_id": "491dc110-b459-412e-8a0b-45e5744ee8d1",
+          "count": 2
+        },
+        {
+          "name": "Moritte of the Frost",
+          "oracle_id": "78699161-fc14-4a44-8a15-0f7c08be0343",
+          "count": 4
+        },
+        {
+          "name": "The Three Seasons",
+          "oracle_id": "a38ebf4a-064c-4517-a553-15f0a252c159",
+          "count": 2
+        },
+        {
+          "name": "Cosima, God of the Voyage // The Omenkeel",
+          "oracle_id": "648100cd-d44a-48f8-87e4-a1d5467f348c",
+          "count": 4
+        },
+        {
+          "name": "Snow-Covered Island",
+          "oracle_id": "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0",
+          "count": 10
+        },
+        {
+          "name": "Snow-Covered Forest",
+          "oracle_id": "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d",
+          "count": 10
+        },
+        {
+          "name": "Rimewood Falls",
+          "oracle_id": "983739cd-0b36-40d9-9a03-7b6aa7ffd0df",
+          "count": 4
+        }
+      ],
+      "sideboard": []
+    },
+    {
+      "id": "wg_runes",
+      "name": "Selesnya Runes and tokens",
+      "cards": [
+        {
+          "name": "Battle for Bretagard",
+          "oracle_id": "8294539d-7982-4ec9-8392-99eed78542f5",
+          "count": 4
+        },
+        {
+          "name": "Runeforge Champion",
+          "oracle_id": "2705a288-3b9d-4452-a320-28b86331aa09",
+          "count": 4
+        },
+        {
+          "name": "Rune of Might",
+          "oracle_id": "7826ce52-2fcc-422e-817e-6040de70f5f1",
+          "count": 4
+        },
+        {
+          "name": "Goldvein Pick",
+          "oracle_id": "c1624d10-8838-4af8-aea1-a96c0fe6fd6b",
+          "count": 4
+        },
+        {
+          "name": "Rune of Sustenance",
+          "oracle_id": "03ea5632-7d90-4390-8df7-686f63f6b1a3",
+          "count": 4
+        },
+        {
+          "name": "Clarion Spirit",
+          "oracle_id": "dec20b18-afe6-405e-b47d-a757a5645c63",
+          "count": 4
+        },
+        {
+          "name": "Maja, Bretagard Protector",
+          "oracle_id": "0a2075b5-9609-433d-bcd2-e0a637456cf8",
+          "count": 2
+        },
+        {
+          "name": "Elven Bow",
+          "oracle_id": "43daed96-2216-4f17-82ce-3eccd5d69936",
+          "count": 4
+        },
+        {
+          "name": "Valkyrie's Sword",
+          "oracle_id": "236c4ff1-8c3f-4763-8df9-925021e65726",
+          "count": 2
+        },
+        {
+          "name": "Guardian Gladewalker",
+          "oracle_id": "03a3f54e-9289-4d99-beab-bfa0988a050e",
+          "count": 4
+        },
+        {
+          "name": "Snow-Covered Forest",
+          "oracle_id": "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d",
+          "count": 10
+        },
+        {
+          "name": "Snow-Covered Plains",
+          "oracle_id": "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45",
+          "count": 10
+        },
+        {
+          "name": "Arctic Treeline",
+          "oracle_id": "32fb0096-546c-4633-b6e3-ba3f2d9fa49c",
+          "count": 4
+        }
+      ],
+      "sideboard": []
+    },
+    {
+      "id": "wb_angels",
+      "name": "Orzhov Angels and graveyard",
+      "cards": [
+        {
+          "name": "Firja's Retribution",
+          "oracle_id": "fea32d4e-ceef-4954-a84d-e7e2509e4a13",
+          "count": 4
+        },
+        {
+          "name": "Righteous Valkyrie",
+          "oracle_id": "891d2690-7144-4f87-b6ef-96f2469780a9",
+          "count": 4
+        },
+        {
+          "name": "Stalwart Valkyrie",
+          "oracle_id": "b6b4c459-9c8b-4b95-8706-05d972b8daea",
+          "count": 4
+        },
+        {
+          "name": "Eradicator Valkyrie",
+          "oracle_id": "06b7987d-c876-4369-9c2d-ce1d35a01097",
+          "count": 4
+        },
+        {
+          "name": "Kaya the Inexorable",
+          "oracle_id": "13a4f88b-6832-43a1-b4fa-c1ee60560bad",
+          "count": 4
+        },
+        {
+          "name": "Haunting Voyage",
+          "oracle_id": "334c284e-7bc3-4c18-9f8d-4d846f80008e",
+          "count": 4
+        },
+        {
+          "name": "Withercrown",
+          "oracle_id": "bc700a38-7467-41fd-861f-940e0e5982bd",
+          "count": 4
+        },
+        {
+          "name": "Rampage of the Valkyries",
+          "oracle_id": "49039519-62db-4605-b600-cef6f34c893f",
+          "count": 4
+        },
+        {
+          "name": "Dream Devourer",
+          "oracle_id": "0ff7440b-b831-40a9-81c4-99d77bf93b8d",
+          "count": 4
+        },
+        {
+          "name": "Snow-Covered Plains",
+          "oracle_id": "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45",
+          "count": 10
+        },
+        {
+          "name": "Snow-Covered Swamp",
+          "oracle_id": "d8239a86-7184-4005-ba1e-2dddcd756c47",
+          "count": 10
+        },
+        {
+          "name": "Snowfield Sinkhole",
+          "oracle_id": "749c2c8e-9588-4e83-b07f-3c37eb63338b",
+          "count": 4
+        }
+      ],
+      "sideboard": []
+    },
+    {
+      "id": "ur_giants",
+      "name": "Izzet Giants and damage",
+      "cards": [
+        {
+          "name": "Aegar, the Freezing Flame",
+          "oracle_id": "592d847e-e3f3-425d-89f9-01ab533ad581",
+          "count": 4
+        },
+        {
+          "name": "Battle of Frost and Fire",
+          "oracle_id": "5a7b89a6-d42d-4fd4-8754-d9c3e3df2118",
+          "count": 4
+        },
+        {
+          "name": "Calamity Bearer",
+          "oracle_id": "b3f7c4ac-b788-4307-9bc3-d99ce310e07c",
+          "count": 4
+        },
+        {
+          "name": "Frostpyre Arcanist",
+          "oracle_id": "6bdb251b-51fe-46cc-8b40-540d081c9419",
+          "count": 4
+        },
+        {
+          "name": "Tibalt's Trickery",
+          "oracle_id": "6623cb85-fb1e-4561-8b21-0977c25096c2",
+          "count": 4
+        },
+        {
+          "name": "Frost Bite",
+          "oracle_id": "128170ed-c86a-4f02-9244-28197be90c10",
+          "count": 4
+        },
+        {
+          "name": "Invasion of the Giants",
+          "oracle_id": "807e35c0-8ea1-44a5-abac-51fd516aad03",
+          "count": 4
+        },
+        {
+          "name": "Glimpse the Cosmos",
+          "oracle_id": "27065d34-b22a-47af-aea2-980f47bafcea",
+          "count": 4
+        },
+        {
+          "name": "Shackles of Treachery",
+          "oracle_id": "3466e0be-3e59-4f5e-812e-3250c8bf19aa",
+          "count": 4
+        },
+        {
+          "name": "Snow-Covered Island",
+          "oracle_id": "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0",
+          "count": 10
+        },
+        {
+          "name": "Snow-Covered Mountain",
+          "oracle_id": "ca9f660b-e07d-4f42-a46e-abd0ca72510c",
+          "count": 10
+        },
+        {
+          "name": "Volatile Fjord",
+          "oracle_id": "96262c15-9130-409c-8242-71f84be719b7",
+          "count": 4
+        }
+      ],
+      "sideboard": []
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "uw_foretell",
+      "p1": "br_boast",
+      "runs": [
+        {
+          "seed": 16613,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 16613,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 16614,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 16614,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "br_boast",
+      "p1": "wg_runes",
+      "runs": [
+        {
+          "seed": 16622,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 16622,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 16623,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 16623,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "wg_runes",
+      "p1": "wb_angels",
+      "runs": [
+        {
+          "seed": 16631,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 16631,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 16632,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 16632,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "wb_angels",
+      "p1": "ug_snow",
+      "runs": [
+        {
+          "seed": 16640,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 16640,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 16641,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 16641,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ug_snow",
+      "p1": "ur_giants",
+      "runs": [
+        {
+          "seed": 16649,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 16649,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 16650,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 16650,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ur_giants",
+      "p1": "uw_foretell",
+      "runs": [
+        {
+          "seed": 16658,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 16658,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 16659,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 16659,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

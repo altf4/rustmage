@@ -91,6 +91,10 @@ impl DepartureRule {
         let subject_matches = match self.subject {
             DepartureSubject::Any | DepartureSubject::SelfOrOtherMatching => true,
             DepartureSubject::Other => source.reference != before.reference,
+            DepartureSubject::EnchantedOrEquipped { other } => {
+                before.enchanted_or_equipped && (!other || source.reference != before.reference)
+            }
+            DepartureSubject::AttachedToSource => source.attached_to == Some(before.reference),
             DepartureSubject::SelfOnly => source.reference == before.reference,
         };
         related

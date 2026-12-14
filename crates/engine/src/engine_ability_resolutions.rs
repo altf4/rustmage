@@ -26,6 +26,8 @@ pub struct ActivationOrdinalView {
     pub ability: u16,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub origin: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub boast_grant: Option<boast::GrantOrigin>,
     pub ordinal: u64,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -42,8 +44,13 @@ impl Game {
         else {
             return;
         };
-        if item.is_copy
-            || !item.program().is_some_and(|(_, program)| {
+        if item.is_copy {
+            return;
+        }
+        let definition = item.trigger_definition();
+        let is_boast = definition.activation(ability).guard == ActivationGuard::Boast;
+        if !is_boast
+            && !item.program().is_some_and(|(_, program)| {
                 program.iter().any(|instruction| {
                     matches!(instruction, Instruction::IfActivationOrdinalAtLeast { .. })
                 })
@@ -51,32 +58,50 @@ impl Game {
         {
             return;
         }
-        let definition = item.trigger_definition();
-        let rows = self
-            .state
-            .activation_ordinals
-            .get_or_insert_with(SharedVec::default);
         let origin = item.source_ability_origin;
-        let ordinal = rows
-            .iter()
-            .rev()
-            .find(|row| {
-                row.source == source.object
-                    && row.definition == definition
-                    && row.ability == ability
-                    && row.origin == origin
-            })
-            .map_or(0, |row| row.ordinal)
+        let boast_grant = is_boast.then(|| item.boast_grant()).flatten();
+        if let Some(boast::GrantOrigin::Static { provider, .. }) = boast_grant {
+            self.remember_static_trigger_provider(provider);
+        }
+        let ordinal = self
+            .activation_use_count(source.object, definition, ability, origin, boast_grant)
             .checked_add(1)
             .capacity("activation ordinal exhausted");
-        rows.push(ActivationOrdinalView {
-            stack_id: item.id,
-            source: source.object,
-            definition,
-            ability,
-            origin,
-            ordinal,
-        });
+        self.state
+            .activation_ordinals
+            .get_or_insert_default()
+            .push(ActivationOrdinalView {
+                stack_id: item.id,
+                source: source.object,
+                definition,
+                ability,
+                origin,
+                boast_grant,
+                ordinal,
+            });
+    }
+
+    pub(super) fn activation_use_count(
+        &self,
+        source: ObjectRef,
+        definition: Card,
+        ability: u16,
+        origin: Option<u64>,
+        boast_grant: Option<boast::GrantOrigin>,
+    ) -> u64 {
+        self.state
+            .activation_ordinals
+            .as_ref()
+            .and_then(|rows| {
+                rows.iter().rev().find(|row| {
+                    row.source == source
+                        && row.definition == definition
+                        && row.ability == ability
+                        && row.origin == origin
+                        && row.boast_grant == boast_grant
+                })
+            })
+            .map_or(0, |row| row.ordinal)
     }
 
     pub(super) fn activation_ordinal(&self, item: &SpellView) -> Option<u64> {

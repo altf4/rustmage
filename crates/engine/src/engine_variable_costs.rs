@@ -28,6 +28,8 @@ pub struct PaidAdditionalCostView {
     /// Effective card types and colors just before a single sacrifice cost was paid.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sacrificed_characteristics: Option<(u16, u8)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) sacrificed_creature_types: Option<subtypes::CreatureTypeSet>,
     /// Union of effective card types of actual discards with defined characteristics.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub discarded_kinds: Option<u16>,
@@ -250,6 +252,7 @@ impl Game {
                 sacrificed_klingon: false,
                 sacrificed_legendary: false,
                 sacrificed_characteristics: None,
+                sacrificed_creature_types: None,
                 discarded_kinds: None,
             };
             self.stage_atomic_zone_cost(plans, checkpoint);
@@ -271,6 +274,7 @@ impl Game {
                 sacrificed_klingon: false,
                 sacrificed_legendary: false,
                 sacrificed_characteristics: None,
+                sacrificed_creature_types: None,
                 discarded_kinds: None,
             };
             self.finish_zone_events(&events, &[]);

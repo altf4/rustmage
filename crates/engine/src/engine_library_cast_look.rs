@@ -69,15 +69,16 @@ impl Game {
         );
     }
 
-    pub(super) fn cast_library_top_below_mana_value(
+    pub(super) fn cast_library_top_free(
         &mut self,
         player: Player,
         amount: u128,
+        exclusive_maximum: Option<u64>,
     ) -> bool {
         if amount == 0 || self.state.players[player.index()].library.is_empty() {
             return false;
         }
-        self.offer_library_cast_look(player, amount, u64::try_from(amount).ok(), 0, 0, false);
+        self.offer_library_cast_look(player, amount, exclusive_maximum, 0, 0, false);
         true
     }
 
@@ -120,6 +121,7 @@ impl Game {
         }));
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
             additional_origin: None,
+            include_owned_viewable_exile: false,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,

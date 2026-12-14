@@ -83,6 +83,7 @@ pub(super) fn condition_refers_to_attachment(condition: TriggerCondition) -> boo
         | TriggerCondition::CastFromOwnGraveyard(event)
         | TriggerCondition::PlayFromOutsideOwnHand(event)
         | TriggerCondition::TreasureManaSpent(event)
+        | TriggerCondition::SnowManaMatchingSpellColor(event)
         | TriggerCondition::ManaSpent { event, .. }
         | TriggerCondition::CreatureManaSpent { event, .. } => {
             condition_refers_to_attachment(*event)

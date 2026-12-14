@@ -29,6 +29,8 @@ impl Game {
         let active = self.state.active;
         let mut continuing = rules.require_all_attack_until_next_turn;
         continuing[active.index()] = 0;
+        let mut opposing = rules.require_opposing_attack_until_next_turn;
+        opposing[active.index()] = 0;
         let turn = self.state.turn;
         rules.turn_callbacks.retain_mut(|row| {
             if row.expiry != Some(TurnCallbackExpiry::EndOfNextTurn) {
@@ -40,6 +42,7 @@ impl Game {
             true
         });
         if continuing != [0; 2]
+            || opposing != [0; 2]
             || !rules.turn_callbacks.is_empty()
             || !rules.must_attack_next_combat.is_empty()
         {
@@ -47,6 +50,7 @@ impl Game {
             let must_attack_next_combat = std::mem::take(&mut rules.must_attack_next_combat);
             *rules = Default::default();
             rules.require_all_attack_until_next_turn = continuing;
+            rules.require_opposing_attack_until_next_turn = opposing;
             rules.turn_callbacks = turn_callbacks;
             rules.must_attack_next_combat = must_attack_next_combat;
             self.state.combat_rules = Some(rules);
@@ -110,6 +114,27 @@ impl Game {
             .combat_rules
             .as_ref()
             .map_or([0; 2], |rules| rules.require_all_attack_until_next_turn)
+    }
+
+    pub(super) fn require_opposing_attacks_until_next_turn(&mut self, controller: Player) {
+        let requirements = &mut self
+            .state
+            .combat_rules
+            .get_or_insert_with(Default::default)
+            .require_opposing_attack_until_next_turn[controller.index()];
+        *requirements = requirements
+            .checked_add(1)
+            .capacity("opposing attack requirements exhausted");
+    }
+
+    pub(super) fn opposing_attack_requirements(&self, actor: Player) -> usize {
+        self.state.combat_rules.as_deref().map_or(0, |rules| {
+            rules.require_opposing_attack_until_next_turn[actor.other().index()]
+        })
+    }
+
+    pub(super) fn has_global_attack_requirement(&self, actor: Player) -> bool {
+        self.global_attack_requirements() != [0; 2] || self.opposing_attack_requirements(actor) != 0
     }
 
     pub(super) fn prohibit_attacks_on_controller_or_planeswalkers_this_turn(

@@ -54,9 +54,14 @@ impl Game {
         let phased = before.iter().collect::<Vec<_>>();
         self.capture_phased_object_facts(&phased);
         self.capture_phased_copy_recipes(&phased);
+        if !next_entry_copies::rows(self).is_empty() {
+            for &view in &phased {
+                self.capture_next_entry_copy_departure(view);
+            }
+        }
         self.capture_source_quantities(&before);
         for source in &before {
-            self.capture_waiting_source_types(source);
+            self.capture_waiting_source_types(source, true);
         }
         let control_watch = self.freeze_control_watch();
         let phased_defenders: Vec<_> = affected

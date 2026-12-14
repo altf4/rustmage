@@ -108,7 +108,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             && self.attachment_sources().iter().any(|&aura| {
                 let object = self.object(aura);
                 object.zone == Zone::Battlefield
-                    && object.card.aura().is_some()
+                    && self.is_aura(aura)
                     && object.attached_to == Some(self.reference(id))
             })
     }
@@ -747,6 +747,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         let mut stats = self.self_granted_equipment_bonus(id);
         let evaluation = self.evaluation.as_ref();
+        if let Some(evaluation) = evaluation {
+            stats += evaluation.equipped_creature_bonus(id);
+        }
         let scale = |value: Stats, count: i128| Stats {
             power: value
                 .power
@@ -1142,6 +1145,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         {
                             keywords = keywords.union(grant)
                         }
+                        StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(grant)
+                            if self.world.other_controlled_legendary_creature(self.object_ref(source), id) => {
+                                keywords = keywords.union(grant);
+                            }
                         StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords {
                             condition,
                             keywords: grant,
@@ -1729,11 +1736,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     pub(super) fn granted_subtype_protection(
         &self,
         id: CardId,
-        mut matches: impl FnMut(&str) -> bool,
+        mut matches: impl FnMut(ability_order::SubtypeProtection) -> bool,
     ) -> bool {
         self.evaluation.as_ref().is_some_and(|evaluation| {
             evaluation.result.objects[id as usize].grants.iter().any(|grant| {
-                matches!(grant.kind, ability_order::GrantedAbilityKind::ProtectionFromSubtype(subtype) if matches(subtype))
+                matches!(grant.kind, ability_order::GrantedAbilityKind::ProtectionFromSubtype(rule) if matches(rule))
             })
         })
     }
@@ -1765,6 +1772,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         _ => None,
                     },
                     static_rule: match grant.kind {
+                        ability_order::GrantedAbilityKind::UntappedSelfKeywords(keywords) =>
+                            Some(ability_evaluation::GrantedStaticRule::UntappedSelfKeywords(keywords)),
+                        ability_order::GrantedAbilityKind::EquippedCreatureBonus => {
+                            Some(ability_evaluation::GrantedStaticRule::EquippedCreatureBonus)
+                        }
                         ability_order::GrantedAbilityKind::EquippedCreatureDeathMultiplier => Some(
                             ability_evaluation::GrantedStaticRule::EquippedCreatureDeathMultiplier,
                         ),
@@ -1774,9 +1786,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         ability_order::GrantedAbilityKind::LookAtLibraryTop => {
                             Some(ability_evaluation::GrantedStaticRule::LookAtLibraryTop)
                         }
-                        ability_order::GrantedAbilityKind::ProtectionFromSubtype(subtype) => {
-                            Some(ability_evaluation::GrantedStaticRule::ProtectionFromSubtype(subtype))
-                        }
+                        ability_order::GrantedAbilityKind::ProtectionFromSubtype(rule) => Some(match rule {
+                            ability_order::SubtypeProtection::Any(subtype) =>
+                                ability_evaluation::GrantedStaticRule::ProtectionFromSubtype(subtype),
+                            ability_order::SubtypeProtection::Creature(subtype) =>
+                                ability_evaluation::GrantedStaticRule::ProtectionFromCreatureSubtype(subtype),
+                        }),
                         _ => None,
                     },
                     conditional_self_death: matches!(
@@ -1805,6 +1820,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let kinds = self.current_kinds(id);
         let entry_controller_this_turn = self.entry_controller_this_turn(self.object_ref(id));
         let loyalty_usage = self.source_loyalty_usage(id);
+        let (enchanted_or_equipped, modifying_attachment) =
+            self.attachment_status(self.reference(id));
+        let counters = self.counter_amounts(id);
         ObjectView {
             additional_triggers: trigger_multiplicity::additional_triggers_with_power(
                 self,
@@ -1833,6 +1851,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 let effective = CharacteristicWorld::legendary(self, id);
                 (effective != intrinsic).then_some(effective)
             },
+            snow: CharacteristicWorld::snow(self, id),
             granted_subtypes: self.granted_subtypes(id),
             entry_choice: self.raw_entry_value(self.object_ref(id)),
             saddled: self.is_saddled(self.object_ref(id)),
@@ -1858,7 +1877,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             damaged_this_turn: obj.damaged_this_turn,
             dealt_damage_this_turn: obj.dealt_damage_this_turn,
             dealt_combat_damage_this_incarnation: obj.dealt_combat_damage_this_incarnation,
-            counters: self.counter_amounts(id).to_owned(),
+            counters: counters.to_owned(),
             used_abilities: obj.used_abilities,
             loyalty_activated_this_turn: loyalty_usage.used(),
             loyalty_uses_with_two_allowed: loyalty_usage.uses_with_extra_permission(),
@@ -1875,7 +1894,10 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .face_view(self.object_ref(id), self.recipe(id).face_structure()),
             attached_to: obj.attached_to,
             attached_to_player: obj.attached_to_player,
-            modified: kinds & 1 != 0 && self.has_modification(id),
+            modified: obj.zone == Zone::Battlefield
+                && kinds & 1 != 0
+                && (counters.has_any() || modifying_attachment),
+            enchanted_or_equipped,
             attacking: CharacteristicWorld::attacking(self, id),
             power: stats.power,
             toughness: stats.toughness,

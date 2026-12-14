@@ -53,6 +53,7 @@ pub(super) struct RoleState {
     pub toughness_combat_damage: [bool; 2],
     /// Additional +1/+1 counters on every qualifying member of the next entry batch.
     pub next_enchantment_creature_entry_counters: [u64; 2],
+    pub next_entry_copies: Option<SharedVec<next_entry_copies::NextEntryCopyView>>,
     pub creature_flash_and_entry_counters: [u64; 2],
     /// Each controller's rule lasts until that controller's next turn begins.
     pub prohibit_opponent_nonhand_casts: [bool; 2],
@@ -71,9 +72,11 @@ pub(super) struct RoleState {
     pub creature_types: Vec<subtypes::CreatureTypesEffectView>,
     pub basic_land_types: Vec<subtypes::BasicLandTypesEffectView>,
     pub animations: Vec<AnimationView>,
+    pub returned_land_auras: Option<SharedVec<returned_land_auras::Row>>,
     pub keyword_effects: Vec<KeywordEffectView>,
     pub source_linked_effects: Vec<SourceLinkedEffectView>,
     pub next_controller_untap_locks: Vec<ObjectRef>,
+    pub next_untap_kind_locks: [u16; 2],
     /// Exact paid exile objects cast while their grant activation is still pending.
     pub exile_grant_cast_history: Vec<ObjectRef>,
     pub resolved_ability_modifications: Vec<ResolvedAbilityModificationView>,
@@ -87,6 +90,7 @@ pub(super) struct RoleState {
     pub player_damage_shields: Vec<return_links::PlayerDamageShieldView>,
     pub creature_damage_shields: Vec<CreatureDamageShieldView>,
     pub damage_doublers: Vec<DamageDoublerView>,
+    pub creature_damage_redirections: Option<SharedVec<CreatureDamageRedirectionView>>,
     pub token_doublers: Vec<TokenDoublerView>,
     pub noncombat_damage_increases: Vec<NoncombatDamageIncreaseView>,
     pub player_or_battle_damage_increases: Vec<PlayerOrBattleDamageIncreaseView>,
@@ -122,6 +126,9 @@ impl RoleState {
     }
     pub fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
+            + self.next_entry_copies.as_ref().map_or(0, |rows| {
+                rows.len() * std::mem::size_of::<next_entry_copies::NextEntryCopyView>()
+            })
             + self
                 .prohibited_opponent_cast_values
                 .as_ref()
@@ -150,6 +157,10 @@ impl RoleState {
             + self.basic_land_types.len()
                 * std::mem::size_of::<subtypes::BasicLandTypesEffectView>()
             + self.animations.len() * std::mem::size_of::<AnimationView>()
+            + self.returned_land_auras.as_ref().map_or(0, |rows| {
+                std::mem::size_of::<Vec<returned_land_auras::Row>>()
+                    + rows.len() * std::mem::size_of::<returned_land_auras::Row>()
+            })
             + self.keyword_effects.len() * std::mem::size_of::<KeywordEffectView>()
             + self.source_linked_effects.len() * std::mem::size_of::<SourceLinkedEffectView>()
             + self.next_controller_untap_locks.len() * std::mem::size_of::<ObjectRef>()
@@ -157,6 +168,13 @@ impl RoleState {
                 * std::mem::size_of::<return_links::PlayerDamageShieldView>()
             + self.creature_damage_shields.len() * std::mem::size_of::<CreatureDamageShieldView>()
             + self.damage_doublers.len() * std::mem::size_of::<DamageDoublerView>()
+            + self
+                .creature_damage_redirections
+                .as_ref()
+                .map_or(0, |rows| {
+                    std::mem::size_of::<Vec<CreatureDamageRedirectionView>>()
+                        + rows.len() * std::mem::size_of::<CreatureDamageRedirectionView>()
+                })
             + self.token_doublers.len() * std::mem::size_of::<TokenDoublerView>()
             + self.noncombat_damage_increases.len()
                 * std::mem::size_of::<NoncombatDamageIncreaseView>()
@@ -246,7 +264,9 @@ impl Game {
         let follows = resolving.program[resolving.pc..].iter().any(|i| {
             matches!(
                 i,
-                Instruction::Reflexive { .. } | Instruction::ReflexiveSacrificedPower { .. }
+                Instruction::Reflexive { .. }
+                    | Instruction::ReflexiveSacrificedPower { .. }
+                    | Instruction::ReflexiveSacrificedPowerWithSubtypeBonus { .. }
             )
         });
         let matches_action = match (action, instruction) {
@@ -340,6 +360,7 @@ impl Game {
                 source.object,
                 item.source_tapped,
                 item.source_attachment,
+                source.facts.enchanted_or_equipped,
             )
         {
             return;

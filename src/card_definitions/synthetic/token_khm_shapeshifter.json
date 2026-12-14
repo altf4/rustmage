@@ -1,0 +1,50 @@
+{
+  "name": "@token/khm-shapeshifter",
+  "catalogue_id": 9297,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "f704e3a4b04c1771faf5d105b4afb52cd933b1b959e1be18efd3ddcdd4e464a7",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/ShapeshifterBlueToken.java",
+  "java_sha256": "a8d3a7a0b972a1ceba1d5b36da00c6de9b29995d69239c63b01461ac57e733a1",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ChangelingAbility.java",
+      "sha256": "2a5c6f3233f1edbd054fad23cc7103334aa5bff6702da1f1e42ceb3a0cb8c177"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaldheim-release-notes-2021-01-22",
+  "rules_tests": "tests/khm_cards_factories/factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "ef775ad0-b1a9-4254-ab6f-304558bb77a1",
+    "set": "tkhm",
+    "collector_number": "8",
+    "uri": "https://scryfall.com/card/tkhm/8/shapeshifter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ef775ad0-b1a9-4254-ab6f-304558bb77a1",
+    "type_line": "Token Creature — Shapeshifter",
+    "oracle_text_sha256": "dbdfa04e71746ac40fc982b89e7466272795818236f1708db9e061e7deee3818",
+    "response_sha256": "9bdb9e55f789fe3fcbc02de8b52f41ff643f47d363a927162e44bdf308167064"
+  }
+}

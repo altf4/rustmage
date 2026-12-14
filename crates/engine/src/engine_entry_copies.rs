@@ -15,14 +15,18 @@ pub(super) struct EntryCopyExile {
 pub(super) struct Preparation {
     pub done: bool,
     pub recipe: Option<CopyRecipe>,
+    /// A face-down entrant masks layer-one copies until it turns face up.
+    pub masked_recipe: Option<Box<CopyRecipe>>,
     /// Face of the actual entrant before applying its entry copy replacement.
     pub entering_face: Option<Card>,
     pub exile: Option<EntryCopyExile>,
     /// Noncopiable counters supplied by the chosen entry copy replacements.
     pub entry_counters: Counters,
     /// The exact donor of the replacement currently printed on the entrant.
-    origin: Option<ObjectRef>,
+    pub(super) origin: Option<ObjectRef>,
     applied: Vec<ObjectRef>,
+    /// Resolved copy effects already applied to this member of its entry cohort.
+    pub(super) external: Vec<u64>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -30,6 +34,11 @@ impl Preparation {
     pub(super) fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
             + self.applied.len() * std::mem::size_of::<ObjectRef>()
+            + self
+                .masked_recipe
+                .as_ref()
+                .map_or(0, |_| std::mem::size_of::<CopyRecipe>())
+            + self.external.len() * std::mem::size_of::<u64>()
             + self.entry_counters.owned_bytes()
     }
 }
@@ -40,6 +49,8 @@ pub struct EntryCopyChoiceView {
     pub card: Card,
     pub optional: bool,
     pub candidates: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub external: Vec<u64>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn needs_copy(movement: &entries::EntryMove) -> bool {
@@ -72,6 +83,11 @@ pub(super) fn apply_blueprint(movement: &mut entries::EntryMove, mut recipe: Cop
     if options.exceptions != CopyExceptions::NONE {
         recipe = recipe.with_exceptions(options.exceptions);
     }
+    replace_blueprint(movement, recipe);
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn replace_blueprint(movement: &mut entries::EntryMove, recipe: CopyRecipe) {
+    let original = movement.before.card;
     if movement.source_before.is_none() {
         movement.source_before = Some(Box::new(movement.before.clone()));
     }
@@ -128,6 +144,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
     match source {
         EntryCopySource::Battlefield
         | EntryCopySource::BattlefieldWithCounters
+        | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
         | EntryCopySource::BattlefieldWithControlledCounter(_)
         | EntryCopySource::BattlefieldAtMostManaSpent => {
             !batch
@@ -165,6 +182,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
                     EntryCopySource::GraveyardLand { .. } => object.card.front_face().is_land(),
                     EntryCopySource::Battlefield
                     | EntryCopySource::BattlefieldWithCounters
+                    | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
                     | EntryCopySource::BattlefieldWithControlledCounter(_)
                     | EntryCopySource::BattlefieldAtMostManaSpent => {
                         unreachable!()
@@ -180,11 +198,35 @@ pub(super) fn chosen_blueprint<W: ability_world::CharacteristicWorld + ?Sized>(
     movement: &entries::EntryMove,
     object: ObjectRef,
     battlefield_recipe: impl FnOnce() -> CopyRecipe,
+    preview: impl FnOnce(&entries::EntryMove) -> Option<ObjectView>,
 ) -> (CopyRecipe, Option<EntryCopyExile>, Option<Counters>) {
     let definition = movement.before.card;
     match definition.entry_copy_options().source {
         EntryCopySource::Battlefield | EntryCopySource::BattlefieldAtMostManaSpent => {
             (battlefield_recipe(), None, None)
+        }
+        EntryCopySource::BattlefieldWithCreatureCopyBonus {
+            keywords,
+            plus_one_counters,
+        } => {
+            let mut recipe = battlefield_recipe();
+            let mut entrant = movement.clone();
+            apply_blueprint(&mut entrant, recipe);
+            let creature = preview(&entrant.replacement_preview())
+                .map_or_else(|| entrant.entry_kinds(), |view| view.kinds)
+                & 1
+                != 0;
+            if creature {
+                recipe = recipe.with_exceptions(CopyExceptions {
+                    add_keywords: keywords,
+                    ..CopyExceptions::NONE
+                });
+            }
+            (
+                recipe,
+                None,
+                creature.then(|| Counters::of(CounterKind::PlusOne, u64::from(plus_one_counters))),
+            )
         }
         EntryCopySource::BattlefieldWithCounters => (
             battlefield_recipe(),
@@ -247,6 +289,7 @@ pub(super) fn apply_choice(
                 EntryCopySource::GraveyardLand { .. }
                     | EntryCopySource::GraveyardCreatureUnlinked
                     | EntryCopySource::BattlefieldWithControlledCounter(_)
+                    | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
             )
         };
         if tracks_replacement(definition) {
@@ -260,13 +303,9 @@ pub(super) fn apply_choice(
 impl Game {
     pub(super) fn current_entry_copy_index(&self) -> Option<usize> {
         let batch = self.state.entry_batch.as_ref()?;
-        batch
-            .moves
-            .iter()
-            .enumerate()
-            .filter(|(_, m)| needs_copy(m))
-            .min_by_key(|(index, m)| (m.controller != self.state.active, *index))
-            .map(|(index, _)| index)
+        next_entry_copies::current_index(self, &batch.moves, self.state.active, |m| {
+            self.ghost_entry_preview(m)
+        })
     }
     pub(super) fn entry_copy_candidates(&self) -> Vec<ObjectRef> {
         let Some(index) = self.current_entry_copy_index() else {
@@ -274,6 +313,9 @@ impl Game {
         };
         let batch = self.state.entry_batch.as_ref().unwrap();
         let movement = &batch.moves[index];
+        if !needs_copy(movement) {
+            return Vec::new();
+        }
         (0..self.state.objects.len())
             .map(|id| id as CardId)
             .filter(|&id| candidate(self, movement, &batch.moves, id))
@@ -283,24 +325,45 @@ impl Game {
     pub(super) fn advance_entry_copies(&mut self) -> bool {
         loop {
             let Some(index) = self.current_entry_copy_index() else {
+                if let Some(batch) = &self.state.entry_batch
+                    && let Some(roles) = &mut self.state.roles
+                {
+                    next_entry_copies::retire_used(roles, &batch.moves);
+                }
                 return false;
             };
-            if !self.entry_copy_candidates().is_empty() {
-                let player = self.state.entry_batch.as_ref().unwrap().moves[index].controller;
-                self.state.pending = Pending::EntryCopy { player };
-                return true;
+            let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
+            let native = needs_copy(movement);
+            let external =
+                next_entry_copies::applicable(self, movement, |m| self.ghost_entry_preview(m));
+            if native && self.entry_copy_candidates().is_empty() {
+                self.state.entry_batch.as_mut().unwrap().moves[index]
+                    .copy_preparation
+                    .get_or_insert_default()
+                    .done = true;
+                continue;
             }
-            self.state.entry_batch.as_mut().unwrap().moves[index]
-                .copy_preparation
-                .get_or_insert_default()
-                .done = true;
+            if !native && external.len() == 1 {
+                self.apply_next_entry_copy(index, external[0].effect);
+                continue;
+            }
+            self.state.pending = Pending::EntryCopy {
+                player: movement.controller,
+            };
+            return true;
         }
     }
     pub(super) fn choose_entry_copy(&mut self, object: Option<ObjectRef>) {
         let index = self.current_entry_copy_index().unwrap();
         if let Some(object) = object {
             let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
-            let choice = chosen_blueprint(self, movement, object, || self.copiable_recipe(object));
+            let choice = chosen_blueprint(
+                self,
+                movement,
+                object,
+                || self.copiable_recipe(object),
+                |m| self.ghost_entry_preview(m),
+            );
             apply_choice(
                 &mut self.state.entry_batch.as_mut().unwrap().moves[index],
                 object,
@@ -362,7 +425,18 @@ impl Game {
                 .source_before
                 .as_ref()
                 .map_or(movement.before.card, |v| v.card),
-            optional: movement.before.card.entry_copy()?.optional,
+            optional: needs_copy(movement)
+                && movement
+                    .before
+                    .card
+                    .entry_copy()
+                    .is_some_and(|spec| spec.optional),
+            external: next_entry_copies::applicable(self, movement, |m| {
+                self.ghost_entry_preview(m)
+            })
+            .into_iter()
+            .map(|row| row.effect)
+            .collect(),
             candidates: self.entry_copy_candidates(),
         })
     }

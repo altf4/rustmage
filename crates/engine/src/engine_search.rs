@@ -46,7 +46,7 @@ pub(super) struct SearchChoice {
     pub selected: Vec<CardId>,
     /// Revealed cards assigned by the active distribution chooser.
     pub distributed: Option<Vec<CardId>>,
-    pub shuffle_cohort: Option<Box<[ObjectRef]>>,
+    pub revealed_cohort: Option<Box<[ObjectRef]>>,
     pub destination_pending: bool,
 }
 
@@ -190,6 +190,46 @@ impl Game {
     ) -> bool {
         use crate::cards::SearchFilter;
         match filter {
+            SearchFilter::CreaturePowerOrToughnessAtLeast(_) => {
+                self.object_search_filter_matches(filter, id)
+            }
+            SearchFilter::Snow => ability_world::CharacteristicWorld::snow(self, id),
+            SearchFilter::InstantOrSorceryNameInOwnGraveyard => {
+                if self.current_kinds(id) & (4 | 8) == 0 {
+                    return false;
+                }
+                let candidate = self.state.objects[id as usize].card;
+                self.state.objects.iter().enumerate().any(|(index, card)| {
+                    card.zone == Zone::Graveyard
+                        && card.owner == player
+                        && card.is_card()
+                        && outside_names::different(candidate, card.card).map_or_else(
+                            || {
+                                crate::card_names::same_name(
+                                    self.object_name(id),
+                                    self.object_name(index as CardId),
+                                )
+                            },
+                            |different| !different,
+                        )
+                })
+            }
+            SearchFilter::SharesSacrificedCreatureTypeAtManaValue(value) => {
+                self.current_kinds(id) & 1 != 0
+                    && self.object_mana_value(id) == value
+                    && self
+                        .state
+                        .resolving
+                        .as_ref()
+                        .and_then(|resolution| resolution.item.paid_additional_cost.as_ref())
+                        .and_then(|paid| paid.sacrificed_creature_types)
+                        .is_some_and(|types| {
+                            let candidate = self.object_view(id);
+                            types.intersects(
+                                candidate.granted_subtypes.creature_type_set(candidate.card),
+                            )
+                        })
+            }
             SearchFilter::KindsSharingColors { kinds, colors } => {
                 self.current_kinds(id) & kinds != 0 && self.object_view(id).colors & colors != 0
             }
@@ -259,6 +299,7 @@ impl Game {
         let choice = resolution.search.as_mut().unwrap();
         let (player, count) = match choice.spec.destination {
             SearchDestination::BattlefieldThenHand { battlefield } => (chooser, battlefield),
+            SearchDestination::OpponentChosenHandRestGraveyard => (chooser.other(), 1),
             SearchDestination::BattlefieldAndOpponentChosenGraveyard { graveyard } => {
                 (chooser.other(), graveyard)
             }
@@ -293,9 +334,18 @@ impl Game {
             return;
         }
         match choice.spec.destination {
+            SearchDestination::OpponentChosenHandRestGraveyard => {
+                if choice.revealed_cohort.is_some() {
+                    // No original candidate remains for the opponent to assign.
+                    self.commit_search(player.other());
+                } else {
+                    self.reveal_search_partition(player, 1);
+                }
+                return;
+            }
             SearchDestination::OpponentChosenShuffleRestHand { shuffle }
             | SearchDestination::OpponentChosenShuffleRestBattlefield { shuffle } => {
-                self.reveal_shuffle_search(player, shuffle);
+                self.reveal_search_partition(player, shuffle);
                 return;
             }
             SearchDestination::BattlefieldThenHand { battlefield } => {
@@ -336,7 +386,7 @@ impl Game {
         self.commit_search(player);
     }
 
-    fn reveal_shuffle_search(&mut self, player: Player, shuffle: u16) {
+    fn reveal_search_partition(&mut self, player: Player, count: u16) {
         let choice = self
             .state
             .resolving
@@ -363,13 +413,13 @@ impl Game {
             .search
             .as_mut()
             .unwrap();
-        let needs_choice = shuffle != 0 && cohort.len() > usize::from(shuffle);
-        choice.distributed = Some(if needs_choice || shuffle == 0 {
+        let needs_choice = count != 0 && cohort.len() > usize::from(count);
+        choice.distributed = Some(if needs_choice || count == 0 {
             Vec::new()
         } else {
             choice.selected.clone()
         });
-        choice.shuffle_cohort = Some(cohort);
+        choice.revealed_cohort = Some(cohort);
         if needs_choice {
             self.state.pending = Pending::EffectSearch {
                 player: player.other(),
@@ -438,7 +488,7 @@ impl Game {
             SearchDestination::OpponentChosenShuffleRestBattlefield { .. }
         );
         let cohort = choice
-            .shuffle_cohort
+            .revealed_cohort
             .as_ref()
             .expect("revealed search cohort");
         let to_library: Vec<_> = cohort
@@ -536,7 +586,7 @@ impl Game {
     }
     fn commit_search(&mut self, player: Player) {
         self.library_searched(player);
-        let choice = self
+        let mut choice = self
             .state
             .resolving
             .as_mut()
@@ -630,23 +680,25 @@ impl Game {
                 !choice.defer_shuffle,
                 "a top search must shuffle before setting the top"
             );
-            // Searching does not change the found card's zone or incarnation.
-            // Reveal and shuffle are one committed action; only the final known
-            // top is public, never the rest of the private search/selection.
+            // Searching leaves the found card in its original incarnation. The
+            // searcher witnesses the final top even when it was not revealed.
             if self.state.players[player.index()].library.len() > 1 {
                 self.forget_library_top(player);
             }
-            self.shuffle_library_cards(player);
+            self.shuffle_library_except(player, &choice.selected);
             let library = &mut self.state.players[player.index()].library;
             for &id in &choice.selected {
                 let position = library.iter().position(|&card| card == id).unwrap();
                 library.remove(position);
                 library.push(id);
             }
-            if choice.spec.reveal
-                && let Some(&id) = choice.selected.last()
-            {
-                self.remember_library_top(player, self.object_ref(id));
+            if let Some(&id) = choice.selected.last() {
+                let top = self.object_ref(id);
+                if choice.spec.reveal {
+                    self.remember_library_top(player, top);
+                } else {
+                    self.remember_private_library_top(player, player, top);
+                }
             }
             self.run_program();
             return;
@@ -674,11 +726,12 @@ impl Game {
             self.run_program();
             return;
         }
-        let already_revealed = matches!(
-            choice.spec.destination,
-            SearchDestination::BattlefieldAndOpponentChosenGraveyard { graveyard }
-                if graveyard != 0 && choice.selected.len() > usize::from(graveyard)
-        );
+        let already_revealed = choice.revealed_cohort.is_some()
+            || matches!(
+                choice.spec.destination,
+                SearchDestination::BattlefieldAndOpponentChosenGraveyard { graveyard }
+                    if graveyard != 0 && choice.selected.len() > usize::from(graveyard)
+            );
         if (choice.spec.reveal || choice.spec.destination == SearchDestination::RememberRevealed)
             && !already_revealed
         {
@@ -705,6 +758,14 @@ impl Game {
             }
             self.run_program();
             return;
+        }
+        if let Some(cohort) = &choice.revealed_cohort {
+            choice.selected = cohort
+                .iter()
+                .copied()
+                .filter(|&object| choice.exact_revealed_card(self, player, object))
+                .map(|object| object.card)
+                .collect();
         }
         let moves = choice
             .selected
@@ -773,6 +834,13 @@ impl Game {
                             Zone::Graveyard
                         } else {
                             Zone::Battlefield
+                        }
+                    }
+                    SearchDestination::OpponentChosenHandRestGraveyard => {
+                        if choice.distributed.as_ref().unwrap().contains(&id) {
+                            Zone::Hand
+                        } else {
+                            Zone::Graveyard
                         }
                     }
                     SearchDestination::BattlefieldThenHand { .. } => {
@@ -1033,7 +1101,7 @@ impl Game {
                 paired_qualities: None,
                 selected: Vec::new(),
                 distributed: None,
-                shuffle_cohort: None,
+                revealed_cohort: None,
                 destination_pending: false,
             }));
             self.state.pending = Pending::EffectSearch { player };

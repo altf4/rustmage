@@ -63,7 +63,7 @@ fn the_kind_discount_is_public_stacks_and_reduces_only_generic_payment() {
         );
     }
     assert_eq!(
-        game.turn_spell_reduction(player, Card::Divination, 16 | 8),
+        game.turn_spell_reduction(player, Card::Divination, 16 | 8, GrantedSubtypes::default()),
         2
     );
     let second = put(&mut game, player, "Opt", Zone::Hand);

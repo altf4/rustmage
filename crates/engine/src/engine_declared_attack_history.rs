@@ -79,6 +79,7 @@ fn collect(condition: TriggerCondition, result: &mut Vec<&'static str>) {
         | TriggerCondition::CastFromOwnGraveyard(event)
         | TriggerCondition::PlayFromOutsideOwnHand(event)
         | TriggerCondition::TreasureManaSpent(event)
+        | TriggerCondition::SnowManaMatchingSpellColor(event)
         | TriggerCondition::ManaSpent { event, .. }
         | TriggerCondition::CreatureManaSpent { event, .. } => collect(*event, result),
         _ => (),

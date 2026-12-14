@@ -41,6 +41,10 @@ pub enum HandChoiceKind {
     ExileRevealedKinds {
         kinds: u16,
     },
+    /// A required choice from the revealed hand, with an exact source-linked return.
+    ExileRevealedKindsUntilSourceLeaves {
+        kinds: u16,
+    },
     /// Mandatory sequential choices from one player's two zones, followed by one exile event.
     ExileHandThenGraveyard {
         kinds: u16,
@@ -139,29 +143,30 @@ pub(super) fn behold_candidates<W: ability_world::CharacteristicWorld + ?Sized>(
     entering: &[ObjectRef],
 ) -> Vec<ObjectRef> {
     let mut candidates = Vec::new();
-    visit_behold_candidates(world, actor, subtype, entering, |object| {
+    visit_subtype_witnesses(world, actor, subtype, entering, true, |object| {
         candidates.push(object);
         false
     });
     candidates
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn visit_behold_candidates<W: ability_world::CharacteristicWorld + ?Sized>(
+pub(super) fn visit_subtype_witnesses<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     actor: Player,
     subtype: &str,
-    entering: &[ObjectRef],
+    excluded: &[ObjectRef],
+    allow_battlefield: bool,
     mut emit: impl FnMut(ObjectRef) -> bool,
 ) -> bool {
     for index in 0..world.game().state.objects.len() {
         let id = index as CardId;
         let object = world.object(id);
         let reference = world.reference(id);
-        if entering.contains(&reference) {
+        if excluded.contains(&reference) {
             continue;
         }
         let matches = match object.zone {
-            Zone::Battlefield => {
+            Zone::Battlefield if allow_battlefield => {
                 object.controller == actor && world.subtypes(id).has(world.definition(id), subtype)
             }
             Zone::Hand => {
@@ -277,8 +282,8 @@ impl Game {
         });
         true
     }
-    pub(super) fn start_private_hand_look(&mut self, item: &SpellView) -> bool {
-        let Some(victim) = self.program_players(PlayerSet::Targeted, item).next() else {
+    pub(super) fn start_private_hand_look(&mut self, item: &SpellView, players: PlayerSet) -> bool {
+        let Some(victim) = self.program_players(players, item).next() else {
             return false;
         };
         self.set_hand_interaction(HandInteraction {
@@ -589,19 +594,38 @@ impl Game {
         item: &SpellView,
         kind: HandChoiceKind,
     ) -> bool {
+        let victim = if matches!(
+            kind,
+            HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { .. }
+        ) {
+            item.controller.other()
+        } else if let Some(player) = self.program_players(PlayerSet::Targeted, item).next() {
+            player
+        } else {
+            return false;
+        };
         let kinds = match kind {
-            HandChoiceKind::DiscardRevealedKinds { kinds }
+            HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { kinds }
+            | HandChoiceKind::DiscardRevealedKinds { kinds }
             | HandChoiceKind::MayDiscardRevealedKinds { kinds }
             | HandChoiceKind::ExileRevealedKinds { kinds }
             | HandChoiceKind::ExileHandThenGraveyard { kinds, .. } => kinds,
             _ => unreachable!("revealed hand kind choice"),
         };
-        let Some(victim) = self.program_players(PlayerSet::Targeted, item).next() else {
-            return false;
-        };
         let hand = self.exact_hand(victim);
-        // Revealing is mandatory even when the whole hand fails the filter.
+        // Revealing is mandatory even if there is no eligible card or the source already left.
         self.reveal_hand_refs(&hand);
+        let source = item
+            .source
+            .expect("object-backed revealed hand choice")
+            .object;
+        if matches!(
+            kind,
+            HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { .. }
+        ) && !self.has_not_left_battlefield(source)
+        {
+            return false;
+        }
         let candidates: Vec<_> = hand
             .into_iter()
             .filter(|r| self.current_kinds(r.card) & kinds != 0)
@@ -611,10 +635,7 @@ impl Game {
             actor: item.controller,
             controller: item.controller,
             victim: Some(victim),
-            source: item
-                .source
-                .expect("object-backed revealed hand choice")
-                .object,
+            source,
             required: usize::from(!kind.optional()),
             selected: Vec::new(),
             candidates,
@@ -759,6 +780,7 @@ impl Game {
             | HandChoiceKind::DiscardRevealed => in_hand,
             HandChoiceKind::DiscardRevealedKinds { kinds }
             | HandChoiceKind::MayDiscardRevealedKinds { kinds }
+            | HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { kinds }
             | HandChoiceKind::ExileOwnWithCountdown { kinds, .. }
             | HandChoiceKind::ExileRevealedKinds { kinds } => {
                 o.zone == Zone::Hand
@@ -1047,6 +1069,15 @@ impl Game {
                         permission.cast_only = true;
                         permission.spend_any_mana = true;
                     }
+                }
+                HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { .. } => {
+                    let item = self.state.resolving.as_ref().unwrap().item.clone();
+                    let events = self.exile_objects_until_source_leaves_origin(
+                        interaction.source,
+                        &[object],
+                        item.source_ability_origin,
+                    );
+                    self.remember_linked_exile_events(&item, &events);
                 }
                 HandChoiceKind::ExileRevealedOrCreature
                 | HandChoiceKind::LookMayExileUntilSourceLeaves => {

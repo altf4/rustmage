@@ -22,7 +22,7 @@ FACE_FIELDS = ("name", "mana_cost", "type_line", "oracle_text", "power", "toughn
 
 
 def validate_rules_text(row):
-    if row.get('layout') in ('normal', 'prototype', 'meld') and not isinstance(row.get('oracle_text'), str):
+    if row.get('layout') in ('normal', 'saga', 'prototype', 'meld') and not isinstance(row.get('oracle_text'), str):
         raise ValueError(f"{row['layout']} card is missing explicit rules text: {row.get('name')}")
     for face in row.get('card_faces', []):
         if not isinstance(face.get('oracle_text'), str):

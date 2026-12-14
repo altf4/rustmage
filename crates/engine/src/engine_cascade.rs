@@ -31,6 +31,7 @@ enum ExileCastMode {
     Cascade,
     Discover(u64),
     LesserLegendary,
+    DifferentName(&'static str),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -198,6 +199,33 @@ impl Game {
         self.start_discover(item.controller, amount)
     }
 
+    pub(super) fn counter_target_then_mill_and_cast_different_name(
+        &mut self,
+        item: &SpellView,
+    ) -> bool {
+        let Some((id, controller, name)) = item.targets.iter().find_map(|bound| {
+            let target = self.bound_stack_item(bound)?;
+            let source = target.source?;
+            let name = if target
+                .cast
+                .is_some_and(|cast| cast.method == CastMethod::Disguise)
+            {
+                ""
+            } else {
+                self.copy_recipe(source.object)
+                    .and_then(|recipe| recipe.overrides?.name)
+                    .unwrap_or_else(|| source.card.name())
+            };
+            (target.kind == StackKind::Spell).then_some((target.id, target.controller, name))
+        }) else {
+            return false;
+        };
+        self.counter_stack_item(id, false);
+        let amount = 1 + self.state.rng.below(3) as usize;
+        self.mill_without_resolution_results(controller, amount);
+        self.start_exile_cast_prefix(controller, None, ExileCastMode::DifferentName(name))
+    }
+
     pub(super) fn shuffle_target_then_discover(&mut self, item: &SpellView) -> bool {
         let Some(target) = item
             .targets
@@ -225,13 +253,19 @@ impl Game {
         let mut hit_mana_value = None;
         self.exile_library_prefix(player, |game, object, definition| {
             exiled.push(object);
-            if legendary {
+            if legendary || matches!(mode, ExileCastMode::DifferentName(_)) {
                 game.record_zone_reveal(definition, player, Zone::Library);
             }
             let mana_value = definition.fixed_mana_value();
             if !definition.is_land()
                 && maximum.is_none_or(|limit| mana_value < limit)
                 && (!legendary || definition.is_legendary())
+                && match mode {
+                    ExileCastMode::DifferentName(name) => {
+                        crate::cards::SearchFilter::NotNamed(name).matches(definition)
+                    }
+                    _ => true,
+                }
             {
                 eligible = Some(object);
                 hit_mana_value = Some(mana_value);
@@ -245,7 +279,7 @@ impl Game {
                 maximum_mana_value: maximum.unwrap_or(u64::MAX),
                 exiled,
                 discovered: match mode {
-                    ExileCastMode::Cascade => None,
+                    ExileCastMode::Cascade | ExileCastMode::DifferentName(_) => None,
                     _ => eligible,
                 },
                 keep_exiled: false,
@@ -262,6 +296,7 @@ impl Game {
         if let Some(object) = eligible {
             self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
                 additional_origin: None,
+                include_owned_viewable_exile: false,
                 discard_instead_of_mana: false,
                 permanent_type: None,
                 permanent_spell_only: false,
@@ -427,6 +462,7 @@ impl Game {
         }
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
             additional_origin: None,
+            include_owned_viewable_exile: false,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,

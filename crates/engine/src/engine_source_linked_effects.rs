@@ -35,6 +35,7 @@ pub enum SourceLinkedEffectKind {
     /// Source-independent prohibition ending at the recipient’s first untap.
     PreventActivationsUntilUntapped,
     PreventActivationsUntilNextTurn,
+    PreventActivationsUntilCleanup,
     /// One extra instance of each trigger of this exact creature while the
     /// original source remains tapped; an untap ends the duration permanently.
     DoubleRecipientTriggersWhileSourceTapped,
@@ -126,6 +127,7 @@ impl SourceLinkedEffectKind {
                 | Self::GrantManaChoiceUntilSourceCast { .. }
                 | Self::PreventActivationsUntilUntapped
                 | Self::PreventActivationsUntilNextTurn
+                | Self::PreventActivationsUntilCleanup
                 | Self::CombatLockUntilNextTurn
                 | Self::AttackLockUntilNextTurn
                 | Self::BlockLockUntilCleanup
@@ -377,6 +379,7 @@ impl Game {
                     spend_any_mana: false,
                     spend_any_color: false,
                     cast_only: true,
+                    land_only: false,
                     exile_on_graveyard: false,
                     bottom_on_graveyard: false,
                     life_instead_of_mana: false,
@@ -542,7 +545,8 @@ impl Game {
                     abilities_changed = true;
                     false
                 }
-                SourceLinkedEffectKind::BlockLockUntilCleanup => false,
+                SourceLinkedEffectKind::BlockLockUntilCleanup
+                | SourceLinkedEffectKind::PreventActivationsUntilCleanup => false,
                 _ => true,
             });
             abilities_changed

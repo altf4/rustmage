@@ -41,6 +41,9 @@ impl Game {
         } else {
             (Stats::default(), Stats::default())
         };
+        let (enchanted_or_equipped, modifying_attachment) =
+            ability_world::CharacteristicWorld::attachment_status(self, self.object_ref(id));
+        let counter = self.counter_amounts(id).has_any();
         DamageFacts {
             name: self.object_name(id),
             token: object.is_token(),
@@ -50,6 +53,7 @@ impl Game {
             power: stats.power,
             power_above_base: creature && stats.power > base.power,
             legendary_creature: creature && ability_world::CharacteristicWorld::legendary(self, id),
+            snow: ability_world::CharacteristicWorld::snow(self, id),
             granted_subtypes: self.granted_subtypes(id),
             card: if object.zone == Zone::Stack {
                 self.effective_spell_card(id)
@@ -58,9 +62,10 @@ impl Game {
             },
             battlefield: object.zone == Zone::Battlefield,
             spell: object.zone == Zone::Stack,
-            counter: self.counter_amounts(id).has_any(),
+            counter,
             plus_one: object.counters.plus_one > 0,
-            modified: creature && ability_world::CharacteristicWorld::has_modification(self, id),
+            modified: creature && (counter || modifying_attachment),
+            enchanted_or_equipped,
             attacking: self.state.attackers.iter().any(|a| a.card == id),
             toxic: 0,
         }
@@ -169,7 +174,14 @@ impl Game {
 
     /// CR 120.4b: capture actual damage after prevention and before its results.
     pub(super) fn source_damage_triggers(&mut self, events: &[DamageEvent]) {
-        if self.state.damage_sources.is_empty() {
+        let granted = self.temporary_damage_trigger_sources(|condition| {
+            condition.minimum_dealt_damage().is_some()
+                || matches!(
+                    condition,
+                    TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
+                )
+        });
+        if self.state.damage_sources.is_empty() && granted.is_empty() {
             return;
         }
         let mut hits = std::collections::BTreeMap::<
@@ -184,10 +196,22 @@ impl Game {
             {
                 continue;
             }
-            let wants_total = self.has_trigger(reference.card, |ability| {
-                ability.condition.minimum_dealt_damage().is_some()
-            });
-            let wants_recipients = self.has_trigger(reference.card, |ability| {
+            let mut grants = granted
+                .iter()
+                .filter(|(recipient, _, _)| recipient.reference == reference)
+                .map(|(_, grant, slot)| grant.granting_card.triggers()[*slot].condition.event());
+            let wants_total = grants
+                .clone()
+                .any(|condition| condition.minimum_dealt_damage().is_some())
+                || self.has_trigger(reference.card, |ability| {
+                    ability.condition.minimum_dealt_damage().is_some()
+                });
+            let wants_recipients = grants.any(|condition| {
+                matches!(
+                    condition,
+                    TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
+                )
+            }) || self.has_trigger(reference.card, |ability| {
                 matches!(
                     ability.condition.event(),
                     TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
@@ -212,13 +236,28 @@ impl Game {
         }
         for (reference, (amount, recipients)) in hits {
             let source = self.object_view(reference.card);
-            for (index, ability) in source.trigger_templates() {
+            let templates = source
+                .trigger_templates()
+                .map(|(index, ability)| (index, ability, None))
+                .chain(
+                    granted
+                        .iter()
+                        .filter(|(recipient, _, _)| recipient.reference == reference)
+                        .map(|(_, grant, index)| {
+                            (
+                                *index,
+                                &grant.granting_card.triggers()[*index],
+                                Some(*grant),
+                            )
+                        }),
+                );
+            for (index, ability, grant) in templates {
                 if let TriggerCondition::SourceDealtDamageToCreatureSubtype(subtype) =
                     ability.condition.event()
                 {
                     for &recipient in &recipients {
                         if self.has_subtype(recipient.card, subtype)
-                            && self.queue_trigger(&source, index)
+                            && self.queue_trigger_from(&source, index, grant.map(Box::new))
                         {
                             self.state
                                 .pending_triggers
@@ -232,7 +271,7 @@ impl Game {
                     .condition
                     .minimum_dealt_damage()
                     .is_some_and(|minimum| amount >= minimum)
-                    && self.queue_trigger(&source, index)
+                    && self.queue_trigger_from(&source, index, grant.map(Box::new))
                 {
                     self.state
                         .pending_triggers
@@ -417,7 +456,13 @@ impl Game {
             .chain(
                 self.controlled_player_damage_trigger_sources()
                     .into_iter()
-                    .chain(self.temporary_player_damage_trigger_sources())
+                    .chain(self.temporary_damage_trigger_sources(|condition| {
+                        matches!(
+                            condition,
+                            TriggerCondition::PlayerDamaged { .. }
+                                | TriggerCondition::AttachedDealtCombatDamageToPlayer
+                        )
+                    }))
                     .map(|(source, grant, ability)| (source, Some(grant), Some(ability))),
             );
         for (source, grant, exact_ability) in sources {
@@ -552,41 +597,93 @@ impl Game {
         }
     }
 
-    pub(super) fn excess_noncombat_damage_triggers(&mut self, recipients: &[ObjectRef]) {
+    pub(super) fn excess_damage_triggers(&mut self, recipients: &[ExcessDamageRecipient]) {
         if recipients.is_empty() {
             return;
         }
-        // As with other damage triggers, classify the exact recipients and
-        // observers after the event's results and before state-based actions.
-        let mut damaged_controllers = [false; 2];
-        for &recipient in recipients {
-            if self.on_battlefield(recipient.card)
-                && self.object_ref(recipient.card) == recipient
-                && self.is_creature(recipient.card)
-            {
-                let controller = self.state.objects[recipient.card as usize].controller;
-                damaged_controllers[controller.index()] = true;
+        // Classify after the damage results, before state-based actions. Grouped
+        // triggers see a seat once; individual triggers retain the exact recipient.
+        let mut damaged_creatures = 0u8;
+        let mut permanents = Vec::new();
+        for &hit in recipients {
+            let id = hit.object.card;
+            if !self.on_battlefield(id) || self.object_ref(id) != hit.object {
+                continue;
             }
+            let kinds = self.current_kinds(id);
+            if kinds & (1 | 64) == 0 {
+                continue;
+            }
+            let controller = self.state.objects[id as usize].controller;
+            if hit.noncombat > 0 && kinds & 1 != 0 {
+                damaged_creatures |= 1 << controller.index();
+            }
+            permanents.push((hit, controller));
         }
-        if damaged_controllers == [false; 2] {
+        if permanents.is_empty() {
             return;
         }
         for (source, grant) in self.indexed_trigger_sources(&self.state.damage_sources) {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                let TriggerCondition::ExcessNoncombatDamageToCreatures { relation } =
-                    ability.condition.event()
-                else {
-                    continue;
-                };
-                let matches = match relation {
-                    CastRelation::You => damaged_controllers[source.controller.index()],
-                    CastRelation::Opponent => {
-                        damaged_controllers[source.controller.other().index()]
+                match ability.condition.event() {
+                    TriggerCondition::ExcessNoncombatDamageToCreatures { relation } => {
+                        if [Player::P0, Player::P1].into_iter().any(|seat| {
+                            damaged_creatures & (1 << seat.index()) != 0
+                                && relation.matches(source.controller, seat)
+                        }) {
+                            self.queue_trigger_from(&source, index, grant.map(Box::new));
+                        }
                     }
-                    CastRelation::Any => true,
-                };
-                if matches {
-                    self.queue_trigger_from(&source, index, grant.map(Box::new));
+                    TriggerCondition::ExcessDamageToCreatureOrPlaneswalker {
+                        relation,
+                        noncombat_only,
+                        damage_history,
+                    } => {
+                        // A sweeper may damage many recipients simultaneously. Read
+                        // the turn's history once for this observer and source filter.
+                        let qualified = (!damage_history.is_empty()).then(|| {
+                            self.state
+                                .permanent_damage_history
+                                .as_ref()
+                                .into_iter()
+                                .flat_map(|rows| rows.iter())
+                                .filter(|row| {
+                                    row.view.has_contributor(source.controller, damage_history)
+                                })
+                                .map(|row| row.view.recipient)
+                                .collect::<std::collections::BTreeSet<_>>()
+                        });
+                        for &(hit, controller) in &permanents {
+                            let amount = if noncombat_only {
+                                hit.noncombat
+                            } else {
+                                hit.total
+                            };
+                            if amount == 0 || !relation.matches(source.controller, controller) {
+                                continue;
+                            }
+                            if qualified
+                                .as_ref()
+                                .is_some_and(|objects| !objects.contains(&hit.object))
+                            {
+                                continue;
+                            }
+                            if self.queue_trigger_from(&source, index, grant.map(Box::new)) {
+                                self.state
+                                    .pending_triggers
+                                    .last_mut()
+                                    .unwrap()
+                                    .set_event_object(EventObjectView {
+                                        object: hit.object,
+                                        facts: EventObjectFacts::ExcessDamage { amount },
+                                        semantic_objects: None,
+                                        conniver_creature: None,
+                                        subtype_lki: None,
+                                    });
+                            }
+                        }
+                    }
+                    _ => {}
                 }
             }
         }

@@ -153,23 +153,47 @@ pub(super) fn payable(pool: [u128; 6], required: Mana, generic: u32, masks: &[u6
 /// Treat actual mana as universal matching resources; Hall deficits still enforce
 /// colored creature contributions and {C} still cannot be paid by convoking.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "Convoke planning combines an independent mana pool, conditioned lots, and available creature assignments"
+)]
 pub(super) fn payable_in<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
     purpose: mana_lots::Purpose,
     pool: [u128; 6],
+    lots: &[mana_lots::Lot],
     required: Mana,
     generic: u32,
     masks: &[u64; 32],
 ) -> bool {
     let any_type = cast_origins::spends_any_type(world, player, purpose);
-    if !any_type && !cast_origins::spends_any_color(world, player, purpose) {
+    let all_colors = any_type || cast_origins::spends_any_color(world, player, purpose);
+    let snow_colors = !all_colors
+        && required[..5] != [0; 5]
+        && cast_origins::spends_snow_as_any_color(world, player, purpose);
+    if !all_colors && !snow_colors {
         return payable(pool, required, generic, masks);
     }
-    if !any_type && pool[5] < u128::from(required[5]) {
+    let colorless = u128::from(required[5]);
+    if !any_type && pool[5] < colorless {
         return false;
     }
     let mana = pool.into_iter().fold(0u128, u128::saturating_add);
+    if mana < colorless {
+        return false;
+    }
+    let (ordinary, flexible) = if all_colors {
+        ([0; 6], mana - colorless)
+    } else {
+        let snow = mana_lots::available_snow(lots, purpose);
+        let ordinary = std::array::from_fn::<_, 6, _>(|i| pool[i] - snow[i]);
+        let reserved = colorless.saturating_sub(ordinary[5]);
+        (
+            ordinary,
+            snow.into_iter().fold(0u128, u128::saturating_add) - reserved,
+        )
+    };
     let mut subset = *masks;
     for bit in 0..5 {
         for mask in 0..32 {
@@ -180,16 +204,17 @@ pub(super) fn payable_in<W: ability_world::CharacteristicWorld + ?Sized>(
     }
     let creatures = u128::from(subset[31]);
     let total = required.into_iter().map(u128::from).sum::<u128>() + u128::from(generic);
-    if mana.saturating_add(creatures) < total || mana < u128::from(required[5]) {
+    if mana.saturating_add(creatures) < total {
         return false;
     }
     let mut needs = [0u64; 32];
     for mask in 1usize..32 {
         let i = mask.trailing_zeros() as usize;
-        needs[mask] = needs[mask ^ (1 << i)] + u64::from(required[i]);
+        let deficit = u128::from(required[i]).saturating_sub(ordinary[i]);
+        needs[mask] = needs[mask ^ (1 << i)] + u64::try_from(deficit).unwrap();
         let unmatched =
             u128::from(needs[mask]).saturating_sub(u128::from(subset[31] - subset[31 ^ mask]));
-        if unmatched + u128::from(required[5]) > mana {
+        if unmatched > flexible {
             return false;
         }
     }
@@ -325,6 +350,7 @@ impl Game {
                 a.item.controller,
                 self.purpose_for_item(&a.item),
                 pool.map(u128::from),
+                self.mana_lots(a.item.controller),
                 f.remaining.colored,
                 f.remaining.generic,
                 &[0; 32],
@@ -486,6 +512,7 @@ impl Game {
             self.purpose_for_item(&a.item),
             self.available_mana(a.item.controller, self.purpose_for_item(&a.item))
                 .map(u128::from),
+            self.mana_lots(a.item.controller),
             f.remaining.colored,
             generic,
             &masks,
@@ -521,6 +548,7 @@ impl Game {
             self.purpose_for_item(&a.item),
             self.available_mana(a.item.controller, self.purpose_for_item(&a.item))
                 .map(u128::from),
+            self.mana_lots(a.item.controller),
             cost.colored,
             cost.generic,
             &masks,

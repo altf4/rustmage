@@ -46,6 +46,7 @@ impl Game {
                     TriggerCondition::AtStep { .. }
                         | TriggerCondition::DayNightChanged
                         | TriggerCondition::DungeonCompleted
+                        | TriggerCondition::YouForetell
                 )
         }) {
             self.state.step_sources.push(id);
@@ -80,6 +81,7 @@ impl Game {
                         | TriggerCondition::Sacrificed { .. }
                         | TriggerCondition::SacrificedByAny { .. }
                         | TriggerCondition::SacrificedByOpponent { .. }
+                        | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
                 )
         }) {
             self.state.death_sources.push(id);
@@ -148,6 +150,7 @@ impl Game {
         self.register_hand_size_source(id);
         if self.state.objects[id as usize].card.is_attachment_source()
             || characteristic_layers::has_equipment_form(self, id)
+            || returned_land_auras::row(self, id).is_some()
         {
             self.state.attachment_sources.push(id);
         }
@@ -213,6 +216,7 @@ impl Game {
                 TriggerCondition::AttachedCreatureBecomesTapped
                     | TriggerCondition::ControlledCreaturesBecomeTapped
                     | TriggerCondition::ControlledPermanentBecomesTapped { .. }
+                    | TriggerCondition::ControlledPermanentOfSubtypeBecomesTapped(_)
                     | TriggerCondition::ControlledPermanentsOfSubtypeTapped { .. }
                     | TriggerCondition::ControlledCreatureFirstTapOwnTurn
                     | TriggerCondition::OpponentCreatureTappedByYou { .. }
@@ -272,6 +276,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
                     | TriggerCondition::OpponentCreatureBlocksSmall
                     | TriggerCondition::SourceOrEquippedCreatureBecomesBlocked
+                    | TriggerCondition::EquippedCreatureBecomesBlocked
                     | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureBecomesBlocked
                     | TriggerCondition::ControlledEquippedCreatureAttacks
@@ -316,6 +321,7 @@ impl Game {
                 ability.condition.event(),
                 TriggerCondition::Discarded { .. }
                     | TriggerCondition::DiscardedKinds { .. }
+                    | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
                     | TriggerCondition::DiscardedSubtypeOrDisturb(_)
                     | TriggerCondition::DiscardedKindsOneOrMore { .. }
                     | TriggerCondition::DiscardedOneOrMoreExcludingKinds { .. }
@@ -333,6 +339,7 @@ impl Game {
                     | TriggerCondition::CreatureDamaged { .. }
                     | TriggerCondition::PermanentDamaged { .. }
                     | TriggerCondition::ExcessNoncombatDamageToCreatures { .. }
+                    | TriggerCondition::ExcessDamageToCreatureOrPlaneswalker { .. }
                     | TriggerCondition::SelfDamaged
                     | TriggerCondition::SelfDamagedAtLeast(_)
                     | TriggerCondition::SelfDamagedBySource
@@ -390,6 +397,7 @@ impl Game {
                     | TriggerCondition::NoncreaturePermanentsReturnedToHand
                     | TriggerCondition::DamagedCreatureDies
                     | TriggerCondition::SelfDies
+                    | TriggerCondition::SelfDiesWithPowerAtLeast(_)
                     | TriggerCondition::SelfNontokenDies
                     | TriggerCondition::SelfCreatureDies
                     | TriggerCondition::SelfLeaves
@@ -408,6 +416,7 @@ impl Game {
                     | TriggerCondition::CreatureDiesWithCounters { .. }
                     | TriggerCondition::CreatureDiesWithCounter { .. }
                     | TriggerCondition::OtherControlledPermanentWithSubtypeDies { .. }
+                    | TriggerCondition::OtherControlledNontokenPermanentWithSubtypeDies(_)
                     | TriggerCondition::ControlledPermanentWithSubtypeDies(_)
                     | TriggerCondition::ControlledPermanentWithSubtypeDiesAny(_)
                     | TriggerCondition::SelfOrOtherControlledSubtypesDie(_)
@@ -427,6 +436,7 @@ impl Game {
                     | TriggerCondition::FoodsSacrificed
                     | TriggerCondition::Sacrificed { .. }
                     | TriggerCondition::SacrificedByOpponent { .. }
+                    | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
                     | TriggerCondition::SacrificedByAny { .. }
             )
         }) {
@@ -439,6 +449,7 @@ impl Game {
                     TriggerCondition::AtStep { .. }
                         | TriggerCondition::DayNightChanged
                         | TriggerCondition::DungeonCompleted
+                        | TriggerCondition::YouForetell
                         | TriggerCondition::Chapter { .. }
                         | TriggerCondition::OwnUntapStepUntaps
                 )
@@ -490,6 +501,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NinjutsuActivationReduction(_) | crate::cards::StaticAbilityFragment::OtherControlledExhaustGenericReduction(_)
                             | crate::cards::StaticAbilityFragment::ArtifactTokenActivationReduction(_)
                             | crate::cards::StaticAbilityFragment::ControlledActivationReduction { .. }
+                            | crate::cards::StaticAbilityFragment::BoastTwiceOnOwnTurn
+                            | crate::cards::StaticAbilityFragment::BoastReductionPerControlledSubtype(_)
                             | crate::cards::StaticAbilityFragment::EquipmentAbilityTargetReduction(_)
                             | crate::cards::StaticAbilityFragment::OtherEquipActivationReduction(_)
                             | crate::cards::StaticAbilityFragment::EquipActivationReductionIf { .. }
@@ -520,6 +533,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttackControllerOrPlaneswalkerTax { .. }
                             | crate::cards::StaticAbilityFragment::BlockTaxWhileAttacking(_)
                             | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTax(_)
+                            | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTaxAtManaValue { .. }
                             | crate::cards::StaticAbilityFragment::OpponentSpellTaxDuringOwnTurn(_)
                             | crate::cards::StaticAbilityFragment::NoncreatureSpellTax(_)
                             | crate::cards::StaticAbilityFragment::OpponentNamedSpellTax(_)
@@ -528,12 +542,15 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentGraveyardOrExileSpellTax(_)
                             | crate::cards::StaticAbilityFragment::ExileCastForZeroOncePerTurn
                             | crate::cards::StaticAbilityFragment::SpellAlternativeManaCost(_)
+                            | crate::cards::StaticAbilityFragment::SubtypeSpellAlternativeManaCost { .. }
                             | crate::cards::StaticAbilityFragment::SpellAlternativeEvidenceCost(_)
                             | crate::cards::StaticAbilityFragment::GrantGraveyardBeamMeUp
                             | crate::cards::StaticAbilityFragment::AttachedCannotBeBeamedUp
                             | crate::cards::StaticAbilityFragment::SpellCastLimit(_)
                             | crate::cards::StaticAbilityFragment::GraveyardCardsCannotBeTargeted
                             | crate::cards::StaticAbilityFragment::GraveyardPermanentEntryProhibited
+                            | crate::cards::StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited
+                            | crate::cards::StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited
                             | crate::cards::StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
                             | crate::cards::StaticAbilityFragment::ControllerCannotCastPermanentSpells
                             | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }
@@ -551,6 +568,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttachedNonmanaActivationsProhibited
                             | crate::cards::StaticAbilityFragment::AttachedCannotCrewVehicles
                             | crate::cards::StaticAbilityFragment::PlotCostReduction(_)
+                            | crate::cards::StaticAbilityFragment::ForetellAnyTurnWithReduction(_)
+                            | crate::cards::StaticAbilityFragment::HandNonlandsGainForetell { .. }
                             | crate::cards::StaticAbilityFragment::RoomUnlockReduction(_)
                             | crate::cards::StaticAbilityFragment::ExpiringManaBecomesRed
                             | crate::cards::StaticAbilityFragment::ExpiringManaBecomesBlack
@@ -573,6 +592,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
+                        | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
                         | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_)
                             | crate::cards::StaticAbilityFragment::ChosenBasicLandType
                             | crate::cards::StaticAbilityFragment::ChosenBasicLandTypeInAddition
@@ -582,6 +602,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
                             | crate::cards::StaticAbilityFragment::NonbasicLandsEnterTapped
                             | crate::cards::StaticAbilityFragment::OpponentNonbasicLandsEnterTapped
+                            | crate::cards::StaticAbilityFragment::OpponentSnowLandsEnterTapped
                             | crate::cards::StaticAbilityFragment::CreaturesEnterTappedExceptSubtype(_)
                             | crate::cards::StaticAbilityFragment::EnchantedPlayerCreaturesEnterTapped
                             | crate::cards::StaticAbilityFragment::ControlledNonlandAllColors
@@ -602,6 +623,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(_)
                             | crate::cards::StaticAbilityFragment::CantAttackOrBlockAlone
                             | crate::cards::StaticAbilityFragment::CantAttackAlone
+                            | crate::cards::StaticAbilityFragment::CantBlockAlone
                             | crate::cards::StaticAbilityFragment::FlyingCombatRestriction
                             | crate::cards::StaticAbilityFragment::AuraEnchantedCantAttackController
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedBySubtype(_)
@@ -699,6 +721,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureSubtype { .. } | crate::cards::StaticAbilityFragment::ControlledCreatureWithCounterSubtype { .. }
                             | crate::cards::StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones
+                            | crate::cards::StaticAbilityFragment::AllCreatureSubtypesAcrossZones
                             | crate::cards::StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_)
                             | crate::cards::StaticAbilityFragment::SourceOffTurnCreature
                             | crate::cards::StaticAbilityFragment::DeathBaronLord
@@ -711,6 +734,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledTappedKeywords { .. } | crate::cards::StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
+                            | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
                             | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | crate::cards::StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
@@ -718,6 +742,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | crate::cards::StaticAbilityFragment::AttachmentToxic(_)
                             | crate::cards::StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
+                            | crate::cards::StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
+                            | crate::cards::StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
                             | crate::cards::StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
                             | crate::cards::StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                             | crate::cards::StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
@@ -741,6 +767,7 @@ impl Game {
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeathLinked
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeathPlain
                         | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeathLinked { .. }
+                        | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(_)
                 )
             )
             || !self.state.objects[id as usize]

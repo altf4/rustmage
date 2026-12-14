@@ -634,8 +634,15 @@ impl DonorInventories {
                         .iter()
                         .any(|(timestamp, template)| timestamp == time && eligible(*template))
             }
-            LayerSixAction::SelfGrantedMana { .. } => recipient && filter.includes(false),
-            LayerSixAction::SelfGrantedKeywords { .. } => false,
+            LayerSixAction::SelfGrantedMana { activation, .. } => {
+                recipient
+                    && (filter.includes(false)
+                        || activation
+                            .as_ref()
+                            .is_some_and(|grant| inventory.grant_has_activation(grant, filter)))
+            }
+            LayerSixAction::SelfGrantedKeywords { .. }
+            | LayerSixAction::AcquiredStaticKeywords { .. } => false,
             LayerSixAction::GrantEach(rows)
             | LayerSixAction::RemoveKeywordsAndGrant { grants: rows, .. } => grants_abilities(rows),
             LayerSixAction::Grant { abilities, .. } => {

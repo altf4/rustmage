@@ -6,6 +6,7 @@ fn amount(value: AmountValue, cave_only: bool) -> bool {
         AmountValue::CaveManaSpent => true,
         AmountValue::ManaSpent
         | AmountValue::TreasureManaSpent
+        | AmountValue::SnowManaSpent
         | AmountValue::ManaSpentOfColor(_)
         | AmountValue::SpellColors
         | AmountValue::CastSpellManaValue
@@ -59,6 +60,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
                 AmountValue::CaveManaSpent => true,
                 AmountValue::ManaSpent
                 | AmountValue::TreasureManaSpent
+                | AmountValue::SnowManaSpent
                 | AmountValue::ManaSpentOfColor(_)
                 | AmountValue::ColorsSpent
                 | AmountValue::SpellColors
@@ -72,6 +74,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::DiscoverScaled(value)
         | Instruction::CastLibraryTopBelowManaValue(value)
         | Instruction::CastHandPermanentFreeUpTo(value)
+        | Instruction::CastHandPermanentFreeAtManaValue(value)
         | Instruction::IfAmountAtLeast { value, .. }
         | Instruction::IfAmountParity { value, .. }
         | Instruction::PutLandCards { maximum: value, .. }
@@ -79,6 +82,7 @@ fn selected_for(program: &[Instruction], cave_only: bool) -> bool {
         | Instruction::IfTargetManaValueAtMostAmount { maximum: value, .. }
         | Instruction::DestroyTargetsAtMostManaValue(value)
         | Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value)
+        | Instruction::ChooseGraveyardPermanentReturnAtMost { amount: value, .. }
         | Instruction::DamageBattlefieldScaled { amount: value, .. }
         | Instruction::DestroyManaValueExactly { amount: value, .. }
         | Instruction::DiscardScaled(_, value)

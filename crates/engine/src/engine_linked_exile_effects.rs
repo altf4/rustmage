@@ -9,6 +9,7 @@ pub(super) enum LinkedExileMode {
     AssimilateCreature,
     CopyMutant,
     CopyCreatureUntilEndOfTurn,
+    CopyCreatureAtManaValue(u64),
     CopyWhileAttached,
     BorrowCreatureAbilities,
 }
@@ -181,7 +182,7 @@ impl Game {
         world: &W,
         source: ObjectRef,
         allowed: Keywords,
-    ) -> (Keywords, Vec<&'static str>) {
+    ) -> (Keywords, Vec<ability_order::SubtypeProtection>) {
         let origin = world.ability_origin(source.card);
         let mut keywords = Keywords::NONE;
         let mut protection = Vec::new();
@@ -207,13 +208,18 @@ impl Game {
                             SourceCharacteristicFilter::Multicolored => {
                                 Keywords::HEXPROOF_MULTICOLORED
                             }
+                            SourceCharacteristicFilter::Planeswalker => {
+                                Keywords::HEXPROOF_PLANESWALKERS
+                            }
                         });
                     }
-                    StaticAbilityFragment::ProtectionFromSubtype(subtype)
-                        if allowed.contains(Keywords::PROTECTION_ABILITIES)
-                            && !protection.contains(subtype) =>
-                    {
-                        protection.push(*subtype);
+                    _ if allowed.contains(Keywords::PROTECTION_ABILITIES) => {
+                        if let Some(rule) =
+                            ability_order::SubtypeProtection::from_fragment(fragment)
+                            && !protection.contains(&rule)
+                        {
+                            protection.push(rule);
+                        }
                     }
                     _ => {}
                 }
@@ -388,6 +394,16 @@ impl Game {
                 })
                 .collect(),
             Some(LinkedExileMode::CopyMutant) => self.linked_exile_for_item(&resolution.item),
+            Some(LinkedExileMode::CopyCreatureAtManaValue(value)) => self
+                .linked_exile_for_item(&resolution.item)
+                .into_iter()
+                .filter(|&object| {
+                    self.state.objects[object.card as usize].is_card()
+                        && !self.exiled_face_down(object)
+                        && self.current_kinds(object.card) & 1 != 0
+                        && self.object_mana_value(object.card) == value
+                })
+                .collect(),
             Some(
                 LinkedExileMode::CopyCreatureUntilEndOfTurn
                 | LinkedExileMode::BorrowCreatureAbilities,
@@ -503,12 +519,16 @@ impl Game {
                 }
                 self.stage_entries(vec![movement], None);
             }
-            LinkedExileMode::CopyCreatureUntilEndOfTurn => {
+            LinkedExileMode::CopyCreatureUntilEndOfTurn
+            | LinkedExileMode::CopyCreatureAtManaValue(_) => {
                 let source = resolution.item.source.expect("linked copy source").object;
-                if self.on_battlefield(source.card) && self.object_ref(source.card) == source {
-                    let recipe = self.copiable_recipe(object);
-                    self.apply_temporary_copy(source, recipe, CopyDeadline::EndOfTurn);
-                }
+                let deadline = if mode == LinkedExileMode::CopyCreatureUntilEndOfTurn {
+                    CopyDeadline::EndOfTurn
+                } else {
+                    CopyDeadline::Permanent
+                };
+                let recipe = self.copiable_recipe(object);
+                self.apply_temporary_copy(source, recipe, deadline);
             }
             LinkedExileMode::BorrowCreatureAbilities => {
                 let item = resolution.item.clone();
@@ -595,6 +615,7 @@ impl Game {
         }
         self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
             additional_origin: None,
+            include_owned_viewable_exile: false,
             discard_instead_of_mana: false,
             permanent_type: None,
             permanent_spell_only: false,

@@ -145,6 +145,9 @@ pub(super) trait CharacteristicWorld {
     fn creatures_died(&self) -> u64 {
         self.game().state.creatures_died_this_turn
     }
+    fn nontoken_creatures_died(&self) -> u64 {
+        self.game().state.nontoken_creatures_died_this_turn
+    }
     fn non_zombie_creature_died(&self) -> bool {
         self.game().state.non_zombie_creature_died_this_turn
     }
@@ -423,8 +426,13 @@ pub(super) trait CharacteristicWorld {
                             .unwrap_or(u32::MAX)
                     }),
             );
-        self.controlled_activation_discounts(actor, source)
-            .with_ordinary(u64::from(ordinary))
+        let mut discounts = self
+            .controlled_activation_discounts(actor, source)
+            .with_ordinary(u64::from(ordinary));
+        if definition.activation(ability).guard == ActivationGuard::Boast {
+            discounts = discounts.with_ordinary(boast::generic_discount(self, actor));
+        }
+        discounts
     }
     fn equip_activation_reduction(&self, actor: Player, source: CardId) -> u32 {
         let query = std::cell::OnceCell::new();
@@ -591,7 +599,8 @@ pub(super) trait CharacteristicWorld {
             matches!(
                 fragment,
                 crate::cards::StaticAbilityFragment::CrewSaddleWithToughness
-            )
+            ) || (subject == crew::ContributorSubject::Vehicle
+                && matches!(fragment, StaticAbilityFragment::CrewVehiclesWithToughness))
         };
         if self
             .definition(card)
@@ -869,6 +878,13 @@ pub(super) trait CharacteristicWorld {
                                 })
                         })
                 })
+    }
+    fn snow(&self, id: CardId) -> bool {
+        let recipe = self.recipe(id);
+        (recipe.definition.is_snow() || recipe.exceptions.add_snow) && !self.face_down(id)
+            || self.attachment_rule_applies(id, |fragment| {
+                matches!(fragment, StaticAbilityFragment::AttachedSnow)
+            })
     }
     fn intrinsic_mana_color(&self, id: CardId) -> Option<usize> {
         let card = self.definition(id);
@@ -1203,19 +1219,26 @@ pub(super) trait CharacteristicWorld {
             printed || synthetic
         })
     }
-    fn graveyard_entry_prohibited(&self, id: CardId) -> bool {
+    /// CR 304.4 and 307.4 use the face and characteristics that would enter.
+    /// A manifest or a modal land can therefore enter with a different face.
+    fn battlefield_entry_prohibited(&self, id: CardId, entering_kinds: u16) -> bool {
+        entering_kinds & (4 | 8) != 0 || self.direct_entry_prohibited(id)
+    }
+    fn direct_entry_prohibited(&self, id: CardId) -> bool {
         let card = self.object(id);
-        if card.zone != Zone::Graveyard
-            || !card.is_card()
-            || self.kinds(id) & crate::cards::PERMANENT_KINDS == 0
-        {
+        if !matches!(card.zone, Zone::Graveyard | Zone::Library) || !card.is_card() {
             return false;
         }
-        let prohibits = |fragment: &StaticAbilityFragment| {
-            matches!(
-                fragment,
-                StaticAbilityFragment::GraveyardPermanentEntryProhibited
-            )
+        let kinds = self.kinds(id);
+        if kinds & crate::cards::PERMANENT_KINDS == 0 {
+            return false;
+        }
+        let prohibits = |fragment: &StaticAbilityFragment| match fragment {
+            StaticAbilityFragment::GraveyardPermanentEntryProhibited => {
+                card.zone == Zone::Graveyard
+            }
+            StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited => kinds & 2 == 0,
+            _ => false,
         };
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         self.static_sources().iter().any(|&source| {
@@ -1326,7 +1349,9 @@ pub(super) trait CharacteristicWorld {
             || (target.zone == Zone::Battlefield
                 && self.roles().is_some_and(|roles| {
                     roles.source_linked_effects.iter().any(|row| {
-                        matches!(row.kind, SourceLinkedEffectKind::PreventActivationsUntilUntapped | SourceLinkedEffectKind::PreventActivationsUntilNextTurn)
+                        matches!(row.kind, SourceLinkedEffectKind::PreventActivationsUntilUntapped
+                            | SourceLinkedEffectKind::PreventActivationsUntilNextTurn
+                            | SourceLinkedEffectKind::PreventActivationsUntilCleanup)
                             && row.recipient == self.reference(id)
                             && source_linked_effects::active(self, row)
                     })
@@ -1526,19 +1551,22 @@ pub(super) trait CharacteristicWorld {
             _ => None,
         }
     }
+    fn other_controlled_legendary_creature(&self, source: ObjectRef, id: CardId) -> bool {
+        let target = self.object(id);
+        target.zone == Zone::Battlefield
+            && target.controller == self.object(source.card).controller
+            && self.reference(id) != source
+            && self.kinds(id) & 1 != 0
+            && self.legendary(id)
+    }
     fn other_tapped_legendary_creature_applies(
         &self,
         source: ObjectRef,
         id: CardId,
         condition: StatValue,
     ) -> bool {
-        let target = self.object(id);
-        target.zone == Zone::Battlefield
-            && target.controller == self.object(source.card).controller
-            && self.reference(id) != source
-            && target.tapped
-            && self.kinds(id) & 1 != 0
-            && self.legendary(id)
+        self.object(id).tapped
+            && self.other_controlled_legendary_creature(source, id)
             && self.value(condition, source.card) != 0
     }
     fn death_baron_applies(&self, source: ObjectRef, id: CardId) -> bool {
@@ -1604,22 +1632,40 @@ pub(super) trait CharacteristicWorld {
                     })
             })
     }
+    #[cfg(feature = "test-support")]
     fn protected_from_subtype(
         &self,
         target: CardId,
+        source_has_subtype: impl FnMut(&str) -> bool,
+    ) -> bool {
+        self.protected_from_source_subtype(target, || false, source_has_subtype)
+    }
+
+    fn protected_from_source_subtype(
+        &self,
+        target: CardId,
+        source_is_creature: impl Fn() -> bool,
         mut source_has_subtype: impl FnMut(&str) -> bool,
     ) -> bool {
-        use crate::cards::StaticAbilityFragment::ProtectionFromSubtype;
+        use ability_order::SubtypeProtection;
+        let creature = std::cell::OnceCell::new();
+        let mut matches_source_rule = |rule| match rule {
+            SubtypeProtection::Any(subtype) => source_has_subtype(subtype),
+            SubtypeProtection::Creature(subtype) => {
+                source_has_subtype(subtype) && *creature.get_or_init(&source_is_creature)
+            }
+        };
         let query = std::cell::OnceCell::new();
         self.definition(target)
             .static_ability_groups()
             .iter()
             .enumerate()
             .any(|(index, group)| {
-                let matches_source = group.fragments.iter().any(|fragment| match fragment {
-                    ProtectionFromSubtype(subtype) => source_has_subtype(subtype),
-                    _ => false,
-                });
+                let matches_source = group
+                    .fragments
+                    .iter()
+                    .filter_map(SubtypeProtection::from_fragment)
+                    .any(&mut matches_source_rule);
                 matches_source
                     && query
                         .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
@@ -1630,10 +1676,19 @@ pub(super) trait CharacteristicWorld {
                 // or attached provider could have granted a protection instance.
                 let attached = self.static_sources().iter().copied().any(|id| {
                     let object = self.object(id);
-                    object.zone == Zone::Battlefield && object.attached_to == Some(self.reference(target))
-                        && self.definition(id).static_ability_groups().iter()
+                    object.zone == Zone::Battlefield
+                        && object.attached_to == Some(self.reference(target))
+                        && self
+                            .definition(id)
+                            .static_ability_groups()
+                            .iter()
                             .flat_map(|group| group.fragments)
-                            .any(|fragment| matches!(fragment, StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) if source_has_subtype(subtype)))
+                            .any(|fragment| match fragment {
+                                StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) => {
+                                    matches_source_rule(SubtypeProtection::Any(subtype))
+                                }
+                                _ => false,
+                            })
                 });
                 let linked = self.game().state.linked_choices.as_ref().is_some_and(|state| {
                     state.links.iter().any(|link| {
@@ -1650,7 +1705,7 @@ pub(super) trait CharacteristicWorld {
                 (attached || linked)
                     && query
                         .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
-                        .granted_subtype_protection(target, source_has_subtype)
+                        .granted_subtype_protection(target, matches_source_rule)
             }
     }
     fn fragment_available(
@@ -1920,6 +1975,7 @@ pub(super) trait CharacteristicWorld {
         use crate::cards::{LandManaRecipients, StaticAbilityFragment};
         let production = match fragment {
             StaticAbilityFragment::LandMana { production, .. }
+            | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(production)
             | StaticAbilityFragment::OtherControlledPermanentTapMana(production)
             | StaticAbilityFragment::ControlledPermanentTapMana { production, .. }
             | StaticAbilityFragment::ConditionalControlledPermanentTapMana { production, .. }
@@ -1952,6 +2008,9 @@ pub(super) trait CharacteristicWorld {
                 qualifies && self.kinds(id) & 2 != 0
             }
             StaticAbilityFragment::OtherControlledPermanentTapMana(_) => own && id != source.card,
+            StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_) => {
+                self.other_controlled_legendary_creature(source, id)
+            }
             StaticAbilityFragment::ControlledPermanentTapMana { kinds, .. } => {
                 own && self.kinds(id) & kinds != 0
             }
@@ -1992,14 +2051,21 @@ pub(super) trait CharacteristicWorld {
         let mut subtypes = None;
         let potential = self.static_sources().iter().copied().any(|provider| {
             let source = self.object(provider);
-            provider != id
-                && source.zone == Zone::Battlefield
+            let definition = self.definition(provider);
+            source.zone == Zone::Battlefield
                 && source.controller == recipient.controller
-                && self.definition(provider).static_ability_groups().iter()
+                && definition
+                    .static_ability_groups()
+                    .iter()
                     .flat_map(|group| group.fragments)
                     .any(|fragment| {
-                        matches!(fragment, StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { subtype, .. }
-                            if subtypes.get_or_insert_with(|| self.subtypes(id)).has(recipient.card, subtype))
+                        fragment
+                            .controlled_subtype_mana_template(definition, provider != id)
+                            .is_some_and(|(subtype, _)| {
+                                subtypes
+                                    .get_or_insert_with(|| self.subtypes(id))
+                                    .has(recipient.card, subtype)
+                            })
                     })
         });
         if !potential {
@@ -2111,6 +2177,7 @@ pub(super) trait CharacteristicWorld {
         // Animation grants only keywords. It cannot remove a provider's printed
         // ability or change a mana grant, so only removal needs layer-six order.
         if self.has_ability_removal()
+            || returned_land_auras::has_rows(self)
             || self.roles().is_some_and(|roles| {
                 roles.source_linked_effects.iter().any(|row| {
                     (row.kind.land_tap_production().is_some()
@@ -2245,26 +2312,48 @@ pub(super) trait CharacteristicWorld {
                 .iter()
                 .any(|&source| self.equipment_attached_to(source, self.reference(id)))
     }
+    /// Whether an Aura or Equipment is attached, and whether one qualifies as a modification.
+    fn attachment_status(&self, target: ObjectRef) -> (bool, bool) {
+        let object = self.object(target.card);
+        if object.zone != Zone::Battlefield || self.reference(target.card) != target {
+            return (false, false);
+        }
+        let mut enchanted = false;
+        for &id in self.attachment_sources() {
+            let attachment = self.object(id);
+            if attachment.zone != Zone::Battlefield || attachment.attached_to != Some(target) {
+                continue;
+            }
+            if self.is_equipment(id) {
+                return (true, true);
+            }
+            if self.is_aura(id) {
+                if attachment.controller == object.controller {
+                    return (true, true);
+                }
+                enchanted = true;
+            }
+        }
+        (enchanted, false)
+    }
     fn has_modification(&self, id: CardId) -> bool {
-        let object = self.object(id);
-        object.zone == Zone::Battlefield
-            && Game::object_modified_with(
-                self.reference(id),
-                self.counter_amounts(id).has_any(),
-                self.attachment_sources()
-                    .iter()
-                    .map(|&id| (id, self.object(id))),
-                |id, attachment| {
-                    self.is_equipment(id)
-                        || (attachment.controller == object.controller && self.is_aura(id))
-                },
-            )
+        self.object(id).zone == Zone::Battlefield
+            && (self.counter_amounts(id).has_any() || self.attachment_status(self.reference(id)).1)
     }
     fn attached(&self, source: ObjectRef, recipient: CardId) -> bool {
         self.attachment_link(source, self.reference(recipient))
             && self.kinds(source.card) & 1 == 0
             && ((self.is_aura(source.card)
-                && aura_kind_matches(self, self.definition(source.card), recipient))
+                && if let Some(row) = returned_land_auras::row(self, source.card) {
+                    returned_land_auras::matches_land(
+                        self,
+                        row.spec,
+                        self.object(source.card).controller,
+                        recipient,
+                    )
+                } else {
+                    aura_kind_matches(self, self.definition(source.card), recipient)
+                })
                 || (self.is_equipment(source.card) && self.kinds(recipient) & 1 != 0))
     }
     fn live_applies(&self, source: ObjectRef, effect: &LiveStaticEffect, id: CardId) -> bool {
@@ -2296,6 +2385,11 @@ pub(super) trait CharacteristicWorld {
             LiveStatRecipients::EquippedCreaturesYouControl => {
                 target.controller == provider.controller && self.equipped(id)
             }
+            LiveStatRecipients::EnchantedOrEquippedCreaturesYouControl { tokens } => {
+                target.controller == provider.controller
+                    && tokens.is_none_or(|want| want == target.is_token())
+                    && self.attachment_status(self.reference(id)).0
+            }
             LiveStatRecipients::ControlledCreaturesWithCounter(kind) => {
                 target.controller == provider.controller && self.counter_count(id, kind) != 0
             }
@@ -2306,6 +2400,11 @@ pub(super) trait CharacteristicWorld {
                 target.controller == provider.controller
                     && self.reference(id) != source
                     && self.colors(id) & (1 << color.index()) != 0
+            }
+            LiveStatRecipients::OtherSnowOrSubtypeCreaturesYouControl(subtype) => {
+                target.controller == provider.controller
+                    && self.reference(id) != source
+                    && (self.snow(id) || self.subtypes(id).has(self.definition(id), subtype))
             }
             LiveStatRecipients::Creatures {
                 relation,
@@ -2321,7 +2420,7 @@ pub(super) trait CharacteristicWorld {
                         || self.attachment_sources().iter().any(|&a| {
                             let aura = self.object(a);
                             aura.zone == Zone::Battlefield
-                                && aura.card.aura().is_some()
+                                && self.is_aura(a)
                                 && aura.controller == provider.controller
                                 && aura.attached_to == Some(self.reference(id))
                         }))
@@ -2474,23 +2573,38 @@ pub(super) fn aura_can_enchant<W: CharacteristicWorld + ?Sized>(
     subtypes: impl Fn() -> GrantedSubtypes,
     target: ObjectRef,
 ) -> bool {
+    let kinds =
+        characteristic_layers::add_nonland_permanent_artifact(world, controller, aura.kind_mask());
+    aura_can_enchant_with_kinds(world, aura, controller, colors, kinds, subtypes, target)
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    aura: Card,
+    controller: Player,
+    colors: u8,
+    kinds: u16,
+    subtypes: impl Fn() -> GrantedSubtypes,
+    target: ObjectRef,
+) -> bool {
     let Some(spec) = aura.aura() else {
         return false;
     };
     let object = world.object(target.card);
     let recipient = target.card;
     let same_controller = object.controller == controller;
-    let kinds =
-        characteristic_layers::add_nonland_permanent_artifact(world, controller, aura.kind_mask());
     let source_subtypes = std::cell::OnceCell::new();
     object.zone == Zone::Battlefield
         && world.reference(recipient) == target
         && !characteristic_query::CharacteristicQuery::in_world(world)
             .keywords(recipient)
             .protects_from_controller(colors, kinds, !same_controller)
-        && !world.protected_from_subtype(recipient, |subtype| {
-            source_subtypes.get_or_init(&subtypes).has(aura, subtype)
-        })
+        && !world.protected_from_source_subtype(
+            recipient,
+            || kinds & 1 != 0,
+            |subtype| source_subtypes.get_or_init(&subtypes).has(aura, subtype),
+        )
         && aura_kind_matches(world, aura, recipient)
         && match spec.relation {
             0 => same_controller,
@@ -2511,13 +2625,12 @@ pub(super) fn aura_kind_matches<W: CharacteristicWorld + ?Sized>(
         return false;
     };
     let kinds = world.kinds(id);
-    let kind_match = if spec.kinds == 0 {
-        kinds & (1 | 2 | 16 | 32 | 64 | 256) != 0
-    } else {
-        kinds & u16::from(spec.kinds) != 0
-            || aura
-                .aura_kind_or_subtype()
-                .is_some_and(|subtype| world.subtypes(id).has(world.definition(id), subtype))
+    let kind_match = match (spec.kinds, aura.aura_kind_or_subtype()) {
+        (0, None) => kinds & (1 | 2 | 16 | 32 | 64 | 256) != 0,
+        (mask, subtype) => {
+            kinds & u16::from(mask) != 0
+                || subtype.is_some_and(|name| world.subtypes(id).has(world.definition(id), name))
+        }
     };
     kind_match
         && (kinds & 2 == 0 || !aura.enchant_nonland())
@@ -2868,6 +2981,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     }
     fn creatures_died(&self) -> u64 {
         self.parent.creatures_died()
+    }
+    fn nontoken_creatures_died(&self) -> u64 {
+        self.parent.nontoken_creatures_died()
     }
     fn non_zombie_creature_died(&self) -> bool {
         self.parent.non_zombie_creature_died()
