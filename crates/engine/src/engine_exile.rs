@@ -429,7 +429,7 @@ impl Game {
         self.select_random_hand_cards(player, 1, &mut selected);
         if let Some(card) = selected.pop() {
             let movement = self.entry_move(card, Zone::Exile, false);
-            self.stage_entries_remembering_objects(vec![movement], Zone::Exile);
+            self.stage_entries_remembering_objects(vec![movement], Zone::Exile, None);
         }
     }
 

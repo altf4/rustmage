@@ -2054,6 +2054,8 @@ pub enum SearchDestination {
     LinkedExile,
     /// Face-up exile without a linked ability or automatic permission.
     Exile,
+    /// Face-up exile, remembering only the exact cards that reached exile.
+    ExileAndRemember,
     /// Exile the found cards and allow their controller to cast them free this turn.
     ExileFreeThisTurn,
     /// Exile the found cards face down with private look access for the searcher.
@@ -4081,6 +4083,8 @@ pub enum Instruction {
     GrantRememberedExilePlayWhileExiled,
     /// Allow casting the preceding exact exile results until the end of your next turn.
     GrantExiledResultCastUntilEndOfNextTurn,
+    /// Allow ordinary casting of the exact remembered exiles through this cleanup.
+    GrantExiledResultCastThisTurn,
     /// Allow a single ordinary instant or sorcery cast from the exact remembered
     /// exiles through the end of the controller's next turn.
     GrantRememberedExileSpellAllowance,
@@ -7209,6 +7213,8 @@ pub enum Instruction {
     /// Choose a nonempty subset of the two zones and deploy one matching card
     /// with mana value at most the cost's frozen X.
     SearchLibraryAndOrGraveyardToBattlefieldUpToX(SearchFilter),
+    /// Choose one or both zones and deploy one matching card.
+    SearchLibraryAndOrGraveyardToBattlefield(SearchFilter),
     SearchUniquelyNamedAuraForSourceAtMostEventManaValue,
     /// Search for a creature of strictly lesser mana value than the departing event object.
     SearchCreatureBelowDepartureManaValueTapped,
@@ -7224,6 +7230,8 @@ pub enum Instruction {
         destination: SearchDestination,
     },
     Search(SearchSpec),
+    /// Search the library and graveyard for any number, then exile the selection.
+    SearchLibraryAndGraveyardToExile(SearchFilter),
     SearchWithoutShuffle(SearchSpec),
     ShuffleAfterSearches,
     SearchScaled {

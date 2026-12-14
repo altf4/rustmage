@@ -10068,10 +10068,16 @@ impl Game {
                         life_instead_of_mana,
                     );
                 }
-                Instruction::GrantExiledResultCastUntilEndOfNextTurn => {
+                Instruction::GrantExiledResultCastUntilEndOfNextTurn
+                | Instruction::GrantExiledResultCastThisTurn => {
+                    let expiry = if instruction == Instruction::GrantExiledResultCastThisTurn {
+                        ExilePlayExpiry::Turn(self.state.turn)
+                    } else {
+                        ExilePlayExpiry::EndOfNextTurn
+                    };
                     self.grant_remembered_exile_permission(
                         item.controller,
-                        ExilePlayExpiry::EndOfNextTurn,
+                        expiry,
                         true,
                         false,
                         None,
@@ -14039,11 +14045,23 @@ impl Game {
                     counter,
                     haste_at,
                 } => {
-                    self.start_zone_search(&item, filter, Some(counter), haste_at);
+                    self.start_zone_search(
+                        &item,
+                        filter,
+                        Some(item.x.unwrap_or(0)),
+                        Some(counter),
+                        haste_at,
+                    );
                     return;
                 }
-                Instruction::SearchLibraryAndOrGraveyardToBattlefieldUpToX(filter) => {
-                    self.start_zone_search(&item, filter, None, None);
+                Instruction::SearchLibraryAndOrGraveyardToBattlefieldUpToX(filter)
+                | Instruction::SearchLibraryAndOrGraveyardToBattlefield(filter) => {
+                    let maximum = matches!(
+                        instruction,
+                        Instruction::SearchLibraryAndOrGraveyardToBattlefieldUpToX(_)
+                    )
+                    .then_some(item.x.unwrap_or(0));
+                    self.start_zone_search(&item, filter, maximum, None, None);
                     return;
                 }
                 Instruction::SearchLibraryAndOrGraveyardToHand(filter)
@@ -14217,6 +14235,34 @@ impl Game {
                             distinct_colors: 0,
                             distinct_powers: false,
                             paired_qualities: Some(roles),
+                            selected: Vec::new(),
+                            distributed: None,
+                            revealed_cohort: None,
+                            destination_pending: false,
+                        }));
+                    self.state.pending = Pending::EffectSearch {
+                        player: item.controller,
+                    };
+                    return;
+                }
+                Instruction::SearchLibraryAndGraveyardToExile(filter) => {
+                    self.state.resolving.as_mut().unwrap().search =
+                        Some(Box::new(search::SearchChoice {
+                            spec: SearchSpec {
+                                filter,
+                                maximum: u64::MAX,
+                                destination: crate::SearchDestination::ExileAndRemember,
+                                tapped: false,
+                                reveal: false,
+                            },
+                            defer_shuffle: false,
+                            entry_counters: &[],
+                            minimum: 0,
+                            different_names: false,
+                            include_graveyard: true,
+                            distinct_colors: 0,
+                            distinct_powers: false,
+                            paired_qualities: None,
                             selected: Vec::new(),
                             distributed: None,
                             revealed_cohort: None,

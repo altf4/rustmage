@@ -962,10 +962,11 @@ impl Game {
         &mut self,
         moves: Vec<EntryMove>,
         destination: Zone,
+        shuffle_after: Option<Player>,
     ) {
         self.stage_entries_inner(
             moves,
-            None,
+            shuffle_after,
             None,
             None,
             None,

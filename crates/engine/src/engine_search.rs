@@ -787,6 +787,7 @@ impl Game {
                     }
                     SearchDestination::LinkedExile
                     | SearchDestination::Exile
+                    | SearchDestination::ExileAndRemember
                     | SearchDestination::ExileFreeThisTurn => Zone::Exile,
                     SearchDestination::Hand => Zone::Hand,
                     SearchDestination::BeheldCreatureType => {
@@ -882,7 +883,12 @@ impl Game {
                 movement
             })
             .collect();
-        self.stage_entries(moves, (!choice.defer_shuffle).then_some(player));
+        let shuffle = (!choice.defer_shuffle).then_some(player);
+        if choice.spec.destination == SearchDestination::ExileAndRemember {
+            self.stage_entries_remembering_objects(moves, Zone::Exile, shuffle);
+        } else {
+            self.stage_entries(moves, shuffle);
+        }
         if choice.spec.destination == SearchDestination::LinkedExile {
             self.remember_linked_exile(&choice.selected);
         }
