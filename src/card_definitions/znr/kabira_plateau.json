@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "2bdf7fd9597c5ccf7564ec449fec4ff3ec6c297857e3484addbf51e71b3360d4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KabiraTakedown.java",
   "java_sha256": "39cd9ceccad92e6e5870423b5db11446c862ca01168a25a7d1c4b27da2aac2e9",

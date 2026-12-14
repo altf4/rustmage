@@ -4,7 +4,7 @@
   "oracle_id": "42aa599f-de2f-411a-8cf3-f5cfb40568b3",
   "facts_sha256": "5963655883ccf4820ee33778dd42bcb5ee1d0936a72ddf6772582b332957eea9",
   "physical_metadata_sha256": "174ee95a2381861c35263f78fa425576ab2019813e14e62bb2d3b8737f15ffaf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AngelheartProtector.java",
   "java_sha256": "d24942dd482a8bc25030d0ee4e21a8b672903b11914a633f5afb1c2627c3f67b",

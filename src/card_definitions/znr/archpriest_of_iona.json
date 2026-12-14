@@ -4,7 +4,7 @@
   "oracle_id": "a8730922-3f47-4c07-bdd5-4a0f557a3d3d",
   "facts_sha256": "9abbd5d4be04efa2b8fe4c8fbae50a4b70924797dd45e0ddf3dfa74524c59c34",
   "physical_metadata_sha256": "7af15750d82c7d45d1f9a69d8fe091cc87acfd8889aff5fce8598437e7a4eedb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArchpriestOfIona.java",
   "java_sha256": "6d2a310f730e5e4b83c545fc2d392173f2e1917f42d72b97e3705a1ec71141d7",

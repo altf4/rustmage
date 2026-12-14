@@ -4,7 +4,7 @@
   "oracle_id": "dc665ddc-4326-4860-94ba-c40ced8b0af6",
   "facts_sha256": "f4558bfca177ed9178ea38c2b46e78afbfedda5f9585cceaa396831afb36ae7a",
   "physical_metadata_sha256": "511afde45f9e6111b4819c168efee436abd3984d97b1afb2e0cd3cd4f5e012ae",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DauntlessUnity.java",
   "java_sha256": "f9c600e85ddc3758f9af6dc5357cff1718eb17352e385795a48c530c61d96725",

@@ -4,7 +4,7 @@
   "oracle_id": "ceef2d5a-77ea-4e56-9806-fd1a2d5be400",
   "facts_sha256": "f49f69c0b099d13300e7153a9d5d32adae7b6953ddbab152145794bbda96db80",
   "physical_metadata_sha256": "95858ef4f29aa27c84aef3a1a6a5396a5fdf784d2c5fb300450816aa742d972c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArchonOfEmeria.java",
   "java_sha256": "f3c71ec058623877dd426414de632e1fc60319a331f5d69b7fc512b8a8339897",

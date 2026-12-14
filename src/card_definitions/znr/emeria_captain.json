@@ -4,7 +4,7 @@
   "oracle_id": "151cafcb-a589-4681-a914-7313246a7626",
   "facts_sha256": "1e690f96b525f685fcf88118a0631a65a69b61e885049703f892d9b27fa3ae71",
   "physical_metadata_sha256": "f840fad8de81a3354b5443b0bddb1265a00001e111d0e087516ae2ad6920ec84",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EmeriaCaptain.java",
   "java_sha256": "5fb5fa3be0fe6604bee6698e0ea87f23090a161200ba60ecce35c1a00409e842",

@@ -4,7 +4,7 @@
   "oracle_id": "0b9bb0d7-4139-46b6-a058-2f79be64aef2",
   "facts_sha256": "65f23ad4cdc0945f647c2dbea7e553a7751170fc902bd5069ebcd9025629c1d4",
   "physical_metadata_sha256": "96dea1ef88dc9f069ea511daf135670fdc6ac56ceb981063fdc1060c35531c5b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KitesailCleric.java",
   "java_sha256": "ab99fc4e1450fab8b84ee9f51143d1350f0d4f7a7234ecc8b477a4d7d1c1b87f",

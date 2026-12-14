@@ -4,7 +4,7 @@
   "oracle_id": "194260af-aba5-4d18-a69b-eedb97ed4a4b",
   "facts_sha256": "444d5df6bf3d21b746d7687cc3928aff4b6494017836918e3521b97671c21459",
   "physical_metadata_sha256": "d7a45bad806d90ce286b150bcc969895d37aaa0a85ac0bc70213a2ba6cee16b1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KorBlademaster.java",
   "java_sha256": "960493369c19ae81f9d358afd0fd939a7622914f25aaf8f0e43713746ce4a06d",

@@ -4,7 +4,7 @@
   "oracle_id": "e8fbdf4b-ef64-4b82-b67f-ae5568772256",
   "facts_sha256": "959cf5eb1b991769b77b85010f8982617250bf39707c89fd5bd8e0c7a7eb888e",
   "physical_metadata_sha256": "11c2ff7626113c7e7da530ce6af46d24e8548b82382f6e6bc8eb5f761acecaaa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExpeditionHealer.java",
   "java_sha256": "c33cbaab1236e9a5e4223e67e6f5153efff514a047ca2678336e0e959b4b929d",

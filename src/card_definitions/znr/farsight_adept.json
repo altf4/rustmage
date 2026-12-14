@@ -4,7 +4,7 @@
   "oracle_id": "72b10cba-0f46-4b99-9634-e7173ac4c259",
   "facts_sha256": "f5d7ef6fe6f2d47c06f6a509efc53b34280b439e692d0ee8ec6614f001690813",
   "physical_metadata_sha256": "7143bf32cc19cf28e353514213316fae86a52527d148415a2941cfe7a544c933",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FarsightAdept.java",
   "java_sha256": "55ced8404a3b7f45f2c36fa9ff72f21509f07825a88812d7561d58661503e4c4",

@@ -4,7 +4,7 @@
   "oracle_id": "254d4918-de40-4ac4-b542-f5c67a5e21eb",
   "facts_sha256": "4aa5ac4657117a7b79f5d8cc48e7d793cb52213b12d599011fc5326b73af63b5",
   "physical_metadata_sha256": "858791498134c8b867a9ea8799304a6b3eb541d13d2e5a7721cb75ea1357dbbb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CanyonJerboa.java",
   "java_sha256": "4d56f06f4c0fd003456075a2d7faf012ad3cea8237b14cf1c161ece587ce3fbc",

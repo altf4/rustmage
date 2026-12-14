@@ -4,7 +4,7 @@
   "oracle_id": "75ae9b87-7137-47a0-b3e1-8915ccd0edf1",
   "facts_sha256": "1f389f485d41f96dde44a025083f45073d06da37948950d7a78006915b03d578",
   "physical_metadata_sha256": "647043bd4ed69b925ed8b94d8516e54f873b95c793cd73732f13b495a5887f07",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FearlessFledgling.java",
   "java_sha256": "726e89e15d619221fcc342104cbf25ca1ac6becc25fa9b6477fb8230efe61e1e",

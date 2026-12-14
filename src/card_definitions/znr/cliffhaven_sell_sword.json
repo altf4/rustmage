@@ -4,7 +4,7 @@
   "oracle_id": "5f0c8c60-96f1-4b26-a9f6-386e1cec517d",
   "facts_sha256": "a07b698fa8714914615843b1a9ee250d325549a4f30951a84e34a1f5080a8f65",
   "physical_metadata_sha256": "e91797e5462c10b20c62b3cd563aa8fd190a164241704308cfc106e1eb27baa2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CliffhavenSellSword.java",
   "java_sha256": "f3380177caef4d10da98b1507c4bb9c035f5c77e726c6fc16c4758072ec2237d",

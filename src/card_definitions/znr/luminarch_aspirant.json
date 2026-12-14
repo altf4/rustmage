@@ -4,7 +4,7 @@
   "oracle_id": "cb9994b9-924b-4e10-9075-9cfbec88f2bf",
   "facts_sha256": "089be8f1129dfed3e0fd315f9380c79cb9683dfbacdc57e45c554983c3bd5618",
   "physical_metadata_sha256": "d05a6dddfe746f784f36d16fa57b9e6217240de364a650ee3246c0cd9f4a6f8d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LuminarchAspirant.java",
   "java_sha256": "30e2b9b6782b55bf485ad9db3e860c4f02694d03b91fa5c637985ae92702ffbe",

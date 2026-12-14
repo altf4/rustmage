@@ -4,7 +4,7 @@
   "oracle_id": "69f9a2fc-4873-4d7f-8405-3fb9a2091de5",
   "facts_sha256": "4f54748c47dfbee9cd387b0df71ad967245d99d9b3000d233b6024f29e04d03d",
   "physical_metadata_sha256": "f0591440290c7c675231accc77b5fccd2de81b308d9661e2b9ba4d23de3522db",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KabiraOutrider.java",
   "java_sha256": "273bf5415b27c4367b1cd5d68794a6c5602e347b2fc2f18903b9b375e6b7eec5",

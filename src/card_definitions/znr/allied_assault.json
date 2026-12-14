@@ -4,7 +4,7 @@
   "oracle_id": "31d8c2c4-3309-4eee-a704-f760f381f080",
   "facts_sha256": "278f120fcb74f4c9b0fedf2366e53d24298e3843721549947dc6a01b1f982ccb",
   "physical_metadata_sha256": "1002cadd66589900fb9602f6b1b743733cdb1734d8b01fbeae459eaaa919e055",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlliedAssault.java",
   "java_sha256": "9f80c4e9511ad344a84280d0ed4411be172e22f6fdc2368c753006ce10037339",
