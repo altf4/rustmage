@@ -574,27 +574,45 @@ impl Game {
             return false;
         }
         if let TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(minimum) =
-            condition.event() && !item.event_object.as_ref().is_some_and(|event| {
-            let minimum = usize::from(minimum);
-            let live = self
-                .state
-                .attackers
-                .iter()
-                .filter(|attack| {
-                    event.refers_to_object(self.object_ref(attack.card))
-                        && self.attack_threatens_player_or_planeswalker(attack, item.controller)
-                })
-                .take(minimum)
-                .count();
-            live >= minimum
-                || matches!(
-                    &event.facts,
-                    EventObjectFacts::DefenderAttackDepartures(departures)
-                        if departures.iter().filter(|&&(object, defender)| {
-                            defender == item.controller && !self.has_not_left_battlefield(object)
-                        }).take(minimum - live).count() >= minimum - live
-                )
-        }) {
+            condition.event()
+            && !item.event_object.as_ref().is_some_and(|event| {
+                let minimum = usize::from(minimum);
+                let live = self
+                    .state
+                    .attackers
+                    .iter()
+                    .filter(|attack| {
+                        event.refers_to_object(self.object_ref(attack.card))
+                            && self.attack_threatens_player_or_planeswalker(attack, item.controller)
+                    })
+                    .take(minimum)
+                    .count();
+                live >= minimum
+                    || matches!(
+                        &event.facts,
+                        EventObjectFacts::DefenderAttackDepartures(departures)
+                            if departures.iter().filter(|&&(attacker, defender, controller_lki)| {
+                                !self.has_not_left_battlefield(attacker)
+                                    && match defender {
+                                        CombatDefender::Player(player) => player == item.controller,
+                                        // Recheck the attacked incarnation until it changes zones.
+                                        CombatDefender::Planeswalker(object)
+                                            if self.has_not_left_battlefield(object) =>
+                                        {
+                                            self.player_or_planeswalker_defender(defender)
+                                                == Some(item.controller)
+                                                && self.current_kinds(object.card)
+                                                    & crate::cards::PLANESWALKER_KIND != 0
+                                        }
+                                        CombatDefender::Planeswalker(_) => {
+                                            controller_lki == Some(item.controller)
+                                        }
+                                        CombatDefender::Battle(_) => false,
+                                    }
+                            }).take(minimum - live).count() >= minimum - live
+                    )
+            })
+        {
             return false;
         }
         if condition.event() == TriggerCondition::DelayedTargetControlLostWhileAttached {

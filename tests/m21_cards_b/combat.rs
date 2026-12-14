@@ -317,3 +317,92 @@ fn mangara_sees_the_second_spell_and_the_two_exact_declared_threats() {
     resolve(&mut game);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
 }
+
+#[test]
+fn mangara_rechecks_the_same_planeswalker_after_its_attacker_dies() {
+    let attacker = Player::P0;
+    let defender = attacker.other();
+    let mut game = scenario(defender);
+    put(
+        &mut game,
+        defender,
+        "Mangara, the Diplomat",
+        Zone::Battlefield,
+    );
+    let first = put(&mut game, attacker, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
+    let walker = put(&mut game, attacker, "Basri Ket", Zone::Battlefield);
+    game.add_counter(walker, CounterKind::Loyalty, 4);
+    let walker_ref = game.object_ref(walker);
+    let control = cast_named(&mut game, "Confiscate", Some(Target::Card(walker)));
+    resolve(&mut game);
+    assert_eq!(game.object_view(walker).controller, defender);
+    assert_eq!(game.object_view(control).attached_to, Some(walker_ref));
+
+    next_turn(&mut game);
+    advance(&mut game, |g| g.state.pending == Pending::Attackers);
+    apply_raw_and_index(&mut game, Action::Attack { card: first });
+    apply_raw_and_index(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: second,
+            defender: walker_ref,
+        },
+    );
+    apply_raw_and_index(&mut game, Action::FinishAttackers);
+    assert_eq!(game.state.stack.len(), 1);
+
+    game.state.players[attacker.index()].mana[3] = 1;
+    cast_named(&mut game, "Shock", Some(Target::Card(second)));
+    apply_raw_and_index(&mut game, Action::Pass);
+    apply_raw_and_index(&mut game, Action::Pass);
+    assert_eq!(game.object_view(second).zone, Zone::Graveyard);
+    assert_eq!(game.state.attackers.len(), 1);
+    assert_eq!(game.state.stack.len(), 1);
+    let after_shock = game.snapshot();
+
+    let mut still_controlled = game.clone();
+    resolve(&mut still_controlled);
+    assert_eq!(
+        still_controlled.state.players[defender.index()].cards_drawn_this_turn,
+        1
+    );
+
+    let mut reentered = game.clone();
+    reentered.move_object(walker, Zone::Exile);
+    reentered.move_object(walker, Zone::Battlefield);
+    reentered.add_counter(walker, CounterKind::Loyalty, 4);
+    assert_ne!(reentered.object_ref(walker), walker_ref);
+    assert_eq!(reentered.object_view(walker).controller, attacker);
+    resolve(&mut reentered);
+    assert_eq!(
+        reentered.state.players[defender.index()].cards_drawn_this_turn,
+        1
+    );
+
+    apply_raw_and_index(&mut game, Action::Pass);
+    game.state.players[defender.index()].mana[0] = 2;
+    cast_named(&mut game, "Disenchant", Some(Target::Card(control)));
+    apply_raw_and_index(&mut game, Action::Pass);
+    apply_raw_and_index(&mut game, Action::Pass);
+    assert_eq!(game.object_view(control).zone, Zone::Graveyard);
+    assert_eq!(game.object_ref(walker), walker_ref);
+    assert_eq!(game.object_view(walker).controller, attacker);
+    assert_eq!(game.state.stack.len(), 1);
+    let mut later_departed = game.clone();
+    later_departed.move_object(walker, Zone::Exile);
+    resolve(&mut later_departed);
+    assert_eq!(
+        later_departed.state.players[defender.index()].cards_drawn_this_turn,
+        0
+    );
+    resolve(&mut game);
+    assert_eq!(
+        game.state.players[defender.index()].cards_drawn_this_turn,
+        0
+    );
+
+    game.restore(&after_shock).unwrap();
+    resolve(&mut game);
+    assert_eq!(game.snapshot(), still_controlled.snapshot());
+}

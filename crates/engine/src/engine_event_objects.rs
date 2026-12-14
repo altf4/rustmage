@@ -81,8 +81,8 @@ pub enum EventObjectFacts {
         battle: Option<ObjectRef>,
         amount: u128,
     },
-    /// Last defender of a member of this declaration as it leaves the battlefield.
-    DefenderAttackDepartures(Vec<(ObjectRef, Player)>),
+    /// The departed attacker, its exact last defender, and a planeswalker's controller in LKI.
+    DefenderAttackDepartures(Vec<(ObjectRef, CombatDefender, Option<Player>)>),
     /// Frozen amount of one counter kind placed in the triggering event.
     CountersPlaced {
         amount: u64,
@@ -277,7 +277,7 @@ impl EventObjectView {
                     arrivals.len() * std::mem::size_of::<ObjectRef>()
                 }
                 EventObjectFacts::DefenderAttackDepartures(rows) => {
-                    rows.len() * std::mem::size_of::<(ObjectRef, Player)>()
+                    rows.len() * std::mem::size_of::<(ObjectRef, CombatDefender, Option<Player>)>()
                 }
                 EventObjectFacts::DeathCopy(_) => std::mem::size_of::<DeathCopyFacts>(),
                 _ => 0,

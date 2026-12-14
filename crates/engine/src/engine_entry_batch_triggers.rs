@@ -188,7 +188,17 @@ impl Game {
                     equipment_subjects.push(event.object);
                 }
                 event.capture_controller_and_creature_kind(before);
-                if matches!(event.facts, EventObjectFacts::DefenderAttackDepartures(_)) {
+                if let EventObjectFacts::DefenderAttackDepartures(saved) = &mut event.facts {
+                    for (_, defender, controller) in saved {
+                        if let CombatDefender::Planeswalker(object) = *defender
+                            && let Some(view) = before.iter().find(|view| {
+                                view.zone == Zone::Battlefield && view.reference == object
+                            })
+                        {
+                            *controller = (view.kinds & crate::cards::PLANESWALKER_KIND != 0)
+                                .then_some(view.controller);
+                        }
+                    }
                     attack_subjects.extend(
                         before
                             .iter()
@@ -244,9 +254,10 @@ impl Game {
                     .iter()
                     .find(|attack| attack.card == object.card)
                     .and_then(|attack| {
-                        let player = self.player_or_planeswalker_defender(attack.defender?)?;
-                        self.attack_threatens_player_or_planeswalker(attack, player)
-                            .then_some(player)
+                        let defender = attack.defender?;
+                        let controller = self.player_or_planeswalker_defender(defender)?;
+                        self.attack_threatens_player_or_planeswalker(attack, controller)
+                            .then_some((defender, controller))
                     });
                 (object, defender)
             })
@@ -262,8 +273,12 @@ impl Game {
                     {
                         // The plan can still be prevented. A later attempt must
                         // replace this sample, even if combat membership changed.
-                        saved.retain(|&(previous, _)| previous != object);
-                        saved.extend(defender.map(|player| (object, player)));
+                        saved.retain(|&(previous, _, _)| previous != object);
+                        saved.extend(defender.map(|(defender, player)| {
+                            let controller = matches!(defender, CombatDefender::Planeswalker(_))
+                                .then_some(player);
+                            (object, defender, controller)
+                        }));
                     }
                 }
             });
