@@ -7,6 +7,7 @@ mod defender_choices;
 mod draw_copy;
 mod funding_purpose;
 mod graveyard_batches;
+mod hand_attack;
 mod kicker_cast;
 mod land_permissions;
 mod land_tempo;
