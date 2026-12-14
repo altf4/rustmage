@@ -1839,12 +1839,18 @@ impl Game {
                 .collect();
         }
         self.commit_library_remainder(owner, *f);
-        // A fresh public singleton can identify the original witnessed top's move.
+        // A fresh public singleton can identify the original witnessed top's move
+        // only when the two visible faces are distinguishable.
         if let Some((chosen, remaining)) = witnessed_pick
             && self.library_card_position(owner, 1).is_none()
             && self.continuously_revealed_library_top(owner) == Some(remaining)
             && let Some(event) = events.iter().find(|event| {
                 event.before.reference == chosen
+                    && event.before.card.front_face().identity()
+                        != self.state.objects[remaining.card as usize]
+                            .card
+                            .front_face()
+                            .identity()
                     && event.moved
                     && event.destination == Zone::Hand
                     && self.object_ref(event.after.card) == event.after
