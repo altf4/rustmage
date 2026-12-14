@@ -36,7 +36,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/first.rs::solidarity_counters_the_current_creatures_and_burn_bright_boosts_only_its_cohort",
   "scryfall_reference": {
     "scryfall_id": "f19b4a80-41e1-4c5f-869a-682f08543f12",
     "set": "m21",

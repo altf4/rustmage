@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/first.rs::chorister_can_pay_twice_and_lifelink_uses_each_sources_actual_damage",
   "scryfall_reference": {
     "scryfall_id": "9c977c67-b0c0-40b0-b129-28de094aaf40",
     "set": "m21",

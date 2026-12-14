@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/first.rs::defiant_strike_draws_only_if_its_target_survives",
   "scryfall_reference": {
     "scryfall_id": "5c23869b-c99a-49dd-9e29-fcc0eb63fad1",
     "set": "m21",

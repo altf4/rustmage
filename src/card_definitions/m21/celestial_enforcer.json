@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/first.rs::celestial_enforcer_requires_a_flyer_to_announce_and_magmutt_rejects_creatures",
   "scryfall_reference": {
     "scryfall_id": "46666fba-d4a7-4687-8747-a42e4c6d853e",
     "set": "m21",

@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/first.rs::the_charger_and_brute_each_pump_an_opposing_target_then_expire",
   "scryfall_reference": {
     "scryfall_id": "ff87a671-054f-4357-8a62-450d36559a1b",
     "set": "m21",

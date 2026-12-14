@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/first.rs::vigilance_haste_and_a_declared_attack_boost_only_other_present_allies",
   "scryfall_reference": {
     "scryfall_id": "9f8cf3f9-4e3b-4af2-b5ef-a97eb1d2b674",
     "set": "m21",

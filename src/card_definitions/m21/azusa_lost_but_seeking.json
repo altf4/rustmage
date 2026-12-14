@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/first.rs::azusa_adds_two_land_plays_only_while_available",
   "scryfall_reference": {
     "scryfall_id": "0b8aff2c-1f7b-4507-b914-53f8c4706b3d",
     "set": "m21",
