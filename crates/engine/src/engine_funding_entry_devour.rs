@@ -1,5 +1,6 @@
 //! Project the same owned Devour choices during nested mana payments.
 use super::*;
+use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl FundingState<'_> {
@@ -44,6 +45,19 @@ impl FundingState<'_> {
                     .filter(|r| entry_devour::is_candidate(self, &moves, index, r.id))
                     .map(|r| self.reference(r.id)),
             );
+        }
+        let movement = &moves[index];
+        if !candidates.is_empty()
+            && movement.devour_preparation.is_none()
+            && movement.is_uncast_card_entry(self)
+            && self.exiles_uncast_creature_entries()
+            && self.projected_uncast_entry_is_creature(movement)
+        {
+            let mut redirected = moves.clone();
+            self.exile_projected_entry(&mut redirected[index]);
+            if self.visit_entry_devour_choices(redirected, emit) {
+                return true;
+            }
         }
         self.visit_entry_devour_subsets(moves, index, &candidates, emit)
     }

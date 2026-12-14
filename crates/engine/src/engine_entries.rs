@@ -413,6 +413,7 @@ impl EntryMove {
     ) -> bool {
         self.destination == Zone::Battlefield
             && !self.skipped
+            && world.reference(self.before.id) == self.before.reference
             && world.object(self.before.id).is_card()
             && self
                 .cast_event
@@ -1098,6 +1099,8 @@ impl Game {
             riot: None,
         };
         if !next_entry_copies::rows(self).is_empty()
+            || (batch.moves.iter().any(|m| m.is_uncast_card_entry(self))
+                && ability_world::CharacteristicWorld::exiles_uncast_creature_entries(self))
             || batch.moves.iter().any(|m| {
                 entry_copies::needs_copy(m)
                     || entry_exiles::needs_exile(m)
@@ -1413,29 +1416,31 @@ impl Game {
             .enumerate()
             .filter(|(_, movement)| {
                 movement.is_uncast_card_entry(self)
+                    && !entry_devour::needs_devour(movement)
                     && self.uncast_entry_is_projected_creature(movement)
             })
-            .map(|(index, movement)| {
-                (
-                    index,
-                    movement
-                        .source_before
-                        .as_deref()
-                        .unwrap_or(&movement.before)
-                        .clone(),
-                )
-            })
+            .map(|(index, _)| index)
             .collect();
-        for (index, before) in replacements {
-            let mut rules = self.freeze_zone_rules(&before, Zone::Battlefield, None);
-            rules.prevalidated_entry = true;
-            rules.exile_on_entry = true;
-            let plan = self.plan_zone_move(&before, Zone::Battlefield, rules);
-            let movement = &mut self.state.entry_batch.as_mut().unwrap().moves[index];
-            movement.destination = plan.destination;
-            movement.skipped = plan.prevented;
-            movement.zone_plan = Some(plan);
+        for index in replacements {
+            self.apply_uncast_creature_entry_exile(index);
         }
+    }
+
+    pub(super) fn apply_uncast_creature_entry_exile(&mut self, index: usize) {
+        let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
+        let before = movement
+            .source_before
+            .as_deref()
+            .unwrap_or(&movement.before)
+            .clone();
+        let mut rules = self.freeze_zone_rules(&before, Zone::Battlefield, None);
+        rules.prevalidated_entry = true;
+        rules.exile_on_entry = true;
+        let plan = self.plan_zone_move(&before, Zone::Battlefield, rules);
+        let movement = &mut self.state.entry_batch.as_mut().unwrap().moves[index];
+        movement.destination = plan.destination;
+        movement.skipped = plan.prevented;
+        movement.zone_plan = Some(plan);
     }
 
     pub(super) fn uncast_entry_is_projected_creature(&self, movement: &EntryMove) -> bool {
@@ -2572,7 +2577,17 @@ impl Game {
                 if self.advance_entry_copies() {
                     return true;
                 }
-                self.replace_uncast_creature_entries();
+                let pending_devour = self
+                    .state
+                    .entry_batch
+                    .as_ref()
+                    .unwrap()
+                    .moves
+                    .iter()
+                    .any(entry_devour::needs_devour);
+                if !pending_devour {
+                    self.replace_uncast_creature_entries();
+                }
                 if self.advance_entry_exiles() {
                     return true;
                 }
@@ -2580,6 +2595,11 @@ impl Game {
                     entry_devour::Advance::Choosing => return true,
                     entry_devour::Advance::NestedEntry => continue,
                     entry_devour::Advance::Ready => (),
+                }
+                // A selected as-entry sacrifice may have removed the source
+                // before this previously deferred replacement is considered.
+                if pending_devour {
+                    self.replace_uncast_creature_entries();
                 }
                 let mut batch = *self.state.entry_batch.take().unwrap();
                 // Devour can immediately return a card that was also scheduled

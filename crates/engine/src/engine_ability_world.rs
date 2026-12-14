@@ -1235,20 +1235,27 @@ pub(super) trait CharacteristicWorld {
         entering_kinds & (4 | 8) != 0 || self.direct_entry_prohibited(id)
     }
     fn exiles_uncast_creature_entries(&self) -> bool {
+        self.uncast_creature_entry_exile_source().is_some()
+    }
+    fn uncast_creature_entry_exile_source(&self) -> Option<ObjectRef> {
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         let matches = |fragment: &StaticAbilityFragment| {
             matches!(fragment, StaticAbilityFragment::ExileUncastCreatureEntries)
         };
-        self.static_sources().iter().any(|&source| {
-            let object = self.object(source);
-            object.zone == Zone::Battlefield
-                && object
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| group.fragments.iter().any(matches))
-                && query.continuous_fragment_available(source, matches)
-        })
+        self.static_sources()
+            .iter()
+            .copied()
+            .find(|&source| {
+                let object = self.object(source);
+                object.zone == Zone::Battlefield
+                    && object
+                        .card
+                        .static_ability_groups()
+                        .iter()
+                        .any(|group| group.fragments.iter().any(matches))
+                    && query.continuous_fragment_available(source, matches)
+            })
+            .map(|source| self.reference(source))
     }
     fn direct_entry_prohibited(&self, id: CardId) -> bool {
         let card = self.object(id);

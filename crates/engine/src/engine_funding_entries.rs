@@ -401,6 +401,22 @@ impl FundingState<'_> {
         })
     }
 
+    pub(super) fn projected_uncast_entry_is_creature(&self, movement: &entries::EntryMove) -> bool {
+        let mut preview = movement.replacement_preview();
+        preview.counters = self.entry_counters(&preview);
+        self.preview_entry_view(&preview)
+            .map_or_else(|| preview.entry_kinds() & 1 != 0, |view| view.is_creature())
+    }
+
+    pub(super) fn exile_projected_entry(&self, movement: &mut entries::EntryMove) {
+        if self.graveyard_exile_prohibited(movement.before.id) {
+            movement.skipped = true;
+        } else {
+            movement.destination = Zone::Exile;
+            movement.zone_plan = None;
+        }
+    }
+
     /// Replacement selection uses existing effects and the entrant's own
     /// static abilities, but not an effect created simultaneously by its return.
     pub(super) fn entry_replacement_has_subtype(
@@ -1205,24 +1221,15 @@ impl FundingState<'_> {
         }
         if initial
             && moves.iter().any(|m| m.is_uncast_card_entry(self))
+            && !moves.iter().any(entry_devour::needs_devour)
             && self.exiles_uncast_creature_entries()
         {
             for movement in &mut moves {
-                if !movement.is_uncast_card_entry(self) {
-                    continue;
-                }
-                let mut preview = movement.replacement_preview();
-                preview.counters = self.entry_counters(&preview);
-                if self
-                    .preview_entry_view(&preview)
-                    .map_or_else(|| preview.entry_kinds() & 1 != 0, |view| view.is_creature())
+                if movement.is_uncast_card_entry(self)
+                    && !entry_devour::needs_devour(movement)
+                    && self.projected_uncast_entry_is_creature(movement)
                 {
-                    if self.graveyard_exile_prohibited(movement.before.id) {
-                        movement.skipped = true;
-                    } else {
-                        movement.destination = Zone::Exile;
-                        movement.zone_plan = None;
-                    }
+                    self.exile_projected_entry(movement);
                 }
             }
         }
@@ -3038,6 +3045,25 @@ impl Game {
                     &mut batch.moves[event.index],
                     object.is_some() || already_controls,
                 );
+            }
+            Some(Action::ChooseEntryReplacement { source, intrinsic }) if batch.copying => {
+                let Some(order) = self.current_entry_replacement_order() else {
+                    return false;
+                };
+                if !order
+                    .effects
+                    .iter()
+                    .any(|effect| effect.source == *source && effect.intrinsic == *intrinsic)
+                {
+                    return false;
+                }
+                let index = self.current_entry_devour_index().unwrap();
+                let movement = &mut batch.moves[index];
+                if *intrinsic {
+                    movement.devour_preparation.get_or_insert_default();
+                } else {
+                    world.exile_projected_entry(movement);
+                }
             }
             Some(Action::ChooseEntryReplacement { source, intrinsic }) => {
                 let event = &mut batch.tap_events[batch.tap_next];

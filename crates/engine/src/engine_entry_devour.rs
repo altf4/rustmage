@@ -26,6 +26,28 @@ pub struct EntryDevourChoiceView {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub enum EntryReplacementEffectKind {
+    Devour,
+    Exile,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct EntryReplacementEffect {
+    pub source: ObjectRef,
+    pub intrinsic: bool,
+    pub kind: EntryReplacementEffectKind,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct EntryReplacementOrderView {
+    pub entrant: ObjectRef,
+    pub effects: [EntryReplacementEffect; 2],
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) enum Advance {
     Choosing,
     NestedEntry,
@@ -173,6 +195,46 @@ impl Game {
             .closed = true;
     }
 
+    fn competing_devour_replacements(&self, index: usize) -> Option<EntryReplacementOrderView> {
+        let movement = &self.state.entry_batch.as_ref()?.moves[index];
+        if movement.devour_preparation.is_some() || !movement.is_uncast_card_entry(self) {
+            return None;
+        }
+        let exile = self.uncast_creature_entry_exile_source()?;
+        if !self.uncast_entry_is_projected_creature(movement) {
+            return None;
+        }
+        let entrant = movement.before.reference;
+        Some(EntryReplacementOrderView {
+            entrant,
+            effects: [
+                EntryReplacementEffect {
+                    source: entrant,
+                    intrinsic: true,
+                    kind: EntryReplacementEffectKind::Devour,
+                },
+                EntryReplacementEffect {
+                    source: exile,
+                    intrinsic: false,
+                    kind: EntryReplacementEffectKind::Exile,
+                },
+            ],
+        })
+    }
+
+    pub(super) fn current_entry_replacement_order(&self) -> Option<EntryReplacementOrderView> {
+        if !self.state.entry_batch.as_ref()?.copying {
+            return None;
+        }
+        self.competing_devour_replacements(self.current_entry_devour_index()?)
+    }
+
+    pub(super) fn choose_intrinsic_entry_first(&mut self, index: usize) {
+        self.state.entry_batch.as_mut().unwrap().moves[index]
+            .devour_preparation
+            .get_or_insert_default();
+    }
+
     pub(super) fn advance_entry_devour(&mut self) -> Advance {
         while let Some(index) = self.current_entry_devour_index() {
             let movement = &self.state.entry_batch.as_ref().unwrap().moves[index];
@@ -181,8 +243,11 @@ impl Game {
                     .ghost_entry_preview(&movement.replacement_preview())
                     .is_some_and(|view| view.printed_abilities_available())
             {
-                self.state.pending = Pending::EntryDevour {
-                    player: movement.controller,
+                let player = movement.controller;
+                self.state.pending = if self.competing_devour_replacements(index).is_some() {
+                    Pending::EntryReplacement { player }
+                } else {
+                    Pending::EntryDevour { player }
                 };
                 return Advance::Choosing;
             }
@@ -254,5 +319,23 @@ impl Game {
                 .map_or_else(Vec::new, |prep| prep.selected.clone()),
             candidates: self.entry_devour_candidates(),
         })
+    }
+
+    pub(super) fn entry_replacement_order_view(
+        &self,
+        viewer: Player,
+    ) -> Option<EntryReplacementOrderView> {
+        if !matches!(self.state.pending, Pending::EntryReplacement { .. }) {
+            return None;
+        }
+        let order = self.current_entry_replacement_order()?;
+        let movement =
+            &self.state.entry_batch.as_ref()?.moves[self.current_entry_devour_index()?];
+        entries::visible_mask(
+            movement,
+            self.information_mask(viewer),
+            &self.state.known_hand,
+        )
+        .then_some(order)
     }
 }

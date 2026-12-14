@@ -51,7 +51,7 @@ pub use entry_exiles::EntryExileChoiceView;
 #[doc(hidden)]
 #[path = "engine_entry_devour.rs"]
 pub mod entry_devour;
-pub use entry_devour::EntryDevourChoiceView;
+pub use entry_devour::{EntryDevourChoiceView, EntryReplacementOrderView};
 #[doc(hidden)]
 #[path = "engine_riot.rs"]
 pub mod riot;
@@ -5399,6 +5399,8 @@ pub struct Observation {
     pub as_transform: Option<ObjectRef>,
     pub entry_life: Option<entries::EntryLifeView>,
     pub entry_replacement: Option<entry_tap::EntryTapView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entry_replacement_order: Option<EntryReplacementOrderView>,
     pub entry_timestamps: Option<entries::EntryTimestampView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_copy: Option<EntryCopyChoiceView>,
@@ -6821,12 +6823,23 @@ impl Game {
                 }
             }
             Pending::EntryReplacement { .. } => {
-                for effect in self.entry_tap_candidates() {
-                    if emit(Action::ChooseEntryReplacement {
-                        source: effect.source,
-                        intrinsic: effect.intrinsic,
+                if let Some(order) = self.current_entry_replacement_order() {
+                    if order.effects.iter().any(|effect| {
+                        emit(Action::ChooseEntryReplacement {
+                            source: effect.source,
+                            intrinsic: effect.intrinsic,
+                        })
                     }) {
                         return true;
+                    }
+                } else {
+                    for effect in self.entry_tap_candidates() {
+                        if emit(Action::ChooseEntryReplacement {
+                            source: effect.source,
+                            intrinsic: effect.intrinsic,
+                        }) {
+                            return true;
+                        }
                     }
                 }
             }
@@ -9720,7 +9733,16 @@ impl Game {
             Action::FinishGraveyardSymbolCost => self.finish_graveyard_symbol_cost(),
             Action::ChooseEntryTimestamp { object } => self.choose_entry_timestamp(object),
             Action::ChooseEntryReplacement { source, intrinsic } => {
-                self.choose_entry_tap_effect(source, intrinsic)
+                if self.current_entry_replacement_order().is_some() {
+                    let index = self.current_entry_devour_index().unwrap();
+                    if intrinsic {
+                        self.choose_intrinsic_entry_first(index);
+                    } else {
+                        self.apply_uncast_creature_entry_exile(index);
+                    }
+                } else {
+                    self.choose_entry_tap_effect(source, intrinsic);
+                }
             }
             Action::AssignLibraryPile { object, pile } => {
                 self.assign_linked_pile(object, pile.index())
@@ -16151,6 +16173,7 @@ impl Game {
             as_transform: self.current_transform_choice().map(|c| c.object),
             entry_life: self.entry_life_view(viewer),
             entry_replacement: self.entry_tap_view(viewer),
+            entry_replacement_order: self.entry_replacement_order_view(viewer),
             entry_timestamps: self.entry_timestamp_view(viewer),
             entry_copy: self.entry_copy_view(viewer),
             next_entry_copies: self.next_entry_copy_view(),
