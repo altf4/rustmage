@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/fourth.rs::destructive_tampering_destroys_artifacts_or_blocks_all_ground_blockers_including_late_ones",
   "scryfall_reference": {
     "scryfall_id": "bfe6a3a9-8d62-47c4-a78b-9baa9133a540",
     "set": "m21",

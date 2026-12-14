@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/fourth.rs::animal_sanctuary_produces_colorless_or_counters_an_opposing_member_of_an_allowed_type",
   "scryfall_reference": {
     "scryfall_id": "f8d7a2c7-666d-4fc6-bac8-ef8eb66e355d",
     "set": "m21",

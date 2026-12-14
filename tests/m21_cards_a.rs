@@ -3,6 +3,8 @@ use rustmage_core::{cards::*, engine::*};
 
 #[path = "m21_cards_a/first.rs"]
 mod first;
+#[path = "m21_cards_a/fourth.rs"]
+mod fourth;
 #[path = "m21_cards_a/second.rs"]
 mod second;
 mod support;

@@ -146,7 +146,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/fourth.rs::the_chandra_elementals_distinguish_cost_history_and_actual_controlled_noncombat_damage",
   "scryfall_reference": {
     "scryfall_id": "ed875705-b7b6-4464-b16f-61629ffed04f",
     "set": "m21",

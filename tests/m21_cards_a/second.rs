@@ -177,6 +177,7 @@ fn baneslayer_is_protected_from_dragon_and_demon_sources() {
         preventable: true,
     });
     game.apply_damage_batch(&damage);
+    game.advance_replacements(true);
     assert_eq!(game.object_view(angel).damage, 1);
     advance_to(&mut game, |g| g.state.pending == Pending::Attackers);
     act(&mut game, Action::Attack { card: angel });
@@ -274,6 +275,7 @@ fn acolyte_checks_other_controlled_targets_and_lieutenant_sees_simultaneous_deat
         preventable: true,
     };
     game.apply_damage_batch(&[damage]);
+    game.advance_replacements(true);
     assert_eq!(game.object_view(lieutenant).damage, 0);
 
     let sweeper = put(&mut game, player, "Day of Judgment", Zone::Hand);
@@ -333,6 +335,7 @@ fn canopy_requires_a_block_and_its_real_combat_deaths_enable_caged_zombie() {
     let canopy = candidate(&mut game, player, "Canopy Stalker", Zone::Battlefield);
     let zombie = candidate(&mut game, player, "Caged Zombie", Zone::Battlefield);
     let blocker = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let swamps = [0, 1].map(|_| put(&mut game, player, "Swamp", Zone::Battlefield));
     let exiled = put(&mut game, player, "Bear Cub", Zone::Battlefield);
     game.move_object(exiled, Zone::Exile);
     reject(&mut game, announce_activation(zombie, 0));
@@ -353,6 +356,9 @@ fn canopy_requires_a_block_and_its_real_combat_deaths_enable_caged_zombie() {
     assert_eq!(game.object_view(canopy).zone, Zone::Graveyard);
     assert_eq!(game.object_view(blocker).zone, Zone::Graveyard);
     assert_eq!(game.state.players[player.index()].life, STARTING_LIFE + 2);
+    for card in swamps {
+        act(&mut game, Action::TapMana { card });
+    }
     act(&mut game, announce_activation(zombie, 0));
     finish_announcement(&mut game);
     assert!(game.object_view(zombie).tapped);

@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/fourth.rs::brash_taunter_fights_another_creature_and_returns_the_actual_damage_to_an_opponent",
   "scryfall_reference": {
     "scryfall_id": "ebb5e613-a803-42f3-840a-7089ac6b7e3d",
     "set": "m21",

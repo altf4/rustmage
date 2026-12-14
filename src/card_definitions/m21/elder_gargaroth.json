@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/fourth.rs::gargaroth_chooses_one_of_three_outcomes_on_attack_and_also_triggers_when_blocking",
   "scryfall_reference": {
     "scryfall_id": "d51269cf-a333-4a64-94cd-245798d840d2",
     "set": "m21",

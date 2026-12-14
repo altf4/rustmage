@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/fourth.rs::orrery_produces_five_colorless_pays_real_colored_costs_and_draws_by_distinct_colors",
   "scryfall_reference": {
     "scryfall_id": "3af78d76-ad5c-44ba-880d-b834bcde5398",
     "set": "m21",

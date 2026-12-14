@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/fourth.rs::conclave_mentor_adds_one_even_for_an_opposing_players_counters_and_remembers_death_power",
   "scryfall_reference": {
     "scryfall_id": "a328a93a-e720-46d5-a190-cc65d1c90cea",
     "set": "m21",

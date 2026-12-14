@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/fourth.rs::discontinuity_costs_one_and_blue_on_own_turn_and_exiles_the_whole_stack",
   "scryfall_reference": {
     "scryfall_id": "b33ba0a8-04e9-4df6-af20-a3ca4470cdcc",
     "set": "m21",

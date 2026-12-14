@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/fourth.rs::warmonger_only_boosts_after_a_different_controlled_creature_is_sacrificed",
   "scryfall_reference": {
     "scryfall_id": "1fa781df-859f-4346-9424-b3713b17e1f6",
     "set": "m21",

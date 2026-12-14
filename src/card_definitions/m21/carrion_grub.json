@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/fourth.rs::carrion_grub_mills_four_and_uses_the_live_greatest_graveyard_power",
   "scryfall_reference": {
     "scryfall_id": "31df3d95-bbdb-449d-9601-4fa844c3c640",
     "set": "m21",

@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/fourth.rs::snoop_reveals_all_top_cards_but_only_casts_and_borrows_from_goblins",
   "scryfall_reference": {
     "scryfall_id": "5d878dab-5ed2-4ef3-b2c7-472290892854",
     "set": "m21",

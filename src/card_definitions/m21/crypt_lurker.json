@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/fourth.rs::crypt_lurker_only_draws_after_sacrificing_or_discarding_an_eligible_creature",
   "scryfall_reference": {
     "scryfall_id": "c0bba170-5176-4fab-a10d-e23d70128875",
     "set": "m21",

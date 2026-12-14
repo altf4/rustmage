@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
-  "rules_tests": "tests/m21_cards_a.rs",
+  "rules_tests": "tests/m21_cards_a/fourth.rs::overload_freezes_the_weirds_size_before_returning_a_spell_and_exiles_itself",
   "scryfall_reference": {
     "scryfall_id": "6f1bace4-a327-4eb6-a6ef-8394e76c06b7",
     "set": "m21",
