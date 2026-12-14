@@ -4384,6 +4384,8 @@ pub enum Instruction {
     PreventPlayerDamageThisTurn,
     /// Prevent damage to creatures the resolving effect's controller controls this turn.
     PreventControlledCreatureDamageThisTurn,
+    /// Prevent combat damage this turn to permanents of this subtype under the resolving controller.
+    PreventCombatDamageToControlledSubtypeThisTurn(&'static str),
     /// Prevent combat damage dealt by creatures at or below this power until cleanup.
     PreventCombatDamageFromPowerAtMostThisTurn(i128),
     /// Prevent damage from sources of any listed color to currently controlled creatures.
@@ -9946,6 +9948,8 @@ pub enum ReplacementSpec {
     },
     /// Prevent incoming damage and put that many +1/+1 counters on the recipient.
     PreventSelfDamageWithCounters,
+    /// Prevent damage to this permanent's controller and put one counter on it per damage source.
+    PreventControllerDamageWithCounterPerSource(CounterKind),
     /// Prevent damage from a controlled source to an opponent. Each opponent mills that many cards.
     PreventControlledOpponentDamageAndMill,
     /// Prevent damage dealt to this permanent's controller and mill the sampled amount times the factor.
@@ -10200,11 +10204,12 @@ pub enum CounterKind {
     Ice,
     Ghostform,
     Voyage,
+    Incarnation,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 88] = [
+    pub const ALL: [Self; 89] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -10293,6 +10298,7 @@ impl CounterKind {
         Self::Ice,
         Self::Ghostform,
         Self::Voyage,
+        Self::Incarnation,
     ];
     pub(crate) const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
@@ -10384,6 +10390,7 @@ impl CounterKind {
                 | Self::Ice
                 | Self::Ghostform
                 | Self::Voyage
+                | Self::Incarnation
         )
     }
 }

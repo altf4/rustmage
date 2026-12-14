@@ -398,9 +398,10 @@ pub use replacements::{
     CopiedSagaLoreView, CreatedTokenChoiceView, CreatureCounterIncreaseView,
     CreatureDamageRedirectionView, CreatureDamageShieldScope, CreatureDamageShieldView,
     DamageDoublerView, DamageEventOrderView, DamagePreventionKind, DamagePreventionView,
-    NoncombatDamageIncreaseView, PermanentCounterIncreaseView, PlayerCounterPlacementView,
-    PlayerOrBattleDamageIncreaseView, ProliferateReplacementView, ReplacementChoiceView,
-    ReplacementEffectView, SelfPlayerCounterReplacement, TokenDoublerView, TokenGroupView,
+    DamageSourceCounterView, NoncombatDamageIncreaseView, PermanentCounterIncreaseView,
+    PlayerCounterPlacementView, PlayerOrBattleDamageIncreaseView, ProliferateReplacementView,
+    ReplacementChoiceView, ReplacementEffectView, SelfPlayerCounterReplacement, TokenDoublerView,
+    TokenGroupView,
 };
 
 use crate::shared_vec::SharedVec;

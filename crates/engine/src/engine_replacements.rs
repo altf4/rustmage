@@ -176,6 +176,7 @@ pub enum CreatureDamageShieldScope {
     PlayerAndCreaturesFromCreatures,
     ControlledCreaturesFromColors(u8),
     CombatSourcesWithPowerAtMost(i128),
+    CombatToControlledSubtype(&'static str),
 }
 impl CreatureDamageShieldScope {
     fn is_default(&self) -> bool {
@@ -261,11 +262,23 @@ pub struct ReplacementChoiceView {
     /// Exact additional effects of applied prevention, performed after damage.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_counters: Vec<(ObjectRef, Player, u64)>,
+    /// Pending counters owed once per prevention ability and exact damage source.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub damage_source_counters: Vec<DamageSourceCounterView>,
     /// Opponent and amount for each mill scheduled by damage prevention.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_mills: Vec<(Player, u128)>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub damage_event_order: Vec<DamageEventOrderView>,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct DamageSourceCounterView {
+    pub recipient: ObjectRef,
+    pub placed_by: Player,
+    pub kind: CounterKind,
+    pub prevention_ability: u16,
+    pub damage_source: ObjectRef,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -741,7 +754,7 @@ struct DamageBatch {
     /// Exact resolving instruction which owns the player-damage result.
     remembering: Option<u64>,
     heals: Vec<ObjectRef>,
-    damage_counters: Vec<(ObjectRef, Player, u64)>,
+    damage_counters: Vec<DamageCounterReceipt>,
     damage_mills: Vec<(Player, u128)>,
     prevention_triggers: Option<SharedVec<DamagePreventionReceipt>>,
     prevented_for_tokens: Option<SharedVec<(u64, u128)>>,
@@ -749,6 +762,12 @@ struct DamageBatch {
     ordered_event: bool,
     next: usize,
     used: Vec<DamageReplacementId>,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DamageCounterReceipt {
+    DamageAmount(ObjectRef, Player, u64),
+    OncePerSource(DamageSourceCounterView),
 }
 impl DamageBatch {
     fn prevented_for_tokens_bytes(&self) -> usize {
@@ -829,7 +848,7 @@ enum Work {
         group: std::num::NonZeroU16,
     },
     Damage(DamageBatch),
-    DamageCounters(Vec<(ObjectRef, Player, u64)>),
+    DamageCounters(Vec<DamageCounterReceipt>),
     DamageMills(Vec<(Player, u128)>),
     /// The rest of a simultaneous damage event waits for wither replacements.
     DamageResults {
@@ -956,8 +975,7 @@ impl ReplacementState {
                     Work::Damage(b) => {
                         b.events.len() * std::mem::size_of::<DamageEvent>()
                             + b.heals.len() * std::mem::size_of::<ObjectRef>()
-                            + b.damage_counters.len()
-                                * std::mem::size_of::<(ObjectRef, Player, u64)>()
+                            + b.damage_counters.len() * std::mem::size_of::<DamageCounterReceipt>()
                             + b.damage_mills.len() * std::mem::size_of::<(Player, u128)>()
                             + prevention_trigger_bytes(&b.prevention_triggers)
                             + b.prevented_for_tokens_bytes()
@@ -966,7 +984,7 @@ impl ReplacementState {
                             + b.used.len() * std::mem::size_of::<DamageReplacementId>()
                     }
                     Work::DamageCounters(rows) => {
-                        rows.len() * std::mem::size_of::<(ObjectRef, Player, u64)>()
+                        rows.len() * std::mem::size_of::<DamageCounterReceipt>()
                     }
                     Work::DamageMills(rows) => rows.len() * std::mem::size_of::<(Player, u128)>(),
                     Work::DamageResults {
@@ -1009,8 +1027,7 @@ impl ReplacementState {
                     Event::Damage(b) => {
                         b.events.len() * std::mem::size_of::<DamageEvent>()
                             + b.heals.len() * std::mem::size_of::<ObjectRef>()
-                            + b.damage_counters.len()
-                                * std::mem::size_of::<(ObjectRef, Player, u64)>()
+                            + b.damage_counters.len() * std::mem::size_of::<DamageCounterReceipt>()
                             + b.damage_mills.len() * std::mem::size_of::<(Player, u128)>()
                             + prevention_trigger_bytes(&b.prevention_triggers)
                             + b.prevented_for_tokens_bytes()
@@ -2076,7 +2093,8 @@ impl Game {
                         event.source.controller == object.controller
                             && event.target == Target::Player(object.controller.other())
                     }
-                    ReplacementSpec::PreventControllerDamageAndMill { .. } => {
+                    ReplacementSpec::PreventControllerDamageAndMill { .. }
+                    | ReplacementSpec::PreventControllerDamageWithCounterPerSource(_) => {
                         event.target == Target::Player(object.controller)
                     }
                     _ => false,
@@ -2225,6 +2243,15 @@ impl Game {
                         CreatureDamageShieldScope::CombatSourcesWithPowerAtMost(maximum) => (
                             event.combat && creature_source && event.source.facts.power <= maximum,
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::CombatToControlledSubtype(subtype) => (
+                            event.combat
+                                && matches!(event.target, Target::Card(target)
+                                    if self.on_battlefield(target)
+                                        && self.state.objects[target as usize].controller
+                                            == shield.controller
+                                        && self.has_subtype(target, subtype)),
+                            DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
                         ),
                         CreatureDamageShieldScope::PlayerAndCreaturesFromCreatures => (
                             creature_source
@@ -2422,8 +2449,35 @@ impl Game {
                 let amount = u64::try_from(event.amount)
                     .capacity("prevented damage counter quantity exhausted");
                 let player = self.state.objects[choice.source.card as usize].controller;
-                batch.damage_counters.push((choice.source, player, amount));
+                batch
+                    .damage_counters
+                    .push(DamageCounterReceipt::DamageAmount(
+                        choice.source,
+                        player,
+                        amount,
+                    ));
                 // CR 615.12: unpreventable damage still performs the additional effect.
+                if self.damage_prevention_allowed(event) {
+                    event.amount = 0;
+                }
+            }
+            ReplacementSpec::PreventControllerDamageWithCounterPerSource(kind) => {
+                let Target::Player(placed_by) = event.target else {
+                    unreachable!("player damage prevention requires a player recipient");
+                };
+                let receipt = DamageCounterReceipt::OncePerSource(DamageSourceCounterView {
+                    recipient: choice.source,
+                    placed_by,
+                    kind,
+                    prevention_ability: choice.ability,
+                    damage_source: event.source.reference,
+                });
+                // Separate fragments of the same source's simultaneous damage may
+                // have different prevention eligibility or become redirected here.
+                if !batch.damage_counters.contains(&receipt) {
+                    batch.damage_counters.push(receipt);
+                }
+                // CR 615.12: the counter is still placed for unpreventable damage.
                 if self.damage_prevention_allowed(event) {
                     event.amount = 0;
                 }
@@ -4462,9 +4516,17 @@ impl Game {
                     Some(Work::DamageCounters(rows)) => {
                         let mut placements: Vec<_> = rows
                             .into_iter()
-                            .flat_map(|(object, player, amount)| {
+                            .flat_map(|receipt| {
+                                let (object, player, kind, amount) = match receipt {
+                                    DamageCounterReceipt::DamageAmount(object, player, amount) => {
+                                        (object, player, CounterKind::PlusOne, amount)
+                                    }
+                                    DamageCounterReceipt::OncePerSource(receipt) => {
+                                        (receipt.recipient, receipt.placed_by, receipt.kind, 1)
+                                    }
+                                };
                                 self.create_counter_placements(
-                                    vec![(object, Counters::of(CounterKind::PlusOne, amount))],
+                                    vec![(object, Counters::of(kind, amount))],
                                     Some(player),
                                 )
                             })
@@ -5825,6 +5887,7 @@ impl Game {
                 damage_preventions: Vec::new(),
                 heals_before_damage: Vec::new(),
                 damage_counters: Vec::new(),
+                damage_source_counters: Vec::new(),
                 damage_mills: Vec::new(),
                 damage_event_order: Vec::new(),
             }),
@@ -5884,7 +5947,24 @@ impl Game {
                         Vec::new()
                     },
                     heals_before_damage: batch.heals.clone(),
-                    damage_counters: batch.damage_counters.clone(),
+                    damage_counters: batch
+                        .damage_counters
+                        .iter()
+                        .filter_map(|receipt| match *receipt {
+                            DamageCounterReceipt::DamageAmount(object, player, amount) => {
+                                Some((object, player, amount))
+                            }
+                            DamageCounterReceipt::OncePerSource(_) => None,
+                        })
+                        .collect(),
+                    damage_source_counters: batch
+                        .damage_counters
+                        .iter()
+                        .filter_map(|receipt| match *receipt {
+                            DamageCounterReceipt::OncePerSource(receipt) => Some(receipt),
+                            DamageCounterReceipt::DamageAmount(..) => None,
+                        })
+                        .collect(),
                     damage_mills: batch.damage_mills.clone(),
                     damage_event_order,
                 })
@@ -5957,6 +6037,7 @@ impl Game {
                     damage_preventions: Vec::new(),
                     heals_before_damage: Vec::new(),
                     damage_counters: Vec::new(),
+                    damage_source_counters: Vec::new(),
                     damage_mills: Vec::new(),
                     damage_event_order: Vec::new(),
                 })
@@ -5993,6 +6074,7 @@ impl Game {
                     damage_preventions: Vec::new(),
                     heals_before_damage: Vec::new(),
                     damage_counters: Vec::new(),
+                    damage_source_counters: Vec::new(),
                     damage_mills: Vec::new(),
                     damage_event_order: Vec::new(),
                     kind: "Counters",
@@ -6029,6 +6111,7 @@ impl Game {
                     damage_preventions: Vec::new(),
                     heals_before_damage: Vec::new(),
                     damage_counters: Vec::new(),
+                    damage_source_counters: Vec::new(),
                     damage_mills: Vec::new(),
                     damage_event_order: Vec::new(),
                     kind: if batch.optional.is_some() {
