@@ -788,6 +788,28 @@ impl Game {
                     let counts = stat_values::land_counts_in_world(self);
                     counts[item.controller.index()].saturating_sub(counts[target.index()]) as u128
                 }),
+            AmountValue::TargetPlayerGreatestCreaturePower => {
+                let target = item.targets.iter().find_map(|bound| match bound.target {
+                    Target::Player(player) => Some(player),
+                    _ => None,
+                });
+                target.map_or(0, |player| {
+                    let query = self.characteristic_query();
+                    self.state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter(|(id, object)| {
+                            object.zone == Zone::Battlefield
+                                && object.controller == player
+                                && ability_world::CharacteristicWorld::kinds(&query, *id as CardId)
+                                    & 1
+                                    != 0
+                        })
+                        .map(|(id, _)| query.stats(id as CardId).power)
+                        .fold(0, i128::max) as u128
+                })
+            }
             AmountValue::TargetPlayerCreatureCount | AmountValue::TargetPlayersCreatureCount => {
                 let mut chosen = 0u8;
                 for player in item.targets.iter().filter_map(|bound| match bound.target {

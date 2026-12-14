@@ -21,3 +21,4 @@ mod quantity_payments;
 mod resolution_facts;
 mod selection;
 mod target_cost;
+mod targeted_power;

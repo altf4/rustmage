@@ -1432,6 +1432,7 @@ impl Game {
             | AmountValue::TargetPlayerLibraryToGraveyardThisTurn
             | AmountValue::ControllerLandSurplusOverTarget
             | AmountValue::TargetPlayerCreatureCount
+            | AmountValue::TargetPlayerGreatestCreaturePower
             | AmountValue::TargetPlayersCreatureCount
             | AmountValue::DelayedExiledCardCount
             | AmountValue::MilledCreatures
