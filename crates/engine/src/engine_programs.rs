@@ -5531,6 +5531,7 @@ impl Game {
                     | Instruction::MayTargetController { .. }
                     | Instruction::SearchTargetController(_)
                     | Instruction::SearchTargetControllerWithEntryCounters { .. }
+                    | Instruction::DeployFirstCreatureFromTargetControllersLibrary
                     | Instruction::LoseLifeTargetController(_)
                     | Instruction::DamageTargetController(_)
                     | Instruction::DecreaseLeadingSpeed {
@@ -10734,6 +10735,23 @@ impl Game {
                     }
                 }
                 Instruction::ExileAllCreaturesCount => self.exile_all_creatures_count(),
+                Instruction::ExileColoredPermanentsAtMost(maximum) => {
+                    let maximum = self.item_amount(maximum, &item);
+                    let moves = self
+                        .state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(index, object)| {
+                            let id = index as CardId;
+                            (object.zone == Zone::Battlefield
+                                && self.colors(id) != 0
+                                && u128::from(self.object_mana_value(id)) <= maximum)
+                                .then(|| self.entry_move(id, Zone::Exile, false))
+                        })
+                        .collect();
+                    self.stage_entries(moves, None);
+                }
                 Instruction::MayDeployFromHandOrGraveyard { .. }
                 | Instruction::MayDeployFromHandOrGraveyardAtMost { .. }
                 | Instruction::MayDeployAttachmentToSource => {
@@ -15240,6 +15258,14 @@ impl Game {
                 Instruction::SelectLibraryTo(effect) => {
                     if self.start_library_selection_to(&item, effect) {
                         return;
+                    }
+                }
+                Instruction::DeployFirstCreatureFromTargetControllersLibrary => {
+                    if let Some(player) = self
+                        .program_players(PlayerSet::TargetController, &item)
+                        .next()
+                    {
+                        self.reveal_and_deploy_first_library_creature(player);
                     }
                 }
                 Instruction::SelectLibraryToSacrificeAtNextOwnEndStep(effect) => {

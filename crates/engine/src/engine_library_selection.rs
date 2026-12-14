@@ -355,6 +355,32 @@ impl Game {
     ) -> bool {
         self.start_library_selection_completion(item, effect, LibrarySelectionCompletion::None)
     }
+
+    pub(super) fn reveal_and_deploy_first_library_creature(&mut self, player: Player) {
+        let mut revealed = Vec::new();
+        let mut entrant = None;
+        for &id in self.state.players[player.index()].library.iter().rev() {
+            let object = &self.state.objects[id as usize];
+            if object.is_card() {
+                revealed.push(object.card);
+                if self.is_creature(id) {
+                    entrant = Some(id);
+                    break;
+                }
+            }
+        }
+        for card in revealed {
+            self.record_zone_reveal(card, player, Zone::Library);
+        }
+        if let Some(card) = entrant {
+            let mut movement = self.entry_move(card, Zone::Battlefield, false);
+            movement.controller = player;
+            movement.public_origin = true;
+            self.stage_entries(vec![movement], Some(player));
+        } else {
+            self.shuffle_library_cards(player);
+        }
+    }
     pub(super) fn start_library_selection_completion(
         &mut self,
         item: &SpellView,

@@ -6533,6 +6533,8 @@ pub enum Instruction {
     },
     /// Exile creatures simultaneously and count only those actually exiled, including tokens.
     ExileAllCreaturesCount,
+    /// Exile every current colored permanent within the sampled mana-value ceiling.
+    ExileColoredPermanentsAtMost(AmountValue),
     DeployHandCreaturesEach,
     /// The controller privately chooses any number of creature cards in hand.
     DeployControllerHandCreatures,
@@ -7406,6 +7408,9 @@ pub enum Instruction {
     SearchRequired(SearchSpec),
     SelectLibrary(LibrarySelectionSpec),
     SelectLibraryTo(LibrarySelectionEffect),
+    /// The targeted creature's controller reveals through their first creature
+    /// card, puts it onto the battlefield, and shuffles their library.
+    DeployFirstCreatureFromTargetControllersLibrary,
     /// Each player looks privately, reveals in turn order, then all take their picks together.
     EachRevealLibraryToHand {
         look: u16,
