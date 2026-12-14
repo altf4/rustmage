@@ -1,0 +1,60 @@
+{
+  "name": "Life Goes On",
+  "catalogue_id": 9772,
+  "oracle_id": "15d2176b-ab3d-4738-bcbc-bcebf891d16e",
+  "facts_sha256": "53a0d1359a1fc1d46dbc19bb6db108c3c5c888b9fb27aabc52382dea7ac2ca00",
+  "physical_metadata_sha256": "852499339d0152f309f37fb0212dd61d889ff2b950282944d628b445617eed57",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LifeGoesOn.java",
+  "java_sha256": "c49eae0ca7402366696cf13315bcc4f4aa2a392e6a9db4e3d0c5b0f11722b81e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/MorbidCondition.java",
+      "sha256": "21adfb30d2aa5202e5d00f11e73480be8f0af2557cd5e03e05864b15a8485126"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/decorator/ConditionalOneShotEffect.java",
+      "sha256": "f2c65781fd6b4afa9420ae66cad6d37dfa52e0bcfd6fb0ae6ad91ae6f3929c7c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/MorbidHint.java",
+      "sha256": "eed50642ee0ac1a5cc9d19242c0952734fc551ebc41913454501fa219d170722"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_b.rs",
+  "scryfall_reference": {
+    "scryfall_id": "3888197f-5da4-4413-9cad-b37a12ba1e60",
+    "set": "m21",
+    "collector_number": "192",
+    "uri": "https://scryfall.com/card/m21/192/life-goes-on?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3888197f-5da4-4413-9cad-b37a12ba1e60",
+    "type_line": "Instant",
+    "oracle_text_sha256": "d4a5ceef266363a8274b540337fa9c5f83721ac399e0944b2a091335a7bb5c27",
+    "response_sha256": "99459ad3570549acc9b0af401d1c2dd86f3132e9434977603b03ce29616cca5a"
+  }
+}

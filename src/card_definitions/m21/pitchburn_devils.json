@@ -1,0 +1,65 @@
+{
+  "name": "Pitchburn Devils",
+  "catalogue_id": 9743,
+  "oracle_id": "86e2bbdd-a788-4f76-9ebb-ef48d9bc9dcf",
+  "facts_sha256": "ea3045eab8f036c77bf91549fdeb539d30c6920afa9b49d115d39bc5b85639fa",
+  "physical_metadata_sha256": "6c9dea31d284bfd22483e4ab3249699f19545c54b9474b52f1850a4f73c06890",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PitchburnDevils.java",
+  "java_sha256": "9f34af6b280fa2ee6a0797e9d8c82c4d90fc3e699fba4b7dfaa71ef543ca6a9c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_c.rs",
+  "scryfall_reference": {
+    "scryfall_id": "fbd306cf-6625-4414-b9e5-4b909bb1bb13",
+    "set": "m21",
+    "collector_number": "156",
+    "uri": "https://scryfall.com/card/m21/156/pitchburn-devils?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fbd306cf-6625-4414-b9e5-4b909bb1bb13",
+    "type_line": "Creature — Devil",
+    "oracle_text_sha256": "1aed45da8c6727791d21a8e1a72b4646933fe3c0b99854826300ffc545f44336",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

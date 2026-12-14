@@ -1,0 +1,60 @@
+{
+  "name": "Furious Rise",
+  "catalogue_id": 9732,
+  "oracle_id": "52b3a979-3b93-4441-9237-0c8a754e5523",
+  "facts_sha256": "dd6071d9823412ee6dd30227ed34c95a9230658983f49d82eedbcf8a05b09f67",
+  "physical_metadata_sha256": "349e24cf2ba0e2c635351b668660d65a9d8243a679789f344e0dad7a6bc5e07a",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FuriousRise.java",
+  "java_sha256": "523b05c198451a240f60e0fc304f713a77d12cc7ec4342108bf1899405ac539f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/FerociousCondition.java",
+      "sha256": "4cb67672f9434ee2230c941595cd3489a6b27658508e5cadaa3cecacbc8e84fa"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTopCardPlayUntilExileAnotherEffect.java",
+      "sha256": "a58e2fb48cdd9b758cc808ff69c9b8fec9956b760f08db5126dc6873875d3fe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/FerociousHint.java",
+      "sha256": "f8da304053e202617f65f5b24115dbd37451a21fde4e89147d4bc74ac266e05a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfEndStepTriggeredAbility.java",
+      "sha256": "797e7d1a3285c709d5a007fb079940216b0d4a574d1dfb26787bb95c08a225de"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_b.rs",
+  "scryfall_reference": {
+    "scryfall_id": "2ae12125-73a3-488b-98b8-9f982addac56",
+    "set": "m21",
+    "collector_number": "144",
+    "uri": "https://scryfall.com/card/m21/144/furious-rise?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2ae12125-73a3-488b-98b8-9f982addac56",
+    "type_line": "Enchantment",
+    "oracle_text_sha256": "2aa9357b24d7adeddb49e3c365aafc9611009d2e0236139f2125971e5c5182bf",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

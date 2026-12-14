@@ -1,0 +1,55 @@
+{
+  "name": "Cultivate",
+  "catalogue_id": 9759,
+  "oracle_id": "8b755881-a72d-4e21-a369-d2924eb4585a",
+  "facts_sha256": "5ba7889d8aba76e9df49d3cdd2fc3fd4a571b153a88107f457b8cf4796554767",
+  "physical_metadata_sha256": "2fe8aad1580cca1da5f994d1ff61d0a882872db338869a1df286a9c2f03cec37",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/Cultivate.java",
+  "java_sha256": "82952d69473401e00d1a47bffde2db8f6feff49d5b6cc6d9f85297dd0649ee93",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutOntoBattlefieldTappedRestInHandEffect.java",
+      "sha256": "52b593d496c49f76c87e729cc95fb31bf44350f75df260960df6dd4132eea67f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_a.rs",
+  "scryfall_reference": {
+    "scryfall_id": "4a433310-3fe2-4156-864d-7a6b2638340b",
+    "set": "m21",
+    "collector_number": "177",
+    "uri": "https://scryfall.com/card/m21/177/cultivate?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4a433310-3fe2-4156-864d-7a6b2638340b",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "f8952bf1d76fc6e53e288385c7844b5bfbe2ee3919b661ecb284ec286849729c",
+    "response_sha256": "99459ad3570549acc9b0af401d1c2dd86f3132e9434977603b03ce29616cca5a"
+  }
+}

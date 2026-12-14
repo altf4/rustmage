@@ -1,0 +1,65 @@
+{
+  "name": "Soul Sear",
+  "catalogue_id": 9745,
+  "oracle_id": "1ef73b3b-ab4a-494b-b969-dcde995cee34",
+  "facts_sha256": "c2d6b114c6dac6f57001f2df78a387051de889cc9ea3d1ab18e7b3e0bc90c3ca",
+  "physical_metadata_sha256": "0e9c505798b4032d8b9596b1c2abca16063961e3d5da058ac17690f2146b6af2",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SoulSear.java",
+  "java_sha256": "dccf544a6b46cccb99d55a5e1924d049aa0b0125ee597e0573313a6a574af648",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/LoseAbilityTargetEffect.java",
+      "sha256": "febeb2eb3df24e2b382202c6e2b0784556ecf1ad9f9eaf9add189436f3e8ba75"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/IndestructibleAbility.java",
+      "sha256": "a15d29ac3de3ff567bc597760c30e431b7f039f605ce7e462ede4e9f55790400"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreatureOrPlaneswalker.java",
+      "sha256": "74a515df49ac9de9bab546fb06aa877375286ce8bb4ea19113e77d811177d85f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_d.rs",
+  "scryfall_reference": {
+    "scryfall_id": "62584e4f-dac1-4d99-ac0a-6a2451603889",
+    "set": "m21",
+    "collector_number": "160",
+    "uri": "https://scryfall.com/card/m21/160/soul-sear?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/62584e4f-dac1-4d99-ac0a-6a2451603889",
+    "type_line": "Instant",
+    "oracle_text_sha256": "57e13079ec271f5377813d1b2bf6630bd530eaef07434df8db264856929391e2",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

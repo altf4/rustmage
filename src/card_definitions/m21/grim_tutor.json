@@ -1,0 +1,55 @@
+{
+  "name": "Grim Tutor",
+  "catalogue_id": 9698,
+  "oracle_id": "e62f8d69-a559-4f13-a5c9-5fb750b4af2c",
+  "facts_sha256": "6eef4b31e20a35a3c046ea83e7e950cc674a40cbaa09bdb32710a03f3037b004",
+  "physical_metadata_sha256": "52999dce47c698cdefd4e991fbb8e85241da38072531ab34cff511a63f9d2bf5",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GrimTutor.java",
+  "java_sha256": "8f831e0c7e0036f73923a320ef2b9f8b2beea449d25e20eb6210270c0cec4141",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeSourceControllerEffect.java",
+      "sha256": "d384378167b3ab4285c39d5bfba2281fa4481005d6a5e11f6ba81aa2c49c07be"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_b.rs",
+  "scryfall_reference": {
+    "scryfall_id": "928558ab-e29a-44cb-ac2f-88443571f41a",
+    "set": "m21",
+    "collector_number": "103",
+    "uri": "https://scryfall.com/card/m21/103/grim-tutor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/928558ab-e29a-44cb-ac2f-88443571f41a",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "13804b065acf0d7d15fa68eb2b0ee51d7f6cd0826a36741ebf990f070d90b1d8",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

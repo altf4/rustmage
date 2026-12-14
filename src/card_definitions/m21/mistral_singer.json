@@ -1,0 +1,60 @@
+{
+  "name": "Mistral Singer",
+  "catalogue_id": 9656,
+  "oracle_id": "863a5ddb-2d66-4a07-bafc-38290776d5c0",
+  "facts_sha256": "d9450fca84312109b6991d1d390eba0b1072d1e487c4f5afe773ae7f533253db",
+  "physical_metadata_sha256": "7c40eed9f4181f99b44215f5204e7ba4f2e8f1d68142cf9a486bf931980a1793",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MistralSinger.java",
+  "java_sha256": "4ba8fe346fbea43ab40228beaacfbbac3c97c283e5cc8c40175a4cd99bcd6096",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ProwessAbility.java",
+      "sha256": "4841a6c5a32b09d6a63e326d29c8ce04f2fdad3575e1897f202cae110718c8a4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_c.rs",
+  "scryfall_reference": {
+    "scryfall_id": "d961c441-b76b-4bd8-b510-a3e073207a1b",
+    "set": "m21",
+    "collector_number": "58",
+    "uri": "https://scryfall.com/card/m21/58/mistral-singer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d961c441-b76b-4bd8-b510-a3e073207a1b",
+    "type_line": "Creature — Siren",
+    "oracle_text_sha256": "5791de8f96088924d16c447c7d31db4d459cc07c8a59e284b9e915077bb7494b",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

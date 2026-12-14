@@ -1,0 +1,50 @@
+{
+  "name": "Finishing Blow",
+  "catalogue_id": 9694,
+  "oracle_id": "3c8a6c58-f4af-4809-af86-a931313fa71e",
+  "facts_sha256": "d04738c7707470f54bb7dd0965eafa1906d493af6bf21f495701d14fedecf3cb",
+  "physical_metadata_sha256": "98d6f8c84feb67877471af818b4c91c8af6171ba707e0f89f1a1fa47597f8414",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FinishingBlow.java",
+  "java_sha256": "01a8e68e6f79c8e6fddf8d379befbe89c1207079c8d2719f1dc8ef9dc17de250",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreatureOrPlaneswalker.java",
+      "sha256": "74a515df49ac9de9bab546fb06aa877375286ce8bb4ea19113e77d811177d85f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_b.rs",
+  "scryfall_reference": {
+    "scryfall_id": "2b85a552-2119-4d9c-b7c1-c09c2d9f2f38",
+    "set": "m21",
+    "collector_number": "99",
+    "uri": "https://scryfall.com/card/m21/99/finishing-blow?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2b85a552-2119-4d9c-b7c1-c09c2d9f2f38",
+    "type_line": "Instant",
+    "oracle_text_sha256": "2c7b26f4124a864779aae83d4ac3ba28e01ccd382eb3e39fe3d4ed6716c69c97",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

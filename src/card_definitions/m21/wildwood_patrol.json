@@ -1,0 +1,55 @@
+{
+  "name": "Wildwood Patrol",
+  "catalogue_id": 9834,
+  "oracle_id": "4fb9c040-c684-4ba8-970e-58313af5584a",
+  "facts_sha256": "981e4376c334e117d9c99a6d3bd5194f4ea5cf32bfd83fd0541203778108e42c",
+  "physical_metadata_sha256": "6fc3bd4ddbcb1fd9eccbcb9b81317ed0ca350d87d9ae530026a67b04cd353cbc",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WildwoodPatrol.java",
+  "java_sha256": "5ffcbd77f10b14858095ead6cde16be736729db38145e9e57192b6fd82e698ac",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_d.rs",
+  "scryfall_reference": {
+    "scryfall_id": "cceaf927-261e-4d61-9fac-eb8abbe87593",
+    "set": "m21",
+    "collector_number": "339",
+    "uri": "https://scryfall.com/card/m21/339/wildwood-patrol?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cceaf927-261e-4d61-9fac-eb8abbe87593",
+    "type_line": "Creature — Centaur Scout",
+    "oracle_text_sha256": "25612a13b0af23dc726fb197810b666ef5c64cf679cc04ef481891c37c25171f",
+    "response_sha256": "99459ad3570549acc9b0af401d1c2dd86f3132e9434977603b03ce29616cca5a"
+  }
+}

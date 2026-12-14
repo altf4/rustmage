@@ -1,0 +1,55 @@
+{
+  "name": "Rewind",
+  "catalogue_id": 9660,
+  "oracle_id": "bb27bfdf-fe8d-45bd-ad62-8118dce06eda",
+  "facts_sha256": "bccfc19d2d52936c6cdf692635ab9f192343a9b78644933a09e5d7055cf23c68",
+  "physical_metadata_sha256": "bc02e808bed8028cbecb29c38a9291c95057fabbc3c9c2dc07abf07b1e656298",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/Rewind.java",
+  "java_sha256": "e1138e5e373c95dc4bada007d68e9b7363d0956ca87b8c6698df359aa6091178",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapLandsEffect.java",
+      "sha256": "d8e52f4e3f45e496eaad3057fd4b7279b7b6c77aaa9e87cf8e9685bbb8d0fbf0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_c.rs",
+  "scryfall_reference": {
+    "scryfall_id": "b832abcc-9ffd-47bf-827a-01b303c610ee",
+    "set": "m21",
+    "collector_number": "63",
+    "uri": "https://scryfall.com/card/m21/63/rewind?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b832abcc-9ffd-47bf-827a-01b303c610ee",
+    "type_line": "Instant",
+    "oracle_text_sha256": "deee9aad2b218b18da85b8bea6075374bfc6dfe04c6a967870b9543329bf55e4",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

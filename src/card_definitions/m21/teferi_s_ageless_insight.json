@@ -1,0 +1,60 @@
+{
+  "name": "Teferi's Ageless Insight",
+  "catalogue_id": 9672,
+  "oracle_id": "1c9e1f75-73f0-4846-b53f-458a0984b1bb",
+  "facts_sha256": "956c20f92f59bf9957469d6dddd201a6ed478d77382df18ea67c38fe9887d706",
+  "physical_metadata_sha256": "5ec8a2f54f3bb24ae394872a015e25899d887d93aa8f6eb94b12008b8e195c95",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TeferisAgelessInsight.java",
+  "java_sha256": "83759c779ce11845a75aa973ab5512d7ed9f7554efd7ccdc977ae5bef2843f0a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/replacement/DrawExceptFirstDrawTwoReplacementEffect.java",
+      "sha256": "0be111da9f39048557d51ac5cfb023b0f6aa7e8b9d15a4a4dacc4a4f058f3d9e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/watchers/common/CardsDrawnDuringDrawStepWatcher.java",
+      "sha256": "76313c1b0920d5b327d3e39600a9d94848fee1896522c452712e2d773701bd2d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_d.rs",
+  "scryfall_reference": {
+    "scryfall_id": "c38d1722-96b0-4756-9da9-fe18b1c80649",
+    "set": "m21",
+    "collector_number": "76",
+    "uri": "https://scryfall.com/card/m21/76/teferis-ageless-insight?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c38d1722-96b0-4756-9da9-fe18b1c80649",
+    "type_line": "Legendary Enchantment",
+    "oracle_text_sha256": "861ebdf62e0c9fd7d5f2581fd6ed02e0b5a357a8703444d8f2f7b4dfaa255be9",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

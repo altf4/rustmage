@@ -1,0 +1,60 @@
+{
+  "name": "Turn to Slag",
+  "catalogue_id": 9750,
+  "oracle_id": "4339f621-8502-4433-a37a-654591ca1b43",
+  "facts_sha256": "b143c3998fdf1465f4a8ab4d11fd59e22a330aa1c78b519f62a69ad66826eee6",
+  "physical_metadata_sha256": "66d285f45a5b515f8ed7a4defc1873537657fcff194f299c6d20bb944958e689",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TurnToSlag.java",
+  "java_sha256": "a624f04673c4938fd90e109aec6012977878bee624e43b5538cfa47926763967",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyAllAttachedToTargetEffect.java",
+      "sha256": "40ba5629d56c7ffd4883b468f2d4b5ea7911a7f70215cc3f99ec883b16bc5fc4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_d.rs",
+  "scryfall_reference": {
+    "scryfall_id": "38c18541-e95e-4ae0-be18-3bfcafa24ca2",
+    "set": "m21",
+    "collector_number": "168",
+    "uri": "https://scryfall.com/card/m21/168/turn-to-slag?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/38c18541-e95e-4ae0-be18-3bfcafa24ca2",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "6c1b2e9b39317c8914e8227d007696671d127d16c9a2051638076fada486f2c7",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}

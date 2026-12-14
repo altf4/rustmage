@@ -45,6 +45,7 @@ rustmage-cards-lcc = { path = "crates/cards/lcc", version = "=0.1.0" }
 rustmage-cards-lci = { path = "crates/cards/lci", version = "=0.1.0" }
 rustmage-cards-legacy = { path = "crates/cards/legacy", version = "=0.1.0" }
 rustmage-cards-m19 = { path = "crates/cards/m19", version = "=0.1.0" }
+rustmage-cards-m21 = { path = "crates/cards/m21", version = "=0.1.0" }
 rustmage-cards-mat = { path = "crates/cards/mat", version = "=0.1.0" }
 rustmage-cards-mid = { path = "crates/cards/mid", version = "=0.1.0" }
 rustmage-cards-mkm = { path = "crates/cards/mkm", version = "=0.1.0" }
@@ -249,6 +250,34 @@ path = "tests/khm_complete_games.rs"
 [[test]]
 name = "khm_rules_scenarios"
 path = "tests/khm_rules_scenarios/main.rs"
+
+[[test]]
+name = "m21_cards_a"
+path = "tests/m21_cards_a.rs"
+
+[[test]]
+name = "m21_cards_b"
+path = "tests/m21_cards_b.rs"
+
+[[test]]
+name = "m21_cards_c"
+path = "tests/m21_cards_c.rs"
+
+[[test]]
+name = "m21_cards_d"
+path = "tests/m21_cards_d.rs"
+
+[[test]]
+name = "m21_cards_factories"
+path = "tests/m21_cards_factories.rs"
+
+[[test]]
+name = "m21_reprints"
+path = "tests/m21_reprints.rs"
+
+[[test]]
+name = "m21_complete_games"
+path = "tests/m21_complete_games.rs"
 
 [[test]]
 name = "m21_rules_scenarios"

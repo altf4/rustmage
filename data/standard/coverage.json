@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "ffc862e84475b49389c8b71de84d481aaaa45d956b21259f7eb812552dd667de",
+  "catalogue_version": "ea21aff1fd3ca449ae34fe77a7d5411704afc8e2f3c29e1fcb65c7c6e3e7c495",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
   "implemented_total": 8662,
-  "token_definitions": 340,
-  "emblem_definitions": 33,
+  "token_definitions": 348,
+  "emblem_definitions": 36,
   "adventure_definitions": 75,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -69478,6 +69478,1878 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/throne_of_makindi.rs",
       "set": "znr"
+    },
+    {
+      "name": "Ugin, the Spirit Dragon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/ugin_the_spirit_dragon.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Alpine Watchdog",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/alpine_watchdog.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Angelic Ascension",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/angelic_ascension.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Anointed Chorister",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/anointed_chorister.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Aven Gagglemaster",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/aven_gagglemaster.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Baneslayer Angel",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/baneslayer_angel.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Basri Ket",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/basri_ket.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Basri's Acolyte",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/basri_s_acolyte.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Basri's Lieutenant",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/basri_s_lieutenant.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Basri's Solidarity",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/basri_s_solidarity.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Celestial Enforcer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/celestial_enforcer.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Concordia Pegasus",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/concordia_pegasus.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Containment Priest",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/containment_priest.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Daybreak Charger",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/daybreak_charger.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Defiant Strike",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/defiant_strike.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Dub",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/dub.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Faith's Fetters",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/faith_s_fetters.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Falconer Adept",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/falconer_adept.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Feat of Resistance",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/feat_of_resistance.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Gale Swooper",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/gale_swooper.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Glorious Anthem",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/glorious_anthem.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Griffin Aerie",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/griffin_aerie.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Idol of Endurance",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/idol_of_endurance.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Legion's Judgment",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/legion_s_judgment.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Light of Promise",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/light_of_promise.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Makeshift Battalion",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/makeshift_battalion.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Mangara, the Diplomat",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/mangara_the_diplomat.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Nine Lives",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/nine_lives.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Pack Leader",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/pack_leader.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Rambunctious Mutt",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/rambunctious_mutt.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Runed Halo",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/runed_halo.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Sanctum of Tranquil Light",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/sanctum_of_tranquil_light.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Seasoned Hallowblade",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/seasoned_hallowblade.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Secure the Scene",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/secure_the_scene.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Selfless Savior",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/selfless_savior.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Siege Striker",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/siege_striker.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Speaker of the Heavens",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/speaker_of_the_heavens.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Staunch Shieldmate",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/staunch_shieldmate.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Swift Response",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/swift_response.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Tempered Veteran",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/tempered_veteran.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Valorous Steed",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/valorous_steed.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Vryn Wingmare",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/vryn_wingmare.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Warded Battlements",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/warded_battlements.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Barrin, Tolarian Archmage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/barrin_tolarian_archmage.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Capture Sphere",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/capture_sphere.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Discontinuity",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/discontinuity.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Enthralling Hold",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/enthralling_hold.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Frantic Inventory",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/frantic_inventory.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Frost Breath",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/frost_breath.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Ghostly Pilferer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/ghostly_pilferer.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Jeskai Elder",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/jeskai_elder.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Keen Glidemaster",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/keen_glidemaster.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Library Larcenist",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/library_larcenist.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Lofty Denial",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/lofty_denial.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Miscast",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/miscast.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Mistral Singer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/mistral_singer.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Pursued Whale",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/pursued_whale.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Rain of Revelation",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/rain_of_revelation.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Read the Tides",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/read_the_tides.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Rewind",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/rewind.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Riddleform",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/riddleform.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Roaming Ghostlight",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/roaming_ghostlight.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Rookie Mistake",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/rookie_mistake.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Rousing Read",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/rousing_read.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Sanctum of Calm Waters",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/sanctum_of_calm_waters.rs",
+      "set": "m21"
+    },
+    {
+      "name": "See the Truth",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/see_the_truth.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Shacklegeist",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/shacklegeist.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Spined Megalodon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/spined_megalodon.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Stormwing Entity",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/stormwing_entity.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Sublime Epiphany",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/sublime_epiphany.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Teferi, Master of Time",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/teferi_master_of_time.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Teferi's Ageless Insight",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/teferi_s_ageless_insight.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Teferi's Protege",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/teferi_s_protege.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Teferi's Tutelage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/teferi_s_tutelage.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Tide Skimmer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/tide_skimmer.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Tolarian Kraken",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/tolarian_kraken.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Tome Anima",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/tome_anima.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Unsubstantiate",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/unsubstantiate.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Vodalian Arcanist",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/vodalian_arcanist.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Waker of Waves",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/waker_of_waves.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Wall of Runes",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/wall_of_runes.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Wishcoin Crab",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/wishcoin_crab.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Alchemist's Gift",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/alchemist_s_gift.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Archfiend's Vessel",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/archfiend_s_vessel.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Bad Deal",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/bad_deal.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Blood Glutton",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/blood_glutton.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Caged Zombie",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/caged_zombie.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Carrion Grub",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/carrion_grub.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Crypt Lurker",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/crypt_lurker.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Deathbloom Thallid",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/deathbloom_thallid.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Demonic Embrace",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/demonic_embrace.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Eliminate",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/eliminate.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Fetid Imp",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/fetid_imp.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Finishing Blow",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/finishing_blow.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Gloom Sower",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/gloom_sower.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Goremand",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/goremand.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Grasp of Darkness",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/grasp_of_darkness.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Grim Tutor",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/grim_tutor.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Hooded Blightfang",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/hooded_blightfang.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Infernal Scarring",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/infernal_scarring.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Kaervek, the Spiteful",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/kaervek_the_spiteful.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Kitesail Freebooter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/kitesail_freebooter.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Liliana, Waker of the Dead",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/liliana_waker_of_the_dead.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Liliana's Devotee",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/liliana_s_devotee.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Liliana's Standard Bearer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/liliana_s_standard_bearer.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Liliana's Steward",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/liliana_s_steward.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Malefic Scythe",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/malefic_scythe.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Masked Blackguard",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/masked_blackguard.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Mind Rot",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/mind_rot.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Necromentia",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/necromentia.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Peer into the Abyss",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/peer_into_the_abyss.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Pestilent Haze",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/pestilent_haze.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Rise Again",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/rise_again.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Sanctum of Stone Fangs",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/sanctum_of_stone_fangs.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Silversmote Ghoul",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/silversmote_ghoul.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Thieves' Guild Enforcer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/thieves_guild_enforcer.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Vito, Thorn of the Dusk Rose",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/vito_thorn_of_the_dusk_rose.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Walking Corpse",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/walking_corpse.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Witch's Cauldron",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/witch_s_cauldron.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Bolt Hound",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/bolt_hound.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Bone Pit Brute",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/bone_pit_brute.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Brash Taunter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/brash_taunter.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Burn Bright",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/burn_bright.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Chandra, Heart of Fire",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/chandra_heart_of_fire.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Chandra's Incinerator",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/chandra_s_incinerator.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Chandra's Magmutt",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/chandra_s_magmutt.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Chandra's Pyreling",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/chandra_s_pyreling.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Conspicuous Snoop",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/conspicuous_snoop.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Destructive Tampering",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/destructive_tampering.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Double Vision",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/double_vision.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Fiery Emancipation",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/fiery_emancipation.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Furious Rise",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/furious_rise.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Furor of the Bitten",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/furor_of_the_bitten.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Gadrak, the Crown-Scourge",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/gadrak_the_crown_scourge.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Goblin Arsonist",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/goblin_arsonist.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Goblin Wizardry",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/goblin_wizardry.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Havoc Jester",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/havoc_jester.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Hellkite Punisher",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/hellkite_punisher.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Hobblefiend",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/hobblefiend.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Igneous Cur",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/igneous_cur.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Kinetic Augur",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/kinetic_augur.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Onakke Ogre",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/onakke_ogre.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Pitchburn Devils",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/pitchburn_devils.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Sanctum of Shattered Heights",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/sanctum_of_shattered_heights.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Soul Sear",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/soul_sear.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Spellgorger Weird",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/spellgorger_weird.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Subira, Tulzidi Caravanner",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/subira_tulzidi_caravanner.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Traitorous Greed",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/traitorous_greed.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Transmogrify",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/transmogrify.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Turn to Slag",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/turn_to_slag.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Turret Ogre",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/turret_ogre.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Unleash Fury",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/unleash_fury.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Volcanic Geyser",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/volcanic_geyser.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Volcanic Salvo",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/volcanic_salvo.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Azusa, Lost but Seeking",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/azusa_lost_but_seeking.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Burlfist Oak",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/burlfist_oak.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Canopy Stalker",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/canopy_stalker.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Colossal Dreadmaw",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/colossal_dreadmaw.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Cultivate",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/cultivate.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Drowsing Tyrannodon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/drowsing_tyrannodon.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Elder Gargaroth",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/elder_gargaroth.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Feline Sovereign",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/feline_sovereign.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Fungal Rebirth",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/fungal_rebirth.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Garruk, Unleashed",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/garruk_unleashed.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Garruk's Gorehorn",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/garruk_s_gorehorn.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Garruk's Harbinger",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/garruk_s_harbinger.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Gnarled Sage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/gnarled_sage.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Heroic Intervention",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/heroic_intervention.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Hunter's Edge",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/hunter_s_edge.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Invigorating Surge",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/invigorating_surge.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Jolrael, Mwonvuli Recluse",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/jolrael_mwonvuli_recluse.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Life Goes On",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/life_goes_on.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Llanowar Visionary",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/llanowar_visionary.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Ornery Dilophosaur",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/ornery_dilophosaur.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Portcullis Vine",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/portcullis_vine.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Pridemalkin",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/pridemalkin.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Quirion Dryad",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/quirion_dryad.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Ranger's Guile",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/ranger_s_guile.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Run Afoul",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/run_afoul.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Sabertooth Mauler",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/sabertooth_mauler.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Sanctum of Fruitful Harvest",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/sanctum_of_fruitful_harvest.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Setessan Training",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/setessan_training.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Skyway Sniper",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/skyway_sniper.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Sporeweb Weaver",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/sporeweb_weaver.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Track Down",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/track_down.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Trufflesnout",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/trufflesnout.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Warden of the Woods",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/warden_of_the_woods.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Alpine Houndmaster",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/alpine_houndmaster.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Conclave Mentor",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/conclave_mentor.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Dire Fleet Warmonger",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/dire_fleet_warmonger.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Experimental Overload",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/experimental_overload.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Indulging Patrician",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/indulging_patrician.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Leafkin Avenger",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/leafkin_avenger.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Lorescale Coatl",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/lorescale_coatl.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Niambi, Esteemed Speaker",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/niambi_esteemed_speaker.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Obsessive Stitcher",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/obsessive_stitcher.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Radha, Heart of Keld",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/radha_heart_of_keld.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Sanctum of All",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/sanctum_of_all.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Twinblade Assassins",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/twinblade_assassins.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Watcher of the Spheres",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/watcher_of_the_spheres.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Chromatic Orrery",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/chromatic_orrery.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Chrome Replicator",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/chrome_replicator.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Epitaph Golem",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/epitaph_golem.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Forgotten Sentinel",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/forgotten_sentinel.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Palladium Myr",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/palladium_myr.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Prismite",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/prismite.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Short Sword",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/short_sword.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Silent Dart",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/silent_dart.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Skyscanner",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/skyscanner.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Sparkhunter Masticore",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/sparkhunter_masticore.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Tormod's Crypt",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/tormod_s_crypt.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Animal Sanctuary",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/animal_sanctuary.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Radiant Fountain",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/radiant_fountain.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Rin and Seri, Inseparable",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/rin_and_seri_inseparable.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Basri, Devoted Paladin",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/basri_devoted_paladin.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Adherent of Hope",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/adherent_of_hope.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Basri's Aegis",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/basri_s_aegis.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Sigiled Contender",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/sigiled_contender.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Teferi, Timeless Voyager",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/teferi_timeless_voyager.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Historian of Zhalfir",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/historian_of_zhalfir.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Mystic Skyfish",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/mystic_skyfish.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Teferi's Wavecaster",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/teferi_s_wavecaster.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Liliana, Death Mage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/liliana_death_mage.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Liliana's Scorn",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/liliana_s_scorn.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Liliana's Scrounger",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/liliana_s_scrounger.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Spirit of Malevolence",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/spirit_of_malevolence.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Chandra, Flame's Catalyst",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/chandra_flame_s_catalyst.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Chandra's Firemaw",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/chandra_s_firemaw.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Keral Keep Disciples",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/keral_keep_disciples.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Storm Caller",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/storm_caller.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Garruk, Savage Herald",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/garruk_savage_herald.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Garruk's Warsteed",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/garruk_s_warsteed.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Predatory Wurm",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/predatory_wurm.rs",
+      "set": "m21"
+    },
+    {
+      "name": "Wildwood Patrol",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/m21/wildwood_patrol.rs",
+      "set": "m21"
     }
   ]
 }

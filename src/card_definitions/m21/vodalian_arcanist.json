@@ -1,0 +1,60 @@
+{
+  "name": "Vodalian Arcanist",
+  "catalogue_id": 9679,
+  "oracle_id": "1d07856b-d9ef-418c-bd06-3888dbcaddf4",
+  "facts_sha256": "0451bdbcf5efba7614e42424c685104c704f0092e3c20a7080362d8e0c055d3e",
+  "physical_metadata_sha256": "4777be1f7e547d6d74f1fa6e44c9fe80eae33ca3e8eae055bd3a3ad0e5cc2c61",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VodalianArcanist.java",
+  "java_sha256": "2985acfbfa6d10525b1740ef9dc641807adf103ffef0d6d2734fdd36adb9e5c7",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/ConditionalColorlessManaAbility.java",
+      "sha256": "a33a4fadca48e2602ea78ec9a7a27e8e53659b047720c5cfffc2d34a27a51a6c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/builder/common/InstantOrSorcerySpellManaBuilder.java",
+      "sha256": "eca0cf78fdd44475f41853a68ca5877c127039dfed7d38da91912253da3297d5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+  "rules_tests": "tests/m21_cards_d.rs",
+  "scryfall_reference": {
+    "scryfall_id": "a52e90c0-b012-4ce5-8462-1e33c7143de5",
+    "set": "m21",
+    "collector_number": "83",
+    "uri": "https://scryfall.com/card/m21/83/vodalian-arcanist?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a52e90c0-b012-4ce5-8462-1e33c7143de5",
+    "type_line": "Creature — Merfolk Wizard",
+    "oracle_text_sha256": "a0936455aa8d39689dd03a8f021e3bfd3cbc538dcdf6f93adff2d10d902e308e",
+    "response_sha256": "0b82417378245b19479921b4ba3d4c229455bfabb3b76521d2df39146ec7553d"
+  }
+}
