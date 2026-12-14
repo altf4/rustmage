@@ -500,7 +500,9 @@ pub mod temporary_tokens;
 #[doc(hidden)]
 #[path = "engine_turn_callbacks.rs"]
 pub mod turn_callbacks;
-pub use combat_schedule::{AfterCombatPhaseView, MainPhaseCombatView};
+pub use combat_schedule::{
+    AfterCombatPhaseView, MainPhaseCombatView, ScheduledCombatPosition, ScheduledCombatTriggerView,
+};
 pub use turn_callbacks::{TurnCallbackExpiry, TurnCallbackView};
 #[doc(hidden)]
 #[path = "engine_nonmana_x.rs"]
@@ -5057,6 +5059,8 @@ pub struct Observation {
     pub attack_without_defender: Option<Vec<ObjectRef>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub delayed_begin_combat: Option<Vec<SpellView>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scheduled_combat_triggers: Option<Vec<ScheduledCombatTriggerView>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub turn_schedule: Option<TurnScheduleView>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -12997,6 +13001,17 @@ impl Game {
             item.remember_source_target_lki_at_departure(before);
         }
         for item in state
+            .combat_rules
+            .as_mut()
+            .and_then(|rules| rules.scheduled_combat_triggers.as_deref_mut())
+            .into_iter()
+            .flatten()
+            .map(|row| &mut row.trigger)
+        {
+            item.remember_source_types_at_departure(before);
+            item.remember_source_target_lki_at_departure(before);
+        }
+        for item in state
             .delayed_target_events
             .as_deref_mut()
             .into_iter()
@@ -15641,6 +15656,10 @@ impl Game {
                 .combat_rules
                 .as_ref()
                 .and_then(|r| r.begin_combat_this_turn.as_deref().cloned()),
+            scheduled_combat_triggers: s
+                .combat_rules
+                .as_ref()
+                .and_then(|r| r.scheduled_combat_triggers.as_deref().cloned()),
             turn_schedule: s.turn_schedule.as_deref().cloned(),
             day_night: s.day_night,
             dungeons: self.dungeons_view(),

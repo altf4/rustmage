@@ -5659,6 +5659,13 @@ impl Game {
                 ]
             }
             PlayerSet::Each => [Some(self.state.active), Some(self.state.active.other())],
+            PlayerSet::PlayersAttackedBySource => {
+                let attacked = item
+                    .source
+                    .map_or(0, |source| self.players_attacked_by_source(source.object));
+                [self.state.active, self.state.active.other()]
+                    .map(|player| (attacked & (1 << player.index()) != 0).then_some(player))
+            }
             PlayerSet::ControllingAnyKind(_) | PlayerSet::ControllingMulticoloredCreature => {
                 let (kinds, multicolored) = match set {
                     PlayerSet::ControllingAnyKind(kinds) => (kinds, false),
@@ -12801,6 +12808,9 @@ impl Game {
                 Instruction::AdditionalEndStepIfFirst => self.add_end_step_if_first(),
                 Instruction::AdditionalCombatsAfterCurrentMain(count) => {
                     self.add_combats_after_current_main(count)
+                }
+                Instruction::AdditionalCombatAfterCurrentMainWithTrigger { ability } => {
+                    self.add_combat_after_current_main_with_trigger(&item, ability)
                 }
                 Instruction::ScheduleBeginCombatThisTurn { ability } => {
                     self.schedule_begin_combat_this_turn(&item, ability)

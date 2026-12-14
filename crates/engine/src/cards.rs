@@ -945,6 +945,8 @@ impl TargetPlan {
 pub enum PlayerSet {
     /// The immutable owner of the exact source card, independent of controller.
     SourceOwner,
+    /// Players this exact source was declared attacking this turn.
+    PlayersAttackedBySource,
     /// The enchanted player, using the Aura’s last attachment if it has left the battlefield.
     EnchantedPlayer,
     /// Frozen controller of the first surviving creature target in this group.
@@ -5438,6 +5440,10 @@ pub enum Instruction {
     AdditionalEndStepIfFirst,
     /// Insert this many combats after the current main, then resume its frozen successor.
     AdditionalCombatsAfterCurrentMain(u16),
+    /// Insert one combat and queue the supplied delayed trigger when that combat begins.
+    AdditionalCombatAfterCurrentMainWithTrigger {
+        ability: u16,
+    },
     /// Source-independent repeated delayed trigger, expiring at cleanup.
     ScheduleBeginCombatThisTurn {
         ability: u16,
@@ -9068,6 +9074,8 @@ pub enum StatValue {
     DistinctControlledPlaneswalkerTypes,
     /// The exact source incarnation was declared attacking a battle this turn.
     SourceAttackedBattleThisTurn,
+    /// Number of declarations made by the exact source incarnation this turn.
+    SourceAttackDeclarationsThisTurn,
     /// Distinct pairs among controlled permanents that have exactly two colors.
     ControlledTwoColorPairs,
     /// Controlled double-faced permanents with the back face currently up.

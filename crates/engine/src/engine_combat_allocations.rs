@@ -43,6 +43,11 @@ pub(super) struct CombatRulesState {
         reason = "Cold delayed packets use one pointer when absent"
     )]
     pub begin_combat_this_turn: Option<Box<Vec<SpellView>>>,
+    #[allow(
+        clippy::box_collection,
+        reason = "Cold delayed packets use one pointer when absent"
+    )]
+    pub scheduled_combat_triggers: Option<Box<Vec<ScheduledCombatTriggerView>>>,
     pub must_be_blocked: Vec<ObjectRef>,
     pub creature_requirements: Vec<CombatRequirementRow>,
     pub blocker_power_limits: Vec<BlockerPowerLimitView>,
@@ -104,6 +109,7 @@ impl CombatRulesState {
         self.land_creature_attackers_only = false;
         self.after_main = None;
         self.inserted_phases.clear();
+        self.scheduled_combat_triggers = None;
         self.end_steps = AdditionalEndStepsView::default();
     }
     pub(super) fn owned_bytes(&self) -> usize {
@@ -125,6 +131,16 @@ impl CombatRulesState {
                     + rows
                         .iter()
                         .map(|row| std::mem::size_of::<SpellView>() + row.owned_bytes())
+                        .sum::<usize>()
+            })
+            + self.scheduled_combat_triggers.as_ref().map_or(0, |rows| {
+                std::mem::size_of::<Vec<ScheduledCombatTriggerView>>()
+                    + rows
+                        .iter()
+                        .map(|row| {
+                            std::mem::size_of::<ScheduledCombatTriggerView>()
+                                + row.trigger.owned_bytes()
+                        })
                         .sum::<usize>()
             })
             + (self.must_be_blocked.len()

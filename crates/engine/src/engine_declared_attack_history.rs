@@ -18,6 +18,7 @@ pub struct DeclaredAttackHistoryView {
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct DeclaredAttackRow {
     view: DeclaredAttackHistoryView,
+    attacked_player: Option<Player>,
     attacked_battle: bool,
 }
 
@@ -159,6 +160,10 @@ impl Game {
                         definition: self.state.objects[attack.card as usize].card,
                         granted_subtypes: self.granted_subtypes(attack.card),
                     },
+                    attacked_player: match attack.defender {
+                        Some(CombatDefender::Player(player)) => Some(player),
+                        _ => None,
+                    },
                     attacked_battle: self.is_battle_defender(attack.defender),
                 }
             })
@@ -252,6 +257,33 @@ impl Game {
                     .rows
                     .iter()
                     .any(|row| row.view.object == object && row.attacked_battle)
+            })
+    }
+
+    pub(super) fn source_attack_declarations_this_turn(&self, object: ObjectRef) -> usize {
+        self.state
+            .declared_attack_history
+            .as_ref()
+            .map_or(0, |history| {
+                history
+                    .rows
+                    .iter()
+                    .filter(|row| row.view.object == object)
+                    .count()
+            })
+    }
+
+    pub(super) fn players_attacked_by_source(&self, object: ObjectRef) -> u8 {
+        self.state
+            .declared_attack_history
+            .as_ref()
+            .map_or(0, |history| {
+                history
+                    .rows
+                    .iter()
+                    .filter(|row| row.view.object == object)
+                    .filter_map(|row| row.attacked_player)
+                    .fold(0, |mask, player| mask | (1 << player.index()))
             })
     }
 

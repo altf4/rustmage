@@ -429,3 +429,7 @@ path = "tests/woe_complete_games.rs"
 [[test]]
 name = "woe_scenarios"
 path = "tests/suite_woe_scenarios.rs"
+
+[[test]]
+name = "znr_rules_scenarios"
+path = "tests/znr_rules_scenarios/main.rs"

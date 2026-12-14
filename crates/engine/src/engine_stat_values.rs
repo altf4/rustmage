@@ -240,6 +240,9 @@ impl Game {
             StatValue::SourceAttackedBattleThisTurn => {
                 i128::from(self.declared_attack_against_battle_this_turn(source))
             }
+            StatValue::SourceAttackDeclarationsThisTurn => {
+                self.source_attack_declarations_this_turn(source) as i128
+            }
             StatValue::LandsEnteredThisTurn => i128::from(world.lands_entered_this_turn(owner)),
             StatValue::ArtifactEnteredThisTurn => i128::from(
                 self.state.players[owner.index()]
