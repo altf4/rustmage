@@ -1,16 +1,12 @@
 use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
 
-#[path = "m21_cards_a/first.rs"]
 mod first;
-#[path = "m21_cards_a/fourth.rs"]
 mod fourth;
-#[path = "m21_cards_a/second.rs"]
 mod second;
+#[path = "../support/mod.rs"]
 mod support;
-#[path = "m21_cards_a/third.rs"]
 mod third;
-#[path = "m21_cards_a/walkers.rs"]
 mod walkers;
 
 fn candidate(game: &mut Game, player: Player, name: &str, zone: Zone) -> CardId {

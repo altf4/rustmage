@@ -1,9 +1,5 @@
-use rustmage as _;
-
-mod support;
-
+use crate::support::*;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 fn named(name: &str) -> Card {
     Card::from_name(name).unwrap()

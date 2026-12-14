@@ -1,13 +1,12 @@
 use rustmage as _;
 
-#[path = "support/otj_e_l.rs"]
+#[path = "../support/otj_e_l.rs"]
 mod flows;
+#[path = "../support/mod.rs"]
 mod support;
 
-#[path = "m21_cards_b/basics.rs"]
 mod basics;
 
-#[path = "m21_cards_b/mechanics.rs"]
 mod mechanics;
 
 use rustmage_core::engine::*;
@@ -34,14 +33,10 @@ fn next_turn(game: &mut Game) {
     act(game, Action::Pass);
 }
 
-#[path = "m21_cards_b/combat.rs"]
 mod combat;
 
-#[path = "m21_cards_b/resources.rs"]
 mod resources;
 
-#[path = "m21_cards_b/auras.rs"]
 mod auras;
 
-#[path = "m21_cards_b/planeswalkers.rs"]
 mod planeswalkers;

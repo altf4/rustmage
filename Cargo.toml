@@ -253,27 +253,27 @@ path = "tests/khm_rules_scenarios/main.rs"
 
 [[test]]
 name = "m21_cards_a"
-path = "tests/m21_cards_a.rs"
+path = "tests/m21_cards_a/main.rs"
 
 [[test]]
 name = "m21_cards_b"
-path = "tests/m21_cards_b.rs"
+path = "tests/m21_cards_b/main.rs"
 
 [[test]]
 name = "m21_cards_c"
-path = "tests/m21_cards_c.rs"
+path = "tests/m21_cards_c/main.rs"
 
 [[test]]
 name = "m21_cards_d"
-path = "tests/m21_cards_d.rs"
+path = "tests/m21_cards_d/main.rs"
 
 [[test]]
 name = "m21_cards_factories"
-path = "tests/m21_cards_factories.rs"
+path = "tests/m21_cards_factories/main.rs"
 
 [[test]]
 name = "m21_reprints"
-path = "tests/m21_reprints.rs"
+path = "tests/m21_reprints/main.rs"
 
 [[test]]
 name = "m21_complete_games"

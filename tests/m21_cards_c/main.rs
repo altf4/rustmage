@@ -1,13 +1,10 @@
 use rustmage as _;
 
-#[path = "m21_cards_c/board_and_stack.rs"]
 mod board_and_stack;
-#[path = "m21_cards_c/foundations.rs"]
 mod foundations;
-#[path = "m21_cards_c/shrines_and_combat.rs"]
 mod shrines_and_combat;
+#[path = "../support/mod.rs"]
 mod support;
-#[path = "m21_cards_c/typed_mechanics.rs"]
 mod typed_mechanics;
 
 use rustmage_core::{Counters, engine::*};
