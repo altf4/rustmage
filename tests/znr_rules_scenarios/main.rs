@@ -3,6 +3,7 @@ mod support;
 
 mod combat;
 mod counter_events;
+mod defender_choices;
 mod draw_copy;
 mod graveyard_batches;
 mod kicker_cast;
@@ -13,5 +14,7 @@ mod mana;
 mod party;
 mod party_types;
 mod private_cards;
+mod quantity_payments;
+mod resolution_facts;
 mod selection;
 mod target_cost;
