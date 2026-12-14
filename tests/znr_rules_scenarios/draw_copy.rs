@@ -174,7 +174,7 @@ fn exact_draw_skips_reveal_and_loyalty_under_replacement_even_when_cards_are_dra
 }
 
 #[test]
-fn a_selected_draw_replacement_keeps_both_resulting_draws_private() {
+fn a_selected_draw_replacement_keeps_resulting_draws_private() {
     let _rules = fixture_rules::activate(&[
         (walker(), &WALKER),
         (Card::HillGiant, &DOUBLE),

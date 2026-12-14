@@ -323,6 +323,7 @@ fn life_gain_keeps_combat_hits_separate_and_combines_duplicate_recipients() {
     game.apply_damage_batch(&batch);
     assert_eq!(game.state.pending_triggers.len(), 3);
     game.give_priority();
+    game.prepare_triggers();
     while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
         choose(&mut game, |action| {
             matches!(action, Action::PutTrigger { .. })
