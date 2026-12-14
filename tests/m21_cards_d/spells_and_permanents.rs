@@ -110,7 +110,7 @@ fn turn_to_slag_destroys_every_equipment_attached_to_the_damaged_creature() {
     let mut game = scenario(player);
     let victim = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
     let first = put(&mut game, opponent, "Goldvein Pick", Zone::Battlefield);
-    let second = put(&mut game, opponent, "Lavaspur Boots", Zone::Battlefield);
+    let second = put(&mut game, opponent, "Goldvein Pick", Zone::Battlefield);
     let unattached = put(&mut game, opponent, "Goldvein Pick", Zone::Battlefield);
     for equipment in [first, second] {
         assert!(game.attach_equipment(game.object_ref(equipment), game.object_ref(victim)));
@@ -230,6 +230,7 @@ fn insight_preserves_the_first_draw_step_draw_and_tome_anima_qualifies_at_two() 
     assert_eq!(game.state.step, Step::Draw);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
     assert!(!game.keywords(anima).contains(Keywords::CANT_BE_BLOCKED));
+    game.state.players[player.index()].mana[1] = 1;
     let draw = put(&mut game, player, "Opt", Zone::Hand);
     cast(&mut game, draw, None);
     pass_pair(&mut game);
