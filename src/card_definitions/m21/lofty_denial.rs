@@ -3,7 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Spell),
         &[
             Instruction::IfAmountAtLeast {
-                value: AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(Keywords::FLYING)),
+                value: AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(
+                    Keywords::FLYING,
+                )),
                 minimum: 1,
                 skip: 2,
             },
