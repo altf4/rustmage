@@ -265,20 +265,65 @@ impl Game {
         });
     }
 
-    pub(super) fn queue_turn_callbacks(
+    pub(super) fn declared_attack_turn_callbacks(
         &mut self,
-        event: TurnCallbackEvent,
         actor: Player,
-        object: Option<ObjectRef>,
+        declared: &[AttackDeclaration],
     ) {
-        self.queue_matching_turn_callbacks(object, None, |row| {
-            row.event == event && row.item.controller == actor
-        });
+        let Some(rules) = &self.state.combat_rules else {
+            return;
+        };
+        let mut own_attack = false;
+        let mut nontoken_group = false;
+        let mut each_attacker = false;
+        for row in &rules.turn_callbacks {
+            match row.event {
+                TurnCallbackEvent::Attack => own_attack |= row.item.controller == actor,
+                TurnCallbackEvent::NontokenAttackDeclaration => nontoken_group = true,
+                TurnCallbackEvent::AnyCreatureAttacks => each_attacker = true,
+                _ => {}
+            }
+        }
+        if own_attack {
+            self.queue_matching_turn_callbacks(None, None, |row| {
+                row.event == TurnCallbackEvent::Attack && row.item.controller == actor
+            });
+        }
+        if nontoken_group {
+            let nontokens: Vec<_> = declared
+                .iter()
+                .filter(|attack| !self.state.objects[attack.card as usize].is_token())
+                .map(|attack| self.object_ref(attack.card))
+                .collect();
+            if !nontokens.is_empty() {
+                self.queue_turn_callbacks_with_subjects(None, Some(actor), &nontokens, |row| {
+                    row.event == TurnCallbackEvent::NontokenAttackDeclaration
+                });
+            }
+        }
+        if each_attacker {
+            for attack in declared {
+                self.queue_matching_turn_callbacks(
+                    Some(self.object_ref(attack.card)),
+                    Some(actor),
+                    |row| row.event == TurnCallbackEvent::AnyCreatureAttacks,
+                );
+            }
+        }
     }
     fn queue_matching_turn_callbacks(
         &mut self,
         object: Option<ObjectRef>,
         event_player: Option<Player>,
+        matches: impl FnMut(&TurnCallbackView) -> bool,
+    ) {
+        self.queue_turn_callbacks_with_subjects(object, event_player, &[], matches);
+    }
+    fn queue_turn_callbacks_with_subjects(
+        &mut self,
+        object: Option<ObjectRef>,
+        event_player: Option<Player>,
+        cohort: &[ObjectRef],
         mut matches: impl FnMut(&TurnCallbackView) -> bool,
     ) {
         let Some(rules) = self.state.combat_rules.as_mut() else {
@@ -296,6 +341,13 @@ impl Game {
             item.id = self.next_stack_id();
             item.entering_object = object;
             item.event_player = event_player.or(item.event_player);
+            if let Some((&first, others)) = cohort.split_first() {
+                item.reflexive_subject = Some(Box::new(ReflexiveSubjectView {
+                    object: first,
+                    action: false,
+                    additional_objects: others.to_vec(),
+                }));
+            }
             if matches!(
                 event,
                 TurnCallbackEvent::AnyCreatureBlocks

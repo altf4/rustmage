@@ -43,6 +43,7 @@ impl SpellView {
                     | TriggerCondition::ControlledAttackWithExactly(_)
                     | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
                     | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
+                    | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast { .. }
             )
         ) {
             // The general declaration path records its exact qualifying
@@ -105,6 +106,7 @@ impl Game {
             | TriggerCondition::SelfAttacksAlone
             | TriggerCondition::SelfAttacksWithOneCompanion
             | TriggerCondition::SelfAttacksWithOthers
+            | TriggerCondition::SelfAttacksWithAtLeastOtherCreatures(_)
             | TriggerCondition::SelfAttacksWithOtherSubtype(_)
             | TriggerCondition::SelfAttacksWithGreaterPower
             | TriggerCondition::SelfAttacksWithTotalPowerAtLeast(_)
@@ -124,6 +126,7 @@ impl Game {
             | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
             | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
             | TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
+            | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast { .. }
             | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
             | TriggerCondition::ControlledSubtypeAttacks { .. }
             | TriggerCondition::ControlledSubtypeAttacksAny(_)

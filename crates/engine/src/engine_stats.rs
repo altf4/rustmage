@@ -287,6 +287,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
+                    | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast { .. }
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
                     | TriggerCondition::OpponentCreatureBlocksSmall

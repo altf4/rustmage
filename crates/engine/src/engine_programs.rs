@@ -1639,6 +1639,7 @@ impl Game {
                     | TriggerCondition::SelfFirstAttack
                     | TriggerCondition::SelfAttacksAlone
                     | TriggerCondition::SelfAttacksWithOthers
+                    | TriggerCondition::SelfAttacksWithAtLeastOtherCreatures(_)
                     | TriggerCondition::SelfAttacksWithOtherSubtype(_)
                     | TriggerCondition::SelfAttacksWithGreaterPower
                     | TriggerCondition::SelfAttacksWithTotalPowerAtLeast(_)
@@ -1674,6 +1675,9 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksWithKeyword(_)
                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                     | TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
+                    | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast {
+                        ..
+                    }
                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                     | TriggerCondition::ControlledCreatureAttacksPlayerAlone
                     | TriggerCondition::OpponentCreatureBlocksSmall
@@ -3966,7 +3970,7 @@ impl Game {
             }
         }
         if !declared.is_empty() {
-            self.queue_turn_callbacks(crate::cards::TurnCallbackEvent::Attack, actor, None);
+            self.declared_attack_turn_callbacks(actor, declared);
             let packets: Vec<_> = self
                 .state
                 .delayed_attack_this_turn
@@ -4343,25 +4347,34 @@ impl Game {
                 {
                     self.small_creature_defender_group_triggers(&source, index, declared, maximum);
                 }
-                if matches!(
-                    condition,
-                    TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
-                        | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
-                ) {
+                let cohort_filter = match condition {
+                    TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(keyword) => {
+                        Some((Some(keyword), 1))
+                    }
+                    TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast {
+                        keyword,
+                        minimum,
+                    } => Some((Some(keyword), usize::from(minimum))),
+                    TriggerCondition::ControlledCounteredCreaturesAttackDeclaration => {
+                        Some((None, 1))
+                    }
+                    _ => None,
+                };
+                if let Some((keyword, minimum)) = cohort_filter {
                     let matching: Vec<_> = declared
                         .iter()
-                        .filter(|attack| match condition {
-                            TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(
-                                keyword,
-                            ) => self.keywords(attack.card).contains(keyword),
-                            TriggerCondition::ControlledCounteredCreaturesAttackDeclaration => {
-                                self.counter_amounts(attack.card).has_any()
-                            }
-                            _ => unreachable!(),
+                        .filter(|attack| {
+                            keyword.map_or_else(
+                                || self.counter_amounts(attack.card).has_any(),
+                                |keyword| self.keywords(attack.card).contains(keyword),
+                            )
                         })
                         .map(|attack| self.object_ref(attack.card))
                         .collect();
-                    if !matching.is_empty() && self.queue_attack_trigger(&source, index) {
+                    if !matching.is_empty()
+                        && matching.len() >= minimum
+                        && self.queue_attack_trigger(&source, index)
+                    {
                         self.state
                             .pending_triggers
                             .last_mut()
@@ -5067,6 +5080,9 @@ impl Game {
                 }
                 TriggerCondition::SelfAttacksAlone => declared_count == 1,
                 TriggerCondition::SelfAttacksWithOthers => declared_count > 1,
+                TriggerCondition::SelfAttacksWithAtLeastOtherCreatures(minimum) => {
+                    declared_count > usize::from(minimum)
+                }
                 TriggerCondition::SelfAttacksWithOtherSubtype(subtype) => self
                     .state
                     .attackers
@@ -6572,6 +6588,8 @@ impl Game {
                     let expiry = matches!(
                         event,
                         TurnCallbackEvent::AnyCreatureBlocks
+                            | TurnCallbackEvent::NontokenAttackDeclaration
+                            | TurnCallbackEvent::AnyCreatureAttacks
                             | TurnCallbackEvent::OpponentCreatureDealtDamage
                             | TurnCallbackEvent::SpellCastManaValueAtLeast(_)
                     )

@@ -3588,6 +3588,10 @@ impl EntryCopyOptions {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum TurnCallbackEvent {
     Attack,
+    /// One event for a declaration with nontoken attackers, retaining those exact attackers.
+    NontokenAttackDeclaration,
+    /// One event per creature declared attacking by either player.
+    AnyCreatureAttacks,
     /// One event for each creature actually declared as a blocker.
     AnyCreatureBlocks,
     SpellCast,
@@ -12123,6 +12127,8 @@ pub enum TriggerCondition {
     /// Declaration-time condition; not a resolution-time intervening if.
     SelfAttacksAlone,
     SelfAttacksWithOthers,
+    /// This creature was declared with at least this many other creatures.
+    SelfAttacksWithAtLeastOtherCreatures(u16),
     /// Another creature of this subtype was declared in the same attack.
     SelfAttacksWithOtherSubtype(&'static str),
     /// At declaration, another declared attacker had strictly greater power.
@@ -12159,6 +12165,11 @@ pub enum TriggerCondition {
     ControlledCreatureAttacksWithEqualPowerToughness,
     /// Once per declaration with a qualifying attacker, retaining the cohort.
     ControlledCreatureWithKeywordAttackDeclaration(Keywords),
+    /// Once per declaration with at least this many creatures with the effective keyword.
+    ControlledCreatureWithKeywordAttackDeclarationAtLeast {
+        keyword: Keywords,
+        minimum: u16,
+    },
     /// One event for each declared attacker carrying at least one counter of this kind.
     ControlledCreatureAttacksWithCounter(CounterKind),
     /// One attack by a Vehicle whose Crew cost this exact source paid this turn.
