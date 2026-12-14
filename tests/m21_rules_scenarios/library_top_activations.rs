@@ -406,3 +406,65 @@ fn blinking_a_revealer_rolls_the_donor_only_when_all_public_reveal_stops() {
         );
     }
 }
+
+#[test]
+fn keeping_a_revealed_scry_card_preserves_exhaust_until_that_card_is_bottomed() {
+    let player = Player::P0;
+    let _rules = fixture_rules::activate(&[(Card::GoblinPiker, &SNOOP)]);
+    let mut game = scenario(player);
+    let below = put(&mut game, player, "Greasewrench Goblin", Zone::Library);
+    let top = put(&mut game, player, "Greasewrench Goblin", Zone::Library);
+    let source = spawn(&mut game, player, Card::GoblinPiker, Zone::Battlefield);
+    let temple = put(&mut game, player, "Temple of Epiphany", Zone::Hand);
+
+    let exhaust = announce_ability(inherited(&game, source, 0));
+    act(&mut game, exhaust.clone());
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::DeclineEffectPayment);
+    settle(&mut game);
+    let used = inherited(&game, source, 0);
+    assert!(used.used);
+
+    act(&mut game, Action::PlayLand { card: temple });
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.pending, Pending::EffectLibrary { player });
+
+    let keep = Action::ArrangeLibrary {
+        card: top,
+        destination: LibraryDestination::Top,
+    };
+    let mut kept = game.clone();
+    let index = kept
+        .legal_actions()
+        .iter()
+        .position(|action| *action == keep)
+        .unwrap();
+    kept.apply_index(player, kept.revision(), index).unwrap();
+    let mut raw = game.clone();
+    act(&mut raw, keep);
+    assert_eq!(raw.snapshot(), kept.snapshot());
+    assert_eq!(inherited(&kept, source, 0), used);
+    assert_eq!(kept.object_ref(top), used.donor);
+    reject(&mut kept, exhaust);
+    assert_eq!(
+        kept.observe(player.other()).known_library_top[player.index()]
+            .unwrap()
+            .object,
+        used.donor
+    );
+
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: top,
+            destination: LibraryDestination::Bottom,
+        },
+    );
+    let next = inherited(&game, source, 0);
+    assert_eq!(next.donor, game.object_ref(below));
+    assert!(!next.used);
+    assert_ne!(game.object_ref(top), used.donor);
+}

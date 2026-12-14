@@ -342,7 +342,10 @@ impl Game {
             .library
             .take()
             .unwrap();
-        self.forget_library_top(player);
+        let prior_top = self.top_library_card(player);
+        if !choice.graveyard.is_empty() {
+            self.forget_library_top(player);
+        }
         // No zone changes or observable partial rearrangement occur while choosing.
         // Surveilled cards enter the graveyard as one simultaneous event.
         // Freeze replacement plans while retained cards are still visible, then
@@ -371,6 +374,11 @@ impl Game {
         let library = &mut self.state.players[player.index()].library;
         library.splice(0..0, choice.bottom.iter().rev().copied());
         library.extend(choice.top.iter().rev().copied());
+        // Keeping the same card on top during scry preserves an uninterrupted
+        // reveal, even when the order of the other looked-at cards changes.
+        if choice.graveyard.is_empty() && self.top_library_card(player) != prior_top {
+            self.forget_library_top(player);
+        }
         if choice.remember_top {
             self.state.resolving.as_mut().unwrap().moved_count =
                 Some(u64::try_from(choice.top.len()).capacity("surveil kept count exhausted"));
