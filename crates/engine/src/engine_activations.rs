@@ -1055,7 +1055,7 @@ impl Game {
                         );
                         payments(
                             self.state.players[actor.index()].mana,
-                            cost.colored,
+                            cost.required,
                             cost.generic,
                             |payment| {
                                 if done

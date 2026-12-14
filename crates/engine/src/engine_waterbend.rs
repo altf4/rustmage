@@ -229,9 +229,13 @@ impl Game {
                 source: resolution.item.source?.object,
                 selected: selection.clone(),
                 remaining,
-                can_pay: convoke::payable(
+                can_pay: convoke::payable_in(
+                    self,
+                    request.payer,
+                    mana_lots::Purpose::Other,
                     self.available_mana(request.payer, mana_lots::Purpose::Other)
                         .map(u128::from),
+                    self.mana_lots(request.payer),
                     remaining.colored,
                     remaining.generic,
                     &[0; 32],

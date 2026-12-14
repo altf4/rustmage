@@ -4589,6 +4589,8 @@ pub struct PlayerView {
 pub struct PaymentRequestView {
     pub required: Mana,
     pub generic: u32,
+    #[serde(skip_serializing_if = "mana_lots::is_zero")]
+    pub additional_generic: u64,
     pub counters: Counters,
     pub production: Option<Mana>,
 }
@@ -8538,14 +8540,14 @@ impl Game {
                     let purpose = self.spell_mana_purpose_for_card(actor, card, obj.card);
                     let pool = self.available_mana(actor, purpose);
                     let payment_cost = |cost: ManaCost| {
-                        let (colored, generic) = cast_origins::payment_requirements(
+                        let adjusted = cast_origins::payment_requirements(
                             self,
                             actor,
                             purpose,
                             cost.colored,
                             cost.generic,
                         );
-                        ManaCost { colored, generic }
+                        (adjusted.required, adjusted.generic)
                     };
                     if target_cost
                         && self.spell_generic_tax(actor, card, self.effective_spell_card(card)) == 0
@@ -8575,8 +8577,8 @@ impl Game {
                                     else {
                                         continue;
                                     };
-                                    let total = payment_cost(total);
-                                    payments(pool, total.colored, total.generic, |payment| {
+                                    let (required, generic) = payment_cost(total);
+                                    payments(pool, required, generic, |payment| {
                                         if !done {
                                             done = emit(Action::Cast {
                                                 card,

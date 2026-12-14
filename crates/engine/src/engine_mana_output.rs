@@ -571,10 +571,10 @@ impl Game {
                             a.item.borrowed_slot,
                             *cost,
                         );
-                        payment.iter().zip(cost.colored).all(|(p, c)| *p >= c)
+                        payment.iter().zip(cost.required).all(|(p, c)| *p >= c)
                             && payment.into_iter().map(u64::from).sum::<u64>()
-                                == cost.colored.into_iter().map(u64::from).sum::<u64>()
-                                    + u64::from(cost.generic)
+                                == cost.required.into_iter().map(u64::from).sum::<u64>()
+                                    + cost.generic
                     })
             })
             .expect("legal direct mana payment has a cost option");

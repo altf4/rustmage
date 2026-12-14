@@ -14938,20 +14938,20 @@ impl Card {
     pub(crate) fn spell_payments(
         self,
         pool: Mana,
-        total: impl Fn(ManaCost) -> ManaCost,
+        total: impl Fn(ManaCost) -> (Mana, u64),
         mut emit: impl FnMut(Mana),
     ) {
         if !self.has_hybrid_cost() {
             let (colored, generic) = self.cost();
-            let cost = total(ManaCost { colored, generic });
-            payments(pool, cost.colored, cost.generic, emit);
+            let (required, generic) = total(ManaCost { colored, generic });
+            payments(pool, required, generic, emit);
             return;
         }
         // Different hybrid assignments can consume the same pool allocation.
         // Emit each action once, without charging fixed-cost casts an allocation.
         let mut seen = Vec::new();
-        for cost in self.cost_options().map(total) {
-            payments(pool, cost.colored, cost.generic, |payment| {
+        for (required, generic) in self.cost_options().map(total) {
+            payments(pool, required, generic, |payment| {
                 if !seen.contains(&payment) {
                     seen.push(payment);
                     emit(payment);
@@ -15113,27 +15113,43 @@ impl<'de> Deserialize<'de> for Card {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(crate) fn payments(pool: Mana, colored: Mana, generic: u32, mut emit: impl FnMut(Mana)) {
+pub(crate) fn payments(pool: Mana, colored: Mana, generic: u64, mut emit: impl FnMut(Mana)) {
     if (0..6).any(|i| pool[i] < colored[i]) {
         return;
     }
-    fn visit(i: usize, left: u32, pool: Mana, mut paid: Mana, emit: &mut impl FnMut(Mana)) {
+    if generic == 0 {
+        emit(colored);
+        return;
+    }
+    fn visit(
+        i: usize,
+        left: u64,
+        pool: Mana,
+        later: [u64; 6],
+        mut paid: Mana,
+        emit: &mut impl FnMut(Mana),
+    ) {
         if i == 5 {
-            if pool[i] >= left {
-                paid[i] += left;
+            if u64::from(pool[i]) >= left {
+                paid[i] += left as u32;
                 emit(paid);
             }
             return;
         }
-        for n in 0..=pool[i].min(left) {
-            let old = paid[i];
-            paid[i] = old + n;
-            visit(i + 1, left - n, pool, paid, emit);
-            paid[i] = old;
+        let first = left.saturating_sub(later[i]);
+        let last = u64::from(pool[i]).min(left);
+        let old = paid[i];
+        for amount in first..=last {
+            paid[i] = old + amount as u32;
+            visit(i + 1, left - amount, pool, later, paid, emit);
         }
     }
     let remaining = std::array::from_fn(|i| pool[i] - colored[i]);
-    visit(0, generic, remaining, colored, &mut emit);
+    let mut later = [0; 6];
+    for i in (0..5).rev() {
+        later[i] = later[i + 1] + u64::from(remaining[i + 1]);
+    }
+    visit(0, generic, remaining, later, colored, &mut emit);
 }
 
 /// Predefined Role characteristics are rules data, independent of printed card names.
