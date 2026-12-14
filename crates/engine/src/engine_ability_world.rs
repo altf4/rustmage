@@ -1159,6 +1159,7 @@ pub(super) trait CharacteristicWorld {
                     f,
                     crate::cards::StaticAbilityFragment::ControlledPermanentsCannotBeSacrificed
                         | crate::cards::StaticAbilityFragment::ControlledTreasureTokensCannotBeSacrificed
+                        | crate::cards::StaticAbilityFragment::CantPayLifeOrSacrificeNonlandsForSpellsOrAbilities
                 ) || matches!(f, crate::cards::StaticAbilityFragment::KeywordGrant(_, grant)
                     if grant.keywords.contains(Keywords::CANT_BE_SACRIFICED))
             })
@@ -1219,6 +1220,12 @@ pub(super) trait CharacteristicWorld {
             printed || synthetic
         })
     }
+    /// Whether this permanent can pay a sacrifice cost of a spell or activation.
+    fn sacrifice_payment_prohibited(&self, id: CardId) -> bool {
+        self.sacrifice_prohibited(id)
+            || (self.kinds(id) & 2 == 0 && life_loss::nonland_sacrifice_cost_prohibited(self))
+    }
+
     /// CR 304.4 and 307.4 use the face and characteristics that would enter.
     /// A manifest or a modal land can therefore enter with a different face.
     fn battlefield_entry_prohibited(&self, id: CardId, entering_kinds: u16) -> bool {

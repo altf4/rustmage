@@ -538,7 +538,7 @@ impl Game {
                     Zone::Library,
                 ))
             && (!ability.cost.sacrifice
-                || !ability_world::CharacteristicWorld::sacrifice_prohibited(self, card))
+                || !ability_world::CharacteristicWorld::sacrifice_payment_prohibited(self, card))
             && if self.state.objects[card as usize]
                 .card
                 .grants_activation(index as u16)
@@ -767,7 +767,7 @@ impl Game {
         }
         for grant in ability_world::CharacteristicWorld::granted_mana(self, card) {
             if grant.sacrifice
-                && ability_world::CharacteristicWorld::sacrifice_prohibited(self, card)
+                && ability_world::CharacteristicWorld::sacrifice_payment_prohibited(self, card)
             {
                 continue;
             }
@@ -810,7 +810,7 @@ impl Game {
             let rules = grant.granting_card.activation(ability);
             if self.state.players[actor.index()].life < i128::from(rules.cost.life)
                 || (rules.cost.sacrifice
-                    && ability_world::CharacteristicWorld::sacrifice_prohibited(self, card))
+                    && ability_world::CharacteristicWorld::sacrifice_payment_prohibited(self, card))
             {
                 continue;
             }
@@ -983,6 +983,9 @@ impl Game {
                             self,
                             ability,
                             ActivationCostRoute::Printed,
+                            ability_world::CharacteristicWorld::mana_activation_life_increase(
+                                self, card,
+                            ),
                         )
                         || mana_loyalty_placement_prohibited(self, self.object_ref(card), ability)
                         || printed_counter_placement_prohibited(
@@ -1373,7 +1376,10 @@ impl Game {
         let source = item.source.expect("activated ability has an object source");
         let cost: ActivationCost = definition.cost;
         debug_assert!(life_loss::activation_payment_allowed(
-            self, definition, route
+            self,
+            definition,
+            route,
+            item.mana_activation_life_increase,
         ));
         self.record_cast_mana_activation(item, payment, &counter_payment);
         let spent = self.spend_mana_for(item.controller, payment, self.purpose_for_item(item));

@@ -514,6 +514,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreatureEntryTappedAttacking
                             | crate::cards::StaticAbilityFragment::GrantChosenLinkedCreatureAbilities
                             | crate::cards::StaticAbilityFragment::ControlledLandColorlessTapManaBonus
+                            | crate::cards::StaticAbilityFragment::ControlledPermanentColorlessTapManaBonus
                             | crate::cards::StaticAbilityFragment::ControlledArtifactTokenTapManaBonus
                             | crate::cards::StaticAbilityFragment::AttachmentManaBonus(_)
                             | crate::cards::StaticAbilityFragment::BasicLandTapManaBonus(_)
@@ -694,6 +695,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::RetainManaColor(_)
                             | crate::cards::StaticAbilityFragment::CantGainLife
                             | crate::cards::StaticAbilityFragment::CantPayLifeForSpellsOrNonmanaAbilities
+                            | crate::cards::StaticAbilityFragment::CantPayLifeOrSacrificeNonlandsForSpellsOrAbilities
                             | crate::cards::StaticAbilityFragment::OpponentsCantGainLife
                             | crate::cards::StaticAbilityFragment::EnchantedPlayerCantGainLife
                             | crate::cards::StaticAbilityFragment::LookAtOpponentFaceDownCreatures

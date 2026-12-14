@@ -116,6 +116,14 @@ pub(super) fn named_graveyard_exile_candidate<W: ability_world::CharacteristicWo
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum CandidatePurpose {
+    Announcement,
+    FundingPreview,
+    Resolution,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn counter_cost_bearer<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     actor: Player,
@@ -300,6 +308,22 @@ impl Game {
         let selected = a.additional_group.as_deref().map_or(&[][..], Vec::as_slice);
         materials.accepts(selected.len()) && self.cast_cost_group_fundable(selected, true)
     }
+    pub(super) fn resolution_payment_candidate(
+        &self,
+        spec: AdditionalCost,
+        actor: Player,
+        source: ObjectRef,
+        object: ObjectRef,
+    ) -> bool {
+        self.additional_candidate_in_world(
+            self,
+            spec,
+            actor,
+            source,
+            object,
+            CandidatePurpose::Resolution,
+        )
+    }
     pub(super) fn additional_candidate(
         &self,
         spec: AdditionalCost,
@@ -307,7 +331,14 @@ impl Game {
         source: ObjectRef,
         object: ObjectRef,
     ) -> bool {
-        self.additional_candidate_in_world(self, spec, actor, source, object, false)
+        self.additional_candidate_in_world(
+            self,
+            spec,
+            actor,
+            source,
+            object,
+            CandidatePurpose::Announcement,
+        )
     }
     /// A mana ability may remove a current graveyard-exile prohibition before
     /// this nonmana cost is actually paid. Funding proves that continuation.
@@ -318,7 +349,14 @@ impl Game {
         source: ObjectRef,
         object: ObjectRef,
     ) -> bool {
-        self.additional_candidate_in_world(self, spec, actor, source, object, true)
+        self.additional_candidate_in_world(
+            self,
+            spec,
+            actor,
+            source,
+            object,
+            CandidatePurpose::FundingPreview,
+        )
     }
     pub(super) fn additional_candidate_in_world<W: ability_world::CharacteristicWorld + ?Sized>(
         &self,
@@ -327,7 +365,7 @@ impl Game {
         actor: Player,
         source: ObjectRef,
         object: ObjectRef,
-        projected: bool,
+        purpose: CandidatePurpose,
     ) -> bool {
         if object.card as usize >= self.state.objects.len()
             || matches!(spec.kind, EffectChoiceKind::DiscardOneMatchingOr { .. })
@@ -361,7 +399,7 @@ impl Game {
         if spec.kind.is_attached_sacrifice() && o.attached_to != Some(source) {
             return false;
         }
-        if !projected
+        if purpose != CandidatePurpose::FundingPreview
             && matches!(
                 spec.kind.payment_kind(),
                 EffectChoiceKind::ExileControlledOrGraveyard
@@ -383,7 +421,7 @@ impl Game {
         {
             return false;
         }
-        if !projected
+        if purpose != CandidatePurpose::FundingPreview
             && matches!(spec.kind.payment_kind(), EffectChoiceKind::BlightCost(n) if n > 0)
             && replacements::counters_prohibited(world, object)
         {
@@ -403,15 +441,12 @@ impl Game {
         {
             return false;
         }
-        if matches!(
-            spec.kind.payment_kind(),
-            EffectChoiceKind::Sacrifice
-                | EffectChoiceKind::SacrificeRange { .. }
-                | EffectChoiceKind::SacrificeDifferentNames(_)
-                | EffectChoiceKind::SacrificePermanents(_)
-                | EffectChoiceKind::SacrificeAttachedEquipment
-                | EffectChoiceKind::SacrificeAttachedPermanent
-        ) && world.sacrifice_prohibited(object.card)
+        if spec.kind.sacrifices_permanent_as_cost()
+            && if purpose == CandidatePurpose::Resolution {
+                world.sacrifice_prohibited(object.card)
+            } else {
+                world.sacrifice_payment_prohibited(object.card)
+            }
         {
             return false;
         }
@@ -1770,7 +1805,7 @@ impl Game {
         {
             debug_assert!(life_loss::cost_payment_allowed(
                 self,
-                life_loss::item_cost_is_restricted(&a.item),
+                life_loss::CostKind::item(&a.item),
                 i128::from(amount),
             ));
             self.pay_life(a.item.controller, i128::from(amount));

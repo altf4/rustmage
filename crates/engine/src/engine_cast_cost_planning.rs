@@ -50,7 +50,7 @@ enum CostWeight {
 #[derive(Clone)]
 pub(super) struct CostContext {
     actor: Player,
-    restrict_life_payment: bool,
+    life_cost_kind: life_loss::CostKind,
     source: ObjectRef,
     source_tap_reserved: bool,
     source_counter_reservation: Counters,
@@ -151,7 +151,7 @@ impl CostContext {
             teammates: c.teammates.clone(),
             teamwork_exact: false,
             actor: a.item.controller,
-            restrict_life_payment: life_loss::item_cost_is_restricted(&a.item),
+            life_cost_kind: life_loss::CostKind::item(&a.item),
             mana: a
                 .convoke
                 .as_ref()
@@ -675,6 +675,7 @@ impl FundingState<'_> {
                                 | ControlledLandTapManaBonus(_)
                                 | ControlledCreatureTapManaBonus(_)
                                 | ControlledLandColorlessTapManaBonus
+                                | ControlledPermanentColorlessTapManaBonus
                                 | ControlledArtifactTokenTapManaBonus => false,
                                 // This replacement changes only damage amounts;
                                 // pure tap/AddMana payments never deal damage.
@@ -931,15 +932,8 @@ impl FundingState<'_> {
             return false;
         }
         (!craft || !CharacteristicWorld::graveyard_exile_prohibited(self, r.card))
-            && (!matches!(
-                spec.kind.payment_kind(),
-                EffectChoiceKind::Sacrifice
-                    | EffectChoiceKind::SacrificeRange { .. }
-                    | EffectChoiceKind::SacrificeDifferentNames(_)
-                    | EffectChoiceKind::SacrificePermanents(_)
-                    | EffectChoiceKind::SacrificeAttachedEquipment
-                    | EffectChoiceKind::SacrificeAttachedPermanent
-            ) || !self.sacrifice_prohibited(r.card))
+            && (!spec.kind.sacrifices_permanent_as_cost()
+                || !self.sacrifice_payment_prohibited(r.card))
             && (spec.kind.payment_kind() != EffectChoiceKind::ReturnUnblockedAttacker
                 || (self.game.ninjutsu_attacker(self.actor, r) && self.attacking(r.card)))
             && self.reference(r.card) == r
@@ -1589,7 +1583,7 @@ impl FundingState<'_> {
                     if (amount == 0 || self.life >= i128::from(amount))
                         && life_loss::cost_payment_allowed(
                             self,
-                            c.restrict_life_payment,
+                            c.life_cost_kind,
                             i128::from(amount),
                         )
                         && self.visit_life_payment(
@@ -1632,6 +1626,7 @@ impl FundingState<'_> {
                             || o.controller != c.actor
                             || CharacteristicWorld::kinds(self, resource.id) & 1 == 0
                             || self.power(resource.id) < row.minimum_power()
+                            || self.sacrifice_payment_prohibited(resource.id)
                         {
                             continue;
                         }
@@ -2268,7 +2263,7 @@ impl FundingState<'_> {
                             c.actor,
                             c.source,
                             world.reference(resource.id),
-                            true,
+                            additional_costs::CandidatePurpose::FundingPreview,
                         )
                 })
                 .take(amount)
@@ -2296,7 +2291,7 @@ impl FundingState<'_> {
         if let Some(life) = spec.kind.additional_life_payment() {
             if !c.exact
                 && (life == 0 || self.life >= i128::from(life))
-                && life_loss::cost_payment_allowed(self, c.restrict_life_payment, i128::from(life))
+                && life_loss::cost_payment_allowed(self, c.life_cost_kind, i128::from(life))
                 && self.visit_life_payment(self.actor, i128::from(life), &[], &mut |next| {
                     next.complete_cost_rows(later, remaining)
                 })
@@ -2767,7 +2762,7 @@ impl Game {
             tap_payment_used: 0,
             mana_closed,
             actor: goal.actor,
-            restrict_life_payment: goal.nonmana_activation(),
+            life_cost_kind: goal.activation_life_cost_kind(),
             source: *source,
             source_tap_reserved: goal.reserves_source_tap(*source),
             source_counter_reservation: Counters::default(),
@@ -3180,8 +3175,7 @@ impl Game {
                 teammates: Vec::new(),
                 teamwork_exact: false,
                 actor: goal.actor,
-                restrict_life_payment: matches!(purpose, mana_lots::Purpose::Spell(_))
-                    || goal.nonmana_activation(),
+                life_cost_kind: goal.life_cost_kind(purpose),
                 mana: None,
                 source_tap_reserved: false,
                 source_counter_reservation: Counters::default(),
@@ -3405,7 +3399,7 @@ impl Game {
                         .map_or_else(Vec::new, |c| c.teammates.clone()),
                     teamwork_exact: false,
                     actor: goal.actor,
-                    restrict_life_payment: true,
+                    life_cost_kind: life_loss::CostKind::SpellOrNonmanaActivation,
                     mana: (extra.contains(&CastCostClause::Mana)
                         || additional.is_some_and(|s| {
                             matches!(
@@ -3489,8 +3483,7 @@ impl Game {
             tap_payment_used: 0,
             mana_closed,
             actor: goal.actor,
-            restrict_life_payment: goal.nonmana_activation()
-                || matches!(purpose, mana_lots::Purpose::Spell(_)),
+            life_cost_kind: goal.life_cost_kind(purpose),
             source,
             source_tap_reserved: goal.reserves_source_tap(source),
             source_counter_reservation: Counters::default(),

@@ -10,6 +10,7 @@ pub(super) fn is_tap_mana_trigger(fragment: &StaticAbilityFragment) -> bool {
         StaticAbilityFragment::ControlledLandTapManaBonus(_)
             | StaticAbilityFragment::ControlledCreatureTapManaBonus(_)
             | StaticAbilityFragment::ControlledLandColorlessTapManaBonus
+            | StaticAbilityFragment::ControlledPermanentColorlessTapManaBonus
             | StaticAbilityFragment::ControlledArtifactTokenTapManaBonus
             | StaticAbilityFragment::AttachmentManaBonus(_)
             | StaticAbilityFragment::BasicLandTapManaBonus(_)
@@ -117,9 +118,6 @@ impl ManaTapBonus {
             kinds & 16 != 0 && object.is_token()
         });
         let creature = kinds.map_or(self.creature_at_tap, |kinds| kinds & 1 != 0);
-        if land_kind.is_none() && !artifact_token && !creature {
-            return receipt;
-        }
         let query = characteristic_query::CharacteristicQuery::in_world(world);
         for &source in world.static_sources() {
             let provider = world.object(source);
@@ -178,6 +176,11 @@ impl ManaTapBonus {
                     }
                     StaticAbilityFragment::ControlledLandColorlessTapManaBonus
                         if provider.controller == actor && land_kind.is_some() =>
+                    {
+                        (None, 0, 1u32)
+                    }
+                    StaticAbilityFragment::ControlledPermanentColorlessTapManaBonus
+                        if provider.controller == actor =>
                     {
                         (None, 0, 1u32)
                     }

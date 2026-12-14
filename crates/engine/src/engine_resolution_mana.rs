@@ -919,8 +919,15 @@ impl Game {
             .enumerate()
             .filter_map(|(id, _)| {
                 let object = world.reference(id as CardId);
-                self.additional_candidate_in_world(world, required, payer, source, object, false)
-                    .then_some(object)
+                self.additional_candidate_in_world(
+                    world,
+                    required,
+                    payer,
+                    source,
+                    object,
+                    additional_costs::CandidatePurpose::Resolution,
+                )
+                .then_some(object)
             })
             .collect()
     }

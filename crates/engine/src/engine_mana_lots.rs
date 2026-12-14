@@ -31,6 +31,7 @@ pub enum ManaRestrictionView {
     ExceptNonArtifactSpells,
     SubtypeSpellOrActivation(&'static str),
     SubtypeSpellOrBattlefieldActivation(&'static str),
+    AnySubtypeSpellOrBattlefieldActivation(&'static [&'static str]),
     InstantSorcery,
     InstantSorceryOrKickedSpell,
     KickedSpell,
@@ -289,6 +290,9 @@ impl Quality {
                 ManaRestriction::SubtypeSpellOrBattlefieldActivation(subtype) => {
                     ManaRestrictionView::SubtypeSpellOrBattlefieldActivation(subtype)
                 }
+                ManaRestriction::AnySubtypeSpellOrBattlefieldActivation(subtypes) => {
+                    ManaRestrictionView::AnySubtypeSpellOrBattlefieldActivation(subtypes)
+                }
                 ManaRestriction::InstantSorcery => ManaRestrictionView::InstantSorcery,
                 ManaRestriction::InstantSorceryOrClassLevel => {
                     ManaRestrictionView::InstantSorceryOrClassLevel
@@ -473,6 +477,14 @@ impl Quality {
                 Purpose::Activation(facts) => facts.on_battlefield && facts.has_subtype(subtype),
                 _ => false,
             },
+            ManaRestrictionView::AnySubtypeSpellOrBattlefieldActivation(subtypes) => {
+                let facts = match purpose {
+                    Purpose::Spell(facts) => facts,
+                    Purpose::Activation(facts) if facts.on_battlefield => facts,
+                    _ => return false,
+                };
+                subtypes.iter().any(|subtype| facts.has_subtype(subtype))
+            }
             ManaRestrictionView::ForetellOrInstantSorcery => {
                 matches!(purpose, Purpose::Foretell)
                     || matches!(purpose, Purpose::Spell(spell) if spell.kinds & (4 | 8) != 0)

@@ -790,7 +790,7 @@ impl Game {
                 return false;
             }
             return !choice.selected[player.index()].contains(&object)
-                && self.additional_candidate(
+                && self.resolution_payment_candidate(
                     AdditionalCost {
                         kind: choice.kind,
                         filter: choice.filter,
@@ -1027,7 +1027,7 @@ impl Game {
                         EffectChoiceKind::DiscardOneMatchingOr { filter, .. } => {
                             self.card_search_filter_matches(filter, player, object.card)
                         }
-                        _ => self.additional_candidate(
+                        _ => self.resolution_payment_candidate(
                             AdditionalCost {
                                 kind: choice.kind,
                                 filter: choice.filter,
@@ -4628,7 +4628,9 @@ impl Game {
         let sacrifices: Vec<_> = choice.selected[player.index()]
             .iter()
             .copied()
-            .filter(|&object| self.additional_candidate(spec, player, choice.source, object))
+            .filter(|&object| {
+                self.resolution_payment_candidate(spec, player, choice.source, object)
+            })
             .map(|object| (player, object.card))
             .collect();
         if !sacrifices.is_empty() {

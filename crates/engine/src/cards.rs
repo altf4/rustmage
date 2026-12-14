@@ -1342,6 +1342,8 @@ pub enum ManaRestriction {
     SubtypeSpellOrActivation(&'static str),
     /// Cast a spell of this subtype or activate an ability of a permanent of this subtype.
     SubtypeSpellOrBattlefieldActivation(&'static str),
+    /// A spell, or an activation from the battlefield, with any of these subtypes.
+    AnySubtypeSpellOrBattlefieldActivation(&'static [&'static str]),
     InstantSorcery,
     /// Cast an instant, sorcery, or spell with at least one declared kicker cost.
     InstantSorceryOrKickedSpell,
@@ -2815,6 +2817,18 @@ impl EffectChoiceKind {
             _ => None,
         }
     }
+    pub(crate) fn sacrifices_permanent_as_cost(self) -> bool {
+        matches!(
+            self.payment_kind(),
+            Self::Sacrifice
+                | Self::SacrificeRange { .. }
+                | Self::SacrificeDifferentNames(_)
+                | Self::SacrificePermanents(_)
+                | Self::SacrificeAttachedEquipment
+                | Self::SacrificeAttachedPermanent
+        )
+    }
+
     pub(crate) fn payment_kind(self) -> Self {
         match self {
             Self::BlightXCost => Self::BlightCost(0),
@@ -14161,6 +14175,7 @@ impl Card {
                         F::ControlledLandTapManaBonus(_)
                             | F::ControlledCreatureTapManaBonus(_)
                             | F::ControlledLandColorlessTapManaBonus
+                            | F::ControlledPermanentColorlessTapManaBonus
                             | F::ControlledArtifactTokenTapManaBonus
                             | F::AttachmentManaBonus(_)
                             | F::BasicLandTapManaBonus(_)

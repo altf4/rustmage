@@ -209,6 +209,8 @@ pub enum StaticAbilityFragment {
     ControlledCreatureTapManaBonus(Mana),
     /// Add one {C} when a controlled land's tap ability produces {C}.
     ControlledLandColorlessTapManaBonus,
+    /// Add one {C} when a controlled permanent is tapped for mana and produces {C}.
+    ControlledPermanentColorlessTapManaBonus,
     /// Add one mana of a type actually produced by a controlled artifact token tapped for mana.
     ControlledArtifactTokenTapManaBonus,
     AttachedChosenColor,
@@ -778,6 +780,8 @@ pub enum StaticAbilityFragment {
     FirstCoinFlipsHeads,
     CantGainLife,
     CantPayLifeForSpellsOrNonmanaAbilities,
+    /// No player may pay life or sacrifice nonland permanents to cast spells or activate abilities.
+    CantPayLifeOrSacrificeNonlandsForSpellsOrAbilities,
     OpponentsCantGainLife,
     EnchantedPlayerCantGainLife,
     DamageCantBePrevented,
