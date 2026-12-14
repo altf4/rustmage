@@ -41,19 +41,31 @@ pub(super) fn trigger_templates(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ObjectView {
-    pub(super) fn trigger_link_cohort(&self, index: usize) -> Option<u64> {
+    /// Decode a dispatch slot to the definition, original ability and donor cohort.
+    pub(super) fn trigger_template_identity(
+        &self,
+        index: usize,
+    ) -> Option<(Card, u16, Option<u64>)> {
         if let Some(slot) = index.checked_sub(COPIED_TRIGGER_INDEX) {
-            self.copied_triggers
-                .as_ref()?
-                .templates()
-                .get(slot)
-                .map(|template| template.cohort)
-        } else if index >= ACQUIRED_TRIGGER_INDEX {
-            self.acquired_triggers.as_ref().map(|grant| grant.cohort)
+            let template = self.copied_triggers.as_ref()?.templates().get(slot)?;
+            Some((template.definition, template.ability, Some(template.cohort)))
+        } else if let Some(slot) = index.checked_sub(ACQUIRED_TRIGGER_INDEX) {
+            let grant = self.acquired_triggers.as_ref()?;
+            Some((
+                grant.definition,
+                u16::try_from(slot).ok()?,
+                Some(grant.cohort),
+            ))
         } else {
-            None
+            Some((self.card, u16::try_from(index).ok()?, None))
         }
     }
+
+    pub(super) fn trigger_link_cohort(&self, index: usize) -> Option<u64> {
+        self.trigger_template_identity(index)
+            .and_then(|(_, _, cohort)| cohort)
+    }
+
     pub(super) fn trigger_templates(
         &self,
     ) -> impl Iterator<Item = (usize, &'static TriggeredAbility)> + use<> {

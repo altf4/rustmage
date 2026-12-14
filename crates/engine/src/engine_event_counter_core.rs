@@ -853,10 +853,10 @@ impl Game {
                 {
                     continue;
                 }
-                let first_acquired = granted_abilities::ACQUIRED_TRIGGER_INDEX;
-                let cohort = (index >= first_acquired)
-                    .then(|| source.acquired_triggers.as_ref().unwrap().cohort);
-                let slot = u16::try_from(index % first_acquired).expect("trigger slot");
+                let Some((definition, slot, cohort)) = source.trigger_template_identity(index)
+                else {
+                    continue;
+                };
                 let matches = |item: &SpellView| {
                     !item.is_copy
                         && item.source_ability_origin == origin
@@ -865,6 +865,11 @@ impl Game {
                             identity.object == source.reference && identity.card == source.card
                         })
                         && item.kind == (StackKind::TriggeredAbility { ability: slot })
+                        && item.trigger_definition() == definition
+                        && item
+                            .attachment_trigger
+                            .as_ref()
+                            .is_none_or(|grant| !grant.granted)
                 };
                 if !self.state_ability_pending(matches) {
                     self.queue_trigger(&source, index);

@@ -2214,70 +2214,40 @@ impl Game {
         index: usize,
         event: Option<Box<AttachmentTriggerView>>,
     ) -> bool {
-        use granted_abilities::{ACQUIRED_TRIGGER_INDEX, COPIED_TRIGGER_INDEX};
-        let copied = index.checked_sub(COPIED_TRIGGER_INDEX).and_then(|slot| {
-            source
-                .copied_triggers
-                .as_ref()?
-                .templates()
-                .get(slot)
-                .copied()
-        });
-        let (index, acquired) = if let Some(template) = copied {
-            (usize::from(template.ability), None)
-        } else if index >= ACQUIRED_TRIGGER_INDEX {
-            let Some(acquired) = source.acquired_triggers.as_deref() else {
-                return false;
-            };
-            (index - ACQUIRED_TRIGGER_INDEX, Some(acquired))
-        } else {
-            (index, None)
+        let copied = index >= granted_abilities::COPIED_TRIGGER_INDEX;
+        let Some((mut definition, ability, acquired_link_cohort)) =
+            source.trigger_template_identity(index)
+        else {
+            return false;
         };
-        if let Some(grant) = event.as_ref().filter(|grant| grant.granted) {
-            if acquired.is_some()
-                || copied.is_some()
-                || !source.grant_available(
-                    grant.grantor,
-                    grant.granting_card,
-                    u16::try_from(index).expect("ability index"),
-                    None,
-                )
+        let index = usize::from(ability);
+        let from_donor = acquired_link_cohort.is_some();
+        let grant_context = event.as_deref().filter(|grant| grant.granted);
+        if let Some(grant) = grant_context {
+            if from_donor
+                || !source.grant_available(grant.grantor, grant.granting_card, ability, None)
             {
                 return false;
             }
+            definition = grant.granting_card;
         } else if !source.printed_abilities_available() {
             return false;
         }
-        let definition = acquired.map_or_else(
-            || {
-                event
-                    .as_ref()
-                    .filter(|event| event.granted)
-                    .map_or(source.card, |event| event.granting_card)
-            },
-            |grant| grant.definition,
-        );
-        let definition = copied.map_or(definition, |template| template.definition);
-        let acquired_link_cohort = copied
-            .map(|template| template.cohort)
-            .or_else(|| acquired.map(|grant| grant.cohort));
-        if matches!(
-            definition.triggers()[index].condition,
-            TriggerCondition::CopiedTemplate(_)
-        ) && copied.is_none()
-        {
+        let Some(trigger) = definition.triggers().get(index) else {
+            return false;
+        };
+        let condition = trigger.condition;
+        if matches!(condition, TriggerCondition::CopiedTemplate(_)) && !copied {
             return false;
         }
         let ability_origin = Self::trigger_link_origin(source, event.as_deref());
-        if acquired.is_none()
-            && copied.is_none()
-            && event.as_ref().is_none_or(|grant| !grant.granted)
+        if !from_donor
+            && grant_context.is_none()
             && (!entry_modes::trigger_available(source, definition, index)
                 || !rooms::printed_trigger_available(source, definition, index))
         {
             return false;
         }
-        let condition = definition.triggers()[index].condition;
         if matches!(
             condition.event(),
             TriggerCondition::AtStepWithLinkedExile { .. }
@@ -2326,7 +2296,6 @@ impl Game {
         if !origin_matches {
             return false;
         }
-        let grant_context = event.as_deref().filter(|grant| grant.granted);
         if condition.is_granted() {
             if grant_context.is_none() {
                 return false;
@@ -2470,9 +2439,7 @@ impl Game {
             backup: (condition.event() == TriggerCondition::Backup).then(|| {
                 Box::new(backup::BackupSnapshot::new(
                     source,
-                    acquired.is_none()
-                        && copied.is_none()
-                        && event.as_ref().is_none_or(|grant| !grant.granted),
+                    !from_donor && grant_context.is_none(),
                 ))
             }),
             mana_copy_sources: None,
@@ -2489,8 +2456,7 @@ impl Game {
             modal_choice_limit: modal_x.map(|limit| u8::try_from(limit).unwrap_or(u8::MAX)),
             reflexive_target_limit: None,
             attachment_trigger: event,
-            acquired_trigger_definition: (acquired.is_some() || copied.is_some())
-                .then_some(definition),
+            acquired_trigger_definition: from_donor.then_some(definition),
             cast: None,
             id,
             kind: StackKind::TriggeredAbility {

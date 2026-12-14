@@ -181,6 +181,131 @@ fn mazemind_tome_pays_pages_for_scry_and_draw_and_only_gains_life_if_it_exiles_i
 }
 
 #[test]
+fn vecna_latches_mazemind_tomes_original_state_trigger_and_requeues_it_in_cleanup() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let book = put(
+        &mut game,
+        player,
+        "The Book of Vile Darkness",
+        Zone::Battlefield,
+    );
+    let tome = put(&mut game, player, "Mazemind Tome", Zone::Battlefield);
+    let tome_definition = game.object_view(tome).card;
+    let eye = put(&mut game, player, "Eye of Vecna", Zone::Battlefield);
+    let opposing_eye = put(&mut game, opponent, "Eye of Vecna", Zone::Battlefield);
+    let hand = put(&mut game, player, "Hand of Vecna", Zone::Battlefield);
+    let polymorph = put(&mut game, player, "True Polymorph", Zone::Hand);
+    announce(
+        &mut game,
+        polymorph,
+        &[Target::Card(tome), Target::Card(opposing_eye)],
+    );
+    pass_pair(&mut game);
+    let transformed = game.object_ref(tome);
+    act(
+        &mut game,
+        Action::KeepLegend {
+            object: transformed,
+        },
+    );
+    assert_eq!(game.object_view(tome).name, "Eye of Vecna");
+    assert_eq!(game.object_view(eye).zone, Zone::Graveyard);
+
+    announce_activation(&mut game, book, 0);
+    if game.legal_actions().contains(&Action::BeginOrderedCosts) {
+        act(&mut game, Action::BeginOrderedCosts);
+    }
+    if matches!(game.state.pending, Pending::CastCosts { .. }) {
+        let costs = game.observe(player).cast_costs.unwrap();
+        let clause = costs
+            .clauses
+            .iter()
+            .position(|row| row.clause == CastCostClause::Additional)
+            .unwrap() as u16;
+        act(&mut game, Action::ChooseCastCost { clause });
+    }
+    for id in [tome, hand] {
+        let object = game.object_ref(id);
+        act(&mut game, Action::ChooseAdditionalCost { object });
+    }
+    while game.state.announcing.is_some() {
+        choose(&mut game, |action| {
+            matches!(
+                action,
+                Action::ChooseCastCost { .. } | Action::PayCosts { .. }
+            )
+        });
+    }
+    settle(&mut game);
+    for paid in [book, tome, hand] {
+        assert_eq!(game.object_view(paid).zone, Zone::Exile);
+    }
+    assert_eq!(game.object_view(tome).card, tome_definition);
+    assert!(game.on_battlefield(opposing_eye));
+    let vecna = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .find(|view| view.zone == Zone::Battlefield && view.is_token() && view.name == "Vecna")
+        .unwrap();
+    assert!(vecna.acquired_triggers.is_none());
+    let (slot, template) = vecna
+        .copied_triggers
+        .as_ref()
+        .unwrap()
+        .templates()
+        .iter()
+        .enumerate()
+        .find(|(_, template)| template.definition == tome_definition)
+        .unwrap();
+    assert_eq!(template.ability, 0);
+    assert_ne!(slot, usize::from(template.ability));
+
+    game.add_counter(vecna.id, CounterKind::Page, 3);
+    game.prepare_triggers();
+    assert!(game.state.stack.is_empty());
+    game.add_counter(vecna.id, CounterKind::Page, 1);
+    game.prepare_triggers();
+    let current_trigger = |game: &Game| {
+        let [trigger] = game.state.stack.as_slice() else {
+            panic!("expected one original copied state trigger");
+        };
+        assert!(!trigger.is_copy);
+        assert_eq!(
+            trigger.source_identity(),
+            Some((vecna.reference, vecna.card))
+        );
+        assert_eq!(
+            trigger.kind,
+            StackKind::TriggeredAbility {
+                ability: template.ability
+            }
+        );
+        assert_eq!(trigger.acquired_trigger_definition, Some(tome_definition));
+        assert_eq!(trigger.acquired_link_cohort, Some(template.cohort));
+        trigger.id
+    };
+    let original = current_trigger(&game);
+    game.prepare_triggers();
+    assert_eq!(current_trigger(&game), original);
+
+    let turn = game.state.turn;
+    let life = game.state.players[player.index()].life;
+    let end = put(&mut game, player, "Discontinuity", Zone::Hand);
+    cast(&mut game, end, None);
+    pass_pair(&mut game);
+    assert_eq!(game.state.step, Step::Cleanup);
+    assert_eq!(game.state.turn, turn);
+    assert_eq!(game.object_view(end).zone, Zone::Exile);
+    assert_ne!(current_trigger(&game), original);
+    settle(&mut game);
+    assert_eq!(game.object_view(vecna.id).zone, Zone::Outside);
+    assert_eq!(game.state.players[player.index()].life, life + 4);
+}
+
+#[test]
 fn solemn_simulacrum_can_find_a_tapped_basic_and_independently_choose_its_death_draw() {
     let player = Player::P0;
     for found in [false, true] {
