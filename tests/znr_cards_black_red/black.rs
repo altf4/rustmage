@@ -244,6 +244,7 @@ fn coveted_prize_can_cast_the_tutored_spell_only_with_four_distinct_roles() {
         add_party(&mut g, full);
         let prize = put(&mut g, P, "Coveted Prize", Zone::Hand);
         let giant = put(&mut g, P, "Hill Giant", Zone::Library);
+        let other = put(&mut g, P, "Grizzly Bears", Zone::Hand);
         let too_large = put(&mut g, P, "Gigantosaurus", Zone::Hand);
         g.state.players[P.index()].mana = [0, 0, 1, 0, 0, u32::from(!full)];
         cast(&mut g, prize, None);
@@ -257,13 +258,26 @@ fn coveted_prize_can_cast_the_tutored_spell_only_with_four_distinct_roles() {
             face: CastFace::Normal,
         };
         let free = offer(&g, giant);
+        let other_offer = offer(&g, other);
         assert_eq!(g.legal_actions().contains(&free), full);
+        assert_eq!(g.legal_actions().contains(&other_offer), full);
         assert!(!g.legal_actions().contains(&offer(&g, too_large)));
         if full {
+            let mut decline = g.clone();
+            act(&mut decline, Action::FinishResolutionCasts);
+            settle(&mut decline);
+            assert_eq!(zone(&decline, giant), Zone::Hand);
             act(&mut g, free);
             if matches!(g.state.pending, Pending::PayCosts { .. }) {
                 pay(&mut g);
             }
+            let receipt = g.state.stack.last().unwrap().cast.unwrap();
+            assert_eq!(
+                (receipt.method, receipt.payment),
+                (CastMethod::Free, [0; 6])
+            );
+            reject(&mut g, other_offer);
+            act(&mut g, Action::FinishResolutionCasts);
         }
         settle(&mut g);
         assert_eq!(

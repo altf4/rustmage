@@ -173,8 +173,8 @@ fn predation_reveals_the_opponents_hand_and_only_accepts_mana_value_three_or_mor
     let valid = put(&mut g, Q, "Mistwalker", Zone::Hand);
     cast(&mut g, front, Some(Target::Player(Q)));
     pass_pair(&mut g);
-    let choose_card = |g: &Game, card| Action::ChooseHandCard {
-        object: Some(g.object_ref(card)),
+    let choose_card = |g: &Game, card| Action::ChooseRevealedDiscard {
+        object: g.object_ref(card),
     };
     let bad = choose_card(&g, low);
     reject(&mut g, bad);
