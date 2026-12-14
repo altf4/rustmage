@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::engine::*;
 
 fn mana_action(game: &Game, card: CardId, color: usize) -> Action {
     let mut expected = [0; 6];
