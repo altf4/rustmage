@@ -10970,6 +10970,8 @@ pub enum SpellReductionAmount {
         minimum: u32,
     },
     Fixed(u32),
+    /// Apply a printed reduction to matching mana first, then generic mana.
+    Mana(ManaCost),
     Attackers {
         factor: u16,
     },
