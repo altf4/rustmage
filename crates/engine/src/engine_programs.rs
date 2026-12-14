@@ -16862,6 +16862,16 @@ impl Game {
                             amount,
                         });
                 }
+                Instruction::DiscardEachOrOpponentLosesLife(amount) => {
+                    let resolution = self.state.resolving.as_mut().unwrap();
+                    resolution.discards = [1; 2];
+                    resolution.discard_after = Some(
+                        discard_events::DiscardAfter::LoseLifeForMissingOpponentDiscard {
+                            controller: item.controller,
+                            amount,
+                        },
+                    );
+                }
                 Instruction::DiscardRandom(set, amount)
                 | Instruction::DiscardRandomRememberKinds(set, amount) => {
                     let players: Vec<_> = self.program_players(set, &item).collect();

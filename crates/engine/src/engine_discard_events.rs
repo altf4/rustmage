@@ -19,6 +19,10 @@ pub(super) enum DiscardAfter {
         paid: [bool; 2],
         amount: u16,
     },
+    LoseLifeForMissingOpponentDiscard {
+        controller: Player,
+        amount: u16,
+    },
     DrawActual {
         players: [bool; 2],
         bonus: u16,
@@ -742,6 +746,12 @@ impl Game {
                         0
                     }
                 }));
+            }
+            Some(DiscardAfter::LoseLifeForMissingOpponentDiscard { controller, amount }) => {
+                let opponent = controller.other();
+                if counts[opponent.index()] == 0 {
+                    self.lose_life(opponent, i128::from(amount));
+                }
             }
             Some(DiscardAfter::ConniveCounters(object, amount, placed_by))
                 if self.on_battlefield(object.card) && self.object_ref(object.card) == object =>

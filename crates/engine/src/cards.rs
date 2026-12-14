@@ -8731,6 +8731,8 @@ pub enum Instruction {
         players: PlayerSet,
         amount: u16,
     },
+    /// Each player discards one card. Opponents unable to discard lose this much life.
+    DiscardEachOrOpponentLosesLife(u16),
     /// A private simultaneous discard. The controller draws for their own actual discards.
     DiscardThenDrawForOwnCount {
         players: PlayerSet,
