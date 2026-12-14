@@ -1635,6 +1635,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             for (fragment_index, fragment) in group.fragments.iter().enumerate() {
                 let slot = match *fragment {
                     StaticAbilityFragment::HarnessedTrigger(ability) if !attached => ability,
+                    StaticAbilityFragment::SourceConditionalDeathTrigger { ability, condition }
+                        if !attached
+                            && matches!(
+                                grant.granting_card.triggers()[usize::from(ability)]
+                                    .condition
+                                    .event(),
+                                TriggerCondition::CreatureDies { .. }
+                            )
+                            && self.world.value(condition, grant.grantor.card) != 0 =>
+                    {
+                        ability
+                    }
                     StaticAbilityFragment::AttachmentTrigger(ability) if attached => ability,
                     StaticAbilityFragment::AttachmentConditionalTrigger { ability, condition }
                         if attached && self.world.value(condition, grant.grantor.card) != 0 =>

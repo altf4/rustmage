@@ -369,6 +369,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureCombatDamageOpponentCohort
                     | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
                     | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
+                    | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
                     | TriggerCondition::ControlledNoncombatDamageMatchesCreatureToughness
                     | TriggerCondition::SourceDealtDamage
                     | TriggerCondition::SourceDealtDamageAtLeast(_)

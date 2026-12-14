@@ -522,11 +522,17 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             if world.reference(id) != source || world.value(condition, source.card) == 0 {
                 return None;
             }
-            let instance = match fragment {
-                StaticAbilityFragment::SourceConditionalDeathTrigger { .. } => {
-                    key(GrantedAbilityKind::ConditionalSelfDeathTemplate(ability))
-                }
-                _ => triggered(ability),
+            let instance = if matches!(
+                fragment,
+                StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
+            ) && provider.card.triggers()[usize::from(ability)]
+                .condition
+                .event()
+                == TriggerCondition::SelfDies
+            {
+                key(GrantedAbilityKind::ConditionalSelfDeathTemplate(ability))
+            } else {
+                triggered(ability)
             };
             return Some(LayerSixGrant {
                 recipient: id,

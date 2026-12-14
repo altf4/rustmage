@@ -8396,6 +8396,8 @@ pub enum Instruction {
         kind: CounterKind,
         amount: u32,
     },
+    /// Simultaneously place one on each current attacking creature with this counter.
+    PutCounterOnAttackersWithCounter(CounterKind),
     PutCountersThenScheduleEndStep {
         subject: Subject,
         kind: CounterKind,
@@ -11690,6 +11692,8 @@ pub enum TriggerCondition {
     /// One occurrence per player or Battle damaged by this attachment's creature.
     AttachedDealtCombatDamageToPlayerOrBattle,
     ControlledCreatureCombatDamageOwnTurn,
+    /// One event per controlled creature and exact planeswalker dealt combat damage.
+    ControlledCreatureCombatDamagesPlaneswalker,
     DamagedCreatureDies,
     /// Historical placement event: before < threshold <= after. Never a live recheck.
     CounterThresholdCrossed {

@@ -738,7 +738,7 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         ability: u16,
     },
-    /// Grant this source a dies trigger while its layer-six condition holds.
+    /// Grant this source a self-death or creature-death observer while its condition holds.
     SourceConditionalDeathTrigger {
         condition: StatValue,
         ability: u16,

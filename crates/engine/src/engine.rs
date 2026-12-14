@@ -3236,7 +3236,7 @@ pub struct CreatureCombatEventView {
     pub amount: u128,
 }
 
-/// Frozen actual damage to one exact creature; its recipient is not a target.
+/// Frozen actual damage to one exact permanent; its recipient is not a target.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct DamageReceivedView {
@@ -14737,6 +14737,7 @@ impl Game {
         self.controlled_spell_damage_triggers(events);
         self.controlled_spell_player_or_battle_damage_triggers(events);
         self.creature_toughness_damage_triggers(events);
+        self.controlled_creature_combat_damage_to_planeswalker_triggers(events);
         let (excess_recipients, excess_damage_controllers) = self.excess_damage_results(events);
         DamageResults {
             gains,

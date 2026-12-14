@@ -19,7 +19,7 @@ pub(super) struct DepartureObserver {
     source: ObjectView,
     chosen_creature: Option<ObjectRef>,
     blockers: Vec<ObjectRef>,
-    attached_death_grants: Vec<(usize, ObjectView, AttachmentTriggerView)>,
+    creature_death_grants: Vec<(usize, ObjectView, AttachmentTriggerView)>,
     greatest_opposing_power: Option<i128>,
 }
 
@@ -182,6 +182,7 @@ impl Game {
         departing: impl IntoIterator<Item = ObjectRef>,
     ) -> Option<Arc<DepartureObservers>> {
         let mut greatest_power = None;
+        let query = std::cell::OnceCell::new();
         let sources: Vec<_> = self
             .state
             .death_sources
@@ -236,7 +237,15 @@ impl Game {
                         a.condition.is_granted()
                             && matches!(a.condition.event(), TriggerCondition::CreatureDies { .. })
                     });
+                let observes_granted_creature_deaths = self.has_trigger(id, |ability| {
+                    ability.condition.is_granted()
+                        && matches!(
+                            ability.condition.event(),
+                            TriggerCondition::CreatureDies { .. }
+                        )
+                });
                 (has_attachment_grant
+                    || observes_granted_creature_deaths
                     || chosen_creature.is_some()
                     || observes_greatest_power
                     || self.has_trigger(id, |ability| {
@@ -264,7 +273,7 @@ impl Game {
                     } else {
                         Vec::new()
                     };
-                    let attached_death_grants = if has_attachment_grant {
+                    let mut creature_death_grants = if has_attachment_grant {
                         object
                             .card
                             .triggers()
@@ -289,12 +298,39 @@ impl Game {
                     } else {
                         Vec::new()
                     };
+                    if observes_granted_creature_deaths {
+                        let world = query.get_or_init(|| self.characteristic_query());
+                        let context = AttachmentTriggerView {
+                            grantor: source.reference,
+                            granting_card: source.card,
+                            recipient: source.reference,
+                            defender: None,
+                            static_origin: None,
+                            granted: true,
+                            origin: source.copied_grant_origin(),
+                        };
+                        creature_death_grants.extend(
+                            world
+                                .indexed_static_triggers(context, None)
+                                .into_iter()
+                                .filter_map(|grant| {
+                                    let slot = usize::from(grant.static_origin?.ability);
+                                    let condition = grant.granting_card.triggers()[slot].condition;
+                                    (condition.is_granted()
+                                        && matches!(
+                                            condition.event(),
+                                            TriggerCondition::CreatureDies { .. }
+                                        ))
+                                    .then(|| (slot, source.clone(), grant))
+                                }),
+                        );
+                    }
                     DepartureObserver {
                         source,
                         chosen_creature,
                         greatest_opposing_power,
                         blockers,
-                        attached_death_grants,
+                        creature_death_grants,
                     }
                 })
             })
@@ -370,7 +406,7 @@ impl Game {
         for observer in &sources.sources {
             let source = &observer.source;
             if event.is_creature_death() {
-                for (index, recipient, grant) in &observer.attached_death_grants {
+                for (index, recipient, grant) in &observer.creature_death_grants {
                     let ability = &grant.granting_card.triggers()[*index];
                     if ability
                         .condition

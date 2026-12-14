@@ -1528,6 +1528,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureCombatDamageOpponentCohort
                     | TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(_)
                     | TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(_)
+                    | TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker
                     | TriggerCondition::AttachedDealtCombatDamage
                     | TriggerCondition::AttachedDealtCombatDamageToPlayer
                     | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
@@ -19215,6 +19216,21 @@ impl Game {
                             replacements::ResumeMode::Program,
                         );
                     }
+                }
+                Instruction::PutCounterOnAttackersWithCounter(kind) => {
+                    let placements = self
+                        .state
+                        .attackers
+                        .iter()
+                        .map(|attack| attack.card)
+                        .filter(|&id| {
+                            self.on_battlefield(id)
+                                && self.is_creature(id)
+                                && self.counter_count(id, kind) > 0
+                        })
+                        .map(|id| (self.object_ref(id), Counters::of(kind, 1)))
+                        .collect();
+                    self.effect_counters(placements, replacements::ResumeMode::Program);
                 }
                 Instruction::PutCounters { .. }
                 | Instruction::PutCountersThenScheduleEndStep { .. }
