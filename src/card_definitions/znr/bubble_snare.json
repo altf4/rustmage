@@ -4,7 +4,7 @@
   "oracle_id": "be315fa6-afb5-4ab6-a143-7bbf37046d15",
   "facts_sha256": "c8e9522406a23af81f382a6a619d28fd477b9b9f21a8b75a7c5d0a42450ec28c",
   "physical_metadata_sha256": "2bb2a19dec9ff241d7dad0dce73721a279c4a87ec942a0284ac14c860966296f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BubbleSnare.java",
   "java_sha256": "34096aedbe172bab2f6c3172d87e125e531dd5fa0060305cc83fb31b3d42f49e",

@@ -4,7 +4,7 @@
   "oracle_id": "e0f0f290-c83f-4d97-9f5d-786c7136b0d1",
   "facts_sha256": "2fb6ebfd269a13b6f988736a19def962d44d2f5827f57c33c34f654529ae6583",
   "physical_metadata_sha256": "937a136a7f2515b42053ffcf345ae113375c70c13771ac492dc30ba531d5a32a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MaddeningCacophony.java",
   "java_sha256": "8263a05347726343b9e911ae55250cb385812bc87fa8f64eda841aa35bfcd1f3",

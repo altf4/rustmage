@@ -4,7 +4,7 @@
   "oracle_id": "7accdc91-3140-4096-a71f-0cee38d29e96",
   "facts_sha256": "104a1d700adbc3ee09335f9ce388966a92dc491576a6e01cad2ff74c12d4d345",
   "physical_metadata_sha256": "41de6d6070cd9686292457457e7e596970cc6d9272ec877b795ef862f0f0c617",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MasterOfWinds.java",
   "java_sha256": "26df2598fce7bd94d27ea26b8959891fd23205dda1235d2de9a0708c67c5638f",

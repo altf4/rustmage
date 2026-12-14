@@ -4,7 +4,7 @@
   "oracle_id": "c3006be3-a796-4238-95dd-1e8e47c063b5",
   "facts_sha256": "51c2706eda98d98648360fa0579406945e438ef7fe6295a71f21fc2ff821fabe",
   "physical_metadata_sha256": "a330e66731f9f13a612405d9e7dec2b9821756e298bab644bd24e851bc26cbe2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GlacialGrasp.java",
   "java_sha256": "b1f47adc7402024d3840fea5bbd93877091a392e244301769f03ec5fd5986254",

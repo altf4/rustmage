@@ -4,7 +4,7 @@
   "oracle_id": "b03de49d-246f-44e2-9487-9e4e43ec7be4",
   "facts_sha256": "6bc2044e57bfb84295f51eb044db096f885694b3394e7fa13e94c71387d639c2",
   "physical_metadata_sha256": "79aadb93a95bf9e21bdfd71e722505280f72f95015be97634a607eb75231c91d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BeyeenVeil.java",
   "java_sha256": "f997baeff4ba037622f8597573e9a1444725cb5a59fb60c17a50baf42a8ba375",

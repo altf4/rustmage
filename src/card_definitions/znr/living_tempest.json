@@ -4,7 +4,7 @@
   "oracle_id": "d684553a-f225-49af-90eb-399f55ef65df",
   "facts_sha256": "9c6d9110865f59455785799558b51bcea7aa24fec5d23311e3b560a51b0ea765",
   "physical_metadata_sha256": "154f78b3d8e4cd56634324d92e3a0af897a5c219a78b4aa640637a1e628620de",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LivingTempest.java",
   "java_sha256": "5aad3a90b396518b7a96c96f018d5c20fb66cb7768274c064a3ffc66d99c18e9",

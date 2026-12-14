@@ -4,7 +4,7 @@
   "oracle_id": "08992e72-49b5-4d40-8b44-cb5abfe5ce0d",
   "facts_sha256": "9b16a8c456490961ac6553c7c94bd7f665e5154aed807b68fa7add4ec5339904",
   "physical_metadata_sha256": "04125fec1637d5b50a1ad6989cfb7fa5d19de5365078ab35664865221286c5c6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CascadeSeer.java",
   "java_sha256": "74918f6cc7f1371f1cf0b8ca2ac3d4739e0e894a0c356d0dba446ce745a3b5b4",

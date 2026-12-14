@@ -4,7 +4,7 @@
   "oracle_id": "746768bc-9abc-495f-ad00-4b58497dce0d",
   "facts_sha256": "d295f4f87a41c0e4e22a84663fe767df1f2acc71c3350a48bf0f7d797849acb8",
   "physical_metadata_sha256": "c09a4031aef46f0dae4bd855bcd8a0a55e13989019bc5b2b246e42f7cd543ae1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CunningGeysermage.java",
   "java_sha256": "76bff0a454af22b8bb0bb990e068c3d91ccc2e893f2c41cfe51f5b7cc1346de9",

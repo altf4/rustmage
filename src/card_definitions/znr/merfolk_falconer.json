@@ -4,7 +4,7 @@
   "oracle_id": "77d5d435-d794-46c0-b630-a460973cf75a",
   "facts_sha256": "3d79f0780c05afe07a730421a979eb2e7fdb1b51628e09ed55342db1c1dc5ef3",
   "physical_metadata_sha256": "27a825001f9ee743c208bf4b1b61f7baf13505202f53ce5a867e3de32f626794",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MerfolkFalconer.java",
   "java_sha256": "d12329075d9ffe2306adcfcdeb72b486393cb5c9a2b2ecd93bba4c5ce175deaa",

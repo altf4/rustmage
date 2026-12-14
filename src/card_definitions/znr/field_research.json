@@ -4,7 +4,7 @@
   "oracle_id": "bb377cf8-29ee-489e-86a9-93f4dc2ae02e",
   "facts_sha256": "ff4107593e69e2fa9a3f7f85a169accb173db39c6ffacb31e9735bf1f5608e73",
   "physical_metadata_sha256": "4bc1866429609acd27ef1a0880d83cf3db1a4a5dc48ddb11b9c0697ba7f29346",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FieldResearch.java",
   "java_sha256": "ff7f855604377b56b9aa3261b7f5b747ee857595cd1a6f92a4310dc39a3780ea",

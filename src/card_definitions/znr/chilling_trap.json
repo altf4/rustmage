@@ -4,7 +4,7 @@
   "oracle_id": "7ac49129-7da2-4729-b48c-b6da279c212e",
   "facts_sha256": "ecd85497c420632c101a17e27648b4a5d5328ee98e7b52bd38aead03d8da1c74",
   "physical_metadata_sha256": "ece77190a0d301d380b1c206b81d80ecc16db406bfc1d94bf2eb54458afacee3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChillingTrap.java",
   "java_sha256": "3f54d051692debd07db61f39cb5efdc90bc1c2c235fa605253b6a1eb404e645b",

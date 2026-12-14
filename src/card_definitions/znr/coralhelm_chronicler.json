@@ -4,7 +4,7 @@
   "oracle_id": "621fc513-b16a-4c09-93f8-424e688471e2",
   "facts_sha256": "7575a8de6dd0b87a5690a9e6e2abb5c585b7f4260590e73bcb7f4f1a8bda97e9",
   "physical_metadata_sha256": "8cf7ab7b383acaace77c483dee23a68f783833d837ddaf3cc86017b5458ac9d1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CoralhelmChronicler.java",
   "java_sha256": "13aafae867627c2f4f1d042f6ea5d5374ca94b1c0bb9f2ac6bfaba3e67f01381",

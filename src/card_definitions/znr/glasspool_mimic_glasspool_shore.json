@@ -4,7 +4,7 @@
   "oracle_id": "c178953c-3888-4edd-9d0c-265bd82b1d24",
   "facts_sha256": "03aeb906b45cbb3c04b4c20955d9c6a54809fc1e559cc42dfae379562ee39fca",
   "physical_metadata_sha256": "4a9c69a424db5bf69918bbb44d8ae82e7670b373983ecd8dcfd96325223becd5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GlasspoolMimic.java",
   "java_sha256": "6a0e74c40d55ad2fcccd780bcb43f475279f62cf75158eabe49aa2daae9453e7",

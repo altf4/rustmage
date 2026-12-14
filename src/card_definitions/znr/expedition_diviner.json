@@ -4,7 +4,7 @@
   "oracle_id": "bd6bc87d-fc75-43bc-a7d7-49d89dabcd3a",
   "facts_sha256": "518a5b4cca0f4eb4b1a25efed57e4876a2c04a4eb8e881ceeab8dc210f5c57f0",
   "physical_metadata_sha256": "b5f4af4181233edd36df929b5c78c252c2f90042273a36a86333e1b8947780ef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExpeditionDiviner.java",
   "java_sha256": "491f03ee3414db993ad9915f8b92683457fe7917f6f2ffc3106b563354b8984d",

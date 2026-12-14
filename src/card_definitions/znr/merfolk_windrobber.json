@@ -4,7 +4,7 @@
   "oracle_id": "be8b9bef-a98d-40a8-bedd-d78f1f08f93b",
   "facts_sha256": "e05f671243c9dd5edf714563af1fa0f8b87ef07a0393c76b95c23cb120e92983",
   "physical_metadata_sha256": "70330e28df132c731ef096e7e630813d5fece0c38514d47126e6908400d1e2a9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MerfolkWindrobber.java",
   "java_sha256": "adf08c4a3273e9a635d43b234b1678dff02e5ea825f6d92ca1c5bbdab164daed",

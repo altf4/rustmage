@@ -4,7 +4,7 @@
   "oracle_id": "fdac480b-03b5-4ece-b42a-e6928b609419",
   "facts_sha256": "4e10246da712f75a6104675f4762fd5c996a4c709bab0eff21e5052692e23751",
   "physical_metadata_sha256": "d7c19b36ee996ee8f92600b346791eeb3d49aaed293d8ffaff9f09256b90c6f5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LullmagesDomination.java",
   "java_sha256": "a598d04d2955a2114f5fcea189c25e946e2875e8f00d7246eee9559990c8c9e6",

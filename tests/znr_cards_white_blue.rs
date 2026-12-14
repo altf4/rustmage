@@ -1,5 +1,7 @@
 use rustmage as _;
 
+#[path = "znr_cards_white_blue/blue.rs"]
+mod blue;
 mod support;
 #[path = "znr_cards_white_blue/white_value.rs"]
 mod white_value;

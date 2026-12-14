@@ -4,7 +4,7 @@
   "oracle_id": "c38cc5fe-936a-4d61-a816-9be773ae1d02",
   "facts_sha256": "e7d9a8e3f9b1811e520bc4b3f7d99ccdebc40a125f93150bd777702ea1a24f0f",
   "physical_metadata_sha256": "e76430b60fbae59fc94dd1b0a0afca298fcb38bfd91e3d2417d23cb0f93e9827",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CharixTheRagingIsle.java",
   "java_sha256": "3a32dc88de616cbd5985afa82d2df9c1a58c5b35b720d86d52b21fe248ff9789",

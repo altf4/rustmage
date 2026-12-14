@@ -4,7 +4,7 @@
   "oracle_id": "f86b9a01-62fc-4120-8914-5054ed48d37e",
   "facts_sha256": "d8d87f59e32c54a92bf17c0811fa3098a5e7d38e6f98a9b249857269fb40ff27",
   "physical_metadata_sha256": "af9f526ba5cb4801babfdbb47a96e500565796bab7ad3851dbe20ab5f1bb72c3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ConfoundingConundrum.java",
   "java_sha256": "032f2ff4f62c96e9d070b3eb1a43623e09523d06901d07608846ce20a83e0381",

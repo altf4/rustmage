@@ -4,7 +4,7 @@
   "oracle_id": "99c13f8d-7f18-48ce-86da-c74ddb6c1205",
   "facts_sha256": "74cae3074def1eea673ed2953f35fa5e518984d630299448ebad1338c5b18d5e",
   "physical_metadata_sha256": "60d76b5217163c8665408b40f39087250a4792d3dc06769210920c8819a1db1b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClericOfChillDepths.java",
   "java_sha256": "5d82a340f0df9e472e8030a7f70317f4ad678d0488a91cac4a4b9afa63118b4a",
