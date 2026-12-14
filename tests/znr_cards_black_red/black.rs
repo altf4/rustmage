@@ -244,7 +244,7 @@ fn coveted_prize_can_cast_the_tutored_spell_only_with_four_distinct_roles() {
         add_party(&mut g, full);
         let prize = put(&mut g, P, "Coveted Prize", Zone::Hand);
         let giant = put(&mut g, P, "Hill Giant", Zone::Library);
-        let too_large = put(&mut g, P, "Air Elemental", Zone::Hand);
+        let too_large = put(&mut g, P, "Gigantosaurus", Zone::Hand);
         g.state.players[P.index()].mana = [0, 0, 1, 0, 0, u32::from(!full)];
         cast(&mut g, prize, None);
         pass_pair(&mut g);

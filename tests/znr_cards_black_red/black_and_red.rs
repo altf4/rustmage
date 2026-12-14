@@ -456,8 +456,8 @@ fn thwart_reanimates_the_required_creature_and_an_optional_party_role() {
     }
     let spell = put(&mut g, P, "Thwart the Grave", Zone::Hand);
     let creature = put(&mut g, P, "Hill Giant", Zone::Graveyard);
-    let role = put(&mut g, P, "Dawnbringer Cleric", Zone::Graveyard);
-    let other = put(&mut g, Q, "Dawnbringer Cleric", Zone::Graveyard);
+    let role = put(&mut g, P, "Beskir Shieldmate", Zone::Graveyard);
+    let other = put(&mut g, Q, "Beskir Shieldmate", Zone::Graveyard);
     g.state.players[P.index()].mana = [0, 0, 2, 0, 0, 0];
     act(&mut g, Action::AnnounceCast { card: spell });
     reject(&mut g, Action::FinishTargets);

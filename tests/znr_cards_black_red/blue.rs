@@ -48,27 +48,14 @@ fn in_hand(g: &Game, owner: Player) -> usize {
 
 pub(super) fn tap_land(g: &mut Game, card: CardId, color: usize) {
     g.state.players[P.index()].mana = [0; 6];
-    let tap = Action::TapMana { card };
-    if g.legal_actions().contains(&tap) {
-        act(g, tap);
-    } else {
-        act(
-            g,
-            Action::AnnounceActivate {
-                card,
-                ability: 0,
-                counter_payment: Counters::default(),
-            },
-        );
-    }
-    if g.legal_actions()
-        .iter()
-        .any(|action| matches!(action, Action::PayCosts { .. }))
-    {
-        pay(g);
-    }
+    let mut expected = [0; 6];
+    expected[color] = 1;
+    choose(g, |action| {
+        matches!(action, Action::ActivateMana { card: land, production, .. }
+            if *land == card && *production == expected)
+    });
     assert!(g.object_view(card).tapped);
-    assert_eq!(g.state.players[P.index()].mana[color], 1);
+    assert_eq!(g.state.players[P.index()].mana, expected);
 }
 
 #[test]
