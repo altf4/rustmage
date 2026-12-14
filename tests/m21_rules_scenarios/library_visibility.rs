@@ -412,3 +412,74 @@ fn a_live_top_reveal_does_not_disclose_which_card_a_private_pick_took() {
         );
     }
 }
+
+#[test]
+fn a_freshly_revealed_singleton_makes_only_the_previously_witnessed_pick_known() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let snoop = Card::from_name("Conspicuous Snoop").unwrap();
+    let _rules = fixture_rules::activate(&[(snoop, &CONTINUOUS_REVEAL)]);
+    let mut root = scenario(player);
+    empty_library(&mut root, player);
+    let mountain = put(&mut root, player, "Mountain", Zone::Library);
+    let plains = put(&mut root, player, "Plains", Zone::Library);
+    let provider = spawn(&mut root, player, snoop, Zone::Battlefield);
+    assert_eq!(
+        known_top(&root, opponent, player),
+        Some(root.object_ref(plains))
+    );
+    for (chosen, remaining, live) in [
+        (plains, mountain, true),
+        (mountain, plains, true),
+        (plains, mountain, false),
+    ] {
+        let mut game = root.clone();
+        if !live {
+            act(&mut game, Action::Pass);
+            let removal = put(&mut game, opponent, "Shock", Zone::Hand);
+            cast(&mut game, removal, Some(Target::Card(provider)));
+            settle(&mut game);
+            assert_eq!(game.object_view(provider).zone, Zone::Graveyard);
+            assert_eq!(
+                known_top(&game, opponent, player),
+                Some(game.object_ref(plains))
+            );
+        }
+        let spell = put(&mut game, player, "See the Truth", Zone::Hand);
+        cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert!(game.observe(opponent).library_selection.is_none());
+        act(&mut game, Action::SelectLibrary { card: chosen });
+        act(&mut game, Action::FinishLibrarySelection);
+        let bottom = Action::OrderLibraryBottom { card: remaining };
+        assert!(
+            !game
+                .observe(opponent)
+                .known_hand
+                .contains(&game.object_ref(chosen))
+        );
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == bottom)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        act(&mut game, bottom);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        settle(&mut game);
+
+        assert_eq!(game.object_view(chosen).zone, Zone::Hand);
+        assert_eq!(
+            game.observe(opponent)
+                .known_hand
+                .contains(&game.object_ref(chosen)),
+            live && chosen == plains,
+        );
+        assert_eq!(
+            known_top(&game, opponent, player),
+            live.then(|| game.object_ref(remaining)),
+        );
+    }
+}

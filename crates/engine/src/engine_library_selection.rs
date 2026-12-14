@@ -1516,6 +1516,25 @@ impl Game {
         // Keep the same private choice boundary even when no looked land qualifies.
         self.state.pending = Pending::EffectLibrarySelection { player: owner };
     }
+    fn witnessed_pick_with_one_library_card_left(
+        &self,
+        selection: &LibrarySelection,
+    ) -> Option<(ObjectRef, ObjectRef)> {
+        let [chosen] = selection.selected.as_slice() else {
+            return None;
+        };
+        let remaining = match (selection.remaining.as_slice(), selection.bottom.as_slice()) {
+            ([remaining], []) | ([], [remaining]) => *remaining,
+            _ => return None,
+        };
+        if self.library_card_position(selection.owner, 2).is_some() {
+            return None;
+        }
+        let witnesses = self.library_top_witnesses(selection.owner);
+        (witnesses.public == Some(*chosen) || witnesses.opponent == Some(*chosen))
+            .then_some((*chosen, remaining))
+    }
+
     fn commit_library_selection(&mut self) {
         let mut f = self
             .state
@@ -1559,6 +1578,11 @@ impl Game {
             && !f.spec.reveal
             && !all_looked_to_hand
             && !all_looked_cards_selected_for_hand;
+        let witnessed_pick = if private_hand_pick && f.destination == LibraryPickDestination::Hand {
+            self.witnessed_pick_with_one_library_card_left(&f)
+        } else {
+            None
+        };
         let preserve_top = all_looked_to_hand
             || all_looked_cards_selected_for_hand
             || f.top_land == Some(TopLandStage::BattlefieldOrHand)
@@ -1815,6 +1839,21 @@ impl Game {
                 .collect();
         }
         self.commit_library_remainder(owner, *f);
+        // A fresh public singleton can identify the original witnessed top's move.
+        if let Some((chosen, remaining)) = witnessed_pick
+            && self.library_card_position(owner, 1).is_none()
+            && self.continuously_revealed_library_top(owner) == Some(remaining)
+            && let Some(event) = events.iter().find(|event| {
+                event.before.reference == chosen
+                    && event.moved
+                    && event.destination == Zone::Hand
+                    && self.object_ref(event.after.card) == event.after
+                    && self.state.objects[event.after.card as usize].zone == Zone::Hand
+            })
+            && !self.state.known_hand.contains(&event.after)
+        {
+            self.state.known_hand.push(event.after);
+        }
         if let Some(top) = privately_known_top
             && self.top_library_card(owner) == Some(top.card)
             && self.object_ref(top.card) == top
