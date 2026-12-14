@@ -470,10 +470,14 @@ mod white_party {
         act(&mut land, Action::PlayLandBack { card: modal });
         assert_eq!(land.object_view(modal).name, "Kabira Plateau");
         assert!(land.object_view(modal).tapped);
-        reject(&mut land, Action::TapMana { card: modal });
+        let produce_white = |action: &Action| {
+            matches!(action, Action::ActivateMana { card, production, .. }
+                if *card == modal && *production == [1, 0, 0, 0, 0, 0])
+        };
+        assert!(!land.legal_actions().iter().any(produce_white));
         land.state.objects[modal as usize].tapped = false;
         land.state.players[player.index()].mana = [0; 6];
-        act(&mut land, Action::TapMana { card: modal });
+        choose(&mut land, produce_white);
         assert_eq!(land.state.players[player.index()].mana, [1, 0, 0, 0, 0, 0]);
 
         cast(&mut game, modal, Some(Target::Card(enemy)));
