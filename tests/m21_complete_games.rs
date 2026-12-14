@@ -619,6 +619,16 @@ impl CoreSetMechanics {
 }
 
 impl Mechanics for CoreSetMechanics {
+    fn preferred_action(&self, before: &Observation, actions: &[Action]) -> Option<usize> {
+        let search = before.zone_search.as_ref()?;
+        // A combined-zone search keeps offering alternatives to its single selection.
+        // Commit the selected card before the smoke policy can replace it again.
+        search.selected?;
+        actions
+            .iter()
+            .position(|action| *action == Action::FinishSearch)
+    }
+
     fn record(
         &mut self,
         coverage: &mut Coverage,
