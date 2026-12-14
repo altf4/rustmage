@@ -36,3 +36,6 @@ fn next_turn(game: &mut Game) {
 
 #[path = "m21_cards_b/combat.rs"]
 mod combat;
+
+#[path = "m21_cards_b/resources.rs"]
+mod resources;

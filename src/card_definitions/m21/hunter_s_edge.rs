@@ -16,8 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(UNCONTROLLED_CREATURE),
         ]),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
+            Instruction::PutCountersOnTargetGroup {
+                group: 0,
                 kind: CounterKind::PlusOne,
                 amount: 1,
             },
