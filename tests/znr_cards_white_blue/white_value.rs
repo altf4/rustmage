@@ -368,9 +368,13 @@ fn maul_attaches_on_entry_and_resolute_strike_can_move_it_to_a_foreign_warrior()
 
     cast(&mut game, strike, Some(Target::Card(foreign)));
     pass_pair(&mut game);
-    let wrong = effect_choice(&game, foreign_equipment);
+    let wrong = Action::ChooseEquipmentAttachment {
+        equipment: Some(game.object_ref(foreign_equipment)),
+    };
     reject(&mut game, wrong);
-    let right = effect_choice(&game, maul);
+    let right = Action::ChooseEquipmentAttachment {
+        equipment: Some(game.object_ref(maul)),
+    };
     act(&mut game, right);
     settle(&mut game);
     assert_eq!(stats(&game, foreign), (7, 5));
