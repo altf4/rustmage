@@ -11068,6 +11068,16 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::RevealTargetHandExileExceptKindsUntilSourceLeaves { excluded } => {
+                    if self.start_revealed_hand_kind_choice(
+                        &item,
+                        hand_choices::HandChoiceKind::ExileRevealedExceptKindsUntilSourceLeaves {
+                            excluded,
+                        },
+                    ) {
+                        return;
+                    }
+                }
                 Instruction::RevealTargetHandExileUntilSourceLeaves => {
                     if self.start_revealed_hand_exile(&item) {
                         return;

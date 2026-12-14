@@ -6627,6 +6627,10 @@ pub enum Instruction {
     },
     RevealTargetHandSubsetDiscard(AmountValue),
     RevealTargetHandExileUntilSourceLeaves,
+    /// Reveal the target's hand; exile one card without any excluded kind until this source leaves.
+    RevealTargetHandExileExceptKindsUntilSourceLeaves {
+        excluded: u16,
+    },
     /// Reveal the opponent's hand, then exile a matching card until this exact source leaves.
     RevealOpponentHandExileUntilSourceLeaves {
         kinds: u16,
