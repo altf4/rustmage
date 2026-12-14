@@ -1,5 +1,7 @@
 use rustmage as _;
 
+#[path = "m21_reprints/creatures.rs"]
+mod creatures;
 #[path = "m21_reprints/graveyard.rs"]
 mod graveyard;
 #[path = "m21_reprints/lands_and_artifacts.rs"]
