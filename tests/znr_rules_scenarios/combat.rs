@@ -135,7 +135,9 @@ fn pass_combat_choice(game: &mut Game) {
 
 fn reach_combat_step(game: &mut Game, step: Step) {
     for _ in 0..96 {
-        if game.state.step == step {
+        if game.state.step == step
+            && (step != Step::Attackers || game.state.pending == Pending::Attackers)
+        {
             return;
         }
         pass_combat_choice(game);

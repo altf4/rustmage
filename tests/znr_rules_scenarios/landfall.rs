@@ -216,10 +216,7 @@ fn additive_forest_types_and_land_cda_track_control_and_leave_other_zones_alone(
         reject(&mut game, Action::PlayLand { card: held_bear });
         let green = [0, 0, 0, 0, 1, 0];
         game.state.players[p.index()].mana = [0; 6];
-        choose(
-            &mut game,
-            |action| matches!(action, Action::TapGrantedMana { card, production, .. } if *card == own_bear && *production == green),
-        );
+        act(&mut game, Action::TapMana { card: own_bear });
         assert_eq!(game.state.players[p.index()].mana, green);
 
         game.record_control(game.object_ref(own_bear), p.other(), None);
@@ -237,7 +234,7 @@ fn additive_forest_types_and_land_cda_track_control_and_leave_other_zones_alone(
 
 #[test]
 fn prospective_land_entry_sees_its_own_provider_but_not_simultaneous_peers() {
-    let tapper = named("Millstone");
+    let tapper = named("Swiftfoot Boots");
     let _rules = fixture_rules::activate(&[
         (Card::HillGiant, &LAND_CREATURES),
         (Card::GrizzlyBears, &WATCHER),
@@ -290,7 +287,7 @@ fn prospective_land_entry_sees_its_own_provider_but_not_simultaneous_peers() {
 
 #[test]
 fn a_dependent_basic_land_setter_follows_the_effect_giving_land_and_forest() {
-    let setter = named("Millstone");
+    let setter = named("Swiftfoot Boots");
     let _rules = fixture_rules::activate(&[
         (setter, &NONBASIC_MOUNTAINS),
         (Card::HillGiant, &LAND_CREATURES),
@@ -484,23 +481,25 @@ fn a_pending_back_face_life_payment_reveals_only_the_played_land_to_both_viewers
             indexed.apply_index(p, indexed.revision(), index).unwrap();
             act(&mut game, play);
             assert_eq!(game.snapshot(), indexed.snapshot());
-            for viewer in [p, p.other()] {
-                let entry = game.observe(viewer).entry_life.unwrap();
-                assert_eq!((entry.object, entry.card, entry.cost), (reference, back, 3));
-                assert!(!entry.already_tapped);
-            }
             assert!(
                 game.observe(p.other())
                     .objects
                     .iter()
                     .all(|object| object.id != hidden)
             );
-            assert_eq!(game.actor(), Some(p));
             let pay_life = Action::ChooseEntryLife { pay: true };
-            let before_payment = game.snapshot();
             if starting_life < 3 {
+                assert!(game.observe(p).entry_life.is_none());
+                assert!(game.observe(p.other()).entry_life.is_none());
                 reject(&mut game, pay_life);
             } else {
+                for viewer in [p, p.other()] {
+                    let entry = game.observe(viewer).entry_life.unwrap();
+                    assert_eq!((entry.object, entry.card, entry.cost), (reference, back, 3));
+                    assert!(!entry.already_tapped);
+                }
+                assert_eq!(game.actor(), Some(p));
+                let before_payment = game.snapshot();
                 let mut paid = game.clone();
                 let mut paid_by_index = game.clone();
                 let index = paid
@@ -527,8 +526,8 @@ fn a_pending_back_face_life_payment_reveals_only_the_played_land_to_both_viewers
                     1
                 );
                 reject(&mut paid, Action::PlayLand { card: hidden });
+                act(&mut game, Action::ChooseEntryLife { pay: false });
             }
-            act(&mut game, Action::ChooseEntryLife { pay: false });
             settle(&mut game);
             assert_eq!(game.object_view(modal).card, back);
             assert!(game.object_view(modal).tapped && game.on_battlefield(modal));
