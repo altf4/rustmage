@@ -799,6 +799,7 @@ fn target_count_counts_repeated_target_instances() {
                     keywords: Keywords::NONE,
                     convoke: false,
                     kicked: false,
+                    no_mana_spent: false,
                     source: None,
                 },
             ),
