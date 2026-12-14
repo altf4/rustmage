@@ -32,6 +32,21 @@ pub(super) trait CharacteristicWorld {
             .stats(id)
             .power
     }
+    fn effective_keywords(&self, id: CardId) -> Keywords {
+        characteristic_query::CharacteristicQuery::in_world(self).keywords(id)
+    }
+    fn controlled_creature_power_at_least(
+        &self,
+        player: Player,
+        exclude: Option<ObjectRef>,
+        minimum: i32,
+    ) -> usize {
+        characteristic_query::CharacteristicQuery::in_world(self).controlled_creature_power_count(
+            player,
+            exclude,
+            i128::from(minimum)..,
+        )
+    }
     /// Derived toughness is sampled only by resolving quantities and costs, never
     /// as an earlier-layer StatValue that could recursively define its own stats.
     fn greatest_creature_toughness(&self, player: Player) -> i128 {

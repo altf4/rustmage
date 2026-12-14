@@ -204,39 +204,28 @@ impl Game {
         };
         match value {
             StatValue::PartySize => i128::from(party_size(world, owner)),
-            StatValue::ControlledCreatureKeywordCount(keyword) => {
-                let query = characteristic_query::CharacteristicQuery::in_world(world);
-                objects()
-                    .filter(|&(id, object)| {
-                        object.zone == Zone::Battlefield
-                            && object.controller == owner
-                            && kinds(id, object) & 1 != 0
-                            && query.keywords(id).contains(keyword)
-                    })
-                    .count() as i128
-            }
-            StatValue::ControlledCreaturePowerAtLeast { minimum, other } => {
-                characteristic_query::CharacteristicQuery::in_world(world)
-                    .controlled_creature_power_count(
-                        owner,
-                        other.then_some(source),
-                        i128::from(minimum)..,
-                    ) as i128
-            }
-            StatValue::GreatestCreatureCardPowerInGraveyard => {
-                let query = characteristic_query::CharacteristicQuery::in_world(world);
-                objects()
-                    .filter(|&(id, object)| {
-                        object.owner == owner
-                            && object.zone == Zone::Graveyard
-                            && object.is_card()
-                            && kinds(id, object) & 1 != 0
-                    })
-                    .map(|(id, _)| query.stats(id).power)
-                    .max()
-                    .unwrap_or(0)
-                    .max(0)
-            }
+            StatValue::ControlledCreatureKeywordCount(keyword) => objects()
+                .filter(|&(id, object)| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == owner
+                        && kinds(id, object) & 1 != 0
+                        && world.effective_keywords(id).contains(keyword)
+                })
+                .count() as i128,
+            StatValue::ControlledCreaturePowerAtLeast { minimum, other } => world
+                .controlled_creature_power_at_least(owner, other.then_some(source), minimum)
+                as i128,
+            StatValue::GreatestCreatureCardPowerInGraveyard => objects()
+                .filter(|&(id, object)| {
+                    object.owner == owner
+                        && object.zone == Zone::Graveyard
+                        && object.is_card()
+                        && kinds(id, object) & 1 != 0
+                })
+                .map(|(id, _)| world.power(id))
+                .max()
+                .unwrap_or(0)
+                .max(0),
             StatValue::ControlledNonlandNontokenSharedName => {
                 let mut seen = std::collections::HashSet::new();
                 i128::from(objects().any(|(id, object)| {
