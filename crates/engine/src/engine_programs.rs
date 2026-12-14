@@ -18236,10 +18236,18 @@ impl Game {
                     self.return_granted_source(&item, None, None, false)
                 }
                 Instruction::GrantSelfAbility(kind) => self.grant_self_ability(&item, kind),
-                Instruction::GrantTargetSelfAbilityUntilEndOfTurn(kind) => {
-                    let targets = self.keyword_subjects(&item, Subject::Targets);
+                Instruction::GrantTargetSelfAbilityUntilEndOfTurn(kind)
+                | Instruction::GrantControlledCreatureSelfAbilityUntilEndOfTurn(kind) => {
+                    let recipients = if matches!(
+                        instruction,
+                        Instruction::GrantControlledCreatureSelfAbilityUntilEndOfTurn(_)
+                    ) {
+                        self.player_creature_recipients(PlayerSet::CastingPlayer, &item)
+                    } else {
+                        self.keyword_subjects(&item, Subject::Targets)
+                    };
                     let mut timestamp = None;
-                    for id in targets {
+                    for id in recipients {
                         let stamp = *timestamp.get_or_insert_with(|| self.next_role_timestamp());
                         self.grant_recipient_ability(
                             self.object_ref(id),

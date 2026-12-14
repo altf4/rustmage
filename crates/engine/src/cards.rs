@@ -7883,6 +7883,8 @@ pub enum Instruction {
     GrantSelfAbility(crate::engine::SelfGrantedAbilityKind),
     /// Bestow a real self-owned ability on each exact legal target until cleanup.
     GrantTargetSelfAbilityUntilEndOfTurn(crate::engine::SelfGrantedAbilityKind),
+    /// Give the controller's exact creatures a recipient-owned ability until cleanup.
+    GrantControlledCreatureSelfAbilityUntilEndOfTurn(crate::engine::SelfGrantedAbilityKind),
     GrantPermanentSelfAbility(crate::engine::SelfGrantedAbilityKind),
     /// Grant the exact source a triggered template until it changes zones.
     GrantSourcePermanentTrigger(u16),
