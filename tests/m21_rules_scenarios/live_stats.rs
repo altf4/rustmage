@@ -108,21 +108,16 @@ fn mana_counts_current_power_after_tapping_in_both_funding_and_commit() {
     reject(&mut game, announce.clone());
     put(&mut game, player, "Serra Angel", Zone::Battlefield);
     act(&mut game, announce);
-    let mana = Action::AnnounceMana {
-        card: source,
-        ability: 0,
-        counter_payment: Counters::default(),
-        production: [0; 6],
-    };
-    let index = game
-        .legal_actions()
+    let actions = game.legal_actions();
+    let (index, mana) = actions
         .iter()
-        .position(|a| *a == mana)
-        .unwrap();
+        .enumerate()
+        .find(|(_, action)| matches!(action, Action::ActivateMana { card, ability: 0, .. } if *card == source))
+        .unwrap_or_else(|| panic!("missing mana ability in {actions:?}"));
     let save = game.snapshot();
     let mut indexed = game.clone();
     indexed.apply_index(player, game.revision(), index).unwrap();
-    act(&mut game, mana);
+    act(&mut game, mana.clone());
     assert_eq!(indexed.snapshot(), game.snapshot());
     if game
         .legal_actions()
