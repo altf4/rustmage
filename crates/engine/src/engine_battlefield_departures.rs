@@ -536,6 +536,15 @@ impl Game {
         event: &ZoneChange,
         program: &[Instruction],
     ) {
+        self.capture_primary_battlefield_departure_facts(event, program);
+        self.bind_event_subtype_lki(&event.before, Some(event.after), program);
+    }
+
+    fn capture_primary_battlefield_departure_facts(
+        &mut self,
+        event: &ZoneChange,
+        program: &[Instruction],
+    ) {
         if self.capture_token_entry_departure_facts(event, program) {
             return;
         }

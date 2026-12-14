@@ -204,6 +204,9 @@ impl Game {
         };
         match value {
             StatValue::PartySize => i128::from(party_size(world, owner)),
+            StatValue::SourceColorCountMatches(count) => i128::from(
+                world.reference(source.card) == source && count.matches(colors(source.card)),
+            ),
             StatValue::AttachedToPlayerWithSubtype(subtype) => world
                 .attachment_sources()
                 .iter()

@@ -18,6 +18,7 @@ mod party;
 mod party_types;
 mod private_cards;
 mod quantity_payments;
+mod recipient_scopes;
 mod resolution_facts;
 mod selection;
 mod target_cost;

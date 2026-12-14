@@ -1882,7 +1882,7 @@ impl Game {
                     self.bind_stat_subject(event.after, ability.program);
                     self.bind_entering_conniver(&entered, ability.program);
                     self.bind_entering_copy(&entered, ability.program);
-                    self.bind_entering_subtype_lki(&entered, ability.program);
+                    self.bind_event_subtype_lki(&entered, None, ability.program);
                     if same
                         && (source.card.x_symbols() > 0
                             || event.kicked && source.card.kicker_x_minimum().is_some())
@@ -5506,6 +5506,7 @@ impl Game {
                     | Instruction::DamagePlayersScaled(PlayerSet::TargetController, _)
                     | Instruction::Draw(PlayerSet::TargetController, _)
                     | Instruction::DrawScaled(PlayerSet::TargetController, _)
+                    | Instruction::Mill(PlayerSet::TargetController, _)
                     | Instruction::DrawPowerOfTwoChosenX(PlayerSet::TargetController)
                     | Instruction::DrawToHandSize {
                         players: PlayerSet::TargetController,
