@@ -139,7 +139,9 @@ fn only_the_opponent_loses_life_if_the_actual_discard_count_is_zero() {
 
     for prevented in [false, true] {
         let mut game = scenario(player);
-        put(&mut game, player, "Rest in Peace", Zone::Battlefield);
+        if !prevented {
+            put(&mut game, player, "Rest in Peace", Zone::Battlefield);
+        }
         let chosen = put(&mut game, opponent, "Plains", Zone::Hand);
         activate(&mut game, player);
         assert_eq!(game.actor(), Some(opponent));

@@ -112,7 +112,7 @@ fn mana_counts_current_power_after_tapping_in_both_funding_and_commit() {
         card: source,
         ability: 0,
         counter_payment: Counters::default(),
-        production: [0, 0, 0, 0, 2, 0],
+        production: [0; 6],
     };
     let index = game
         .legal_actions()
@@ -136,6 +136,7 @@ fn mana_counts_current_power_after_tapping_in_both_funding_and_commit() {
     }
     assert!(game.object_view(source).tapped);
     assert_eq!(game.stats(source).power, 4);
+    assert_eq!(game.state.players[player.index()].mana[4], 2);
     pay(&mut game);
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Battlefield);

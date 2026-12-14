@@ -71,7 +71,13 @@ fn the_controller_can_pay_once_with_a_creature_from_either_zone() {
         object: game.object_ref(lurker),
     };
     let decline = Action::DeclineEffectPayment;
-    assert_eq!(game.legal_actions().len(), 3);
+    assert_eq!(
+        game.legal_actions()
+            .iter()
+            .filter(|action| **action != Action::Concede)
+            .count(),
+        3
+    );
     assert!(game.legal_actions().contains(&discard));
     assert!(game.legal_actions().contains(&sacrifice));
     assert!(game.legal_actions().contains(&decline));
@@ -135,7 +141,10 @@ fn a_private_unpayable_choice_and_a_redirected_payment_keep_their_rules() {
     game.move_object(lurker, Zone::Graveyard);
     spawn(&mut game, player, Card::Shock, Zone::Hand);
     payment(&mut game, player);
-    assert_eq!(game.legal_actions(), vec![Action::DeclineEffectPayment]);
+    assert_eq!(
+        game.legal_actions(),
+        vec![Action::Concede, Action::DeclineEffectPayment]
+    );
     assert!(game.observe(player.other()).effect_choice.is_none());
     act(&mut game, Action::DeclineEffectPayment);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
