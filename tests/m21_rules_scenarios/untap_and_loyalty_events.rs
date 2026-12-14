@@ -49,14 +49,15 @@ const WALKER: CardRules = CardRules {
 #[test]
 fn a_real_untap_triggers_once_after_stun_and_also_at_the_turn_step() {
     let watcher = Card::from_name("Bear Cub").unwrap();
-    let _rules = fixture_rules::activate(&[(watcher, &UNTAP_WATCHER), (Card::Opt, &UNTAP_SPELL)]);
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(watcher, &UNTAP_WATCHER), (opt, &UNTAP_SPELL)]);
     let player = Player::P0;
     let mut game = scenario(player);
     let source = spawn(&mut game, player, watcher, Zone::Battlefield);
     game.state.objects[source as usize].tapped = true;
     game.add_counter(source, CounterKind::Stun, 1);
     for (tapped, gained) in [(true, 0), (false, 1), (false, 1)] {
-        let spell = spawn(&mut game, player, Card::Opt, Zone::Hand);
+        let spell = spawn(&mut game, player, opt, Zone::Hand);
         cast(&mut game, spell, Some(Target::Card(source)));
         settle(&mut game);
         assert_eq!(game.object_view(source).tapped, tapped);

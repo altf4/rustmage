@@ -149,10 +149,11 @@ fn priest_distinguishes_uncast_returns_casts_and_permanent_spell_copies() {
     assert_eq!(game.object_view(actual).zone, Zone::Exile);
 
     let paid = put(&mut game, player, "Tenacious Underdog", Zone::Graveyard);
+    let paid_reference = game.object_ref(paid);
     act(
         &mut game,
         Action::AnnounceBlitz {
-            object: game.object_ref(paid),
+            object: paid_reference,
         },
     );
     pay(&mut game);
