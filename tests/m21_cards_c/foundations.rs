@@ -78,7 +78,7 @@ fn miscast_excludes_creatures_and_the_target_controller_can_pay_exactly_three() 
             );
             assert_eq!(game.state.players[active.index()].mana, [0; 6]);
         } else {
-            act(&mut game, Action::DeclineEffectPayment);
+            act(&mut game, Action::DeclineResolutionMana);
         }
         settle(&mut game);
         assert_eq!(game.object_view(creature).zone, Zone::Battlefield);

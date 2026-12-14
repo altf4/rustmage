@@ -1,5 +1,7 @@
 use rustmage as _;
 
+#[path = "m21_cards_c/board_and_stack.rs"]
+mod board_and_stack;
 #[path = "m21_cards_c/foundations.rs"]
 mod foundations;
 mod support;
