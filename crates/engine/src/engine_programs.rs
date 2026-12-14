@@ -6286,20 +6286,37 @@ impl Game {
                         self.prepare_permanent(creature);
                     }
                 }
-                Instruction::ChooseCardName { nonland } => {
+                Instruction::ChooseCardName { .. } | Instruction::ChooseNonbasicCardName => {
+                    let kind = match instruction {
+                        Instruction::ChooseCardName { nonland: false } => EntryChoiceKind::CardName,
+                        Instruction::ChooseCardName { nonland: true } => {
+                            EntryChoiceKind::NonlandCardName
+                        }
+                        _ => EntryChoiceKind::NonbasicCardName,
+                    };
                     self.state.pending = Pending::CardName {
                         player: item.controller,
-                        nonland,
+                        kind,
                     };
                     return;
                 }
-                Instruction::ExileTargetNamedCards { maximum }
-                | Instruction::ExileTargetNamedCardsAndReplaceHand { maximum } => {
-                    let draw_for_hand = matches!(
-                        instruction,
-                        Instruction::ExileTargetNamedCardsAndReplaceHand { .. }
-                    );
-                    if self.start_named_card_search(&item, maximum, draw_for_hand) {
+                Instruction::ExileTargetNamedCards { .. }
+                | Instruction::ExileTargetNamedCardsAndReplaceHand { .. }
+                | Instruction::ExileTargetNamedCardsCreateHandExileTokens(_) => {
+                    let (maximum, draw_for_hand, hand_exile_token) = match instruction {
+                        Instruction::ExileTargetNamedCards { maximum } => {
+                            (Some(maximum), false, None)
+                        }
+                        Instruction::ExileTargetNamedCardsAndReplaceHand { maximum } => {
+                            (Some(maximum), true, None)
+                        }
+                        Instruction::ExileTargetNamedCardsCreateHandExileTokens(token) => {
+                            (None, false, Some(token))
+                        }
+                        _ => unreachable!(),
+                    };
+                    if self.start_named_card_search(&item, maximum, draw_for_hand, hand_exile_token)
+                    {
                         return;
                     }
                 }

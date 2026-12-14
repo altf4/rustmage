@@ -1264,6 +1264,7 @@ pub enum EntryChoiceKind {
     },
     CardName,
     NonlandCardName,
+    NonbasicCardName,
     CardNameAfterOpponentHand,
     NoncreatureCardTypeAfterOpponentHand,
     NonlandNoncreatureCardType,
@@ -1315,6 +1316,9 @@ impl EntryChoiceKind {
         }
         if self == Self::NonlandCardName {
             return matches!(value, EntryChoiceValue::CardName(name) if !name.is_land());
+        }
+        if self == Self::NonbasicCardName {
+            return matches!(value, EntryChoiceValue::CardName(name) if !name.is_basic_land());
         }
         if self == Self::LandCardName {
             return matches!(value, EntryChoiceValue::CardName(name) if name.is_land());
@@ -2403,9 +2407,12 @@ pub enum EffectChoiceKind {
     NamedSearch {
         owner: Player,
         name: crate::CardName,
-        maximum: u16,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        maximum: Option<u16>,
         #[serde(skip_serializing_if = "std::ops::Not::not")]
         draw_for_hand: bool,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        hand_exile_token: Option<Card>,
     },
     CoverUpSearch {
         owner: Player,
@@ -4013,6 +4020,7 @@ pub enum Instruction {
     ChooseCardName {
         nonland: bool,
     },
+    ChooseNonbasicCardName,
     ExileTargetNamedCards {
         maximum: u16,
     },
@@ -4020,6 +4028,8 @@ pub enum Instruction {
     ExileTargetNamedCardsAndReplaceHand {
         maximum: u16,
     },
+    /// Uncapped named search; the searched player creates one token per actual hand exile.
+    ExileTargetNamedCardsCreateHandExileTokens(Card),
     /// Exile the exact target, then search its controller's zones by its prior rules name.
     ExileTargetAndSearchItsController,
     /// Counter the target spell, then search its controller's zones using its stack name.

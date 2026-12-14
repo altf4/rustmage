@@ -3772,7 +3772,7 @@ enum Pending {
     },
     CardName {
         player: Player,
-        nonland: bool,
+        kind: crate::cards::EntryChoiceKind,
     },
     EntryLife {
         player: Player,

@@ -108,10 +108,11 @@ impl Game {
         &self,
         mut emit: impl FnMut(EntryChoiceValue) -> bool,
     ) -> bool {
-        if let Pending::CardName { nonland, .. } = self.state.pending {
+        if let Pending::CardName { kind, .. } = self.state.pending {
             return crate::CardName::all()
-                .filter(|name| !nonland || !name.is_land())
-                .any(|name| emit(EntryChoiceValue::CardName(name)));
+                .map(EntryChoiceValue::CardName)
+                .filter(|&value| kind.matches(value))
+                .any(emit);
         }
         if matches!(self.state.pending, Pending::LandCardName { .. }) {
             return crate::CardName::lands().any(|name| emit(EntryChoiceValue::CardName(name)));
@@ -130,9 +131,12 @@ impl Game {
             EntryChoiceKind::LandCardName => {
                 crate::CardName::lands().any(|name| emit(EntryChoiceValue::CardName(name)))
             }
-            EntryChoiceKind::NonlandCardName => crate::CardName::all()
-                .filter(|name| !name.is_land())
-                .any(|name| emit(EntryChoiceValue::CardName(name))),
+            kind @ (EntryChoiceKind::NonlandCardName | EntryChoiceKind::NonbasicCardName) => {
+                crate::CardName::all()
+                    .map(EntryChoiceValue::CardName)
+                    .filter(|&value| kind.matches(value))
+                    .any(emit)
+            }
             EntryChoiceKind::CardName | EntryChoiceKind::CardNameAfterOpponentHand => {
                 crate::CardName::all().any(|name| emit(EntryChoiceValue::CardName(name)))
             }
@@ -170,11 +174,11 @@ impl Game {
         }
     }
     pub(super) fn choose_entry_value(&mut self, value: EntryChoiceValue) {
-        if let Pending::CardName { nonland, .. } = self.state.pending {
+        if let Pending::CardName { kind, .. } = self.state.pending {
+            assert!(kind.matches(value));
             let EntryChoiceValue::CardName(name) = value else {
                 unreachable!("legal card name choice")
             };
-            assert!(!nonland || !name.is_land());
             self.state.resolving.as_mut().unwrap().chosen_card_name = Some(name);
             self.run_program();
             return;
@@ -241,16 +245,12 @@ impl Game {
         }
     }
     pub(super) fn entry_choice_view(&self, viewer: Player) -> Option<EntryChoiceView> {
-        if let Pending::CardName { nonland, .. } = self.state.pending {
+        if let Pending::CardName { kind, .. } = self.state.pending {
             let source = self.state.resolving.as_ref()?.item.source?;
             return Some(EntryChoiceView {
                 object: source.object,
                 card: source.card,
-                kind: if nonland {
-                    EntryChoiceKind::NonlandCardName
-                } else {
-                    EntryChoiceKind::CardName
-                },
+                kind,
                 opponent_hand: None,
                 selected: Vec::new(),
             });

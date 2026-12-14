@@ -605,8 +605,9 @@ impl Game {
             ..
         } = choice.kind.payment_kind()
         {
-            return choice.selected[player.index()].len() < usize::from(maximum)
-                && o.owner == owner
+            return maximum.is_none_or(|maximum| {
+                choice.selected[player.index()].len() < usize::from(maximum)
+            }) && o.owner == owner
                 && o.is_card()
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
                 && self.object_ref(object.card) == object
@@ -3155,7 +3156,9 @@ impl Game {
         }
         if let EffectChoiceKind::NamedSearch { maximum, .. } = choice.kind.payment_kind() {
             let player = self.state.resolving.as_ref().unwrap().item.controller;
-            if choice.selected[player.index()].len() >= usize::from(maximum) {
+            if maximum.is_some_and(|maximum| {
+                choice.selected[player.index()].len() >= usize::from(maximum)
+            }) {
                 self.complete_name_search();
                 return false;
             }
@@ -5060,8 +5063,9 @@ impl Game {
     pub(super) fn start_named_card_search(
         &mut self,
         item: &SpellView,
-        maximum: u16,
+        maximum: Option<u16>,
         draw_for_hand: bool,
+        hand_exile_token: Option<Card>,
     ) -> bool {
         let Some(owner) = self.program_players(PlayerSet::Targeted, item).next() else {
             return false;
@@ -5080,6 +5084,7 @@ impl Game {
                 name,
                 maximum,
                 draw_for_hand,
+                hand_exile_token,
             },
             PlayerSet::Controller,
             evidence::cost(0).filter,
@@ -5100,17 +5105,18 @@ impl Game {
             .choice
             .take()
             .unwrap();
-        let (owner, draws_for_hand) = match choice.kind.payment_kind() {
+        let (owner, draws_for_hand, hand_exile_token) = match choice.kind.payment_kind() {
             EffectChoiceKind::CoverUpSearch {
                 owner,
                 remember_exiles,
                 ..
-            } => (owner, !remember_exiles),
+            } => (owner, !remember_exiles, None),
             EffectChoiceKind::NamedSearch {
                 owner,
                 draw_for_hand,
+                hand_exile_token,
                 ..
-            } => (owner, draw_for_hand),
+            } => (owner, draw_for_hand, hand_exile_token),
             _ => unreachable!(),
         };
         let player = self.state.resolving.as_ref().unwrap().item.controller;
@@ -5147,6 +5153,8 @@ impl Game {
         self.shuffle_library_cards(owner);
         if draws_for_hand {
             self.draw_many(owner, hand_count as u128);
+        } else if let Some(token) = hand_exile_token {
+            self.create_tokens(owner, token, hand_count as u128, false);
         }
     }
     pub(super) fn effect_choice_view(&self, viewer: Player) -> Option<EffectChoiceView> {
