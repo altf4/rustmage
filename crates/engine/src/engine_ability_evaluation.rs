@@ -31,11 +31,18 @@ pub(super) fn controlled_subtype_keywords<W: CharacteristicWorld + ?Sized>(
             subtype,
             keywords,
         } => (kind, subtype, keywords),
+        StaticAbilityFragment::ControlledEquippedSubtypeKeywords { subtype, keywords } => {
+            (1, subtype, keywords)
+        }
         _ => return None,
     };
     (world.object(id).controller == world.object(source.card).controller
         && (kind == 0 || world.kinds(id) & kind == kind)
-        && world.subtypes(id).has(world.definition(id), subtype))
+        && world.subtypes(id).has(world.definition(id), subtype)
+        && (!matches!(
+            fragment,
+            StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
+        ) || world.equipped(id)))
     .then_some(keywords)
 }
 
@@ -810,7 +817,8 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         }
         StaticAbilityFragment::ControlledSubtypeKeywords { .. }
         | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
-        | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. } => {
+        | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+        | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. } => {
             controlled_subtype_keywords(world, *fragment, source, id)?
         }
         StaticAbilityFragment::GrantRiotToOtherControlledSubtype(subtype) => {
@@ -1392,6 +1400,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                         | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                        | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                         | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                         | StaticAbilityFragment::AttachmentToxic(_)
                         | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)

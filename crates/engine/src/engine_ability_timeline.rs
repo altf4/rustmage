@@ -168,6 +168,7 @@ impl Card {
                             | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                            | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                             | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | StaticAbilityFragment::AttachmentToxic(_)
                             | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)

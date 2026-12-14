@@ -693,6 +693,11 @@ pub enum StaticAbilityFragment {
         subtype: &'static str,
         keywords: Keywords,
     },
+    /// Grant to controlled creatures of this subtype with live Equipment attached.
+    ControlledEquippedSubtypeKeywords {
+        subtype: &'static str,
+        keywords: Keywords,
+    },
     /// Each other controlled permanent of this subtype has an instance of Riot.
     /// Give other controlled creatures of this subtype one Toxic instance each.
     OtherControlledSubtypeToxic {

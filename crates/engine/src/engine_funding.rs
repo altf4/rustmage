@@ -1631,6 +1631,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::EntryChosenPermanentBonus(_)
                                         | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                                        | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                                         | StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
                                         | StaticAbilityFragment::ControlledLandsAllBasicTypes
                                         | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
@@ -2172,7 +2173,8 @@ impl<'g> FundingState<'g> {
                             }
                             StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
-                            | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. } => {
+                            | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                            | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. } => {
                                 if let Some(grant) = ability_evaluation::controlled_subtype_keywords(
                                     self, *fragment, self.reference(source.id), target.id,
                                 ) {

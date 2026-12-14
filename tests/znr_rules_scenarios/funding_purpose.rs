@@ -105,3 +105,78 @@ fn the_reserved_artifact_can_be_paid_after_mana_removes_the_prohibition() {
     }
     assert_eq!(game.snapshot(), indexed.snapshot());
 }
+
+const EQUIPPED_WARRIOR_KEYWORDS: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::ControlledEquippedSubtypeKeywords {
+            subtype: "Warrior",
+            keywords: Keywords::DOUBLE_STRIKE,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn the_equipped_subtype_grant_tracks_the_recipient_and_live_attachments() {
+    use rustmage_core::engine::funding::{FundingGoal, FundingState};
+
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &EQUIPPED_WARRIOR_KEYWORDS)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let warrior = put(&mut game, p, "Battershield Warrior", Zone::Battlefield);
+    let unequipped = put(&mut game, p, "Battershield Warrior", Zone::Battlefield);
+    let opponent = put(
+        &mut game,
+        p.other(),
+        "Battershield Warrior",
+        Zone::Battlefield,
+    );
+    let bear = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    let foreign_boots = put(&mut game, p.other(), "Swiftfoot Boots", Zone::Battlefield);
+    let boots = put(&mut game, p, "Swiftfoot Boots", Zone::Battlefield);
+    let bow = put(&mut game, p, "Short Bow", Zone::Battlefield);
+    for (equipment, recipient) in [(foreign_boots, warrior), (boots, opponent), (bow, bear)] {
+        assert!(game.attach_equipment(game.object_ref(equipment), game.object_ref(recipient)));
+    }
+    let recipients = [warrior, unequipped, opponent, bear];
+    let actual =
+        |game: &Game| recipients.map(|id| game.keywords(id).contains(Keywords::DOUBLE_STRIKE));
+    assert_eq!(actual(&game), [true, false, false, false]);
+
+    let aura = put(&mut game, p, "Arachnoform", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(bear)));
+    settle(&mut game);
+    assert!(game.has_subtype(bear, "Warrior"));
+    assert_eq!(actual(&game), [true, false, false, true]);
+
+    let departures = vec![
+        game.entry_move(aura, Zone::Exile, false),
+        game.entry_move(foreign_boots, Zone::Exile, false),
+    ];
+    let goal = FundingGoal {
+        actor: p,
+        required: [0; 6],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    let funding = FundingState::from_game(&game, &goal);
+    let read_projection = |world: &FundingState<'_>| {
+        let query = characteristic_query::CharacteristicQuery::in_world(world);
+        recipients.map(|id| query.keywords(id).contains(Keywords::DOUBLE_STRIKE))
+    };
+    assert_eq!(read_projection(&funding), actual(&game));
+    let mut projected = None;
+    funding.visit_entry_moves(departures.clone(), true, None, &mut |world| {
+        projected = Some(read_projection(world));
+        true
+    });
+    game.stage_entries(departures, None);
+    game.advance_entries();
+    assert_eq!(projected, Some([false; 4]));
+    assert_eq!(actual(&game), [false; 4]);
+}
