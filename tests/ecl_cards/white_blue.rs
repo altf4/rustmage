@@ -8049,16 +8049,14 @@ fn taster_of_wares_any_type_intent_survives_sacrificing_source_as_the_stolen_spe
         checked(&mut g, announce);
         let item = &g.state.announcing.as_ref().unwrap().item;
         assert!(item.cast.unwrap().spend_any_mana);
-        assert_eq!(
-            cast_origins::payment_requirements(
-                &g,
-                p,
-                g.purpose_for_item(item),
-                [0, 0, 0, 0, 0, 1],
-                0
-            ),
-            ([0; 6], 1)
+        let payment = cast_origins::payment_requirements(
+            &g,
+            p,
+            g.purpose_for_item(item),
+            [0, 0, 0, 0, 0, 1],
+            0,
         );
+        assert_eq!((payment.required, payment.generic), ([0; 6], 1));
         for _ in 0..30 {
             if g.state.announcing.is_none() {
                 break;
