@@ -1599,10 +1599,7 @@ impl Game {
             let link = self.state.exile_links[index];
             let valid = self.object_ref(link.exiled.card) == link.exiled
                 && self.state.objects[link.exiled.card as usize].zone == Zone::Exile;
-            if valid
-                && self.on_battlefield(link.source.card)
-                && self.object_ref(link.source.card) == link.source
-            {
+            if valid && self.has_not_left_battlefield(link.source) {
                 index += 1;
             } else {
                 self.state.exile_links.swap_remove(index);

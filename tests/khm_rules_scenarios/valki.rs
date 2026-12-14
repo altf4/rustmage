@@ -107,6 +107,13 @@ fn a_departed_host_still_reveals_the_hand_and_a_phased_host_holds_its_card() {
     reject(&mut g, Action::ChooseHandCard { object: wrong });
     choose_hand(&mut g, bear);
     assert_eq!(g.object_view(bear).zone, Zone::Exile);
+    let unrelated = put(&mut g, q, "Grizzly Bears", Zone::Battlefield);
+    let removal = put(&mut g, p, "Unsummon", Zone::Hand);
+    cast(&mut g, removal, Some(Target::Card(unrelated)));
+    settle(&mut g);
+    assert_eq!(g.object_view(unrelated).zone, Zone::Hand);
+    assert_eq!(g.object_view(host).zone, Zone::PhasedOut);
+    assert_eq!(g.object_view(bear).zone, Zone::Exile);
     reach(&mut g, |g| {
         g.on_battlefield(host) && g.state.active == p && g.state.step == Step::Main1
     });
