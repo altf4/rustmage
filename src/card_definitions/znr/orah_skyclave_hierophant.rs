@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             subtype: Some("Cleric"),
             subject: DepartureSubject::SelfOrOtherMatching,
-            destinations: &[engine::Zone::Graveyard],
+            destinations: &[crate::engine::Zone::Graveyard],
             ..DepartureRule::ANY
         }),
         targets: one(TargetRule::Filtered {

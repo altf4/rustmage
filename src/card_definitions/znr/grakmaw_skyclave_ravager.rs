@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kinds: 1,
                 relation: CastRelation::You,
                 subject: DepartureSubject::Other,
-                destinations: &[engine::Zone::Graveyard],
+                destinations: &[crate::engine::Zone::Graveyard],
                 counters: DepartureCounters::Kind(CounterKind::PlusOne),
                 ..DepartureRule::ANY
             }),
