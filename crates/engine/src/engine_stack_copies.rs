@@ -512,7 +512,7 @@ impl Game {
                 trigger.source_quantity_lki = None;
                 trigger.event_object = None;
                 trigger.target_controller_lki = None;
-                trigger.target_types_lki = None;
+                trigger.targeting_lki = None;
                 trigger.is_copy = false;
                 trigger.targets.clear();
                 trigger.target_type_slots = None;

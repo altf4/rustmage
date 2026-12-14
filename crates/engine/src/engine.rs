@@ -2292,12 +2292,19 @@ pub(crate) struct TargetTypeLki {
     creature_types: subtypes::CreatureTypeSet,
 }
 
+/// Rare targeting facts that survive the referenced objects leaving.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct TargetingLki {
+    source_name: Option<&'static str>,
+    target_types: Vec<(ObjectRef, TargetTypeLki)>,
+}
+
 /// Last controlled characteristics of an ability source when it leaves the
 /// battlefield. The packet's event-time DamageFacts remain unchanged.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct SourceTargetLki {
-    name: &'static str,
     controller: Player,
     kinds: u16,
     colors: u8,
@@ -2363,10 +2370,9 @@ pub struct SpellView {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[allow(clippy::box_collection)]
     pub target_controller_lki: Option<Box<Vec<(ObjectRef, Player)>>>,
-    /// Internal exact departure facts for a relational card-type target constraint.
+    /// Exact departure facts for a changed source name or relational target constraint.
     #[serde(skip)]
-    #[allow(clippy::box_collection)]
-    pub(crate) target_types_lki: Option<Box<Vec<(ObjectRef, TargetTypeLki)>>>,
+    pub(crate) targeting_lki: Option<Box<TargetingLki>>,
     /// Public card-type or color slots retained through copying and retargeting.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[allow(clippy::box_collection)]
@@ -2560,11 +2566,19 @@ impl SpellView {
             && self.kind != StackKind::Spell
         {
             source.target_lki = Some(SourceTargetLki {
-                name: before.name,
                 controller: before.controller,
                 kinds: before.kinds,
                 colors: before.colors,
             });
+            // Keep the event-time name available without allocating for an unchanged name.
+            if before.name != source.facts.name {
+                self.targeting_lki.get_or_insert_default().source_name = Some(before.name);
+            } else if let Some(facts) = &mut self.targeting_lki {
+                facts.source_name = None;
+                if facts.target_types.is_empty() {
+                    self.targeting_lki = None;
+                }
+            }
         }
     }
 
@@ -2574,7 +2588,7 @@ impl SpellView {
         self.target_type_slots = None;
         self.target_allocations = None;
         self.target_controller_lki = None;
-        self.target_types_lki = None;
+        self.clear_target_type_lki();
         if self.event_object.as_ref().is_some_and(|event| {
             matches!(
                 event.facts,
@@ -2687,9 +2701,22 @@ impl SpellView {
     fn needs_target_controller_lki(&self) -> bool {
         self.needs_target_relation_lki(TargetGroupConstraint::DifferentControllers)
     }
+    pub(super) fn source_name_lki(&self) -> Option<&'static str> {
+        self.targeting_lki.as_ref()?.source_name
+    }
+    pub(super) fn clear_target_type_lki(&mut self) {
+        if let Some(facts) = &mut self.targeting_lki {
+            if facts.source_name.is_some() {
+                facts.target_types = Vec::new();
+            } else {
+                self.targeting_lki = None;
+            }
+        }
+    }
     pub(super) fn target_type_lki(&self, object: ObjectRef) -> Option<TargetTypeLki> {
-        self.target_types_lki
+        self.targeting_lki
             .as_ref()?
+            .target_types
             .iter()
             .find_map(|(reference, facts)| (*reference == object).then_some(*facts))
     }
@@ -2766,9 +2793,9 @@ impl SpellView {
             + self.target_type_slots.as_ref().map_or(0, |v| {
                 std::mem::size_of::<Vec<u16>>() + v.len() * std::mem::size_of::<u16>()
             })
-            + self.target_types_lki.as_ref().map_or(0, |v| {
-                std::mem::size_of::<Vec<(ObjectRef, TargetTypeLki)>>()
-                    + v.len() * std::mem::size_of::<(ObjectRef, TargetTypeLki)>()
+            + self.targeting_lki.as_ref().map_or(0, |facts| {
+                std::mem::size_of::<TargetingLki>()
+                    + facts.target_types.len() * std::mem::size_of::<(ObjectRef, TargetTypeLki)>()
             })
             + self.target_controller_lki.as_ref().map_or(0, |v| {
                 std::mem::size_of::<Vec<(ObjectRef, Player)>>()

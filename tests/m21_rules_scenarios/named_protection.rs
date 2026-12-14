@@ -243,8 +243,13 @@ fn ability_targets_and_damage_use_the_source_name_when_it_last_existed() {
         assert_eq!(changed.object_view(source).name(), "Bear Cub");
         changed.move_object(source, Zone::Graveyard);
         assert_ne!(changed.object_ref(source), exact);
+        let departed = changed.snapshot();
         settle(&mut changed);
         assert_eq!(changed.state.players[player.index()].life, 20);
+        let resolved = changed.snapshot();
+        changed.restore(&departed).unwrap();
+        settle(&mut changed);
+        assert_eq!(changed.snapshot(), resolved);
 
         let mut unchanged = root.clone();
         activate_dealer(

@@ -1451,6 +1451,7 @@ struct TargetSourceCharacteristics<'a> {
     reference: ObjectRef,
     snapshot: Option<&'a DamageFacts>,
     target_lki: Option<SourceTargetLki>,
+    source_name_lki: Option<&'static str>,
     attachment: Option<ObjectRef>,
     attachment_event_recipient: Option<ObjectRef>,
     spell: Option<Card>,
@@ -1471,6 +1472,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             reference,
             snapshot: None,
             target_lki: None,
+            source_name_lki: None,
             attachment: None,
             attachment_event_recipient: None,
             spell: Some(definition),
@@ -1501,6 +1503,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             reference: source.object,
             snapshot: Some(&source.facts),
             target_lki: source.target_lki,
+            source_name_lki: item.source_name_lki(),
             attachment: item.source_attachment,
             attachment_event_recipient: item
                 .attachment_trigger
@@ -2338,8 +2341,9 @@ impl Game {
                     kinds: before.kinds,
                     creature_types: before.granted_subtypes.creature_type_set(before.card),
                 });
-                item.target_types_lki
-                    .get_or_insert_with(|| Box::new(Vec::new()))
+                item.targeting_lki
+                    .get_or_insert_default()
+                    .target_types
                     .push((before.reference, facts));
             }
             if let Some(event) = &mut item.copy_event {
@@ -3266,8 +3270,7 @@ impl Game {
         } else {
             qualification
                 .and_then(|q| {
-                    q.target_lki
-                        .map(|last| last.name)
+                    q.source_name_lki
                         .or_else(|| q.snapshot.map(|snapshot| snapshot.name))
                 })
                 .unwrap_or_default()
@@ -4276,7 +4279,7 @@ impl Game {
             acquired_link_cohort: None,
             self_granted_activation: None,
             target_controller_lki: None,
-            target_types_lki: None,
+            targeting_lki: None,
             target_type_slots: None,
             reflexive_subject: None,
             crew: None,
