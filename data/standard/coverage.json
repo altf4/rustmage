@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "f5b0dca885a22cf99d17374876478ba14e12af13156148c8616cb7bf2ebdf069",
+  "catalogue_version": "a8d299857fe25410f08f5200eaad66e256259d63ed2ed5b8d110b696630388db",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8631,
+  "implemented_total": 8661,
   "token_definitions": 340,
   "emblem_definitions": 33,
   "adventure_definitions": 75,
@@ -69018,8 +69018,8 @@
     {
       "name": "Swarm Shambler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/swarm_shambler.rs",
       "set": "znr"
     },
@@ -69034,8 +69034,8 @@
     {
       "name": "Tajuru Paragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/tajuru_paragon.rs",
       "set": "znr"
     },
@@ -69058,8 +69058,8 @@
     {
       "name": "Taunting Arbormage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/taunting_arbormage.rs",
       "set": "znr"
     },
@@ -69082,8 +69082,8 @@
     {
       "name": "Turntimber Symbiosis // Turntimber, Serpentine Wood",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/turntimber_symbiosis_turntimber_serpentine_wood.rs",
       "set": "znr"
     },
@@ -69098,8 +69098,8 @@
     {
       "name": "Vastwood Surge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/vastwood_surge.rs",
       "set": "znr"
     },
@@ -69114,16 +69114,16 @@
     {
       "name": "Vine Gecko",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/vine_gecko.rs",
       "set": "znr"
     },
     {
       "name": "Akiri, Fearless Voyager",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/akiri_fearless_voyager.rs",
       "set": "znr"
     },
@@ -69146,8 +69146,8 @@
     {
       "name": "Grakmaw, Skyclave Ravager",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/grakmaw_skyclave_ravager.rs",
       "set": "znr"
     },
@@ -69162,16 +69162,16 @@
     {
       "name": "Kaza, Roil Chaser",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/kaza_roil_chaser.rs",
       "set": "znr"
     },
     {
       "name": "Linvala, Shield of Sea Gate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/linvala_shield_of_sea_gate.rs",
       "set": "znr"
     },
@@ -69186,8 +69186,8 @@
     {
       "name": "Moss-Pit Skeleton",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/moss_pit_skeleton.rs",
       "set": "znr"
     },
@@ -69202,32 +69202,32 @@
     {
       "name": "Nahiri, Heir of the Ancients",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/nahiri_heir_of_the_ancients.rs",
       "set": "znr"
     },
     {
       "name": "Nissa of Shadowed Boughs",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/nissa_of_shadowed_boughs.rs",
       "set": "znr"
     },
     {
       "name": "Omnath, Locus of Creation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/omnath_locus_of_creation.rs",
       "set": "znr"
     },
     {
       "name": "Orah, Skyclave Hierophant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/orah_skyclave_hierophant.rs",
       "set": "znr"
     },
@@ -69242,16 +69242,16 @@
     {
       "name": "Ravager's Mace",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/ravager_s_mace.rs",
       "set": "znr"
     },
     {
       "name": "Soaring Thought-Thief",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/soaring_thought_thief.rs",
       "set": "znr"
     },
@@ -69274,32 +69274,32 @@
     {
       "name": "Verazol, the Split Current",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/verazol_the_split_current.rs",
       "set": "znr"
     },
     {
       "name": "Yasharn, Implacable Earth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/yasharn_implacable_earth.rs",
       "set": "znr"
     },
     {
       "name": "Zagras, Thief of Heartbeats",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/zagras_thief_of_heartbeats.rs",
       "set": "znr"
     },
     {
       "name": "Zareth San, the Trickster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/zareth_san_the_trickster.rs",
       "set": "znr"
     },
@@ -69322,24 +69322,24 @@
     {
       "name": "Lithoform Engine",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/lithoform_engine.rs",
       "set": "znr"
     },
     {
       "name": "Myriad Construct",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/myriad_construct.rs",
       "set": "znr"
     },
     {
       "name": "Relic Amulet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/relic_amulet.rs",
       "set": "znr"
     },
@@ -69354,16 +69354,16 @@
     {
       "name": "Relic Golem",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/relic_golem.rs",
       "set": "znr"
     },
     {
       "name": "Relic Vial",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/relic_vial.rs",
       "set": "znr"
     },
@@ -69378,16 +69378,16 @@
     {
       "name": "Skyclave Relic",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/skyclave_relic.rs",
       "set": "znr"
     },
     {
       "name": "Skyclave Sentinel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/skyclave_sentinel.rs",
       "set": "znr"
     },
@@ -69418,8 +69418,8 @@
     {
       "name": "Base Camp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/base_camp.rs",
       "set": "znr"
     },
@@ -69474,8 +69474,8 @@
     {
       "name": "Throne of Makindi",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/znr/throne_of_makindi.rs",
       "set": "znr"
     }

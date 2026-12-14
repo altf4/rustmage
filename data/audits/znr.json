@@ -4320,7 +4320,7 @@
         "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java"
       ],
       "obligations": "Tap a targeted creature, make its controller mill two, skip that creature’s next controller untap, then the caster draws a card.",
-      "support_and_gaps": "Use controller-of-target for mill and one-untap exact object tracking. All remaining instructions happen with an already-tapped legal target. The mill event follows the written instruction order.",
+      "support_and_gaps": "Mill(PlayerSet::TargetController) now requests the targeted creature’s resolution controller facts. Use the same surviving target for the tap and untap restriction, then draw only if the spell resolves.",
       "scenarios": "Target an untapped and an already-tapped creature separately. Verify mill owner, caster draw and one appropriate skipped untap even after control changes. An illegal only target causes no draw or mill."
     },
     {
@@ -4438,7 +4438,7 @@
         "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java"
       ],
       "obligations": "Ordinarily choose exactly one mode; paid kicker permits zero through three different modes. Printed order is return up to two creatures, scry and draw two, then have a targeted player create a blue Illusion sized from that player’s current hand.",
-      "support_and_gaps": "Add kicker-dependent mode cardinality on ordered announcement while preserving per-mode target sets and legality. Reuse scry/draw, return-to-owner and a selected-player snapshot-sized token factory. A kicked copy retains its selected modes instead of choosing again.",
+      "support_and_gaps": "Kicker-dependent choices reuse the ordered modal planner. The final mode samples TargetPlayerHandSize and creates the correctly sized Illusion for the surviving target player through CreateSizedTokenForTargetPlayer. The recipe stores copiable base stats and preserves the card’s legal modes on a spell copy.",
       "scenarios": "At ordinary payment reject zero and multiple modes. At kicked payment allow zero and all three. Return an object before sizing if appropriate, and size after the earlier draws when targeting self. Partial illegal targets leave remaining modes, while all chosen targets becoming illegal suppresses even the untargeted draw mode."
     },
     {
@@ -6225,7 +6225,7 @@
         "Mage/src/main/java/mage/util/CardUtil.java"
       ],
       "obligations": "Zulaport Duelist (Creature — Human Rogue, 1/1, {U}). Flash creature. Its entry can target zero or one creature. The chosen creature loses two power through cleanup and its controller mills two.",
-      "support_and_gaps": "Use an optional battlefield creature target, temporary power modification and Mill for the target's controller. With zero legal bindings neither effect has a subject.",
+      "support_and_gaps": "Use an optional battlefield creature target and temporary power reduction. Mill(PlayerSet::TargetController) requests the exact surviving target’s current controller. A missing target leaves both effects without a recipient.",
       "scenarios": "Choosing none leaves both libraries alone. Target either side and mill the controller on resolution, including after a control change. Removing the only target stops both effects. Flash allows opponent-turn casting."
     },
     {
@@ -9359,7 +9359,7 @@
         "Mage/src/main/java/mage/util/CardUtil.java"
       ],
       "obligations": "Taborax, Hope's Demise (Legendary Creature — Demon Cleric, 2/2, {2}{B}). Flying and conditionally lifelink while the exact source has at least five +1/+1 counters. Each other controlled nontoken creature dying adds one counter to Taborax. If that dead creature was a Cleric, the trigger's controller may draw and, on electing that action, loses one life.",
-      "support_and_gaps": "SourceCounterKeywords, a non-token, other-controlled creature death trigger, exact source counter, IfEventObjectSubtype and MayDraw handle the clauses. The creature's Cleric status comes from its pre-death event and survives a replacement of the optional draw. capture_battlefield_departure_facts supplies pre-death facts to IfEventObjectSubtype.",
+      "support_and_gaps": "The non-token other-controlled death trigger adds its counter and uses IfEventObjectSubtype with pre-departure subtype facts, which coexist with any exact graveyard arrival. Then MayDraw and the specified life loss use the same trigger.",
       "scenarios": "The transition from four to five counters enables lifelink. A nontoken non-Cleric gives just the counter; a Cleric allows decline, or a draw and one life lost. A token gives neither. Simultaneous death of source and another Cleric still allows the draw and life loss without a counter on the departed source."
     },
     {
@@ -12024,7 +12024,7 @@
         "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java"
       ],
       "obligations": "Optional 2G kicker changes spell from exactly one mode to any subset of three distinct modes. In printed order, put two +1/+1 counters on target creature, give a targeted player life equal to their greatest creature power floored at zero, and make a chosen controlled creature fight another chosen creature not controlled by caster.",
-      "support_and_gaps": "Shared Inscription gap: kicker choice must drive mode cardinality and funding before targets. Current normal mode-first path does not support this relation. Reuse ordered typed mode programs/target groups, greatest current power for target seat, and existing two-target fight. Include correct optional zero mode, global all-target loss, and per-mode partial fallout.",
+      "support_and_gaps": "Kicker-dependent choices reuse the ordered modal planner and live target groups. The life gain uses AmountValue::TargetPlayerGreatestCreaturePower scoped to the surviving player target and samples effective battlefield power after earlier selected modes. The fight revalidates both participants.",
       "scenarios": "Unkicked only one, kicked zero/multiple/all, each mode once and in order regardless chooser order, target life sees first mode counters, zero greatest power, invalid one fight target prevents both fight damage, illegal whole target set stops whole spell, copied modes and kicker fixed with legal retargeting."
     },
     {
@@ -14658,7 +14658,7 @@
         "Mage/src/main/java/mage/game/permanent/Permanent.java"
       ],
       "obligations": "Boost controlled colorless creatures by +2/+2. Your tapped permanent producing at least one original colorless mana adds one colorless. Each colorless spell you cast gains two life.",
-      "support_and_gaps": "Reuse CastFilter::Colorless and filtered continuous stats if colorless-recipient predicate is available. Gap COLORLESS-TAP generalizes ControlledLandColorlessTapManaBonus from land to every own qualifying tapped permanent, including artifact or creature, maintaining original production and preventing recursive doubling.",
+      "support_and_gaps": "ControlledCreatureRecipientScaling evaluates SourceColorCountMatches against each creature’s live effective color count. ControlledPermanentColorlessTapManaBonus adds one to the original eligible colorless tap without recursive production. CastFilter::Colorless observes this controller’s actual spells.",
       "scenarios": "Color-change/bearer control updates anthem, tap colored/amount-two colorless artifacts and land, add exactly one only for colorless printed output and no extra stack event colorless spell copies do not gain life."
     },
     {

@@ -158,18 +158,20 @@ impl ZendikarMechanics {
         let player = packet.controller;
         let opponent = player.other();
         let source_view = object(after, source.card);
+        let kicked_counters = match card.name() {
+            "Gnarlid Colony" | "Skyclave Shade" => Some(2),
+            "Moss-Pit Skeleton" => Some(3),
+            _ => None,
+        };
         if packet.kind == StackKind::Spell
+            && !packet.is_copy
             && packet.cast.is_some_and(|cast| cast.kicker == Some(true))
-            && matches!(
-                card.name(),
-                "Gnarlid Colony" | "Skyclave Shade" | "Moss-Pit Skeleton"
-            )
+            && let Some(expected) = kicked_counters
             && let Some(creature) = source_view.filter(|new| {
-                new.zone == Zone::Battlefield
-                    && new.reference != source
-                    && new.counters.plus_one >= 2
+                new.zone == Zone::Battlefield && new.reference != source && new.card == card
             })
         {
+            assert_eq!(creature.counters.plus_one, expected, "{}", card.name());
             self.note(
                 coverage,
                 KICKED_PAYOFF,
@@ -251,7 +253,13 @@ impl ZendikarMechanics {
                     )
                 });
             let observed = match card.name() {
-                "Ruin Crab" => milled > 0,
+                "Ruin Crab" if milled > 0 => {
+                    assert_eq!(
+                        milled,
+                        3.min(before.players[opponent.index()].library_count)
+                    );
+                    true
+                }
                 "Akoum Hellhound" | "Brushfire Elemental" | "Kazandu Mammoth" => power == 2,
                 "Territorial Scythecat" => counters == 1,
                 _ => false,
@@ -420,19 +428,39 @@ impl Mechanics for ZendikarMechanics {
                 }),
             );
         }
-        if matches!(action, Action::ChooseOutsideCard { .. })
+        if let Action::ChooseOutsideCard { index } = action
             && before
                 .resolving
                 .as_ref()
                 .and_then(SpellView::source_identity)
                 .is_some_and(|(_, card)| card.name() == "Legion Angel")
-            && after.players[before.viewer.index()].hand_count
-                > before.players[before.viewer.index()].hand_count
         {
+            let choice = before.outside_choice.as_ref().expect("Legion Angel choice");
+            let card =
+                choice.pool.as_ref().expect("owner sees eligible cards")[usize::from(*index)];
+            assert_eq!(card.name(), "Legion Angel");
+            let moved = after
+                .objects
+                .iter()
+                .find(|row| {
+                    row.card == card
+                        && row.owner == choice.owner
+                        && row.zone == Zone::Hand
+                        && after.known_hand.contains(&row.reference)
+                        && object(before, row.id).is_none()
+                })
+                .expect("selected Angel is revealed in the owner's hand");
+            let sideboard_size = |view: &Observation| {
+                view.owned_outside
+                    .as_ref()
+                    .and_then(|pools| pools[choice.owner.index()].as_ref())
+                    .map_or(0, Vec::len)
+            };
+            assert_eq!(sideboard_size(before), sideboard_size(after) + 1);
             self.note(
                 coverage,
                 OUTSIDE_ANGEL,
-                json!({"chooser":before.viewer,"card":"Legion Angel"}),
+                json!({"chooser": choice.owner, "card": card.name(), "object": moved.reference}),
             );
         }
         self.record_permanents(coverage, before, after, action);
