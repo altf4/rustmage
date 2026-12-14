@@ -17,6 +17,7 @@ pub(super) struct SpellCastTraits {
     keywords: Keywords,
     convoke: bool,
     kicked: bool,
+    no_mana_spent: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2700,6 +2701,7 @@ impl Game {
                 })
             }
             CastFilter::Convoke => spell_traits.convoke,
+            CastFilter::NoManaSpent => spell_traits.no_mana_spent,
             CastFilter::Kicked => spell_traits.kicked,
             CastFilter::FirstKicked => {
                 spell_traits.kicked
@@ -3241,15 +3243,13 @@ impl Game {
         let spell_subtypes =
             spell_source.map_or_else(GrantedSubtypes::default, |id| self.granted_subtypes(id));
         self.consume_turn_cast_grants(caster, card, cast_kinds, spell_subtypes);
+        let payment = stack.and_then(|index| self.state.stack[index].cast);
         let spell_traits = SpellCastTraits {
             source: spell_source,
             kinds: cast_kinds,
             subtypes: spell_subtypes,
-            kicked: stack.is_some_and(|index| {
-                self.state.stack[index]
-                    .cast
-                    .is_some_and(|cast| cast.kicker_count() > 0)
-            }),
+            kicked: payment.is_some_and(|cast| cast.kicker_count() > 0),
+            no_mana_spent: payment.is_some_and(|cast| cast.payment == [0; 6]),
             convoke: stack.map_or_else(
                 || card.has_convoke(),
                 |index| self.item_convoke(&self.state.stack[index]),
@@ -12969,6 +12969,11 @@ impl Game {
                 Instruction::PlayersCannotGainLifeThisTurn => {
                     self.state.life_gain_prohibited = true;
                 }
+                Instruction::ProhibitLifeGainThisTurn(set) => {
+                    for player in self.program_players(set, &item) {
+                        self.state.players[player.index()].cannot_gain_life_until_cleanup = true;
+                    }
+                }
                 Instruction::AdditionalCombat | Instruction::AdditionalLandCreatureCombat => {
                     self.add_combat(instruction == Instruction::AdditionalLandCreatureCombat);
                 }
@@ -18246,6 +18251,32 @@ impl Game {
                         recipients,
                         keywords,
                         next_turn,
+                    );
+                }
+                Instruction::GrantControlledCreaturesWithoutSubtypeUntilNextTurn {
+                    subtype,
+                    keywords,
+                } => {
+                    let query = self.characteristic_query();
+                    let recipients = self
+                        .state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(index, object)| {
+                            let id = index as CardId;
+                            (object.zone == Zone::Battlefield
+                                && object.controller == item.controller
+                                && query.kinds(id) & 1 != 0
+                                && !query.subtypes(id).has(object.card, subtype))
+                            .then_some(id)
+                        })
+                        .collect::<Vec<_>>();
+                    self.grant_keywords_until_next_turn(
+                        &recipients,
+                        item.source.expect("keyword grant has a source").object,
+                        item.controller,
+                        keywords,
                     );
                 }
                 Instruction::GrantControlledTokenKeywordsUntilNextTurn(keywords) => {

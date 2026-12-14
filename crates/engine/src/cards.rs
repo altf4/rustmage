@@ -5478,6 +5478,8 @@ pub enum Instruction {
     },
     DamageCannotBePreventedThisTurn,
     PlayersCannotGainLifeThisTurn,
+    /// The selected players cannot gain life until this turn’s cleanup.
+    ProhibitLifeGainThisTurn(PlayerSet),
     LoseHalfLife(PlayerSet),
     /// Lose half of each selected player's nonnegative life total, rounded up.
     LoseHalfLifeRoundedUp(PlayerSet),
@@ -7923,6 +7925,11 @@ pub enum Instruction {
     /// Grant keywords to the remembered exact creature recipients until cleanup.
     GrantRememberedCreatures(Keywords),
     GrantRememberedCreaturesUntilNextTurn(Keywords),
+    /// Snapshot controlled creatures without the subtype through the start of the controller's next turn.
+    GrantControlledCreaturesWithoutSubtypeUntilNextTurn {
+        subtype: &'static str,
+        keywords: Keywords,
+    },
     /// Freeze all tokens controlled now as the recipients of this grant.
     GrantControlledTokenKeywordsUntilNextTurn(Keywords),
     /// Freeze current creatures controlled by the selected players until cleanup.
@@ -10719,6 +10726,8 @@ pub enum CastFilter {
     NonCreatureOrdinal(u64),
     /// First spell of two or more colors cast by this caster this turn.
     FirstMulticolored,
+    /// A committed casting with no mana in its final payment.
+    NoManaSpent,
     /// At least one kicker cost was selected for this spell.
     Kicked,
     /// The first kicked spell by this caster in the current turn.
@@ -10844,6 +10853,7 @@ impl CastFilter {
             | Self::NonCreatureOrdinal(_)
             | Self::FirstMulticolored
             | Self::Kicked
+            | Self::NoManaSpent
             | Self::FirstKicked
             | Self::FirstQualifiedCreature(_) => false,
             Self::Multicolored => card.colors().count_ones() >= 2,

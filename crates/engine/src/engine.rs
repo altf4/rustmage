@@ -1762,6 +1762,7 @@ struct PlayerState {
     /// Persistent public designation; never reset by turn or zone changes.
     enduring_story: bool,
     cannot_gain_life_for_game: bool,
+    cannot_gain_life_until_cleanup: bool,
     speed: u8,
     speed_triggered_this_turn: bool,
     turn_facts: TurnFactsView,
@@ -4479,6 +4480,8 @@ pub struct PlayerView {
     pub enduring_story: bool,
     #[serde(skip_serializing_if = "is_false")]
     pub cannot_gain_life_for_game: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub cannot_gain_life_until_cleanup: bool,
     #[serde(skip_serializing_if = "is_zero_u8")]
     pub speed: u8,
     #[serde(skip_serializing_if = "is_false")]
@@ -5599,6 +5602,7 @@ impl Game {
             has_begun_extra_turn_this_game: false,
             enduring_story: false,
             cannot_gain_life_for_game: false,
+            cannot_gain_life_until_cleanup: false,
             speed: 0,
             speed_triggered_this_turn: false,
             turn_facts: TurnFactsView::default(),
@@ -14457,6 +14461,7 @@ impl Game {
         for player in &mut self.state.players {
             player.hexproof_until_end_turn = false;
             player.poison_counters_prohibited_until_cleanup = false;
+            player.cannot_gain_life_until_cleanup = false;
             player.mountain_mana_bonus = 0;
             player.jace_loyalty_anytime = false;
             player.planeswalker_loyalty_prohibited = false;
@@ -15968,6 +15973,7 @@ impl Game {
             players: std::array::from_fn(|i| PlayerView {
                 enduring_story: s.players[i].enduring_story,
                 cannot_gain_life_for_game: s.players[i].cannot_gain_life_for_game,
+                cannot_gain_life_until_cleanup: s.players[i].cannot_gain_life_until_cleanup,
                 speed: s.players[i].speed,
                 speed_triggered_this_turn: s.players[i].speed_triggered_this_turn,
                 turn_cast_grants: self.player_cast_grants_view(i),
