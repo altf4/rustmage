@@ -14448,6 +14448,7 @@ impl Game {
             state.temporary_opposing_look = [false; 2];
         }
         self.expire_next_turn_callbacks();
+        self.expire_phase_in_holds_at_cleanup();
         if let Some(roles) = &mut self.state.roles {
             roles.token_doublers.clear();
             roles.noncombat_damage_increases.clear();

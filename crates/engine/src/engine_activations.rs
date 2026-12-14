@@ -502,13 +502,13 @@ impl Game {
         (self.state.players[actor.index()].jace_loyalty_anytime
             && self.current_kinds(card) & 64 != 0
             && self.has_subtype(card, "Jace"))
-            || (self.entered_this_turn(self.object_ref(card))
-                && self.active_rule_fragment(card, |fragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::SourceEntryTurnLoyaltyAtInstantSpeed
-                    )
-                }))
+            || self.active_rule_fragment(card, |fragment| match fragment {
+                crate::cards::StaticAbilityFragment::SourceLoyaltyAtInstantSpeed => true,
+                crate::cards::StaticAbilityFragment::SourceEntryTurnLoyaltyAtInstantSpeed => {
+                    self.entered_this_turn(self.object_ref(card))
+                }
+                _ => false,
+            })
     }
 
     pub(super) fn activation_cost_available(

@@ -6135,6 +6135,9 @@ pub enum Instruction {
     /// Phase out one target. It cannot phase in while the resolving controller
     /// continues to control the exact source.
     PhaseOutTargetWhileSourceControlled,
+    /// Phase out the targeted player's creatures and hold the exact cohort out
+    /// through the end of the resolving controller's next turn.
+    PhaseOutTargetPlayerCreaturesUntilNextTurnEnd,
     /// Return the controller's graveyard permanent cards sharing any of the specified kinds.
     ReturnOwnedGraveyardPermanentsOfKinds(u16),
     /// Return all physical cards of these kinds from your graveyard to your hand together.

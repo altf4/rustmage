@@ -676,6 +676,8 @@ pub enum StaticAbilityFragment {
     SourcePlaneswalkerAttackLimit,
     /// Its controller may activate loyalty abilities of this permanent twice each turn.
     SourceLoyaltyTwice,
+    /// Its controller may activate this permanent's loyalty abilities at instant speed.
+    SourceLoyaltyAtInstantSpeed,
     /// Effective on this exact permanent from its most recent entry until the end of that turn.
     SourceEntryTurnLoyaltyAtInstantSpeed,
     ControlledSubtypeKeywords {

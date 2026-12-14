@@ -77,6 +77,7 @@ pub(super) struct RoleState {
     pub returned_land_auras: Option<SharedVec<returned_land_auras::Row>>,
     pub keyword_effects: Vec<KeywordEffectView>,
     pub source_linked_effects: Vec<SourceLinkedEffectView>,
+    pub phase_in_holds: Option<SharedVec<phasing::PhaseInHold>>,
     pub next_controller_untap_locks: Vec<ObjectRef>,
     pub next_untap_kind_locks: [u16; 2],
     /// Exact paid exile objects cast while their grant activation is still pending.
@@ -169,6 +170,9 @@ impl RoleState {
             })
             + self.keyword_effects.len() * std::mem::size_of::<KeywordEffectView>()
             + self.source_linked_effects.len() * std::mem::size_of::<SourceLinkedEffectView>()
+            + self.phase_in_holds.as_ref().map_or(0, |rows| {
+                rows.iter().map(phasing::PhaseInHold::bytes).sum::<usize>()
+            })
             + self.next_controller_untap_locks.len() * std::mem::size_of::<ObjectRef>()
             + self.player_damage_shields.len()
                 * std::mem::size_of::<return_links::PlayerDamageShieldView>()

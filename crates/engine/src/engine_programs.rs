@@ -9669,6 +9669,9 @@ impl Game {
                 Instruction::PhaseOutTargetWhileSourceControlled => {
                     self.phase_out_target_while_source_controlled(&item);
                 }
+                Instruction::PhaseOutTargetPlayerCreaturesUntilNextTurnEnd => {
+                    self.phase_out_target_player_creatures_until_next_turn_end(&item);
+                }
                 Instruction::ReturnOwnGraveyardKindsToHand(kinds) => {
                     let cards = self
                         .state
