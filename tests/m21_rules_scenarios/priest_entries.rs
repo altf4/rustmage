@@ -157,8 +157,31 @@ fn priest_distinguishes_uncast_returns_casts_and_permanent_spell_copies() {
             object: paid_reference,
         },
     );
+    act(&mut game, Action::BeginOrderedCosts);
+    for cost in [CastCostClause::Life(2), CastCostClause::Mana] {
+        let costs = game
+            .state
+            .announcing
+            .as_ref()
+            .unwrap()
+            .cast_costs
+            .as_ref()
+            .unwrap();
+        let index = costs
+            .clauses
+            .iter()
+            .position(|row| !row.paid && row.clause == cost)
+            .unwrap();
+        act(
+            &mut game,
+            Action::ChooseCastCost {
+                clause: u8::try_from(index).unwrap(),
+            },
+        );
+    }
     pay(&mut game);
     settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, STARTING_LIFE - 2);
     assert_eq!(game.object_view(paid).zone, Zone::Battlefield);
     assert!(game.state.objects[paid as usize].entered_from_cast_spell);
 }
