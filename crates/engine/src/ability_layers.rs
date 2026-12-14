@@ -259,6 +259,8 @@ pub enum StaticAbilityFragment {
     GraveyardPermanentEntryProhibited,
     /// Nonland permanent cards from a graveyard or library cannot enter directly.
     NonlandEntryFromGraveyardOrLibraryProhibited,
+    /// Exile an entering nontoken creature unless this exact object was cast.
+    ExileUncastCreatureEntries,
     CastFromGraveyardOrLibraryProhibited,
     /// Noncreature spells may not be cast from either named public zone.
     NoncreatureGraveyardOrExileCastsProhibited,

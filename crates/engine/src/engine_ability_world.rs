@@ -1234,6 +1234,22 @@ pub(super) trait CharacteristicWorld {
     fn battlefield_entry_prohibited(&self, id: CardId, entering_kinds: u16) -> bool {
         entering_kinds & (4 | 8) != 0 || self.direct_entry_prohibited(id)
     }
+    fn exiles_uncast_creature_entries(&self) -> bool {
+        let query = characteristic_query::CharacteristicQuery::in_world(self);
+        let matches = |fragment: &StaticAbilityFragment| {
+            matches!(fragment, StaticAbilityFragment::ExileUncastCreatureEntries)
+        };
+        self.static_sources().iter().any(|&source| {
+            let object = self.object(source);
+            object.zone == Zone::Battlefield
+                && object
+                    .card
+                    .static_ability_groups()
+                    .iter()
+                    .any(|group| group.fragments.iter().any(matches))
+                && query.continuous_fragment_available(source, matches)
+        })
+    }
     fn direct_entry_prohibited(&self, id: CardId) -> bool {
         let card = self.object(id);
         if !matches!(card.zone, Zone::Graveyard | Zone::Library) || !card.is_card() {

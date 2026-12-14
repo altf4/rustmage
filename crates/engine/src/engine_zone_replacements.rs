@@ -264,6 +264,7 @@ pub(super) struct FrozenRules {
     pub prevent: bool,
     /// Staged entries already checked prohibitions in the pre-entry world.
     pub prevalidated_entry: bool,
+    pub exile_on_entry: bool,
     pub shuffle_self: bool,
     pub shuffle_spell: bool,
     pub exile_spell: bool,
@@ -967,6 +968,7 @@ impl Game {
             resolution_face: None,
             prevent,
             prevalidated_entry: false,
+            exile_on_entry: false,
             reflexive_exiles,
             linked_graveyard_exiles,
             countered_graveyard_exiles,
@@ -1185,12 +1187,24 @@ impl Game {
         };
         #[cfg(not(feature = "test-support"))]
         let test_replacement = None;
+        let exile_uncast_entry = || {
+            self.state.objects[before.id as usize].is_card()
+                && self.exiles_uncast_creature_entries()
+                && self.uncast_entry_is_projected_creature(&entries::EntryMove::from_view(
+                    before.clone(),
+                    Zone::Battlefield,
+                    false,
+                ))
+        };
+        let exile_on_entry = requested == Zone::Battlefield
+            && (rules.exile_on_entry || (!rules.prevalidated_entry && exile_uncast_entry()));
         let exile_on_exit = rules.exile_on_battlefield_exit
             || (before.zone == Zone::Stack && self.state.objects[before.id as usize].flashback);
         if !rules.prevent
             && test_replacement.is_none()
             && requested != Zone::Graveyard
             && !exile_on_exit
+            && !exile_on_entry
         {
             return Plan {
                 completion: None,
@@ -1224,9 +1238,11 @@ impl Game {
         if let Some(effect) = test_replacement {
             choices.push(effect);
         }
-        if exile_on_exit
+        if (exile_on_entry
+            || exile_on_exit
             || rules.exile_spell
-            || self.death_exile_destination(before, requested) != requested
+            || self.death_exile_destination(before, requested) != requested)
+            && !choices.contains(&ZoneReplacementKind::Exile)
         {
             choices.push(ZoneReplacementKind::Exile);
         }
@@ -1259,6 +1275,14 @@ impl Game {
         if rules.madness {
             choices.push(ZoneReplacementKind::Madness);
         }
+        let entry_exile_prohibited = exile_on_entry && self.graveyard_exile_prohibited(before.id);
+        let finalize = |effect| {
+            let mut plan = Self::zone_plan(effect, &rules, exile_on_exit);
+            if entry_exile_prohibited && plan.destination == Zone::Exile {
+                plan.prevented = true;
+            }
+            plan
+        };
         let effect = match choices.as_slice() {
             [] => {
                 return Plan {
@@ -1285,7 +1309,7 @@ impl Game {
                         choices.contains(&pick.effect),
                         "live zone replacement choice"
                     );
-                    return Self::zone_plan(pick.effect, &rules, exile_on_exit);
+                    return finalize(pick.effect);
                 }
                 let affected = affected_player(before);
                 let can_view_card = match before.zone {
@@ -1316,7 +1340,7 @@ impl Game {
                 std::panic::resume_unwind(Box::new(request));
             }
         };
-        Self::zone_plan(effect, &rules, exile_on_exit)
+        finalize(effect)
     }
     fn zone_plan(effect: ZoneReplacementKind, rules: &FrozenRules, exile_on_exit: bool) -> Plan {
         let shuffle = match effect {

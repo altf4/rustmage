@@ -407,6 +407,18 @@ impl EntryMove {
             self.skipped = true;
         }
     }
+    pub(super) fn is_uncast_card_entry<W: ability_world::CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+    ) -> bool {
+        self.destination == Zone::Battlefield
+            && !self.skipped
+            && world.object(self.before.id).is_card()
+            && self
+                .cast_event
+                .as_ref()
+                .is_none_or(|event| event.object != self.before.reference)
+    }
 
     pub(super) fn reject_aura_entry(&mut self) {
         self.attachment = None;
@@ -1382,6 +1394,63 @@ impl Game {
         } else {
             self.state.entry_batch = Some(Box::new(batch));
         }
+    }
+
+    /// Copy replacements have determined the effective face. Do not introduce
+    /// the other simultaneously entering objects into this replacement world.
+    fn replace_uncast_creature_entries(&mut self) {
+        let Some(batch) = &self.state.entry_batch else {
+            return;
+        };
+        if !batch.moves.iter().any(|m| m.is_uncast_card_entry(self))
+            || !ability_world::CharacteristicWorld::exiles_uncast_creature_entries(self)
+        {
+            return;
+        }
+        let replacements: Vec<_> = batch
+            .moves
+            .iter()
+            .enumerate()
+            .filter(|(_, movement)| {
+                movement.is_uncast_card_entry(self)
+                    && self.uncast_entry_is_projected_creature(movement)
+            })
+            .map(|(index, movement)| {
+                (
+                    index,
+                    movement
+                        .source_before
+                        .as_deref()
+                        .unwrap_or(&movement.before)
+                        .clone(),
+                )
+            })
+            .collect();
+        for (index, before) in replacements {
+            let mut rules = self.freeze_zone_rules(&before, Zone::Battlefield, None);
+            rules.prevalidated_entry = true;
+            rules.exile_on_entry = true;
+            let plan = self.plan_zone_move(&before, Zone::Battlefield, rules);
+            let movement = &mut self.state.entry_batch.as_mut().unwrap().moves[index];
+            movement.destination = plan.destination;
+            movement.skipped = plan.prevented;
+            movement.zone_plan = Some(plan);
+        }
+    }
+
+    pub(super) fn uncast_entry_is_projected_creature(&self, movement: &EntryMove) -> bool {
+        let mut preview = movement.replacement_preview();
+        preview.apply_daybound_entry(self.state.day_night, true, |entry| {
+            self.ghost_entry_preview(entry)
+                .is_none_or(|view| view.printed_abilities_available())
+        });
+        preview.counters = self.pre_entry_counters_with_payment(
+            &preview.before,
+            Zone::Battlefield,
+            Some(&preview),
+        );
+        self.ghost_entry_preview(&preview)
+            .map_or_else(|| preview.entry_kinds() & 1 != 0, |view| view.is_creature())
     }
     fn initialize_entry_counters(&self, movement: &mut EntryMove) {
         if movement.intrinsic_entry_card().is_none() {
@@ -2500,7 +2569,11 @@ impl Game {
                 batch.resume = Some(self.state.pending.clone());
             }
             if batch.copying {
-                if self.advance_entry_copies() || self.advance_entry_exiles() {
+                if self.advance_entry_copies() {
+                    return true;
+                }
+                self.replace_uncast_creature_entries();
+                if self.advance_entry_exiles() {
                     return true;
                 }
                 match self.advance_entry_devour() {

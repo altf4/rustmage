@@ -5428,6 +5428,9 @@ impl Game {
                             || !next_entry_copies::rows(self).is_empty()
                             || source.card.entry_exile_counters().is_some()
                             || source.card.devour().is_some()
+                            || ability_world::CharacteristicWorld::exiles_uncast_creature_entries(
+                                self,
+                            )
                             || self.has_entry_counter_replacements(source.card)
                             || self.may_enter_with_riot(source.card)
                             || source.card.kind_mask() & crate::cards::BATTLE_KIND != 0

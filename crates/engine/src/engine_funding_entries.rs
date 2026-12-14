@@ -1203,6 +1203,29 @@ impl FundingState<'_> {
             movement.establishes_day = self.day_night.is_none()
                 && movement.establishes_day_on_entry(|entry| self.preview_entry_view(entry));
         }
+        if initial
+            && moves.iter().any(|m| m.is_uncast_card_entry(self))
+            && self.exiles_uncast_creature_entries()
+        {
+            for movement in &mut moves {
+                if !movement.is_uncast_card_entry(self) {
+                    continue;
+                }
+                let mut preview = movement.replacement_preview();
+                preview.counters = self.entry_counters(&preview);
+                if self
+                    .preview_entry_view(&preview)
+                    .map_or_else(|| preview.entry_kinds() & 1 != 0, |view| view.is_creature())
+                {
+                    if self.graveyard_exile_prohibited(movement.before.id) {
+                        movement.skipped = true;
+                    } else {
+                        movement.destination = Zone::Exile;
+                        movement.zone_plan = None;
+                    }
+                }
+            }
+        }
         if moves.iter().any(entry_exiles::needs_exile) {
             return self.visit_entry_exile_choices(moves, &mut |world, moves| {
                 world.visit_entry_moves(moves, initial, actual, emit)
