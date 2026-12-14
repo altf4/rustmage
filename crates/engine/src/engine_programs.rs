@@ -6590,6 +6590,7 @@ impl Game {
                         TurnCallbackEvent::AnyCreatureBlocks
                             | TurnCallbackEvent::NontokenAttackDeclaration
                             | TurnCallbackEvent::AnyCreatureAttacks
+                            | TurnCallbackEvent::ControlledCreatureCombatDamagePlayerPowerAtMost(_)
                             | TurnCallbackEvent::OpponentCreatureDealtDamage
                             | TurnCallbackEvent::SpellCastManaValueAtLeast(_)
                     )

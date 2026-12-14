@@ -101,6 +101,7 @@ impl Game {
         let mut named = false;
         let mut player_targeted = false;
         let mut player_cohorts = false;
+        let mut player_power = false;
         for row in &rules.turn_callbacks {
             match row.event {
                 TurnCallbackEvent::ControlledCreatureCombatDamagePlayerOrPlaneswalker => {
@@ -112,6 +113,9 @@ impl Game {
                 }
                 TurnCallbackEvent::ControlledCreatureCombatDamagePlayer(_) => {
                     player_targeted = true;
+                }
+                TurnCallbackEvent::ControlledCreatureCombatDamagePlayerPowerAtMost(_) => {
+                    player_power = true;
                 }
                 _ => {}
             }
@@ -135,6 +139,9 @@ impl Game {
                     })
                 });
             }
+        }
+        if player_power {
+            self.power_qualified_combat_player_callbacks(events);
         }
         if !controlled && !named && !player_targeted {
             return;
@@ -173,6 +180,45 @@ impl Game {
                     row.item.controller == controller && recipient == Target::Player(player)
                 }
                 _ => false,
+            });
+        }
+    }
+
+    fn power_qualified_combat_player_callbacks(&mut self, events: &[DamageEvent]) {
+        let hits: std::collections::BTreeMap<_, _> = events
+            .iter()
+            .filter_map(|event| {
+                let Target::Player(recipient) = event.target else {
+                    return None;
+                };
+                (event.combat && event.amount > 0 && event.source.facts.battlefield)
+                    .then_some(((event.source.reference, recipient), &event.source))
+            })
+            .collect();
+        for ((dealer, recipient), source) in hits {
+            // Life changes and other simultaneous damage results can change
+            // effective power. Sample before SBAs, never at trigger resolution.
+            let (controller, power) =
+                if self.on_battlefield(dealer.card) && self.object_ref(dealer.card) == dealer {
+                    if !self.is_creature(dealer.card) {
+                        continue;
+                    }
+                    (
+                        self.state.objects[dealer.card as usize].controller,
+                        self.stats(dealer.card).power,
+                    )
+                } else if source.facts.is_creature() {
+                    (source.controller, source.facts.power)
+                } else {
+                    continue;
+                };
+            self.queue_matching_turn_callbacks(Some(dealer), Some(recipient), |row| {
+                row.item.controller == controller
+                    && matches!(
+                        row.event,
+                        TurnCallbackEvent::ControlledCreatureCombatDamagePlayerPowerAtMost(maximum)
+                            if power <= i128::from(maximum)
+                    )
             });
         }
     }

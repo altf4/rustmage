@@ -3609,6 +3609,8 @@ pub enum TurnCallbackEvent {
     ControlledCreatureCombatDamagePlayerCohort(Keywords),
     NamedCreatureCombatDamagePlayer(crate::CardName),
     ControlledCreatureCombatDamagePlayer(crate::engine::Player),
+    /// Each positive combat hit on a player by a controlled creature at or below this power.
+    ControlledCreatureCombatDamagePlayerPowerAtMost(i32),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
