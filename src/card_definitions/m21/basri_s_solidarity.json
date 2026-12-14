@@ -4,7 +4,7 @@
   "oracle_id": "68281e06-64e3-490b-8691-8f4169614ec0",
   "facts_sha256": "8c22df091bdc9d5aae8591db01f0b73bf554005b8aa7654ee0c0fcadcb9f5ce8",
   "physical_metadata_sha256": "4c841a6bba5d24facbd9225067db2040d3d1cc3b2e042e2a31dd43300e9b9f54",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BasrisSolidarity.java",
   "java_sha256": "e1439f1783e35a72e889ed348b7a01859ca936d9a655914064368141b605f0ef",

@@ -4,7 +4,7 @@
   "oracle_id": "ad44cf74-b717-48fb-9fa2-77512024d76a",
   "facts_sha256": "0f1863e70e1328f3133ae9787115c58249a4cf045eea68dc1f5057e397fc39c5",
   "physical_metadata_sha256": "dd4fbec755de3f81c1b4846ab92d6a441892d237688f558a04409d33b5895d1e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MindRot.java",
   "java_sha256": "fe458a825bda0c8185e81f6d01ff7f7af11431387031479c0eb36499f04a6b4c",

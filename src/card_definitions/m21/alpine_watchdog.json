@@ -4,7 +4,7 @@
   "oracle_id": "6a0419c3-4bfa-46c1-932b-fe10f2fa2ad7",
   "facts_sha256": "63c3fb3d3be34284e5bf445c9766b802d8aa5b9f9449eb3b3d75b27bed16c840",
   "physical_metadata_sha256": "5fdb2b80b7615c0f1b43309d3910f9816ec16e606a1cf2520b5c90ea93632f4d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlpineWatchdog.java",
   "java_sha256": "9a0823d9a64c9523bb18fb9c1ac3f0f9295582875d7f84f182cbebfb73e6331c",

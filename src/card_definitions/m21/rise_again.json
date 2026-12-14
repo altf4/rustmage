@@ -4,7 +4,7 @@
   "oracle_id": "4600e968-fe3a-446a-a306-bd10e6763e0d",
   "facts_sha256": "4998d80a4acdd99b9f43cec096cae87bd392ab25761ea6f8b3d52bd2dd0adb27",
   "physical_metadata_sha256": "ed39885f2c3ee776fe6d7e362b771ca9c2d14262d998dc52faf68a6e3a23d494",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RiseAgain.java",
   "java_sha256": "601b26dea32f76d2ce9d831f6bfe353c13ac0344ae23b855aa50da12251b7874",

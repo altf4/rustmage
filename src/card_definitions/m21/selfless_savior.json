@@ -4,7 +4,7 @@
   "oracle_id": "49dc3434-2501-4788-84f2-93e55730f67c",
   "facts_sha256": "6617a906bcace7217e9046243069e19dc03d5ad5c8ba1f8187eba0bf58ba5883",
   "physical_metadata_sha256": "04874875c52788da50f22e61ead5a9f6ac94002ed2e14ba2a7d60ede2ae8052b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SelflessSavior.java",
   "java_sha256": "e80c4f0092c860c1231e96f944dd1d23ecada63ad38f2d94597c66f32460e88f",

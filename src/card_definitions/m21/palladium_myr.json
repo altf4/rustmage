@@ -4,7 +4,7 @@
   "oracle_id": "7b0767b8-b504-456e-93bd-218502f73b3d",
   "facts_sha256": "e618b6fbce0d5fc03702a3281672e04bca0021620ecbc6d83b8b967886c499bc",
   "physical_metadata_sha256": "137ae16d26e52e3e70ba6c7f029295fc5d080dba16ff63dcc28543c50f51c467",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PalladiumMyr.java",
   "java_sha256": "21981d119a1706c563f5aac1a40a99fb9409836a7e58a95315ad8e2f5bed7027",

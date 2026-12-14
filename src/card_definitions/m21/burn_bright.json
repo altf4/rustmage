@@ -4,7 +4,7 @@
   "oracle_id": "ed14c7fa-632c-47ee-9db0-8c492771121a",
   "facts_sha256": "3d5e533f70e40c83ac2cedbf0166b3234bacebb8ad390f1ff5970857b86a53a6",
   "physical_metadata_sha256": "9445f7615a1e7a7aa4f12d1976ab84cab4618760d7ec1e159078e7cfdcd005eb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BurnBright.java",
   "java_sha256": "6d876dd8e46e8e2fe4247b80291954d9caa5d31d4a1ec6565787b8e9bd0d1bc7",

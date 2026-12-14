@@ -4,7 +4,7 @@
   "oracle_id": "f75ed312-3a23-4624-80c5-03980aa22d0b",
   "facts_sha256": "b65dc8559ea880bb90919095c87e6329c9390a0628871774405d47fbb6f74d83",
   "physical_metadata_sha256": "5ba1c3a903131026d977088ed26eb64d1c5b13e898e30ce90a724f83bbb3ecbd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LlanowarVisionary.java",
   "java_sha256": "fb70168f7026c91c7ba9fcf782f7759f27cf3063c9484ebecd997c65c9a9a663",

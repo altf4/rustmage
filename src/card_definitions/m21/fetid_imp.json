@@ -4,7 +4,7 @@
   "oracle_id": "cdb68656-633d-436e-ad56-0fdb4814bd19",
   "facts_sha256": "9967920d07564fa8dc4ce0da0290e23dde3a0489fcd22d96795d7b90eab52727",
   "physical_metadata_sha256": "360a17a1702cf0a8641d5c2862c270d669d9fe30f5ad13083aa0728fb1cd7772",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FetidImp.java",
   "java_sha256": "2377be607ac6d090e5ab3e25df9a9a0e38e83ed8f3aa73e65f08c0989fa11c77",

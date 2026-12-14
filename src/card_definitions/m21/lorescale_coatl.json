@@ -4,7 +4,7 @@
   "oracle_id": "c87440aa-4616-49ff-a211-ebdc37767f62",
   "facts_sha256": "40861d10d13db5a693700083ccb40dc1910e73460cf7e74aec6384768a68f9fd",
   "physical_metadata_sha256": "146eae5271c2562eb003e12c12589fdca6d28edc909bf6d7489baa400f2f4e15",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LorescaleCoatl.java",
   "java_sha256": "cb83ca8658a40f765ebf4644ca59f5de79789a28a1f10cd4ba0ebdf3c35ff664",

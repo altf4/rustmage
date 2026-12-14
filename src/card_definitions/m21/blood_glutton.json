@@ -4,7 +4,7 @@
   "oracle_id": "065b8e5e-874e-4de3-9f12-41e4b1604561",
   "facts_sha256": "dcefbeef03c425888af7c6bc21962396aa7338523696005845a98d995679652c",
   "physical_metadata_sha256": "a5e38a0081515254fe6d1ae78c8c8126c8fb39dcfa8ecd351645ec0ba7057b42",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodGlutton.java",
   "java_sha256": "b4deae71fb56bd520ec0660063002785129429465af17ec66d2beded08ba6529",

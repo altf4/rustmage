@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "7d8f5245a7298156a31dcd14d6953e8c6f47bc9aed4fcb0cfa1f0666e48dc6c0",
+  "catalogue_version": "2016492bfb88439ba27c431cd869aefa6c82bfc7bec15581fc0556d7f71dc536",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8662,
+  "implemented_total": 8710,
   "token_definitions": 348,
   "emblem_definitions": 36,
   "adventure_definitions": 75,
@@ -69490,8 +69490,8 @@
     {
       "name": "Alpine Watchdog",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/alpine_watchdog.rs",
       "set": "m21"
     },
@@ -69506,8 +69506,8 @@
     {
       "name": "Anointed Chorister",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/anointed_chorister.rs",
       "set": "m21"
     },
@@ -69554,24 +69554,24 @@
     {
       "name": "Basri's Solidarity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/basri_s_solidarity.rs",
       "set": "m21"
     },
     {
       "name": "Celestial Enforcer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/celestial_enforcer.rs",
       "set": "m21"
     },
     {
       "name": "Concordia Pegasus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/concordia_pegasus.rs",
       "set": "m21"
     },
@@ -69586,16 +69586,16 @@
     {
       "name": "Daybreak Charger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/daybreak_charger.rs",
       "set": "m21"
     },
     {
       "name": "Defiant Strike",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/defiant_strike.rs",
       "set": "m21"
     },
@@ -69634,16 +69634,16 @@
     {
       "name": "Gale Swooper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/gale_swooper.rs",
       "set": "m21"
     },
     {
       "name": "Glorious Anthem",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/glorious_anthem.rs",
       "set": "m21"
     },
@@ -69666,8 +69666,8 @@
     {
       "name": "Legion's Judgment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/legion_s_judgment.rs",
       "set": "m21"
     },
@@ -69754,8 +69754,8 @@
     {
       "name": "Selfless Savior",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/selfless_savior.rs",
       "set": "m21"
     },
@@ -69858,16 +69858,16 @@
     {
       "name": "Frantic Inventory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/frantic_inventory.rs",
       "set": "m21"
     },
     {
       "name": "Frost Breath",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/frost_breath.rs",
       "set": "m21"
     },
@@ -69890,16 +69890,16 @@
     {
       "name": "Keen Glidemaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/keen_glidemaster.rs",
       "set": "m21"
     },
     {
       "name": "Library Larcenist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/library_larcenist.rs",
       "set": "m21"
     },
@@ -69922,8 +69922,8 @@
     {
       "name": "Mistral Singer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/mistral_singer.rs",
       "set": "m21"
     },
@@ -69938,8 +69938,8 @@
     {
       "name": "Rain of Revelation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/rain_of_revelation.rs",
       "set": "m21"
     },
@@ -70162,8 +70162,8 @@
     {
       "name": "Blood Glutton",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/blood_glutton.rs",
       "set": "m21"
     },
@@ -70194,8 +70194,8 @@
     {
       "name": "Deathbloom Thallid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/deathbloom_thallid.rs",
       "set": "m21"
     },
@@ -70218,16 +70218,16 @@
     {
       "name": "Fetid Imp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/fetid_imp.rs",
       "set": "m21"
     },
     {
       "name": "Finishing Blow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/finishing_blow.rs",
       "set": "m21"
     },
@@ -70250,8 +70250,8 @@
     {
       "name": "Grasp of Darkness",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/grasp_of_darkness.rs",
       "set": "m21"
     },
@@ -70338,16 +70338,16 @@
     {
       "name": "Masked Blackguard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/masked_blackguard.rs",
       "set": "m21"
     },
     {
       "name": "Mind Rot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/mind_rot.rs",
       "set": "m21"
     },
@@ -70378,8 +70378,8 @@
     {
       "name": "Rise Again",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/rise_again.rs",
       "set": "m21"
     },
@@ -70434,16 +70434,16 @@
     {
       "name": "Bolt Hound",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/bolt_hound.rs",
       "set": "m21"
     },
     {
       "name": "Bone Pit Brute",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/bone_pit_brute.rs",
       "set": "m21"
     },
@@ -70458,8 +70458,8 @@
     {
       "name": "Burn Bright",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/burn_bright.rs",
       "set": "m21"
     },
@@ -70482,8 +70482,8 @@
     {
       "name": "Chandra's Magmutt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/chandra_s_magmutt.rs",
       "set": "m21"
     },
@@ -70562,8 +70562,8 @@
     {
       "name": "Goblin Wizardry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/goblin_wizardry.rs",
       "set": "m21"
     },
@@ -70578,8 +70578,8 @@
     {
       "name": "Hellkite Punisher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/hellkite_punisher.rs",
       "set": "m21"
     },
@@ -70594,8 +70594,8 @@
     {
       "name": "Igneous Cur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/igneous_cur.rs",
       "set": "m21"
     },
@@ -70610,16 +70610,16 @@
     {
       "name": "Onakke Ogre",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/onakke_ogre.rs",
       "set": "m21"
     },
     {
       "name": "Pitchburn Devils",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/pitchburn_devils.rs",
       "set": "m21"
     },
@@ -70714,8 +70714,8 @@
     {
       "name": "Azusa, Lost but Seeking",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/azusa_lost_but_seeking.rs",
       "set": "m21"
     },
@@ -70738,8 +70738,8 @@
     {
       "name": "Colossal Dreadmaw",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/colossal_dreadmaw.rs",
       "set": "m21"
     },
@@ -70794,8 +70794,8 @@
     {
       "name": "Garruk's Gorehorn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/garruk_s_gorehorn.rs",
       "set": "m21"
     },
@@ -70850,16 +70850,16 @@
     {
       "name": "Life Goes On",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/life_goes_on.rs",
       "set": "m21"
     },
     {
       "name": "Llanowar Visionary",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/llanowar_visionary.rs",
       "set": "m21"
     },
@@ -70898,8 +70898,8 @@
     {
       "name": "Ranger's Guile",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/ranger_s_guile.rs",
       "set": "m21"
     },
@@ -71026,8 +71026,8 @@
     {
       "name": "Lorescale Coatl",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/lorescale_coatl.rs",
       "set": "m21"
     },
@@ -71106,40 +71106,40 @@
     {
       "name": "Forgotten Sentinel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/forgotten_sentinel.rs",
       "set": "m21"
     },
     {
       "name": "Palladium Myr",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/palladium_myr.rs",
       "set": "m21"
     },
     {
       "name": "Prismite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/prismite.rs",
       "set": "m21"
     },
     {
       "name": "Short Sword",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/short_sword.rs",
       "set": "m21"
     },
     {
       "name": "Silent Dart",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/silent_dart.rs",
       "set": "m21"
     },
@@ -71178,8 +71178,8 @@
     {
       "name": "Radiant Fountain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/radiant_fountain.rs",
       "set": "m21"
     },
@@ -71242,8 +71242,8 @@
     {
       "name": "Mystic Skyfish",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/m21/mystic_skyfish.rs",
       "set": "m21"
     },

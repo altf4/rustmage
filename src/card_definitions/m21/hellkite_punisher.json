@@ -4,7 +4,7 @@
   "oracle_id": "c3ea33f4-17ac-41a4-8320-361b6f8aba0d",
   "facts_sha256": "701d3ac1ec558826e58e3e486d7361d3673c4435220ad58a9659eed9fb945022",
   "physical_metadata_sha256": "1b9049004115cca742ecaad6f567f60330c62456ce9d56b4b432fc739b479396",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HellkitePunisher.java",
   "java_sha256": "97c9d732a9c2f94f81a0da75c4f328e4b8f27e437531c366c87400a281e909e1",

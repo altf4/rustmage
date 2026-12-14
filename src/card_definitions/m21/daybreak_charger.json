@@ -4,7 +4,7 @@
   "oracle_id": "d3de6b36-c631-4b52-b16b-0749a347d73d",
   "facts_sha256": "6696e49059db171873e7c3b9c0ffbae7a5bbaf5e7fac093e0feb4034437dedf9",
   "physical_metadata_sha256": "860add919e475853e80b20a3e5846ccb80b17b80c1224849f6cc5af221e35ca5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DaybreakCharger.java",
   "java_sha256": "013638e379d305ca4b70975e1e7935b76ce3a4cb89a368310ca19b0b0525f79e",

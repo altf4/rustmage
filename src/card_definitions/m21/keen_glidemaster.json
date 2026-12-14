@@ -4,7 +4,7 @@
   "oracle_id": "98deac9e-28ea-4d11-8d75-833bf6d66e6e",
   "facts_sha256": "96ded435697fa5e2b385a1f06a244361a9364eacf1ba2a2e21d1bfc342be6d9f",
   "physical_metadata_sha256": "4c229ff0d81cef3abada312e8b47c4b1fdf225fd41358eab2d7cd155d74a20ed",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KeenGlidemaster.java",
   "java_sha256": "03fe738d5eb8c02a56566eac30127246a847f77c93251b9fb082f87e1f32a0d5",

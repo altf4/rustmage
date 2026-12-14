@@ -4,7 +4,7 @@
   "oracle_id": "08c7db90-c0cf-4482-b7ee-bb033e5996d2",
   "facts_sha256": "f1056bfad2cd563697abdbc967a72ec64d7d3a77c5692b587d182af1f89d3113",
   "physical_metadata_sha256": "30533e9734d12a5e8a2deecbf399bee51f253acec1071db4f1fb3be2835d3714",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ColossalDreadmaw.java",
   "java_sha256": "4348494b765f55d3f17be074d7470220dc52260929edf869ad9383a93c091bd5",

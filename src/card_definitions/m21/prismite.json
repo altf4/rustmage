@@ -4,7 +4,7 @@
   "oracle_id": "feb4fcec-6f3a-4643-9ffb-69d3f5953322",
   "facts_sha256": "632f4b139734c5f3dc475919b415ee5bd5952f510a039fb7104ae8fcc2cd9eda",
   "physical_metadata_sha256": "759cabf02a22a5a8dc65c3adedd8518b74ad78e4898bedd754954db681e4e3d4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/Prismite.java",
   "java_sha256": "1c1bed8f533998c54d68c3304fb2288ac2f670b3cfde1d2e72d1f65a310ace31",

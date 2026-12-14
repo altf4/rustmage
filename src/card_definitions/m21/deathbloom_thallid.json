@@ -4,7 +4,7 @@
   "oracle_id": "ce873790-de4d-4ba3-8023-c44306ba3ff8",
   "facts_sha256": "12f9ca46bf36f6cd854074572f2d16272ba8a86223df127e3427a6486978076c",
   "physical_metadata_sha256": "e1bd7682923e60bf72ac8a3f73dec2429d4308fb01835ee74dc37a1d3cfef0a0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DeathbloomThallid.java",
   "java_sha256": "41c1ed675912b6acecd01645c15a7c4fd76c66502285d1997d799025919d7a9d",

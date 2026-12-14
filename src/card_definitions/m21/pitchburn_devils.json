@@ -4,7 +4,7 @@
   "oracle_id": "86e2bbdd-a788-4f76-9ebb-ef48d9bc9dcf",
   "facts_sha256": "ea3045eab8f036c77bf91549fdeb539d30c6920afa9b49d115d39bc5b85639fa",
   "physical_metadata_sha256": "6c9dea31d284bfd22483e4ab3249699f19545c54b9474b52f1850a4f73c06890",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PitchburnDevils.java",
   "java_sha256": "9f34af6b280fa2ee6a0797e9d8c82c4d90fc3e699fba4b7dfaa71ef543ca6a9c",

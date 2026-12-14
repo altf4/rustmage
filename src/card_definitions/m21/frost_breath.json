@@ -4,7 +4,7 @@
   "oracle_id": "382097b3-f753-493c-bde4-101c0538feb4",
   "facts_sha256": "473f9e990dd87f4d57f75fdaafff51cba41bb9e8d5dbfdc18c34ce9a29f41e36",
   "physical_metadata_sha256": "60162083504ba0c4049308c04719dc61e016cdc79a9f2a4191af96562d1f4f55",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FrostBreath.java",
   "java_sha256": "4d03d679bfa2d38b066d925bce5f84c62f58694970d7e745cf1dffd3965dea7f",

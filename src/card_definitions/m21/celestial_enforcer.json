@@ -4,7 +4,7 @@
   "oracle_id": "81f5c70f-fbb1-4b3a-a048-1f4602adfa0e",
   "facts_sha256": "c92760dc3954ef856263777de92a9b3ce948c93b618b202e6b08d87cc9c15987",
   "physical_metadata_sha256": "99c53cdef8d6b8e3a32e0f2499a2af3f2b1b0e532c3a06fc368e7091dd2a7835",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CelestialEnforcer.java",
   "java_sha256": "3932182f534fa03f72762c96173a13aeb2596044b3034e098e9ab56a19896ce0",

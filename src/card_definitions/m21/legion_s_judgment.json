@@ -4,7 +4,7 @@
   "oracle_id": "dce4d65f-cb91-48a2-a2a7-013e73dfb667",
   "facts_sha256": "29a5b6bfabc7f5bb8444f6c48be04bc3847e97324d2b9841d71aa846c2eda93c",
   "physical_metadata_sha256": "265a60689b5fa0a52cfcdde86d23be79d5659d288838f5548c33c62fa8f057ef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LegionsJudgment.java",
   "java_sha256": "3069056814ba5ffc2a09cb6c8832c44bc6dcdba13db47feb5052ccfff01de6b2",

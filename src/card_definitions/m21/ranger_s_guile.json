@@ -4,7 +4,7 @@
   "oracle_id": "694cb93a-bcc5-44b0-a76c-19ae4a4e5e0f",
   "facts_sha256": "6fda12dacdda19cc1b91aeb8d43c29cb531fa65e75f4359ee5d92b10ae466710",
   "physical_metadata_sha256": "a8a1c32e1366c0ee06032c137d6a6537503ddc4563a1c6a99c010d0b97f63d5d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RangersGuile.java",
   "java_sha256": "ecf66ca62b7f7fd74bd6229ab82b6a41d030e1a11a14b5dbc18c5b80858ca3e6",

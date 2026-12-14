@@ -4,7 +4,7 @@
   "oracle_id": "8ccd20c7-b7fc-4ab1-a98b-3bbcc2079339",
   "facts_sha256": "5471c9e14c60d5f052f928553e8efd853b3df0be9053cbd433086487d1c3e3a9",
   "physical_metadata_sha256": "95e95ed781a99bb126db3faf4a862c2ff92ac241fb7b58eff069200774366dc1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MaskedBlackguard.java",
   "java_sha256": "0fb3d611de49c768162117605282fd4bf0fe6ec9fe25a90664f9d632ca1fdd31",

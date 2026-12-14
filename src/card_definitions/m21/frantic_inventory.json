@@ -4,7 +4,7 @@
   "oracle_id": "a7865331-4c53-46db-b2d7-7e5cb21b6b9d",
   "facts_sha256": "841e547063bbf08e96dd17dbd64a812ce849ace4a07d73a97e99b620d24b633a",
   "physical_metadata_sha256": "de7511753d3fd00ede48f7dcee25f7a790b641d7dfacf78433ceb804e044f875",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FranticInventory.java",
   "java_sha256": "aad81627581db1b14ec7e3fed9f3f862b0ba144817ece39e5bd8dbe3fb32cf44",

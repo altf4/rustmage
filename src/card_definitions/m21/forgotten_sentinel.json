@@ -4,7 +4,7 @@
   "oracle_id": "9bd4a0bd-d10c-434a-8254-89f38740aafd",
   "facts_sha256": "c8ea20d38d67d3efc75961afe0058c0a533997762b616dd068adeaf9e68c686c",
   "physical_metadata_sha256": "47b0d139b7a891cb33b7588b96136a4aec558aac01f0e6b65f08df53392d4170",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/ForgottenSentinel.java",
   "java_sha256": "0dd4cfbb4c23d8b308c6b585bcc50cd32fc3d4b08a0e4aa6ee3a9eb5e14d9220",

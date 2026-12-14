@@ -4,7 +4,7 @@
   "oracle_id": "61859443-e298-41c7-a179-6e6554de91c9",
   "facts_sha256": "6a5d6cd9fe2212c60fe4927eb0000b23505834526fb43798dcc72722a69ca3a4",
   "physical_metadata_sha256": "54e354ce2255eef3c3c374f0a4d068fa4c0c424c574fc749964c8324a26e6acd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AnointedChorister.java",
   "java_sha256": "fc419e77475c79b6933bf961e6de6c97596be3e313289e8d474b1c29283faf71",

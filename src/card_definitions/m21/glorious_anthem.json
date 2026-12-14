@@ -4,7 +4,7 @@
   "oracle_id": "e3886fe8-9b76-4613-8891-4ec74657c087",
   "facts_sha256": "8606968dd4c0c740c515a3b287cd1e56ef3aea08ad542bc8712debf0ef9ca53b",
   "physical_metadata_sha256": "91378ff742e0b3cb399af53b134fab50c01ade4143a195c3d5331ae9d25ffd56",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GloriousAnthem.java",
   "java_sha256": "dffb0e2c39e7f0821cd2f8260f4d25309a81b365b3b2c7ddc428f51357be4423",

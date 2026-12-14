@@ -4,7 +4,7 @@
   "oracle_id": "c8384392-1914-4423-9f49-92f5643d15dc",
   "facts_sha256": "4bbd6d545d0a10010ea047b7f1ac64e0a2c912d9b2ed2dc7645181d28b0107bd",
   "physical_metadata_sha256": "84b437c28b87e8ef5bf9e65760254c863d36b3c0d45796af51a0b56d19e99cc0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GarruksGorehorn.java",
   "java_sha256": "59646023114148bc8830864e99ce5e8421ac205ca045b763d0d3563dcd3ca81c",

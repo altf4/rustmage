@@ -4,7 +4,7 @@
   "oracle_id": "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a",
   "facts_sha256": "9f94456788a608cf7eaf10c83fef7957edb24276a69dc64d9e945e4054ae6dfb",
   "physical_metadata_sha256": "3cb5ef608cd5216c16c9d94592965a8448e3a03c23e5992a6393bb79ae4575f8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShortSword.java",
   "java_sha256": "dae73bba06c3241a8b2406c537f2f5dc4c22f7b7788564a225af958281048b90",

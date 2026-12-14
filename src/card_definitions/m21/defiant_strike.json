@@ -4,7 +4,7 @@
   "oracle_id": "f8c2d9c5-6fe6-4698-9972-83cdd625d94b",
   "facts_sha256": "6e6d3e93ebd23b2fbc4c42a3a78dd99e645152ad0f47697fc4146a7753b8c503",
   "physical_metadata_sha256": "2fc326f53980e2eddd401122afd2d12507354c78be6cb563cdb3ec19cd900336",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DefiantStrike.java",
   "java_sha256": "755ee19f5a29c00f86584f76c4e93bcd1f2327ff44e563c394f4129869bf9f65",

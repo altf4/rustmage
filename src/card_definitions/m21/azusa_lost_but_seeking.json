@@ -4,7 +4,7 @@
   "oracle_id": "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51",
   "facts_sha256": "5ce1bf839bcc6a2af3514361253137c60ff839d78930424111a03925d352d3e1",
   "physical_metadata_sha256": "73bd236ce53fdb1bec4012ddf6c6c8cf96501d71f8c8dcba86912e37224cdf79",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AzusaLostButSeeking.java",
   "java_sha256": "3df4eace4fb6ef82c5079f46670842c950bd433664c4bc791efe81dc3c810b86",

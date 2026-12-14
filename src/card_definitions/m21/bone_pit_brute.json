@@ -4,7 +4,7 @@
   "oracle_id": "6de38910-8d0d-4fac-b9db-c80ffd1850ea",
   "facts_sha256": "2003a87128a89f6fef6e358dc115867508eb903fcdef2db3c1efbc45d33a0d47",
   "physical_metadata_sha256": "cb5087bbca183e3d37d90da29c52e786add097eaeaef6e9d3c05bb03746b31ed",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BonePitBrute.java",
   "java_sha256": "06a49e405ddefba564629aa06e93993f6e437f18e53839d46c789192815d01a0",

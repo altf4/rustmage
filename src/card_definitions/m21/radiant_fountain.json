@@ -4,7 +4,7 @@
   "oracle_id": "6db442e5-fbcc-4456-a4c5-bea1aee3fc8e",
   "facts_sha256": "9a5fd87f8b67da24697dd8c4a0f7e1f49f1dc31bc76ecbf867cb9392c37ea89b",
   "physical_metadata_sha256": "e4a2b66c917fc58e82f17a7da703ea24763cd5ac1b43096317e006c8c07a78c4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RadiantFountain.java",
   "java_sha256": "767288301d4597e178566d0b97f9d1c9098ea299ad073b15b4d2c5a303166ec8",

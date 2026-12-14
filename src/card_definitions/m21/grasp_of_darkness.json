@@ -4,7 +4,7 @@
   "oracle_id": "494c819d-7d73-432b-8c96-4cb9dcd31094",
   "facts_sha256": "a7e3bba8324b2eea1b27d64caeab56b82f3fa45b6065479dc05742101c10ea24",
   "physical_metadata_sha256": "1d5fc1086de085ac395cea1ae92819d900a0557522d3b8cca7d5ef0402765775",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GraspOfDarkness.java",
   "java_sha256": "6839d60fa0b6ccb1bc8b807360e6e07097d051705c5425eafd9e3eb5da1db3bb",

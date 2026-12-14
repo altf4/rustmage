@@ -4,7 +4,7 @@
   "oracle_id": "863a5ddb-2d66-4a07-bafc-38290776d5c0",
   "facts_sha256": "d9450fca84312109b6991d1d390eba0b1072d1e487c4f5afe773ae7f533253db",
   "physical_metadata_sha256": "7c40eed9f4181f99b44215f5204e7ba4f2e8f1d68142cf9a486bf931980a1793",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MistralSinger.java",
   "java_sha256": "4ba8fe346fbea43ab40228beaacfbbac3c97c283e5cc8c40175a4cd99bcd6096",

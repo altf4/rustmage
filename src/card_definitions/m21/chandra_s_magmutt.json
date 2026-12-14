@@ -4,7 +4,7 @@
   "oracle_id": "a2c4537e-70a6-416d-9e8b-f549ad535147",
   "facts_sha256": "9b9fd9d0436a2f8efd42775082a62f251bf6ba3506bce265d0503de1bf73c120",
   "physical_metadata_sha256": "b76847f96b787a3f5f7727e029de9a71e4953664bc40e873e0b6123fe8b070cb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChandrasMagmutt.java",
   "java_sha256": "9637431f7c20abd7724b11afab8130a7533ee534b03413dd7e65ac727b412b38",

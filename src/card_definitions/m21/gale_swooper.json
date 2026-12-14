@@ -4,7 +4,7 @@
   "oracle_id": "1758e102-22da-4cb3-98d5-76f7501d026d",
   "facts_sha256": "b2429dfbdd749d6631cd1188aa5adae82c931c0bc8521cb8ec22f66dfb39f4cc",
   "physical_metadata_sha256": "09dab5fa5a8e9131b6ff4927faa60bc3ebfe8134330d292029fb023d8e1249a5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GaleSwooper.java",
   "java_sha256": "4a5514e372486592b65fd87a54a7b1b046ec987077ccad9d3668e4d15acf5c8c",

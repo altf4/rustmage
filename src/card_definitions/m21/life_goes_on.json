@@ -4,7 +4,7 @@
   "oracle_id": "15d2176b-ab3d-4738-bcbc-bcebf891d16e",
   "facts_sha256": "53a0d1359a1fc1d46dbc19bb6db108c3c5c888b9fb27aabc52382dea7ac2ca00",
   "physical_metadata_sha256": "852499339d0152f309f37fb0212dd61d889ff2b950282944d628b445617eed57",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LifeGoesOn.java",
   "java_sha256": "c49eae0ca7402366696cf13315bcc4f4aa2a392e6a9db4e3d0c5b0f11722b81e",

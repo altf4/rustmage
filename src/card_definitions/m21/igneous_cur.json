@@ -4,7 +4,7 @@
   "oracle_id": "0d899095-cef7-43d2-aaf7-eb73b62f5ec8",
   "facts_sha256": "3cf6670d5f4cd92139c72682e4dca3c3cd334ac05d35862c3854013b1f1e7e00",
   "physical_metadata_sha256": "592f3155b553c614a62b120ad6e207c1742806174321b1c1d986eee9cd521b6d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IgneousCur.java",
   "java_sha256": "5791571569038250d49752dcfd12ade5c8dbd741240be05abf1b2b391cf03c8c",
