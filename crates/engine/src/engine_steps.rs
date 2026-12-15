@@ -929,6 +929,28 @@ impl Game {
             StepGuard::SourceEnteredThisTurn(entered) => {
                 return world.entered_this_turn(source) == entered;
             }
+            StepGuard::SourceHasCounters => {
+                return world.reference(source.card) == source
+                    && world.object(source.card).zone == Zone::Battlefield
+                    && world.counter_amounts(source.card).has_any();
+            }
+            StepGuard::SourceKeyword { keyword, present } => {
+                return world.reference(source.card) == source
+                    && world.object(source.card).zone == Zone::Battlefield
+                    && characteristic_query::CharacteristicQuery::in_world(world)
+                        .keywords(source.card)
+                        .contains(keyword)
+                        == present;
+            }
+            StepGuard::OpponentControlsNoCounter(kind) => {
+                return !(0..self.state.objects.len()).any(|id| {
+                    let id = id as CardId;
+                    let object = world.object(id);
+                    object.zone == Zone::Battlefield
+                        && object.controller != player
+                        && world.counter_count(id, kind) != 0
+                });
+            }
             StepGuard::SourceReceivedCounterThisTurn => {
                 return self.put_counter_on_source_this_turn(source, player);
             }

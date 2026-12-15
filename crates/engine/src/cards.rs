@@ -667,6 +667,7 @@ pub enum ActivationManaCondition {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LiveTargetPredicate {
+    Blocking,
     ToughnessAtLeast(i32),
     /// The permanent is legendary or has at least one of these card types.
     KindsOrLegendary(u16),
@@ -7214,6 +7215,9 @@ pub enum Instruction {
         colors: u8,
         base: AmountValue,
     },
+    MoveAllCountersFromSource,
+    /// Select uniformly among the specified kinds absent from the live source.
+    PutRandomMissingCounter(&'static [CounterKind]),
     MoveCountersFromSource {
         kind: CounterKind,
         amount: AmountValue,
@@ -10312,11 +10316,13 @@ pub enum CounterKind {
     Ghostform,
     Voyage,
     Incarnation,
+    Foreshadow,
+    Bounty,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 89] = [
+    pub const ALL: [Self; 91] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -10406,6 +10412,8 @@ impl CounterKind {
         Self::Ghostform,
         Self::Voyage,
         Self::Incarnation,
+        Self::Foreshadow,
+        Self::Bounty,
     ];
     pub(crate) const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
@@ -10498,6 +10506,8 @@ impl CounterKind {
                 | Self::Ghostform
                 | Self::Voyage
                 | Self::Incarnation
+                | Self::Foreshadow
+                | Self::Bounty
         )
     }
 }
@@ -11193,6 +11203,12 @@ pub struct CombatRestriction {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StepGuard {
+    SourceHasCounters,
+    SourceKeyword {
+        keyword: Keywords,
+        present: bool,
+    },
+    OpponentControlsNoCounter(CounterKind),
     SourceUnprepared,
     ClassLevelAtLeast(u8),
     FirstCombatPhase,

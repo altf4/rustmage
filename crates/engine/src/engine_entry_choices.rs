@@ -16,6 +16,17 @@ pub(super) type Rows = Option<SharedVec<ChoiceRow>>;
 impl entries::EntryMove {
     pub(super) fn set_entry_choice(&mut self, value: EntryChoiceValue) {
         self.choice = Some(value);
+        // This same setter is used by ordinary and speculative entries,
+        // including a replay of an early choice after copy preparation.
+        if let EntryChoiceValue::NamedMode(mode) = value
+            && let Some(card) = self.intrinsic_entry_card()
+            && let Some(rules) = crate::cards::authored::rules(card)
+            && let Some(bundle) = rules.extras.entry_mode_counters.get(usize::from(mode))
+        {
+            for &kind in *bundle {
+                self.counters.add(kind, 1);
+            }
+        }
         if self.intrinsic_entry_card().is_some_and(Card::read_ahead)
             && let EntryChoiceValue::Number(chapter) = value
         {
@@ -269,12 +280,12 @@ impl Game {
         }
         if let Some(kind) = counter {
             batch.moves[index].counters.add(kind, count);
-            if count != 0 && !batch.counter_order.contains(&index) {
-                batch.counter_order.push(index);
-                batch
-                    .counter_order
-                    .sort_by_key(|&i| (batch.moves[i].controller != self.state.active, i));
-            }
+        }
+        if batch.moves[index].counters.has_any() && !batch.counter_order.contains(&index) {
+            batch.counter_order.push(index);
+            batch
+                .counter_order
+                .sort_by_key(|&i| (batch.moves[i].controller != self.state.active, i));
         }
     }
     pub(super) fn entry_choice_view(&self, viewer: Player) -> Option<EntryChoiceView> {

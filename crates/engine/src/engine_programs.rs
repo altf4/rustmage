@@ -8257,6 +8257,9 @@ impl Game {
                             crate::cards::LiveTargetPredicate::Colors(colors) => {
                                 ability_world::CharacteristicWorld::colors(self, id) & colors != 0
                             }
+                            crate::cards::LiveTargetPredicate::Blocking => {
+                                self.state.blocking.contains(&id)
+                            }
                             crate::cards::LiveTargetPredicate::HasCounters => {
                                 self.counter_amounts(id).has_any()
                             }
@@ -14061,6 +14064,12 @@ impl Game {
                     keywords,
                     characteristic_layers::AnimationTypeMode::AddCreature,
                 ),
+                Instruction::MoveAllCountersFromSource => {
+                    self.move_source_counter_inventory(&item);
+                }
+                Instruction::PutRandomMissingCounter(kinds) => {
+                    self.put_random_missing_counter(&item, kinds);
+                }
                 Instruction::MoveCountersFromSource { kind, amount } => {
                     self.move_counters_from_source(&item, kind, amount)
                 }

@@ -4135,13 +4135,7 @@ impl Game {
         if let EffectChoiceKind::CounterDistribution { kind, .. }
         | EffectChoiceKind::CounterDistributionForPlayer { kind, .. } = choice.kind
         {
-            let mut selected: Vec<_> = choice.selected.into_iter().flatten().collect();
-            selected.sort_unstable();
-            let changes = selected
-                .chunk_by(|left, right| left == right)
-                .map(|group| (group[0], Counters::of(kind, group.len() as u64)))
-                .collect();
-            self.effect_counters(changes, replacements::ResumeMode::Program);
+            self.apply_distributed_counters(choice.selected, kind);
             return false;
         }
         if let EffectChoiceKind::RememberedEntrantCounter(kind) = choice.kind {

@@ -749,7 +749,10 @@ impl FundingState<'_> {
                     })
                 })
             }
-            StepGuard::ImpendingHasTimeCounters => {
+            StepGuard::SourceHasCounters
+            | StepGuard::SourceKeyword { .. }
+            | StepGuard::OpponentControlsNoCounter(_)
+            | StepGuard::ImpendingHasTimeCounters => {
                 self.game
                     .step_guard_in_world(self, guard, player, source, movement.before.tapped)
             }

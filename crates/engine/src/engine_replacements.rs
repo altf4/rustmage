@@ -480,8 +480,7 @@ enum CounterCompletion {
     },
     MoveFromSource {
         source: ObjectRef,
-        kind: CounterKind,
-        amount: u64,
+        requested: Counters,
     },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -948,8 +947,10 @@ impl ReplacementState {
                                 r.item.owned_bytes()
                             }
                             CounterCompletion::Training(_)
-                            | CounterCompletion::ColorRecipients { .. }
-                            | CounterCompletion::MoveFromSource { .. } => 0,
+                            | CounterCompletion::ColorRecipients { .. } => 0,
+                            CounterCompletion::MoveFromSource { requested, .. } => {
+                                requested.owned_bytes()
+                            }
                         }
                 })
         };
@@ -2831,23 +2832,30 @@ impl Game {
                     && self.object_ref(p.object.card) == p.object
             })
         });
-        let move_from = if let Some(CounterCompletion::MoveFromSource {
-            source,
-            kind,
-            amount,
-        }) = completion.as_deref()
+        let move_from = if let Some(CounterCompletion::MoveFromSource { source, requested }) =
+            completion.as_deref()
             && let Some(placement) = placements.first_mut()
         {
-            // CR122.5: both sides of the move must be possible. The proposed
-            // source amount is independent of how replacements alter placement.
-            if placement.amount.get(*kind) > 0
-                && self.on_battlefield(source.card)
+            // CR 122.5. Pay each movable original quantity once, even when a
+            // replacement changes the number put on the recipient.
+            if self.on_battlefield(source.card)
                 && self.object_ref(source.card) == *source
-                && self.counter_count(source.card, *kind) >= *amount
                 && self.on_battlefield(placement.object.card)
                 && self.object_ref(placement.object.card) == placement.object
             {
-                Some((source.card, *kind, *amount))
+                let mut payment = Counters::default();
+                for kind in CounterKind::ALL {
+                    let amount = requested.get(kind);
+                    if amount == 0 || placement.amount.get(kind) == 0 {
+                        continue;
+                    }
+                    if self.counter_count(source.card, kind) >= amount {
+                        payment.add(kind, amount);
+                    } else {
+                        placement.amount.set(kind, 0);
+                    }
+                }
+                Some((source.card, payment))
             } else {
                 placement.amount = Counters::default();
                 None
@@ -2902,8 +2910,8 @@ impl Game {
                 }
             }
         }
-        if let Some((source, kind, amount)) = move_from {
-            self.pay_counters(source, &Counters::of(kind, amount));
+        if let Some((source, payment)) = move_from {
+            self.pay_counters(source, &payment);
         }
         if let Some(CounterCompletion::ColorRecipients { packet }) = completion.as_deref() {
             let recipients = placements
@@ -3445,11 +3453,10 @@ impl Game {
         source: ObjectRef,
         recipient: ObjectRef,
         player: Player,
-        kind: CounterKind,
-        amount: u64,
+        requested: Counters,
     ) {
-        let placements = self
-            .create_counter_placements(vec![(recipient, Counters::of(kind, amount))], Some(player));
+        let placements =
+            self.create_counter_placements(vec![(recipient, requested.clone())], Some(player));
         self.stage_counter_placements_inner(
             placements,
             [[0; 5]; 2],
@@ -3459,8 +3466,7 @@ impl Game {
             ResumeMode::Program,
             Some(Box::new(CounterCompletion::MoveFromSource {
                 source,
-                kind,
-                amount,
+                requested,
             })),
             Vec::new(),
         );
@@ -3490,6 +3496,26 @@ impl Game {
         }
         self.stage_counter_placements(placements, ResumeMode::Program);
     }
+    pub(super) fn apply_distributed_counters(
+        &mut self,
+        mut selected: [Vec<ObjectRef>; 2],
+        kind: CounterKind,
+    ) {
+        let mut placements = Vec::new();
+        // The chooser places the counters. In particular, a targeted player
+        // can be different from the controller of the resolving ability.
+        for player in [self.state.active, self.state.active.other()] {
+            let objects = &mut selected[player.index()];
+            objects.sort_unstable();
+            let changes = objects
+                .chunk_by(|left, right| left == right)
+                .map(|group| (group[0], Counters::of(kind, group.len() as u64)))
+                .collect();
+            placements.extend(self.create_counter_placements(changes, Some(player)));
+        }
+        self.stage_counter_placements(placements, ResumeMode::Program);
+    }
+
     pub(super) fn effect_counters(
         &mut self,
         changes: Vec<(ObjectRef, Counters)>,

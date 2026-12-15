@@ -114,6 +114,11 @@ impl CardRules {
             }
             _ => 0,
         };
+        assert!(
+            self.extras.entry_mode_counters.is_empty()
+                || self.extras.entry_mode_counters.len() == mode_count,
+            "counter bundles must match the entry modes"
+        );
         let mut index = 0;
         while index < self.extras.entry_mode_triggers.len() {
             let (slot, mode) = self.extras.entry_mode_triggers[index];
@@ -613,6 +618,8 @@ pub struct CardExtras {
     pub read_ahead: bool,
     /// (trigger slot, named-mode index), checked only at the triggering event.
     pub entry_mode_triggers: &'static [(u16, u16)],
+    /// One bundle for each labeled entry mode, applied before counter replacements.
+    pub entry_mode_counters: &'static [&'static [CounterKind]],
     pub entry_copy: Option<EntryCopySpec>,
     pub entry_copy_options: Option<&'static EntryCopyOptions>,
     /// Copiable keyword exceptions added by this as-entry copy replacement.
@@ -826,6 +833,7 @@ impl CardExtras {
         note_controller_life_as_enters: false,
         read_ahead: false,
         entry_mode_triggers: &[],
+        entry_mode_counters: &[],
         entry_copy: None,
         entry_copy_options: None,
         entry_copy_keywords: Keywords::NONE,
