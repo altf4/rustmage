@@ -5,6 +5,8 @@ use rustmage_core::{cards::*, engine::*};
 mod support;
 use support::*;
 
+#[path = "iko_cards_c/cycling.rs"]
+mod cycling;
 #[path = "iko_cards_c/green.rs"]
 mod green;
 
