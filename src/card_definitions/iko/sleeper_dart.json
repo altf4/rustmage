@@ -4,7 +4,7 @@
   "oracle_id": "1f1b6130-3f18-4989-922b-438e41d683da",
   "facts_sha256": "4e4cff7885ac45a26a5f9711a9c779c184abe9701c075574b057e3c7fc3d10bc",
   "physical_metadata_sha256": "66a7ddd2ca561bbb849d842d1b537fb8d670fe100779bbd5a21fae7e4608e2af",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SleeperDart.java",
   "java_sha256": "32db158a7ce2d9e3dae7633e8f77f8c359e36346283d9b1276a1841544caf3ff",

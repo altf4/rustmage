@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "1e32e67af22dc27ca2e2e0019bc8243b45c376d52b85ef4e1d2b0ff71e09cbfa",
+  "catalogue_version": "e49b6b44e8d41a2830181511731cb91411af7bfb1a590f1cd2c59631ab00a62d",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8954,
+  "implemented_total": 8957,
   "token_definitions": 354,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -73178,16 +73178,16 @@
     {
       "name": "Sleeper Dart",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/sleeper_dart.rs",
       "set": "iko"
     },
     {
       "name": "Springjaw Trap",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/springjaw_trap.rs",
       "set": "iko"
     },
@@ -73202,8 +73202,8 @@
     {
       "name": "Bonders' Enclave",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/bonders_enclave.rs",
       "set": "iko"
     },

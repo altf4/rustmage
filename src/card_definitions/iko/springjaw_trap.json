@@ -4,7 +4,7 @@
   "oracle_id": "3a635b73-692f-4345-9628-cb4f9f0cddad",
   "facts_sha256": "cae668ecec424d3543cb8605b072b26bba52328d7b62f41cfe6b54c5a8192b05",
   "physical_metadata_sha256": "78eec9fb65a66f366f49804444ffce90ead2f59c40a14b980e5d3b25ab1c2f04",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpringjawTrap.java",
   "java_sha256": "edd55f33a2cf0cb6e8d820b60e18babfa8b2b1ebe17b68a0f3cdf2dabaf52380",

@@ -4,7 +4,7 @@
   "oracle_id": "f33ce38a-34ec-4b65-a0fc-160484a02007",
   "facts_sha256": "efe26a79a352d734ba3ea383cbdd5be8ba0c5899df581ca74b2969705c316a83",
   "physical_metadata_sha256": "e04cb9e70bd298156af5bd648d0a66b0093edc83369314a05b4a68d65bcc30e7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BondersEnclave.java",
   "java_sha256": "1b187d76b2577a26fb02b69ce9bcca8dead7259f6a9fd726f57e1fc02c4f56fa",
