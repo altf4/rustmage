@@ -14166,6 +14166,11 @@ impl Game {
             let obj = &mut self.state.objects[id as usize];
             obj.copy_kind = row.original_kind;
             obj.card = original.card;
+        } else if before.zone == Zone::Battlefield && self.state.objects[id as usize].is_card() {
+            // Departure observers already captured the old copiable values.
+            // A physical card starts a new object without those copy effects
+            // (CR 400.7). A token's recipe still defines the token itself.
+            self.clear_copy_recipe(before.reference);
         }
         self.forget_copy_grant_origin(before.reference);
         let anchor_destination = if plan.card_destination() != destination {
