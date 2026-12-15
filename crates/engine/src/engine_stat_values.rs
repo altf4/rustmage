@@ -1321,6 +1321,20 @@ impl Game {
                 .into_iter()
                 .map(|object| u128::from(self.object_mana_value(object.card)))
                 .sum(),
+            AmountValue::OtherControlledPermanentsManaValueAtLeast(minimum) => {
+                self.state
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter(|&(index, object)| {
+                        let id = index as CardId;
+                        self.on_battlefield(id)
+                            && object.controller == owner
+                            && self.object_ref(id) != source
+                            && self.object_mana_value(id) >= minimum
+                    })
+                    .count() as u128
+            }
             AmountValue::ControlledCreaturePowerCount { minimum } => self
                 .characteristic_query()
                 .controlled_creature_power_count(owner, None, i128::from(minimum)..)

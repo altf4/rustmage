@@ -9198,6 +9198,8 @@ pub enum AmountValue {
     ControllerLandSurplusOverTarget,
     /// Sum the current creatures controlled by the spell's surviving player targets.
     TargetPlayersCreatureCount,
+    /// Count qualifying permanents other than this exact source at resolution.
+    OtherControlledPermanentsManaValueAtLeast(u64),
     /// Current creatures the resolving ability's controller controls at or above this power.
     ControlledCreaturePowerCount {
         minimum: u32,
