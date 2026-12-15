@@ -52,3 +52,6 @@ mod deaths;
 
 #[path = "iko_cards_b/grave.rs"]
 mod grave;
+
+#[path = "iko_cards_b/removal.rs"]
+mod removal;
