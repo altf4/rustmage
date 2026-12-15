@@ -915,7 +915,7 @@ fn a_token_host_cannot_reveal_which_physical_card_went_on_top() {
     g.state.objects[host as usize].copy_kind = CopyKind::Token;
     g.set_copy_recipe(
         g.object_ref(host),
-        CopyRecipe::new(g.object_view(host).card),
+        CopyRecipe::new(g.state.objects[host as usize].card),
     );
     let second = twice(&mut g, p, host, first);
     let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
@@ -1322,5 +1322,48 @@ fn the_payer_orders_a_merged_exile_cost_even_on_the_opposing_turn() {
     order_departure(&mut g, p, Zone::Exile, &[first, host]);
     for id in [host, first] {
         assert_eq!(g.object_view(id).zone, Zone::Exile);
+    }
+}
+
+#[test]
+fn a_hidden_components_viewers_survive_control_changes_and_a_later_visible_top() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND)]);
+    let p = Player::P0;
+    for top in [false, true] {
+        let mut g = scenario(p);
+        let host = put(&mut g, p, "Hill Giant", Zone::Library);
+        let reference = g.object_ref(host);
+        let entry = g.manifest_entry(reference, p).unwrap();
+        g.stage_entries(vec![entry], None);
+        assert!(!g.advance_entries());
+        g.give_priority();
+        let reference = g.object_ref(host);
+        let first = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+        merge(&mut g, first, host, top);
+        let view = |g: &Game| {
+            g.observe(p.other()).merged_permanents[0]
+                .components
+                .iter()
+                .find(|row| row.object == reference)
+                .unwrap()
+                .card
+        };
+        assert_eq!(view(&g), None);
+        if !top {
+            let mut look = g.clone();
+            let rule = put(&mut look, p.other(), "Found Footage", Zone::Battlefield);
+            look.remember_opposing_face_down_creatures();
+            assert_eq!(view(&look), Some(Card::HillGiant));
+            look.move_object(rule, Zone::Graveyard);
+            assert_eq!(view(&look), Some(Card::HillGiant));
+            assert_eq!(view(&g), None);
+        }
+        g.change_controller(reference, p.other());
+        assert_eq!(view(&g), Some(Card::HillGiant));
+        g.change_controller(reference, p);
+        assert_eq!(view(&g), Some(Card::HillGiant));
+        let another = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+        merge(&mut g, another, host, true);
+        assert_eq!(view(&g), Some(Card::HillGiant));
     }
 }

@@ -351,3 +351,28 @@ fn odd_source_multipliers_include_spell_x_permanents_and_only_the_controllers_de
     }
     assert_eq!(g.object_view(target).damage, 4);
 }
+
+#[test]
+fn a_free_x_spell_does_not_offer_a_target_protected_at_zero() {
+    let _rules =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &PROTECTED), (Card::Shock, &VARIABLE)]);
+    let p = Player::P1;
+    for parity in [ManaValueParity::Odd, ManaValueParity::Even] {
+        let mut g = scenario(p);
+        enter(&mut g, p, parity);
+        let spell = put(&mut g, p, "Shock", Zone::Exile);
+        assert_eq!(
+            g.permitted_cast_available(p, spell, CastMethod::Free, CastFace::Normal, true, false),
+            parity == ManaValueParity::Even
+        );
+        put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        assert!(g.permitted_cast_available(
+            p,
+            spell,
+            CastMethod::Free,
+            CastFace::Normal,
+            true,
+            false
+        ));
+    }
+}

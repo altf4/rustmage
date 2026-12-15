@@ -126,6 +126,9 @@ fn drawing_requires_a_completed_private_bottom_choice_after_damage() {
     let other = put(&mut g, p.other(), "Mountain", Zone::Hand);
     let mut empty = g.clone();
     cast(&mut empty, spell, Some(Target::Card(victim)));
+    resolve(&mut empty);
+    assert!(empty.observe(p.other()).effect_choice.is_none());
+    act(&mut empty, Action::DeclineEffectPayment);
     settle(&mut empty);
     assert_eq!(empty.hand_count(p), 0);
     let choice = put(&mut g, p, "Grizzly Bears", Zone::Hand);
