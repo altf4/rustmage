@@ -278,6 +278,18 @@ fn order_triggers(game: &mut Game) {
     }
     panic!("trigger ordering did not terminate");
 }
+fn resolve_return(game: &mut Game) {
+    passes(game);
+    while matches!(game.state.pending, Pending::EntryTimestamp { .. }) {
+        let next = game
+            .legal_actions()
+            .into_iter()
+            .find(|action| matches!(action, Action::ChooseEntryTimestamp { .. }))
+            .unwrap();
+        super::choices_common::branch(game, next);
+    }
+    settle(game);
+}
 fn merge(game: &mut Game, card: CardId, host: CardId, on_top: bool) {
     announce_mutation(game, card, host, GREEN);
     passes(game);
@@ -362,10 +374,10 @@ fn returned_death_tracks_physical_components_individually_and_uses_their_owners(
     let mut stale = g.clone();
     stale.move_object(first, Zone::Exile);
     stale.move_object(first, Zone::Graveyard);
-    settle(&mut stale);
+    resolve_return(&mut stale);
     assert_eq!(stale.object_view(first).zone, Zone::Graveyard);
     assert_eq!(stale.object_view(second).zone, Zone::Battlefield);
-    settle(&mut g);
+    resolve_return(&mut g);
     for id in [host, first, second] {
         let view = g.object_view(id);
         assert_eq!(view.zone, Zone::Battlefield);
