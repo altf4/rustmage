@@ -184,7 +184,10 @@ def main(argv=None):
         # replaying 17 of 20 games. Allow for that variation across the suite.
         if args.test_artifacts:
             native_case_timeout = 240
-        native_suite_timeout = 3000
+        # Windows run 49478683964 exhausted 3,000s in target 100 of 101.
+        # Longer targets took about 28% more time than in run 49467792514.
+        # Leave room for that variation within the existing CI deadline.
+        native_suite_timeout = 3400 if args.test_artifacts else 3000
         m21_case_timeout = 660
     elif sys.platform == 'darwin' or args.test_artifacts:
         native_suite_timeout = 2250
