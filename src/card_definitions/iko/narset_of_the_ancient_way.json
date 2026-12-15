@@ -4,7 +4,7 @@
   "oracle_id": "b7ac6e89-941f-4ad9-a437-38ec38ec5263",
   "facts_sha256": "f79ac5a7cede90a5944320bf2a5f85cfbc23cf072cc0a9758b01efe061f9b1aa",
   "physical_metadata_sha256": "b5d172c4b8f67a6a1f970070a48384d5bfae85c897255199cc65cddcc74cc700",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NarsetOfTheAncientWay.java",
   "java_sha256": "2a8c0ad48264ec1da1f6ed5176e492404e680fe0d5e82ee0e33fa7bfaf189c70",

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "f10590a24693f41fe86b38e30fca4fc7b0c35bd799aa65aad55266bad9e3bc14",
+  "catalogue_version": "afb0f763371d15a4e6d0f7e621d3701d7036577a0cf045f2bd67d2e60ca09c56",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9112,
+  "implemented_total": 9126,
   "token_definitions": 354,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -71442,8 +71442,8 @@
     {
       "name": "Fight as One",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/fight_as_one.rs",
       "set": "iko"
     },
@@ -71506,8 +71506,8 @@
     {
       "name": "Light of Hope",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/light_of_hope.rs",
       "set": "iko"
     },
@@ -71538,8 +71538,8 @@
     {
       "name": "Mythos of Snapdax",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/mythos_of_snapdax.rs",
       "set": "iko"
     },
@@ -71618,8 +71618,8 @@
     {
       "name": "Swallow Whole",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/swallow_whole.rs",
       "set": "iko"
     },
@@ -71706,8 +71706,8 @@
     {
       "name": "Escape Protocol",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/escape_protocol.rs",
       "set": "iko"
     },
@@ -71778,8 +71778,8 @@
     {
       "name": "Mythos of Illuna",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/mythos_of_illuna.rs",
       "set": "iko"
     },
@@ -72474,8 +72474,8 @@
     {
       "name": "Exuberant Wolfbear",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/exuberant_wolfbear.rs",
       "set": "iko"
     },
@@ -72562,8 +72562,8 @@
     {
       "name": "Kogla, the Titan Ape",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/kogla_the_titan_ape.rs",
       "set": "iko"
     },
@@ -72658,8 +72658,8 @@
     {
       "name": "Vivien, Monsters' Advocate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/vivien_monsters_advocate.rs",
       "set": "iko"
     },
@@ -72746,24 +72746,24 @@
     {
       "name": "Frondland Felidar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/frondland_felidar.rs",
       "set": "iko"
     },
     {
       "name": "General Kudro of Drannith",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/general_kudro_of_drannith.rs",
       "set": "iko"
     },
     {
       "name": "General's Enforcer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/general_s_enforcer.rs",
       "set": "iko"
     },
@@ -72818,8 +72818,8 @@
     {
       "name": "Narset of the Ancient Way",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/narset_of_the_ancient_way.rs",
       "set": "iko"
     },
@@ -72986,8 +72986,8 @@
     {
       "name": "Winota, Joiner of Forces",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/winota_joiner_of_forces.rs",
       "set": "iko"
     },

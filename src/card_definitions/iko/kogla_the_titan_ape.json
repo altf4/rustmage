@@ -4,7 +4,7 @@
   "oracle_id": "8b21062e-97b0-4967-96df-30e8309f4fba",
   "facts_sha256": "3b3b4f9184509061f81c6aaa1f1fde89003106cd6e00cc72de476c9692def1e4",
   "physical_metadata_sha256": "630110acd55dbf91651560d80b3bbbad363eb72d25027590b319ea699ea26970",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KoglaTheTitanApe.java",
   "java_sha256": "2cdacbd9fa56f95d8dab28869ebad5ffcf3537034f0dc6f983ed89f35f801e39",

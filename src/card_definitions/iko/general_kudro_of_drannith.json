@@ -4,7 +4,7 @@
   "oracle_id": "a5a024a5-16a8-4083-9157-5905c5e96d76",
   "facts_sha256": "ab45a31de93fa21f0dcb4f41888f6fa91afb43f120e88a7f5972ac085417712f",
   "physical_metadata_sha256": "7ea07ac4e877e652800a4b9cd36730a64ac3b1aa6eb05927c5d3596512be7d47",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GeneralKudroOfDrannith.java",
   "java_sha256": "68197b8d58ab8aad4f2ce868844b5cf6579be967f2f20ac973f7500c1e9ea6bf",

@@ -4,7 +4,7 @@
   "oracle_id": "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b",
   "facts_sha256": "cf760bb0255e57cec6144d4309cd1d352435b5238727c5ba66620eebb8135019",
   "physical_metadata_sha256": "128b90c840e12181949f163a2a9ce1a6a6d554645b267134135bfd87614cdd19",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MythosOfIlluna.java",
   "java_sha256": "864f143d23891f0300acd716ed1944790cb145d552b0d625ef1226096de588b1",

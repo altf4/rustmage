@@ -4,7 +4,7 @@
   "oracle_id": "7256b03e-4fd5-4a0a-9b20-7b88870edfec",
   "facts_sha256": "f6bc79e5c9f785ab324d1c05ea61ef5dd5c76d3a238fd7b78f89dbb3b65753ac",
   "physical_metadata_sha256": "4fb9e14dcbbb6dc4a218f4be2593b57a44cd605f26a5459b6edc92c85efdb8d8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VivienMonstersAdvocate.java",
   "java_sha256": "77ac888912220fcc92b01164ab7e2a16434e2676e2ab8b8dd5e5c48b771de98d",

@@ -4,7 +4,7 @@
   "oracle_id": "8e953251-aa5c-4aa3-8e69-1ff1f609f3ff",
   "facts_sha256": "0fbe940b4cf253872f0dd0839b68f07222dbcf8cb86ceb4b9f8252896f1358e2",
   "physical_metadata_sha256": "dfd63f8a0a5835fe706e5f8eedf992f981b056a25183b0e43f7963f777ba842c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GeneralsEnforcer.java",
   "java_sha256": "64f8e0c906bd950964ad9bffdbf04915744bafdcb1d97d917f3b595e9012b17d",

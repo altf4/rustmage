@@ -4,7 +4,7 @@
   "oracle_id": "4b0b4d16-1d2b-497e-a1ae-bfb89eece665",
   "facts_sha256": "0035767add0cd2d145366f3ed8e47e41e2a9ee6dfe0781b5837f3d36f889a50c",
   "physical_metadata_sha256": "b43fc8b2390727b15cfaae8943e5a7a32f9f64e8189f3a1296015154f5b86776",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MythosOfSnapdax.java",
   "java_sha256": "b4087f4e28538de4d77c844c7d3c19539e2a33d1a3fbf11dfc7ab4c2aaab8988",

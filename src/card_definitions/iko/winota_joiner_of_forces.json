@@ -4,7 +4,7 @@
   "oracle_id": "02598a35-1b11-4abe-89cd-fc44c8c36c15",
   "facts_sha256": "b35c013df5032593f1d452517a90d00d3cf0f09ae261d2ebc95e3c9af77870de",
   "physical_metadata_sha256": "cb855049de612668d02ac70bd6c2b89a5e60df8674a9f958778bdda438edcbba",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WinotaJoinerOfForces.java",
   "java_sha256": "0c62bc66688a5dddc261beec090b0246a32860aad411a13fae952a086ace7504",

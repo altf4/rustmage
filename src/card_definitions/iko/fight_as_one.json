@@ -4,7 +4,7 @@
   "oracle_id": "16f93781-6740-40c7-a727-7911beac4e74",
   "facts_sha256": "ecf5df0a20ca5dcfe240da3983b30f03ea3cbef5655413f0f19b7990bca13e1f",
   "physical_metadata_sha256": "3a30b4e5be0be5fbb0c0ff3fefbb163011724f3684b2016df6aeca6ede2b6ab7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FightAsOne.java",
   "java_sha256": "8f9a6bd2aa18b9cdcd5c10f13894ee50f575ad1b53cf363d1a3823957812d4f1",

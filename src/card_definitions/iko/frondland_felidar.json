@@ -4,7 +4,7 @@
   "oracle_id": "bb504fb1-1d19-4d0b-958f-e8f2433e0575",
   "facts_sha256": "232cbe7db7ea9497809d86b34e636bdb6ad677802fe03a52bf3ed4008e3a3cca",
   "physical_metadata_sha256": "d422988d0fec3e25506dfcd5c9cb996ef8a189a090d74cc9e2115d324e37216c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FrondlandFelidar.java",
   "java_sha256": "685975875a31ef3e7f6087c3380145aa7e4e50014171a453bae949bfc96bb40e",

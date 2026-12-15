@@ -4,7 +4,7 @@
   "oracle_id": "5b6f655b-1518-4ab1-8765-3f549819ef3b",
   "facts_sha256": "f4df7c8e68cb12e02fb7650f8c0360960662d13cc9642eec8343a03769e63dd4",
   "physical_metadata_sha256": "8f7e1ba523edf627124f5f751693912f5025e9deae8b0cc431531094159c71d9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LightOfHope.java",
   "java_sha256": "d14724a2563ac78b86344d2db47c8dc0213857e0ccd8bb69567d1da3ab397ddc",
