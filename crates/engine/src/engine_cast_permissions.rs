@@ -1296,10 +1296,11 @@ impl Game {
         {
             return false;
         }
+        let declared_x = item.x;
         let available = |plan| {
             // A free spell or another fixed alternative already has a value
             // for X. Its mana-value parity is not a future choice.
-            if let Some(x) = item.x {
+            if let Some(x) = declared_x {
                 self.cast_targets_at_x(plan, actor, self.object_ref(card), definition, x)
             } else {
                 self.cast_definition_targets_available(
