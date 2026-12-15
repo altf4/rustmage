@@ -211,3 +211,6 @@ fn order_departure(g: &mut Game) {
     }
     panic!("unexpected number of components");
 }
+
+#[path = "iko_cards_a/spells.rs"]
+mod spells;
