@@ -147,6 +147,8 @@ fn raptor_boosts_only_our_current_menace_creatures_and_requires_a_sacrifice_per_
     }
     settle(&mut gone);
     assert!(gone.on_battlefield(blockers[4]));
+    let (menace_pairs, single) = blockers.as_chunks::<2>();
+    assert_eq!(single, &[blockers[4]]);
     for _ in 0..2 {
         resolve(&mut g);
         assert_eq!(g.actor(), Some(q));
@@ -163,14 +165,14 @@ fn raptor_boosts_only_our_current_menace_creatures_and_requires_a_sacrifice_per_
             .collect();
         assert_eq!(options.len(), 2);
         assert!(
-            blockers[..4]
-                .chunks_exact(2)
+            menace_pairs
+                .iter()
                 .any(|pair| options.iter().all(|r| pair.contains(&r.card)))
         );
         branch(&mut g, Action::Sacrifice { object: options[0] });
     }
     settle(&mut g);
-    for pair in blockers[..4].chunks_exact(2) {
+    for pair in menace_pairs {
         assert_eq!(pair.iter().filter(|&&id| g.on_battlefield(id)).count(), 1);
     }
     assert!(g.on_battlefield(blockers[4]));
