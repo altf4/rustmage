@@ -124,7 +124,12 @@ impl Game {
         {
             return true;
         }
-        let origin = self.state.objects[card as usize].zone;
+        let origin = self.spell_origin(card);
+        if (origin != Zone::Hand || self.state.objects[card as usize].owner != actor)
+            && self.nonhand_cast_prohibited(actor)
+        {
+            return true;
+        }
         if matches!(origin, Zone::Graveyard | Zone::Library)
             && self.state.static_sources.iter().any(|&source| {
                 self.active_rule_fragment(source, |fragment| {

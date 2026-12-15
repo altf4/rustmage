@@ -180,6 +180,8 @@ impl Game {
             EntryChoiceKind::CardName | EntryChoiceKind::CardNameAfterOpponentHand => {
                 crate::CardName::all().any(|name| emit(EntryChoiceValue::CardName(name)))
             }
+            EntryChoiceKind::AnyCardType => crate::cards::CardTypeChoice::all()
+                .any(|kind| emit(EntryChoiceValue::AnyCardType(kind))),
             kind @ (EntryChoiceKind::NoncreatureCardTypeAfterOpponentHand
             | EntryChoiceKind::NonlandNoncreatureCardType) => kind
                 .card_type_choices()

@@ -729,6 +729,24 @@ impl Game {
         };
         let stats = |id| characteristic_query::CharacteristicQuery::in_world(world).stats(id);
         let (value, minimum, maximum) = match guard {
+            StepGuard::ControlsCreaturesWithAndWithoutSubtype(subtype) => {
+                let mut found = [false; 2];
+                for id in 0..self.state.objects.len() {
+                    let id = id as CardId;
+                    let object = world.object(id);
+                    if object.zone == Zone::Battlefield
+                        && object.controller == player
+                        && world.kinds(id) & 1 != 0
+                    {
+                        let matches = world.subtypes(id).has(world.definition(id), subtype);
+                        found[usize::from(matches)] = true;
+                        if found == [true; 2] {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
             StepGuard::ControlsPermanentSubtypeAny(subtypes) => {
                 return (0..self.state.objects.len()).any(|id| {
                     let id = id as CardId;

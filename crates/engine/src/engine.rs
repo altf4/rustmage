@@ -7831,16 +7831,15 @@ impl Game {
                 } else {
                     self.hand_warp_grants(actor)
                 };
-                let graveyard_life_casts =
-                    if casting_prohibited || self.nonhand_cast_prohibited(actor) {
-                        Vec::new()
-                    } else {
-                        self.graveyard_life_cast_rules(actor)
-                    };
+                let graveyard_life_casts = if nonhand_casting_prohibited {
+                    Vec::new()
+                } else {
+                    self.graveyard_life_cast_rules(actor)
+                };
                 if self.visit_graveyard_permanent_plays(
                     actor,
                     sorcery,
-                    casting_prohibited || self.nonhand_cast_prohibited(actor),
+                    nonhand_casting_prohibited,
                     &cast_alternatives,
                     &mut emit,
                 ) {
@@ -7849,7 +7848,7 @@ impl Game {
                 if self.visit_source_graveyard_plays(
                     actor,
                     sorcery,
-                    casting_prohibited || self.nonhand_cast_prohibited(actor),
+                    nonhand_casting_prohibited,
                     &cast_alternatives,
                     &mut emit,
                 ) {
@@ -7857,7 +7856,7 @@ impl Game {
                 }
                 if self.visit_source_outside_plays(
                     actor,
-                    casting_prohibited || self.nonhand_cast_prohibited(actor),
+                    nonhand_casting_prohibited,
                     &cast_alternatives,
                     &mut emit,
                 ) {
@@ -7866,8 +7865,7 @@ impl Game {
                 if self.visit_exiled_copy_grants(actor, &mut emit) {
                     return true;
                 }
-                if !casting_prohibited
-                    && !self.nonhand_cast_prohibited(actor)
+                if !nonhand_casting_prohibited
                     && self.visit_limited_library_top_casts(
                         actor,
                         sorcery,
@@ -7878,8 +7876,7 @@ impl Game {
                     return true;
                 }
                 if s.players[actor.index()].library_top_life_play
-                    && !casting_prohibited
-                    && !self.nonhand_cast_prohibited(actor)
+                    && !nonhand_casting_prohibited
                     && let Some(card) = self.top_library_card(actor)
                     && self.visit_mana_value_life_casts(
                         actor,
@@ -8130,8 +8127,7 @@ impl Game {
                     {
                         return true;
                     }
-                    if casting_prohibited
-                        || (obj.zone != Zone::Hand && self.nonhand_cast_prohibited(actor))
+                    if casting_prohibited || (obj.zone != Zone::Hand && nonhand_casting_prohibited)
                     {
                         if obj.card.is_land()
                             && sorcery
@@ -8202,8 +8198,7 @@ impl Game {
                     ) {
                         return true;
                     }
-                    if !casting_prohibited
-                        && !self.nonhand_cast_prohibited(actor)
+                    if !nonhand_casting_prohibited
                         && obj.zone == Zone::Graveyard
                         && self.visit_mayhem_casts(actor, card, sorcery, &mut emit)
                     {
@@ -8398,14 +8393,12 @@ impl Game {
                         }
                     }
                     if obj.zone == Zone::Graveyard
-                        && !casting_prohibited
-                        && !self.nonhand_cast_prohibited(actor)
+                        && !nonhand_casting_prohibited
                         && self.visit_granted_flashback_casts(actor, card, sorcery, true, &mut emit)
                     {
                         return true;
                     }
-                    if !casting_prohibited
-                        && !self.nonhand_cast_prohibited(actor)
+                    if !nonhand_casting_prohibited
                         && obj.zone == Zone::Graveyard
                         && self.has_graveyard_cast(actor, card, GraveyardCastKind::Harmonize)
                     {

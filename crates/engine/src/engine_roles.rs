@@ -273,6 +273,15 @@ impl Game {
             .roles
             .as_ref()
             .is_some_and(|roles| roles.prohibit_opponent_nonhand_casts[player.other().index()])
+            || self.state.static_sources.iter().any(|&id| {
+                self.state.objects[id as usize].controller != player
+                    && self.active_rule_fragment(id, |fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::OpponentNonhandCastProhibited
+                        )
+                    })
+            })
     }
 
     pub(super) fn capture_reflexive_zone_action(

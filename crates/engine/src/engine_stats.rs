@@ -579,11 +579,13 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited
                             | crate::cards::StaticAbilityFragment::ExileUncastCreatureEntries
                             | crate::cards::StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited
+                            | crate::cards::StaticAbilityFragment::OpponentNonhandCastProhibited
                             | crate::cards::StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
                             | crate::cards::StaticAbilityFragment::ControllerCannotCastPermanentSpells
                             | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }
                             | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceLifeCost(_)
                             | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceGenericCost(_)
+                            | crate::cards::StaticAbilityFragment::OpposingSpellTaxPerControlledKeywordCreature { .. }
                             | crate::cards::StaticAbilityFragment::SpellCostPerTarget { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSpellsTargetingCreatureReduction(_)
                             | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)
@@ -694,6 +696,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::CantLoseFromNonpositiveLife
                             | crate::cards::StaticAbilityFragment::OpposingCreatureHexproofAndWardDisabled
                             | crate::cards::StaticAbilityFragment::ControlledSpellsUncounterable(_)
+                            | crate::cards::StaticAbilityFragment::ControlledKeywordSpellsUncounterable(_)
                             | crate::cards::StaticAbilityFragment::StackItemsCannotBeCountered
                             | crate::cards::StaticAbilityFragment::SpellsCannotBeCountered
                             | crate::cards::StaticAbilityFragment::ControlledNoncreatureSpellsCannotBeCountered

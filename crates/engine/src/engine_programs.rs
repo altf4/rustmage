@@ -2747,9 +2747,9 @@ impl Game {
             CastFilter::SourceChosenCreatureType => {
                 matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if spell_traits.subtypes.has(card, typ.name()))
             }
-            CastFilter::SourceChosenCardType => {
-                matches!(source.entry_choice, Some(EntryChoiceValue::CardType(kind)) if kind.spell_mask() & spell_traits.kinds != 0)
-            }
+            CastFilter::SourceChosenCardType => source
+                .entry_choice
+                .is_some_and(|choice| choice.chosen_spell_type_matches(spell_traits.kinds, card)),
             CastFilter::CreaturePowerAtLeast(minimum) => {
                 spell_traits.kinds & 1 != 0
                     && spell_traits

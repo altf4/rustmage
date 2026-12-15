@@ -289,11 +289,18 @@ impl Game {
                 matches!(
                     fragment,
                     crate::cards::StaticAbilityFragment::StackItemsCannotBeCountered
-                ) || (victim.kind == StackKind::Spell
-                    && matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::SpellsCannotBeCountered
-                    ))
+                ) || (victim.kind == StackKind::Spell && match *fragment {
+                    crate::cards::StaticAbilityFragment::SpellsCannotBeCountered => true,
+                    crate::cards::StaticAbilityFragment::ControlledKeywordSpellsUncounterable(
+                        keyword,
+                    ) => {
+                        self.state.objects[id as usize].controller == victim.controller
+                            && victim
+                                .source
+                                .is_some_and(|source| self.keywords(source.id).contains(keyword))
+                    }
+                    _ => false,
+                })
             })
         }) {
             return false;

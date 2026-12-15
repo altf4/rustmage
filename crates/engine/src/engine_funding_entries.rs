@@ -565,6 +565,7 @@ impl FundingState<'_> {
             }
             StepGuard::OpponentPermanentDealtExcessDamageThisTurn
             | StepGuard::ControlsPermanentSubtypeAny(_)
+            | StepGuard::ControlsCreaturesWithAndWithoutSubtype(_)
             | StepGuard::SourceInYourGraveyard
             | StepGuard::ControlsCreatureWithPowerAboveBase => {
                 self.game
@@ -1686,6 +1687,10 @@ impl FundingState<'_> {
             }
             crate::cards::EntryChoiceKind::NumberRange { minimum, maximum } => {
                 choices.extend((minimum..=maximum).map(EntryChoiceValue::Number));
+            }
+            crate::cards::EntryChoiceKind::AnyCardType => {
+                choices
+                    .extend(crate::cards::CardTypeChoice::all().map(EntryChoiceValue::AnyCardType));
             }
             crate::cards::EntryChoiceKind::NoncreatureCardTypeAfterOpponentHand
             | crate::cards::EntryChoiceKind::NonlandNoncreatureCardType => {

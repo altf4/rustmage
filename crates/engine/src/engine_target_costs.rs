@@ -61,7 +61,7 @@ impl Game {
     ) -> (i64, u64, u64) {
         use crate::cards::StaticAbilityFragment::{
             ControlledSpellsTargetingCreatureReduction, OpponentSpellsTargetingSourceGenericCost,
-            SpellCostPerTarget,
+            OpposingSpellTaxPerControlledKeywordCreature, SpellCostPerTarget,
         };
         let mut per_target = 0i64;
         let mut creature_discount = 0u64;
@@ -86,7 +86,35 @@ impl Game {
                             if object.controller != actor
                                 && targets_source(self.object_ref(id)) =>
                         {
-                            (0, 0, amount)
+                            (0, 0, u64::from(amount))
+                        }
+                        OpposingSpellTaxPerControlledKeywordCreature { keyword, generic }
+                            if object.controller != actor && object.zone == Zone::Battlefield =>
+                        {
+                            let query = query.get_or_insert_with(|| self.characteristic_query());
+                            if !query.continuous_group_available(self.object_ref(id), index, group)
+                            {
+                                continue;
+                            }
+                            // Visit each recipient once. The predicate recognizes the
+                            // bound battlefield incarnation, not just its physical card.
+                            let count = self
+                                .state
+                                .objects
+                                .iter()
+                                .enumerate()
+                                .filter(|&(target, creature)| {
+                                    let target = target as CardId;
+                                    creature.zone == Zone::Battlefield
+                                        && creature.controller == object.controller
+                                        && targets_source(self.object_ref(target))
+                                        && self.is_creature(target)
+                                        && query.keywords(target).contains(keyword)
+                                })
+                                .count() as u64;
+                            source_increase = source_increase
+                                .saturating_add(count.saturating_mul(u64::from(generic)));
+                            continue;
                         }
                         _ => continue,
                     };
@@ -97,7 +125,7 @@ impl Game {
                     {
                         per_target = per_target.saturating_add(i64::from(rate));
                         creature_discount = creature_discount.saturating_add(u64::from(discount));
-                        source_increase = source_increase.saturating_add(u64::from(increase));
+                        source_increase = source_increase.saturating_add(increase);
                     }
                 }
             }

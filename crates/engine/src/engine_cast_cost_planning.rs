@@ -667,6 +667,9 @@ impl FundingState<'_> {
                                 | SpellCastLimitExceptCreatureType { .. }
                                 | SpellCostPerTarget { .. }
                                 | OpponentSpellsTargetingSourceGenericCost(_)
+                                | OpposingSpellTaxPerControlledKeywordCreature { .. }
+                                | OpponentNonhandCastProhibited
+                                | ControlledKeywordSpellsUncounterable(_)
                                 | ControlledSpellsTargetingCreatureReduction(_)
                                 | ChosenCardTypeSpellTax(_)
                                 | AdditionalTriggers { .. }

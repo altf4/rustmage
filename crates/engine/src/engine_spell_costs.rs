@@ -842,7 +842,7 @@ impl Game {
     }
     /// Announced spells already occupy the stack; retain their actual cast origin.
     /// During nested mana abilities the enclosing announcement remains authoritative.
-    fn spell_origin(&self, id: CardId) -> Zone {
+    pub(super) fn spell_origin(&self, id: CardId) -> Zone {
         let zone = self.state.objects[id as usize].zone;
         if zone != Zone::Stack {
             return zone;
@@ -987,9 +987,9 @@ impl Game {
                 CastFilter::SourceChosenCreatureType => {
                     matches!(world.entry_value(world.reference(source)), Some(EntryChoiceValue::CreatureType(typ)) if subtypes.has(definition, typ.name()))
                 }
-                CastFilter::SourceChosenCardType => {
-                    matches!(world.entry_value(world.reference(source)), Some(EntryChoiceValue::CardType(kind)) if kind.spell_mask() & kinds != 0)
-                }
+                CastFilter::SourceChosenCardType => world
+                    .entry_value(world.reference(source))
+                    .is_some_and(|choice| choice.chosen_spell_type_matches(kinds, definition)),
                 CastFilter::Kicked => traits.kicked,
                 CastFilter::FirstKicked => {
                     traits.kicked && self.state.players[actor.index()].turn_facts.kicked_casts == 0

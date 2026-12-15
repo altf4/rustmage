@@ -264,6 +264,8 @@ pub enum StaticAbilityFragment {
     /// Exile an entering nontoken creature unless this exact object was cast.
     ExileUncastCreatureEntries,
     CastFromGraveyardOrLibraryProhibited,
+    /// Opponents can cast only from their own hands. Playing lands is unaffected.
+    OpponentNonhandCastProhibited,
     /// Noncreature spells may not be cast from either named public zone.
     NoncreatureGraveyardOrExileCastsProhibited,
     /// Replace a controlled permanent's move to a graveyard with no move.
@@ -377,6 +379,12 @@ pub enum StaticAbilityFragment {
     OpponentSpellsTargetingSourceLifeCost(u32),
     /// Opposing spells pay this generic increase once for targeting this permanent.
     OpponentSpellsTargetingSourceGenericCost(u32),
+    /// Each controlled creature with the specified keyword adds this tax
+    /// once to an opposing spell that targets it, even across target groups.
+    OpposingSpellTaxPerControlledKeywordCreature {
+        keyword: Keywords,
+        generic: u32,
+    },
     /// Reduce a controlled spell's generic cost once if any target is a creature permanent.
     ControlledSpellsTargetingCreatureReduction(u32),
     /// Signed change in the spell's generic cost for every distinct target chosen.
@@ -776,6 +784,8 @@ pub enum StaticAbilityFragment {
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
     OpposingCreatureHexproofAndWardDisabled,
     ControlledSpellsUncounterable(u16),
+    /// Reevaluate the actual spell on the stack at the counter event.
+    ControlledKeywordSpellsUncounterable(Keywords),
     /// A rule restriction on explicit counters, independent of stack target legality.
     StackItemsCannotBeCountered,
     /// All spells, regardless of controller, cannot be countered.

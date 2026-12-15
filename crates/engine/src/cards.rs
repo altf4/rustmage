@@ -1174,6 +1174,7 @@ pub enum EntryChoiceValue {
     Number(u16),
     CardName(crate::CardName),
     CardType(NoncreatureCardType),
+    AnyCardType(CardTypeChoice),
     Color(ChoiceColor),
     BasicLandType(BasicLandType),
     CreatureType(CreatureType),
@@ -1181,6 +1182,16 @@ pub enum EntryChoiceValue {
     PlaneswalkerType(PlaneswalkerType),
     Object(crate::engine::ObjectRef),
     Declined,
+}
+
+impl EntryChoiceValue {
+    pub(crate) fn chosen_spell_type_matches(self, kinds: u16, definition: Card) -> bool {
+        match self {
+            Self::CardType(kind) => kind.spell_mask() & kinds != 0,
+            Self::AnyCardType(kind) => kind.matches(kinds, definition),
+            _ => false,
+        }
+    }
 }
 /// A card type other than creature (CR 205.2a), including types that are never cast.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1279,6 +1290,7 @@ pub enum EntryChoiceKind {
     CardNameAfterOpponentHand,
     NoncreatureCardTypeAfterOpponentHand,
     NonlandNoncreatureCardType,
+    AnyCardType,
     ManaValueParity,
     LandCardName,
     Color,
@@ -1343,6 +1355,7 @@ impl EntryChoiceKind {
                 Self::NoncreatureCardTypeAfterOpponentHand,
                 EntryChoiceValue::CardType(_)
             ) | (Self::ManaValueParity, EntryChoiceValue::ManaValueParity(_))
+                | (Self::AnyCardType, EntryChoiceValue::AnyCardType(_))
                 | (Self::Color, EntryChoiceValue::Color(_))
                 | (Self::BasicLandType, EntryChoiceValue::BasicLandType(_))
                 | (Self::CreatureType, EntryChoiceValue::CreatureType(_))
@@ -11173,6 +11186,8 @@ pub enum SelfCastTiming {
     AsThoughFlashWithGraveyardSubtype { subtype: &'static str, minimum: u16 },
     /// The spell has flash while controlling this subtype.
     FlashWhileControlSubtype(&'static str),
+    /// This spell gains flash while its controller has a permanent with the given keyword.
+    FlashWhileControlKeyword(Keywords),
     /// This spell has flash while its caster has enough distinct graveyard mana values.
     FlashWithGraveyardManaValues(u16),
     /// This spell has flash while its controller has committed a crime this turn.
@@ -11296,6 +11311,8 @@ pub enum StepGuard {
     OpponentHasMoreCardsInHand,
     OpponentControlsMoreCreatures,
     ControlsPermanentSubtypeAny(&'static [&'static str]),
+    /// Require two disjoint groups among the controller's current creatures.
+    ControlsCreaturesWithAndWithoutSubtype(&'static str),
     AnyPlayerControlsNoCreatures,
     ControlsGreatestCreaturePower,
     /// A creature this player controls has current power above its current base power.
