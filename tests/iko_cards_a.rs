@@ -102,3 +102,51 @@ fn next_main(g: &mut Game) {
         game.state.active == next && game.state.step == Step::Main1
     });
 }
+
+#[path = "iko_cards_a/cycles.rs"]
+mod cycles;
+
+fn order_triggers(g: &mut Game) {
+    for _ in 0..16 {
+        if let Some(action) = g
+            .legal_actions()
+            .into_iter()
+            .find(|a| matches!(a, Action::PutTrigger { .. }))
+        {
+            act(g, action);
+        } else {
+            return;
+        }
+    }
+    panic!("unexpected number of simultaneous triggers");
+}
+
+fn branch(root: Game, action: Action) -> Game {
+    let actor = root.actor().unwrap();
+    let revision = root.revision();
+    let index = root
+        .legal_actions()
+        .iter()
+        .position(|a| *a == action)
+        .unwrap();
+    let before = root.snapshot();
+    let mut raw = root.clone();
+    let mut indexed = root.clone();
+    drop(root);
+    act(&mut raw, action.clone());
+    indexed.apply_index(actor, revision, index).unwrap();
+    assert_eq!(raw.snapshot(), indexed.snapshot());
+    indexed.restore(&before).unwrap();
+    act(&mut indexed, action);
+    assert_eq!(indexed.snapshot(), raw.snapshot());
+    raw
+}
+
+fn cycle(g: &mut Game, id: CardId, payment: Mana) {
+    let p = g.actor().unwrap();
+    g.state.players[p.index()].mana = payment;
+    act(g, activate(id));
+    pay(g);
+    assert_eq!(g.object_view(id).zone, Zone::Graveyard);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+}
