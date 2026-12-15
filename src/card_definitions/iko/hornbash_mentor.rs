@@ -1,1 +1,45 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::creature_you_control(),
+            predicate: &TargetPredicate::WithoutSubtype("Human"),
+        }),
+        program: &[Instruction::PutCounters {
+            subject: Subject::Targets,
+            kind: CounterKind::Trample,
+            amount: 1,
+        }],
+    }],
+    activated: &[ActivatedAbility {
+        origin: ActivationOrigin::Battlefield,
+        guard: ActivationGuard::Always,
+        cost: ActivationCost {
+            generic: 2,
+            colored: [0, 0, 0, 0, 1, 0],
+            mana_component: true,
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PutCreatureCounters {
+            filter: CreatureFilter {
+                relation: 0,
+                other: false,
+                subtype: None,
+                keyword: Keywords::TRAMPLE,
+                attacking: false,
+                tokens: None,
+                artifact: false,
+            },
+            kind: CounterKind::PlusOne,
+            amount: 1,
+        }],
+        sorcery: false,
+        once_per_turn: false,
+        cycling: false,
+        exhaust: false,
+    }],
+    ..CardRules::EMPTY
+};
