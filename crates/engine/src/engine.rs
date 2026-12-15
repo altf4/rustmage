@@ -4987,10 +4987,9 @@ impl XChoiceView {
         self.intervals
             .iter()
             .any(|r| value >= r.minimum && value <= r.maximum)
-            || self
-                .alternating
-                .iter()
-                .any(|r| value >= r.minimum && value <= r.maximum && (value - r.minimum) % 2 == 0)
+            || self.alternating.iter().any(|r| {
+                value >= r.minimum && value <= r.maximum && (value - r.minimum).is_multiple_of(2)
+            })
     }
 }
 

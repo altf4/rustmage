@@ -1513,7 +1513,9 @@ impl<'a> TargetSourceCharacteristics<'a> {
             attachment_event_recipient: None,
             spell: Some(definition),
             choosing_cast_targets: true,
-            spell_odd: (definition.x_symbols() % 2 == 0)
+            spell_odd: definition
+                .x_symbols()
+                .is_multiple_of(2)
                 .then(|| definition.fixed_mana_value() % 2 == 1),
             source_quantities: None,
             source_counters: None,
