@@ -237,13 +237,21 @@ impl Game {
                 .teamwork()
                 .and_then(|teamwork| teamwork.paid_targets)
                 .is_some_and(has_target);
-        can_target
-            && (self.target_mana_rates(actor, |_| true) != (0, 0, 0)
-                || self.visit_opposing_target_life_costs(actor, |_, _| true))
+        can_target && self.target_cost_rules_apply(actor)
+    }
+
+    fn target_cost_rules_apply(&self, actor: Player) -> bool {
+        self.target_mana_rates(actor, |_| true) != (0, 0, 0)
+            || self.visit_opposing_target_life_costs(actor, |_, _| true)
     }
 
     pub(super) fn announcement_requires_target_payment(&self, a: &Announcement) -> bool {
         a.own_creature_target_surcharge() != 0
+            // A mutating spell acquires its target from the casting method.
+            // Casting the same card normally has no such target.
+            || (a.item.kind == StackKind::Spell
+                && a.item.cast.is_some_and(|cast| cast.method == CastMethod::Mutate)
+                && self.target_cost_rules_apply(a.item.controller))
             || a.item.source.is_some_and(|source| {
                 self.cast_requires_target_payment(a.item.controller, source.card)
             })

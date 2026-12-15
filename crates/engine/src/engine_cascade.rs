@@ -258,7 +258,12 @@ impl Game {
         let mut hit_mana_value = None;
         self.exile_library_prefix(player, |game, object, definition| {
             exiled.push(object);
-            if legendary || matches!(mode, ExileCastMode::DifferentName(_)) {
+            if legendary
+                || matches!(
+                    mode,
+                    ExileCastMode::DifferentName(_) | ExileCastMode::SharingCardType(_)
+                )
+            {
                 game.record_zone_reveal(definition, player, Zone::Library);
             }
             let mana_value = definition.fixed_mana_value();

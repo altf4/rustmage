@@ -339,6 +339,14 @@ impl GrantedSubtypes {
             if let Some(top) = recipe.merged_top {
                 self.set_flag(SUPPRESS_PRINTED, true);
                 self.additional_creature_types = Self::default().creature_type_set(top);
+                // A merge changes the printed subtypes but preserves the
+                // lower component's subtype ability. A later copy exception
+                // that sets the types still clears both sets below.
+                if !recipe.lower_subtype_cda_excluded && recipe.kinds() & CREATURE_OR_KINDRED != 0 {
+                    for types in recipe.definition.intrinsic_creature_subtype_bundles() {
+                        self.add_creature_types(types);
+                    }
+                }
             }
             if types.replace {
                 *self = Self::default();

@@ -14,6 +14,10 @@ pub struct CopyRecipe {
     /// independently takes its characteristics from the component on top.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub merged_top: Option<Card>,
+    /// A subtype-setting copy exception already excluded the original CDA
+    /// before the next merge replaced its layer-one characteristics.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub(super) lower_subtype_cda_excluded: bool,
     /// Immutable activation donors. The referenced row belongs to this game.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) merge_activations: Option<std::num::NonZeroU32>,
@@ -168,7 +172,10 @@ impl CopyRecipe {
     /// Later copied exceptions and external keyword grants are separate effects.
     pub(super) fn intrinsic_keywords(self) -> Keywords {
         let copied = self.definition.keywords();
-        let copied = if self.copy_types().replace || self.replacement_subtype.is_some() {
+        let copied = if self.lower_subtype_cda_excluded
+            || self.copy_types().replace
+            || self.replacement_subtype.is_some()
+        {
             copied.without(Keywords::CHANGELING)
         } else {
             copied
@@ -326,6 +333,7 @@ impl CopyRecipe {
         Self {
             definition,
             merged_top: None,
+            lower_subtype_cda_excluded: false,
             merge_activations: None,
             sampled_size: None,
             exceptions: CopyExceptions::NONE,

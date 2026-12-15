@@ -40,17 +40,23 @@ impl Game {
         }) else {
             return;
         };
-        let r = movement.after;
-        let o = &self.state.objects[r.card as usize];
-        if o.is_token() || o.zone != Zone::Graveyard || self.object_ref(r.card) != r {
-            return;
+        let entries: Vec<_> = movement
+            .objects_after()
+            .filter_map(|r| {
+                let o = &self.state.objects[r.card as usize];
+                if o.is_token() || o.zone != Zone::Graveyard || self.object_ref(r.card) != r {
+                    return None;
+                }
+                let mut entry = self.entry_move(r.card, Zone::Battlefield, false);
+                entry.controller = o.owner;
+                entry.effect_counter = Some((CounterKind::PlusOne, 1));
+                entry.blank_with_haste_after = Some(source.object);
+                Some(entry)
+            })
+            .collect();
+        if !entries.is_empty() {
+            self.stage_entries(entries, None);
         }
-        let owner = o.owner;
-        let mut entry = self.entry_move(r.card, Zone::Battlefield, false);
-        entry.controller = owner;
-        entry.effect_counter = Some((CounterKind::PlusOne, 1));
-        entry.blank_with_haste_after = Some(source.object);
-        self.stage_entries(vec![entry], None);
     }
     pub(super) fn blank_and_grant_haste(&mut self, recipient: ObjectRef, source: ObjectRef) {
         if !self.on_battlefield(recipient.card) || self.object_ref(recipient.card) != recipient {

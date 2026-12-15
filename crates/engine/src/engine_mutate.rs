@@ -220,6 +220,8 @@ impl Game {
             // Keep the lower card as the immutable provider of its original
             // printed abilities, including static abilities and their links.
             // A new upper component supplants previous type/name/size overrides.
+            recipe.lower_subtype_cda_excluded |=
+                recipe.copy_types().replace || recipe.replacement_subtype.is_some();
             recipe.exceptions = Self::lower_abilities(recipe).union(donor.exceptions);
             recipe.merged_top = Some(donor.definition);
             recipe.sampled_size = donor.sampled_size;
