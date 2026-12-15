@@ -37,12 +37,16 @@ impl Game {
             .iter()
             .find(|e| e.moved && e.destination == Zone::Exile)
         {
-            self.state.exile_links.push(ExileLink {
-                ability_origin: item.source_ability_origin,
-                source: source.object,
-                exiled: event.after,
-                return_zone: event.before.zone,
-            });
+            // Exile one permanent and copy its single set of copiable values.
+            // The duration, however, follows all of its surviving cards.
+            self.state
+                .exile_links
+                .extend(event.objects_after().map(|exiled| ExileLink {
+                    ability_origin: item.source_ability_origin,
+                    source: source.object,
+                    exiled,
+                    return_zone: event.before.zone,
+                }));
             self.state.resolving.as_mut().unwrap().linked_copy =
                 Some(Box::new(LinkedCopyCapture {
                     source: source.object,
