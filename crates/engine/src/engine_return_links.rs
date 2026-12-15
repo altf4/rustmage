@@ -447,7 +447,7 @@ impl Game {
         let returning = events
             .iter()
             .filter(|event| {
-                small && event.moved && event.destination == Zone::Exile && !event.before.is_token()
+                small && event.moved && event.destination == Zone::Exile && event.was_card
             })
             .map(|event| ReturnLinkView::from_event(event, item.controller, None, true, true))
             .collect();
@@ -627,7 +627,7 @@ impl Game {
             .iter()
             .filter(|event| {
                 event.moved
-                    && !event.before.is_token()
+                    && event.was_card
                     && (event.destination == Zone::Exile
                         || follow_public_move
                             && matches!(event.destination, Zone::Graveyard | Zone::Command))
@@ -845,7 +845,7 @@ impl Game {
                     && (event.destination == Zone::Exile
                         || (!actual_exile_only
                             && matches!(event.destination, Zone::Graveyard | Zone::Command)))
-                    && !event.before.is_token()
+                    && event.was_card
             })
             .flat_map(|event| {
                 event.objects_after().map(|object| ReturnCardView {
@@ -867,7 +867,7 @@ impl Game {
                 events.first()
             } else if actual_exile_only {
                 events.iter().find(|event| {
-                    event.moved && event.destination == Zone::Exile && event.before.is_token()
+                    event.moved && event.destination == Zone::Exile && !event.was_card
                 })
             } else {
                 None

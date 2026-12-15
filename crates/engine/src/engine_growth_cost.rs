@@ -270,7 +270,7 @@ impl Game {
                                 StaticAbilityFragment::ControlledCreatureKeywordActivation {
                                     keyword,
                                     ..
-                                } => kinds & 1 != 0 && self.keywords(card).contains(keyword),
+                                } => kinds & 1 != 0 && self.keywords(card).contains(*keyword),
                                 StaticAbilityFragment::ControlledCreatureActivation(_) => {
                                     kinds & 1 != 0
                                 }
