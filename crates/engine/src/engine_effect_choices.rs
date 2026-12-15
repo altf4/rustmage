@@ -1784,13 +1784,7 @@ impl Game {
         self.state.resolving.as_mut().unwrap().milled = events
             .iter()
             .filter(|event| event.moved && event.destination == Zone::Exile && event.was_card)
-            .flat_map(|event| {
-                event
-                    .melded_after
-                    .map_or([Some(event.after), None], |cards| cards.map(Some))
-                    .into_iter()
-                    .flatten()
-            })
+            .flat_map(ZoneChange::objects_after)
             .collect();
         self.finish_zone_events(&events, &[]);
     }

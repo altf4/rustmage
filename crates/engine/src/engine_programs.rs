@@ -2164,7 +2164,10 @@ impl Game {
                         .copy_recipe
                         .unwrap_or_else(|| CopyRecipe::new(event.before.card)),
                     companion,
+                    merged_arrivals: event.merged_after.as_deref().cloned().unwrap_or_default(),
                 }))
+            } else if let Some(cards) = &event.merged_after {
+                EventObjectFacts::MergedGraveyardArrivals(cards.as_ref().clone())
             } else {
                 companion.map_or(
                     EventObjectFacts::Identity,
@@ -5379,13 +5382,16 @@ impl Game {
                     }
                     Effect::Creature(..) | Effect::Permanent => {
                         let linked_cast_exile = if item.is_copy {
-                            [None; 2]
+                            Vec::new()
                         } else if let Some(EventObjectFacts::LinkedExileCost(cards)) =
                             item.event_object.as_deref().map(|event| &event.facts)
                         {
-                            *cards
+                            cards.clone()
                         } else {
-                            [item.cast.and_then(|cast| cast.behold_exiled), None]
+                            item.cast
+                                .and_then(|cast| cast.behold_exiled)
+                                .into_iter()
+                                .collect()
                         };
                         if source.card.other_face().is_some() {
                             self.state.objects[source.id as usize].card = source.card;
@@ -5454,7 +5460,7 @@ impl Game {
                             || !source.card.hand_cast_entry_counters().is_empty()
                             || !source.card.cast_entry_counters().is_empty()
                             || !source.card.evoke_costs().is_empty()
-                            || linked_cast_exile[0].is_some()
+                            || !linked_cast_exile.is_empty()
                             || self.state.day_night == Some(crate::cards::DayNight::Night)
                                 && source.card.bound_face() == Some(crate::cards::DayNight::Day)
                             || source.card.entry_choice().is_some()

@@ -36,6 +36,8 @@ pub struct DepartureQuantities {
     pub(super) sacrificed: bool,
     pub(super) arrival: Option<ObjectRef>,
     pub(super) graveyard_companion: Option<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(super) merged_arrivals: Vec<ObjectRef>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -55,6 +57,7 @@ pub enum EventObjectFacts {
     EntryChosenPermanent,
     /// The other physical card from one melded permanent's actual death.
     GraveyardCompanion(ObjectRef),
+    MergedGraveyardArrivals(Vec<ObjectRef>),
     DamageActor(DamageSource),
     /// Exact source characteristics frozen when the source dealt the damage.
     DamageActorAtEvent(DamageSource),
@@ -124,8 +127,8 @@ pub enum EventObjectFacts {
         card: Card,
         power: i128,
     },
-    /// One paid battlefield exile can yield two physical cards if it was melded.
-    LinkedExileCost([Option<ObjectRef>; 2]),
+    /// One paid battlefield exile can yield multiple physical cards.
+    LinkedExileCost(Vec<ObjectRef>),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -135,6 +138,8 @@ pub struct DeathCopyFacts {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_counters: Option<(CounterKind, u64)>,
     pub companion: Option<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub merged_arrivals: Vec<ObjectRef>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -222,9 +227,16 @@ impl EventObjectView {
 
     pub(super) fn graveyard_objects(&self) -> impl Iterator<Item = ObjectRef> {
         let (object, companion, arrivals): (_, _, &[_]) = match &self.facts {
-            EventObjectFacts::DiscardGraveyardArrivals(arrivals) => (None, None, arrivals),
+            EventObjectFacts::DiscardGraveyardArrivals(arrivals)
+            | EventObjectFacts::MergedGraveyardArrivals(arrivals) => (None, None, arrivals),
             EventObjectFacts::GraveyardCompanion(object) => (Some(self.object), Some(*object), &[]),
+            EventObjectFacts::DeathCopy(facts) if !facts.merged_arrivals.is_empty() => {
+                (None, None, &facts.merged_arrivals)
+            }
             EventObjectFacts::DeathCopy(facts) => (Some(self.object), facts.companion, &[]),
+            EventObjectFacts::DepartureQuantities(facts) if !facts.merged_arrivals.is_empty() => {
+                (None, None, &facts.merged_arrivals)
+            }
             EventObjectFacts::DepartureQuantities(facts) => (
                 Some(facts.arrival.unwrap_or(self.object)),
                 facts.graveyard_companion,
@@ -265,7 +277,9 @@ impl EventObjectView {
             + match &self.facts {
                 EventObjectFacts::DeathCounters(counters) => counters.owned_bytes(),
                 EventObjectFacts::DepartureQuantities(facts) => {
-                    std::mem::size_of::<DepartureQuantities>() + facts.counters.owned_bytes()
+                    std::mem::size_of::<DepartureQuantities>()
+                        + facts.counters.owned_bytes()
+                        + std::mem::size_of_val(facts.merged_arrivals.as_slice())
                 }
                 EventObjectFacts::CopiableGroup(rows) => {
                     rows.len() * std::mem::size_of::<EntryBatchCopyView>()
@@ -273,13 +287,18 @@ impl EventObjectView {
                 EventObjectFacts::AttachedEquipment(equipment) => {
                     equipment.len() * std::mem::size_of::<ObjectRef>()
                 }
-                EventObjectFacts::DiscardGraveyardArrivals(arrivals) => {
+                EventObjectFacts::MergedGraveyardArrivals(arrivals)
+                | EventObjectFacts::LinkedExileCost(arrivals)
+                | EventObjectFacts::DiscardGraveyardArrivals(arrivals) => {
                     arrivals.len() * std::mem::size_of::<ObjectRef>()
                 }
                 EventObjectFacts::DefenderAttackDepartures(rows) => {
                     rows.len() * std::mem::size_of::<(ObjectRef, CombatDefender, Option<Player>)>()
                 }
-                EventObjectFacts::DeathCopy(_) => std::mem::size_of::<DeathCopyFacts>(),
+                EventObjectFacts::DeathCopy(facts) => {
+                    std::mem::size_of::<DeathCopyFacts>()
+                        + std::mem::size_of_val(facts.merged_arrivals.as_slice())
+                }
                 _ => 0,
             }
     }
@@ -749,6 +768,7 @@ impl Game {
                 }
                 e.facts = match e.facts {
                     EventObjectFacts::GraveyardCompanion(_)
+                    | EventObjectFacts::MergedGraveyardArrivals(_)
                     | EventObjectFacts::DiscardGraveyardArrivals(_)
                     | EventObjectFacts::EntryChosenPermanent
                     | EventObjectFacts::DeathCounters(_)

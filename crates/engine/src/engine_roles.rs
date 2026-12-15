@@ -87,6 +87,7 @@ pub(super) struct RoleState {
     pub characteristic_sources: Vec<ObjectRef>,
     pub control_change_sources: Option<SharedVec<CardId>>,
     pub melded_permanents: Vec<meld::MeldedPermanent>,
+    pub merge_departure_orders: Vec<MergeDepartureOrder>,
     pub merged: Option<SharedVec<mutate::MergedPermanent>>,
     pub merge_activations: Option<SharedVec<SharedVec<Card>>>,
     pub meld_departure_orders: Vec<MeldDepartureOrder>,
@@ -207,6 +208,14 @@ impl RoleState {
             })
             + self.melded_permanents.len() * std::mem::size_of::<meld::MeldedPermanent>()
             + mutate::owned_bytes(&self.merged)
+            + self
+                .merge_departure_orders
+                .iter()
+                .map(|row| {
+                    std::mem::size_of::<MergeDepartureOrder>()
+                        + std::mem::size_of_val(row.cards.as_slice())
+                })
+                .sum::<usize>()
             + mutate::activation_bytes(&self.merge_activations)
             + self.meld_departure_orders.len() * std::mem::size_of::<MeldDepartureOrder>()
             + self.harnessed.len() * std::mem::size_of::<ObjectRef>()

@@ -123,7 +123,7 @@ pub(super) struct EntryMove {
     pub phyrexian_life: u16,
     pub evoked: bool,
     pub cast_for_impending: bool,
-    pub linked_cast_exile: [Option<ObjectRef>; 2],
+    pub linked_cast_exile: Vec<ObjectRef>,
     pub cast_event: Option<Box<CastPaymentEvent>>,
     pub convokers: Option<SharedVec<ObjectRef>>,
     /// Additive type effect following the exact spell into the prospective entry.
@@ -667,7 +667,7 @@ impl EntryMove {
             phyrexian_life: 0,
             evoked: false,
             cast_for_impending: false,
-            linked_cast_exile: [None; 2],
+            linked_cast_exile: Vec::new(),
             cast_event: None,
             convokers: None,
             cast_added_creature_types: &[],
@@ -731,6 +731,7 @@ impl EntryBatch {
                             .as_deref()
                             .map_or(0, std::mem::size_of_val)
                         + m.counters.owned_bytes()
+                        + std::mem::size_of_val(m.linked_cast_exile.as_slice())
                         + m.before.owned_bytes()
                         + m.source_before
                             .as_ref()
@@ -2074,12 +2075,12 @@ impl Game {
             event.evoked = movement.evoked;
             if event.moved
                 && event.destination == Zone::Battlefield
-                && movement.linked_cast_exile[0].is_some()
+                && !movement.linked_cast_exile.is_empty()
                 && self.state.objects[event.after.card as usize].card == event.before.card
             {
                 // CR 607.2q links only the actual spell's paid exile to this entry.
                 let origin = self.copy_ability_origin(event.after);
-                for exiled in movement.linked_cast_exile.into_iter().flatten() {
+                for &exiled in &movement.linked_cast_exile {
                     if self.object_ref(exiled.card) == exiled
                         && self.state.objects[exiled.card as usize].zone == Zone::Exile
                     {

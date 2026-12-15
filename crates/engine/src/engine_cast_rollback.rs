@@ -298,6 +298,7 @@ impl Game {
                         | Action::ChooseSelfCounterReplacement { .. }
                         | Action::ChooseZoneReplacement { .. }
                         | Action::ChooseMeldOrder { .. }
+                        | Action::ChooseMergeOrder { .. }
                 )
             {
                 rollback.foreign_choice = true;

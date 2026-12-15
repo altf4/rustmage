@@ -671,6 +671,10 @@ impl Game {
                 arrival,
                 graveyard_companion: arrival
                     .and_then(|arrival| event.objects_after().find(|&object| object != arrival)),
+                merged_arrivals: arrival
+                    .and(event.merged_after.as_deref())
+                    .cloned()
+                    .unwrap_or_default(),
             }));
         self.bind_battlefield_departure_facts(event, facts);
         true

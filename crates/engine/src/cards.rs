@@ -11470,6 +11470,7 @@ pub enum EntryPredicate {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReturnDeathFilter {
+    ControlledCreatureWithoutKeyword(Keywords),
     SourceNonDemon,
     SourceCounter { kind: CounterKind, minimum: u64 },
     SourceRevival,

@@ -135,6 +135,7 @@ pub mod library_entry_counter;
 #[path = "engine_meld.rs"]
 pub mod meld;
 pub use meld::{MeldDepartureOrder, MeldOrderingChoice, MeldedPermanentView};
+pub use mutate::{MergeDepartureOrder, MergeOrderingChoice};
 #[doc(hidden)]
 #[path = "engine_mutate.rs"]
 pub mod mutate;
@@ -968,6 +969,7 @@ define_actions! {
     ChooseZoneReplacement { effect: ZoneReplacementKind },
     ChooseManaExpiryReplacement { color: ChoiceColor },
     ChooseMeldOrder { first: ObjectRef },
+    ChooseMergeOrder { first: ObjectRef },
     ChooseMutationPlacement { on_top: bool },
     FinishStackTargets,
     FinishCraftMaterials,
@@ -2241,15 +2243,18 @@ pub struct TriggerSourceMoveView {
     pub destination: Zone,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub melded_after: Option<[ObjectRef; 2]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub merged_after: Option<Box<Vec<ObjectRef>>>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TriggerSourceMoveView {
     pub(super) fn objects_after(&self) -> impl Iterator<Item = ObjectRef> {
-        self.melded_after
-            .map_or([Some(self.after), None], |cards| cards.map(Some))
-            .into_iter()
-            .flatten()
+        mutate::arrivals(
+            &self.after,
+            self.melded_after.as_ref(),
+            self.merged_after.as_deref(),
+        )
     }
 }
 
@@ -3616,6 +3621,9 @@ enum Pending {
     MeldOrdering {
         player: Player,
     },
+    MergeOrdering {
+        player: Player,
+    },
     MutationPlacement {
         choice: Box<MutationPlacement>,
     },
@@ -4485,6 +4493,7 @@ pub struct ZoneChange {
     pub(super) linked_exile_life: Option<(Player, u8)>,
     /// Physical result cards of one battlefield object, in chosen zone order.
     pub(super) melded_after: Option<[ObjectRef; 2]>,
+    pub(super) merged_after: Option<Box<Vec<ObjectRef>>>,
     /// Only an actual token-creation instruction marks this event (CR 701.6).
     pub(super) token_created: bool,
     /// An attempted library departure was replaced by revealing and shuffling
@@ -4529,13 +4538,15 @@ impl ZoneChange {
             origin: self.before.zone,
             destination: self.destination,
             melded_after: self.melded_after,
+            merged_after: self.merged_after.clone(),
         }
     }
     pub(super) fn objects_after(&self) -> impl Iterator<Item = ObjectRef> {
-        self.melded_after
-            .map_or([Some(self.after), None], |cards| cards.map(Some))
-            .into_iter()
-            .flatten()
+        mutate::arrivals(
+            &self.after,
+            self.melded_after.as_ref(),
+            self.merged_after.as_deref(),
+        )
     }
 }
 
@@ -5224,6 +5235,10 @@ pub struct Observation {
     pub life_loss_replacement_choice: Option<LifeLossChoice>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub meld_ordering_choice: Option<MeldOrderingChoice>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub merge_ordering_choice: Option<MergeOrderingChoice>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub merge_departure_orders: Vec<MergeDepartureOrder>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub melded_permanents: Vec<MeldedPermanentView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -6095,6 +6110,7 @@ impl Game {
             | Pending::LifeGainReplacement { player }
             | Pending::ManaExpiryReplacement { player }
             | Pending::MeldOrdering { player }
+            | Pending::MergeOrdering { player }
             | Pending::ManaLotSpend { player }
             | Pending::Replacement { player }
             | Pending::CreatedToken { player }
@@ -6737,7 +6753,8 @@ impl Game {
             | Pending::LifeLossReplacement { .. }
             | Pending::LifeGainReplacement { .. }
             | Pending::ManaExpiryReplacement { .. }
-            | Pending::MeldOrdering { .. } => {
+            | Pending::MeldOrdering { .. }
+            | Pending::MergeOrdering { .. } => {
                 if self.ordered_event_choice_actions(&mut emit) {
                     return true;
                 }
@@ -9735,6 +9752,7 @@ impl Game {
                 self.choose_mana_expiry_replacement(color)
             }
             Action::ChooseMeldOrder { first } => self.choose_meld_order(first),
+            Action::ChooseMergeOrder { first } => self.choose_meld_order(first),
             Action::ChooseMutationPlacement { on_top } => self.merge_mutating_spell(on_top),
             Action::ChooseDrawReplacement { source } => self.choose_draw_replacement(source),
             Action::ChooseDrawExileReplacement { source } => {
@@ -13550,7 +13568,10 @@ impl Game {
             private_library_hand_pick,
         } = observers;
         let id = before.id;
-        let was_card = self.state.objects[id as usize].is_card();
+        let was_card = self.merged_permanent(before.reference).map_or_else(
+            || self.state.objects[id as usize].is_card(),
+            |row| row.components.iter().any(|part| !part.token),
+        );
         if plan.prevented {
             if plan.destination == Zone::Battlefield
                 && matches!(before.zone, Zone::Stack | Zone::Graveyard)
@@ -13567,6 +13588,7 @@ impl Game {
                 granted_departure_mana_value: 0,
                 linked_exile_life: None,
                 melded_after: None,
+                merged_after: None,
                 token_created: false,
                 shuffled_in_place: false,
                 revealed_by_move: false,
@@ -13629,6 +13651,7 @@ impl Game {
                 granted_departure_mana_value: 0,
                 linked_exile_life: None,
                 melded_after: None,
+                merged_after: None,
                 token_created: false,
                 shuffled_in_place: false,
                 revealed_by_move: false,
@@ -13666,6 +13689,7 @@ impl Game {
                 granted_departure_mana_value: 0,
                 linked_exile_life: None,
                 melded_after: None,
+                merged_after: None,
                 token_created: false,
                 shuffled_in_place: true,
                 revealed_by_move: shuffle == zone_replacements::ZoneShuffle::Reveal,
@@ -13774,6 +13798,7 @@ impl Game {
         }
         self.forget_face_change(before.reference);
         self.forget_meld_departure_order(before.reference);
+        self.forget_merge_departure_order(before.reference);
         self.forget_melded_permanent(before.reference);
         if let Some(state) = &mut self.state.roles {
             state.keyword_effects.retain(|row| {
@@ -14087,8 +14112,14 @@ impl Game {
             self.remember_revealed_disguise(before.id);
             self.record_zone_reveal(row.underlying, before.owner, Zone::Stack);
         }
+        let departing_merge = self.take_merged_permanent(before.reference);
         let manifested_physical = if before.zone == Zone::Battlefield {
-            self.take_face_down_physical(before.reference)
+            self.take_face_down_physical(before.reference).or_else(|| {
+                departing_merge.as_ref().and_then(|row| {
+                    let anchor = row.anchor();
+                    anchor.face_down.then_some(anchor.card)
+                })
+            })
         } else {
             None
         };
@@ -14101,6 +14132,13 @@ impl Game {
         self.forget_room_doors(before.reference);
         self.forget_granted_exhaust_uses(before.reference);
         self.forget_temporary_copy(before.reference);
+        if let Some(row) = &departing_merge {
+            self.clear_copy_recipe(before.reference);
+            let original = row.anchor();
+            let obj = &mut self.state.objects[id as usize];
+            obj.copy_kind = row.original_kind;
+            obj.card = original.card;
+        }
         self.forget_copy_grant_origin(before.reference);
         let copy_physical_card =
             entering_meld.map_or(self.state.objects[id as usize].card, |meld| meld.combined);
@@ -14305,19 +14343,58 @@ impl Game {
         if matches!(before.zone, Zone::Stack | Zone::Graveyard) {
             self.continue_entering_trigger_grants(before.reference, after, destination);
         }
-        let melded_after = departing_meld.map(|meld| {
-            self.split_melded_permanent(
+        let merged_after = departing_merge.map(|row| {
+            self.split_merged_permanent(
                 after,
-                meld,
+                row,
+                departing_meld,
                 destination,
-                plan.meld_companion_first,
-                library_insertion,
+                plan.merge_order,
+                library_insertion.or(library_index),
             )
         });
+        let melded_after = departing_meld
+            .filter(|_| merged_after.is_none())
+            .map(|meld| {
+                self.split_melded_permanent(
+                    after,
+                    meld,
+                    destination,
+                    plan.meld_companion_first,
+                    library_insertion,
+                )
+            });
         if let Some(shuffle) = plan.shuffle {
             self.shuffle_zone_card(&before, shuffle);
         }
+        // If the original slot is a token, use a surviving physical card for
+        // the primary receipt. All other results remain discoverable as well.
+        let after = merged_after
+            .as_ref()
+            .and_then(|cards| {
+                (!cards.contains(&after))
+                    .then(|| cards.first().copied())
+                    .flatten()
+            })
+            .unwrap_or(after);
         let linked_exile_life = plan.completion.and_then(|completion| {
+            if let Some(cards) = &merged_after {
+                let mut life = None;
+                for &card in cards.iter() {
+                    if completion == zone_replacements::ZoneMoveCompletion::LibraryBottom
+                        && cards.len() > 1
+                    {
+                        if self.top_library_card(before.owner) == Some(card.card) {
+                            self.remember_private_library_top(before.owner, before.owner, card);
+                        }
+                        continue;
+                    }
+                    life = self
+                        .complete_special_zone_move(&before, card, completion, true)
+                        .or(life);
+                }
+                return life;
+            }
             let mut life = self.complete_special_zone_move(&before, after, completion, was_card);
             if let Some(companion) =
                 melded_after.and_then(|cards| cards.into_iter().find(|&card| card != after))
@@ -14360,6 +14437,7 @@ impl Game {
             granted_departure_mana_value,
             linked_exile_life,
             melded_after,
+            merged_after,
             token_created: false,
             shuffled_in_place: false,
             revealed_by_move: plan.shuffle == Some(zone_replacements::ZoneShuffle::Reveal),
@@ -14374,7 +14452,7 @@ impl Game {
             evoked: false,
             gift: None,
             before,
-            after: self.object_ref(id),
+            after,
             destination,
             moved: true,
             sacrificed_by: None,
@@ -15808,6 +15886,11 @@ impl Game {
             life_loss_replacement_choice: self.life_loss_choice_view(viewer),
             life_gain_replacement_choice: self.life_gain_choice_view(viewer),
             meld_ordering_choice: self.meld_ordering_view(viewer),
+            merge_ordering_choice: self.merge_ordering_view(viewer),
+            merge_departure_orders: s
+                .roles
+                .as_ref()
+                .map_or_else(Vec::new, |roles| roles.merge_departure_orders.clone()),
             melded_permanents: self.melded_views(),
             merged_permanents: self.merged_views(viewer),
             mutation_placement: match &self.state.pending {
@@ -16237,6 +16320,7 @@ impl Game {
                 Pending::LifeGainReplacement { .. } => "life_gain_replacement",
                 Pending::ManaExpiryReplacement { .. } => "mana_expiry_replacement",
                 Pending::MeldOrdering { .. } => "meld_ordering",
+                Pending::MergeOrdering { .. } => "merge_ordering",
                 Pending::MutationPlacement { .. } => "mutation_placement",
                 Pending::Replacement { .. } => "replacement",
                 Pending::CreatedToken { .. } => "created_token",

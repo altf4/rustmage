@@ -445,6 +445,7 @@ impl Game {
                 plan.prevented,
                 plan.completion,
                 plan.meld_companion_first,
+                plan.merge_order.clone(),
             ));
             capture.event.irreversible |= plan.shuffle.is_some()
                 || plan.destination == Zone::Library

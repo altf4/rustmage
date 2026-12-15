@@ -2121,9 +2121,7 @@ impl Game {
                     && event.moved
                     && event.destination == Zone::Exile
                 {
-                    let cards = event
-                        .melded_after
-                        .map_or([Some(event.after), None], |cards| cards.map(Some));
+                    let cards = event.objects_after().collect();
                     a.item.set_event_object(EventObjectView {
                         object,
                         facts: EventObjectFacts::LinkedExileCost(cards),

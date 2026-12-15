@@ -398,6 +398,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::ChooseZoneReplacement { .. }
             | Action::ChooseManaExpiryReplacement { .. }
             | Action::ChooseMeldOrder { .. }
+            | Action::ChooseMergeOrder { .. }
             | Action::ChooseMutationPlacement { .. } => 50,
             Action::Sacrifice { .. } => 50,
             Action::DeclineEffectPayment => -1,

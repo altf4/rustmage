@@ -72,10 +72,10 @@ impl ReturnLinkView {
         tapped: bool,
         exile_after: bool,
     ) -> Self {
-        let additional_returning = event.melded_after.map(|cards| {
+        let additional_returning = (event.objects_after().count() > 1).then(|| {
             Box::new(
-                cards
-                    .into_iter()
+                event
+                    .objects_after()
                     .filter(|&object| object != event.after)
                     .map(|object| ReturnCardView {
                         object,
@@ -254,6 +254,11 @@ impl Game {
     ) -> bool {
         let before = &event.before;
         match filter {
+            ReturnDeathFilter::ControlledCreatureWithoutKeyword(keyword) => {
+                before.is_creature()
+                    && source.controller == before.controller
+                    && !before.keywords.contains(keyword)
+            }
             ReturnDeathFilter::SourceCounter { kind, minimum } => {
                 source.reference == before.reference && before.counters.get(kind) >= minimum
             }

@@ -157,6 +157,7 @@ pub(super) enum Request {
     LifeGain(LifeGainReplacementChoice),
     LifeLoss(LifeLossChoice),
     MeldOrder(MeldOrderingChoice),
+    MergeOrder(MergeOrderingChoice),
     ManaExpiry { player: Player, mask: u8 },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -310,6 +311,7 @@ pub(super) struct Plan {
     pub shuffle: Option<ZoneShuffle>,
     pub reflexive: Option<(u16, Box<ObjectView>)>,
     pub meld_companion_first: bool,
+    pub merge_order: Option<Box<Vec<ObjectRef>>>,
     /// An insertion index measured from the bottom of the library.
     pub library_index: Option<usize>,
 }
@@ -323,6 +325,7 @@ impl Plan {
             shuffle: None,
             reflexive: None,
             meld_companion_first: false,
+            merge_order: None,
             library_index: None,
         }
     }
@@ -408,6 +411,7 @@ impl ZoneState {
                         Request::LifeGain(request) => {
                             request.effects.len() * std::mem::size_of::<LifeGainReplacementEffect>()
                         }
+                        Request::MergeOrder(r) => std::mem::size_of_val(r.components.as_slice()),
                         Request::MeldOrder(_) | Request::ManaExpiry { .. } => 0,
                     }
             })
@@ -626,6 +630,14 @@ impl Game {
         self.shares_information(viewer, request.player)
             .then_some(*request)
     }
+    pub(super) fn merge_ordering_view(&self, viewer: Player) -> Option<MergeOrderingChoice> {
+        let choice = self.state.zone_rules.as_ref()?.choice.as_ref()?;
+        let Request::MergeOrder(request) = &choice.request else {
+            return None;
+        };
+        self.shares_information(viewer, request.player)
+            .then(|| request.clone())
+    }
     pub(super) fn ordered_event_choice_actions(
         &self,
         mut emit: impl FnMut(Action) -> bool,
@@ -648,6 +660,10 @@ impl Game {
                 .components
                 .into_iter()
                 .any(|first| emit(Action::ChooseMeldOrder { first })),
+            Request::MergeOrder(request) => request
+                .components
+                .iter()
+                .any(|&first| emit(Action::ChooseMergeOrder { first })),
             Request::ManaExpiry { mask, .. } => ChoiceColor::ALL.into_iter().any(|color| {
                 mask & (1 << color.index()) != 0
                     && emit(Action::ChooseManaExpiryReplacement { color })
@@ -741,6 +757,15 @@ impl Game {
                             }
                         }
                         Request::MeldOrder(r) => {
+                            for first in r.components {
+                                add(Pick::MeldOrder {
+                                    permanent: r.permanent,
+                                    destination: r.destination,
+                                    first,
+                                });
+                            }
+                        }
+                        Request::MergeOrder(r) => {
                             for first in r.components {
                                 add(Pick::MeldOrder {
                                     permanent: r.permanent,
@@ -1092,10 +1117,34 @@ impl Game {
                 plan.destination,
                 Zone::Library | Zone::Graveyard | Zone::Exile
             )
-            && let Some(meld) = self.melded_permanent(before.reference)
         {
-            plan.meld_companion_first =
-                self.order_meld_departure(before, meld, plan.destination, meld_exiler);
+            let meld = self.melded_permanent(before.reference);
+            let player = if plan.destination == Zone::Exile {
+                meld_exiler.unwrap_or_else(|| {
+                    self.state
+                        .resolving
+                        .as_ref()
+                        .map_or(self.state.active, |resolution| resolution.item.controller)
+                })
+            } else {
+                before.owner
+            };
+            if let Some(row) = self.merged_permanent(before.reference) {
+                let components = row.physical_components(meld);
+                if components.len() > 1 {
+                    plan.merge_order = Some(Box::new(self.order_merged_components(
+                        MergeOrderingChoice {
+                            permanent: before.reference,
+                            destination: plan.destination,
+                            player,
+                            components,
+                        },
+                    )));
+                }
+            } else if let Some(meld) = meld {
+                plan.meld_companion_first =
+                    self.order_meld_departure(before, meld, plan.destination, player);
+            }
         }
         self.record_cast_mana_zone_plan(before, &plan);
         plan
@@ -1105,18 +1154,8 @@ impl Game {
         before: &ObjectView,
         meld: meld::MeldEntry,
         destination: Zone,
-        meld_exiler: Option<Player>,
+        player: Player,
     ) -> bool {
-        let player = if destination == Zone::Exile {
-            meld_exiler.unwrap_or_else(|| {
-                self.state
-                    .resolving
-                    .as_ref()
-                    .map_or(self.state.active, |resolution| resolution.item.controller)
-            })
-        } else {
-            before.owner
-        };
         self.order_meld_components(MeldOrderingChoice {
             permanent: before.reference,
             destination,
@@ -1144,6 +1183,37 @@ impl Game {
         }
         std::panic::resume_unwind(Box::new(Request::MeldOrder(choice)));
     }
+    pub(super) fn order_merged_components(
+        &mut self,
+        mut choice: MergeOrderingChoice,
+    ) -> Vec<ObjectRef> {
+        let mut ordered = Vec::with_capacity(choice.components.len());
+        while choice.components.len() > 1 {
+            let Some(pick) = self.next_ordered_pick() else {
+                std::panic::resume_unwind(Box::new(Request::MergeOrder(choice)));
+            };
+            let Pick::MeldOrder {
+                permanent,
+                destination,
+                first,
+            } = pick
+            else {
+                unreachable!("exact component ordering replay prefix");
+            };
+            assert_eq!(
+                (permanent, destination),
+                (choice.permanent, choice.destination)
+            );
+            let index = choice
+                .components
+                .iter()
+                .position(|&object| object == first)
+                .expect("each ordered component is still available");
+            ordered.push(choice.components.remove(index));
+        }
+        ordered.extend(choice.components);
+        ordered
+    }
     fn plan_zone_move_unrecorded(
         &mut self,
         before: &ObjectView,
@@ -1164,6 +1234,7 @@ impl Game {
                 shuffle: None,
                 reflexive: None,
                 meld_companion_first: false,
+                merge_order: None,
                 library_index: None,
             };
         }
@@ -1217,6 +1288,7 @@ impl Game {
                 shuffle: None,
                 reflexive: None,
                 meld_companion_first: false,
+                merge_order: None,
                 library_index: None,
             };
         }
@@ -1297,6 +1369,7 @@ impl Game {
                     shuffle: None,
                     reflexive: None,
                     meld_companion_first: false,
+                    merge_order: None,
                     library_index: None,
                 };
             }
@@ -1417,6 +1490,7 @@ impl Game {
             prevented: effect == ZoneReplacementKind::Prevent,
             shuffle,
             meld_companion_first: false,
+            merge_order: None,
             library_index: None,
             reflexive: if let ZoneReplacementKind::ExileReflexive { source, ability } = effect {
                 Some((
@@ -1492,6 +1566,9 @@ impl Game {
             Request::MeldOrder(order) => Pending::MeldOrdering {
                 player: order.player,
             },
+            Request::MergeOrder(order) => Pending::MergeOrdering {
+                player: order.player,
+            },
             Request::ManaExpiry { player, .. } => {
                 Pending::ManaExpiryReplacement { player: *player }
             }
@@ -1552,6 +1629,11 @@ impl Game {
                 }
             }
             (Request::MeldOrder(request), Selection::MeldOrder { first }) => Pick::MeldOrder {
+                permanent: request.permanent,
+                destination: request.destination,
+                first,
+            },
+            (Request::MergeOrder(request), Selection::MeldOrder { first }) => Pick::MeldOrder {
                 permanent: request.permanent,
                 destination: request.destination,
                 first,

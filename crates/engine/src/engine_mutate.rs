@@ -315,3 +315,152 @@ impl Game {
         }
     }
 }
+
+/// The remaining exact components in the current private ordering decision.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct MergeOrderingChoice {
+    pub permanent: ObjectRef,
+    pub destination: Zone,
+    pub player: Player,
+    pub components: Vec<ObjectRef>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct MergeDepartureOrder {
+    pub zone: Zone,
+    /// Uppermost first for a graveyard, earliest timestamp first in exile.
+    pub cards: Vec<ObjectRef>,
+}
+
+pub(super) fn arrivals<'a>(
+    after: &'a ObjectRef,
+    melded: Option<&'a [ObjectRef; 2]>,
+    merged: Option<&'a Vec<ObjectRef>>,
+) -> impl Iterator<Item = ObjectRef> + 'a {
+    merged
+        .map(Vec::as_slice)
+        .or_else(|| melded.map(<[_; 2]>::as_slice))
+        .unwrap_or_else(|| std::slice::from_ref(after))
+        .iter()
+        .copied()
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl MergedPermanent {
+    pub(super) fn anchor(&self) -> Component {
+        *self
+            .components
+            .iter()
+            .find(|part| part.object == self.object)
+            .expect("original component stays with the live object")
+    }
+    pub(super) fn physical_components(&self, meld: Option<meld::MeldEntry>) -> Vec<ObjectRef> {
+        let mut cards: Vec<_> = self
+            .components
+            .iter()
+            .filter(|part| !part.token)
+            .map(|part| part.object)
+            .collect();
+        if let Some(meld) = meld {
+            cards.push(meld.companion);
+        }
+        cards
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
+    pub(super) fn take_merged_permanent(&mut self, object: ObjectRef) -> Option<MergedPermanent> {
+        let roles = self.state.roles.as_mut()?;
+        let rows = roles.merged.as_mut()?;
+        let index = rows.iter().position(|row| row.object == object)?;
+        let row = rows.remove(index);
+        if rows.is_empty() {
+            roles.merged = None;
+        }
+        Some(row)
+    }
+
+    pub(super) fn forget_merge_departure_order(&mut self, object: ObjectRef) {
+        if let Some(roles) = &mut self.state.roles {
+            for row in &mut roles.merge_departure_orders {
+                row.cards.retain(|&card| card != object);
+            }
+            roles
+                .merge_departure_orders
+                .retain(|row| row.cards.len() > 1);
+        }
+    }
+
+    /// CR 731.3. Only the battlefield object generated a departure event.
+    /// Each other component changes incarnation, without another replacement
+    /// pass, and is found by any subsequent instruction tracking the event.
+    pub(super) fn split_merged_permanent(
+        &mut self,
+        after: ObjectRef,
+        row: MergedPermanent,
+        meld: Option<meld::MeldEntry>,
+        destination: Zone,
+        ordered: Option<Box<Vec<ObjectRef>>>,
+        library_insertion: Option<usize>,
+    ) -> Box<Vec<ObjectRef>> {
+        let mut cards = ordered.unwrap_or_else(|| Box::new(row.physical_components(meld)));
+        let mut insertion = library_insertion;
+        // The library is stored bottom first. Insert the lowest first and
+        // advance past the original slot when we reach it.
+        for object in cards.iter_mut().rev() {
+            if *object == row.object {
+                *object = after;
+            } else {
+                *object = self.move_merged_component(*object, destination, insertion);
+            }
+            if let Some(next) = insertion.as_mut() {
+                *next += 1;
+            }
+        }
+        for part in row
+            .components
+            .iter()
+            .filter(|p| p.token && p.object != row.object)
+        {
+            // Transient tokens cease during the next state-based action pass.
+            self.move_merged_component(part.object, destination, None);
+        }
+        if matches!(destination, Zone::Graveyard | Zone::Exile) && cards.len() > 1 {
+            self.state
+                .roles
+                .get_or_insert_default()
+                .merge_departure_orders
+                .push(MergeDepartureOrder {
+                    zone: destination,
+                    cards: cards.as_ref().clone(),
+                });
+        }
+        cards
+    }
+
+    fn move_merged_component(
+        &mut self,
+        component: ObjectRef,
+        destination: Zone,
+        library_index: Option<usize>,
+    ) -> ObjectRef {
+        let before = self.object_view(component.card);
+        assert_eq!(before.reference, component);
+        assert_eq!(before.zone, Zone::Outside);
+        let mut plan = zone_replacements::Plan::unreplaced(destination);
+        plan.library_index = library_index;
+        let event = self.commit_planned_zone_move(
+            before,
+            plan,
+            false,
+            Counters::default(),
+            EntryIdentity::default(),
+            ZoneObservers::default(),
+        );
+        assert!(event.moved, "component followed its merged permanent");
+        event.after
+    }
+}
