@@ -60,25 +60,15 @@ impl Game {
         let Some(movement) = item.source_move.as_deref() else {
             return;
         };
-        if !item
-            .source
-            .is_some_and(|source| source.object == movement.before)
-            || !matches!(movement.destination, Zone::Graveyard | Zone::Exile)
-        {
+        if !matches!(movement.destination, Zone::Graveyard | Zone::Exile) {
             return;
         }
         let Some(target) = item.targets.first() else {
             return;
         };
-        let moves: Vec<_> = movement
-            .objects_after()
-            .filter_map(|object| {
-                let mut entry = self.source_return_entry(
-                    object,
-                    movement.destination,
-                    true,
-                    Some(item.controller),
-                )?;
+        let moves: Vec<_> = self
+            .departed_source_entries(item, movement.destination, true, Some(item.controller))
+            .filter_map(|mut entry| {
                 entry.specified_attachment = Some(match (to_player, target.target) {
                     (true, Target::Player(player)) => {
                         entries::EntryAttachmentTarget::Player(player)
@@ -99,17 +89,31 @@ impl Game {
         let Some(source) = item.source else {
             return;
         };
-        let (reference, zone) = item
-            .source_move
-            .as_ref()
-            .map_or((source.object, Zone::Battlefield), |movement| {
-                (movement.after, movement.destination)
-            });
-        if matches!(zone, Zone::Battlefield | Zone::Graveyard | Zone::Exile)
-            && self.object_ref(reference.card) == reference
-            && self.state.objects[reference.card as usize].zone == zone
+        let Some(movement) = item.source_move.as_deref() else {
+            if self.on_battlefield(source.id) && self.object_ref(source.id) == source.object {
+                self.move_object(source.id, Zone::Hand);
+            }
+            return;
+        };
+        if movement.before != source.object
+            || movement.origin != Zone::Battlefield
+            || !matches!(movement.destination, Zone::Graveyard | Zone::Exile)
         {
-            self.move_object(reference.card, Zone::Hand);
+            return;
+        }
+        let ids: Vec<_> = movement
+            .objects_after()
+            .filter_map(|object| {
+                let card = &self.state.objects[object.card as usize];
+                (card.generation == object.generation
+                    && card.zone == movement.destination
+                    && card.is_card())
+                .then_some(object.card)
+            })
+            .collect();
+        if !ids.is_empty() {
+            let events = self.move_objects_raw(&ids, Zone::Hand);
+            self.finish_zone_events(&events, &[]);
         }
     }
 }

@@ -8095,9 +8095,10 @@ impl Game {
                         }
                         let event = self.move_object(source.id, Zone::Exile);
                         (event.moved && event.destination == Zone::Exile && event.was_card)
-                            .then_some(event.after)
+                            .then_some(event)
                     });
-                    self.state.resolving.as_mut().unwrap().milled = exiled.into_iter().collect();
+                    self.state.resolving.as_mut().unwrap().milled =
+                        exiled.iter().flat_map(ZoneChange::objects_after).collect();
                 }
                 Instruction::LookAtOpposingFaceDownCreaturesUntilEndOfTurn => {
                     self.state
@@ -9252,35 +9253,14 @@ impl Game {
                         TargetZone::Battlefield => Zone::Battlefield,
                         TargetZone::Graveyard => Zone::Graveyard,
                     };
-                    if self.object_ref(
-                        item.source
-                            .expect("instruction requires an object source")
-                            .id,
-                    ) == item
-                        .source
-                        .expect("instruction requires an object source")
-                        .object
-                        && self.state.objects[item
-                            .source
-                            .expect("instruction requires an object source")
-                            .id as usize]
-                            .zone
-                            == zone
+                    let source = item.source.expect("instruction requires an object source");
+                    if self.object_ref(source.id) == source.object
+                        && self.state.objects[source.id as usize].zone == zone
                     {
-                        let owner = self.state.objects[item
-                            .source
-                            .expect("instruction requires an object source")
-                            .id as usize]
-                            .owner;
-                        let event = self.move_object(
-                            item.source
-                                .expect("instruction requires an object source")
-                                .id,
-                            Zone::Library,
+                        let _ = self.move_object_to_library_position(
+                            source.object,
+                            LibraryDestination::Top,
                         );
-                        if event.moved && event.destination == Zone::Library {
-                            self.remember_library_top(owner, event.after);
-                        }
                     }
                 }
                 Instruction::ReturnSourceBlankWithHaste => {
@@ -9334,55 +9314,27 @@ impl Game {
                 Instruction::ReturnOpponentsBattlefieldGraveyardCardsAsFood => {
                     self.return_opponents_battlefield_graveyard_as_food(&item);
                 }
-                Instruction::ReturnSourceAsEnchantment | Instruction::ReturnSourceAsLandAura(_) => {
-                    let returned = item
-                        .source_move
-                        .as_ref()
-                        .filter(|event| {
-                            event.before == item.source.expect("source").object
-                                && event.origin == Zone::Battlefield
-                                && event.destination == Zone::Graveyard
+                Instruction::ReturnSourceAsEnchantment
+                | Instruction::ReturnSourceAsLandAura(_)
+                | Instruction::ReturnSourceAsArtifact => {
+                    let controller = (instruction != Instruction::ReturnSourceAsEnchantment)
+                        .then_some(item.controller);
+                    let moves: Vec<_> = self
+                        .departed_source_entries(&item, Zone::Graveyard, false, controller)
+                        .map(|mut entry| {
+                            if instruction == Instruction::ReturnSourceAsArtifact {
+                                entry.artifact_return = true;
+                            } else {
+                                entry.enchantment_return = true;
+                                if let Instruction::ReturnSourceAsLandAura(spec) = instruction {
+                                    entry.land_aura = Some((item.trigger_definition(), spec));
+                                }
+                            }
+                            entry
                         })
-                        .map(|event| event.after);
-                    if let Some(returned) = returned
-                        && self.object_ref(returned.card) == returned
-                        && self.state.objects[returned.card as usize].zone == Zone::Graveyard
-                        && !self.state.objects[returned.card as usize].is_token()
-                    {
-                        let mut movement = self.entry_move(returned.card, Zone::Battlefield, false);
-                        if let Instruction::ReturnSourceAsLandAura(spec) = instruction {
-                            movement.controller = item.controller;
-                            movement.land_aura = Some((item.trigger_definition(), spec));
-                        } else {
-                            movement.controller = self.state.objects[returned.card as usize].owner;
-                        }
-                        movement.enchantment_return = true;
-                        self.stage_entries(vec![movement], None);
-                    }
-                }
-                Instruction::ReturnSourceAsArtifact => {
-                    let returned = item
-                        .source_move
-                        .as_ref()
-                        .filter(|event| {
-                            event.before
-                                == item
-                                    .source
-                                    .expect("instruction requires an object source")
-                                    .object
-                                && event.origin == Zone::Battlefield
-                                && event.destination == Zone::Graveyard
-                        })
-                        .map(|event| event.after);
-                    if let Some(returned) = returned
-                        && self.object_ref(returned.card) == returned
-                        && self.state.objects[returned.card as usize].zone == Zone::Graveyard
-                        && !self.state.objects[returned.card as usize].is_token()
-                    {
-                        let mut movement = self.entry_move(returned.card, Zone::Battlefield, false);
-                        movement.controller = item.controller;
-                        movement.artifact_return = true;
-                        self.stage_entries(vec![movement], None);
+                        .collect();
+                    if !moves.is_empty() {
+                        self.stage_entries(moves, None);
                     }
                 }
                 Instruction::ReturnSourceAndTargetsTapped => {
@@ -15569,17 +15521,10 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::CastRememberedExileFree => {
-                    let exiled = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
-                    if let Some(&object) = exiled.first()
-                        && self.object_ref(object.card) == object
-                        && self.state.objects[object.card as usize].zone == Zone::Exile
-                    {
-                        self.offer_exact_free_cast(item.controller, object, Zone::Exile, None);
-                        return;
-                    }
-                }
-                Instruction::CastRememberedExilesFree
+                // A single exiled permanent may have become multiple cards.
+                // Ordinary single-card selections yield one exact offer.
+                Instruction::CastRememberedExileFree
+                | Instruction::CastRememberedExilesFree
                 | Instruction::CastRememberedExileFreeUpTo(_) => {
                     let exiled = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled)
                         .into_iter()
