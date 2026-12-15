@@ -14128,6 +14128,10 @@ impl Game {
         if let Some(row) = &departing_merge {
             self.clear_copy_recipe(before.reference);
             let original = row.anchor();
+            if row.original_kind == CopyKind::Token {
+                // Retain the token identity until state-based actions retire it.
+                self.set_copy_recipe(before.reference, CopyRecipe::new(original.card));
+            }
             let obj = &mut self.state.objects[id as usize];
             obj.copy_kind = row.original_kind;
             obj.card = original.card;

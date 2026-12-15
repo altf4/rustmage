@@ -599,7 +599,13 @@ impl Game {
             })
             .or(row.original_recipe);
         let definition = active.map_or(row.physical_card, |layer| layer.value.recipe.definition);
-        let kind = if active.is_some() {
+        let kind = if let Some(merged) = self.merged_permanent(row.object) {
+            if merged.components[0].token {
+                CopyKind::Token
+            } else {
+                CopyKind::Physical
+            }
+        } else if active.is_some() {
             if row.physical_kind == CopyKind::Token || row.physical_card.is_token() {
                 CopyKind::Token
             } else {
@@ -765,6 +771,9 @@ impl Game {
             return false;
         };
         row.physical_card = physical;
+        if let Some(recipe) = &mut row.original_recipe {
+            recipe.definition = physical;
+        }
         let row = row.clone();
         self.materialize_copy_row(&row, true);
         self.renew_copy_grant_origin(object, true);

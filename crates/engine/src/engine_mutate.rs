@@ -28,6 +28,7 @@ pub(super) struct Component {
     pub card: Card,
     pub token: bool,
     pub face_down: bool,
+    pub known_to: u8,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -35,6 +36,8 @@ pub(super) struct Component {
 pub(super) struct MergedPermanent {
     pub object: ObjectRef,
     pub original_kind: CopyKind,
+    /// Layer 1b masks the copiable abilities while the top is face down.
+    pub masked_recipe: Option<Box<CopyRecipe>>,
     /// Top first. The original component keeps the battlefield object slot.
     pub components: Vec<Component>,
 }
@@ -62,7 +65,10 @@ pub(super) fn owned_bytes(rows: &Option<SharedVec<MergedPermanent>>) -> usize {
             + std::mem::size_of_val(rows.as_slice())
             + rows
                 .iter()
-                .map(|m| std::mem::size_of_val(m.components.as_slice()))
+                .map(|m| {
+                    std::mem::size_of_val(m.components.as_slice())
+                        + m.masked_recipe.as_deref().map_or(0, std::mem::size_of_val)
+                })
                 .sum::<usize>()
     })
 }
@@ -114,7 +120,11 @@ impl Game {
                         .iter()
                         .map(|part| MergedComponentView {
                             object: part.object,
-                            card: (!part.face_down || viewer == controller).then_some(part.card),
+                            card: (!part.face_down
+                                || self.state.outcome.is_some()
+                                || part.known_to & (1 << viewer.index()) != 0
+                                || self.shares_information(viewer, controller))
+                            .then_some(part.card),
                             token: part.token,
                             face_down: part.face_down,
                         })
@@ -124,11 +134,15 @@ impl Game {
             .collect()
     }
 
-    fn add_mutation_abilities(&mut self, mut recipe: CopyRecipe, donor: Card) -> CopyRecipe {
+    fn add_mutation_abilities(
+        &mut self,
+        mut recipe: CopyRecipe,
+        donor: Card,
+        cohort: u64,
+    ) -> CopyRecipe {
         recipe.exceptions.add_keywords = recipe.exceptions.add_keywords.union(donor.keywords());
         // Every trigger from the same component has a common origin. Distinct
         // components with the same name still provide distinct instances.
-        let cohort = self.next_role_timestamp();
         recipe = self.recipe_with_triggers(
             recipe,
             donor
@@ -168,8 +182,14 @@ impl Game {
         recipe
     }
 
-    fn mutation_recipe(&mut self, previous: CopyRecipe, donor: Card, on_top: bool) -> CopyRecipe {
-        let mut recipe = self.add_mutation_abilities(previous, donor);
+    fn mutation_recipe(
+        &mut self,
+        previous: CopyRecipe,
+        donor: Card,
+        on_top: bool,
+        cohort: u64,
+    ) -> CopyRecipe {
+        let mut recipe = self.add_mutation_abilities(previous, donor, cohort);
         if on_top {
             // Keep the lower card as the immutable provider of its original
             // printed abilities, including static abilities and their links.
@@ -195,6 +215,55 @@ impl Game {
         recipe
     }
 
+    /// Merging is a later layer-one effect. If an earlier copy effect
+    /// expires, the remaining layer must still include the merged components.
+    fn mutate_earlier_copy_layers(
+        &mut self,
+        object: ObjectRef,
+        donor: Card,
+        on_top: bool,
+        cohort: u64,
+    ) {
+        let Some(mut row) = self.temporary_copy_row(object).cloned() else {
+            return;
+        };
+        let initial = row
+            .original_recipe
+            .unwrap_or_else(|| CopyRecipe::new(row.physical_card));
+        row.original_recipe = Some(self.mutation_recipe(initial, donor, on_top, cohort));
+        for layer in &mut row.layers {
+            layer.value.recipe = self.mutation_recipe(layer.value.recipe, donor, on_top, cohort);
+        }
+        let stored = self
+            .state
+            .temporary_copies
+            .as_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|r| r.object == object)
+            .unwrap();
+        *stored = row;
+    }
+
+    pub(super) fn uncover_merged_components(&mut self, object: ObjectRef, physical: Card) {
+        let Some(row) = self
+            .state
+            .roles
+            .as_mut()
+            .and_then(|state| state.merged.as_mut())
+            .and_then(|rows| rows.iter_mut().find(|row| row.object == object))
+        else {
+            return;
+        };
+        for part in &mut row.components {
+            part.face_down = false;
+        }
+        if let Some(mut recipe) = row.masked_recipe.take() {
+            recipe.definition = physical;
+            self.set_copy_recipe(object, *recipe);
+        }
+    }
+
     pub(super) fn merge_mutating_spell(&mut self, on_top: bool) {
         let Pending::MutationPlacement { choice } = &self.state.pending else {
             unreachable!("placement belongs to one resolving spell")
@@ -204,18 +273,34 @@ impl Game {
         let object = &self.state.objects[id as usize];
         debug_assert_eq!(self.object_ref(id), target);
         debug_assert_eq!(self.object_ref(spell.card), spell);
-        let original_kind = object.copy_kind;
+        let control_watch = self.freeze_control_watch();
+        let original_kind = self
+            .temporary_copy_row(target)
+            .map_or(object.copy_kind, |row| row.physical_kind);
         let hidden = self.face_down_physical(target);
         let original = Component {
             object: target,
             card: hidden.unwrap_or_else(|| self.physical_definition(id)),
             token: object.is_token(),
             face_down: hidden.is_some(),
+            known_to: self
+                .state
+                .manifest
+                .as_ref()
+                .and_then(|state| state.permanents.iter().find(|part| part.object == target))
+                .map_or(0, |part| if part.known { 3 } else { part.known_to }),
         };
         let before = self.object_view(spell.card);
         let token = self.state.objects[spell.card as usize].is_spell_copy();
         let donor = before.card;
-        let recipe = self.mutation_recipe(self.copiable_recipe(target), donor, on_top);
+        let cohort = self.next_role_timestamp();
+        let previous = self
+            .merged_permanent(target)
+            .and_then(|row| row.masked_recipe.as_deref())
+            .copied()
+            .unwrap_or_else(|| self.copiable_recipe(target));
+        let recipe = self.mutation_recipe(previous, donor, on_top, cohort);
+        self.mutate_earlier_copy_layers(target, donor, on_top, cohort);
         // Continue effects on the spell onto the *same* permanent. No entry,
         // controller change, new control timestamp or target departure occurs.
         self.continue_stack_characteristics(&before, target, Zone::Battlefield);
@@ -235,6 +320,7 @@ impl Game {
             card: donor,
             token,
             face_down: false,
+            known_to: 3,
         };
         if token {
             self.state.objects[spell.card as usize].copy_kind = CopyKind::Token;
@@ -252,11 +338,14 @@ impl Game {
                 rows.push(MergedPermanent {
                     object: target,
                     original_kind,
+                    masked_recipe: None,
                     components: vec![original],
                 });
                 rows.len() - 1
             });
         let row = &mut rows[index];
+        let masked = hidden.is_some() && !on_top;
+        row.masked_recipe = masked.then(|| Box::new(recipe));
         if on_top {
             row.components.insert(0, added);
             self.state.objects[id as usize].copy_kind = if token {
@@ -271,8 +360,12 @@ impl Game {
             row.components.push(added);
         }
         self.state.zone_rules.get_or_insert_default();
-        self.set_copy_recipe(target, recipe);
+        if !masked {
+            self.set_copy_recipe(target, recipe);
+        }
         self.register_chosen_link_triggers(id);
+        self.refresh_controllers_after(Some(control_watch));
+        self.refresh_combat_battle_types();
         self.queue_mutations(target);
         self.give_priority();
     }

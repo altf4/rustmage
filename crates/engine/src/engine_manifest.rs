@@ -806,6 +806,7 @@ impl Game {
         self.forget_hand_size_source(object);
         self.remove_face_providers(object.card);
         self.state.objects[object.card as usize].card = physical;
+        self.uncover_merged_components(object, physical);
         if !self.reveal_temporary_copy(object, physical) {
             self.register_battlefield_providers(object.card);
         }
