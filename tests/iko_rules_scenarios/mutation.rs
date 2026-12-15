@@ -1421,3 +1421,63 @@ fn one_attached_copy_follows_all_the_originals_until_its_source_leaves() {
         }
     }
 }
+
+#[test]
+fn merging_preserves_a_real_power_ability_but_cannot_restore_one_excluded_by_a_copy() {
+    let _rules =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND), (Card::Divination, &COPY)]);
+    let p = Player::P0;
+    for fixed in [false, true] {
+        let mut g = scenario(p);
+        let host = if fixed {
+            let mentor = put(&mut g, p, "Burrowguard Mentor", Zone::Graveyard);
+            let source = put(&mut g, p, "Mimeoplasm, Revered One", Zone::Hand);
+            act(&mut g, Action::AnnounceCast { card: source });
+            act(&mut g, Action::ChooseX { value: 1 });
+            pay(&mut g);
+            passes(&mut g);
+            let object = g.object_ref(mentor);
+            act(&mut g, Action::ChooseEntryExile { object });
+            settle(&mut g);
+            assert_eq!(g.counter_count(source, CounterKind::PlusOne), 3);
+            act(
+                &mut g,
+                Action::AnnounceActivate {
+                    card: source,
+                    ability: 0,
+                    counter_payment: Counters::default(),
+                },
+            );
+            act(
+                &mut g,
+                Action::ChooseTarget {
+                    target: Target::Card(mentor),
+                },
+            );
+            pay(&mut g);
+            settle(&mut g);
+            assert_eq!(stats(&g, source), (3, 3));
+            source
+        } else {
+            put(&mut g, p, "Burrowguard Mentor", Zone::Battlefield)
+        };
+        let first = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+        merge(&mut g, first, host, true);
+        assert_eq!(stats(&g, host), if fixed { (7, 6) } else { (1, 1) });
+        assert!(g.keywords(host).contains(Keywords::TRAMPLE));
+        let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(host)));
+        settle(&mut g);
+        let token = g
+            .state
+            .objects
+            .iter()
+            .position(|o| o.zone == Zone::Battlefield && o.is_token())
+            .unwrap() as CardId;
+        assert_eq!(stats(&g, token), if fixed { (4, 3) } else { (2, 2) });
+        assert_eq!(stats(&g, host), if fixed { (7, 6) } else { (2, 2) });
+        let next = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+        merge(&mut g, next, token, true);
+        assert_eq!(stats(&g, token), if fixed { (4, 3) } else { (2, 2) });
+    }
+}
