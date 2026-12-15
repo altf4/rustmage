@@ -2417,6 +2417,7 @@ impl FundingState<'_> {
             EffectChoiceKind::Behold
             | EffectChoiceKind::ChooseControlledOrWarpedCreature
             | EffectChoiceKind::ChooseControlledOrRevealCreature
+            | EffectChoiceKind::RevealCreatureCard
             | EffectChoiceKind::Sacrifice
             | EffectChoiceKind::SacrificeAttachedEquipment
             | EffectChoiceKind::SacrificeAttachedPermanent
@@ -2476,22 +2477,19 @@ impl FundingState<'_> {
                 return true;
             }
         }
-        if matches!(
-            spec.kind.payment_kind(),
-            EffectChoiceKind::SacrificePermanents(_)
-        ) && candidates.len() < amount
-        {
-            return false;
-        }
-        if remaining.is_empty()
-            && matches!(
+        // A count of distinct unrestricted payers suffices when no other
+        // clause remains. Reject a short hand before enumerating subsets,
+        // including in the binary search over possible X declarations.
+        let counted_group = spec.kind.discard_group_size().is_some()
+            || matches!(
                 spec.kind.payment_kind(),
                 EffectChoiceKind::TapPermanents(_) | EffectChoiceKind::SacrificePermanents(_)
-            )
-        {
-            return c.selected.len() <= amount
-                && (!c.exact || c.selected.len() == amount)
-                && candidates.len() >= amount;
+            );
+        if counted_group && candidates.len() < amount {
+            return false;
+        }
+        if remaining.is_empty() && counted_group {
+            return c.selected.len() <= amount && (!c.exact || c.selected.len() == amount);
         }
         if remaining.is_empty() && collecting_evidence {
             // The eligible mana values already met the threshold above. No other
@@ -2563,6 +2561,7 @@ impl FundingState<'_> {
                     | EffectChoiceKind::BeholdMany(_)
                     | EffectChoiceKind::ChooseControlledOrWarpedCreature
                     | EffectChoiceKind::ChooseControlledOrRevealCreature
+                    | EffectChoiceKind::RevealCreatureCard
             ) {
                 self.complete_cost_rows(later, remaining)
             } else if matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_)) {
@@ -3261,6 +3260,7 @@ impl Game {
                     | EffectChoiceKind::BeholdAndExile
                     | EffectChoiceKind::ChooseControlledOrWarpedCreature
                     | EffectChoiceKind::ChooseControlledOrRevealCreature
+                    | EffectChoiceKind::RevealCreatureCard
             )
         }) || delve::potential(self)
             || additional.is_some_and(|a| {
@@ -3377,6 +3377,7 @@ impl Game {
                             | EffectChoiceKind::BeholdAndExile
                             | EffectChoiceKind::ChooseControlledOrWarpedCreature
                             | EffectChoiceKind::ChooseControlledOrRevealCreature
+                            | EffectChoiceKind::RevealCreatureCard
                     )
                 }) || convoke::potential(self, spell.card, spell.cast_from_exile)
                     || improvise::potential(self, spell.card)
@@ -3415,6 +3416,7 @@ impl Game {
                                     | EffectChoiceKind::BeholdAndExile
                                     | EffectChoiceKind::ChooseControlledOrWarpedCreature
                                     | EffectChoiceKind::ChooseControlledOrRevealCreature
+                                    | EffectChoiceKind::RevealCreatureCard
                             )
                         })
                         || current.is_some_and(|a| {

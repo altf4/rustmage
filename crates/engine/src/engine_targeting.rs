@@ -567,6 +567,10 @@ impl Announcement {
                                 .declared_discount_cost(count)
                                 .map(|kind| AdditionalCost { kind, ..cost });
                         }
+                        if cost.kind == EffectChoiceKind::DiscardXCards(None) {
+                            let count = std::num::NonZeroU32::new(self.item.x?)?;
+                            cost.kind = EffectChoiceKind::DiscardXCards(Some(count));
+                        }
                         if cost.kind == EffectChoiceKind::BlightXCost {
                             cost.kind = EffectChoiceKind::BlightCost(self.item.x.unwrap_or(0));
                         }

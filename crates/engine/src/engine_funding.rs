@@ -6845,10 +6845,10 @@ impl Game {
         if a.blight_x_cost() {
             return self.blight_x_cost_fundable(a, cost, a.item.x.unwrap_or(0));
         }
-        if a.spell_sacrifice_mana_value_x() {
-            return a.item.x.is_some() && self.behold_announcement_fundable(a, cost);
-        }
         if a.nonmana_x() {
+            if a.item.kind == StackKind::Spell {
+                return a.item.x.is_some() && self.behold_announcement_fundable(a, cost);
+            }
             let mut proposal = a.clone();
             proposal.cost = Some(cost);
             proposal.plan = self.target_spec(&proposal.item);

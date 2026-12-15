@@ -310,6 +310,7 @@ impl Announcement {
                         | EffectChoiceKind::BeholdAndExile
                         | EffectChoiceKind::ChooseControlledOrWarpedCreature
                         | EffectChoiceKind::ChooseControlledOrRevealCreature
+                        | EffectChoiceKind::RevealCreatureCard
                         | EffectChoiceKind::BlightCost(_)
                 )
         }) {

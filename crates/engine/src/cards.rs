@@ -2363,6 +2363,8 @@ pub enum EffectChoiceKind {
     ChooseControlledOrWarpedCreature,
     /// Choose a controlled creature or reveal a creature card from your hand.
     ChooseControlledOrRevealCreature,
+    /// Reveal an owned creature card in hand. This never permits a permanent.
+    RevealCreatureCard,
     /// Non-targeted Army selection during amass.
     AmassGoblins(u64),
     EmpowerJace(u64),
@@ -2719,7 +2721,7 @@ pub enum EffectChoiceKind {
     Discard,
     /// Discard exactly this many distinct cards as one additional cost.
     DiscardCards(std::num::NonZeroU16),
-    /// Discard a declared number of distinct cards as one activation cost.
+    /// Discard a declared number of distinct cards as one spell or activation cost.
     /// Authored with no amount, then bound during the announcement.
     DiscardXCards(Option<std::num::NonZeroU32>),
     /// Resolution only: decline the filtered single discard to discard any cards.
@@ -2792,7 +2794,9 @@ impl EffectChoiceKind {
     pub(crate) fn chooses_cost_creature(self) -> bool {
         matches!(
             self,
-            Self::ChooseControlledOrWarpedCreature | Self::ChooseControlledOrRevealCreature
+            Self::ChooseControlledOrWarpedCreature
+                | Self::ChooseControlledOrRevealCreature
+                | Self::RevealCreatureCard
         )
     }
     pub(crate) fn craft_materials(self) -> Option<CraftMaterials> {

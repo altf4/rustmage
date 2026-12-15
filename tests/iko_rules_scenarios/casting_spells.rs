@@ -321,8 +321,7 @@ fn conditional_flash_locks_price_before_sacrifice_but_cast_and_counter_events_ch
         if paid.actor() == Some(p) {
             act(&mut paid, Action::Pass);
         }
-        let stack = paid.state.stack[0].id;
-        cast(&mut paid, counter, Some(Target::Stack(stack)));
+        cast(&mut paid, counter, Some(Target::Spell(spell)));
         settle(&mut paid);
         assert_eq!(
             paid.state.players[p.index()].cards_drawn_this_turn,

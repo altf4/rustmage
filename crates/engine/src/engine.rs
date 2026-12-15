@@ -8535,7 +8535,7 @@ impl Game {
                     if obj.card.behold_cast().is_some()
                         || !sorcery && obj.card.as_though_flash_maximum_x().is_some()
                         || obj.card.has_phyrexian_spell_cost()
-                        || obj.card.spell_sacrifice_mana_value_x()
+                        || obj.card.spell_nonmana_x()
                         || obj.card.waterbend_additional().is_some()
                         || obj.card.explicit_additional_mana().is_some()
                         || obj.card.has_kicker()
