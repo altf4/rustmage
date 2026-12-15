@@ -26,6 +26,7 @@ fn the_fixed_creature_factories_include_three_reused_identities() {
         g.create_tokens(P, factory, 1, false);
         let id = created(&g, factory);
         let view = g.object_view(id);
+        assert_eq!(view.name(), format!("{types} Token"));
         assert_eq!(
             (view.kinds, view.colors, view.keywords),
             (1, color, keywords)
@@ -55,6 +56,7 @@ fn variable_tokens_keep_independent_base_sizes_and_do_not_receive_counters() {
         let second = g.controlled_token_ids(P).find(|&id| id != first).unwrap();
         for (id, size) in [(first, 2), (second, 7)] {
             let view = g.object_view(id);
+            assert_eq!(view.name(), format!("{types} Token"));
             assert_eq!(
                 (view.kinds, view.colors, view.keywords),
                 (1, color, keyword)
@@ -73,6 +75,9 @@ fn feather_sacrifices_even_if_the_chosen_phoenix_changes_zones_in_response() {
     g.create_tokens(P, factory, 1, true);
     let feather = created(&g, factory);
     let view = g.object_view(feather);
+    // CR 111.4. The creating effect specifies this token's entire name.
+    assert_eq!(view.name(), "Feather");
+    assert_eq!(view.card.identity(), "@token/iko-feather");
     assert_eq!((view.kinds, view.colors, view.tapped), (16, 8, true));
     let own = put(&mut g, P, "Phoenix Chick", Zone::Graveyard);
     let other = put(&mut g, Q, "Phoenix Chick", Zone::Graveyard);

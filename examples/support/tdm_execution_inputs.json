@@ -392,7 +392,7 @@
     "crates/test-access/Cargo.toml": "ee562becafc036579dfad483a4744c49906ba19e4cab4d240b295f86cbe87060",
     "crates/test-access/src/lib.rs": "e16cd827145a2a4758824d82a56f8aba2a12a788f520af6bfcc6c135433fc2a4",
     "data/card-names.txt": "885dcb75ced43678c01a69b231eb0e9fe91a13a643734882619486b396739ae8",
-    "data/catalogue-identities.json": "7e1a76e72a09b62b161f0a973f16157aa444e989d83fe61338d2abaa1b75c288",
+    "data/catalogue-identities.json": "0dc53179042fa03e3ca40f0f02c1f4b8e3f5853de902abb4264de97f61fda6d1",
     "data/interchangeable-card-names.tsv": "1ae09acb7ba69f6cea08dd643c98142e460b551aff16548a6f64fcc0420870e5",
     "data/land-card-names.txt": "c82ae9370eea240218eb677f0500448b3222edb4df7806698e6df0fd65d41f6c",
     "data/observation-schema.txt": "ce8bafb38615aeb5d44ebbabe78ec14ac35a5de87bdc5ad5ea82a72656024ce4",
@@ -20592,7 +20592,7 @@
     "src/card_definitions/znr/zulaport_duelist.rs": "e525d3d2263f311016d0cd29c60d60dada023d1f971206d29050835fc8ac303b",
     "src/catalogue.rs": "01554000ade12fdd9b611ac87667361f09ce1f2d590b63836ed6b7dfd9c0c438",
     "src/ffi.rs": "9e319a51721b967683e6fc944c5fbdc2ed7f6fe8c79345b6426581c7b1b610f3",
-    "src/generated/catalogue.rs": "5881eff05c12cd3f9d1f2ffe35acfaca4949419e261c10b12613e8e02bc74b03",
+    "src/generated/catalogue.rs": "e9c0e935d277ccca3df31c093ee525ff35b89f46649cdee974b418f1044a48db",
     "src/lib.rs": "77621f1070f467b1e86ef063fc97f15af906a68aa43883fe50a459a959c801e7",
     "tests/tdm_complete_games.rs": "c32cb72ee1eaa343fa6b4dc350fb03a2fa5401c9fc10bb3f5ff14d705cb82173"
   },
