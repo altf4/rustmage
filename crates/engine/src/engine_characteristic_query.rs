@@ -1106,6 +1106,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                        | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. } => {
                             if let Some(grant) = ability_evaluation::controlled_subtype_keywords(
                                 self,

@@ -1703,6 +1703,7 @@ impl Game {
                     | TriggerCondition::EquippedCreatureBecomesBlocked
                     | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureBecomesBlocked
+                    | TriggerCondition::ControlledKeywordCreatureBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureAttacks
                     | TriggerCondition::OtherControlledToxicCreatureAttacks
                     | TriggerCondition::ControlledSuspectedCreaturesAttack
@@ -4755,6 +4756,7 @@ impl Game {
                                 | TriggerCondition::EquippedCreatureBecomesBlocked
                                 | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                                 | TriggerCondition::ControlledCreatureBecomesBlocked
+                                | TriggerCondition::ControlledKeywordCreatureBecomesBlocked(_)
                         )
                     })
             })
@@ -4788,14 +4790,20 @@ impl Game {
                     }
                     continue;
                 }
-                let subtype = match ability.condition.event() {
-                    TriggerCondition::ControlledSubtypeBecomesBlocked(subtype) => Some(subtype),
-                    TriggerCondition::ControlledCreatureBecomesBlocked => None,
+                let (subtype, keyword) = match ability.condition.event() {
+                    TriggerCondition::ControlledSubtypeBecomesBlocked(subtype) => {
+                        (Some(subtype), None)
+                    }
+                    TriggerCondition::ControlledCreatureBecomesBlocked => (None, None),
+                    TriggerCondition::ControlledKeywordCreatureBecomesBlocked(keyword) => {
+                        (None, Some(keyword))
+                    }
                     _ => continue,
                 };
                 for &id in newly_blocked {
                     if self.state.objects[id as usize].controller == source.controller
                         && self.is_creature(id)
+                        && keyword.is_none_or(|keyword| self.keywords(id).contains(keyword))
                         && subtype.is_none_or(|subtype| self.has_subtype(id, subtype))
                     {
                         self.queue_block_subject(&source, index, id, ability.program);
@@ -4838,6 +4846,17 @@ impl Game {
                 })
                 .then(|| self.state.objects[id as usize].controller);
             let packet = self.state.pending_triggers.last_mut().unwrap();
+            if program.iter().any(|op| {
+                matches!(
+                    op,
+                    Instruction::ChooseObjects {
+                        kind: EffectChoiceKind::SacrificeBlockingEventAttacker,
+                        ..
+                    }
+                )
+            }) {
+                packet.event_player = Some(self.state.active.other());
+            }
             packet.entering_object = Some(object);
             packet.refer_objects([object]);
             if let Some(controller) = controller {
@@ -6191,6 +6210,7 @@ impl Game {
                     | Instruction::AttachTargetEquipmentToEntering
                     | Instruction::MayAttachSource { .. }
                     | Instruction::MayMoveAttachmentByGroups { .. }
+                    | Instruction::RequireTargetBlock { .. }
                     | Instruction::RequireTargetsBlocked { .. }
                     | Instruction::RequireAllBlockersForTargets { .. }
                     | Instruction::ProhibitBlockerPowerAtMost { .. }
@@ -13360,6 +13380,9 @@ impl Game {
                 }
                 Instruction::RestrictBlockerPower { group, minimum } => {
                     self.restrict_blocker_power(&item, group, minimum);
+                }
+                Instruction::RequireTargetBlock { attacker, blocker } => {
+                    self.require_target_block(&item, attacker, blocker);
                 }
                 Instruction::RequireTargetsBlocked { group } => {
                     self.require_targets_blocked(&item, group, false);

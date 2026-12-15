@@ -204,14 +204,18 @@ impl Game {
         };
         match value {
             StatValue::PartySize => i128::from(party_size(world, owner)),
-            StatValue::ControlledCreatureKeywordCount(keyword) => objects()
+            StatValue::ControlledCreatureKeywordCount(keyword)
+            | StatValue::OtherControlledCreatureKeywordCount(keyword) => objects()
                 .filter(|&(id, object)| {
                     object.zone == Zone::Battlefield
                         && object.controller == owner
+                        && (!matches!(value, StatValue::OtherControlledCreatureKeywordCount(_))
+                            || world.reference(id) != source)
                         && kinds(id, object) & 1 != 0
                         && world.effective_keywords(id).contains(keyword)
                 })
-                .count() as i128,
+                .count()
+                as i128,
             StatValue::ControlledCreaturePowerAtLeast { minimum, other } => world
                 .controlled_creature_power_at_least(owner, other.then_some(source), minimum)
                 as i128,

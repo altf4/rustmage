@@ -2654,6 +2654,8 @@ pub enum EffectChoiceKind {
     },
     /// Optionally pay by sacrificing the exact creature that dealt the trigger's combat damage.
     SacrificeCombatDamageDealer,
+    /// The defending player chooses among creatures still blocking the event attacker.
+    SacrificeBlockingEventAttacker,
     /// An unbounded resolution selection followed by one sacrifice batch.
     SacrificeSelection,
     /// A mandatory sacrifice batch that remembers how many events actually succeeded.
@@ -3002,6 +3004,7 @@ impl EffectChoiceKind {
             Self::SacrificeAsCost
             | Self::SacrificeCreatureCost { .. }
             | Self::SacrificeCombatDamageDealer
+            | Self::SacrificeBlockingEventAttacker
             | Self::SacrificeMatchingCardTypes(_)
             | Self::SacrificeDistinctCardTypes(_)
             | Self::SacrificeUnlessLoseLife { .. }
@@ -5706,6 +5709,11 @@ pub enum Instruction {
         skip: usize,
     },
     RequireBlocks(CreatureFilter),
+    /// Bind a specific pair of independently legal target groups for this turn.
+    RequireTargetBlock {
+        attacker: u16,
+        blocker: u16,
+    },
     /// Install one independent rules requirement per exact subject.
     RequireSubjectCombat {
         subject: Subject,
@@ -9416,6 +9424,8 @@ pub enum StatValue {
     OtherAttackingCreatureCount,
     /// Current controlled creatures with this keyword.
     ControlledCreatureKeywordCount(Keywords),
+    /// The same count excluding this exact source incarnation.
+    OtherControlledCreatureKeywordCount(Keywords),
     /// Current controlled creatures meeting the power threshold.
     ControlledCreaturePowerAtLeast {
         minimum: i32,
@@ -12290,6 +12300,7 @@ pub enum TriggerCondition {
     /// One event for each controlled attacker of this subtype newly blocked.
     ControlledSubtypeBecomesBlocked(&'static str),
     ControlledCreatureBecomesBlocked,
+    ControlledKeywordCreatureBecomesBlocked(Keywords),
     SelfFirstAttack,
     CreatureAttacksYou {
         colors: u8,
@@ -13405,6 +13416,7 @@ impl Keywords {
     pub const ONLY_FLYING_OR_REACH_BLOCKERS: Self = Self(1u64 << 57);
     pub const HEXPROOF_PLANESWALKERS: Self = Self(1u64 << 58);
     pub const PROTECTION_PLANESWALKERS: Self = Self(1u64 << 59);
+    pub const ASSIGN_AS_UNBLOCKED: Self = Self(1u64 << 60);
     /// Present even when a creature spell is cast normally.
     pub const MUTATE: Self = Self(1u64 << 63);
     const HEXPROOF_COLOR_SHIFT: u32 = 40;
@@ -14308,6 +14320,7 @@ impl Card {
                         | F::GraveyardArtifactActivation(ability)
                         | F::HandCreatureActivation(ability)
                         | F::ControlledCreatureActivation(ability)
+                        | F::ControlledCreatureKeywordActivation { ability, .. }
                         | F::ControlledSubtypeActivation { ability, .. }
                         | F::ControlledNontokenCreatureActivation(ability)
                         | F::ControlledFaceDownCreatureActivation(ability)

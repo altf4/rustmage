@@ -15557,7 +15557,15 @@ impl Game {
     /// Assignment rule only. Actual characteristic power and noncombat damage are unchanged.
     pub(super) fn combat_assignment_amount(&self, id: CardId, keywords: Keywords) -> i128 {
         let stats = self.stats(id);
-        if keywords.contains(Keywords::COMBAT_DAMAGE_BY_TOUGHNESS) {
+        if keywords.contains(Keywords::COMBAT_DAMAGE_BY_TOUGHNESS)
+            || self.state.static_sources.iter().copied().any(|source| {
+                self.state.objects[source as usize].attached_to == Some(self.object_ref(id))
+                    && !self.is_creature(source)
+                    && self.active_rule_fragment(source, |fragment| matches!(*fragment,
+                        crate::cards::StaticAbilityFragment::AttachmentCombatToughnessWithKeyword(required)
+                            if keywords.contains(required)))
+            })
+        {
             return stats.toughness.max(0);
         }
         if (self.attachment_uses_greater_toughness(id) || self.state.roles.as_ref().is_some_and(|r| {

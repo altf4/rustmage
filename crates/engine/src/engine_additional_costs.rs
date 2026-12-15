@@ -1920,6 +1920,7 @@ impl Game {
             | EffectChoiceKind::SacrificeAsCost
             | EffectChoiceKind::SacrificeCreatureCost { .. }
             | EffectChoiceKind::SacrificeCombatDamageDealer
+            | EffectChoiceKind::SacrificeBlockingEventAttacker
             | EffectChoiceKind::SacrificeSelection
             | EffectChoiceKind::SacrificeAndCount
             | EffectChoiceKind::SacrificeSelectionForPower

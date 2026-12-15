@@ -336,6 +336,10 @@ pub enum StaticAbilityFragment {
     ControlledStationWithGreaterToughness,
     /// Attached creature assigns combat damage with toughness only when greater.
     AttachmentCombatToughnessIfGreater,
+    /// Use toughness for the exact attachment recipient while it has this ability.
+    AttachmentCombatToughnessWithKeyword(Keywords),
+    /// Raise the minimum blocker count of a creature that currently has menace.
+    ControlledMenaceRequiresThreeBlockers,
     /// Add one independent blocking requirement for this creature.
     MustBeBlocked,
     /// This source assigns combat damage using the magnitude of negative power.
@@ -1140,6 +1144,23 @@ pub enum StaticAbilityFragment {
     HandCreatureActivation(u16),
     /// Grant a nonmana activation to every creature this provider controls.
     ControlledCreatureActivation(u16),
+    /// A layer-six dependency on the recipient's effective abilities.
+    ControlledCreatureKeywordActivation {
+        keyword: Keywords,
+        ability: u16,
+    },
+    ControlledCreatureKeywordGrant {
+        keyword: Keywords,
+        grant: Keywords,
+    },
+    /// One grant to each matching controlled permanent in the subtype union.
+    ControlledSubtypeUnionKeywords {
+        subtypes: &'static [&'static str],
+        creature_only: bool,
+        legendary: bool,
+        other: bool,
+        keywords: Keywords,
+    },
     /// Layer six gives each controlled permanent of this subtype an indexed activation.
     ControlledSubtypeActivation {
         subtype: &'static str,

@@ -115,6 +115,9 @@ impl Game {
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | StaticAbilityFragment::HandCreatureActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
+                            | StaticAbilityFragment::ControlledCreatureKeywordActivation {
+                                ..
+                            }
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_) => {
@@ -253,6 +256,10 @@ impl Game {
                         )
                     }
                     StaticAbilityFragment::ControlledCreatureActivation(index)
+                    | StaticAbilityFragment::ControlledCreatureKeywordActivation {
+                        ability: index,
+                        ..
+                    }
                     | StaticAbilityFragment::ControlledNontokenCreatureActivation(index)
                     | StaticAbilityFragment::ControlledFaceDownCreatureActivation(index)
                         if giver.controller == actor
@@ -260,6 +267,10 @@ impl Game {
                                 StaticAbilityFragment::ControlledFaceDownCreatureActivation(_) => {
                                     kinds & 1 != 0 && self.is_face_down(source)
                                 }
+                                StaticAbilityFragment::ControlledCreatureKeywordActivation {
+                                    keyword,
+                                    ..
+                                } => kinds & 1 != 0 && self.keywords(card).contains(keyword),
                                 StaticAbilityFragment::ControlledCreatureActivation(_) => {
                                     kinds & 1 != 0
                                 }

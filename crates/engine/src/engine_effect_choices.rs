@@ -404,6 +404,19 @@ impl Game {
         ) {
             return false;
         }
+        if choice.kind == EffectChoiceKind::SacrificeBlockingEventAttacker
+            && !self
+                .state
+                .resolving
+                .as_ref()
+                .and_then(|r| r.item.entering_object)
+                .is_some_and(|attacker| {
+                    self.object_ref(attacker.card) == attacker
+                        && self.state.blocks.contains(&(object.card, attacker.card))
+                })
+        {
+            return false;
+        }
         if choice.kind == EffectChoiceKind::SacrificeCombatDamageDealer
             && self.live_combat_damage_dealer(&self.state.resolving.as_ref().unwrap().item)
                 != Some(object.card)

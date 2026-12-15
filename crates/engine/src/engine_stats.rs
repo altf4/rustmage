@@ -298,6 +298,7 @@ impl Game {
                     | TriggerCondition::EquippedCreatureBecomesBlocked
                     | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureBecomesBlocked
+                    | TriggerCondition::ControlledKeywordCreatureBecomesBlocked(_)
                     | TriggerCondition::ControlledEquippedCreatureAttacks
                     | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
             )
@@ -620,6 +621,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | crate::cards::StaticAbilityFragment::HandCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(_)
+                        | crate::cards::StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
+                        | crate::cards::StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
@@ -742,6 +745,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledCreatureRecipientScaling { .. }
                             | crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes
                             | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater
+                            | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessWithKeyword(_)
+                            | crate::cards::StaticAbilityFragment::ControlledMenaceRequiresThreeBlockers
                             | crate::cards::StaticAbilityFragment::CreatureCounterScaling { .. }
                             | crate::cards::StaticAbilityFragment::SourceCounterBonus { .. }
                             | crate::cards::StaticAbilityFragment::SourceGraveyardBonus { .. }
@@ -776,6 +781,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
                             | crate::cards::StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                        | crate::cards::StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | crate::cards::StaticAbilityFragment::AttachmentToxic(_)

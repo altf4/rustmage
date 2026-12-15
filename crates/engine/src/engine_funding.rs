@@ -1671,6 +1671,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::EntryChosenPermanentBonus(_)
                                         | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                        | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                                         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                                         | StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
                                         | StaticAbilityFragment::ControlledLandsAllBasicTypes
@@ -1689,6 +1690,8 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::GraveyardArtifactActivation(_)
                                         | StaticAbilityFragment::HandCreatureActivation(_)
                                         | StaticAbilityFragment::ControlledCreatureActivation(_)
+                        | StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
+                        | StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
                                         | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                                         | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                                         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
@@ -2216,6 +2219,7 @@ impl<'g> FundingState<'g> {
                             StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
                             | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                        | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                             | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. } => {
                                 if let Some(grant) = ability_evaluation::controlled_subtype_keywords(
                                     self, *fragment, self.reference(source.id), target.id,
