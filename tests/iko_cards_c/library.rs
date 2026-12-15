@@ -25,10 +25,9 @@ fn impulse_and_stampede_reveal_only_the_picks_and_leave_the_bottom_order_private
                 .collect();
             cast(&mut g, spell, None);
             resolve(&mut g);
-            assert_eq!(
-                g.observe(p).library_selection.unwrap().candidates.len(),
-                seen.len()
-            );
+            let view = g.observe(p).library_selection.unwrap();
+            assert_eq!(view.remaining.len(), seen.len());
+            assert_eq!(view.candidates.len(), if seen.len() == 3 { 2 } else { 3 });
             assert!(g.observe(p.other()).library_selection.is_none());
             reject(&mut g, Action::SelectLibrary { card: deeper });
             reject(

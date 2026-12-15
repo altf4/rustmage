@@ -143,3 +143,6 @@ fn recover(g: &Game, card: CardId) -> Action {
         object: g.object_ref(card),
     }
 }
+
+#[path = "iko_cards_c/graveyard.rs"]
+mod graveyard;
