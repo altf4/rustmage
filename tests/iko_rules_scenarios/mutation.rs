@@ -165,8 +165,7 @@ fn an_illegal_target_enters_normally_but_a_countered_spell_never_enters() {
     announce_mutation(&mut game, card, host, BLUE);
     let mut countered = game.clone();
     let response = put(&mut countered, p, "Essence Scatter", Zone::Hand);
-    let spell_id = countered.state.stack.last().unwrap().id;
-    cast(&mut countered, response, Some(Target::Spell(spell_id)));
+    cast(&mut countered, response, Some(Target::Spell(card)));
     settle(&mut countered);
     assert_eq!(countered.object_view(card).zone, Zone::Graveyard);
     assert_eq!(countered.state.players[0].life, 20);
