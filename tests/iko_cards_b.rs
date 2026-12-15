@@ -61,3 +61,6 @@ mod combat_spells;
 
 #[path = "iko_cards_b/noncreature.rs"]
 mod noncreature;
+
+#[path = "iko_cards_b/lukka.rs"]
+mod lukka;
