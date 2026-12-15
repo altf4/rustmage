@@ -12,6 +12,8 @@ use support::*;
 
 #[path = "iko_cards_d/mana.rs"]
 mod mana;
+#[path = "iko_cards_d/tools.rs"]
+mod tools;
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
