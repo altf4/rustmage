@@ -336,13 +336,17 @@ impl GrantedSubtypes {
     fn apply_copy_subtypes(&mut self, recipe: Option<CopyRecipe>) {
         if let Some(recipe) = recipe {
             let types = recipe.copy_types();
+            if let Some(top) = recipe.merged_top {
+                self.set_flag(SUPPRESS_PRINTED, true);
+                self.additional_creature_types = Self::default().creature_type_set(top);
+            }
             if types.replace {
                 *self = Self::default();
                 self.set_flag(SUPPRESS_PRINTED, true);
             } else if recipe.replacement_subtype.is_some() {
                 self.replace_creature_types(&[]);
             }
-            self.apply_intrinsic_creature_subtypes(recipe.definition, recipe.kinds());
+            self.apply_intrinsic_creature_subtypes(recipe.top(), recipe.kinds());
             if types.human_villain {
                 self.insert("Human");
                 self.insert("Villain");

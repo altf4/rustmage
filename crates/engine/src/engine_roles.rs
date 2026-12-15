@@ -87,6 +87,8 @@ pub(super) struct RoleState {
     pub characteristic_sources: Vec<ObjectRef>,
     pub control_change_sources: Option<SharedVec<CardId>>,
     pub melded_permanents: Vec<meld::MeldedPermanent>,
+    pub merged: Option<SharedVec<mutate::MergedPermanent>>,
+    pub merge_activations: Option<SharedVec<SharedVec<Card>>>,
     pub meld_departure_orders: Vec<MeldDepartureOrder>,
     pub harnessed: Vec<ObjectRef>,
     pub source_prevention: Option<Box<source_prevention::SourcePreventionState>>,
@@ -204,6 +206,8 @@ impl RoleState {
                 std::mem::size_of::<Vec<CardId>>() + rows.len() * std::mem::size_of::<CardId>()
             })
             + self.melded_permanents.len() * std::mem::size_of::<meld::MeldedPermanent>()
+            + mutate::owned_bytes(&self.merged)
+            + mutate::activation_bytes(&self.merge_activations)
             + self.meld_departure_orders.len() * std::mem::size_of::<MeldDepartureOrder>()
             + self.harnessed.len() * std::mem::size_of::<ObjectRef>()
             + self

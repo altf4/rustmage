@@ -1231,6 +1231,19 @@ impl Game {
             AmountValue::DeclaredAttackerCount => item.declared_attacker_count(),
             AmountValue::SourceEquipmentCount => self.source_equipment_quantity(item),
             AmountValue::SourcePower => self.signed_source_power(item).max(0) as u128,
+            AmountValue::SourceMutations => {
+                let source = item.source.expect("source mutation quantity").object;
+                if self.object_ref(source.card) == source {
+                    u128::from(self.mutation_count(source))
+                } else {
+                    u128::from(
+                        item.source_quantity_lki
+                            .as_ref()
+                            .and_then(|view| view.mutations)
+                            .unwrap_or(0),
+                    )
+                }
+            }
             AmountValue::LifeEventAmount => {
                 item.life_event.expect("saved life event").amount.max(0) as u128
             }

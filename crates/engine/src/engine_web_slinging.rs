@@ -27,6 +27,7 @@ pub(super) const BEAM_RETURN_COST: AdditionalCost = AdditionalCost {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PaidCastOrigin {
     Ordinary,
+    GraveyardMutate,
     GrantedOutsidePlay,
     BeamMeUp,
     BeamMeUpGranted(ObjectRef),
@@ -83,6 +84,7 @@ pub type WebSlingingOrigin = PaidCastOrigin;
 pub(super) enum PaidCastAlternative {
     Blitz(BlitzSpec),
     Cleave(ManaCost),
+    Mutate(ManaCost),
     WebSlinging(ManaCost),
     BeamMeUp(ManaCost),
     Printed(ManaCost),
@@ -108,6 +110,7 @@ impl PaidCastAlternative {
         match self {
             Self::Blitz(spec) => spec.mana,
             Self::Cleave(cost)
+            | Self::Mutate(cost)
             | Self::WebSlinging(cost)
             | Self::BeamMeUp(cost)
             | Self::Printed(cost)
@@ -150,6 +153,7 @@ impl PaidCastAlternative {
         match self {
             Self::Blitz(_) => CastMethod::Blitz,
             Self::Cleave(_) => CastMethod::Cleave,
+            Self::Mutate(_) => CastMethod::Mutate,
             Self::WebSlinging(_) => CastMethod::WebSlinging,
             Self::BeamMeUp(_) => match origin {
                 PaidCastOrigin::BeamMeUpGranted(provider) => CastMethod::BeamMeUpGranted(provider),
@@ -310,6 +314,26 @@ impl Game {
                 Zone::Library => self.can_cast_library_face(actor, card, definition),
                 _ => false,
             };
+            // Permission granted by a mutate ability cannot authorize another cost.
+            if !ordinary
+                && object.zone == Zone::Graveyard
+                && object.owner == actor
+                && face == CastFace::Normal
+                && definition
+                    .mutate_spec()
+                    .is_some_and(|spec| spec.from_graveyard)
+                && self.visit_paid_cast_alternative_face(
+                    actor,
+                    card,
+                    face,
+                    sorcery,
+                    PaidCastOrigin::GraveyardMutate,
+                    &[],
+                    emit,
+                )
+            {
+                return true;
+            }
             if ordinary
                 && self.visit_paid_cast_alternative_face(
                     actor,
@@ -398,6 +422,7 @@ impl Game {
         let mut terms = PaidCastTerms::default();
         match origin {
             PaidCastOrigin::Ordinary
+            | PaidCastOrigin::GraveyardMutate
             | PaidCastOrigin::BeamMeUp
             | PaidCastOrigin::BeamMeUpGranted(_)
             | PaidCastOrigin::GraveyardType { .. } => {}
@@ -566,6 +591,17 @@ impl Game {
             Vec::new()
         };
         let mut intrinsic = Vec::new();
+        if offers_normal_mana
+            && !matches!(
+                origin,
+                PaidCastOrigin::BeamMeUp | PaidCastOrigin::BeamMeUpGranted(_)
+            )
+            && (origin != PaidCastOrigin::GraveyardAdditional
+                || physical.self_graveyard_alternative_mana().is_none())
+            && let Some(spec) = definition.mutate_spec()
+        {
+            intrinsic.extend(spec.costs.iter().copied().map(PaidCastAlternative::Mutate));
+        }
         for fragment in definition
             .static_ability_groups()
             .iter()
@@ -655,6 +691,11 @@ impl Game {
             choices
         };
         for choice in choices {
+            if origin == PaidCastOrigin::GraveyardMutate
+                && !matches!(choice, PaidCastAlternative::Mutate(_))
+            {
+                continue;
+            }
             let method = choice.method(origin);
             let cost = choice.mana_base();
             let life = match choice {
@@ -698,6 +739,13 @@ impl Game {
                     PaidCastAlternative::Cleave(_) => Action::AnnounceCleave {
                         card,
                         face,
+                        flash_surcharge,
+                        origin,
+                    },
+                    PaidCastAlternative::Mutate(cost) => Action::AnnounceMutate {
+                        card,
+                        face,
+                        cost,
                         flash_surcharge,
                         origin,
                     },

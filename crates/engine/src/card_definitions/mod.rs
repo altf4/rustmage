@@ -43,6 +43,13 @@ impl CardRules {
         static_groups: &[],
     };
     pub const fn checked_effect(&self) -> Effect {
+        assert!(
+            self.extras.mutate.is_some() == (self.keywords.0 & Keywords::MUTATE.0 != 0),
+            "mutate requires a keyword and its casting terms"
+        );
+        if let Some(spec) = self.extras.mutate {
+            assert!(!spec.costs.is_empty() && matches!(self.effect, Effect::Creature(..)));
+        }
         let rooms = self.extras.dungeon_rooms;
         assert!(
             matches!(self.effect, Effect::Dungeon) != rooms.is_empty(),
@@ -635,6 +642,7 @@ pub struct CardExtras {
     pub warp: Option<&'static WarpSpec>,
     pub blitz: Option<&'static BlitzSpec>,
     pub cleave: Option<&'static CleaveSpec>,
+    pub mutate: Option<&'static MutateSpec>,
     pub impending: Option<ImpendingSpec>,
     pub disguise_cost: Option<ManaCost>,
     pub disguise: Option<DisguiseSpec>,
@@ -843,6 +851,7 @@ impl CardExtras {
         warp: None,
         blitz: None,
         cleave: None,
+        mutate: None,
         impending: None,
         disguise_cost: None,
         disguise: None,

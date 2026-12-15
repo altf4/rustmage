@@ -778,6 +778,9 @@ pub(super) trait CharacteristicWorld {
         {
             return 0;
         }
+        if let Some(top) = self.recipe(id).merged_top {
+            return top.fixed_mana_value();
+        }
         if object.zone == Zone::Battlefield
             && self.temporary_copy_view(self.reference(id)).is_none()
             && let Some(entry) = self.roles().and_then(|roles| {
@@ -851,10 +854,11 @@ pub(super) trait CharacteristicWorld {
             })
     }
     fn copiable_name(&self, id: CardId) -> &'static str {
-        self.recipe(id)
+        let recipe = self.recipe(id);
+        recipe
             .overrides
             .and_then(|value| value.name)
-            .unwrap_or_else(|| self.definition(id).name())
+            .unwrap_or_else(|| recipe.top().name())
     }
     fn intrinsic_keywords(&self, id: CardId) -> Keywords {
         self.recipe(id).intrinsic_keywords()
@@ -877,7 +881,7 @@ pub(super) trait CharacteristicWorld {
             .recipe(id)
             .overrides
             .and_then(|value| value.legendary)
-            .unwrap_or_else(|| self.definition(id).is_legendary());
+            .unwrap_or_else(|| self.recipe(id).top().is_legendary());
         intrinsic
             || characteristic_layers::grants_legendary(self, id)
             || self.object(id).zone == Zone::Battlefield
@@ -899,7 +903,7 @@ pub(super) trait CharacteristicWorld {
     }
     fn snow(&self, id: CardId) -> bool {
         let recipe = self.recipe(id);
-        (recipe.definition.is_snow() || recipe.exceptions.add_snow) && !self.face_down(id)
+        (recipe.top().is_snow() || recipe.exceptions.add_snow) && !self.face_down(id)
             || self.attachment_rule_applies(id, |fragment| {
                 matches!(fragment, StaticAbilityFragment::AttachedSnow)
             })

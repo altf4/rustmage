@@ -701,6 +701,8 @@ pub enum TargetPredicate {
     HasKicker,
     SourceChosenCreatureType,
     OwnedByController,
+    /// Compare the owners of spell and target independently of their controllers.
+    SameOwnerAsSource,
     /// Count physical cards in the current controller's graveyard.
     ControllerGraveyardCardsAtLeast(u16),
     EnteredGraveyardThisTurn,
@@ -3328,6 +3330,14 @@ pub struct CleaveSpec {
     pub x_symbols: u8,
     pub targets: TargetPlan,
     pub program: &'static [Instruction],
+}
+
+/// CR 702.140. Each way to pay the hybrid symbols is specific to the mutate cost.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MutateSpec {
+    pub costs: &'static [ManaCost],
+    pub from_graveyard: bool,
 }
 
 /// The declared alternative cost and authorized origins of a printed warp ability.
@@ -9021,6 +9031,8 @@ pub struct CountFilter {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AmountValue {
+    /// Successful merges of this exact permanent, independent of copiable values.
+    SourceMutations,
     /// Station contribution of the exact creature tapped to pay the cost.
     TappedCostCreaturePower,
     /// Power of the exact untargeted creature or card chosen to pay a cost.
@@ -11496,6 +11508,8 @@ impl DepartureRule {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TriggerCondition {
+    SelfMutates,
+    ControlledCreatureMutates,
     /// Once per simultaneous group rolled by this ability's controller.
     YouRolledDice,
     /// Once per retained die whose unmodified upper face shows the given number.
@@ -13303,6 +13317,8 @@ impl Keywords {
     pub const ONLY_FLYING_OR_REACH_BLOCKERS: Self = Self(1u64 << 57);
     pub const HEXPROOF_PLANESWALKERS: Self = Self(1u64 << 58);
     pub const PROTECTION_PLANESWALKERS: Self = Self(1u64 << 59);
+    /// Present even when a creature spell is cast normally.
+    pub const MUTATE: Self = Self(1u64 << 63);
     const HEXPROOF_COLOR_SHIFT: u32 = 40;
     /// Hexproof and all supported qualifications, preserving each ability's restriction.
     pub const HEXPROOF_ABILITIES: Self = Self(
@@ -13847,6 +13863,9 @@ impl Card {
     }
     pub(crate) fn cleave(self) -> Option<&'static CleaveSpec> {
         authored::rules(self)?.extras.cleave
+    }
+    pub(crate) fn mutate_spec(self) -> Option<&'static MutateSpec> {
+        authored::rules(self)?.extras.mutate
     }
     pub(crate) fn warp_spec(self) -> Option<WarpSpec> {
         authored::rules(self)

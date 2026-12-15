@@ -1663,6 +1663,8 @@ impl Game {
                     | TriggerCondition::AttackPlayerWithEquippedCreatures
                     | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
                     | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
+                    | TriggerCondition::SelfMutates
+                    | TriggerCondition::ControlledCreatureMutates
                     | TriggerCondition::SelfAttacks
                     | TriggerCondition::EnlistBonus
                     | TriggerCondition::SelfEnlists
@@ -5282,8 +5284,26 @@ impl Game {
             ));
         }
         self.retain_resolution_target_budgets(&mut item, spec);
-        let valid = !was_targeted || !item.targets.is_empty();
-        if !valid {
+        // CR 702.140b–c replaces both the usual illegal-target rule
+        // and the normal entry of a resolving creature spell.
+        if item.kind == StackKind::Spell
+            && item
+                .cast
+                .is_some_and(|cast| cast.method == CastMethod::Mutate)
+        {
+            if let Some(target) = item.targets.first().and_then(|target| target.object) {
+                self.record_resolved_spell_name(&item);
+                self.state.pending = Pending::MutationPlacement {
+                    choice: Box::new(MutationPlacement {
+                        spell: item.source.expect("mutating creature spell").object,
+                        target,
+                        player: item.controller,
+                    }),
+                };
+                return;
+            }
+            item.cast.as_mut().unwrap().method = CastMethod::Normal;
+        } else if was_targeted && item.targets.is_empty() {
             if item.kind == StackKind::Spell {
                 if item.cast.is_some_and(|c| {
                     matches!(

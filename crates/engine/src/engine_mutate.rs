@@ -1,0 +1,317 @@
+//! Creature spells can merge into a live battlefield object (CR 702.140, 731).
+//! Keep physical components separate from the copiable layer-one recipe.
+//! A copy receives all abilities and the upper characteristics, but has no
+//! physical components to split and starts with zero successful mutations.
+use super::*;
+use crate::cards::{TargetPredicate, TargetRule};
+
+pub(super) const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+    base: &TargetRule::Filtered {
+        base: &TargetRule::Creature,
+        predicate: &TargetPredicate::WithoutSubtype("Human"),
+    },
+    predicate: &TargetPredicate::SameOwnerAsSource,
+}));
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct MutationPlacement {
+    pub spell: ObjectRef,
+    pub target: ObjectRef,
+    pub player: Player,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Component {
+    pub object: ObjectRef,
+    pub card: Card,
+    pub token: bool,
+    pub face_down: bool,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct MergedPermanent {
+    pub object: ObjectRef,
+    pub original_kind: CopyKind,
+    /// Top first. The original component keeps the battlefield object slot.
+    pub components: Vec<Component>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct MergedPermanentView {
+    pub object: ObjectRef,
+    pub components: Vec<MergedComponentView>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct MergedComponentView {
+    pub object: ObjectRef,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub card: Option<Card>,
+    pub token: bool,
+    pub face_down: bool,
+}
+
+pub(super) fn owned_bytes(rows: &Option<SharedVec<MergedPermanent>>) -> usize {
+    rows.as_ref().map_or(0, |rows| {
+        std::mem::size_of::<Vec<MergedPermanent>>()
+            + std::mem::size_of_val(rows.as_slice())
+            + rows
+                .iter()
+                .map(|m| std::mem::size_of_val(m.components.as_slice()))
+                .sum::<usize>()
+    })
+}
+
+pub(super) fn activation_bytes(rows: &Option<SharedVec<SharedVec<Card>>>) -> usize {
+    rows.as_ref().map_or(0, |rows| {
+        std::mem::size_of::<Vec<SharedVec<Card>>>()
+            + std::mem::size_of_val(rows.as_slice())
+            + rows
+                .iter()
+                .map(|m| std::mem::size_of::<Vec<Card>>() + std::mem::size_of_val(m.as_slice()))
+                .sum::<usize>()
+    })
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
+    pub(super) fn merged_permanent(&self, object: ObjectRef) -> Option<&MergedPermanent> {
+        self.state
+            .roles
+            .as_ref()?
+            .merged
+            .as_ref()?
+            .iter()
+            .find(|row| row.object == object)
+    }
+
+    pub(super) fn mutation_count(&self, object: ObjectRef) -> u64 {
+        self.merged_permanent(object)
+            .map_or(0, |row| (row.components.len() - 1) as u64)
+    }
+
+    pub(super) fn merged_views(&self, viewer: Player) -> Vec<MergedPermanentView> {
+        let Some(rows) = self
+            .state
+            .roles
+            .as_ref()
+            .and_then(|state| state.merged.as_ref())
+        else {
+            return Vec::new();
+        };
+        rows.iter()
+            .map(|row| {
+                let controller = self.state.objects[row.object.card as usize].controller;
+                MergedPermanentView {
+                    object: row.object,
+                    components: row
+                        .components
+                        .iter()
+                        .map(|part| MergedComponentView {
+                            object: part.object,
+                            card: (!part.face_down || viewer == controller).then_some(part.card),
+                            token: part.token,
+                            face_down: part.face_down,
+                        })
+                        .collect(),
+                }
+            })
+            .collect()
+    }
+
+    fn add_mutation_abilities(&mut self, mut recipe: CopyRecipe, donor: Card) -> CopyRecipe {
+        recipe.exceptions.add_keywords = recipe.exceptions.add_keywords.union(donor.keywords());
+        // Every trigger from the same component has a common origin. Distinct
+        // components with the same name still provide distinct instances.
+        let cohort = self.next_role_timestamp();
+        recipe = self.recipe_with_triggers(
+            recipe,
+            donor
+                .triggers()
+                .iter()
+                .enumerate()
+                .filter(|(_, trigger)| copied_triggers::is_donor_trigger(trigger))
+                .map(|(index, _)| CopiedTriggerTemplate {
+                    definition: donor,
+                    ability: u16::try_from(index).capacity("mutation trigger slot exhausted"),
+                    kind: CopiedTriggerKind::Program,
+                    cohort,
+                }),
+        );
+        if donor.has_printed_activation(false) {
+            let groups = self
+                .state
+                .roles
+                .get_or_insert_default()
+                .merge_activations
+                .get_or_insert_default();
+            let mut donors = recipe.merge_activations.map_or_else(Vec::new, |group| {
+                groups[(group.get() - 1) as usize].to_vec()
+            });
+            donors.push(donor);
+            let index = groups
+                .iter()
+                .position(|row| row.as_slice() == donors)
+                .unwrap_or_else(|| {
+                    groups.push(donors.into());
+                    groups.len() - 1
+                });
+            recipe.merge_activations = std::num::NonZeroU32::new(
+                u32::try_from(index + 1).capacity("mutation donor groups exhausted"),
+            );
+        }
+        recipe
+    }
+
+    fn mutation_recipe(&mut self, previous: CopyRecipe, donor: Card, on_top: bool) -> CopyRecipe {
+        let mut recipe = self.add_mutation_abilities(previous, donor);
+        if on_top {
+            // Keep the lower card as the immutable provider of its original
+            // printed abilities, including static abilities and their links.
+            // A new upper component supplants previous type/name/size overrides.
+            recipe.merged_top = Some(donor);
+            recipe.sampled_size = None;
+            recipe.color_override = None;
+            recipe.starting_loyalty = None;
+            recipe.replacement_subtype = None;
+            let retained = recipe
+                .overrides
+                .map_or(Keywords::NONE, |overrides| overrides.keywords);
+            recipe.overrides = None;
+            let old = recipe.exceptions;
+            recipe.exceptions = CopyExceptions {
+                add_keywords: old.add_keywords.union(retained),
+                add_toxic: old.add_toxic,
+                sacrifice_abilities: old.sacrifice_abilities,
+                conditional_sacrifice_abilities: old.conditional_sacrifice_abilities,
+                ..CopyExceptions::NONE
+            };
+        }
+        recipe
+    }
+
+    pub(super) fn merge_mutating_spell(&mut self, on_top: bool) {
+        let Pending::MutationPlacement { choice } = &self.state.pending else {
+            unreachable!("placement belongs to one resolving spell")
+        };
+        let MutationPlacement { spell, target, .. } = **choice;
+        let id = target.card;
+        let object = &self.state.objects[id as usize];
+        debug_assert_eq!(self.object_ref(id), target);
+        debug_assert_eq!(self.object_ref(spell.card), spell);
+        let original_kind = object.copy_kind;
+        let hidden = self.face_down_physical(target);
+        let original = Component {
+            object: target,
+            card: hidden.unwrap_or_else(|| self.physical_definition(id)),
+            token: object.is_token(),
+            face_down: hidden.is_some(),
+        };
+        let before = self.object_view(spell.card);
+        let token = self.state.objects[spell.card as usize].is_spell_copy();
+        let donor = before.card;
+        let recipe = self.mutation_recipe(self.copiable_recipe(target), donor, on_top);
+        // Continue effects on the spell onto the *same* permanent. No entry,
+        // controller change, new control timestamp or target departure occurs.
+        self.continue_stack_characteristics(&before, target, Zone::Battlefield);
+        self.continue_cast_creature_types(spell, target, Zone::Battlefield);
+        self.continue_entering_trigger_grants(spell, target, Zone::Battlefield);
+        let event = self.commit_planned_zone_move(
+            before,
+            zone_replacements::Plan::unreplaced(Zone::Outside),
+            false,
+            Counters::default(),
+            EntryIdentity::default(),
+            ZoneObservers::default(),
+        );
+        debug_assert!(event.moved);
+        let added = Component {
+            object: event.after,
+            card: donor,
+            token,
+            face_down: false,
+        };
+        if token {
+            self.state.objects[spell.card as usize].copy_kind = CopyKind::Token;
+        }
+        let rows = self
+            .state
+            .roles
+            .get_or_insert_default()
+            .merged
+            .get_or_insert_default();
+        let index = rows
+            .iter()
+            .position(|row| row.object == target)
+            .unwrap_or_else(|| {
+                rows.push(MergedPermanent {
+                    object: target,
+                    original_kind,
+                    components: vec![original],
+                });
+                rows.len() - 1
+            });
+        let row = &mut rows[index];
+        if on_top {
+            row.components.insert(0, added);
+            self.state.objects[id as usize].copy_kind = if token {
+                CopyKind::Token
+            } else {
+                CopyKind::Physical
+            };
+            if hidden.is_some() {
+                self.take_face_down_physical(target);
+            }
+        } else {
+            row.components.push(added);
+        }
+        self.state.zone_rules.get_or_insert_default();
+        self.set_copy_recipe(target, recipe);
+        self.register_chosen_link_triggers(id);
+        self.queue_mutations(target);
+        self.give_priority();
+    }
+
+    fn queue_mutations(&mut self, target: ObjectRef) {
+        let controller = self.state.objects[target.card as usize].controller;
+        for index in 0..self.state.objects.len() {
+            let object = &self.state.objects[index];
+            let id = index as CardId;
+            if object.zone != Zone::Battlefield
+                || object.controller != controller
+                || !self.has_trigger(id, |a| match a.condition.event() {
+                    TriggerCondition::SelfMutates => id == target.card,
+                    TriggerCondition::ControlledCreatureMutates => true,
+                    _ => false,
+                })
+            {
+                continue;
+            }
+            let source = self.object_view(id);
+            for (slot, ability) in source.trigger_templates() {
+                match ability.condition.event() {
+                    TriggerCondition::SelfMutates if source.reference == target => {}
+                    TriggerCondition::ControlledCreatureMutates => {}
+                    _ => continue,
+                }
+                let first = self.state.pending_triggers.len();
+                if self.queue_trigger(&source, slot) {
+                    for packet in &mut self.state.pending_triggers[first..] {
+                        packet.set_event_object(EventObjectView {
+                            object: target,
+                            facts: EventObjectFacts::Identity,
+                            semantic_objects: None,
+                            conniver_creature: None,
+                            subtype_lki: None,
+                        });
+                    }
+                }
+            }
+        }
+    }
+}

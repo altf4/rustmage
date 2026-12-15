@@ -135,6 +135,10 @@ pub mod library_entry_counter;
 #[path = "engine_meld.rs"]
 pub mod meld;
 pub use meld::{MeldDepartureOrder, MeldOrderingChoice, MeldedPermanentView};
+#[doc(hidden)]
+#[path = "engine_mutate.rs"]
+pub mod mutate;
+pub use mutate::{MergedComponentView, MergedPermanentView, MutationPlacement};
 #[path = "engine_assimilate.rs"]
 pub mod assimilate;
 #[doc(hidden)]
@@ -956,6 +960,7 @@ define_actions! {
     ChooseZoneReplacement { effect: ZoneReplacementKind },
     ChooseManaExpiryReplacement { color: ChoiceColor },
     ChooseMeldOrder { first: ObjectRef },
+    ChooseMutationPlacement { on_top: bool },
     FinishStackTargets,
     FinishCraftMaterials,
     FinishAdditionalCostGroup,
@@ -1325,6 +1330,13 @@ define_actions! {
         permission: Option<(ObjectRef, PermanentType)> },
     AnnounceAdventure { card: CardId },
     AnnounceCleave { card: CardId, face: CastFace, flash_surcharge: bool, origin: PaidCastOrigin },
+    AnnounceMutate {
+        card: CardId,
+        face: CastFace,
+        cost: ManaCost,
+        flash_surcharge: bool,
+        origin: PaidCastOrigin,
+    },
     AnnounceWebSlinging {
         card: CardId,
         face: CastFace,
@@ -1900,6 +1912,7 @@ pub enum CastMethod {
     Madness,
     Blitz,
     Cleave,
+    Mutate,
 }
 impl CastMethod {
     fn is_flashback(self) -> bool {
@@ -3131,6 +3144,13 @@ impl SpellView {
                     .activation(ability);
                 Some((a.targets, a.program))
             }
+            StackKind::Spell
+                if self
+                    .cast
+                    .is_some_and(|cast| cast.method == CastMethod::Mutate) =>
+            {
+                Some((mutate::TARGET, &[]))
+            }
             StackKind::Spell => self
                 .cast
                 .filter(|cast| cast.method == CastMethod::Cleave)
@@ -3578,6 +3598,9 @@ enum Pending {
     },
     MeldOrdering {
         player: Player,
+    },
+    MutationPlacement {
+        choice: Box<MutationPlacement>,
     },
     Retarget {
         player: Player,
@@ -5183,6 +5206,10 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub melded_permanents: Vec<MeldedPermanentView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub merged_permanents: Vec<MergedPermanentView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mutation_placement: Option<MutationPlacement>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub meld_departure_orders: Vec<MeldDepartureOrder>,
     pub zone_reveals: Vec<ZoneRevealView>,
     /// Library cards already publicly revealed while further choices are pending.
@@ -5992,6 +6019,7 @@ impl Game {
             | Pending::Mulligan(p)
             | Pending::Bottom { player: p, .. } => Some(p),
             Pending::Priority => Some(self.state.priority),
+            Pending::MutationPlacement { ref choice } => Some(choice.player),
             Pending::MiracleReveal { player }
             | Pending::ResolutionCasts { player }
             | Pending::ZoneReplacement { player }
@@ -6625,6 +6653,10 @@ impl Game {
             }
             Pending::HandLibrarySearch { .. } => return self.visit_hand_library_search(&mut emit),
             Pending::LibraryGraveyardSearch { .. } => return self.visit_zone_search(&mut emit),
+            Pending::MutationPlacement { .. } => {
+                return emit(Action::ChooseMutationPlacement { on_top: true })
+                    || emit(Action::ChooseMutationPlacement { on_top: false });
+            }
             Pending::ZoneReplacement { .. }
             | Pending::LifeLossReplacement { .. }
             | Pending::LifeGainReplacement { .. }
@@ -9593,6 +9625,7 @@ impl Game {
                 self.choose_mana_expiry_replacement(color)
             }
             Action::ChooseMeldOrder { first } => self.choose_meld_order(first),
+            Action::ChooseMutationPlacement { on_top } => self.merge_mutating_spell(on_top),
             Action::ChooseDrawReplacement { source } => self.choose_draw_replacement(source),
             Action::ChooseDrawExileReplacement { source } => {
                 self.choose_draw_exile_replacement(miracle::DrawExileOffer::Next(source));
@@ -10737,6 +10770,20 @@ impl Game {
                     },
                 );
             }
+            Action::AnnounceMutate {
+                card,
+                face,
+                cost,
+                flash_surcharge,
+                origin,
+            } => self.start_paid_cast_alternative(
+                actor,
+                card,
+                face,
+                PaidCastAlternative::Mutate(cost),
+                flash_surcharge,
+                origin,
+            ),
             Action::AnnounceCleave {
                 card,
                 face,
@@ -15637,6 +15684,11 @@ impl Game {
             life_gain_replacement_choice: self.life_gain_choice_view(viewer),
             meld_ordering_choice: self.meld_ordering_view(viewer),
             melded_permanents: self.melded_views(),
+            merged_permanents: self.merged_views(viewer),
+            mutation_placement: match &self.state.pending {
+                Pending::MutationPlacement { choice } => Some(**choice),
+                _ => None,
+            },
             meld_departure_orders: s
                 .roles
                 .as_ref()
@@ -16060,6 +16112,7 @@ impl Game {
                 Pending::LifeGainReplacement { .. } => "life_gain_replacement",
                 Pending::ManaExpiryReplacement { .. } => "mana_expiry_replacement",
                 Pending::MeldOrdering { .. } => "meld_ordering",
+                Pending::MutationPlacement { .. } => "mutation_placement",
                 Pending::Replacement { .. } => "replacement",
                 Pending::CreatedToken { .. } => "created_token",
                 Pending::CopiedSagaLore { .. } => "copied_saga_lore",

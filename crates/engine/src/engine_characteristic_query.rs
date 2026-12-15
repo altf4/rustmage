@@ -198,14 +198,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     }
     pub(super) fn base_stats(&self, id: CardId) -> Stats {
         let object = self.object(id);
-        let mut stats = if let Some((power, toughness)) = object.card.vehicle_stats() {
+        let recipe = self.recipe(id);
+        let mut stats = if let Some((power, toughness)) = recipe.top().vehicle_stats() {
             // CR 208.3: a Vehicle card keeps its power and toughness outside the battlefield.
             if object.zone == Zone::Battlefield && !self.is_creature(id) {
                 return Stats::default();
             }
             Stats { power, toughness }
         } else {
-            match object.card.effect() {
+            match recipe.top().effect() {
                 Effect::Creature(power, toughness) => Stats {
                     power: i128::from(power),
                     toughness: i128::from(toughness),
@@ -213,12 +214,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 _ => Stats::default(),
             }
         };
-        if let Some(base) = self.recipe(id).copiable_base() {
+        if let Some(base) = recipe.copiable_base() {
             stats = base;
         }
         // Layer 7a applies in every zone, before setters and additive modifiers.
         if let Some(base) = object.card.dynamic_stats()
-            && self.recipe(id).copiable_base().is_none()
+            && recipe.copiable_base().is_none()
             && self.continuous_fragment_available(id, |fragment| {
                 matches!(fragment, StaticAbilityFragment::DynamicStats(..))
             })

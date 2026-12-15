@@ -280,6 +280,10 @@ name = "m21_complete_games"
 path = "tests/m21_complete_games.rs"
 
 [[test]]
+name = "iko_rules_scenarios"
+path = "tests/iko_rules_scenarios/main.rs"
+
+[[test]]
 name = "m21_rules_scenarios"
 path = "tests/m21_rules_scenarios/main.rs"
 

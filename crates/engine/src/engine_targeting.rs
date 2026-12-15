@@ -332,7 +332,7 @@ impl Announcement {
                 None => self.item.source?.card.foretell_cost(),
             },
             CastMethod::GrantedFixedFlashback(cost) => Some(cost),
-            CastMethod::WebSlinging => self.origin_alternative_cost,
+            CastMethod::WebSlinging | CastMethod::Mutate => self.origin_alternative_cost,
             CastMethod::BeamMeUp | CastMethod::BeamMeUpGranted(_) => self.origin_alternative_cost,
             CastMethod::LinkedExileWaterbend => self.origin_alternative_cost,
             CastMethod::Warp => Some(self.warp_spec().mana),
@@ -483,6 +483,7 @@ impl Announcement {
                     | CastMethod::Madness
                     | CastMethod::WebSlinging
                     | CastMethod::Cleave
+                    | CastMethod::Mutate
                     | CastMethod::BeamMeUp
                     | CastMethod::BeamMeUpGranted(_) => {
                         self.fixed_alternative_cost().is_some_and(|base| {
@@ -785,6 +786,7 @@ impl Announcement {
                         CastMethod::WebSlinging
                             | CastMethod::Blitz
                             | CastMethod::Cleave
+                            | CastMethod::Mutate
                             | CastMethod::BeamMeUp
                             | CastMethod::BeamMeUpGranted(_)
                     )
@@ -3573,6 +3575,9 @@ impl Game {
                         chosen.is_some_and(|kind| has_subtype(id, kind.name()))
                     }
                     TargetPredicate::OwnedByController => object.owner == controller,
+                    TargetPredicate::SameOwnerAsSource => {
+                        lookup(source.card).is_some_and(|spell| spell.owner == object.owner)
+                    }
                     TargetPredicate::ControllerGraveyardCardsAtLeast(minimum) => {
                         activations::graveyard_cards_at_least(world, object.controller, 0, minimum)
                     }

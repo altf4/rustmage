@@ -1051,6 +1051,13 @@ impl Game {
         let Some(definition) = definition.filter(|definition| !definition.is_land()) else {
             return false;
         };
+        if method == CastMethod::Mutate
+            && !definition
+                .mutate_spec()
+                .is_some_and(|spec| mana_base.is_some_and(|cost| spec.costs.contains(&cost)))
+        {
+            return false;
+        }
         if method == CastMethod::GrantedFlashback && definition.info().mana_cost.is_empty() {
             return false;
         }
@@ -1208,6 +1215,7 @@ impl Game {
                     | CastMethod::Harmonize
                     | CastMethod::Mayhem
                     | CastMethod::WebSlinging
+                    | CastMethod::Mutate
                     | CastMethod::Blitz
                     | CastMethod::BeamMeUp
                     | CastMethod::Miracle
@@ -1247,6 +1255,7 @@ impl Game {
                             | CastMethod::Madness
                             | CastMethod::Sneak
                             | CastMethod::WebSlinging
+                            | CastMethod::Mutate
                             | CastMethod::Blitz
                             | CastMethod::BeamMeUp
                     )

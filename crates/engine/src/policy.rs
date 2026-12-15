@@ -396,7 +396,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::Concede => -1000,
             Action::ChooseZoneReplacement { .. }
             | Action::ChooseManaExpiryReplacement { .. }
-            | Action::ChooseMeldOrder { .. } => 50,
+            | Action::ChooseMeldOrder { .. }
+            | Action::ChooseMutationPlacement { .. } => 50,
             Action::Sacrifice { .. } => 50,
             Action::DeclineEffectPayment => -1,
             Action::AnnounceFreeCounterGraveyard {
@@ -456,6 +457,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceSourceGraveyardDisguise { .. }
             | Action::AnnounceSneak { .. }
             | Action::AnnounceCleave { .. }
+            | Action::AnnounceMutate { .. }
             | Action::AnnounceWebSlinging { .. }
             | Action::AnnounceBeamMeUp { .. }
             | Action::AnnounceDisturb { .. }

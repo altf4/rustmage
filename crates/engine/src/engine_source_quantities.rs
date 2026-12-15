@@ -6,6 +6,8 @@ use crate::cards::LibraryLook;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct SourceQuantityView {
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub mutations: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub noted_life: Option<i128>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub power: Option<i128>,
@@ -36,6 +38,7 @@ pub struct SourceQuantityView {
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 struct SelectedQuantities {
+    mutations: bool,
     noted_life: bool,
     power: bool,
     colors: bool,
@@ -51,6 +54,7 @@ struct SelectedQuantities {
 fn selected(program: &[Instruction]) -> SelectedQuantities {
     fn amount(value: AmountValue, result: &mut SelectedQuantities) {
         match value {
+            AmountValue::SourceMutations => result.mutations = true,
             AmountValue::SourcePower | AmountValue::DeathPowerAboveSource => result.power = true,
             AmountValue::SourceToughness => result.toughness = true,
             AmountValue::SourceEquipmentCount => result.equipment = true,
@@ -406,6 +410,9 @@ impl Game {
         let chosen_type = targets.reads_source_creature_type() || reads_chosen_type(program);
         (quantities != SelectedQuantities::default() || chosen_type).then(|| {
             Box::new(SourceQuantityView {
+                mutations: quantities
+                    .mutations
+                    .then(|| self.mutation_count(source.reference)),
                 noted_life: quantities
                     .noted_life
                     .then(|| self.source_life_note(source.reference))
@@ -518,6 +525,9 @@ impl Game {
         }
         let view = self.object_view(source.card);
         let saved = item.source_quantity_lki.as_mut().unwrap();
+        if saved.mutations.is_some() {
+            saved.mutations = Some(self.mutation_count(source));
+        }
         if saved.colors.is_some() {
             saved.colors = Some(view.colors);
         }
@@ -570,6 +580,7 @@ impl Game {
                 }) {
                     if let Some(facts) = &item.source_quantity_lki {
                         selected.power |= facts.power.is_some();
+                        selected.mutations |= facts.mutations.is_some();
                         selected.colors |= facts.colors.is_some();
                         selected.toughness |= facts.toughness.is_some();
                         selected.equipment |= facts.equipment_count.is_some();
@@ -581,6 +592,9 @@ impl Game {
                     (
                         source.reference,
                         SourceQuantityView {
+                            mutations: selected
+                                .mutations
+                                .then(|| self.mutation_count(source.reference)),
                             noted_life: None,
                             colors: selected.colors.then_some(source.colors),
                             power: selected.power.then_some(if source.is_creature() {
@@ -623,6 +637,9 @@ impl Game {
                 }
                 if saved.power.is_some() {
                     saved.power = frozen.power;
+                }
+                if saved.mutations.is_some() {
+                    saved.mutations = frozen.mutations;
                 }
                 if saved.toughness.is_some() {
                     saved.toughness = frozen.toughness;
