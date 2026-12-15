@@ -1898,6 +1898,8 @@ impl Game {
             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
             | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
             | EffectChoiceKind::ExileControlledPermanentsRemember
+            | EffectChoiceKind::ExileOwnedControlledPermanentsRemember
+            | EffectChoiceKind::ReturnDifferentNamedPermanents
             | EffectChoiceKind::CopyDifferentNamedPermanents
             | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
             | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer

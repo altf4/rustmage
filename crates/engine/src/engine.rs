@@ -7410,6 +7410,7 @@ impl Game {
                             | EffectChoiceKind::GraveyardPermanentFromEachPlayer { .. }
                             | EffectChoiceKind::TargetGraveyardPermanentToBattlefield { .. }
                             | EffectChoiceKind::GraveyardTargetForHand
+                            | EffectChoiceKind::ReturnDifferentNamedPermanents
                             | EffectChoiceKind::ControllerGraveyardNonlegendaryCreature {
                                 ..
                             }
@@ -7452,6 +7453,7 @@ impl Game {
                             | EffectChoiceKind::BlinkControlledCreatures
                             | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
                             | EffectChoiceKind::ExileControlledPermanentsRemember
+                            | EffectChoiceKind::ExileOwnedControlledPermanentsRemember
                             | EffectChoiceKind::ShuffleFromEachGraveyard
                             | EffectChoiceKind::CopyDifferentNamedPermanents
                             | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
@@ -11995,7 +11997,11 @@ impl Game {
                     EffectChoiceKind::TransformAnyControlledWithSubtypes(_) => {
                         self.finish_transform_chosen_permanents(actor)
                     }
+                    EffectChoiceKind::ReturnDifferentNamedPermanents => {
+                        self.finish_graveyard_return_selection();
+                    }
                     EffectChoiceKind::ExileControlledPermanentsRemember
+                    | EffectChoiceKind::ExileOwnedControlledPermanentsRemember
                     | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
                     | EffectChoiceKind::ExileOnePerGraveyardLinked { .. } => {
                         self.finish_selected_exile();

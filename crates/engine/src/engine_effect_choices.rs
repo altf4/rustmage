@@ -752,6 +752,20 @@ impl Game {
                     .iter()
                     .any(|prior| self.state.objects[prior.card as usize].owner == o.owner);
         }
+        if choice.kind == EffectChoiceKind::ReturnDifferentNamedPermanents {
+            if o.owner != player
+                || !self.graveyard_return_kind_matches(object, crate::cards::PERMANENT_KINDS)
+                || !self.graveyard_target_can_enter(object, player, u64::MAX)
+            {
+                return false;
+            }
+            let name = self.object_name(object.card);
+            return !name.is_empty()
+                && choice.selected[player.index()].iter().all(|prior| {
+                    prior != &object
+                        && !crate::card_names::same_name(name, self.object_name(prior.card))
+                });
+        }
         if choice.kind == EffectChoiceKind::ShuffleFromEachGraveyard {
             let selected = &choice.selected[player.index()];
             return o.zone == Zone::Graveyard
@@ -1086,6 +1100,11 @@ impl Game {
                 | EffectChoiceKind::HandPermanent { .. }
                 | EffectChoiceKind::HandLand { .. }
         );
+        if choice.kind == EffectChoiceKind::ExileOwnedControlledPermanentsRemember
+            && o.owner != player
+        {
+            return false;
+        }
         let entitled_player = if hand_choice { o.owner } else { o.controller };
         if (entitled_player != player && choice.kind != EffectChoiceKind::RememberAnyPermanents)
             || self.object_ref(object.card) != object
@@ -2134,6 +2153,9 @@ impl Game {
                     return self.graveyard_return_kind_matches(**r, kinds);
                 }
                 let (kinds, filter) = match choice.kind {
+                    EffectChoiceKind::ReturnDifferentNamedPermanents => {
+                        (crate::cards::PERMANENT_KINDS, None)
+                    }
                     EffectChoiceKind::GraveyardCreatures { kinds, filter, .. } => (kinds, filter),
                     _ => (1, None),
                 };
@@ -2625,7 +2647,11 @@ impl Game {
             }
         }
         let any_number = kind.any_number_selection();
-        if kind == EffectChoiceKind::ExileControlledPermanentsRemember {
+        if matches!(
+            kind,
+            EffectChoiceKind::ExileControlledPermanentsRemember
+                | EffectChoiceKind::ExileOwnedControlledPermanentsRemember
+        ) {
             self.state.resolving.as_mut().unwrap().milled.clear();
         }
         if any_number {

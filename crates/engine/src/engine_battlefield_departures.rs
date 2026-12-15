@@ -364,7 +364,10 @@ impl Game {
                     trigger.condition.event(),
                     TriggerCondition::BattlefieldDeparture(_)
                         | TriggerCondition::BattlefieldDepartureBatch(_)
-                ) && trigger.targets.reads_event_mana_value()
+                ) && (trigger.targets.reads_event_mana_value()
+                    || trigger
+                        .program
+                        .contains(&Instruction::ReturnGraveyardCreatureBelowDepartureManaValue))
             })
         });
         let reads_equipment = sources.iter().any(|observer| {
@@ -561,7 +564,9 @@ impl Game {
         if self.capture_token_entry_departure_facts(event, program) {
             return;
         }
-        let facts = if program.contains(&Instruction::SearchCreatureBelowDepartureManaValueTapped) {
+        let facts = if program.contains(&Instruction::SearchCreatureBelowDepartureManaValueTapped)
+            || program.contains(&Instruction::ReturnGraveyardCreatureBelowDepartureManaValue)
+        {
             EventObjectFacts::DepartureManaValue(event.granted_departure_mana_value)
         } else if event.destination == Zone::Graveyard
             && event.was_card

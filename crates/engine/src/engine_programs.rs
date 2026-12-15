@@ -9657,6 +9657,30 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::ReturnGraveyardCreatureBelowDepartureManaValue => {
+                    if let Some(maximum) = item
+                        .event_object
+                        .as_ref()
+                        .and_then(|event| event.facts.departure_mana_value())
+                        .and_then(|bound| bound.checked_sub(1))
+                        && self.start_effect_choice(
+                            &item,
+                            EffectChoiceKind::ReturnGraveyardToHandMatching(
+                                crate::SearchFilter::KindsManaValue {
+                                    kinds: 1,
+                                    minimum: 0,
+                                    maximum,
+                                },
+                            ),
+                            PlayerSet::Controller,
+                            evidence::cost(0).filter,
+                            1,
+                            None,
+                        )
+                    {
+                        return;
+                    }
+                }
                 Instruction::ChooseGraveyardReturnFromEach { kinds } => {
                     if self.start_graveyard_return_from_each(&item, kinds) {
                         return;
@@ -14656,6 +14680,14 @@ impl Game {
                             capture_next_entry: true,
                             ..search::SearchResult::default()
                         }));
+                }
+                Instruction::ChooseEntryResultCounter(kind) => {
+                    self.choose_entry_result_counter(kind);
+                }
+                Instruction::ReflexiveForEntryResult { ability } => {
+                    if let Some(entrant) = self.captured_entry_result() {
+                        self.queue_reflexive(&item, ability, Some(entrant));
+                    }
                 }
                 Instruction::AddEntryResultCharacteristics(addition) => {
                     if let Some(recipient) = self.captured_entry_result() {
@@ -20342,6 +20374,25 @@ impl Game {
                         Instruction::ReturnAllTargetsToBattlefield => Zone::Battlefield,
                         _ => Zone::Exile,
                     };
+                    if destination == Zone::Battlefield
+                        && let Some(frame) = self
+                            .state
+                            .resolving
+                            .as_mut()
+                            .unwrap()
+                            .search_result
+                            .as_mut()
+                        && frame.capture_next_entry
+                    {
+                        // The entry transaction already captures the first origin.
+                        // Register each additional selected origin before replacements.
+                        frame.blink_companions.extend(
+                            targets
+                                .iter()
+                                .skip(1)
+                                .filter_map(|target| target.object.map(|object| (object, None))),
+                        );
+                    }
                     self.move_target_batch(&targets, destination);
                 }
                 Instruction::DestroySource => {

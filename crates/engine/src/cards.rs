@@ -2226,6 +2226,10 @@ pub enum EffectChoiceKind {
     },
     /// Exile any number of matching controlled permanents in one batch and retain its exact results.
     ExileControlledPermanentsRemember,
+    /// Retain only physical cards exiled from among permanents the chooser owns and controls.
+    ExileOwnedControlledPermanentsRemember,
+    /// Return a chosen subset of the controller's graveyard permanents together.
+    ReturnDifferentNamedPermanents,
     /// Copy a chosen subset of matching controlled permanents with different names in one batch.
     CopyDifferentNamedPermanents,
     /// Select any number of qualifying permanents until the exact ability source leaves.
@@ -2844,6 +2848,8 @@ impl EffectChoiceKind {
                 | Self::BlinkControlledCreatures
                 | Self::TransformAnyControlledWithSubtypes(_)
                 | Self::ExileControlledPermanentsRemember
+                | Self::ExileOwnedControlledPermanentsRemember
+                | Self::ReturnDifferentNamedPermanents
                 | Self::CopyDifferentNamedPermanents
                 | Self::ExileControlledUntilSourceLeaves { .. }
                 | Self::ExileFaceUpDisguiseCreatures
@@ -3192,6 +3198,8 @@ pub enum MilledFilter {
     KindsOrLegendary(u16),
     Adventure,
     CreatureWithNonmanaActivation,
+    /// The chooser can select across owners, including public replacement destinations.
+    CreatureOfParityAnyOwner(crate::engine::ManaValueParity),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -4090,6 +4098,8 @@ pub enum Instruction {
     /// Assign one counter of each kind among your creatures to the exact remembered entrants.
     DistributeCreatureCounterKindsToRememberedEntrants,
     ChooseCounterKindForEachRememberedEntrant(&'static [CounterKind]),
+    /// Resolve a single mandatory placement on one actual entrant from the captured batch.
+    ChooseEntryResultCounter(CounterKind),
     /// Choose one kind already on an exact surviving permanent target, then add one.
     ChooseTargetExistingCounterKindToPut,
     /// Choose separately for each kind already on the target whether to add or remove one.
@@ -7284,6 +7294,8 @@ pub enum Instruction {
     SearchUniquelyNamedAuraForSourceAtMostEventManaValue,
     /// Search for a creature of strictly lesser mana value than the departing event object.
     SearchCreatureBelowDepartureManaValueTapped,
+    /// A nontargeted choice after any earlier instructions, bounded by the departure snapshot.
+    ReturnGraveyardCreatureBelowDepartureManaValue,
     /// Search for a card of these kinds sharing at least one current or last-known source color.
     SearchSharingSourceColor {
         kinds: u16,
@@ -7361,6 +7373,10 @@ pub enum Instruction {
     },
     /// Capture the first attempted entry of the next entry operation, including failure/decline.
     CaptureEntryResult,
+    /// Trigger only for a successful entry, carrying its exact battlefield incarnation.
+    ReflexiveForEntryResult {
+        ability: u16,
+    },
     /// Apply additions to the exact successful entrant captured by this resolution.
     AddEntryResultCharacteristics(CharacteristicAddition),
     /// Continue only if an exact successful entrant has any listed subtype.
