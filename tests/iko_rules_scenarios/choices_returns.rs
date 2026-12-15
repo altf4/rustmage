@@ -158,7 +158,8 @@ fn departure_mana_value_limits_a_mandatory_choice_after_milling() {
     let fresh = put(&mut g, p, "Grizzly Bears", Zone::Library);
     let equal = put(&mut g, p, "Hill Giant", Zone::Library);
     g.move_object(dead, Zone::Graveyard);
-    g.give_priority();
+    g.prepare_triggers();
+    assert_eq!(g.state.stack.len(), 1);
     resolve(&mut g);
     assert!(g.legal_actions().contains(&recover(&g, old)));
     assert_eq!(g.object_view(fresh).zone, Zone::Graveyard);
@@ -353,7 +354,8 @@ fn group_blink_excludes_borrowed_objects_and_returns_only_same_exile_incarnation
     g.move_object(lost, Zone::Exile);
     g.move_object(source, Zone::Graveyard);
     g.begin_step(Step::End);
-    g.give_priority();
+    g.prepare_triggers();
+    assert_eq!(g.state.stack.len(), 1);
     settle(&mut g);
     assert_eq!(g.object_view(keep).zone, Zone::Battlefield);
     assert_eq!(g.object_view(lost).zone, Zone::Exile);
