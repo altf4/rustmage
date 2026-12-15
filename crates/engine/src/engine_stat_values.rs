@@ -1402,24 +1402,30 @@ impl Game {
                 .objects
                 .iter()
                 .enumerate()
-                .filter(|(id, object)| {
-                    let reference = self.object_ref(*id as CardId);
-                    object.zone == Zone::Battlefield
-                        && object.controller == owner
-                        && !self.is_face_down(reference)
-                        && !self
-                            .copy_recipe(reference)
-                            .is_some_and(|recipe| recipe.exceptions.embalm)
+                .filter(|(_, object)| {
+                    object.zone == Zone::Battlefield && object.controller == owner
                 })
-                .map(
-                    |(id, object)| match (object.card.room(), rooms::doors(self, id as CardId)) {
-                        (Some(room), Some(doors)) => doors
-                            .active_halves(room)
-                            .map(|half| u128::from(half.mana_symbols_of_color(color)))
-                            .sum(),
-                        _ => u128::from(object.card.mana_symbols_of_color(color)),
-                    },
-                )
+                .filter_map(|(id, _)| {
+                    let id = id as CardId;
+                    let recipe = self.recipe(id);
+                    if self.is_face_down(self.object_ref(id)) || recipe.exceptions.embalm {
+                        return None;
+                    }
+                    // CR 700.5, 702.140e. A lower component contributes
+                    // abilities but no mana symbols, even on a copy.
+                    let top = recipe.top();
+                    if let Some(room) = top.room()
+                        && let Some(doors) = rooms::doors(self, id)
+                    {
+                        return Some(
+                            doors
+                                .active_halves(room)
+                                .map(|half| u128::from(half.mana_symbols_of_color(color)))
+                                .sum(),
+                        );
+                    }
+                    Some(u128::from(top.mana_symbols_of_color(color)))
+                })
                 .sum(),
             AmountValue::GreatestPermanentPower { filter, minimum } => {
                 let query = self.characteristic_query();
