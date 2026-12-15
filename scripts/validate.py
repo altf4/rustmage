@@ -173,7 +173,10 @@ def main(argv=None):
     # and 2,062s (Windows) executing native tests. Comparable game targets
     # took up to 1.85x local time on Linux/macOS and 2.44x on Windows.
     native_case_timeout = 180
-    native_suite_timeout = 1500
+    # The 101-target suite including Ikoria took 1,477s through the first
+    # 97 targets and 103s for the remaining four. Allow 10% variation for
+    # local execution without changing case deadlines or the parent limit.
+    native_suite_timeout = 1740
     m21_case_timeout = 330
     if windows:
         # On Windows run 49220357113, common complete-game targets ran about
