@@ -12,6 +12,8 @@ use support::*;
 
 #[path = "iko_cards_d/bonders.rs"]
 mod bonders;
+#[path = "iko_cards_d/companion_play.rs"]
+mod companion_play;
 #[path = "iko_cards_d/companions.rs"]
 mod companions;
 #[path = "iko_cards_d/mana.rs"]

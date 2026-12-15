@@ -162,6 +162,8 @@ fn each_declaration_is_private_until_reveal_then_payable_once_without_using_the_
         assert_eq!(g.observe(P).players[0].hand_count, 7);
         act(&mut g, Action::Keep);
         act(&mut g, Action::Keep);
+        act(&mut g, Action::FinishOpeningHand);
+        act(&mut g, Action::FinishOpeningHand);
         for _ in 0..8 {
             if g.state.step == Step::Main1 {
                 break;
