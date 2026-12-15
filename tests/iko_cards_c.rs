@@ -166,3 +166,6 @@ fn step(g: &mut Game, step: Step) {
 
 #[path = "iko_cards_c/mana.rs"]
 mod mana;
+
+#[path = "iko_cards_c/costs.rs"]
+mod costs;
