@@ -40,3 +40,6 @@ fn entry_mode(index: u16) -> Action {
 
 #[path = "iko_cards_b/cycling.rs"]
 mod cycling;
+
+#[path = "iko_cards_b/cycle_spells.rs"]
+mod cycle_spells;
