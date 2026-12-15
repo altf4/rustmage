@@ -231,17 +231,27 @@ fn hand_only_reveal_is_private_until_committed_and_uses_the_revealed_cards_power
             .any(|o| o.id == hidden)
     );
     copy_spell(&mut game, p, spell);
-    game.move_object(payer, Zone::Graveyard);
-    game.move_object(payer, Zone::Hand);
-    assert_ne!(game.object_ref(payer), exact);
-    assert!(
-        !game
-            .observe(p.other())
-            .known_hand
-            .contains(&game.object_ref(payer))
-    );
-    settle(&mut game);
-    assert_eq!(game.object_view(victim).damage, 4);
+    // The original and copy refer only to the paid incarnation. A move
+    // back from a public graveyard independently reveals the new object.
+    for (zone, visible) in [(Zone::Graveyard, true), (Zone::Library, false)] {
+        let mut branch = game.clone();
+        branch.move_object(payer, zone);
+        branch.move_object(payer, Zone::Hand);
+        let returned = branch.object_ref(payer);
+        assert_ne!(returned, exact);
+        let view = branch.observe(p.other());
+        assert!(!view.known_hand.contains(&exact));
+        assert_eq!(view.known_hand.contains(&returned), visible);
+        assert_eq!(
+            view.objects.iter().any(|object| object.id == payer),
+            visible
+        );
+        for item in &view.stack {
+            assert_eq!(item.event_object.as_ref().unwrap().object, exact);
+        }
+        settle(&mut branch);
+        assert_eq!(branch.object_view(victim).damage, 4);
+    }
 }
 
 const DISCARD: CardRules = CardRules {
