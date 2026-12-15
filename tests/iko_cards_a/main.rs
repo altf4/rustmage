@@ -2,9 +2,15 @@ use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
 use support::*;
 
-#[path = "iko_cards_a/bodies.rs"]
-mod bodies;
+#[path = "../support/mod.rs"]
 mod support;
+
+mod bodies;
+mod choices;
+mod cycles;
+mod mutations;
+mod spells;
+mod statics;
 
 fn card(g: &mut Game, p: Player, name: &str, zone: Zone) -> CardId {
     let def = Card::from_name(name).unwrap_or_else(|| panic!("missing {name}"));
@@ -103,9 +109,6 @@ fn next_main(g: &mut Game) {
     });
 }
 
-#[path = "iko_cards_a/cycles.rs"]
-mod cycles;
-
 fn order_triggers(g: &mut Game) {
     for _ in 0..16 {
         if let Some(action) = g
@@ -150,9 +153,6 @@ fn cycle(g: &mut Game, id: CardId, payment: Mana) {
     assert_eq!(g.object_view(id).zone, Zone::Graveyard);
     assert_eq!(g.state.players[p.index()].mana, [0; 6]);
 }
-
-#[path = "iko_cards_a/mutations.rs"]
-mod mutations;
 
 fn white(generic: u32) -> ManaCost {
     ManaCost {
@@ -211,12 +211,3 @@ fn order_departure(g: &mut Game) {
     }
     panic!("unexpected number of components");
 }
-
-#[path = "iko_cards_a/spells.rs"]
-mod spells;
-
-#[path = "iko_cards_a/statics.rs"]
-mod statics;
-
-#[path = "iko_cards_a/choices.rs"]
-mod choices;

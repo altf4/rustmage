@@ -2,13 +2,26 @@
 use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
 
+#[path = "../support/mod.rs"]
 mod support;
-use support::*;
 
-#[path = "iko_cards_c/cycling.rs"]
+mod apex;
+mod attacks;
+mod combat;
+mod costs;
 mod cycling;
-#[path = "iko_cards_c/green.rs"]
+mod grants;
+mod graveyard;
 mod green;
+mod hybrid;
+mod library;
+mod mana;
+mod mutation;
+mod spells;
+mod steps;
+mod ultimatums;
+mod walkers;
+use support::*;
 
 fn resolve(g: &mut Game) {
     act(g, Action::Pass);
@@ -65,9 +78,6 @@ fn attack(g: &mut Game, attackers: &[CardId]) {
     act(g, Action::FinishAttackers);
 }
 
-#[path = "iko_cards_c/mutation.rs"]
-mod mutation;
-
 fn mutate_action(g: &Game, card: CardId, generic: u32, colored: Mana) -> Action {
     Action::AnnounceMutate {
         card,
@@ -108,9 +118,6 @@ fn mutate(g: &mut Game, card: CardId, host: CardId, generic: u32, colored: Mana,
     triggers(g);
 }
 
-#[path = "iko_cards_c/hybrid.rs"]
-mod hybrid;
-
 fn tokens(g: &Game, p: Player) -> Vec<ObjectView> {
     g.observe(p)
         .objects
@@ -118,9 +125,6 @@ fn tokens(g: &Game, p: Player) -> Vec<ObjectView> {
         .filter(|o| o.zone == Zone::Battlefield && o.is_token() && o.controller == p)
         .collect()
 }
-
-#[path = "iko_cards_c/apex.rs"]
-mod apex;
 
 fn free(g: &Game, card: CardId) -> Action {
     Action::CastExiledDuringResolution {
@@ -135,20 +139,11 @@ fn finish_casts(g: &mut Game) {
     }
 }
 
-#[path = "iko_cards_c/library.rs"]
-mod library;
-
 fn recover(g: &Game, card: CardId) -> Action {
     Action::SelectGraveyardReturn {
         object: g.object_ref(card),
     }
 }
-
-#[path = "iko_cards_c/graveyard.rs"]
-mod graveyard;
-
-#[path = "iko_cards_c/ultimatums.rs"]
-mod ultimatums;
 
 fn pick(g: &Game, card: CardId) -> Action {
     Action::ChooseEffectObject {
@@ -156,31 +151,7 @@ fn pick(g: &Game, card: CardId) -> Action {
     }
 }
 
-#[path = "iko_cards_c/spells.rs"]
-mod spells;
-
 fn step(g: &mut Game, step: Step) {
     g.begin_step(step);
     g.prepare_triggers();
 }
-
-#[path = "iko_cards_c/mana.rs"]
-mod mana;
-
-#[path = "iko_cards_c/costs.rs"]
-mod costs;
-
-#[path = "iko_cards_c/walkers.rs"]
-mod walkers;
-
-#[path = "iko_cards_c/attacks.rs"]
-mod attacks;
-
-#[path = "iko_cards_c/grants.rs"]
-mod grants;
-
-#[path = "iko_cards_c/combat.rs"]
-mod combat;
-
-#[path = "iko_cards_c/steps.rs"]
-mod steps;

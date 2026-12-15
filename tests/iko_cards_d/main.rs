@@ -2,26 +2,21 @@
 use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
 
-#[path = "support/iko.rs"]
+#[path = "../support/iko.rs"]
 mod iko;
-#[path = "support/iko_mana.rs"]
+#[path = "../support/iko_mana.rs"]
 mod iko_mana;
+#[path = "../support/mod.rs"]
 mod support;
+
+mod bonders;
+mod companion_play;
+mod companions;
+mod mana;
+mod power;
+mod tools;
 use iko::branch;
 use support::*;
-
-#[path = "iko_cards_d/bonders.rs"]
-mod bonders;
-#[path = "iko_cards_d/companion_play.rs"]
-mod companion_play;
-#[path = "iko_cards_d/companions.rs"]
-mod companions;
-#[path = "iko_cards_d/mana.rs"]
-mod mana;
-#[path = "iko_cards_d/power.rs"]
-mod power;
-#[path = "iko_cards_d/tools.rs"]
-mod tools;
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;

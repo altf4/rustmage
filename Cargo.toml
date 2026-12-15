@@ -282,27 +282,27 @@ path = "tests/m21_complete_games.rs"
 
 [[test]]
 name = "iko_cards_a"
-path = "tests/iko_cards_a.rs"
+path = "tests/iko_cards_a/main.rs"
 
 [[test]]
 name = "iko_cards_b"
-path = "tests/iko_cards_b.rs"
+path = "tests/iko_cards_b/main.rs"
 
 [[test]]
 name = "iko_cards_c"
-path = "tests/iko_cards_c.rs"
+path = "tests/iko_cards_c/main.rs"
 
 [[test]]
 name = "iko_cards_d"
-path = "tests/iko_cards_d.rs"
+path = "tests/iko_cards_d/main.rs"
 
 [[test]]
 name = "iko_cards_factories"
-path = "tests/iko_cards_factories.rs"
+path = "tests/iko_cards_factories/main.rs"
 
 [[test]]
 name = "iko_reprints"
-path = "tests/iko_reprints.rs"
+path = "tests/iko_reprints/main.rs"
 
 [[test]]
 name = "iko_complete_games"

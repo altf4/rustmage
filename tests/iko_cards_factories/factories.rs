@@ -1,11 +1,6 @@
-use rustmage as _;
+use crate::iko::{aim, branch};
+use crate::support::*;
 use rustmage_core::{cards::*, engine::*};
-
-#[path = "support/iko.rs"]
-mod iko;
-mod support;
-use iko::{aim, branch};
-use support::*;
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;

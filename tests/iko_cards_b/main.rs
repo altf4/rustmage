@@ -3,12 +3,22 @@ use rustmage_core::cards::EntryChoiceValue;
 use rustmage_core::engine::*;
 use support::*;
 
-#[path = "support/otj_e_l.rs"]
+#[path = "../support/otj_e_l.rs"]
 mod flows;
+#[path = "../support/mod.rs"]
 mod support;
 
-#[path = "iko_cards_b/counters.rs"]
+mod combat_spells;
 mod counters;
+mod cycle_spells;
+mod cycling;
+mod deaths;
+mod grave;
+mod lukka;
+mod mutation;
+mod noncreature;
+mod removal;
+mod vadrok;
 
 fn cast_named(game: &mut Game, name: &str, target: Option<Target>) -> CardId {
     let card = put(game, game.actor().unwrap(), name, Zone::Hand);
@@ -37,33 +47,3 @@ fn entry_mode(index: u16) -> Action {
         value: EntryChoiceValue::NamedMode(index),
     }
 }
-
-#[path = "iko_cards_b/cycling.rs"]
-mod cycling;
-
-#[path = "iko_cards_b/cycle_spells.rs"]
-mod cycle_spells;
-
-#[path = "iko_cards_b/mutation.rs"]
-mod mutation;
-
-#[path = "iko_cards_b/deaths.rs"]
-mod deaths;
-
-#[path = "iko_cards_b/grave.rs"]
-mod grave;
-
-#[path = "iko_cards_b/removal.rs"]
-mod removal;
-
-#[path = "iko_cards_b/combat_spells.rs"]
-mod combat_spells;
-
-#[path = "iko_cards_b/noncreature.rs"]
-mod noncreature;
-
-#[path = "iko_cards_b/lukka.rs"]
-mod lukka;
-
-#[path = "iko_cards_b/vadrok.rs"]
-mod vadrok;

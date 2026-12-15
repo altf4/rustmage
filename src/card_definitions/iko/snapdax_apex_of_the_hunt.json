@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
-  "rules_tests": "tests/iko_cards_c.rs",
+  "rules_tests": "tests/iko_cards_c/apex.rs",
   "scryfall_reference": {
     "scryfall_id": "51fdeeb7-9868-4fc2-9c53-806244cd5488",
     "set": "iko",

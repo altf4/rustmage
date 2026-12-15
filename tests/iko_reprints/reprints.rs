@@ -1,15 +1,7 @@
-//! Printed behavior for the 27 Ikoria identities already owned by other sets.
-use rustmage as _;
+use crate::iko::{aim, branch};
+use crate::iko_mana;
+use crate::support::*;
 use rustmage_core::{cards::*, engine::*};
-
-#[path = "support/iko.rs"]
-mod iko;
-#[path = "support/iko_mana.rs"]
-mod iko_mana;
-mod support;
-
-use iko::{aim, branch};
-use support::*;
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
