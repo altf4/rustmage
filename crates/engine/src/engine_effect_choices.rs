@@ -251,14 +251,19 @@ impl Game {
         if matches!(
             choice.kind,
             EffectChoiceKind::ExcludeExiledCardFromCast { .. }
+                | EffectChoiceKind::ReturnRememberedExileToLibrary
         ) {
             let resolution = self.state.resolving.as_ref().unwrap();
             let card = &self.state.objects[object.card as usize];
-            return player == resolution.item.controller.other()
-                && card.zone == Zone::Exile
-                && !card.card.is_land()
+            return card.zone == Zone::Exile
                 && self.object_ref(object.card) == object
-                && resolution.milled.contains(&object);
+                && resolution.milled.contains(&object)
+                && !choice.selected[player.index()].contains(&object)
+                && if choice.kind == EffectChoiceKind::ReturnRememberedExileToLibrary {
+                    card.is_card() && !self.exiled_face_down(object)
+                } else {
+                    player == resolution.item.controller.other() && !card.card.is_land()
+                };
         }
         if let EffectChoiceKind::ExileControlledUntilSourceLeaves {
             excluded_subtype: Some(subtype),
@@ -3472,6 +3477,26 @@ impl Game {
                 let movement = self.entry_move(object.card, Zone::Hand, false);
                 self.stage_entries(vec![movement], None);
             }
+            return false;
+        }
+        if choice.kind == EffectChoiceKind::ReturnRememberedExileToLibrary {
+            let resolution = self.state.resolving.as_mut().unwrap();
+            let selected = resolution.choice.take().unwrap().selected;
+            // Exclude the chosen object even if a replacement keeps it in exile.
+            resolution
+                .milled
+                .retain(|r| !selected.iter().any(|row| row.contains(r)));
+            let ids = selected
+                .into_iter()
+                .flatten()
+                .filter(|r| {
+                    self.object_ref(r.card) == *r
+                        && self.state.objects[r.card as usize].zone == Zone::Exile
+                })
+                .map(|r| r.card)
+                .collect::<Vec<_>>();
+            let events = self.move_objects_raw(&ids, Zone::Library);
+            self.finish_zone_events(&events, &[]);
             return false;
         }
         if let EffectChoiceKind::ExcludeExiledCardFromCast { maximum_casts } = choice.kind {

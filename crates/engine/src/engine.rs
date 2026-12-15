@@ -7489,6 +7489,7 @@ impl Game {
                             | EffectChoiceKind::CopyOtherControlledCastTarget
                             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
                             | EffectChoiceKind::CopyRememberedExileCastFree { .. }
+                            | EffectChoiceKind::ReturnRememberedExileToLibrary
                             | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
                             | EffectChoiceKind::TapAnyUntappedPermanents
                             | EffectChoiceKind::PhaseOutControlledPermanents { .. }

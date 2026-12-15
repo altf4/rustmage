@@ -1958,6 +1958,8 @@ pub enum SearchFilter {
     HasManaAbility,
     Colorless,
     InstantOrSorceryNameInOwnGraveyard,
+    /// Compare the number of colors without restricting the card type.
+    ColorCount(ColorCount),
     /// Cards containing at least one requested WUBRG color.
     Colors(u8),
     KindsSharingColors {
@@ -2013,6 +2015,7 @@ impl SearchFilter {
             Self::HasManaAbility => card.has_printed_mana_ability(),
             Self::Colorless => card.colors() == 0,
             Self::InstantOrSorceryNameInOwnGraveyard => false,
+            Self::ColorCount(count) => count.matches(card.colors()),
             Self::KindsSharingColors {
                 kinds: allowed,
                 colors,
@@ -2469,6 +2472,9 @@ pub enum EffectChoiceKind {
     CopyControlledNonlegendaryPermanent {
         kinds: u16,
     },
+    /// Return one card of a remembered face-up exile batch to its owner's library.
+    /// The instruction following the choice performs any required shuffle.
+    ReturnRememberedExileToLibrary,
     /// Exclude a nonland card from this resolution's exact free-cast offer.
     ExcludeExiledCardFromCast {
         maximum_casts: u16,
@@ -4252,6 +4258,8 @@ pub enum Instruction {
     /// own result and the strictly lower mana-value results through cleanup.
     ExileEachTopPlayOwnAndLesserFree,
     SearchDifferentNames(SearchSpec),
+    /// Defer the shuffle until further instructions finish assigning the search results.
+    SearchDifferentNamesWithoutShuffle(SearchSpec),
     /// Privately select cards with pairwise different effective powers.
     SearchDistinctPowers(SearchSpec),
     /// One search for up to one card in each of two roles; reveal both into hand.
@@ -4828,7 +4836,10 @@ pub enum Instruction {
         amount: u16,
         maximum_casts: u16,
     },
+    /// Cast the targeted cards for free and exile them if they would go to a graveyard.
     CastTargetedGraveyardFree,
+    /// Cast the targeted cards for free with no change to their normal destination.
+    CastTargetedGraveyardFreeWithoutExile,
     CastOpponentGraveyardFreeThenExile,
     /// Choose a spell face of the permitted type among owned cards in exile with this counter.
     CastOwnedCounteredExileFree {
@@ -7575,6 +7586,8 @@ pub enum Instruction {
     SelectLibraryToExileRemember(LibrarySelectionEffect),
     /// Offer a free cast of the exact card saved by the preceding selection.
     CastRememberedExileFree,
+    /// Offer each exact surviving exile for a free cast during this resolution.
+    CastRememberedExilesFree,
     /// Offer each exact card exiled by this resolving effect, with a live mana-value ceiling.
     CastRememberedExileFreeUpTo(StatValue),
     /// Optionally cast one of the exact exiles free after at least this many actual exiles.

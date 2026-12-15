@@ -10338,8 +10338,10 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::CastTargetedGraveyardFree => {
-                    if self.offer_targeted_graveyard_cast(&item, None, true) {
+                Instruction::CastTargetedGraveyardFree
+                | Instruction::CastTargetedGraveyardFreeWithoutExile => {
+                    let exile = instruction == Instruction::CastTargetedGraveyardFree;
+                    if self.offer_targeted_graveyard_cast(&item, None, exile) {
                         return;
                     }
                 }
@@ -14510,6 +14512,7 @@ impl Game {
                 | Instruction::SearchTargetPlayerMovedCount(spec)
                 | Instruction::SearchRequired(spec)
                 | Instruction::SearchDifferentNames(spec)
+                | Instruction::SearchDifferentNamesWithoutShuffle(spec)
                 | Instruction::SearchDifferentNamesChosenX(spec)
                 | Instruction::SearchLibraryGraveyardCreaturesDifferentNamesUpToX(spec) => {
                     let mut spec = spec;
@@ -14639,6 +14642,7 @@ impl Game {
                             defer_shuffle: matches!(
                                 instruction,
                                 Instruction::SearchWithoutShuffle(_)
+                                    | Instruction::SearchDifferentNamesWithoutShuffle(_)
                             ),
                             spec,
                             entry_counters: match instruction {
@@ -14655,6 +14659,7 @@ impl Game {
                                 || matches!(
                                     instruction,
                                     Instruction::SearchDifferentNames(_)
+                                        | Instruction::SearchDifferentNamesWithoutShuffle(_)
                                         | Instruction::SearchDifferentNamesChosenX(_)
                                 ),
                             distinct_colors,
@@ -15540,7 +15545,8 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::CastRememberedExileFreeUpTo(_) => {
+                Instruction::CastRememberedExilesFree
+                | Instruction::CastRememberedExileFreeUpTo(_) => {
                     let exiled = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled)
                         .into_iter()
                         .filter(|object| {
