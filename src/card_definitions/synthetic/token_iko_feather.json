@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "4bf46896d2674ff2a54cd9de96af6e8adef14fa230b8ded38b3ed53adb8f504b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/FeatherToken.java",
   "java_sha256": "d9833257c5301eadd96b63cf26c090929a55dc577e1d9b488f01e45982134d30",

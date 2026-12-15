@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "36657b839b1713db0ed4bfde358ad8d724ca1b84650ac21b26582b1aac35615a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/SharkToken.java",
   "java_sha256": "0e7a03da0a5e4d838faddd9359abcf2ddffa8604109489caab0200cf8dcc1ae2",

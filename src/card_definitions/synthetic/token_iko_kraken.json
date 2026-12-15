@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "7bda5f8bf5f0c01b5c3c8fe480a82e4de8bf0de76f3ba4a6f3fb30807bf77ab0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/KrakenToken.java",
   "java_sha256": "43d9dab3111869f0d64f2a9e4aa1363ab7d4ca5e0b5084ca3f62bfd8baf6917b",

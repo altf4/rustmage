@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "1220726aefd69966b1067b8b5241285dbeb272e2c6e07640425081db4202cb2a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/DinosaurHasteToken.java",
   "java_sha256": "04b6a13f59b655a71f78e11ca4d2ad1eb01c3a1b97327751df69744633123318",

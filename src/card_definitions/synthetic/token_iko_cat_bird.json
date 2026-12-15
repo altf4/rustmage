@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "3b6fb233dcdba470910c2ac758255f77adf77fb1a9b169ae5bee14116ddff14a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/CatBirdToken.java",
   "java_sha256": "a682ec225e61a766ea7391224b6aa905ea92933576c65ca4718949f38b4e0ba2",

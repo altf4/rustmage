@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "a7033167f6da26f9fbe3f519f518c4a5937dd14fb0ee937d8eebedd01fcb00f4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/NarsetOfTheAncientWayEmblem.java",
   "java_sha256": "f11754f9378c483580987b5857c60176f523d666988fcaa2ce924b4adcb0e1ba",
