@@ -64,3 +64,46 @@ fn attack(g: &mut Game, attackers: &[CardId]) {
     }
     act(g, Action::FinishAttackers);
 }
+
+#[path = "iko_cards_c/mutation.rs"]
+mod mutation;
+
+fn mutate_action(g: &Game, card: CardId, generic: u32, colored: Mana) -> Action {
+    Action::AnnounceMutate {
+        card,
+        face: CastFace::Normal,
+        cost: ManaCost { generic, colored },
+        origin: if g.object_view(card).zone == Zone::Graveyard {
+            PaidCastOrigin::GraveyardMutate
+        } else {
+            PaidCastOrigin::Ordinary
+        },
+        flash_surcharge: false,
+    }
+}
+
+fn triggers(g: &mut Game) {
+    for _ in 0..8 {
+        if !matches!(g.state.pending, Pending::OrderTriggers { .. }) {
+            return;
+        }
+        choose(g, |a| matches!(a, Action::PutTrigger { .. }));
+    }
+    panic!("unexpected number of simultaneous triggers");
+}
+
+fn mutate(g: &mut Game, card: CardId, host: CardId, generic: u32, colored: Mana, on_top: bool) {
+    let before = g.object_ref(host);
+    let announce = mutate_action(g, card, generic, colored);
+    act(g, announce);
+    aim(g, Target::Card(host));
+    pay(g);
+    assert_eq!(
+        g.state.stack.last().unwrap().cast.unwrap().method,
+        CastMethod::Mutate
+    );
+    resolve(g);
+    act(g, Action::ChooseMutationPlacement { on_top });
+    assert_eq!(g.object_ref(host), before);
+    triggers(g);
+}
