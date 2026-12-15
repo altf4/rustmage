@@ -560,3 +560,76 @@ fn a_snow_producer_can_pay_snow_symbols_but_cannot_pay_generic_mana() {
     assert!(game.object_view(troll).tapped);
     assert_eq!(game.state.players[p.index()].mana, [1, 0, 1, 1, 0, 0]);
 }
+
+#[test]
+fn flexible_symbol_intervals_are_bounded_even_above_a_single_mana_counter() {
+    // Only the last component can pay the u32::MAX generic part. The two
+    // remaining symbols can each be paid with any of five restricted colors.
+    let mut restricted = [u32::MAX; 6];
+    restricted[5] = 0;
+    let domain = ManaPaymentDomain {
+        available: [u32::MAX; 6],
+        required: [0; 6],
+        generic: u32::MAX,
+        additional_generic: 2,
+        snow: None,
+        snow_as_any_color: None,
+        nongeneric: Some(NongenericPaymentConstraint {
+            symbols: GG,
+            restricted,
+            restricted_snow: [0; 6],
+        }),
+    };
+    let mut options = Vec::new();
+    domain.representatives(|payment| options.push(payment));
+    assert_eq!(options.len(), 15);
+    assert!(
+        options
+            .iter()
+            .all(|&payment| payment[5] == u32::MAX && domain.contains(payment))
+    );
+    assert!(!domain.contains([1, 1, 1, 0, 0, u32::MAX - 1]));
+    assert!(domain.contains([1, 0, 0, 1, 0, u32::MAX]));
+}
+
+#[test]
+fn a_nonland_bonus_can_pay_generic_from_a_restricted_five_color_activation() {
+    let _scope =
+        fixture_rules::activate(&[(Card::GoblinPiker, &BONUS), (Card::HillGiant, &PRODUCER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = [0; 6];
+    let provider = spawn(&mut game, p, Card::GoblinPiker, Zone::Battlefield);
+    let producer = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let spell = spawn(&mut game, p, Card::GrizzlyBears, Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, direct_mana(producer, 0, WUBRG));
+    assert_eq!(
+        game.observe(p).mana_tap_bonus_source,
+        Some(game.object_ref(provider))
+    );
+    reject(
+        &mut game,
+        Action::ChooseMana {
+            production: COLORLESS,
+        },
+    );
+    for (production, payment) in [(BLUE, UG), (GREEN, GG)] {
+        let mut branch = game.clone();
+        owned(&mut branch, Action::ChooseMana { production });
+        reject(
+            &mut branch,
+            Action::PayCosts {
+                payment: [1, 0, 0, 0, 1, 0],
+            },
+        );
+        owned(&mut branch, Action::PayCosts { payment });
+        assert_eq!(branch.state.players[p.index()].mana, [1, 1, 1, 1, 0, 0]);
+        assert!(
+            branch
+                .mana_lots(p)
+                .iter()
+                .all(|lot| lot.quality.restriction == ManaRestrictionView::Nongeneric)
+        );
+    }
+}

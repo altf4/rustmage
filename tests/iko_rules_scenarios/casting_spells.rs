@@ -423,3 +423,126 @@ fn flying_target_tax_counts_distinct_recipients_per_provider_across_groups() {
     pay(&mut game);
     assert_eq!(game.state.players[p.index()].mana, [0; 6]);
 }
+
+#[test]
+fn nonhand_prohibition_filters_a_resolution_offer_per_card_without_revealing_the_hand() {
+    const OFFER: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::CastOwnedHandGraveyardExileFree(
+                CastFilter::Creature,
+            )],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::GoblinPiker, &BAN), (Card::Divination, &OFFER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let ban = spawn(&mut game, p.other(), Card::GoblinPiker, Zone::Battlefield);
+    let hand = spawn(&mut game, p, Card::GrizzlyBears, Zone::Hand);
+    let exposed =
+        [Zone::Exile, Zone::Graveyard].map(|zone| spawn(&mut game, p, Card::GrizzlyBears, zone));
+    let offer = spawn(&mut game, p, Card::Divination, Zone::Hand);
+    cast(&mut game, offer, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(game.observe(p.other()).resolution_free_casts.is_none());
+    assert!(game.observe(p.other()).objects.iter().all(|o| o.id != hand));
+    let mut removed = game.clone();
+    removed.move_object(ban, Zone::Graveyard);
+    for id in exposed {
+        let choice = Action::CastExiledDuringResolution {
+            object: game.object_ref(id),
+            face: CastFace::Normal,
+        };
+        reject(&mut game, choice.clone());
+        assert!(removed.legal_actions().contains(&choice));
+    }
+    let object = game.object_ref(hand);
+    act(
+        &mut game,
+        Action::CastFreeDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    if game.state.announcing.is_some() {
+        pay(&mut game);
+    }
+    assert_eq!(
+        game.state.stack.last().unwrap().cast.unwrap().origin,
+        Zone::Hand
+    );
+    act(&mut game, Action::FinishResolutionCasts);
+    settle(&mut game);
+    assert!(game.on_battlefield(hand));
+}
+
+#[test]
+fn a_menace_discount_needs_the_casters_creature_to_have_menace() {
+    const DISCOUNT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[
+                Instruction::GainControlUntilEndTurn,
+                Instruction::Untap,
+                Instruction::GrantKeywords {
+                    subject: Subject::Targets,
+                    keywords: Keywords::HASTE,
+                },
+            ],
+        ),
+        extras: &CardExtras {
+            cost_reductions: &[SpellReduction {
+                source_only: true,
+                filter: CastFilter::Any,
+                amount: SpellReductionAmount::Fixed(3),
+                turn: CostTurn::Any,
+                guard: StepGuard::Expression {
+                    value: StatValue::ControlledCreatureKeywordCount(Keywords::MENACE),
+                    minimum: Some(1),
+                    maximum: None,
+                },
+            }],
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let definition = Card::from_name("Involuntary Employment").unwrap();
+    let _scope = fixture_rules::activate(&[(definition, &DISCOUNT)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = [0, 0, 0, 1, 0, 0];
+    let enemy = spawn(&mut game, p.other(), Card::GrizzlyBears, Zone::Battlefield);
+    let land = spawn(&mut game, p, Card::Forest, Zone::Battlefield);
+    let own = spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield);
+    let spell = spawn(&mut game, p, definition, Zone::Hand);
+    game.state.objects[enemy as usize].tapped = true;
+    game.grant_keyword_effects(&[enemy, land], game.object_ref(land), Keywords::MENACE);
+    let start = Action::AnnounceCast { card: spell };
+    reject(&mut game, start.clone());
+    game.grant_keyword_effects(&[own], game.object_ref(land), Keywords::MENACE);
+    let mut stripped = game.clone();
+    stripped.remove_abilities_exact(
+        &[game.object_ref(own)],
+        game.object_ref(land),
+        p,
+        AnimationDuration::EndOfTurn,
+    );
+    reject(&mut stripped, start.clone());
+    act(&mut game, start);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    assert_eq!(game.mana_payment_domain().unwrap().generic, 0);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(enemy).controller, p);
+    assert!(!game.object_view(enemy).tapped && game.keywords(enemy).contains(Keywords::HASTE));
+    game.finish_cleanup();
+    assert_eq!(game.object_view(enemy).controller, p.other());
+    assert!(!game.keywords(enemy).contains(Keywords::HASTE));
+}
