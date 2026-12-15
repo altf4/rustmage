@@ -1417,11 +1417,14 @@ impl Game {
         }
         if matches!(
             spec.rule.group_constraint(),
-            Some(TargetGroupConstraint::TotalManaValueAtMost(_))
+            Some(
+                TargetGroupConstraint::TotalManaValueAtMost(_)
+                    | TargetGroupConstraint::TotalPowerAtMost(_)
+            )
         ) {
             // A retained target can be illegal (for example, it gained
             // hexproof) while still being part of the final target set. Count
-            // its current mana value when checking a newly selected target.
+            // its current value when checking a newly selected target.
             // CR 115.7d–e and XMage's total-value helper support this reading;
             // neither is a card-specific ruling for this interaction. Targets
             // that left the zone or changed incarnation remain excluded.

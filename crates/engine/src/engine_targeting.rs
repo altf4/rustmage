@@ -38,6 +38,35 @@ fn mana_value_group_available(
     })
 }
 
+/// A candidate fits if some set including it meets the quota and power cap.
+/// The cheapest set uses every available negative power subject to the slot
+/// limit, then enough nonnegative powers to meet the minimum. A new candidate
+/// either occupies a spare slot or replaces the largest of the mandatory picks.
+/// No subsets (or permutations of the same set) need to be generated.
+fn next_power_limit(mut powers: Vec<i128>, min: usize, max: usize, left: i128) -> Option<i128> {
+    let minimum = min.max(1);
+    if powers.len() < minimum || max < minimum {
+        return None;
+    }
+    let negatives = powers.iter().filter(|&&power| power < 0).count();
+    let size = negatives.clamp(minimum, max);
+    let (_, last, _) = powers.select_nth_unstable(size - 1);
+    let replacement = if negatives >= minimum && negatives < max {
+        0
+    } else {
+        *last
+    };
+    let cheapest = powers[..size]
+        .iter()
+        .copied()
+        .try_fold(0i128, i128::checked_add)
+        .capacity("target power total exhausted");
+    if cheapest > left {
+        return None;
+    }
+    Some(left.saturating_sub(cheapest.saturating_sub(replacement)))
+}
+
 // Disjoint target groups need enough candidates in each pool and in their union.
 // Count only remaining slots and exclude exact choices already made in either group.
 fn disjoint_target_groups_available(
@@ -1789,6 +1818,26 @@ impl Game {
                 })
             });
         }
+        if let Some(TargetGroupConstraint::TotalPowerAtMost(limit)) = rule.group_constraint() {
+            let Some(left) = selected().try_fold(i128::from(limit), |left, target| {
+                let Target::Card(card) = target else {
+                    return None;
+                };
+                left.checked_sub(self.stats(card).power)
+            }) else {
+                return false;
+            };
+            let mut powers = Vec::new();
+            self.visit_item_targets(item, rule, |target| {
+                if remaining(target)
+                    && let Target::Card(card) = target
+                {
+                    powers.push(self.stats(card).power);
+                }
+                false
+            });
+            return next_power_limit(powers, needed, needed, left).is_some();
+        }
         let distinct_values =
             rule.group_constraint() == Some(TargetGroupConstraint::DistinctManaValues);
         let mut values = std::collections::BTreeSet::new();
@@ -2012,6 +2061,31 @@ impl Game {
                     )
                 });
             }
+            if let Some(TargetGroupConstraint::TotalPowerAtMost(limit)) = constraint {
+                let mut powers = Vec::new();
+                self.visit_targets_in_world(
+                    world,
+                    spec.rule,
+                    actor,
+                    source,
+                    qualification,
+                    |target| {
+                        if let Target::Card(card) = target
+                            && (!exclude_source || card != source.card)
+                        {
+                            powers.push(world.power(card));
+                        }
+                        false
+                    },
+                );
+                return next_power_limit(
+                    powers,
+                    usize::from(spec.min),
+                    spec.max,
+                    i128::from(limit),
+                )
+                .is_some();
+            }
             if constraint == Some(TargetGroupConstraint::OptionalOtherThanEarlierGroups) {
                 return false;
             }
@@ -2127,6 +2201,59 @@ impl Game {
         )
     }
 
+    fn group_power(&self, chosen: &[BoundTarget], group: u16) -> i128 {
+        let query = self.characteristic_query();
+        chosen
+            .iter()
+            .filter(|bound| bound.group == group)
+            .map(|bound| {
+                let Target::Card(card) = bound.target else {
+                    unreachable!("power budget needs card targets")
+                };
+                query.stats(card).power
+            })
+            .try_fold(0i128, i128::checked_add)
+            .capacity("target power total exhausted")
+    }
+
+    pub(super) fn target_power_remaining(&self, a: &Announcement) -> Option<i128> {
+        let TargetGroupConstraint::TotalPowerAtMost(limit) = a.spec.rule.group_constraint()? else {
+            return None;
+        };
+        Some(i128::from(limit).saturating_sub(self.group_power(&a.item.targets, a.group)))
+    }
+
+    pub(super) fn next_target_power_limit(
+        &self,
+        a: &Announcement,
+        count: usize,
+        left: i128,
+    ) -> Option<i128> {
+        let exact = self.exact_x_targets(&a.item, a.group);
+        let min = exact
+            .unwrap_or(usize::from(a.spec.min))
+            .saturating_sub(count);
+        let max = exact
+            .unwrap_or(a.spec.max)
+            .min(a.spec.max)
+            .saturating_sub(count);
+        let mut powers = Vec::new();
+        let query = self.characteristic_query();
+        self.visit_item_targets(&a.item, a.spec.rule, |target| {
+            if let Target::Card(card) = target
+                && !a
+                    .item
+                    .targets
+                    .iter()
+                    .any(|b| b.group == a.group && b.target == target)
+            {
+                powers.push(query.stats(card).power);
+            }
+            false
+        });
+        next_power_limit(powers, min, max, left)
+    }
+
     /// Graveyard identity is its owner's player, never the battlefield controller.
     /// Bindings already own exact incarnations; this relationship adds no state.
     pub(super) fn target_group_compatible(
@@ -2139,6 +2266,21 @@ impl Game {
         let Some(constraint) = rule.group_constraint() else {
             return true;
         };
+        if let TargetGroupConstraint::TotalPowerAtMost(maximum) = constraint {
+            let Target::Card(card) = target else {
+                return false;
+            };
+            let mut total = self.group_power(chosen, group);
+            if !chosen
+                .iter()
+                .any(|b| b.group == group && b.target == target)
+            {
+                total = total
+                    .checked_add(self.stats(card).power)
+                    .capacity("target power total exhausted");
+            }
+            return total <= i128::from(maximum);
+        }
         if let TargetGroupConstraint::TotalManaValueAtMost(maximum) = constraint {
             let mut total = 0u128;
             for bound in chosen.iter().filter(|b| b.group == group) {
@@ -2209,6 +2351,7 @@ impl Game {
         match constraint {
             TargetGroupConstraint::OtherThanGroup(_) | TargetGroupConstraint::OptionalOtherThanEarlierGroups
                 | TargetGroupConstraint::TotalManaValueAtMost(_)
+                | TargetGroupConstraint::TotalPowerAtMost(_)
                 | TargetGroupConstraint::DistinctCardTypeSlots
                 | TargetGroupConstraint::DistinctColorSlots => unreachable!(),
             TargetGroupConstraint::TotalManaValueAtMostX => false,
@@ -2606,11 +2749,21 @@ impl Game {
         let failed: Vec<_> = item
             .targets
             .iter()
-            .filter_map(|bound| {
-                let Some(TargetGroupConstraint::TotalManaValueAtMost(maximum)) =
-                    plan.group(bound.group)?.rule.group_constraint()
-                else {
+            .enumerate()
+            .filter_map(|(index, bound)| {
+                // Slots stay in announcement order. Compute each surviving
+                // group's budget once, after stale bindings have been removed.
+                if index > 0 && item.targets[index - 1].group == bound.group {
                     return None;
+                }
+                let maximum = match plan.group(bound.group)?.rule.group_constraint()? {
+                    TargetGroupConstraint::TotalPowerAtMost(maximum) => {
+                        return (self.group_power(&item.targets, bound.group)
+                            > i128::from(maximum))
+                        .then_some(bound.group);
+                    }
+                    TargetGroupConstraint::TotalManaValueAtMost(maximum) => maximum,
+                    _ => return None,
                 };
                 let total: u128 = item
                     .targets
@@ -3494,6 +3647,7 @@ impl Game {
                     TargetGroupConstraint::OtherThanGroup(_)
                     | TargetGroupConstraint::OptionalOtherThanEarlierGroups
                     | TargetGroupConstraint::SharedCreatureType
+                    | TargetGroupConstraint::TotalPowerAtMost(_)
                     | TargetGroupConstraint::TotalManaValueAtMost(_) => None,
                     TargetGroupConstraint::TotalManaValueAtMostX => return false,
                 };

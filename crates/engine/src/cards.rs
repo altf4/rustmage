@@ -440,6 +440,8 @@ pub enum TargetGroupConstraint {
     /// An optional occurrence whose targets must differ from every earlier occurrence.
     OptionalOtherThanEarlierGroups,
     TotalManaValueAtMost(u64),
+    /// Signed current power, including negative and characteristic-defined values.
+    TotalPowerAtMost(u16),
     /// Bind the sole target group's combined mana-value budget to the packet's X.
     TotalManaValueAtMostX,
 }

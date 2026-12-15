@@ -39,7 +39,7 @@ fn keeping_nonlands_allows_a_repeated_object_and_defers_all_sacrifices() {
         cast(&mut g, spell, None);
         resolve(&mut g);
         let first = pick(&g, both);
-        assert_eq!(g.legal_actions(), [first.clone()]);
+        assert_eq!(g.legal_actions(), [Action::Concede, first.clone()]);
         reject(&mut g, Action::FinishEffectChoice);
         branch(&mut g, first.clone());
         assert!(g.legal_actions().contains(&pick(&g, bear)));

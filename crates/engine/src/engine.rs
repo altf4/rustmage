@@ -9308,8 +9308,10 @@ impl Game {
                     .iter()
                     .filter(|bound| bound.group == announcement.group)
                     .count();
+                let remaining_power = self.target_power_remaining(announcement);
                 // The target plan supplies the minimum even for a positive division.
                 if count >= usize::from(announcement.spec.min)
+                    && remaining_power.is_none_or(|left| left >= 0)
                     && self
                         .exact_x_targets(&announcement.item, announcement.group)
                         .is_none_or(|required| count == required)
@@ -9320,6 +9322,15 @@ impl Game {
                     return true;
                 }
                 if count < announcement.spec.max {
+                    let power_limit = if let Some(left) = remaining_power {
+                        let Some(limit) = self.next_target_power_limit(announcement, count, left)
+                        else {
+                            return false;
+                        };
+                        Some(limit)
+                    } else {
+                        None
+                    };
                     return self.visit_item_targets(
                         &announcement.item,
                         announcement.spec.rule,
@@ -9376,12 +9387,18 @@ impl Game {
                                 }
                                 return false;
                             }
-                            self.target_group_compatible(
-                                announcement.spec.rule,
-                                announcement.group,
-                                &announcement.item.targets,
-                                target,
-                            ) && self.can_complete_target_group_after(announcement, target, count)
+                            let compatible = if let Some(limit) = power_limit {
+                                matches!(target, Target::Card(id) if self.stats(id).power <= limit)
+                            } else {
+                                self.target_group_compatible(
+                                    announcement.spec.rule,
+                                    announcement.group,
+                                    &announcement.item.targets,
+                                    target,
+                                )
+                            };
+                            compatible
+                                && self.can_complete_target_group_after(announcement, target, count)
                                 && !announcement.item.targets.iter().any(|bound| {
                                     bound.group == announcement.group && bound.target == target
                                 })
