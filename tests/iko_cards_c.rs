@@ -169,3 +169,6 @@ mod mana;
 
 #[path = "iko_cards_c/costs.rs"]
 mod costs;
+
+#[path = "iko_cards_c/walkers.rs"]
+mod walkers;
