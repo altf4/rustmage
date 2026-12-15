@@ -96,3 +96,60 @@ fn zilortha_applies_live_power_to_both_new_and_prior_damage_only_for_its_control
     assert_eq!(g.object_view(fragile).zone, Zone::Graveyard);
     assert!(g.on_battlefield(other));
 }
+
+#[test]
+fn zilortha_requires_a_first_mark_before_spell_damage_is_excess() {
+    let mut g = scenario(P);
+    put(&mut g, Q, "Zilortha, Strength Incarnate", Zone::Battlefield);
+    let turtle = put(&mut g, Q, "Aegis Turtle", Zone::Battlefield);
+    let spell = put(&mut g, P, "Flame Spill", Zone::Hand);
+    cast(&mut g, spell, Some(Target::Card(turtle)));
+    for counters in [0, 1] {
+        let mut child = g.clone();
+        if counters > 0 {
+            child.add_counter(turtle, CounterKind::MinusOne, counters);
+        }
+        settle(&mut child);
+        assert_eq!(child.state.players[1].life, 17);
+        assert_eq!(child.object_view(turtle).zone, Zone::Graveyard);
+    }
+    // If one point is already marked, all four can spill over.
+    g.state.objects[turtle as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
+    g.state.objects[turtle as usize].damage = 1;
+    settle(&mut g);
+    assert_eq!(g.state.players[1].life, 16);
+    assert_eq!(g.object_view(turtle).damage, 1);
+}
+
+#[test]
+fn zilortha_requires_one_damage_on_an_undamaged_zero_power_blocker() {
+    let mut g = scenario(P);
+    put(&mut g, Q, "Zilortha, Strength Incarnate", Zone::Battlefield);
+    let blocker = put(&mut g, Q, "Aegis Turtle", Zone::Battlefield);
+    let attacker = put(&mut g, P, "Zilortha, Strength Incarnate", Zone::Battlefield);
+    let mut spell = g.clone();
+    let ram = put(&mut spell, P, "Ram Through", Zone::Hand);
+    announce(
+        &mut spell,
+        ram,
+        &[Target::Card(attacker), Target::Card(blocker)],
+    );
+    settle(&mut spell);
+    assert_eq!(spell.state.players[1].life, 14);
+    assert_eq!(spell.object_view(blocker).zone, Zone::Graveyard);
+
+    attack(&mut g, attacker);
+    act(&mut g, Action::Block { attacker, blocker });
+    act(&mut g, Action::FinishBlockers);
+    resolve(&mut g);
+    let range = g.damage_assignment_range().unwrap();
+    assert_eq!((range.minimum, range.maximum), (1, 7));
+    let assign = |amount| Action::AssignDamage {
+        target: Target::Card(blocker),
+        amount,
+    };
+    reject(&mut g, assign(0));
+    branch(&mut g, assign(1));
+    assert_eq!(g.state.players[1].life, 14);
+    assert_eq!(g.object_view(blocker).zone, Zone::Graveyard);
+}
