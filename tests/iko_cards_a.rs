@@ -217,3 +217,6 @@ mod spells;
 
 #[path = "iko_cards_a/statics.rs"]
 mod statics;
+
+#[path = "iko_cards_a/choices.rs"]
+mod choices;
