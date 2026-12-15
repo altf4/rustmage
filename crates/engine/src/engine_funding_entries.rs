@@ -2416,7 +2416,7 @@ impl FundingState<'_> {
                     m.destination,
                 );
             }
-            next.project_copy_departure(m.before.reference, source);
+            next.project_copy_departure(m.before.reference, source, m.before.zone);
             if m.destination == Zone::Battlefield
                 && let Some(copy) = &m.copy_preparation
                 && let Some(recipe) = copy

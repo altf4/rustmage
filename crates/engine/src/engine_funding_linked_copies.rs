@@ -34,40 +34,15 @@ impl FundingState<'_> {
         self.prepare_entry_projection();
         for (row, active) in changes {
             let source = row.object;
-            let physical = row
-                .original_recipe
-                .unwrap_or_else(|| CopyRecipe::new(row.physical_card));
-            let recipe = active
-                .as_ref()
-                .map(|layer| {
-                    layer
-                        .value
-                        .recipe
-                        .with_copy_effect_faces(physical.face_structure())
-                })
-                .or(row.original_recipe);
-            let definition = active
-                .as_ref()
-                .map_or(row.physical_card, |layer| layer.value.recipe.definition);
             let object = &mut self
                 .resources
                 .iter_mut()
                 .find(|r| r.id == source.card)
                 .unwrap()
                 .object;
-            object.card = definition;
-            object.copy_kind = if active.is_some() {
-                if row.physical_kind == CopyKind::Token || row.physical_card.is_token() {
-                    CopyKind::Token
-                } else {
-                    CopyKind::Physical
-                }
-            } else {
-                row.physical_kind
-            };
-            object.used_abilities = active
-                .as_ref()
-                .map_or(row.original_used, |layer| layer.used_abilities);
+            let recipe =
+                row.materialize_into(object, active.as_ref(), self.game.merged_permanent(source));
+            let definition = object.card;
             if let Some(rows) = &mut self.copy_recipes {
                 rows.retain(|r| r.object != source);
             }

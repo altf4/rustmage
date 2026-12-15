@@ -135,6 +135,44 @@ pub(super) struct Row {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Row {
+    /// Apply the selected layer identically during play and in a projected
+    /// payment. Token status follows the top component, even after expiry.
+    pub(super) fn materialize_into(
+        &self,
+        object: &mut Object,
+        active: Option<&Layer>,
+        merged: Option<&mutate::MergedPermanent>,
+    ) -> Option<CopyRecipe> {
+        object.card = active.map_or(self.physical_card, |layer| layer.value.recipe.definition);
+        object.used_abilities = active.map_or(self.original_used, |layer| layer.used_abilities);
+        object.copy_kind = if let Some(merged) = merged {
+            if merged.components[0].token {
+                CopyKind::Token
+            } else {
+                CopyKind::Physical
+            }
+        } else if active.is_some() {
+            if self.physical_kind == CopyKind::Token || self.physical_card.is_token() {
+                CopyKind::Token
+            } else {
+                CopyKind::Physical
+            }
+        } else {
+            self.physical_kind
+        };
+        active
+            .map(|layer| {
+                let physical = self
+                    .original_recipe
+                    .unwrap_or_else(|| CopyRecipe::new(self.physical_card));
+                layer
+                    .value
+                    .recipe
+                    .with_copy_effect_faces(physical.face_structure())
+            })
+            .or(self.original_recipe)
+    }
+
     pub(super) fn as_entry(
         object: ObjectRef,
         physical_card: Card,
@@ -587,41 +625,18 @@ impl Game {
             return;
         }
         let active = row.layers.last();
-        let recipe = active
-            .map(|layer| {
-                let physical = row
-                    .original_recipe
-                    .unwrap_or_else(|| CopyRecipe::new(row.physical_card));
-                layer
-                    .value
-                    .recipe
-                    .with_copy_effect_faces(physical.face_structure())
-            })
-            .or(row.original_recipe);
-        let definition = active.map_or(row.physical_card, |layer| layer.value.recipe.definition);
-        let kind = if let Some(merged) = self.merged_permanent(row.object) {
-            if merged.components[0].token {
-                CopyKind::Token
-            } else {
-                CopyKind::Physical
-            }
-        } else if active.is_some() {
-            if row.physical_kind == CopyKind::Token || row.physical_card.is_token() {
-                CopyKind::Token
-            } else {
-                CopyKind::Physical
-            }
-        } else {
-            row.physical_kind
-        };
+        let recipe = row.materialize_into(
+            &mut self.state.objects[row.object.card as usize],
+            active,
+            self.state
+                .roles
+                .as_ref()
+                .and_then(|r| r.merged_permanent(row.object)),
+        );
         self.clear_copy_recipe(row.object);
         if let Some(recipe) = recipe {
             self.set_copy_recipe(row.object, recipe);
         }
-        let object = &mut self.state.objects[row.object.card as usize];
-        object.card = definition;
-        object.copy_kind = kind;
-        object.used_abilities = active.map_or(row.original_used, |layer| layer.used_abilities);
         if refresh {
             self.refresh_copy_providers(
                 row.object,

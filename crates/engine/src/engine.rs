@@ -1769,6 +1769,11 @@ impl Object {
     fn is_card(&self) -> bool {
         !self.is_token() && !self.is_spell_copy() && !self.card.is_emblem()
     }
+    /// CR 400.7. A physical card starts a new object without battlefield
+    /// copy effects. A runtime token's creation recipe defines the token.
+    fn loses_copy_recipe_on_move(&self, from: Zone) -> bool {
+        from == Zone::Battlefield && self.is_card()
+    }
     fn untap(&mut self) -> bool {
         if !self.tapped {
             return false;
@@ -14159,17 +14164,14 @@ impl Game {
         if let Some(row) = &departing_merge {
             self.clear_copy_recipe(before.reference);
             let original = row.anchor();
-            if row.original_kind == CopyKind::Token {
-                // Retain the token identity until state-based actions retire it.
-                self.set_copy_recipe(before.reference, CopyRecipe::new(original.card));
+            if let Some(recipe) = row.anchor_recipe.as_deref() {
+                self.set_copy_recipe(before.reference, *recipe);
             }
             let obj = &mut self.state.objects[id as usize];
             obj.copy_kind = row.original_kind;
             obj.card = original.card;
-        } else if before.zone == Zone::Battlefield && self.state.objects[id as usize].is_card() {
+        } else if self.state.objects[id as usize].loses_copy_recipe_on_move(before.zone) {
             // Departure observers already captured the old copiable values.
-            // A physical card starts a new object without those copy effects
-            // (CR 400.7). A token's recipe still defines the token itself.
             self.clear_copy_recipe(before.reference);
         }
         self.forget_copy_grant_origin(before.reference);

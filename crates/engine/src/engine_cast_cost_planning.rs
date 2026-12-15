@@ -1316,7 +1316,8 @@ impl FundingState<'_> {
             .map(|row| (row.physical_card, row.physical_kind));
         let resource = &mut self.resources[index];
         let object = &mut resource.object;
-        let graveyard_arrival = object.zone != Zone::Graveyard && primary == Zone::Graveyard;
+        let from = object.zone;
+        let graveyard_arrival = from != Zone::Graveyard && primary == Zone::Graveyard;
         object.zone = primary;
         object.generation = object
             .generation
@@ -1374,7 +1375,7 @@ impl FundingState<'_> {
                 .retain(|(source, _)| *source != before);
         }
         live_counters::set(&mut self.named_counters, before, None);
-        self.project_copy_departure(before, after);
+        self.project_copy_departure(before, after, from);
         if graveyard_arrival {
             let card = &self.resources[index].object;
             if card.is_card() && CharacteristicWorld::kinds(self, after.card) & 1 != 0 {

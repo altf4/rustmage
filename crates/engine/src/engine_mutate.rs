@@ -36,6 +36,9 @@ pub(super) struct Component {
 pub(super) struct MergedPermanent {
     pub object: ObjectRef,
     pub original_kind: CopyKind,
+    /// A runtime token's creation exceptions belong to its component, even
+    /// when a later copy or a different top component covers them.
+    pub anchor_recipe: Option<Box<CopyRecipe>>,
     /// Layer 1b masks the copiable abilities while the top is face down.
     pub masked_recipe: Option<Box<CopyRecipe>>,
     /// Top first. The original component keeps the battlefield object slot.
@@ -67,6 +70,7 @@ pub(super) fn owned_bytes(rows: &Option<SharedVec<MergedPermanent>>) -> usize {
                 .iter()
                 .map(|m| {
                     std::mem::size_of_val(m.components.as_slice())
+                        + m.anchor_recipe.as_deref().map_or(0, std::mem::size_of_val)
                         + m.masked_recipe.as_deref().map_or(0, std::mem::size_of_val)
                 })
                 .sum::<usize>()
@@ -85,15 +89,19 @@ pub(super) fn activation_bytes(rows: &Option<SharedVec<SharedVec<Card>>>) -> usi
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Game {
+impl roles::RoleState {
     pub(super) fn merged_permanent(&self, object: ObjectRef) -> Option<&MergedPermanent> {
-        self.state
-            .roles
-            .as_ref()?
-            .merged
+        self.merged
             .as_ref()?
             .iter()
             .find(|row| row.object == object)
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
+    pub(super) fn merged_permanent(&self, object: ObjectRef) -> Option<&MergedPermanent> {
+        self.state.roles.as_ref()?.merged_permanent(object)
     }
 
     pub(super) fn mutation_count(&self, object: ObjectRef) -> u64 {
@@ -333,9 +341,8 @@ impl Game {
         debug_assert_eq!(self.object_ref(id), target);
         debug_assert_eq!(self.object_ref(spell.card), spell);
         let control_watch = self.freeze_control_watch();
-        let original_kind = self
-            .temporary_copy_row(target)
-            .map_or(object.copy_kind, |row| row.physical_kind);
+        let temporary = self.temporary_copy_row(target);
+        let original_kind = temporary.map_or(object.copy_kind, |row| row.physical_kind);
         let hidden = self.face_down_physical(target);
         let original = Component {
             object: target,
@@ -344,6 +351,17 @@ impl Game {
             face_down: hidden.is_some(),
             known_to: self.manifest_viewers(target).unwrap_or_default(),
         };
+        // Capture the original before applying the merge to earlier copy
+        // layers. A subsequent merge must not replace this with the composite.
+        let anchor_recipe = (original_kind == CopyKind::Token
+            && self.merged_permanent(target).is_none())
+        .then(|| {
+            Box::new(
+                temporary
+                    .map_or_else(|| self.copy_recipe(target), |row| row.original_recipe)
+                    .unwrap_or_else(|| CopyRecipe::new(original.card)),
+            )
+        });
         let before = self.object_view(spell.card);
         let token = self.state.objects[spell.card as usize].is_spell_copy();
         let donor = self
@@ -396,6 +414,7 @@ impl Game {
                 rows.push(MergedPermanent {
                     object: target,
                     original_kind,
+                    anchor_recipe,
                     masked_recipe: None,
                     components: vec![original],
                 });
@@ -544,15 +563,22 @@ impl Game {
     /// CR 731.2i. Only the original creature can be double-faced. The
     /// mutating spells in this pool are all single-faced creature cards.
     pub(super) fn turn_merged_component(&mut self, object: ObjectRef, other: Card) {
-        if let Some(part) = self
+        if let Some(row) = self
             .state
             .roles
             .as_mut()
             .and_then(|state| state.merged.as_mut())
             .and_then(|rows| rows.iter_mut().find(|row| row.object == object))
-            .and_then(|row| row.components.iter_mut().find(|part| part.object == object))
         {
+            let part = row
+                .components
+                .iter_mut()
+                .find(|part| part.object == object)
+                .expect("original component stays with the live object");
             part.card = other;
+            if let Some(recipe) = &mut row.anchor_recipe {
+                assert_eq!(recipe.turn_face(), Some(other));
+            }
         }
     }
 

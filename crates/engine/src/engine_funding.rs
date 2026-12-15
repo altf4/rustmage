@@ -1409,7 +1409,7 @@ impl<'g> FundingState<'g> {
             },
         )
     }
-    fn project_copy_departure(&mut self, before: ObjectRef, after: ObjectRef) {
+    fn project_copy_departure(&mut self, before: ObjectRef, after: ObjectRef, from: Zone) {
         let index = self.copy_recipes.as_ref().and_then(|rows| {
             rows.binary_search_by_key(&before.card, |row| row.object.card)
                 .ok()
@@ -1426,8 +1426,13 @@ impl<'g> FundingState<'g> {
         if let Some(index) = index {
             self.copy_recipes.as_mut().unwrap().remove(index);
         }
-        // The composite layer does not follow any physical card out of play.
-        if let Some(recipe) = recipe.filter(|_| self.game.merged_permanent(before).is_none()) {
+        // Restore the component's own identity, as in commit_planned_zone_move.
+        let retained = if let Some(merged) = self.game.merged_permanent(before) {
+            merged.anchor_recipe.as_deref().copied()
+        } else {
+            recipe.filter(|_| !self.object(after.card).loses_copy_recipe_on_move(from))
+        };
+        if let Some(recipe) = retained {
             let rows = self.copy_recipes.get_or_insert_default();
             let index = rows.partition_point(|row| row.object.card < after.card);
             rows.insert(

@@ -1924,7 +1924,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 && stats.power > base.power,
             keywords: self.keywords(id),
             toxic: self.toxic_value(id),
-            copy_recipe: self.stored_recipe(id),
+            // Last-known values describe the whole permanent, not the
+            // transformable faces of an individual component (CR 731.2i).
+            copy_recipe: self.stored_recipe(id).map(|recipe| {
+                if self
+                    .roles()
+                    .and_then(|roles| roles.merged_permanent(self.reference(id)))
+                    .is_some()
+                {
+                    recipe.with_faces(copies::CopyFaces::Single)
+                } else {
+                    recipe
+                }
+            }),
             temporary_copy: if obj.zone == Zone::Battlefield {
                 self.world
                     .temporary_copy_view(self.object_ref(id))
