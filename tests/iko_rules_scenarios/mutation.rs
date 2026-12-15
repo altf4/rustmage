@@ -508,20 +508,27 @@ fn a_mid_payment_transformation_updates_the_token_component_before_departure() {
         g.state.objects[host as usize].copy_kind = CopyKind::Token;
         g.set_copy_recipe(target, original);
         merge(&mut g, spell, host, top);
-        let second = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
-        merge(&mut g, second, host, false);
+        // Use an unordered zone for the two-card departure. Ordering is
+        // exercised separately through the interactive replacement path.
+        let destination = if top {
+            let second = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+            merge(&mut g, second, host, false);
+            Zone::Hand
+        } else {
+            Zone::Graveyard
+        };
         let before = g.snapshot();
         let world = funding::FundingState::from_game(&g, &payment_goal(p));
         let mut event = world.projected_event_game();
         event.transform_permanent(target);
         assert_eq!(original.turn_face(), Some(Card::HillGiant));
         let changed = world.after_projected_event(&event);
-        event.move_object(host, Zone::Graveyard);
+        event.move_object(host, destination);
         let committed = event.object_view(host);
         assert_eq!(committed.card, Card::HillGiant);
         assert_eq!(committed.copy_recipe, Some(original));
         assert!(
-            changed.cost_departures(&[target], Zone::Graveyard, &mut |next| {
+            changed.cost_departures(&[target], destination, &mut |next| {
                 let predicted = CharacteristicQuery::in_world(next).object_view(host);
                 assert_eq!(predicted.reference, committed.reference);
                 assert_eq!(predicted.card, committed.card);
