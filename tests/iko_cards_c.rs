@@ -107,3 +107,14 @@ fn mutate(g: &mut Game, card: CardId, host: CardId, generic: u32, colored: Mana,
     assert_eq!(g.object_ref(host), before);
     triggers(g);
 }
+
+#[path = "iko_cards_c/hybrid.rs"]
+mod hybrid;
+
+fn tokens(g: &Game, p: Player) -> Vec<ObjectView> {
+    g.observe(p)
+        .objects
+        .into_iter()
+        .filter(|o| o.zone == Zone::Battlefield && o.is_token() && o.controller == p)
+        .collect()
+}
