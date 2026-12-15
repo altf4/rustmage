@@ -1367,3 +1367,57 @@ fn a_hidden_components_viewers_survive_control_changes_and_a_later_visible_top()
         assert_eq!(view(&g), Some(Card::HillGiant));
     }
 }
+
+#[test]
+fn one_attached_copy_follows_all_the_originals_until_its_source_leaves() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND)]);
+    let p = Player::P0;
+    let (mut g, host, first) = seed(p);
+    let second = twice(&mut g, p, host, first);
+    let recipient = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let aura = put(&mut g, p, "Secret Invasion", Zone::Hand);
+    cast(&mut g, aura, Some(Target::Card(recipient)));
+    passes(&mut g);
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(host),
+        },
+    );
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut g, Action::FinishTargets);
+    }
+    passes(&mut g);
+    order_departure(&mut g, p, Zone::Exile, &[second, host, first]);
+    settle(&mut g);
+    for id in [host, first, second] {
+        assert_eq!(g.object_view(id).zone, Zone::Exile);
+    }
+    assert_eq!(g.object_view(recipient).name, "Grizzly Bears");
+    assert_eq!(g.mutation_count(g.object_ref(recipient)), 0);
+    assert_eq!(
+        g.observe(p)
+            .inherited_abilities
+            .iter()
+            .filter(|ability| ability.source.card == recipient)
+            .count(),
+        2
+    );
+    for stale in [false, true] {
+        let mut branch = g.clone();
+        if stale {
+            branch.move_object(host, Zone::Hand);
+        }
+        let spell = put(&mut branch, p, "Disenchant", Zone::Hand);
+        cast(&mut branch, spell, Some(Target::Card(aura)));
+        resolve_return(&mut branch);
+        assert_eq!(branch.object_view(recipient).name, "Hill Giant");
+        assert_eq!(
+            branch.object_view(host).zone,
+            if stale { Zone::Hand } else { Zone::Battlefield }
+        );
+        for id in [first, second] {
+            assert_eq!(branch.object_view(id).zone, Zone::Battlefield);
+        }
+    }
+}
