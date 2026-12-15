@@ -562,16 +562,6 @@ impl Game {
                 row.physical_card
             })
     }
-    pub(super) fn restore_projected_copy_identity(
-        &self,
-        reference: ObjectRef,
-        object: &mut Object,
-    ) {
-        if let Some(row) = self.temporary_copy_row(reference) {
-            object.card = row.physical_card;
-            object.copy_kind = row.physical_kind;
-        }
-    }
     #[cfg(feature = "test-support")]
     pub(super) fn temporary_copy_view(&self, object: ObjectRef) -> Option<TemporaryCopyView> {
         self.temporary_copy_row(object).map(Row::view)

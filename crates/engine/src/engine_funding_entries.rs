@@ -2296,9 +2296,6 @@ impl FundingState<'_> {
             if let Some((card, kind)) = physical_copy {
                 o.card = card;
                 o.copy_kind = kind;
-            } else {
-                next.game
-                    .restore_projected_copy_identity(m.before.reference, o);
             }
             o.resolve_spell_copy(m.before.zone, m.destination);
             o.card = if m.destination == Zone::Battlefield && m.face_down.is_some() {

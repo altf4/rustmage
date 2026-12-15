@@ -1325,6 +1325,8 @@ impl FundingState<'_> {
         } else {
             zone
         };
+        // This already selects either the payment's current layers or the
+        // live game. A missing projected row can mean the copy has expired.
         let physical_copy = self
             .temporary_copy_rows_state()
             .as_ref()
@@ -1347,8 +1349,6 @@ impl FundingState<'_> {
         } else if let Some((card, kind)) = physical_copy {
             object.card = card;
             object.copy_kind = kind;
-        } else {
-            self.game.restore_projected_copy_identity(before, object);
         }
         if let Some(front) = meld_front {
             object.card = front;
