@@ -1,3 +1,38 @@
 use rustmage as _;
+use rustmage_core::engine::*;
+use support::*;
 
+#[path = "support/otj_e_l.rs"]
+mod flows;
 mod support;
+
+#[path = "iko_cards_b/counters.rs"]
+mod counters;
+
+fn cast_named(game: &mut Game, name: &str, target: Option<Target>) -> CardId {
+    let card = put(game, game.actor().unwrap(), name, Zone::Hand);
+    cast(game, card, target);
+    card
+}
+
+fn play(game: &mut Game, name: &str, target: Option<Target>) -> CardId {
+    let card = cast_named(game, name, target);
+    flows::resolve(game);
+    card
+}
+
+fn passes(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+fn next_turn(game: &mut Game) {
+    game.state.step = Step::End;
+    passes(game);
+}
+
+fn entry_mode(index: u16) -> Action {
+    Action::ChooseEntryValue {
+        value: EntryChoiceValue::NamedMode(index),
+    }
+}
