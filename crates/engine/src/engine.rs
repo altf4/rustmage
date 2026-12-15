@@ -15533,7 +15533,9 @@ impl Game {
                     })
             })
         {
-            stats.power
+            // CR 120.8, 704.5g. Zero damage marks nothing, even at nonpositive
+            // power. Count the first point before subtracting existing marks.
+            stats.power.max(1)
         } else {
             stats.toughness
         }
