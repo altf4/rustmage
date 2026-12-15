@@ -37,3 +37,6 @@ fn entry_mode(index: u16) -> Action {
         value: EntryChoiceValue::NamedMode(index),
     }
 }
+
+#[path = "iko_cards_b/cycling.rs"]
+mod cycling;
