@@ -118,3 +118,19 @@ fn tokens(g: &Game, p: Player) -> Vec<ObjectView> {
         .filter(|o| o.zone == Zone::Battlefield && o.is_token() && o.controller == p)
         .collect()
 }
+
+#[path = "iko_cards_c/apex.rs"]
+mod apex;
+
+fn free(g: &Game, card: CardId) -> Action {
+    Action::CastExiledDuringResolution {
+        object: g.object_ref(card),
+        face: CastFace::Normal,
+    }
+}
+
+fn finish_casts(g: &mut Game) {
+    if matches!(g.state.pending, Pending::ResolutionCasts { .. }) {
+        act(g, Action::FinishResolutionCasts);
+    }
+}
