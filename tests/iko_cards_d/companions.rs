@@ -99,7 +99,7 @@ fn each_reveal_restriction_uses_the_actual_starting_deck_excluding_outside_cards
         ),
         (
             LURRUS,
-            &["Fiend Artisan", "Divination"],
+            &["Fiend Artisan", "Barrier Breach"],
             &["Crystalline Giant"],
         ),
         (
@@ -145,7 +145,11 @@ fn each_declaration_is_private_until_reveal_then_payable_once_without_using_the_
         let mut g = opening(name, &[], if name == YORION { 80 } else { 60 });
         let hidden = g.observe(Q);
         assert!(hidden.actions.is_empty() && hidden.companions.is_none());
-        assert!(hidden.owned_outside.unwrap()[0].is_none());
+        assert!(hidden.owned_outside.is_none());
+        assert_eq!(
+            g.observe(P).owned_outside.unwrap()[0].as_deref(),
+            Some(&[card("Plains"), card(name)][..])
+        );
         assert_eq!(hidden.players[0].hand_count, 0);
         reject(&mut g, Action::ChooseCompanion { index: Some(0) });
         let mut no = g.clone();
