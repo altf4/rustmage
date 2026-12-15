@@ -46,6 +46,7 @@ pub(super) enum DiscardAfter {
     ReflexiveManaValue {
         controller: Player,
         required_kinds: u16,
+        excluded_kinds: u16,
         amount: u16,
         ability: u16,
     },
@@ -641,6 +642,7 @@ impl Game {
             Some(DiscardAfter::ReflexiveManaValue {
                 controller,
                 required_kinds,
+                excluded_kinds,
                 amount,
                 ability,
             }) => {
@@ -660,10 +662,11 @@ impl Game {
                             && self.discarded_card_kinds(event).is_some()
                     })
                     .collect();
-                if required_kinds != 0
+                if (required_kinds != 0 || excluded_kinds != 0)
                     && !known.iter().any(|event| {
-                        self.discarded_card_kinds(event)
-                            .is_some_and(|kinds| kinds & required_kinds != 0)
+                        let kinds = event.before.kinds;
+                        (required_kinds == 0 || kinds & required_kinds != 0)
+                            && kinds & excluded_kinds == 0
                     })
                 {
                     return;

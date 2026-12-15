@@ -552,6 +552,8 @@ pub enum TargetRule {
     /// A spell that is a creature or legendary.
     CreatureOrLegendarySpell,
     SpellTargetsControlledArtifactOrCreature,
+    /// A spell with a live target binding to any permanent you control.
+    SpellTargetsControlledPermanent,
     SpellKinds {
         kinds: u16,
         excluded: u16,
@@ -2266,6 +2268,11 @@ pub enum EffectChoiceKind {
     KeepCreaturesByPowerForEachPlayer(i128),
     /// The ability controller saves one creature per player, then the rest are sacrificed.
     KeepOneCreatureForEachPlayerThenSacrifice,
+    /// Eligible types for each seat, in artifact, creature, enchantment, planeswalker order.
+    KeepNonlandTypesThenSacrifice {
+        by_controller: bool,
+        available: [u16; 2],
+    },
     KeepNonlandThenReturnOthers,
     /// Each player saves any number of their creatures within this signed power budget.
     KeepCreaturesWithinTotalPower(i128),
@@ -6145,6 +6152,11 @@ pub enum Instruction {
     /// The ability's controller chooses one creature for each player who controls any.
     /// Each player then sacrifices all other creatures they control in one batch.
     SacrificeCreaturesExceptOneChosenForEachPlayer,
+    /// Each player keeps a nonland of each available type. Optionally let the
+    /// spell's controller choose for both players. Sacrifice the rest together.
+    SacrificeNonlandsExceptTypeChoices {
+        by_controller: bool,
+    },
     /// Each player chooses one controlled nonland, then return all other nonlands together.
     ReturnNonlandsExceptEachPlayersChoice,
     /// Each player chooses creatures within the power budget in APNAP order,
@@ -6693,6 +6705,8 @@ pub enum Instruction {
     CastRememberedDiscardFree,
     /// Discard one card and queue a reflexive ability with its frozen mana value.
     DiscardOneReflexiveManaValue(u16),
+    /// All cards may be discarded. Only a known nonland queues the trigger.
+    DiscardOneReflexiveNonlandManaValue(u16),
     DiscardOneReflexiveManaValueMatching {
         kinds: u16,
         ability: u16,
@@ -6725,6 +6739,8 @@ pub enum Instruction {
     ExileFromRevealedHandAndGraveyard {
         kinds: u16,
     },
+    /// Reveal the targeted player's hand, then exile a single nonland from either zone.
+    ExileNonlandFromRevealedHandOrGraveyard,
     /// Reveal the targeted player's whole hand, then choose one matching card if able.
     /// Kind bits form a positive union; exile is permanent and has no source link.
     RevealTargetHandChoose {
@@ -7457,6 +7473,9 @@ pub enum Instruction {
         skip: usize,
     },
     ExileAndGainLifeEqualPower,
+    /// Freeze the target's last battlefield toughness, then exile it. The next
+    /// instruction can test the board after any linked returns have completed.
+    ExileRememberToughness,
     /// Capture the destroyed land's controller, then offer both optional basic searches.
     DestroyLandAndSearch,
     /// Each player searches for a basic, puts it onto the battlefield, then shuffles.
@@ -8234,6 +8253,7 @@ pub enum Instruction {
     PutSourceOnLibraryBottom,
     ChooseManaValueParityDestroyOthers,
     ChooseManaValueParityDestroyCreatures,
+    ChooseManaValueParityExileCreatures,
     TakeCreaturesUntilEndTurn,
     /// Shuffle even when the exact source permanent has left (CR701.24c).
     ShuffleSourceIntoOwnerLibrary,

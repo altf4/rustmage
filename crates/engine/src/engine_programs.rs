@@ -7621,7 +7621,8 @@ impl Game {
                 Instruction::PutSourceOnLibraryBottom => self.put_source_on_library_bottom(&item),
                 Instruction::TakeCreaturesUntilEndTurn => self.take_creatures(&item),
                 Instruction::ChooseManaValueParityDestroyOthers
-                | Instruction::ChooseManaValueParityDestroyCreatures => {
+                | Instruction::ChooseManaValueParityDestroyCreatures
+                | Instruction::ChooseManaValueParityExileCreatures => {
                     self.state.pending = Pending::ManaValueParity {
                         player: item.controller,
                     };
@@ -8605,6 +8606,19 @@ impl Game {
                         return;
                     }
                     self.state.resolving.as_mut().unwrap().pc = skip_to;
+                }
+                Instruction::ExileRememberToughness => {
+                    let target = item
+                        .targets
+                        .iter()
+                        .filter_map(|bound| bound.object)
+                        .find(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r);
+                    let toughness = target.map_or(0, |r| self.stats(r.card).toughness.max(0));
+                    self.state.resolving.as_mut().unwrap().moved_count =
+                        Some(u64::try_from(toughness).capacity("target toughness exhausted"));
+                    if let Some(target) = target {
+                        self.move_object(target.card, Zone::Exile);
+                    }
                 }
                 Instruction::ExileAndGainLifeEqualPower => {
                     for bound in &item.targets {
@@ -9683,6 +9697,11 @@ impl Game {
                         excluded,
                         self.item_amount(amount, &item),
                     );
+                }
+                Instruction::SacrificeNonlandsExceptTypeChoices { by_controller } => {
+                    if self.start_nonland_type_choices(&item, by_controller) {
+                        return;
+                    }
                 }
                 Instruction::ReturnNonlandsExceptEachPlayersChoice => {
                     if self.start_effect_choice(
@@ -11160,12 +11179,16 @@ impl Game {
                     }
                 }
                 Instruction::RevealTargetHandExileNonland
+                | Instruction::ExileNonlandFromRevealedHandOrGraveyard
                 | Instruction::RevealTargetHandExileNonlandRemember
                 | Instruction::RevealTargetHandMayDiscardNonland { .. }
                 | Instruction::RevealDamagedPlayerHandExileNonland
                 | Instruction::RevealTargetHandExileNonlandCastIfGift
                 | Instruction::RevealTargetHandExileNonlandReward { .. } => {
                     let kind = match instruction {
+                        Instruction::ExileNonlandFromRevealedHandOrGraveyard => {
+                            hand_choices::HandChoiceKind::ExileNonlandFromHandOrGraveyard
+                        }
                         Instruction::RevealTargetHandExileNonlandRemember => {
                             self.state.resolving.as_mut().unwrap().milled.clear();
                             hand_choices::HandChoiceKind::ExileRevealedNonlandRemember
@@ -16949,6 +16972,7 @@ impl Game {
                         Some(discard_events::DiscardAfter::RememberOne(item.controller));
                 }
                 Instruction::DiscardOneReflexiveManaValue(ability)
+                | Instruction::DiscardOneReflexiveNonlandManaValue(ability)
                 | Instruction::DiscardOneReflexiveManaValueMatching { ability, .. }
                 | Instruction::DiscardExactlyReflexiveManaValue { ability, .. } => {
                     let amount = match instruction {
@@ -16960,6 +16984,10 @@ impl Game {
                     resolution.discard_after =
                         Some(discard_events::DiscardAfter::ReflexiveManaValue {
                             controller: item.controller,
+                            excluded_kinds: match instruction {
+                                Instruction::DiscardOneReflexiveNonlandManaValue(_) => 2,
+                                _ => 0,
+                            },
                             required_kinds: match instruction {
                                 Instruction::DiscardOneReflexiveManaValueMatching {
                                     kinds, ..

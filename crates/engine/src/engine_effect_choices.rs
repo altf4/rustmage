@@ -203,6 +203,35 @@ impl Game {
         };
         true
     }
+    pub(super) fn start_nonland_type_choices(
+        &mut self,
+        item: &SpellView,
+        by_controller: bool,
+    ) -> bool {
+        let query = self.characteristic_query();
+        let mut available = [0; 2];
+        for (index, object) in self.state.objects.iter().enumerate() {
+            let card = index as CardId;
+            if self.on_battlefield(card) {
+                let kinds = query.kinds(card);
+                if kinds & 2 == 0 {
+                    available[object.controller.index()] |= kinds & (16 | 1 | 32 | 64);
+                }
+            }
+        }
+        self.start_effect_choice(
+            item,
+            EffectChoiceKind::KeepNonlandTypesThenSacrifice {
+                by_controller,
+                available,
+            },
+            PlayerSet::Each,
+            evidence::cost(0).filter,
+            1,
+            None,
+        )
+    }
+
     pub(super) fn effect_choice_candidate(
         &self,
         choice: &EffectChoice,
@@ -408,6 +437,36 @@ impl Game {
                 && self.current_kinds(object.card) & kinds != 0
                 && selected.len() < maximum as usize
                 && !selected.contains(&object);
+        }
+        if let EffectChoiceKind::KeepNonlandTypesThenSacrifice {
+            by_controller,
+            available,
+        } = choice.kind
+        {
+            if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
+                return false;
+            }
+            // Each slot is mandatory. A multitype permanent can fill several
+            // slots, including two consecutive choices of the very same object.
+            let first = if by_controller {
+                player
+            } else {
+                self.state.active
+            };
+            let next = [first, first.other()]
+                .into_iter()
+                .filter(|&owner| by_controller || owner == player)
+                .flat_map(|owner| {
+                    [16u16, 1, 32, 64]
+                        .into_iter()
+                        .filter(move |kind| available[owner.index()] & kind != 0)
+                        .map(move |kind| (owner, kind))
+                })
+                .nth(choice.selected[player.index()].len());
+            let kinds = self.current_kinds(object.card);
+            return next.is_some_and(|(owner, kind)| {
+                o.controller == owner && kinds & 2 == 0 && kinds & kind != 0
+            });
         }
         if choice.kind == EffectChoiceKind::KeepNonlandThenReturnOthers {
             return self.on_battlefield(object.card)
@@ -2651,6 +2710,22 @@ impl Game {
         if let Some(skip_to) = choice.skip_to {
             assert!(skip_to <= self.state.resolving.as_ref().unwrap().program.len());
         }
+        if let EffectChoiceKind::KeepNonlandTypesThenSacrifice {
+            by_controller,
+            available,
+        } = kind
+        {
+            for player in [item.controller, item.controller.other()] {
+                let chooser = if by_controller {
+                    item.controller
+                } else {
+                    player
+                };
+                choice.required[chooser.index()] += available[player.index()].count_ones();
+            }
+            self.state.resolving.as_mut().unwrap().choice = Some(Box::new(choice));
+            return self.advance_effect_choice();
+        }
         if kind.ordered_permanent_choice() {
             self.prepare_ordered_permanent_choices(&mut choice, item.controller);
             self.state.resolving.as_mut().unwrap().choice = Some(Box::new(choice));
@@ -3679,6 +3754,30 @@ impl Game {
                     0
                 }
             }));
+            return false;
+        }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
+        ) {
+            let query = self.characteristic_query();
+            let sacrifices = self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .filter_map(|(i, o)| {
+                    let card = i as CardId;
+                    (self.on_battlefield(card)
+                        && query.kinds(card) & 2 == 0
+                        && !choice
+                            .selected
+                            .iter()
+                            .any(|kept| kept.contains(&self.object_ref(card))))
+                    .then_some((o.controller, card))
+                })
+                .collect::<Vec<_>>();
+            self.sacrifice_batch(&sacrifices);
             return false;
         }
         if choice.kind == EffectChoiceKind::KeepNonlandThenReturnOthers {
