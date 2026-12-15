@@ -452,6 +452,13 @@ pub(super) fn blueprint_in_world<W: ability_world::CharacteristicWorld + ?Sized>
         return CopyRecipe::new(world.definition(id));
     }
     let recipe = world.recipe(id);
+    if world
+        .roles()
+        .and_then(|roles| roles.merged_permanent(world.reference(id)))
+        .is_some()
+    {
+        return recipe.with_faces(copies::CopyFaces::Single);
+    }
     if let Some(row) = world
         .temporary_copy_rows_state()
         .as_ref()

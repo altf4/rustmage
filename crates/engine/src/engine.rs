@@ -1774,6 +1774,13 @@ impl Object {
     fn loses_copy_recipe_on_move(&self, from: Zone) -> bool {
         from == Zone::Battlefield && self.is_card()
     }
+    /// CR 608.3f/707.10f. A resolving permanent-spell copy becomes a token
+    /// on entry. This does not create a token or apply creation replacements.
+    fn resolve_spell_copy(&mut self, from: Zone, to: Zone) {
+        if from == Zone::Stack && to == Zone::Battlefield && self.is_spell_copy() {
+            self.copy_kind = CopyKind::Token;
+        }
+    }
     fn untap(&mut self) -> bool {
         if !self.tapped {
             return false;
@@ -14188,11 +14195,7 @@ impl Game {
         let copy_physical_card =
             entering_meld.map_or(self.state.objects[id as usize].card, |meld| meld.combined);
         let obj = &mut self.state.objects[id as usize];
-        // CR608.3f/707.10f: a resolving permanent-spell copy becomes a token.
-        // This is an entry, not token creation, so creation replacements do not apply.
-        if before.zone == Zone::Stack && destination == Zone::Battlefield && obj.is_spell_copy() {
-            obj.copy_kind = CopyKind::Token;
-        }
+        obj.resolve_spell_copy(before.zone, destination);
         obj.card = if let Some(meld) = departing_meld {
             meld.front_cards[0]
         } else if let Some(physical) = manifested_physical {

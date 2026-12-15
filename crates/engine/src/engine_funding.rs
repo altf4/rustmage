@@ -348,10 +348,9 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
             .find(|row| row.object == object)?
             .view();
         view.layers.retain(|layer| {
-            layer.deadline.source().is_none_or(|source| {
-                self.object(source.card).zone == Zone::Battlefield
-                    && self.reference(source.card) == source
-            })
+            layer
+                .deadline
+                .source_applies(object, |id| self.object(id), self.roles())
         });
         view.active_origin = view.layers.last()?.origin;
         Some(view)
@@ -1409,7 +1408,13 @@ impl<'g> FundingState<'g> {
             },
         )
     }
-    fn project_copy_departure(&mut self, before: ObjectRef, after: ObjectRef, from: Zone) {
+    fn project_copy_departure(
+        &mut self,
+        before: ObjectRef,
+        after: ObjectRef,
+        from: Zone,
+        merge: Option<&mutate::MergedPermanent>,
+    ) {
         let index = self.copy_recipes.as_ref().and_then(|rows| {
             rows.binary_search_by_key(&before.card, |row| row.object.card)
                 .ok()
@@ -1427,7 +1432,7 @@ impl<'g> FundingState<'g> {
             self.copy_recipes.as_mut().unwrap().remove(index);
         }
         // Restore the component's own identity, as in commit_planned_zone_move.
-        let retained = if let Some(merged) = self.game.merged_permanent(before) {
+        let retained = if let Some(merged) = merge {
             merged.anchor_recipe.as_deref().copied()
         } else {
             recipe.filter(|_| !self.object(after.card).loses_copy_recipe_on_move(from))

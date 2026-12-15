@@ -96,6 +96,15 @@ impl roles::RoleState {
             .iter()
             .find(|row| row.object == object)
     }
+    pub(super) fn take_merged_permanent(&mut self, object: ObjectRef) -> Option<MergedPermanent> {
+        let rows = self.merged.as_mut()?;
+        let index = rows.iter().position(|row| row.object == object)?;
+        let row = rows.remove(index);
+        if rows.is_empty() {
+            self.merged = None;
+        }
+        Some(row)
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -550,14 +559,7 @@ impl MergedPermanent {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn take_merged_permanent(&mut self, object: ObjectRef) -> Option<MergedPermanent> {
-        let roles = self.state.roles.as_mut()?;
-        let rows = roles.merged.as_mut()?;
-        let index = rows.iter().position(|row| row.object == object)?;
-        let row = rows.remove(index);
-        if rows.is_empty() {
-            roles.merged = None;
-        }
-        Some(row)
+        self.state.roles.as_mut()?.take_merged_permanent(object)
     }
 
     /// CR 731.2i. Only the original creature can be double-faced. The

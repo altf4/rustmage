@@ -856,7 +856,7 @@ impl Game {
             .expect("object-backed spell or trigger")
             .card
             .kind_mask()
-            & (1 | 16 | 32 | 64)
+            & crate::cards::PERMANENT_KINDS
             != 0
         {
             let recipe = template

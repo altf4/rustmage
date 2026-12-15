@@ -70,6 +70,28 @@ impl CopyDeadline {
             _ => None,
         }
     }
+    /// A source must be the same incarnation. An attachment must also
+    /// retain the specific attachment event that caused the copy.
+    pub(super) fn source_applies<'a>(
+        self,
+        recipient: ObjectRef,
+        object: impl FnOnce(CardId) -> &'a Object,
+        roles: Option<&roles::RoleState>,
+    ) -> bool {
+        self.source().is_none_or(|source| {
+            let provider = object(source.card);
+            provider.zone == Zone::Battlefield
+                && provider.generation == source.generation
+                && match self {
+                    Self::WhileAttached { origin, .. } => {
+                        provider.attached_to == Some(recipient)
+                            && roles.and_then(|roles| roles.attachment_origin(source))
+                                == Some(origin)
+                    }
+                    _ => true,
+                }
+        })
+    }
     fn expired(self, turn: u32, active: Player, cleanup: bool) -> bool {
         match self {
             Self::EndOfTurn => cleanup,
@@ -721,7 +743,12 @@ impl Game {
                 object,
                 physical_card: physical.card,
                 physical_kind: physical.copy_kind,
-                original_recipe: self.copy_recipe(object),
+                // A face-down merged permanent stores its layer-one recipe
+                // separately until it turns up. Preserve it across expiry.
+                original_recipe: self
+                    .merged_permanent(object)
+                    .and_then(|row| row.masked_recipe.as_deref().copied())
+                    .or_else(|| self.copy_recipe(object)),
                 original_used: old_used,
                 original_provider_time: self.copy_provider_time(object),
                 original_hand_time: self.copy_hand_time(object),
@@ -875,20 +902,10 @@ impl Game {
             row.layers.last_mut().unwrap().used_abilities =
                 objects[row.object.card as usize].used_abilities;
             row.layers.retain(|layer| {
-                let deadline = layer.value.deadline;
-                deadline.source().is_none_or(|source| {
-                    let source_object = &objects[source.card as usize];
-                    source_object.zone == Zone::Battlefield
-                        && source_object.generation == source.generation
-                        && match deadline {
-                            CopyDeadline::WhileAttached { origin, .. } => {
-                                source_object.attached_to == Some(row.object)
-                                    && roles.and_then(|roles| roles.attachment_origin(source))
-                                        == Some(origin)
-                            }
-                            _ => true,
-                        }
-                })
+                layer
+                    .value
+                    .deadline
+                    .source_applies(row.object, |id| &objects[id as usize], roles)
             });
             if row.layers.len() != old_len
                 && row.layers.last().map(|layer| layer.value.origin) != Some(old)

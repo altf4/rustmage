@@ -17,31 +17,54 @@ impl FundingState<'_> {
                         .any(|layer| layer.value.deadline.source().is_some())
             })
             .filter_map(|row| {
-                let active = row.layers.iter().rev().find(|layer| {
-                    layer.value.deadline.source().is_none_or(|source| {
-                        self.object(source.card).zone == Zone::Battlefield
-                            && self.reference(source.card) == source
-                    })
-                });
-                let origin = active.map(|layer| layer.value.origin);
-                (self.ability_origin(row.object.card) != origin)
-                    .then(|| (row.clone(), active.cloned()))
+                let live = |layer: &temporary_copy::Layer| {
+                    layer.value.deadline.source_applies(
+                        row.object,
+                        |id| self.object(id),
+                        self.roles(),
+                    )
+                };
+                if row.layers.iter().all(live) {
+                    return None;
+                }
+                let mut remaining = row.clone();
+                remaining.layers.retain(live);
+                let materialize = !self.face_down(row.object.card)
+                    && remaining.layers.last().map(|l| l.value.origin)
+                        != Some(row.active().value.origin);
+                Some((remaining, materialize))
             })
             .collect::<Vec<_>>();
         if changes.is_empty() {
             return;
         }
         self.prepare_entry_projection();
-        for (row, active) in changes {
+        for (row, materialize) in changes {
             let source = row.object;
+            // A later projected event (such as a day/night change) must
+            // not reconstruct expired layers, even if a mask hid them.
+            let p = self.entry_projection.as_mut().unwrap();
+            let rows = p.temporary_copies.as_mut().unwrap();
+            let index = rows.iter().position(|r| r.object == source).unwrap();
+            if row.layers.is_empty() {
+                rows.remove(index);
+                if rows.is_empty() {
+                    p.temporary_copies = None;
+                }
+            } else {
+                rows[index] = row.clone();
+            }
+            if !materialize {
+                continue;
+            }
+            let active = row.layers.last();
             let object = &mut self
                 .resources
                 .iter_mut()
                 .find(|r| r.id == source.card)
                 .unwrap()
                 .object;
-            let recipe =
-                row.materialize_into(object, active.as_ref(), self.game.merged_permanent(source));
+            let recipe = row.materialize_into(object, active, p.roles.merged_permanent(source));
             let definition = object.card;
             if let Some(rows) = &mut self.copy_recipes {
                 rows.retain(|r| r.object != source);
@@ -60,10 +83,9 @@ impl FundingState<'_> {
             if self.copy_recipes.as_ref().is_some_and(|r| r.is_empty()) {
                 self.copy_recipes = None;
             }
-            let p = self.entry_projection.as_mut().unwrap();
             p.copy_origins.retain(|(r, _)| *r != source);
             p.copy_origins
-                .push((source, active.as_ref().map(|layer| layer.value.origin)));
+                .push((source, active.map(|layer| layer.value.origin)));
             p.copy_origins.sort_by_key(|(r, _)| *r);
             p.static_sources.retain(|&id| id != source.card);
             p.attachment_sources.retain(|&id| id != source.card);
@@ -75,14 +97,12 @@ impl FundingState<'_> {
             p.roles.ability_removal_sources.retain(|r| *r != source);
             p.roles.characteristic_sources.retain(|r| *r != source);
             let time = active
-                .as_ref()
                 .map(|l| l.value.provider_timestamp)
                 .or(row.original_provider_time);
             p.register_at(source, definition, time.unwrap_or(0));
             p.hand_size.forget(source);
-            if let Some(timestamp) = active
-                .as_ref()
-                .map_or(row.original_hand_time, |layer| layer.value.hand_timestamp)
+            if let Some(timestamp) =
+                active.map_or(row.original_hand_time, |layer| layer.value.hand_timestamp)
             {
                 p.hand_size.register_at(source, definition, timestamp);
             }

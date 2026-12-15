@@ -2019,7 +2019,9 @@ impl Game {
                     .as_ref()
                     .and_then(|p| p.masked_recipe.as_deref())
                 {
-                    self.install_entry_copy(event.after, face_down.physical, *recipe);
+                    // The manifest record alone owns the hidden identity.
+                    // Copy metadata remains public even under another component.
+                    self.install_entry_copy(event.after, face_down.cause.definition(), *recipe);
                 }
             }
             if event.moved

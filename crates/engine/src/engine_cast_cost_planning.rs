@@ -1137,6 +1137,7 @@ impl FundingState<'_> {
         // These costs move one simultaneous group. Freeze all source facts
         // before any member or a layer provider leaves that world.
         for object in objects {
+            initial.freeze_projected_entry_copy_model(object.card);
             initial.remember_payment_departure(object.card);
         }
         let mut worlds = vec![(initial, Vec::new())];
@@ -1278,7 +1279,22 @@ impl FundingState<'_> {
         meld_front: Option<Card>,
     ) -> ObjectRef {
         let face_down_physical = self.projected_face_down_physical(before);
-        let merge = self.game.merged_permanent(before);
+        // An intervening event may already have transformed a component.
+        // Take this world's row, leaving the original game untouched.
+        let merge = if self
+            .roles()
+            .and_then(|r| r.merged_permanent(before))
+            .is_some()
+        {
+            self.prepare_entry_projection();
+            self.entry_projection
+                .as_mut()
+                .unwrap()
+                .roles
+                .take_merged_permanent(before)
+        } else {
+            None
+        };
         // A card-only replacement applies beneath a token without changing
         // the token's death or the number of permanent departures.
         let card_zone = if zone == Zone::Graveyard
@@ -1304,7 +1320,7 @@ impl FundingState<'_> {
         } else {
             zone
         };
-        let primary = if merge.is_some_and(|row| !row.anchor().token) {
+        let primary = if merge.as_ref().is_some_and(|row| !row.anchor().token) {
             card_zone
         } else {
             zone
@@ -1325,7 +1341,7 @@ impl FundingState<'_> {
             .capacity("virtual generation exhausted");
         // Departure facts retain the old face. The new object has its
         // physical identity even when the melded permanent was a copy.
-        if let Some(row) = merge {
+        if let Some(row) = &merge {
             object.card = row.anchor().card;
             object.copy_kind = row.original_kind;
         } else if let Some((card, kind)) = physical_copy {
@@ -1375,7 +1391,7 @@ impl FundingState<'_> {
                 .retain(|(source, _)| *source != before);
         }
         live_counters::set(&mut self.named_counters, before, None);
-        self.project_copy_departure(before, after, from);
+        self.project_copy_departure(before, after, from, merge.as_ref());
         if graveyard_arrival {
             let card = &self.resources[index].object;
             if card.is_card() && CharacteristicWorld::kinds(self, after.card) & 1 != 0 {

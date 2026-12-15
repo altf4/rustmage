@@ -2255,6 +2255,14 @@ impl FundingState<'_> {
                         .controlled_non_skeleton_creature_died[m.before.controller.index()] |=
                         !m.before.has_subtype("Skeleton");
                 }
+                if next
+                    .roles()
+                    .and_then(|r| r.merged_permanent(m.before.reference))
+                    .is_some()
+                {
+                    next.project_nonbattlefield_move(m.before.reference, m.destination, None);
+                    continue;
+                }
             }
             let mut entering_meld = m.meld.as_deref().copied();
             if m.destination == Zone::Battlefield
@@ -2292,6 +2300,7 @@ impl FundingState<'_> {
                 next.game
                     .restore_projected_copy_identity(m.before.reference, o);
             }
+            o.resolve_spell_copy(m.before.zone, m.destination);
             o.card = if m.destination == Zone::Battlefield && m.face_down.is_some() {
                 m.before.card
             } else if let Some(physical) = face_down_physical
@@ -2416,7 +2425,7 @@ impl FundingState<'_> {
                     m.destination,
                 );
             }
-            next.project_copy_departure(m.before.reference, source, m.before.zone);
+            next.project_copy_departure(m.before.reference, source, m.before.zone, None);
             if m.destination == Zone::Battlefield
                 && let Some(copy) = &m.copy_preparation
                 && let Some(recipe) = copy
@@ -2425,7 +2434,7 @@ impl FundingState<'_> {
             {
                 let physical_card = m
                     .face_down
-                    .map(|face| face.physical)
+                    .map(|face| face.cause.definition())
                     .or(copy
                         .entering_face
                         .filter(|face| face.front_face() == physical_card.front_face()))
@@ -4127,26 +4136,21 @@ impl FundingState<'_> {
                 .push(row);
             return;
         }
-        let physical = original_recipe.unwrap_or_else(|| CopyRecipe::new(physical_card));
-        let recipe = recipe.with_copy_effect_faces(physical.face_structure());
-        if let Some(rows) = self.copy_recipes.as_mut() {
-            rows.retain(|row| row.object != object);
-        }
-        let recipes = self.copy_recipes.get_or_insert_default();
-        let index = recipes.partition_point(|row| row.object.card < object.card);
-        recipes.insert(index, copies::CopyRow { object, recipe });
         let target = &mut self
             .resources
             .iter_mut()
             .find(|r| r.id == object.card)
             .unwrap()
             .object;
-        target.card = recipe.definition;
-        target.copy_kind = if physical_kind == CopyKind::Token || physical_card.is_token() {
-            CopyKind::Token
-        } else {
-            CopyKind::Physical
-        };
+        let recipe = row
+            .materialize_into(target, Some(row.active()), None)
+            .expect("the chosen entry copy has an active layer");
+        if let Some(rows) = self.copy_recipes.as_mut() {
+            rows.retain(|row| row.object != object);
+        }
+        let recipes = self.copy_recipes.get_or_insert_default();
+        let index = recipes.partition_point(|row| row.object.card < object.card);
+        recipes.insert(index, copies::CopyRow { object, recipe });
         let p = self.entry_projection.as_mut().unwrap();
         p.copy_origins.retain(|(source, _)| *source != object);
         p.copy_origins.push((object, Some(origin)));
