@@ -134,3 +134,12 @@ fn finish_casts(g: &mut Game) {
         act(g, Action::FinishResolutionCasts);
     }
 }
+
+#[path = "iko_cards_c/library.rs"]
+mod library;
+
+fn recover(g: &Game, card: CardId) -> Action {
+    Action::SelectGraveyardReturn {
+        object: g.object_ref(card),
+    }
+}

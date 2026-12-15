@@ -20,6 +20,11 @@ fn brokkos_casts_again_only_by_mutating_from_the_graveyard() {
     assert_eq!(stats(&g, host), (6, 6));
     let sweep = put(&mut g, p, "Day of Judgment", Zone::Hand);
     cast(&mut g, sweep, None);
+    resolve(&mut g);
+    let order = g.observe(p).merge_ordering_choice.unwrap();
+    assert_eq!(order.destination, Zone::Graveyard);
+    let first = *order.components.iter().find(|o| o.card == card).unwrap();
+    branch(&mut g, Action::ChooseMergeOrder { first });
     settle(&mut g);
     for id in [host, card] {
         assert_eq!(g.object_view(id).zone, Zone::Graveyard);
