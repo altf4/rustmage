@@ -51,7 +51,7 @@ pub(super) struct FundingGoal {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl FundingGoal {
-    fn snow_cost(&self) -> u32 {
+    pub(super) fn snow_cost(&self) -> u32 {
         self.source
             .as_ref()
             .map_or(0, |(_, index, _, definition, _, route)| {
@@ -779,9 +779,22 @@ fn mana_requirements_payable<W: CharacteristicWorld + ?Sized>(
     purpose: mana_lots::Purpose,
     pool: [u128; 6],
     lots: &[mana_lots::Lot],
-    required: Mana,
-    generic: u64,
+    adjusted: cast_origins::PaymentRequirements,
+    symbols: (Mana, u32),
 ) -> bool {
+    let cast_origins::PaymentRequirements { required, generic } = adjusted;
+    if let Some(supply) = payment_symbols::Supply::eligible(pool, lots, purpose) {
+        return supply.payable(
+            payment_symbols::Cost::adjusted(
+                symbols.0,
+                adjusted,
+                symbols.1,
+                required[..5] != [0; 5]
+                    && cast_origins::spends_snow_as_any_color(world, player, purpose),
+            ),
+            None,
+        );
+    }
     if required[..5] != [0; 5] && cast_origins::spends_snow_as_any_color(world, player, purpose) {
         let eligible = mana_lots::available_snow(lots, purpose);
         return pool.into_iter().fold(0u128, u128::saturating_add)
@@ -861,6 +874,8 @@ fn visit_funding_payments(
 )]
 fn funding_cost_payments(
     pool: [u128; 6],
+    lots: &[mana_lots::Lot],
+    purpose: mana_lots::Purpose,
     cost: ActivationCost,
     discounts: power_up::ActivationDiscounts,
     increase: u32,
@@ -868,8 +883,9 @@ fn funding_cost_payments(
     reductions: Option<&power_up::ActivationCostReductions>,
     wait_for_sacrifice: bool,
     payment_cost: impl Fn(ManaCost) -> cast_origins::PaymentRequirements,
-    mut emit: impl FnMut([u64; 6], Option<ManaCost>),
+    mut emit: impl FnMut([u64; 6], Option<ManaCost>, Option<payment_symbols::Cost>),
 ) {
+    let supply = payment_symbols::Supply::eligible(pool, lots, purpose);
     let mut seen = std::collections::HashSet::new();
     for base in cost.mana_options() {
         for &reduction in power_up::ActivationCostReductions::options(reductions) {
@@ -879,23 +895,31 @@ fn funding_cost_payments(
                     .flatten()
             {
                 let adjusted = payment_cost(equivalent);
+                let symbols = supply.as_ref().map(|_| {
+                    payment_symbols::Cost::adjusted(equivalent.colored, adjusted, snow, false)
+                });
                 if wait_for_sacrifice && snow == 0 && equivalent == ManaCost::ZERO {
                     continue;
                 }
                 if wait_for_sacrifice
                     || snow != 0
                     || !payable(pool, adjusted.required, adjusted.generic)
+                    || supply
+                        .as_ref()
+                        .zip(symbols)
+                        .is_some_and(|(supply, symbols)| !supply.payable(symbols, None))
                 {
                     // A deferred activation locks its symbols, but spending
                     // permissions are evaluated again in the world that pays.
-                    emit([0; 6], Some(equivalent));
+                    emit([0; 6], Some(equivalent), None);
                     continue;
                 }
                 funding_payments(pool, adjusted.required, adjusted.generic, |payment| {
                     if (cost.alternatives.is_empty() && reductions.is_none())
+                        || symbols.is_some()
                         || seen.insert(payment)
                     {
-                        emit(payment, None);
+                        emit(payment, None, symbols);
                     }
                 });
             }
@@ -909,13 +933,13 @@ fn funding_allocations(
     lots: &[mana_lots::Lot],
     purpose: mana_lots::Purpose,
     payment: [u64; 6],
-    deferred: Option<ManaCost>,
+    costs: (Option<ManaCost>, Option<payment_symbols::Cost>),
     mut emit: impl FnMut(Vec<[u64; 6]>),
 ) {
-    if deferred.is_some() {
+    if costs.0.is_some() {
         emit(Vec::new());
     } else {
-        mana_lots::visit_allocations(game, pool, lots, purpose, payment, emit);
+        mana_lots::visit_cost_allocations(game, pool, lots, purpose, payment, costs.1, emit);
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2883,6 +2907,8 @@ impl<'g> FundingState<'g> {
                         mana_lots::Purpose::Activation(mana_lots::Source::in_world(self, entry.id));
                     funding_cost_payments(
                         mana_lots::available(self.mana, &self.lots, purpose),
+                        &self.lots,
+                        purpose,
                         ActivationCost::ZERO,
                         if increase == 0 {
                             power_up::ActivationDiscounts::default()
@@ -2894,7 +2920,7 @@ impl<'g> FundingState<'g> {
                         None,
                         wait_for_sacrifice,
                         |cost| cast_origins::PaymentRequirements::new(cost.colored, cost.generic),
-                        |payment, deferred| {
+                        |payment, deferred, symbols| {
                             if deferred_only.is_some_and(|only| only != deferred.is_some()) {
                                 return;
                             }
@@ -2904,7 +2930,7 @@ impl<'g> FundingState<'g> {
                                 &self.lots,
                                 purpose,
                                 payment,
-                                deferred,
+                                (deferred, symbols),
                                 |allocation| {
                                     grant.production.visit_at_start_with_fixed_choice(
                                         self,
@@ -2987,6 +3013,8 @@ impl<'g> FundingState<'g> {
                         mana_lots::Purpose::Activation(mana_lots::Source::in_world(self, entry.id));
                     funding_cost_payments(
                         mana_lots::available(self.mana, &self.lots, purpose),
+                        &self.lots,
+                        purpose,
                         ActivationCost::ZERO,
                         if increase == 0 {
                             power_up::ActivationDiscounts::default()
@@ -2998,7 +3026,7 @@ impl<'g> FundingState<'g> {
                         None,
                         false,
                         |cost| cast_origins::PaymentRequirements::new(cost.colored, cost.generic),
-                        |payment, deferred| {
+                        |payment, deferred, symbols| {
                             if deferred_only.is_some_and(|only| only != deferred.is_some()) {
                                 return;
                             }
@@ -3008,7 +3036,7 @@ impl<'g> FundingState<'g> {
                                 &self.lots,
                                 purpose,
                                 payment,
-                                deferred,
+                                (deferred, symbols),
                                 |allocation| {
                                     moves.push(FundingMove {
                                         resource,
@@ -3281,6 +3309,8 @@ impl<'g> FundingState<'g> {
                             .map(|quality| quality.with_definition(definition));
                         funding_cost_payments(
                             pool,
+                            &self.lots,
+                            purpose,
                             ability.cost,
                             self.activation_generic_discount_for_actor(
                                 goal.actor, entry.id, definition, index,
@@ -3299,7 +3329,7 @@ impl<'g> FundingState<'g> {
                                     cost,
                                 )
                             },
-                            |payment, deferred| {
+                            |payment, deferred, symbols| {
                                 if deferred_only.is_some_and(|only| only != deferred.is_some()) {
                                     return;
                                 }
@@ -3309,7 +3339,7 @@ impl<'g> FundingState<'g> {
                                     &self.lots,
                                     purpose,
                                     payment,
-                                    deferred,
+                                    (deferred, symbols),
                                     |allocation| {
                                         recipe.visit_at_start_with_fixed_choice(
                                             self,
@@ -5701,12 +5731,22 @@ impl<'g> FundingState<'g> {
     ) -> bool {
         let purpose = self.live_mana_purpose();
         let adjusted = cast_origins::payment_goal(self, goal, purpose);
-        visit_funding_payments(
-            mana_lots::available(self.mana, &self.lots, purpose),
-            adjusted.required,
-            adjusted.generic,
-            emit,
-        )
+        let pool = mana_lots::available(self.mana, &self.lots, purpose);
+        let supply = payment_symbols::Supply::eligible(pool, &self.lots, purpose);
+        let mut emit = emit;
+        visit_funding_payments(pool, adjusted.required, adjusted.generic, |payment| {
+            supply.as_ref().is_none_or(|held| {
+                held.accepts(
+                    payment_symbols::Cost::adjusted(
+                        goal.required,
+                        adjusted,
+                        goal.snow_cost(),
+                        false,
+                    ),
+                    payment,
+                )
+            }) && emit(payment)
+        })
     }
 
     pub(super) fn live_mana_purpose(&self) -> mana_lots::Purpose {
@@ -5821,8 +5861,8 @@ impl<'g> FundingState<'g> {
                 purpose,
                 pool,
                 &self.lots,
-                adjusted.required,
-                adjusted.generic,
+                adjusted,
+                (goal.required, goal.snow_cost()),
             )
         }) && evidence.is_none_or(|n| self.evidence_value() >= u128::from(n))
             && snow_payable(
@@ -6029,12 +6069,20 @@ impl<'g> FundingState<'g> {
                 if found {
                     return;
                 }
-                mana_lots::visit_allocations(
+                mana_lots::visit_cost_allocations(
                     world.game,
                     world.mana,
                     &world.lots,
                     purpose,
                     payment,
+                    payment_symbols::restricted(&world.lots).then(|| {
+                        payment_symbols::Cost::adjusted(
+                            goal.required,
+                            adjusted,
+                            goal.snow_cost(),
+                            false,
+                        )
+                    }),
                     |allocation| {
                         if found {
                             return;
@@ -6431,8 +6479,8 @@ impl Game {
             purpose,
             pool.map(u128::from),
             self.mana_lots(goal.actor),
-            adjusted.required,
-            adjusted.generic,
+            adjusted,
+            (goal.required, goal.snow_cost()),
         ) && snow_payable(
             pool.map(u128::from),
             adjusted.required,
@@ -7597,7 +7645,14 @@ impl Game {
             Pending::AttackPayment { .. } | Pending::BlockPayment { .. }
         ) {
             let request = self.state.combat_payment.as_ref()?;
-            let available = self.available_mana(request.player, mana_lots::Purpose::Other);
+            let mut available = self.available_mana(request.player, mana_lots::Purpose::Other);
+            for lot in self.mana_lots(request.player) {
+                if lot.quality.restriction == ManaRestrictionView::Nongeneric {
+                    for (amount, held) in available.iter_mut().zip(lot.amounts) {
+                        *amount -= u32::try_from(held).expect("subset of concrete mana pool");
+                    }
+                }
+            }
             return (self.enlist_payable_in(self, request.player)
                 && payable(
                     available.map(u128::from),
@@ -7611,6 +7666,7 @@ impl Game {
                 additional_generic: 0,
                 snow: None,
                 snow_as_any_color: None,
+                nongeneric: None,
             });
         }
         if !matches!(
@@ -7641,13 +7697,17 @@ impl Game {
         }
         let purpose = self.purpose_for_item(&a.item);
         let pool = self.available_mana(a.item.controller, purpose);
-        let snow = self.funding_goal(a).snow_cost();
+        let goal = self.funding_goal(a);
+        let snow = goal.snow_cost();
+        let symbols = a
+            .convoke
+            .as_ref()
+            .map_or(goal.required, |f| f.remaining.colored);
         let adjusted = if let Some(frame) = &a.convoke {
-            if matches!(a.item.kind, StackKind::ActivatedAbility { .. }) {
-                let goal = self.funding_goal(a);
-                if !goal.activation_life_payable(self) || !goal.source_sacrifice_payable(self) {
-                    return None;
-                }
+            if matches!(a.item.kind, StackKind::ActivatedAbility { .. })
+                && (!goal.activation_life_payable(self) || !goal.source_sacrifice_payable(self))
+            {
+                return None;
             }
             if !self.tap_contributors_valid(a) {
                 return None;
@@ -7667,7 +7727,6 @@ impl Game {
                 frame.remaining.generic,
             )
         } else {
-            let goal = self.funding_goal(a);
             let mut state = FundingState::from_game(self, &goal);
             state.mark_mana_clause_paid();
             if !goal.activation_life_payable(&state)
@@ -7694,16 +7753,20 @@ impl Game {
         };
         let lots = self.mana_lots(a.item.controller);
         let cast_origins::PaymentRequirements { required, generic } = adjusted;
-        (mana_requirements_payable(
+        if !mana_requirements_payable(
             self,
             a.item.controller,
             purpose,
             pool.map(u128::from),
             lots,
-            required,
-            generic,
-        ) && snow_payable(pool.map(u128::from), required, generic, snow, lots, purpose))
-        .then(|| ManaPaymentDomain {
+            adjusted,
+            (symbols, snow),
+        ) || !snow_payable(pool.map(u128::from), required, generic, snow, lots, purpose)
+        {
+            return None;
+        }
+        let mut domain = ManaPaymentDomain {
+            nongeneric: None,
             available: pool,
             required,
             generic: generic.min(u64::from(u32::MAX)) as u32,
@@ -7719,7 +7782,12 @@ impl Game {
                 mana_lots::available_snow(lots, purpose)
                     .map(|amount| u32::try_from(amount).expect("subset of concrete mana pool"))
             }),
-        })
+        };
+        if let Some(supply) = payment_symbols::Supply::eligible(pool.map(u128::from), lots, purpose)
+        {
+            supply.constrain(&mut domain, symbols);
+        }
+        Some(domain)
     }
     pub(super) fn additional_life_route_fundable(&self, announcement: &Announcement) -> bool {
         let mut proposal = announcement.clone();
@@ -8587,6 +8655,7 @@ impl Game {
                 .mana_payment_domain()
                 .filter(|domain| domain.snow.is_some() || domain.snow_as_any_color.is_some());
             if let Some(domain) = snow_domain
+                && !payment_symbols::restricted(self.mana_lots(actor))
                 && let Some(a) = self
                     .state
                     .announcing
@@ -8998,8 +9067,8 @@ impl FundingState<'_> {
             purpose,
             mana_lots::available(self.mana, &self.lots, purpose),
             &self.lots,
-            adjusted.required,
-            adjusted.generic,
+            adjusted,
+            (goal.required, goal.snow_cost()),
         ) && goal.activation_life_payable(self)
             && self.counter_payment_possible(goal, requirement, selected)
         {
@@ -9171,12 +9240,9 @@ impl Game {
         };
         let state = FundingState::from_game(self, &goal);
         if self.enlist_payable_in(self, payment.player)
-            && visit_funding_payments(
-                mana_lots::available(state.mana, &state.lots, state.live_mana_purpose()),
-                goal.required,
-                u64::from(goal.generic),
-                |mana| emit(payment.payment_action(concrete_payment(mana))),
-            )
+            && state.visit_available_payments(&goal, |mana| {
+                emit(payment.payment_action(concrete_payment(mana)))
+            })
         {
             return true;
         }

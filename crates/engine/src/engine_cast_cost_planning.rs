@@ -2073,10 +2073,16 @@ impl FundingState<'_> {
         if rest.is_empty() {
             return true;
         }
-        let adjusted =
-            cast_origins::payment_requirements(self, c.actor, purpose, cost.colored, cost.generic);
-        if payable(pool, adjusted.required, adjusted.generic)
-            && self.complete_cost_rows(later, rest)
+        if convoke::payable_in(
+            self,
+            c.actor,
+            purpose,
+            pool,
+            &self.lots,
+            cost.colored,
+            cost.generic,
+            &[0; 32],
+        ) && self.complete_cost_rows(later, rest)
         {
             return true;
         }

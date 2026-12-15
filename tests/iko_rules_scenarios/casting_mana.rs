@@ -304,3 +304,259 @@ fn a_colored_spell_only_lot_excludes_activations_colorless_spells_and_printed_x(
     pay(&mut game);
     assert_eq!(game.state.players[p.index()].mana, TWO_COLORLESS);
 }
+
+const WUBRG: Mana = [1, 1, 1, 1, 1, 0];
+const UG: Mana = [0, 1, 0, 0, 1, 0];
+const GG: Mana = [0, 0, 0, 0, 2, 0];
+const PRODUCER: CardRules = CardRules {
+    effect: Effect::Creature(5, 5),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        program: &[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::Fixed(WUBRG),
+            quality: &ManaQuality {
+                restriction: ManaRestriction::Nongeneric,
+                spell_bonus: ManaSpellBonus::None,
+                retention: ManaRetention::Step,
+            },
+        })],
+        ..MIXED_TAP
+    }],
+    ..CardRules::EMPTY
+};
+
+fn cast_payment(card: CardId, payment: Mana) -> Action {
+    Action::Cast {
+        card,
+        target: None,
+        payment,
+    }
+}
+
+#[test]
+fn five_color_tap_cannot_pay_generic_even_after_departure_or_with_another_restricted_copy() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &PRODUCER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = [0; 6];
+    let producer = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let bear = spawn(&mut game, p, Card::GrizzlyBears, Zone::Hand);
+    let artifact = put(&mut game, p, "Barkform Harvester", Zone::Hand);
+    let elf = spawn(&mut game, p, Card::LlanowarElves, Zone::Hand);
+    let hydra = put(&mut game, p, "Wildwood Scourge", Zone::Hand);
+    for card in [bear, artifact] {
+        reject(&mut game, Action::AnnounceCast { card });
+    }
+    let mut guided = game.clone();
+    act(&mut guided, Action::AnnounceCast { card: elf });
+    owned(&mut guided, direct_mana(producer, 0, WUBRG));
+    pay(&mut guided);
+    assert_eq!(guided.state.players[p.index()].mana, [1, 1, 1, 1, 0, 0]);
+    let mut x = game.clone();
+    act(&mut x, Action::AnnounceCast { card: hydra });
+    reject(&mut x, Action::ChooseX { value: 1 });
+    owned(&mut game, direct_mana(producer, 0, WUBRG));
+    game.move_object(producer, Zone::Graveyard);
+    assert_eq!(game.state.players[p.index()].mana, WUBRG);
+    assert_eq!(
+        game.observe(p).mana_lots[0].restriction,
+        ManaRestrictionView::Nongeneric
+    );
+    reject(&mut game, cast_payment(bear, UG));
+    reject(&mut game, Action::AnnounceCast { card: bear });
+    let second = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    act(&mut game, announce_mana(second, 0, WUBRG));
+    pay(&mut game);
+    reject(&mut game, cast_payment(bear, GG));
+    reject(&mut game, Action::AnnounceCast { card: bear });
+    game.state.players[p.index()].mana[4] += 1;
+    let mut direct = game.clone();
+    reject(&mut direct, cast_payment(bear, UG));
+    owned(&mut direct, cast_payment(bear, GG));
+    assert_eq!(direct.state.players[p.index()].mana, [2, 2, 2, 2, 1, 0]);
+    act(&mut game, Action::AnnounceCast { card: bear });
+    let domain = game.mana_payment_domain().unwrap();
+    assert_eq!(domain.available, GG);
+    assert!(domain.contains(GG) && !domain.contains(UG));
+    reject(&mut game, Action::PayCosts { payment: UG });
+    owned(&mut game, Action::PayCosts { payment: GG });
+    assert_eq!(game.state.players[p.index()].mana, [2, 2, 2, 2, 1, 0]);
+    for branch in [&mut game, &mut direct] {
+        let restricted_green = branch
+            .mana_lots(p)
+            .iter()
+            .map(|lot| lot.amounts[4])
+            .sum::<u128>();
+        assert_eq!(restricted_green, 1);
+        settle(branch);
+        assert!(branch.on_battlefield(bear));
+    }
+}
+
+#[test]
+fn debiting_the_same_color_can_preserve_either_the_restricted_or_the_ordinary_unit() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &PRODUCER)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = GREEN;
+    let producer = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    act(&mut game, direct_mana(producer, 0, WUBRG));
+    let elf = spawn(&mut game, p, Card::LlanowarElves, Zone::Hand);
+    owned(&mut game, cast_payment(elf, GREEN));
+    let range = game.mana_lot_spend_range().unwrap();
+    assert_eq!((range.color, range.minimum, range.maximum), (4, 0, 1));
+    reject(&mut game, Action::ChooseManaLotSpend { amount: 2 });
+    for amount in [0, 1] {
+        let mut branch = game.clone();
+        owned(&mut branch, Action::ChooseManaLotSpend { amount });
+        assert_eq!(branch.state.players[p.index()].mana, WUBRG);
+        assert_eq!(branch.mana_lots(p)[0].amounts[4], u128::from(1 - amount));
+    }
+}
+
+const CONVERTER: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    activated: &[
+        ActivatedAbility {
+            cost: ActivationCost {
+                tap: true,
+                mana_component: true,
+                colored: BLUE,
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::AddMana(ManaProduction::Fixed(COLORLESS))],
+            ..MIXED_TAP
+        },
+        ActivatedAbility {
+            cost: ActivationCost {
+                tap: true,
+                mana_component: true,
+                generic: 1,
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::AddMana(ManaProduction::Fixed(COLORLESS))],
+            ..MIXED_TAP
+        },
+    ],
+    ..CardRules::EMPTY
+};
+#[test]
+fn only_the_colored_converter_cost_can_fund_a_generic_shortfall_in_the_parent() {
+    let _scope = fixture_rules::activate(&[
+        (Card::HillGiant, &PRODUCER),
+        (Card::GoblinPiker, &CONVERTER),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = [0; 6];
+    let producer = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let converter = spawn(&mut game, p, Card::GoblinPiker, Zone::Battlefield);
+    let bear = spawn(&mut game, p, Card::GrizzlyBears, Zone::Hand);
+    let convert = |ability| Action::ActivateMana {
+        card: converter,
+        ability,
+        counter_payment: Counters::default(),
+        production: COLORLESS,
+        payment: BLUE,
+    };
+    let mut direct = game.clone();
+    act(&mut direct, direct_mana(producer, 0, WUBRG));
+    reject(&mut direct, convert(1));
+    reject(&mut direct, announce_mana(converter, 1, COLORLESS));
+    act(&mut direct, convert(0));
+    assert_eq!(direct.state.players[p.index()].mana, [1, 0, 1, 1, 1, 1]);
+    act(&mut game, Action::AnnounceCast { card: bear });
+    act(&mut game, direct_mana(producer, 0, WUBRG));
+    reject(&mut game, convert(1));
+    owned(&mut game, convert(0));
+    pay(&mut game);
+    assert_eq!(game.state.players[p.index()].mana, [1, 0, 1, 1, 0, 0]);
+    settle(&mut game);
+    assert!(game.on_battlefield(bear));
+}
+
+const FLEXIBLE: CardRules = CardRules {
+    effect: Effect::Creature(2, 1),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SpendManaAsAnyColor],
+    }],
+    ..CardRules::EMPTY
+};
+#[test]
+fn a_spend_as_any_permission_changes_the_color_match_and_preserves_the_generic_limit() {
+    let _scope =
+        fixture_rules::activate(&[(Card::HillGiant, &PRODUCER), (Card::GoblinPiker, &FLEXIBLE)]);
+    let p = Player::P1;
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = [0; 6];
+    spawn(&mut game, p, Card::GoblinPiker, Zone::Battlefield);
+    let producer = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let spell = spawn(&mut game, p, Card::Divination, Zone::Hand);
+    act(&mut game, direct_mana(producer, 0, WUBRG));
+    reject(&mut game, Action::AnnounceCast { card: spell });
+    game.state.players[p.index()].mana[5] = 2;
+    let bad = [1, 1, 0, 0, 0, 1];
+    let good = [0, 0, 0, 1, 0, 2];
+    let mut direct = game.clone();
+    reject(&mut direct, cast_payment(spell, bad));
+    owned(&mut direct, cast_payment(spell, good));
+    act(&mut game, Action::AnnounceCast { card: spell });
+    let domain = game.mana_payment_domain().unwrap();
+    assert_eq!(domain.nongeneric.unwrap().symbols, BLUE);
+    assert!(!domain.contains(bad) && domain.contains(good));
+    assert_eq!(
+        game.legal_actions()
+            .iter()
+            .filter(|a| matches!(a, Action::PayCosts { .. }))
+            .count(),
+        5
+    );
+    reject(&mut game, Action::PayCosts { payment: bad });
+    owned(&mut game, Action::PayCosts { payment: good });
+    for branch in [&mut direct, &mut game] {
+        assert_eq!(branch.state.players[p.index()].mana, [1, 1, 1, 0, 1, 0]);
+        settle(branch);
+        assert_eq!(branch.state.players[p.index()].cards_drawn_this_turn, 2);
+    }
+}
+
+#[test]
+fn a_snow_producer_can_pay_snow_symbols_but_cannot_pay_generic_mana() {
+    use rustmage_core::cards::authored::CardExtras;
+    const SNOW_PRODUCER: CardRules = CardRules {
+        extras: &CardExtras {
+            snow: true,
+            ..CardExtras::EMPTY
+        },
+        ..PRODUCER
+    };
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &SNOW_PRODUCER)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    game.state.players[p.index()].mana = [0; 6];
+    let producer = spawn(&mut game, p, Card::HillGiant, Zone::Battlefield);
+    let troll = put(&mut game, p, "Icehide Troll", Zone::Battlefield);
+    let bear = spawn(&mut game, p, Card::GrizzlyBears, Zone::Hand);
+    act(&mut game, direct_mana(producer, 0, WUBRG));
+    reject(&mut game, Action::AnnounceCast { card: bear });
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: troll,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    let domain = game.mana_payment_domain().unwrap();
+    assert!(domain.contains(UG));
+    assert_eq!(domain.snow.unwrap().required, 2);
+    owned(&mut game, Action::PayCosts { payment: UG });
+    settle(&mut game);
+    assert!(game.object_view(troll).tapped);
+    assert_eq!(game.state.players[p.index()].mana, [1, 0, 1, 1, 0, 0]);
+}

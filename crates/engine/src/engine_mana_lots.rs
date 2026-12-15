@@ -16,6 +16,7 @@ use crate::cards::{
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
 pub enum ManaRestrictionView {
+    Nongeneric,
     SpellManaValueAtLeast(u64),
     SpellManaValueAtLeastOrX(u64),
     CreatureSpellManaValueAtLeastOrX(u64),
@@ -225,6 +226,7 @@ impl Quality {
     ) -> Self {
         Self {
             restriction: match quality.restriction {
+                ManaRestriction::Nongeneric => ManaRestrictionView::Nongeneric,
                 ManaRestriction::ColoredSpellWithoutX => ManaRestrictionView::ColoredSpellWithoutX,
                 ManaRestriction::SpellColorCount(count) => {
                     ManaRestrictionView::SpellColorCount(count)
@@ -392,6 +394,8 @@ impl Quality {
             return false;
         }
         match self.restriction {
+            // Eligibility by purpose precedes the check of individual cost symbols.
+            ManaRestrictionView::Nongeneric => true,
             ManaRestrictionView::ColoredSpellWithoutX => {
                 matches!(purpose, Purpose::Spell(facts)
                     if facts.card.colors() != 0 && facts.card.x_symbols() == 0)
@@ -2193,7 +2197,22 @@ impl Game {
         let Some(actor) = self.semantic_actor() else {
             return false;
         };
-        let (payment, purpose) = match action {
+        let (payment, purpose) = match self.action_payment(actor, action) {
+            Ok(Some(data)) => data,
+            Ok(None) => return true,
+            Err(_) => return false,
+        };
+        let pool = self.available_mana(actor, purpose);
+        payment.iter().zip(pool).all(|(paid, held)| *paid <= held)
+            && self.payment_symbols_allow(actor, action, purpose, payment, pool)
+    }
+
+    pub(super) fn action_payment(
+        &self,
+        actor: Player,
+        action: &Action,
+    ) -> Result<Option<(Mana, Purpose)>, Error> {
+        Ok(Some(match action {
             Action::Cast { card, payment, .. } | Action::BeginCast { card, payment } => (
                 *payment,
                 self.spell_mana_purpose_for_card(actor, *card, self.effective_spell_card(*card)),
@@ -2229,7 +2248,7 @@ impl Game {
                 ..
             } => {
                 let Some(ability) = inherited_activations::descriptor(self, *source, *slot) else {
-                    return false;
+                    return Err(Error::IllegalAction);
                 };
                 (
                     *payment,
@@ -2242,7 +2261,7 @@ impl Game {
             }
             Action::PayCosts { payment } => {
                 let Some(a) = &self.state.announcing else {
-                    return false;
+                    return Err(Error::IllegalAction);
                 };
                 (*payment, self.purpose_for_item(&a.item))
             }
@@ -2257,10 +2276,8 @@ impl Game {
             | Action::PayResolutionMana { payment }
             | Action::PayAttackCost { payment }
             | Action::PayBlockCost { payment } => (*payment, Purpose::Other),
-            _ => return true,
-        };
-        let pool = self.available_mana(actor, purpose);
-        payment.iter().zip(pool).all(|(paid, held)| *paid <= held)
+            _ => return Ok(None),
+        }))
     }
 }
 
@@ -2341,6 +2358,19 @@ pub(super) fn visit_allocations(
     lots: &[Lot],
     purpose: Purpose,
     payment: [u64; 6],
+    emit: impl FnMut(Vec<[u64; 6]>),
+) {
+    visit_cost_allocations(game, pool, lots, purpose, payment, None, emit);
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn visit_cost_allocations(
+    game: &Game,
+    pool: [u128; 6],
+    lots: &[Lot],
+    purpose: Purpose,
+    payment: [u64; 6],
+    cost: Option<payment_symbols::Cost>,
     mut emit: impl FnMut(Vec<[u64; 6]>),
 ) {
     if lots.is_empty() {
@@ -2389,7 +2419,26 @@ pub(super) fn visit_allocations(
     }
     let (groups, group_by_lot) =
         group_lots(lots, game.distinguishes_creature_mana(lots), |_| false);
-    let grouped: Vec<_> = groups.into_iter().map(|group| group.lot).collect();
+    let mut grouped: Vec<_> = groups.into_iter().map(|group| group.lot).collect();
+    let fungible = payable_ordinary(pool, &grouped, purpose);
+    if let Some(cost) = cost {
+        for lot in &mut grouped {
+            cost.cap_lot(lot);
+        }
+        let mut remaining = payment.map(u128::from);
+        for lot in grouped.iter().filter(|lot| lot.quality.eligible(purpose)) {
+            for (left, held) in remaining.iter_mut().zip(lot.amounts) {
+                *left = left.saturating_sub(held);
+            }
+        }
+        if remaining
+            .into_iter()
+            .zip(fungible)
+            .any(|(left, held)| left > held)
+        {
+            return;
+        }
+    }
     let unattributed = payable_ordinary(pool, lots, purpose);
     let mut lift = |grouped_spend: Vec<[u64; 6]>| {
         let mut remaining = payment.map(u128::from);
@@ -2406,16 +2455,16 @@ pub(super) fn visit_allocations(
         for (left, ordinary) in remaining.iter_mut().zip(unattributed) {
             *left = left.saturating_sub(ordinary);
         }
-        emit(lift_spending_allocation(
-            lots,
-            &group_by_lot,
-            spent,
-            remaining,
-        ));
+        let allocation = lift_spending_allocation(lots, &group_by_lot, spent, remaining);
+        if cost.is_none_or(|cost| {
+            payment_symbols::Supply::allocated(payment, lots, &allocation).accepts(cost, payment)
+        }) {
+            emit(allocation);
+        }
     };
     walk(
         &grouped,
-        payable_ordinary(pool, &grouped, purpose),
+        fungible,
         purpose,
         &mut payment.map(u128::from),
         &mut vec![[0; 6]; grouped.len()],

@@ -4073,12 +4073,20 @@ impl<'g> FundingState<'g> {
                     found = finish(external);
                 }
             };
-            mana_lots::visit_allocations(
+            mana_lots::visit_cost_allocations(
                 self.game,
                 self.mana,
                 &self.lots,
                 purpose,
                 payment,
+                payment_symbols::restricted(&self.lots).then(|| {
+                    payment_symbols::Cost::adjusted(
+                        goal.required,
+                        adjusted,
+                        goal.snow_cost(),
+                        false,
+                    )
+                }),
                 visit_allocation,
             );
         });

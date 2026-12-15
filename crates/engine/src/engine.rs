@@ -172,10 +172,14 @@ pub use zone_replacements::{
 #[doc(hidden)]
 #[path = "engine_mana_lots.rs"]
 pub mod mana_lots;
+#[doc(hidden)]
+#[path = "engine_mana_symbols.rs"]
+pub mod payment_symbols;
 pub use mana_lots::{
     ManaCopySource, ManaLotSpendRange, ManaLotView, ManaRestrictionView, ManaSourcePayment,
     ManaSpellBonusView,
 };
+pub use payment_symbols::NongenericPaymentConstraint;
 #[doc(hidden)]
 #[path = "engine_card_copies.rs"]
 pub mod card_copies;
@@ -6525,6 +6529,7 @@ impl Game {
             self.capture_cast_mana_action(actor, &action);
             self.clear_zone_reveals();
             self.prepare_mana_allocations(&action);
+            self.prepare_symbol_allocations(actor, &action);
             self.prepare_library_visibility(&action);
             self.apply_legal(actor, action);
             // Resolution is atomic with respect to SBAs and priority, even when

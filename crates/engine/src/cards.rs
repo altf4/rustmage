@@ -1385,6 +1385,8 @@ pub struct ChosenModifier {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ManaRestriction {
+    /// Only the nongeneric portion of any mana payment, including special actions.
+    Nongeneric,
     SpellManaValueAtLeast(u64),
     /// Only spells whose selected face has the specified number of colors.
     SpellColorCount(ColorCount),
