@@ -2881,7 +2881,10 @@ impl Game {
         // A triggered ability has no such declaration; an absent X is zero.
         if item.kind == StackKind::Spell
             && item.x.is_none()
-            && mode.targets.has_chosen_x_mana_value()
+            && (mode.targets.has_chosen_x_mana_value()
+                || item
+                    .source
+                    .is_some_and(|s| self.parity_depends_on_x(s.card)))
         {
             let source = item.source.expect("modal spell source");
             return self.cast_definition_targets_available(
@@ -4840,7 +4843,8 @@ impl Game {
                 && (matches!(item.kind, StackKind::ActivatedAbility { ability } if source.card.activation(ability).declares_target_value_x())
                     || item.kind == StackKind::Spell
                         && source.card.x_symbols() != 0
-                        && plan.has_chosen_x_mana_value())
+                        && (plan.has_chosen_x_mana_value()
+                            || self.parity_depends_on_x(source.card)))
                 || self.item_targets_available(&item, plan)
                 || source.card.gift().is_some_and(|gift| {
                     self.item_targets_available(&item, gift.promised_targets)

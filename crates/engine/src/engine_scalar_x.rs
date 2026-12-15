@@ -180,6 +180,26 @@ impl Game {
         });
         self.scalar_x_intervals_with_announcement(actor, id, card, current)
     }
+    // Before announcing X, even an otherwise fixed target plan may have no
+    // legal subjects at X = 0. Availability is decided by the funded domain.
+    pub(super) fn parity_depends_on_x(&self, card: Card) -> bool {
+        card.x_symbols() % 2 == 1
+            && self.state.entry_values.as_ref().is_some_and(|choices| {
+                choices.iter().any(|row| {
+                    matches!(row.value, EntryChoiceValue::ManaValueParity(_))
+                        && self.object_ref(row.object.card) == row.object
+                        && self.on_battlefield(row.object.card)
+                        && self
+                            .keywords(row.object.card)
+                            .intersects(Keywords::PROTECTION_EVEN.union(Keywords::PROTECTION_ODD))
+                })
+            })
+            && matches!(
+                card.effect(),
+                Effect::Spell(..) | Effect::Aura(..) | Effect::Modal(_)
+            )
+    }
+
     pub(super) fn scalar_x_intervals_with_announcement(
         &self,
         actor: Player,
@@ -333,21 +353,7 @@ impl Game {
         }
         // Parity can alternate at every X. Search each progression separately
         // without enumerating X, and only when a parity choice is present.
-        let parity = symbols % 2 == 1
-            && self.state.entry_values.as_ref().is_some_and(|choices| {
-                choices.iter().any(|row| {
-                    matches!(row.value, EntryChoiceValue::ManaValueParity(_))
-                        && self.object_ref(row.object.card) == row.object
-                        && self.on_battlefield(row.object.card)
-                        && self
-                            .keywords(row.object.card)
-                            .intersects(Keywords::PROTECTION_EVEN.union(Keywords::PROTECTION_ODD))
-                })
-            })
-            && matches!(
-                card.effect(),
-                Effect::Spell(..) | Effect::Aura(..) | Effect::Modal(_)
-            );
+        let parity = self.parity_depends_on_x(card);
         let modes = match card.effect() {
             Effect::Modal(modes) if current.is_none_or(|a| a.item.mode.is_none()) => Some(modes),
             _ => None,
