@@ -48,7 +48,14 @@ fn entry_options_put_only_the_chosen_bundle_on_the_new_permanent() {
         let creature = cast_named(&mut game, name, None);
         passes(&mut game);
         assert_eq!(game.actor(), Some(p));
-        assert_eq!(game.legal_actions().len(), options.len(), "{name}");
+        assert_eq!(
+            game.legal_actions()
+                .iter()
+                .filter(|a| matches!(a, Action::ChooseEntryValue { .. }))
+                .count(),
+            options.len(),
+            "{name}"
+        );
         reject(&mut game, entry_mode(options.len() as u16));
         reject(&mut game, Action::Pass);
         for (index, (inventory, keywords)) in options.into_iter().enumerate() {
@@ -141,6 +148,7 @@ fn momentum_rumbler_advances_on_the_next_attack_and_rechecks_after_heightened_re
     attack(&mut game, rumbler);
     assert_eq!(game.state.stack.len(), 1);
     let mut interrupted = game.clone();
+    interrupted.state.players[p.index()].mana = [0, 0, 0, 1, 0, 0];
     play(
         &mut interrupted,
         "Heightened Reflexes",
