@@ -1,4 +1,5 @@
 use rustmage as _;
+use rustmage_core::cards::EntryChoiceValue;
 use rustmage_core::engine::*;
 use support::*;
 
