@@ -78,7 +78,15 @@ fn announce_mutation(game: &mut Game, card: CardId, host: CardId, cost: ManaCost
     }
     pay(game);
     assert_eq!(
-        game.state.stack.last().unwrap().cast.unwrap().method,
+        game.state
+            .stack
+            .iter()
+            .find(|item| item.kind == StackKind::Spell
+                && item.source.is_some_and(|source| source.id == card))
+            .unwrap()
+            .cast
+            .unwrap()
+            .method,
         CastMethod::Mutate
     );
 }
@@ -661,5 +669,168 @@ fn merged_characteristics_obey_the_relative_timestamp_of_copy_effects() {
         );
         assert!(g.keywords(host).contains(Keywords::FLYING));
         assert_eq!(g.object_ref(host), original);
+    }
+}
+
+const COPY_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(
+        rustmage_core::cards::authored::one(TargetRule::Spell),
+        &[Instruction::CopyTargetSpell {
+            group: 0,
+            retarget: false,
+            exceptions: CopyExceptions::NONE,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const CARD_REPLACEMENT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    extras: &CardExtras {
+        zone_replacement: Some(ZoneReplacementRule::ExileOpponentGraveyardCards),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn copying_a_mutating_spell_produces_a_token_component_not_an_entry() {
+    use rustmage_core::engine::ability_world::CharacteristicWorld;
+    use rustmage_core::engine::funding::{FundingGoal, FundingState};
+    let lantern = Card::from_name("Soul-Guide Lantern").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &GROUND),
+        (Card::Shock, &COPY_SPELL),
+        (lantern, &CARD_REPLACEMENT),
+    ]);
+    let p = Player::P0;
+    let (mut root, host, spell) = seed(p);
+    announce_mutation(&mut root, spell, host, GREEN);
+    let copy = spawn(&mut root, p, Card::Shock, Zone::Hand);
+    cast(&mut root, copy, Some(Target::Spell(spell)));
+    passes(&mut root);
+    let copied = root.state.stack.last().unwrap();
+    assert!(copied.is_copy);
+    assert_eq!(copied.cast.unwrap().method, CastMethod::Mutate);
+    let token = copied.source.unwrap().object.card;
+    passes(&mut root);
+    super::choices_common::branch(&mut root, Action::ChooseMutationPlacement { on_top: true });
+    assert!(root.object_view(host).is_token());
+    assert_eq!(root.mutation_count(root.object_ref(host)), 1);
+    passes(&mut root);
+    for token_top in [true, false] {
+        let mut g = root.clone();
+        act(
+            &mut g,
+            Action::ChooseMutationPlacement { on_top: !token_top },
+        );
+        assert_eq!(g.object_view(host).is_token(), token_top);
+        assert_eq!(g.mutation_count(g.object_ref(host)), 2);
+        assert_eq!(
+            g.observe(p).merged_permanents[0]
+                .components
+                .iter()
+                .filter(|p| p.token)
+                .count(),
+            1
+        );
+        spawn(&mut g, p.other(), lantern, Zone::Battlefield);
+        // A replacement limited to cards never suppresses a token death, but
+        // the actual cards follow it even beneath a token component (731.3e).
+        let goal = FundingGoal {
+            actor: p,
+            required: [0; 6],
+            generic: 0,
+            reserve: None,
+            source: None,
+        };
+        let world = FundingState::from_game(&g, &goal);
+        assert!(
+            world.cost_departures(&[g.object_ref(host)], Zone::Graveyard, &mut |next| {
+                assert_eq!(next.object(host).zone, Zone::Exile);
+                assert_eq!(next.object(spell).zone, Zone::Exile);
+                assert_eq!(next.creatures_died(), u64::from(token_top));
+                true
+            })
+        );
+        let destroy = put(&mut g, p, "Murder", Zone::Hand);
+        cast(&mut g, destroy, Some(Target::Card(host)));
+        passes(&mut g);
+        order_departure(&mut g, p, Zone::Exile, &[host, spell]);
+        settle(&mut g);
+        for id in [host, spell] {
+            assert_eq!(g.object_view(id).zone, Zone::Exile);
+        }
+        assert_eq!(g.object_view(token).zone, Zone::Outside);
+        assert!(g.state.free_tokens.contains(&token));
+        assert_eq!(g.state.nontoken_creatures_died_this_turn, 0);
+        assert_eq!(g.creatures_died(), u64::from(token_top));
+    }
+}
+
+const REDUCE: SpellReduction = SpellReduction {
+    source_only: false,
+    filter: CastFilter::CreatureWithKeyword(Keywords::MUTATE),
+    amount: SpellReductionAmount::Fixed(1),
+    turn: CostTurn::Any,
+    guard: StepGuard::Always,
+};
+const WATCH_MUTATE: CardRules = CardRules {
+    effect: Effect::Creature(1, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCE)],
+    }],
+    extras: &CardExtras {
+        cost_reductions: &[REDUCE],
+        ..CardExtras::EMPTY
+    },
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SpellCast {
+                relation: CastRelation::You,
+                filter: CastFilter::CreatureWithKeyword(Keywords::MUTATE),
+                ordinal: None,
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::ControlledCreatureMutates,
+            targets: TargetPlan::NONE,
+            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+#[test]
+fn casting_with_the_keyword_is_not_the_same_event_as_successfully_merging() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &GROUND),
+        (Card::HillGiant, &WATCH_MUTATE),
+    ]);
+    let p = Player::P0;
+    for alternative in [false, true] {
+        let (mut g, host, card) = seed(p);
+        let other = put(&mut g, p, "Bear Cub", Zone::Hand);
+        spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+        g.state.players[0].mana = [0, 0, 0, 0, 1, 0];
+        reject(&mut g, Action::AnnounceCast { card: other });
+        if alternative {
+            announce_mutation(&mut g, card, host, GREEN);
+        } else {
+            cast(&mut g, card, None);
+        }
+        assert_eq!(g.state.players[0].mana, [0; 6]);
+        assert_eq!(g.state.stack.len(), 2);
+        passes(&mut g);
+        assert_eq!(g.state.players[0].life, 22);
+        if alternative {
+            passes(&mut g);
+            act(&mut g, Action::ChooseMutationPlacement { on_top: false });
+        }
+        settle(&mut g);
+        assert_eq!(g.state.players[0].life, if alternative { 25 } else { 22 });
+        assert_eq!(g.mutation_count(g.object_ref(host)), u64::from(alternative));
     }
 }

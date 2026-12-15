@@ -13538,7 +13538,7 @@ impl Game {
     fn commit_planned_zone_move(
         &mut self,
         before: ObjectView,
-        plan: zone_replacements::Plan,
+        mut plan: zone_replacements::Plan,
         tapped: bool,
         counters: Counters,
         entry: EntryIdentity,
@@ -13564,7 +13564,10 @@ impl Game {
         let id = before.id;
         let was_card = self.merged_permanent(before.reference).map_or_else(
             || self.state.objects[id as usize].is_card(),
-            |row| row.components.iter().any(|part| !part.token),
+            |row| {
+                plan.card_destination() == plan.destination
+                    && row.components.iter().any(|part| !part.token)
+            },
         );
         if plan.prevented {
             if plan.destination == Zone::Battlefield
@@ -14138,6 +14141,16 @@ impl Game {
             obj.card = original.card;
         }
         self.forget_copy_grant_origin(before.reference);
+        let anchor_destination = if plan.card_destination() != destination {
+            self.state.cards_exiled_this_turn = true;
+            if self.state.objects[id as usize].is_card() {
+                plan.card_destination()
+            } else {
+                destination
+            }
+        } else {
+            destination
+        };
         let copy_physical_card =
             entering_meld.map_or(self.state.objects[id as usize].card, |meld| meld.combined);
         let obj = &mut self.state.objects[id as usize];
@@ -14168,7 +14181,7 @@ impl Game {
         } else {
             obj.card
         };
-        obj.zone = destination;
+        obj.zone = anchor_destination;
         obj.phased_out_under = None;
         obj.phased_out_indirectly = false;
         // Only stack and battlefield objects have independent control.
@@ -14310,7 +14323,7 @@ impl Game {
                 );
             }
             self.record_nonland_entry(owner, id, self.current_kinds(id));
-        } else if destination == Zone::Graveyard {
+        } else if anchor_destination == Zone::Graveyard {
             self.register_graveyard_sources(id);
             let card = &self.state.objects[id as usize];
             // Read the physical card after the move. Each meld component
@@ -14346,8 +14359,7 @@ impl Game {
                 after,
                 row,
                 departing_meld,
-                destination,
-                plan.merge_order,
+                &mut plan,
                 library_insertion.or(library_index),
             )
         });

@@ -1279,6 +1279,36 @@ impl FundingState<'_> {
     ) -> ObjectRef {
         let face_down_physical = self.projected_face_down_physical(before);
         let merge = self.game.merged_permanent(before);
+        // A card-only replacement applies beneath a token without changing
+        // the token's death or the number of permanent departures.
+        let card_zone = if zone == Zone::Graveyard
+            && merge.is_some()
+            && self.object(before.card).is_token()
+            && self.static_sources().iter().any(|&id| {
+                let provider = self.object(id);
+                let object = self.object(before.card);
+                provider.zone == Zone::Battlefield
+                    && provider.card.zone_replacement().is_some_and(|rule| {
+                        zone_replacements::opponent_graveyard_card_matches(
+                            rule,
+                            provider.controller,
+                            object.owner,
+                            object.controller,
+                            object.zone,
+                            true,
+                        )
+                    })
+                    && self.printed_abilities_available(id)
+            }) {
+            Zone::Exile
+        } else {
+            zone
+        };
+        let primary = if merge.is_some_and(|row| !row.anchor().token) {
+            card_zone
+        } else {
+            zone
+        };
         let physical_copy = self
             .temporary_copy_rows_state()
             .as_ref()
@@ -1286,8 +1316,8 @@ impl FundingState<'_> {
             .map(|row| (row.physical_card, row.physical_kind));
         let resource = &mut self.resources[index];
         let object = &mut resource.object;
-        let graveyard_arrival = object.zone != Zone::Graveyard && zone == Zone::Graveyard;
-        object.zone = zone;
+        let graveyard_arrival = object.zone != Zone::Graveyard && primary == Zone::Graveyard;
+        object.zone = primary;
         object.generation = object
             .generation
             .checked_add(1)
@@ -1358,7 +1388,7 @@ impl FundingState<'_> {
                 if part.object != before {
                     self.project_nonbattlefield_move(
                         part.object,
-                        zone,
+                        if part.token { zone } else { card_zone },
                         Some(part.card.front_face()),
                     );
                 }

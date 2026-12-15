@@ -495,11 +495,14 @@ impl Game {
         after: ObjectRef,
         row: MergedPermanent,
         meld: Option<meld::MeldEntry>,
-        destination: Zone,
-        ordered: Option<Box<Vec<ObjectRef>>>,
+        plan: &mut zone_replacements::Plan,
         library_insertion: Option<usize>,
     ) -> Box<Vec<ObjectRef>> {
-        let mut cards = ordered.unwrap_or_else(|| Box::new(row.physical_components(meld)));
+        let destination = plan.card_destination();
+        let mut cards = plan
+            .merge_order
+            .take()
+            .unwrap_or_else(|| Box::new(row.physical_components(meld)));
         let mut insertion = library_insertion;
         // The library is stored bottom first. Insert the lowest first and
         // advance past the original slot when we reach it.
@@ -519,7 +522,7 @@ impl Game {
             .filter(|p| p.token && p.object != row.object)
         {
             // Transient tokens cease during the next state-based action pass.
-            self.move_merged_component(part.object, destination, None);
+            self.move_merged_component(part.object, plan.destination, None);
         }
         if matches!(destination, Zone::Graveyard | Zone::Exile) && cards.len() > 1 {
             self.state

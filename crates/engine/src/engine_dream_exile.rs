@@ -107,6 +107,10 @@ impl Game {
         was_card: bool,
     ) -> Option<(Player, u8)> {
         match completion {
+            zone_replacements::ZoneMoveCompletion::ExileCardComponents(None) => {}
+            zone_replacements::ZoneMoveCompletion::ExileCardComponents(Some(link)) => {
+                self.link_exile_to_ability(link.source, link.ability_origin, object);
+            }
             zone_replacements::ZoneMoveCompletion::Dream => {
                 self.add_counter(object.card, CounterKind::Dream, 1)
             }

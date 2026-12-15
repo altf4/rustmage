@@ -256,6 +256,9 @@ pub(super) fn test_checkpoint(state: State, object: ObjectRef, owner: Player) ->
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default)]
 pub(super) struct FrozenRules {
+    /// CR 731.3e: a replacement limited to cards can affect only the
+    /// physical components beneath a token. Keep the pre-departure witnesses.
+    pub card_components: Option<Box<FrozenRules>>,
     /// An explicit cost payer chooses the order of a melded permanent's exile.
     pub meld_exiler: Option<Player>,
     pub dream: Option<DreamExileView>,
@@ -293,6 +296,7 @@ pub(super) enum ZoneShuffle {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ZoneMoveCompletion {
+    ExileCardComponents(Option<LinkedGraveyardExile>),
     Dream,
     Rebound(Player),
     Plot,
@@ -317,6 +321,16 @@ pub(super) struct Plan {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Plan {
+    pub(super) fn card_destination(&self) -> Zone {
+        if matches!(
+            self.completion,
+            Some(ZoneMoveCompletion::ExileCardComponents(_))
+        ) {
+            Zone::Exile
+        } else {
+            self.destination
+        }
+    }
     pub(super) fn unreplaced(destination: Zone) -> Self {
         Self {
             completion: None,
@@ -909,6 +923,11 @@ impl Game {
             before.zone != Zone::Battlefield || self.printed_abilities_available(before.id);
         let object = &self.state.objects[before.id as usize];
         let is_card = object.is_card();
+        let mixed_token = before.is_token()
+            && self
+                .merged_permanent(before.reference)
+                .is_some_and(|row| row.components.iter().any(|part| !part.token));
+        let mut card_components = None;
         let card_or_token = !object.is_spell_copy() || before.is_token();
         let spell = before.kinds & 12 != 0 && !before.is_token() && card_or_token;
         let creature_departure = before.zone == Zone::Battlefield && before.is_creature();
@@ -925,6 +944,29 @@ impl Game {
                 continue;
             }
             let opposing_creature = creature_departure && source.controller != before.controller;
+            if mixed_token
+                && opponent_graveyard_card_matches(
+                    rule,
+                    source.controller,
+                    before.owner,
+                    before.controller,
+                    before.zone,
+                    true,
+                )
+            {
+                let cards: &mut Box<FrozenRules> = card_components.get_or_insert_default();
+                if rule == ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked {
+                    let source = self.object_ref(id);
+                    cards.linked_graveyard_exiles.push(LinkedGraveyardExile {
+                        source,
+                        ability_origin: self.copy_ability_origin(source),
+                        life_gain: None,
+                    });
+                } else {
+                    cards.exile_spell = true;
+                }
+                continue;
+            }
             let matches_opponent_card = || {
                 opponent_graveyard_card_matches(
                     rule,
@@ -989,6 +1031,7 @@ impl Game {
             });
         }
         FrozenRules {
+            card_components,
             meld_exiler: None,
             dream: self.dream_resolution_mark(before.reference),
             rebound: None,
@@ -1104,13 +1147,26 @@ impl Game {
         &mut self,
         before: &ObjectView,
         requested: Zone,
-        rules: FrozenRules,
+        mut rules: FrozenRules,
     ) -> Plan {
         if let Some(plan) = self.replay_frozen_mana_zone_plan(before.reference, requested) {
             return plan;
         }
         let meld_exiler = rules.meld_exiler;
+        let cards = rules.card_components.take();
         let mut plan = self.plan_zone_move_unrecorded(before, requested, rules);
+        if !plan.prevented
+            && plan.destination == Zone::Graveyard
+            && let Some(cards) = cards
+        {
+            let redirect = self.plan_zone_move_unrecorded(before, requested, *cards);
+            debug_assert_eq!(redirect.destination, Zone::Exile);
+            let linked = match redirect.completion {
+                Some(ZoneMoveCompletion::LinkedGraveyardExile(link)) => Some(link),
+                _ => None,
+            };
+            plan.completion = Some(ZoneMoveCompletion::ExileCardComponents(linked));
+        }
         if !plan.prevented
             && plan.shuffle.is_none()
             && matches!(
@@ -1119,7 +1175,7 @@ impl Game {
             )
         {
             let meld = self.melded_permanent(before.reference);
-            let player = if plan.destination == Zone::Exile {
+            let player = if plan.card_destination() == Zone::Exile {
                 meld_exiler.unwrap_or_else(|| {
                     self.state
                         .resolving
@@ -1135,7 +1191,7 @@ impl Game {
                     plan.merge_order = Some(Box::new(self.order_merged_components(
                         MergeOrderingChoice {
                             permanent: before.reference,
-                            destination: plan.destination,
+                            destination: plan.card_destination(),
                             player,
                             components,
                         },
