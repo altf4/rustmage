@@ -108,6 +108,35 @@ fn illuna_exiles_through_one_nonland_permanent_then_makes_the_destination_public
 }
 
 #[test]
+fn illunas_unattached_aura_can_go_to_hand_or_remain_in_exile() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let host = put(&mut g, p, "Aegis Turtle", Zone::Battlefield);
+    let apex = put(&mut g, p, "Illuna, Apex of Wishes", Zone::Hand);
+    let aura = put(&mut g, p, "Mightstone's Animation", Zone::Library);
+    mutate(&mut g, apex, host, 3, [0, 2, 0, 1, 0, 0], true);
+    resolve(&mut g);
+    let exiled = g.object_ref(aura);
+    let mut hand = g.clone();
+    branch(&mut hand, Action::ChooseOptional { accept: true });
+    settle(&mut hand);
+    assert_eq!(hand.object_view(aura).zone, Zone::Hand);
+    assert!(
+        hand.observe(p.other())
+            .known_hand
+            .contains(&hand.object_ref(aura))
+    );
+
+    // The Ikoria release notes cover an Aura with no legal attachment.
+    // Choosing entry leaves it in its original exile incarnation (CR 303.4g).
+    branch(&mut g, Action::ChooseOptional { accept: false });
+    settle(&mut g);
+    assert_eq!(g.object_view(aura).zone, Zone::Exile);
+    assert_eq!(g.object_ref(aura), exiled);
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 0);
+}
+
+#[test]
 fn nethroi_can_take_zero_or_many_and_rechecks_the_surviving_total() {
     let p = Player::P0;
     let mut g = scenario(p);

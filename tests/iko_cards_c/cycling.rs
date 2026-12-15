@@ -224,8 +224,22 @@ fn sandwurm_checks_live_blocker_power_and_step_needs_a_distinct_able_blocker() {
             act(&mut child, Action::FinishTargets);
         }
         pay(&mut child);
+        if choice {
+            for gone in [bear, blocker] {
+                let mut stale = child.clone();
+                stale.move_object(gone, Zone::Hand);
+                stale.move_object(gone, Zone::Battlefield);
+                settle(&mut stale);
+                assert_eq!(stats(&stale, blocker), (2, 2));
+                assert_eq!(
+                    stats(&stale, bear),
+                    if gone == bear { (2, 2) } else { (9, 9) }
+                );
+            }
+        }
         settle(&mut child);
         assert_eq!(stats(&child, bear), (9, 9));
+        assert_eq!(stats(&child, blocker), (2, 2));
         attack(&mut child, &[bear]);
         resolve(&mut child);
         if choice {
