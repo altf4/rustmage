@@ -1,8 +1,23 @@
-//! Discrete X declarations bounded by a target card's exact mana value.
+//! Nonmana X declarations bounded by exact payable objects or their mana values.
 use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Card {
+    pub(super) fn spell_nonmana_x(self) -> bool {
+        self.additional_cost().is_some_and(|cost| {
+            matches!(
+                cost.kind,
+                EffectChoiceKind::SacrificeManaValue { value: None }
+                    | EffectChoiceKind::DiscardXCards(None)
+            )
+        })
+    }
+
+    pub(super) fn spell_discard_x(self) -> bool {
+        self.additional_cost()
+            .is_some_and(|cost| cost.kind == EffectChoiceKind::DiscardXCards(None))
+    }
+
     pub(super) fn spell_sacrifice_mana_value_x(self) -> bool {
         self.additional_cost().is_some_and(|cost| {
             matches!(
@@ -48,9 +63,25 @@ impl Announcement {
     }
 
     pub(super) fn nonmana_x(&self) -> bool {
-        self.spell_sacrifice_mana_value_x()
-            || matches!(self.item.kind, StackKind::ActivatedAbility { ability }
-            if self.item.source.expect("activation source").card.activation(ability).nonmana_x())
+        match self.item.kind {
+            StackKind::Spell => self.item.source.is_some_and(|s| s.card.spell_nonmana_x()),
+            StackKind::ActivatedAbility { ability } => self
+                .item
+                .source
+                .expect("activation source")
+                .card
+                .activation(ability)
+                .nonmana_x(),
+            _ => false,
+        }
+    }
+
+    pub(super) fn spell_discard_x(&self) -> bool {
+        self.item.kind == StackKind::Spell
+            && self
+                .item
+                .source
+                .is_some_and(|source| source.card.spell_discard_x())
     }
 
     pub(super) fn spell_sacrifice_mana_value_x(&self) -> bool {
@@ -64,6 +95,40 @@ impl Announcement {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn discard_spell_x_fundable(&self, a: &Announcement, x: u32) -> bool {
+        let mut proposal = a.clone();
+        proposal.item.x = Some(x);
+        proposal.plan = self.target_spec(&proposal.item);
+        self.item_targets_available(&proposal.item, proposal.plan)
+            && proposal
+                .cost_options()
+                .any(|cost| self.announcement_cost_fundable(&proposal, cost))
+    }
+
+    /// Each larger declaration needs one more distinct discard at payment.
+    /// Mana abilities can change hand size, so use the funded packet rather
+    /// than just counting cards currently in hand. The spell itself has
+    /// already left it in both the projected and the live announcement.
+    pub(super) fn discard_spell_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
+        if !self.discard_spell_x_fundable(a, 0) {
+            return Vec::new();
+        }
+        let mut maximum = 0u32;
+        let mut high = u32::try_from(self.state.objects.len()).unwrap_or(u32::MAX);
+        while maximum < high {
+            let probe = maximum + (high - maximum).div_ceil(2);
+            if self.discard_spell_x_fundable(a, probe) {
+                maximum = probe;
+            } else {
+                high = probe - 1;
+            }
+        }
+        vec![XInterval {
+            minimum: 0,
+            maximum,
+        }]
+    }
+
     pub(super) fn visit_sacrifice_value_x(
         &self,
         a: &Announcement,

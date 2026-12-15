@@ -32,6 +32,7 @@ enum ExileCastMode {
     Discover(u64),
     LesserLegendary,
     DifferentName(&'static str),
+    SharingCardType(u16),
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -241,6 +242,10 @@ impl Game {
         self.start_discover(owner, amount)
     }
 
+    pub(super) fn exile_until_shared_type_cast(&mut self, player: Player, kinds: u16) -> bool {
+        self.start_exile_cast_prefix(player, None, ExileCastMode::SharingCardType(kinds))
+    }
+
     fn start_exile_cast_prefix(
         &mut self,
         player: Player,
@@ -253,14 +258,22 @@ impl Game {
         let mut hit_mana_value = None;
         self.exile_library_prefix(player, |game, object, definition| {
             exiled.push(object);
-            if legendary || matches!(mode, ExileCastMode::DifferentName(_)) {
+            if legendary
+                || matches!(
+                    mode,
+                    ExileCastMode::DifferentName(_) | ExileCastMode::SharingCardType(_)
+                )
+            {
                 game.record_zone_reveal(definition, player, Zone::Library);
             }
             let mana_value = definition.fixed_mana_value();
-            if !definition.is_land()
+            // A land sharing a card type stops the cycling replacement too,
+            // though the player may still only cast a spell.
+            if (!definition.is_land() || matches!(mode, ExileCastMode::SharingCardType(_)))
                 && maximum.is_none_or(|limit| mana_value < limit)
                 && (!legendary || definition.is_legendary())
                 && match mode {
+                    ExileCastMode::SharingCardType(kinds) => definition.kind_mask() & kinds != 0,
                     ExileCastMode::DifferentName(name) => {
                         crate::cards::SearchFilter::NotNamed(name).matches(definition)
                     }
@@ -279,7 +292,9 @@ impl Game {
                 maximum_mana_value: maximum.unwrap_or(u64::MAX),
                 exiled,
                 discovered: match mode {
-                    ExileCastMode::Cascade | ExileCastMode::DifferentName(_) => None,
+                    ExileCastMode::Cascade
+                    | ExileCastMode::DifferentName(_)
+                    | ExileCastMode::SharingCardType(_) => None,
                     _ => eligible,
                 },
                 keep_exiled: false,

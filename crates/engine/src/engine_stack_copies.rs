@@ -223,13 +223,15 @@ impl Game {
                         & u16::from(kinds)
                         != 0
             }
-            TargetRule::SpellTargetsControlledArtifactOrCreature => {
+            TargetRule::SpellTargetsControlledArtifactOrCreature
+            | TargetRule::SpellTargetsControlledPermanent => {
                 item.kind == StackKind::Spell
                     && item.targets.iter().any(|bound| {
                         self.same_target_object(*bound)
                             && matches!(bound.target, Target::Card(id) if self.on_battlefield(id)
                             && self.state.objects[id as usize].controller == controller
-                            && self.current_kinds(id) & 17 != 0)
+                            && (rule == TargetRule::SpellTargetsControlledPermanent
+                                || self.current_kinds(id) & 17 != 0))
                     })
             }
             TargetRule::CreatureOrLegendarySpell => {
@@ -854,7 +856,7 @@ impl Game {
             .expect("object-backed spell or trigger")
             .card
             .kind_mask()
-            & (1 | 16 | 32 | 64)
+            & crate::cards::PERMANENT_KINDS
             != 0
         {
             let recipe = template
@@ -1415,11 +1417,14 @@ impl Game {
         }
         if matches!(
             spec.rule.group_constraint(),
-            Some(TargetGroupConstraint::TotalManaValueAtMost(_))
+            Some(
+                TargetGroupConstraint::TotalManaValueAtMost(_)
+                    | TargetGroupConstraint::TotalPowerAtMost(_)
+            )
         ) {
             // A retained target can be illegal (for example, it gained
             // hexproof) while still being part of the final target set. Count
-            // its current mana value when checking a newly selected target.
+            // its current value when checking a newly selected target.
             // CR 115.7d–e and XMage's total-value helper support this reading;
             // neither is a card-specific ruling for this interaction. Targets
             // that left the zone or changed incarnation remain excluded.

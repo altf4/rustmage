@@ -204,6 +204,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::ChooseDrawExileReplacement { .. }
             | Action::ChoosePersistentDrawExile { .. }
             | Action::ChooseFaceDownDrawExile { .. }
+            | Action::ChooseCyclingDrawExile { .. }
             | Action::ChooseSkipEmptyDrawReplacement { .. }
             | Action::ChooseReplacement { .. }
             | Action::ChooseResolvedDamageReplacement { .. }
@@ -396,7 +397,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::Concede => -1000,
             Action::ChooseZoneReplacement { .. }
             | Action::ChooseManaExpiryReplacement { .. }
-            | Action::ChooseMeldOrder { .. } => 50,
+            | Action::ChooseMeldOrder { .. }
+            | Action::ChooseMergeOrder { .. }
+            | Action::ChooseMutationPlacement { .. } => 50,
             Action::Sacrifice { .. } => 50,
             Action::DeclineEffectPayment => -1,
             Action::AnnounceFreeCounterGraveyard {
@@ -456,6 +459,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceSourceGraveyardDisguise { .. }
             | Action::AnnounceSneak { .. }
             | Action::AnnounceCleave { .. }
+            | Action::AnnounceMutate { .. }
             | Action::AnnounceWebSlinging { .. }
             | Action::AnnounceBeamMeUp { .. }
             | Action::AnnounceDisturb { .. }
@@ -529,6 +533,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::PayForetell { .. }
             | Action::PayFaceUp { .. }
             | Action::PayRoomUnlock { .. }
+            | Action::PayCompanion { .. }
             | Action::PayAttackCost { .. }
             | Action::PayBlockCost { .. } => 100,
             Action::ChooseSpellCost { .. } | Action::ChooseActivationCost { .. } => 50,
@@ -693,6 +698,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 }
             }
             Action::KeepRole { .. } | Action::KeepLegend { .. } => 100,
+            Action::ChooseCompanion { index: Some(_) } => 100,
+            Action::ChooseCompanion { index: None } => 0,
+            Action::BeginCompanion => 35,
             Action::Keep | Action::FinishOpeningHand => 100,
             Action::BeginOnBattlefield { .. } => 110,
             Action::Mulligan => -100,
@@ -920,6 +928,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::CancelBlockDeclaration
             | Action::AbortBlockPayment
             | Action::AbortFaceUpPayment
+            | Action::AbortCompanion
             | Action::AbortRoomUnlock => -100,
             Action::Pass
             | Action::FinishAttackers

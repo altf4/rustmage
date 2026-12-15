@@ -729,6 +729,24 @@ impl Game {
         };
         let stats = |id| characteristic_query::CharacteristicQuery::in_world(world).stats(id);
         let (value, minimum, maximum) = match guard {
+            StepGuard::ControlsCreaturesWithAndWithoutSubtype(subtype) => {
+                let mut found = [false; 2];
+                for id in 0..self.state.objects.len() {
+                    let id = id as CardId;
+                    let object = world.object(id);
+                    if object.zone == Zone::Battlefield
+                        && object.controller == player
+                        && world.kinds(id) & 1 != 0
+                    {
+                        let matches = world.subtypes(id).has(world.definition(id), subtype);
+                        found[usize::from(matches)] = true;
+                        if found == [true; 2] {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
             StepGuard::ControlsPermanentSubtypeAny(subtypes) => {
                 return (0..self.state.objects.len()).any(|id| {
                     let id = id as CardId;
@@ -928,6 +946,28 @@ impl Game {
             }
             StepGuard::SourceEnteredThisTurn(entered) => {
                 return world.entered_this_turn(source) == entered;
+            }
+            StepGuard::SourceHasCounters => {
+                return world.reference(source.card) == source
+                    && world.object(source.card).zone == Zone::Battlefield
+                    && world.counter_amounts(source.card).has_any();
+            }
+            StepGuard::SourceKeyword { keyword, present } => {
+                return world.reference(source.card) == source
+                    && world.object(source.card).zone == Zone::Battlefield
+                    && characteristic_query::CharacteristicQuery::in_world(world)
+                        .keywords(source.card)
+                        .contains(keyword)
+                        == present;
+            }
+            StepGuard::OpponentControlsNoCounter(kind) => {
+                return !(0..self.state.objects.len()).any(|id| {
+                    let id = id as CardId;
+                    let object = world.object(id);
+                    object.zone == Zone::Battlefield
+                        && object.controller != player
+                        && world.counter_count(id, kind) != 0
+                });
             }
             StepGuard::SourceReceivedCounterThisTurn => {
                 return self.put_counter_on_source_this_turn(source, player);

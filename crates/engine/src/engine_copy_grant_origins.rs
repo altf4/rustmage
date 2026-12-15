@@ -174,6 +174,7 @@ pub(super) fn program_grant_active<W: ability_world::CharacteristicWorld + ?Size
                         | F::GraveyardArtifactActivation(_)
                         | F::HandCreatureActivation(_)
                         | F::ControlledCreatureActivation(_)
+                        | F::ControlledCreatureKeywordActivation { .. }
                         | F::ControlledSubtypeActivation { .. }
                         | F::ControlledNontokenCreatureActivation(_)
                         | F::ControlledFaceDownCreatureActivation(_)

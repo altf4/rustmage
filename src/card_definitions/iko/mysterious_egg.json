@@ -1,0 +1,65 @@
+{
+  "name": "Mysterious Egg",
+  "catalogue_id": 9848,
+  "oracle_id": "d3b62851-6013-49e5-8808-fa61b1bdfe98",
+  "facts_sha256": "a373591ef82c7d97f6002409eb144c925d78b9079d0bba4b2c4bfd5f9a209945",
+  "physical_metadata_sha256": "b7d25e16ba24bcac830a845c816d99ac7e371dbb3f02e121e16d3a6c47a9e39f",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MysteriousEgg.java",
+  "java_sha256": "04219d27ff60ba722c92f8aeb3dbcbafdf0fe3c771f7b98dcd0ed5c5c952098d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/MutatesSourceTriggeredAbility.java",
+      "sha256": "f1923760537751a2d6e194a2837c1039efd37d5e45c580e74b6808ef4293ff24"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersSourceEffect.java",
+      "sha256": "8424f9f855d38b7fa402b6c7ebd681ef7a95d867fc2d2126bfc7c450bd44dc53"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "4fbb9e86cbb05606d932a4e961c1bd25ef4b1e92fb7ba9271d2ce53c3311bcd4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
+  "rules_tests": "tests/iko_cards_a/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "cdfac3c3-7f38-49d6-bd88-dc0f5001116f",
+    "set": "iko",
+    "collector_number": "3",
+    "uri": "https://scryfall.com/card/iko/3/mysterious-egg?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cdfac3c3-7f38-49d6-bd88-dc0f5001116f",
+    "type_line": "Creature — Egg",
+    "oracle_text_sha256": "5efefa7c42c4080b963b0e715399ee4665c30d2ed7646b08858367239a1afe81",
+    "response_sha256": "6f3b00a539efe3d11a1caab1da59ca0a192b912cdec356df03a91c1a7d35a64b"
+  }
+}

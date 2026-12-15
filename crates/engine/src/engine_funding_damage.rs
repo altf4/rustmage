@@ -178,6 +178,13 @@ impl FundingState<'_> {
                         .iter()
                         .flat_map(|entry| entry.entered.iter().map(|e| e.object.card)),
                 )
+                // The live game can have no bound provider at all while a
+                // temporary copy covers the physical daybound creature.
+                .chain(
+                    self.entry_projection
+                        .iter()
+                        .flat_map(|entry| entry.copy_origins.iter().map(|(object, _)| object.card)),
+                )
                 .filter(|&id| {
                     self.object(id).zone == Zone::Battlefield
                         && self.object(id).card.bound_face().is_some()

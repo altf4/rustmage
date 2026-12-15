@@ -56,6 +56,7 @@ pub enum HandChoiceKind {
     },
     /// Mandatory permanent unlinked exile of a card with no land type.
     ExileRevealedNonland,
+    ExileNonlandFromHandOrGraveyard,
     ExileRevealedNonlandRemember,
     LookMayExileNonlandWithPlaySurcharge(std::num::NonZeroU32),
     LookMayExileNonlandThenVictimDraw,
@@ -738,10 +739,20 @@ impl Game {
         let hand = self.exact_hand(victim);
         // A hand containing only lands must still be revealed in its entirety.
         self.reveal_hand_refs(&hand);
-        let candidates: Vec<_> = hand
+        let mut candidates: Vec<_> = hand
             .into_iter()
             .filter(|r| self.current_kinds(r.card) & 2 == 0)
             .collect();
+        if kind == HandChoiceKind::ExileNonlandFromHandOrGraveyard {
+            candidates.extend(self.state.objects.iter().enumerate().filter_map(|(i, o)| {
+                let card = i as CardId;
+                (o.owner == victim
+                    && o.zone == Zone::Graveyard
+                    && o.is_card()
+                    && self.current_kinds(card) & 2 == 0)
+                    .then(|| self.object_ref(card))
+            }));
+        }
         if candidates.is_empty() {
             return false;
         }
@@ -814,6 +825,12 @@ impl Game {
             | HandChoiceKind::ExileRevealedNonlandCast
             | HandChoiceKind::ExileRevealedNonlandReward { .. } => {
                 o.zone == Zone::Hand
+                    && Some(o.owner) == interaction.victim
+                    && o.is_card()
+                    && self.current_kinds(reference.card) & 2 == 0
+            }
+            HandChoiceKind::ExileNonlandFromHandOrGraveyard => {
+                matches!(o.zone, Zone::Hand | Zone::Graveyard)
                     && Some(o.owner) == interaction.victim
                     && o.is_card()
                     && self.current_kinds(reference.card) & 2 == 0
@@ -1031,6 +1048,7 @@ impl Game {
                 }
                 HandChoiceKind::ExileRevealedKinds { .. }
                 | HandChoiceKind::ExileOwn
+                | HandChoiceKind::ExileNonlandFromHandOrGraveyard
                 | HandChoiceKind::ExileRevealedNonland => {
                     self.move_object(object.card, Zone::Exile);
                 }
@@ -1236,6 +1254,7 @@ impl Game {
             && !matches!(
                 interaction.kind,
                 HandChoiceKind::ExileHandThenGraveyard { .. }
+                    | HandChoiceKind::ExileNonlandFromHandOrGraveyard
             )
         {
             return None;

@@ -54,12 +54,15 @@ impl Game {
             return false;
         }
         let card = &self.state.objects[object.card as usize];
-        if card.owner != player {
+        if card.owner != player && !matches!(filter, MilledFilter::CreatureOfParityAnyOwner(_)) {
             return false;
         }
         let kinds = self.current_kinds(object.card);
         match filter {
             MilledFilter::Any => true,
+            MilledFilter::CreatureOfParityAnyOwner(parity) => {
+                kinds & 1 != 0 && parity.matches(self.object_mana_value(object.card))
+            }
             MilledFilter::Permanent => kinds & crate::cards::PERMANENT_KINDS != 0,
             MilledFilter::Kinds(mask) => kinds & u16::from(mask) != 0,
             MilledFilter::WideKinds(mask) => kinds & mask != 0,

@@ -2,8 +2,9 @@
 //! Static candidates stay registered while blank, so leaving the removal source
 //! restores them without a zone change or mutable derived cache.
 use super::ability_order::{
-    GrantedAbilityKey, GrantedAbilityKind, GrantedManaAbility, LayerSixAction, LayerSixEffect,
-    LayerSixGrant, LayerSixObject, LayerSixResult, ManaGrantOrigin, apply_layer_six,
+    GrantCondition, GrantedAbilityKey, GrantedAbilityKind, GrantedManaAbility, LayerSixAction,
+    LayerSixEffect, LayerSixGrant, LayerSixObject, LayerSixResult, ManaGrantOrigin,
+    apply_layer_six,
 };
 use super::ability_world::CharacteristicWorld;
 use super::*;
@@ -17,6 +18,22 @@ pub(super) fn controlled_subtype_keywords<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> Option<Keywords> {
     let (kind, subtype, keywords) = match fragment {
+        StaticAbilityFragment::ControlledSubtypeUnionKeywords {
+            subtypes,
+            creature_only,
+            legendary,
+            other,
+            keywords,
+        } => {
+            return (world.object(id).controller == world.object(source.card).controller
+                && (!other || world.reference(id) != source)
+                && (!creature_only || world.kinds(id) & 1 != 0)
+                && (!legendary || world.legendary(id))
+                && subtypes
+                    .iter()
+                    .any(|&typ| world.subtypes(id).has(world.definition(id), typ)))
+            .then_some(keywords);
+        }
         StaticAbilityFragment::ControlledSubtypeKeywords { subtype, keywords } => {
             (0, subtype, keywords)
         }
@@ -214,9 +231,33 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         return Some(LayerSixGrant {
             recipient: id,
             toxic: 0,
-            requires_toxic: false,
+            condition: GrantCondition::Always,
             keywords: Keywords::NONE,
             abilities: vec![key(ability)],
+            mana: Vec::new(),
+        });
+    }
+    if let StaticAbilityFragment::ControlledCreatureKeywordActivation { keyword, .. }
+    | StaticAbilityFragment::ControlledCreatureKeywordGrant { keyword, .. } = *fragment
+    {
+        if !own || world.kinds(id) & 1 == 0 {
+            return None;
+        }
+        let (keywords, abilities) = match *fragment {
+            StaticAbilityFragment::ControlledCreatureKeywordActivation { ability, .. } => {
+                (Keywords::NONE, vec![activated(ability)])
+            }
+            StaticAbilityFragment::ControlledCreatureKeywordGrant { grant, .. } => {
+                (grant, Vec::new())
+            }
+            _ => unreachable!(),
+        };
+        return Some(LayerSixGrant {
+            recipient: id,
+            toxic: 0,
+            condition: GrantCondition::Keyword(keyword),
+            keywords,
+            abilities,
             mana: Vec::new(),
         });
     }
@@ -239,7 +280,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         return Some(LayerSixGrant {
             recipient: id,
             toxic,
-            requires_toxic: false,
+            condition: GrantCondition::Always,
             keywords: Keywords::NONE,
             abilities: Vec::new(),
             mana: Vec::new(),
@@ -254,7 +295,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             .then_some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: true,
+                condition: GrantCondition::Toxic,
                 keywords,
                 abilities: Vec::new(),
                 mana: Vec::new(),
@@ -279,7 +320,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         return Some(LayerSixGrant {
             recipient: id,
             toxic: 0,
-            requires_toxic: false,
+            condition: GrantCondition::Always,
             keywords: Keywords::NONE,
             abilities: vec![key(GrantedAbilityKind::ProtectionFromSubtype(
                 ability_order::SubtypeProtection::Any(subtype),
@@ -301,7 +342,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return (keywords != Keywords::NONE || !protection.is_empty()).then(|| LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords,
                 abilities: protection
                     .into_iter()
@@ -367,7 +408,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: Vec::new(),
                 mana: vec![GrantedManaAbility {
@@ -396,7 +437,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: Vec::new(),
                 mana: vec![GrantedManaAbility {
@@ -416,7 +457,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: vec![triggered(ability)],
                 mana: Vec::new(),
@@ -430,7 +471,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: vec![triggered(ability)],
                 mana: Vec::new(),
@@ -447,7 +488,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords,
                 abilities: vec![triggered(ward)],
                 mana: Vec::new(),
@@ -464,7 +505,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords,
                 abilities: vec![triggered(ward)],
                 mana: Vec::new(),
@@ -481,7 +522,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords,
                 abilities: vec![activated(activation)],
                 mana: Vec::new(),
@@ -494,7 +535,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: vec![key(GrantedAbilityKind::LinkedExileActivations)],
                 mana: Vec::new(),
@@ -510,7 +551,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: vec![activated(ability)],
                 mana: Vec::new(),
@@ -526,7 +567,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: vec![activated(ability)],
                 mana: Vec::new(),
@@ -552,7 +593,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: vec![instance],
                 mana: Vec::new(),
@@ -565,7 +606,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: vec![triggered(ability)],
                 mana: Vec::new(),
@@ -578,7 +619,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: vec![key(GrantedAbilityKind::LookAtLibraryTop)],
                 mana: Vec::new(),
@@ -607,7 +648,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: vec![if grants_trigger {
                     triggered(ability)
@@ -627,7 +668,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: vec![GrantedAbilityKey {
                     source,
@@ -647,7 +688,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: vec![GrantedAbilityKey {
                     source,
@@ -675,7 +716,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: vec![activated(ability)],
                 mana: Vec::new(),
@@ -688,7 +729,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: vec![activated(ability)],
                 mana: Vec::new(),
@@ -733,7 +774,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
-                requires_toxic: false,
+                condition: GrantCondition::Always,
                 keywords: Keywords::NONE,
                 abilities: vec![activated(ability)],
                 mana: Vec::new(),
@@ -847,6 +888,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
         StaticAbilityFragment::ControlledSubtypeKeywords { .. }
         | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+        | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. } => {
             controlled_subtype_keywords(world, *fragment, source, id)?
         }
@@ -995,6 +1037,20 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             keywords
         }
+        StaticAbilityFragment::ProtectionFromChosenManaValueParity => {
+            if world.reference(id) != source {
+                return None;
+            }
+            match world.entry_value(source) {
+                Some(EntryChoiceValue::ManaValueParity(ManaValueParity::Odd)) => {
+                    Keywords::PROTECTION_ODD
+                }
+                Some(EntryChoiceValue::ManaValueParity(ManaValueParity::Even)) => {
+                    Keywords::PROTECTION_EVEN
+                }
+                _ => return None,
+            }
+        }
         StaticAbilityFragment::EntryChosenPermanentKeywords(keywords) => {
             if world.entry_value(source) != Some(EntryChoiceValue::Object(world.reference(id))) {
                 return None;
@@ -1018,7 +1074,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
     Some(LayerSixGrant {
         recipient: id,
         toxic: 0,
-        requires_toxic: false,
+        condition: GrantCondition::Always,
         keywords,
         abilities: Vec::new(),
         mana: Vec::new(),
@@ -1062,7 +1118,7 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                 || source.zone == Zone::Command && source.card.is_emblem())
                 && source.card.static_ability_groups().iter().any(|group| {
                     group.fragments.iter().any(|fragment| {
-                        matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
+                        matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::ProtectionFromChosenManaValueParity | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
                     })
                 })
         })
@@ -1088,6 +1144,8 @@ pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | StaticAbilityFragment::HandCreatureActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
+                        | StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
+                        | StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
@@ -1276,7 +1334,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         let grants = vec![LayerSixGrant {
                             recipient: id,
                             toxic: 0,
-                            requires_toxic: false,
+                            condition: GrantCondition::Always,
                             keywords: Keywords::NONE,
                             abilities: Vec::new(),
                             mana: vec![GrantedManaAbility {
@@ -1404,6 +1462,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::KeywordGrant(..)
                         | StaticAbilityFragment::ChosenTypeKeywords(..)
                         | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
+                        | StaticAbilityFragment::ProtectionFromChosenManaValueParity
                         | StaticAbilityFragment::ControlledPermanentKeywords { .. }
                         | StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. }
                         | StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. }
@@ -1423,12 +1482,15 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         | StaticAbilityFragment::GraveyardArtifactActivation(_)
                         | StaticAbilityFragment::HandCreatureActivation(_)
                         | StaticAbilityFragment::ControlledCreatureActivation(_)
+                        | StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
+                        | StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
                         | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                         | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                         | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                         | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                         | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                        | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                         | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                         | StaticAbilityFragment::AttachmentToxic(_)
@@ -1590,7 +1652,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     action: LayerSixAction::RemoveAndGrant(vec![LayerSixGrant {
                         recipient: row.recipient.card,
                         toxic: 0,
-                        requires_toxic: false,
+                        condition: GrantCondition::Always,
                         keywords: row.keywords,
                         abilities: Vec::new(),
                         mana: Vec::new(),
@@ -1611,7 +1673,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     let grants = vec![LayerSixGrant {
                         recipient: row.recipient.card,
                         toxic: 0,
-                        requires_toxic: false,
+                        condition: GrantCondition::Always,
                         keywords: Keywords::NONE,
                         abilities: Vec::new(),
                         mana: vec![GrantedManaAbility {
@@ -1636,7 +1698,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     LayerSixAction::RemoveAndGrant(vec![LayerSixGrant {
                         recipient: row.recipient.card,
                         toxic: 0,
-                        requires_toxic: false,
+                        condition: GrantCondition::Always,
                         keywords: Keywords::NONE,
                         abilities: Vec::new(),
                         mana: vec![GrantedManaAbility {
@@ -1654,7 +1716,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                     LayerSixAction::GrantEach(vec![LayerSixGrant {
                         recipient: row.recipient.card,
                         toxic: 0,
-                        requires_toxic: false,
+                        condition: GrantCondition::Always,
                         keywords: Keywords::NONE,
                         abilities: Vec::new(),
                         mana: vec![GrantedManaAbility {
@@ -1708,7 +1770,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         LayerSixAction::GrantEach(vec![LayerSixGrant {
                             recipient: row.recipient.card,
                             toxic: amount,
-                            requires_toxic: false,
+                            condition: GrantCondition::Always,
                             keywords: Keywords::NONE,
                             abilities: Vec::new(),
                             mana: Vec::new(),

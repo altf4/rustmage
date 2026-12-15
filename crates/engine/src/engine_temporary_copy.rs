@@ -70,6 +70,28 @@ impl CopyDeadline {
             _ => None,
         }
     }
+    /// A source must be the same incarnation. An attachment must also
+    /// retain the specific attachment event that caused the copy.
+    pub(super) fn source_applies<'a>(
+        self,
+        recipient: ObjectRef,
+        object: impl FnOnce(CardId) -> &'a Object,
+        roles: Option<&roles::RoleState>,
+    ) -> bool {
+        self.source().is_none_or(|source| {
+            let provider = object(source.card);
+            provider.zone == Zone::Battlefield
+                && provider.generation == source.generation
+                && match self {
+                    Self::WhileAttached { origin, .. } => {
+                        provider.attached_to == Some(recipient)
+                            && roles.and_then(|roles| roles.attachment_origin(source))
+                                == Some(origin)
+                    }
+                    _ => true,
+                }
+        })
+    }
     fn expired(self, turn: u32, active: Player, cleanup: bool) -> bool {
         match self {
             Self::EndOfTurn => cleanup,
@@ -135,6 +157,44 @@ pub(super) struct Row {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Row {
+    /// Apply the selected layer identically during play and in a projected
+    /// payment. Token status follows the top component, even after expiry.
+    pub(super) fn materialize_into(
+        &self,
+        object: &mut Object,
+        active: Option<&Layer>,
+        merged: Option<&mutate::MergedPermanent>,
+    ) -> Option<CopyRecipe> {
+        object.card = active.map_or(self.physical_card, |layer| layer.value.recipe.definition);
+        object.used_abilities = active.map_or(self.original_used, |layer| layer.used_abilities);
+        object.copy_kind = if let Some(merged) = merged {
+            if merged.components[0].token {
+                CopyKind::Token
+            } else {
+                CopyKind::Physical
+            }
+        } else if active.is_some() {
+            if self.physical_kind == CopyKind::Token || self.physical_card.is_token() {
+                CopyKind::Token
+            } else {
+                CopyKind::Physical
+            }
+        } else {
+            self.physical_kind
+        };
+        active
+            .map(|layer| {
+                let physical = self
+                    .original_recipe
+                    .unwrap_or_else(|| CopyRecipe::new(self.physical_card));
+                layer
+                    .value
+                    .recipe
+                    .with_copy_effect_faces(physical.face_structure())
+            })
+            .or(self.original_recipe)
+    }
+
     pub(super) fn as_entry(
         object: ObjectRef,
         physical_card: Card,
@@ -502,16 +562,6 @@ impl Game {
                 row.physical_card
             })
     }
-    pub(super) fn restore_projected_copy_identity(
-        &self,
-        reference: ObjectRef,
-        object: &mut Object,
-    ) {
-        if let Some(row) = self.temporary_copy_row(reference) {
-            object.card = row.physical_card;
-            object.copy_kind = row.physical_kind;
-        }
-    }
     #[cfg(feature = "test-support")]
     pub(super) fn temporary_copy_view(&self, object: ObjectRef) -> Option<TemporaryCopyView> {
         self.temporary_copy_row(object).map(Row::view)
@@ -587,35 +637,18 @@ impl Game {
             return;
         }
         let active = row.layers.last();
-        let recipe = active
-            .map(|layer| {
-                let physical = row
-                    .original_recipe
-                    .unwrap_or_else(|| CopyRecipe::new(row.physical_card));
-                layer
-                    .value
-                    .recipe
-                    .with_copy_effect_faces(physical.face_structure())
-            })
-            .or(row.original_recipe);
-        let definition = active.map_or(row.physical_card, |layer| layer.value.recipe.definition);
-        let kind = if active.is_some() {
-            if row.physical_kind == CopyKind::Token || row.physical_card.is_token() {
-                CopyKind::Token
-            } else {
-                CopyKind::Physical
-            }
-        } else {
-            row.physical_kind
-        };
+        let recipe = row.materialize_into(
+            &mut self.state.objects[row.object.card as usize],
+            active,
+            self.state
+                .roles
+                .as_ref()
+                .and_then(|r| r.merged_permanent(row.object)),
+        );
         self.clear_copy_recipe(row.object);
         if let Some(recipe) = recipe {
             self.set_copy_recipe(row.object, recipe);
         }
-        let object = &mut self.state.objects[row.object.card as usize];
-        object.card = definition;
-        object.copy_kind = kind;
-        object.used_abilities = active.map_or(row.original_used, |layer| layer.used_abilities);
         if refresh {
             self.refresh_copy_providers(
                 row.object,
@@ -700,7 +733,12 @@ impl Game {
                 object,
                 physical_card: physical.card,
                 physical_kind: physical.copy_kind,
-                original_recipe: self.copy_recipe(object),
+                // A face-down merged permanent stores its layer-one recipe
+                // separately until it turns up. Preserve it across expiry.
+                original_recipe: self
+                    .merged_permanent(object)
+                    .and_then(|row| row.masked_recipe.as_deref().copied())
+                    .or_else(|| self.copy_recipe(object)),
                 original_used: old_used,
                 original_provider_time: self.copy_provider_time(object),
                 original_hand_time: self.copy_hand_time(object),
@@ -765,6 +803,9 @@ impl Game {
             return false;
         };
         row.physical_card = physical;
+        if let Some(recipe) = &mut row.original_recipe {
+            recipe.definition = physical;
+        }
         let row = row.clone();
         self.materialize_copy_row(&row, true);
         self.renew_copy_grant_origin(object, true);
@@ -851,20 +892,10 @@ impl Game {
             row.layers.last_mut().unwrap().used_abilities =
                 objects[row.object.card as usize].used_abilities;
             row.layers.retain(|layer| {
-                let deadline = layer.value.deadline;
-                deadline.source().is_none_or(|source| {
-                    let source_object = &objects[source.card as usize];
-                    source_object.zone == Zone::Battlefield
-                        && source_object.generation == source.generation
-                        && match deadline {
-                            CopyDeadline::WhileAttached { origin, .. } => {
-                                source_object.attached_to == Some(row.object)
-                                    && roles.and_then(|roles| roles.attachment_origin(source))
-                                        == Some(origin)
-                            }
-                            _ => true,
-                        }
-                })
+                layer
+                    .value
+                    .deadline
+                    .source_applies(row.object, |id| &objects[id as usize], roles)
             });
             if row.layers.len() != old_len
                 && row.layers.last().map(|layer| layer.value.origin) != Some(old)

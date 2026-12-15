@@ -1,0 +1,55 @@
+{
+  "name": "Forbidden Friendship",
+  "catalogue_id": 9956,
+  "oracle_id": "d6192840-5e5d-48fa-a256-3b1e8c1c307a",
+  "facts_sha256": "ab6d0250d0aaeb87d5810f58efdea4514f3088acf971470b8de453ea7fe8cd05",
+  "physical_metadata_sha256": "9381e734eaddc41688a739d0aee1d7ee29c1b8f9287baceda554153a09529ebd",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/ForbiddenFriendship.java",
+  "java_sha256": "205995e24ac314a3253c95c691bd3a72889913665721e1a31ea5d6ea98c03b3b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/DinosaurHasteToken.java",
+      "sha256": "04b6a13f59b655a71f78e11ca4d2ad1eb01c3a1b97327751df69744633123318"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/HumanSoldierToken.java",
+      "sha256": "77dcfc2ab7882b2bfd80f1fb1402645cea67260e9df7dba02e1d8d58fcc6716d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
+  "rules_tests": "tests/iko_cards_b/deaths.rs",
+  "scryfall_reference": {
+    "scryfall_id": "e634baa3-2cdd-412a-9407-c347fe46f9b8",
+    "set": "iko",
+    "collector_number": "119",
+    "uri": "https://scryfall.com/card/iko/119/forbidden-friendship?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e634baa3-2cdd-412a-9407-c347fe46f9b8",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "1d9bbf465c4fa7c7ba0903c69c0f886c5ae1247344cc7e25872fafbfb5684543",
+    "response_sha256": "6f3b00a539efe3d11a1caab1da59ca0a192b912cdec356df03a91c1a7d35a64b"
+  }
+}

@@ -129,11 +129,35 @@ impl LayerSixObject {
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum GrantCondition {
+    Always,
+    Toxic,
+    Keyword(Keywords),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl GrantCondition {
+    fn applies<W: ability_world::CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        id: CardId,
+        object: &LayerSixObject,
+    ) -> bool {
+        match self {
+            Self::Always => true,
+            Self::Toxic => object.granted_toxic != 0 || intrinsic_toxic(world, id, object),
+            Self::Keyword(keyword) => object.keywords.contains(*keyword),
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug)]
 pub(super) struct LayerSixGrant {
     pub recipient: CardId,
     pub toxic: u32,
-    pub requires_toxic: bool,
+    pub condition: GrantCondition,
     pub keywords: Keywords,
     pub abilities: Vec<GrantedAbilityKey>,
     pub mana: Vec<GrantedManaAbility>,
@@ -212,6 +236,42 @@ impl LayerSixEffect {
             | LayerSixAction::RemoveKeywordsAndGrant { grants: rows, .. } => rows,
             _ => &[],
         }
+    }
+
+    /// CR 613.8. Test the change in membership, including losing a
+    /// qualifying ability. Merely granting another instance adds no dependency.
+    fn changes_keyword_presence<W: ability_world::CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        id: CardId,
+        object: &LayerSixObject,
+        keyword: Keywords,
+    ) -> bool {
+        let before = object.keywords;
+        let mut after = before;
+        if self.recipients.contains(&id) {
+            match self.action {
+                LayerSixAction::Remove | LayerSixAction::RemoveAndGrant(_) => {
+                    after = Keywords::NONE
+                }
+                LayerSixAction::RemovePrintedAndGrant(_) => after = object.granted_keywords,
+                LayerSixAction::RemoveKeywordsAndGrant { keywords, .. } => {
+                    after = after.without(keywords)
+                }
+                LayerSixAction::Grant { keywords, .. }
+                | LayerSixAction::AcquiredStaticKeywords { keywords, .. }
+                | LayerSixAction::SelfGrantedKeywords { keywords, .. } => {
+                    after = after.union(keywords)
+                }
+                _ => {}
+            }
+        }
+        for row in self.grants() {
+            if row.recipient == id && row.condition.applies(world, id, object) {
+                after = after.union(row.keywords);
+            }
+        }
+        after.contains(keyword) != before.contains(keyword)
     }
 
     fn changes_toxic_presence<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -326,11 +386,15 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     effects: &[LayerSixEffect],
 ) -> LayerSixResult {
     let donors = inherited_activations::DonorInventories::new(world, effects);
-    let mut inherited_slots = if donors.is_empty() {
+    let merged = inherited_activations::has_merged_activations(world);
+    let mut inherited_slots = if donors.is_empty() && !merged {
         Vec::new()
     } else {
         world.borrowed_slots().to_vec()
     };
+    if merged {
+        inherited_activations::seed_merged_activations(world, &mut objects, &mut inherited_slots);
+    }
     let mut pending = vec![true; effects.len()];
     let mut started = vec![false; effects.len()];
     let times: Vec<_> = effects.iter().map(|e| e.timestamp).collect();
@@ -350,7 +414,10 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
             if !pending[i]
                 || (effect.started_earlier
                     && !matches!(effect.action, LayerSixAction::InheritActivations { .. })
-                    && !effect.grants().iter().any(|grant| grant.requires_toxic))
+                    && !effect
+                        .grants()
+                        .iter()
+                        .any(|grant| grant.condition != GrantCondition::Always))
             {
                 continue;
             }
@@ -412,15 +479,19 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
                     }),
                     _ => false,
                 };
-                let toxic_dependency = effect.grants().iter().any(|row| {
-                    row.requires_toxic
-                        && other.changes_toxic_presence(
-                            world,
-                            row.recipient,
-                            &objects[row.recipient as usize],
-                        )
+                let grant_dependency = effect.grants().iter().any(|row| {
+                    let object = &objects[row.recipient as usize];
+                    match row.condition {
+                        GrantCondition::Always => false,
+                        GrantCondition::Toxic => {
+                            other.changes_toxic_presence(world, row.recipient, object)
+                        }
+                        GrantCondition::Keyword(keyword) => {
+                            other.changes_keyword_presence(world, row.recipient, object, keyword)
+                        }
+                    }
                 });
-                if source_dependency || gains_static_ability || donor_dependency || toxic_dependency
+                if source_dependency || gains_static_ability || donor_dependency || grant_dependency
                 {
                     dependencies[i].push(j);
                 }
@@ -514,10 +585,7 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
         {
             for row in rows {
                 let object = &mut objects[row.recipient as usize];
-                if row.requires_toxic
-                    && object.granted_toxic == 0
-                    && !intrinsic_toxic(world, row.recipient, object)
-                {
+                if !row.condition.applies(world, row.recipient, object) {
                     continue;
                 }
                 object.grant_keywords(row.keywords);

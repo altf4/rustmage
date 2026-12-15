@@ -196,6 +196,33 @@ impl Game {
         self.begin_counter_choices(RemainingCounterChoices::RecipientsForKinds(remaining));
     }
 
+    pub(super) fn choose_entry_result_counter(&mut self, kind: CounterKind) {
+        let Some(frame) = self
+            .state
+            .resolving
+            .as_ref()
+            .and_then(|r| r.search_result.as_ref())
+        else {
+            return;
+        };
+        let entrants = frame
+            .entered
+            .into_iter()
+            .chain(
+                frame
+                    .blink_companions
+                    .iter()
+                    .filter_map(|(_, result)| result.map(|(r, _)| r)),
+            )
+            .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)
+            .collect::<Vec<_>>();
+        if !entrants.is_empty() {
+            self.state.resolving.as_mut().unwrap().remembered_objects = Some(entrants.into());
+            // Separate instructions mean separate events, including replacement choices.
+            self.begin_counter_choices(RemainingCounterChoices::RecipientsForKinds(vec![kind]));
+        }
+    }
+
     pub(super) fn choose_counter_kinds_for_entrants(&mut self, kinds: &'static [CounterKind]) {
         if !kinds.is_empty() {
             self.begin_counter_choices(RemainingCounterChoices::KindsForRecipients {

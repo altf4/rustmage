@@ -131,6 +131,7 @@ impl Card {
                             | StaticAbilityFragment::ChosenCreatureType
                             | StaticAbilityFragment::ChosenTypeKeywords(..)
                             | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
+                            | StaticAbilityFragment::ProtectionFromChosenManaValueParity
                             | StaticAbilityFragment::ChosenBasicLandType
                             | StaticAbilityFragment::ChosenBasicLandTypeInAddition
                             | StaticAbilityFragment::ControlledLandsAllBasicTypes
@@ -163,12 +164,15 @@ impl Card {
                             | StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | StaticAbilityFragment::HandCreatureActivation(_)
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
+                        | StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
+                        | StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
                             | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                        | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                             | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                             | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | StaticAbilityFragment::AttachmentToxic(_)

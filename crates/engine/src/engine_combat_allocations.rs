@@ -168,6 +168,12 @@ impl CombatRulesState {
 impl Game {
     pub(super) fn may_assign_combat_damage_as_unblocked(&self, attacker: CardId) -> bool {
         let controller = self.state.objects[attacker as usize].controller;
+        if self
+            .keywords(attacker)
+            .contains(Keywords::ASSIGN_AS_UNBLOCKED)
+        {
+            return true;
+        }
         let has_recipient_grant = self
             .state
             .self_granted_abilities
@@ -255,8 +261,16 @@ impl Game {
         else {
             return;
         };
-        let source = self.program_damage_source(item);
-        let amount = i128::from(amount);
+        self.split_damage_at_lethal(self.program_damage_source(item), target, i128::from(amount));
+    }
+
+    /// Determine both recipients before applying replacements to either damage event.
+    pub(super) fn split_damage_at_lethal(
+        &mut self,
+        source: DamageSource,
+        target: ObjectRef,
+        amount: i128,
+    ) {
         let creature_damage =
             amount.min(self.excess_damage_threshold(
                 target.card,
@@ -813,6 +827,30 @@ impl Game {
                     rows.push(row);
                 }
             }
+        }
+    }
+
+    pub(super) fn require_target_block(&mut self, item: &SpellView, attacker: u16, blocker: u16) {
+        let selected = |group| {
+            item.targets
+                .iter()
+                .find(|bound| bound.group == group && self.same_target_object(**bound))
+                .and_then(|bound| bound.object)
+                .filter(|object| self.on_battlefield(object.card))
+        };
+        if let (Some(attacker), Some(blocker)) = (selected(attacker), selected(blocker))
+            && attacker != blocker
+        {
+            self.state
+                .combat_rules
+                .get_or_insert_default()
+                .creature_requirements
+                .push(CombatRequirementRow {
+                    blocker,
+                    attacker: Some(attacker),
+                    require_attack: false,
+                    duration: CombatRequirementDuration::ThisTurn,
+                });
         }
     }
 

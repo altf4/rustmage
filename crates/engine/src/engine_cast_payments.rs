@@ -19,6 +19,9 @@ pub struct ManaPaymentDomain {
     /// Available snow-produced mana of each actual type, usable as any color.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub snow_as_any_color: Option<Mana>,
+    /// Coupled restrictions when the original symbols can be paid with other mana types.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nongeneric: Option<NongenericPaymentConstraint>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -30,6 +33,9 @@ pub struct SnowPaymentConstraint {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManaPaymentDomain {
     pub fn contains(&self, payment: Mana) -> bool {
+        if let Some(locked) = self.nongeneric {
+            return locked.contains(*self, payment);
+        }
         if let Some(available_snow) = self.snow_as_any_color {
             let paid_snow = std::array::from_fn(|i| available_snow[i].min(payment[i]));
             return (0..6).all(|i| payment[i] <= self.available[i])
@@ -68,6 +74,10 @@ impl ManaPaymentDomain {
     }
     /// Exhaustive for spaces up to 64 points, bounded for larger numeric spaces.
     pub(super) fn representatives(&self, mut emit: impl FnMut(Mana)) {
+        if let Some(locked) = self.nongeneric {
+            locked.representatives(*self, emit);
+            return;
+        }
         if let Some(snow) = self.snow_as_any_color {
             self.snow_color_representatives(snow, emit);
             return;

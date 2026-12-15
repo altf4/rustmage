@@ -20,6 +20,9 @@ struct Deck {
     id: String,
     name: String,
     cards: Vec<DeckCard>,
+    /// Require the exact intended list length, including oversized decks.
+    #[serde(default)]
+    size: Option<usize>,
     #[serde(default)]
     sideboard: Vec<DeckCard>,
 }
@@ -43,6 +46,8 @@ pub(super) struct Pairing {
 pub(super) struct Workload {
     decks: Vec<Deck>,
     pub(super) pairings: Vec<Pairing>,
+    #[serde(default)]
+    companions: bool,
 }
 
 pub(super) fn members(manifest: &str, expected: usize) -> BTreeMap<String, String> {
@@ -107,7 +112,9 @@ fn load_decks<'a>(
         .iter()
         .map(|deck| {
             let cards = load_cards(&deck.cards);
-            assert_eq!(cards.len(), 60, "{}", deck.name);
+            let expected = deck.size.unwrap_or(60);
+            assert!(expected >= 60, "undersized deck {}", deck.name);
+            assert_eq!(cards.len(), expected, "{}", deck.name);
             colors |= cards.iter().fold(0, |mask, card| mask | card.colors());
             (
                 deck.id.as_str(),
@@ -166,6 +173,7 @@ fn has_private_choice(view: &Observation) -> bool {
             .as_ref()
             .is_some_and(|look| !look.public)
         || view.decision == "learn"
+        || view.decision == "companion"
         || view.search_choice.is_some()
         || view.hand_choice.is_some()
         || view.mana_payment.is_some()
@@ -391,6 +399,9 @@ pub(super) fn run_pair<M: Mechanics>(
         });
         let new_game = || {
             match &outside {
+                Some(pool) if workload.companions => {
+                    Game::new_with_companions(config.clone(), pool.clone())
+                }
                 Some(pool) => Game::new_with_outside(config.clone(), pool.clone()),
                 None => Game::new(config.clone()),
             }
@@ -400,6 +411,9 @@ pub(super) fn run_pair<M: Mechanics>(
             let mut record = json!({ "config": config, "actions": journal });
             if let Some(pool) = &outside {
                 record["outside_game"] = json!(pool);
+                if workload.companions {
+                    record["companions"] = json!(true);
+                }
             }
             record
         };

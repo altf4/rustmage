@@ -1,0 +1,51 @@
+{
+  "name": "Frenzied Raptor",
+  "catalogue_id": 9957,
+  "oracle_id": "655c59d5-8666-476c-b494-411fa2e243a7",
+  "facts_sha256": "73792644c40e3fd7a16849980fa48738375d9af696b5c310db331d5934954556",
+  "physical_metadata_sha256": "b562c76f9d044b1498910c7f0488aa2b82628cc2570e90662eb4042bdee028d9",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FrenziedRaptor.java",
+  "java_sha256": "6e0faaf73233b5487e3537b47deed1dc5e8e3a3a72697f6252d27c6d15e5a646",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
+  "rules_tests": "tests/iko_cards_b/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "5fb22ac0-3863-4165-8c93-f2ec1775474f",
+    "set": "iko",
+    "collector_number": "120",
+    "uri": "https://scryfall.com/card/iko/120/frenzied-raptor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5fb22ac0-3863-4165-8c93-f2ec1775474f",
+    "type_line": "Creature — Dinosaur",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "6f3b00a539efe3d11a1caab1da59ca0a192b912cdec356df03a91c1a7d35a64b"
+  },
+  "has_rules_abilities": false
+}

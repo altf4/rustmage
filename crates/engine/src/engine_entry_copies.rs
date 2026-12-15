@@ -95,7 +95,7 @@ pub(super) fn replace_blueprint(movement: &mut entries::EntryMove, recipe: CopyR
     movement.before.name = recipe
         .overrides
         .and_then(|o| o.name)
-        .unwrap_or_else(|| recipe.definition.name());
+        .unwrap_or_else(|| recipe.top().name());
     movement.before.kinds = recipe.kinds();
     movement.before.colors = recipe.copiable_colors();
     movement.before.keywords = recipe
@@ -113,7 +113,7 @@ pub(super) fn replace_blueprint(movement: &mut entries::EntryMove, recipe: CopyR
     movement.before.granted_subtypes = Game::entry_replacement_subtypes(movement);
     let base = recipe
         .copiable_base()
-        .unwrap_or_else(|| match recipe.definition.effect() {
+        .unwrap_or_else(|| match recipe.top().effect() {
             Effect::Creature(p, t) => Stats {
                 power: i128::from(p),
                 toughness: i128::from(t),
@@ -452,6 +452,13 @@ pub(super) fn blueprint_in_world<W: ability_world::CharacteristicWorld + ?Sized>
         return CopyRecipe::new(world.definition(id));
     }
     let recipe = world.recipe(id);
+    if world
+        .roles()
+        .and_then(|roles| roles.merged_permanent(world.reference(id)))
+        .is_some()
+    {
+        return recipe.with_faces(copies::CopyFaces::Single);
+    }
     if let Some(row) = world
         .temporary_copy_rows_state()
         .as_ref()

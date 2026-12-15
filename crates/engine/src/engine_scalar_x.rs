@@ -164,7 +164,7 @@ impl Game {
             reduction.saturating_add(per_target_reduction),
         )
     }
-    pub(super) fn scalar_x_intervals(&self, actor: Player, id: CardId) -> Vec<XInterval> {
+    pub(super) fn scalar_x_intervals(&self, actor: Player, id: CardId) -> XChoiceView {
         self.scalar_x_intervals_for_definition(actor, id, self.effective_spell_card(id))
     }
     pub(super) fn scalar_x_intervals_for_definition(
@@ -172,7 +172,7 @@ impl Game {
         actor: Player,
         id: CardId,
         card: Card,
-    ) -> Vec<XInterval> {
+    ) -> XChoiceView {
         let current = self.state.announcing.as_ref().filter(|a| {
             a.item.kind == StackKind::Spell
                 && a.item.controller == actor
@@ -180,17 +180,42 @@ impl Game {
         });
         self.scalar_x_intervals_with_announcement(actor, id, card, current)
     }
+    // Before announcing X, even an otherwise fixed target plan may have no
+    // legal subjects at X = 0. Availability is decided by the funded domain.
+    pub(super) fn parity_depends_on_x(&self, card: Card) -> bool {
+        card.x_symbols() % 2 == 1
+            && self.state.entry_values.as_ref().is_some_and(|choices| {
+                choices.iter().any(|row| {
+                    matches!(row.value, EntryChoiceValue::ManaValueParity(_))
+                        && self.object_ref(row.object.card) == row.object
+                        && self.on_battlefield(row.object.card)
+                        && self
+                            .keywords(row.object.card)
+                            .intersects(Keywords::PROTECTION_EVEN.union(Keywords::PROTECTION_ODD))
+                })
+            })
+            && matches!(
+                card.effect(),
+                Effect::Spell(..) | Effect::Aura(..) | Effect::Modal(_)
+            )
+    }
+
     pub(super) fn scalar_x_intervals_with_announcement(
         &self,
         actor: Player,
         id: CardId,
         card: Card,
         current: Option<&Announcement>,
-    ) -> Vec<XInterval> {
+    ) -> XChoiceView {
         let symbols = u64::from(card.x_symbols());
+        let mut domain = XChoiceView {
+            card: self.object_ref(id),
+            intervals: Vec::new(),
+            alternating: Vec::new(),
+        };
         let counter_x = current.is_some_and(Announcement::flashback_counter_x);
         if !counter_x && current.map_or(symbols, |a| u64::from(a.payment_x_symbols())) == 0 {
-            return Vec::new();
+            return domain;
         }
         let ordinary_library = current.map_or_else(
             || self.state.objects[id as usize].zone == Zone::Library,
@@ -231,7 +256,7 @@ impl Game {
             self.minimum_cast_target_x(plan, actor, source, card)
         };
         let Some(minimum) = minimum else {
-            return Vec::new();
+            return domain;
         };
         let minimum = u64::from(minimum).max(u64::from(counter_x)).max(u64::from(
             current
@@ -248,12 +273,12 @@ impl Game {
                 .and_then(LimitedCastPermission::maximum_mana_value)
         {
             let Some(remaining) = maximum.checked_sub(card.fixed_mana_value()) else {
-                return Vec::new();
+                return domain;
             };
             end = end.min((remaining / symbols).saturating_add(1));
         }
         if minimum >= end {
-            return Vec::new();
+            return domain;
         }
         let mut cuts = vec![minimum, end];
         let forbidden = self.prohibited_cast_values(actor);
@@ -326,15 +351,58 @@ impl Game {
                 }
             }
         }
+        // Parity can alternate at every X. Search each progression separately
+        // without enumerating X, and only when a parity choice is present.
+        let parity = self.parity_depends_on_x(card);
+        let modes = match card.effect() {
+            Effect::Modal(modes) if current.is_none_or(|a| a.item.mode.is_none()) => Some(modes),
+            _ => None,
+        };
+        if parity
+            && (plan.has_chosen_x_mana_value()
+                || modes.is_some_and(|modes| {
+                    modes
+                        .iter()
+                        .any(|mode| mode.targets.has_chosen_x_mana_value())
+                }))
+        {
+            // Only battlefield sources can add parity-dependent eligibility
+            // boundaries. Never split an observed range at a hidden card's value.
+            for (index, object) in self.state.objects.iter().enumerate() {
+                if object.zone == Zone::Battlefield {
+                    let value = self.object_mana_value(index as CardId);
+                    cuts.extend([value, value.saturating_add(1)]);
+                }
+            }
+        }
         let count_discount = current.is_some_and(|a| self.add_target_price_x_cuts(a, &mut cuts));
         cuts.retain(|&cut| (minimum..=end).contains(&cut));
         cuts.sort_unstable();
         cuts.dedup();
         let fundable = |x| {
+            if parity {
+                if let Some(modes) = modes {
+                    if !modes.iter().enumerate().any(|(index, mode)| {
+                        self.spell_mode_eligible(actor, source, card, index)
+                            && self.cast_targets_at_x(mode.targets, actor, source, card, x)
+                    }) {
+                        return false;
+                    }
+                } else if current.is_none() && !self.cast_targets_at_x(plan, actor, source, card, x)
+                {
+                    return false;
+                }
+            }
             if let Some(a) = current {
                 let mut candidate = a.clone();
                 candidate.item.x = Some(x);
                 candidate.plan = self.chosen_x_target_plan(&candidate, x);
+                if parity
+                    && modes.is_none()
+                    && !self.item_targets_available(&candidate.item, candidate.plan)
+                {
+                    return false;
+                }
                 return candidate
                     .cost_options()
                     .filter(|cost| a.cost.is_none_or(|locked| locked == *cost))
@@ -358,7 +426,6 @@ impl Game {
                         })
                 })
         };
-        let mut intervals: Vec<XInterval> = Vec::new();
         for ends in cuts.windows(2) {
             let lo = ends[0] as u32;
             let hi = (ends[1] - 1) as u32;
@@ -375,47 +442,74 @@ impl Game {
             if forbidden.contains(&(card.fixed_mana_value() + symbols * u64::from(lo))) {
                 continue;
             }
-            let (mut left, mut right) = (lo, hi);
-            let range = if fundable(lo) {
-                while left < right {
-                    let mid = left + (right - left).div_ceil(2);
-                    if fundable(mid) {
-                        left = mid;
-                    } else {
-                        right = mid - 1;
+            let search = |first: u32, stride: u32| {
+                let value = |i: u32| first + i * stride;
+                let (mut left, mut right) = (0, (hi - first) / stride);
+                if fundable(first) {
+                    while left < right {
+                        let mid = left + (right - left).div_ceil(2);
+                        if fundable(value(mid)) {
+                            left = mid;
+                        } else {
+                            right = mid - 1;
+                        }
+                    }
+                    Some(XInterval {
+                        minimum: first,
+                        maximum: value(left),
+                    })
+                } else if count_discount && right > 0 && fundable(value(right)) {
+                    // Newly available targets can reduce the total by more than
+                    // the next X symbol increases it. Locate the first payable value.
+                    let maximum = value(right);
+                    while left < right {
+                        let mid = left + (right - left) / 2;
+                        if fundable(value(mid)) {
+                            right = mid;
+                        } else {
+                            left = mid + 1;
+                        }
+                    }
+                    Some(XInterval {
+                        minimum: value(left),
+                        maximum,
+                    })
+                } else {
+                    None
+                }
+            };
+            let range = if parity && lo != hi {
+                match (search(lo, 2), search(lo + 1, 2)) {
+                    (None, None) => continue,
+                    (Some(a), Some(b))
+                        if a.minimum.abs_diff(b.minimum) == 1
+                            && a.maximum.abs_diff(b.maximum) == 1 =>
+                    {
+                        XInterval {
+                            minimum: a.minimum.min(b.minimum),
+                            maximum: a.maximum.max(b.maximum),
+                        }
+                    }
+                    (Some(a), None) | (None, Some(a)) if a.minimum == a.maximum => a,
+                    (a, b) => {
+                        domain.alternating.extend(a.into_iter().chain(b));
+                        continue;
                     }
                 }
-                XInterval {
-                    minimum: lo,
-                    maximum: left,
-                }
-            } else if count_discount && lo < hi && fundable(hi) {
-                // Each newly available target can reduce the total by more than
-                // the next X symbol increases it. Locate the first payable value.
-                while left < right {
-                    let mid = left + (right - left) / 2;
-                    if fundable(mid) {
-                        right = mid;
-                    } else {
-                        left = mid + 1;
-                    }
-                }
-                XInterval {
-                    minimum: left,
-                    maximum: hi,
-                }
+            } else if let Some(range) = search(lo, 1) {
+                range
             } else {
                 continue;
             };
-            if let Some(last) = intervals.last_mut()
+            if let Some(last) = domain.intervals.last_mut()
                 && u64::from(last.maximum) + 1 == u64::from(range.minimum)
             {
                 last.maximum = range.maximum;
             } else {
-                intervals.push(range);
+                domain.intervals.push(range);
             }
         }
-        intervals
+        domain
     }
     pub(super) fn activation_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
         let StackKind::ActivatedAbility { ability } = a.item.kind else {
@@ -546,19 +640,24 @@ impl Game {
 
     pub(super) fn visit_x_actions(&self, emit: &mut impl FnMut(Action) -> bool) -> bool {
         self.x_choice().is_some_and(|domain| {
-            domain.intervals.into_iter().any(|range| {
-                if range.maximum - range.minimum <= 64 {
-                    (range.minimum..=range.maximum).any(|value| emit(Action::ChooseX { value }))
-                } else {
-                    [
-                        range.minimum,
-                        range.minimum + (range.maximum - range.minimum) / 2,
-                        range.maximum,
-                    ]
-                    .into_iter()
-                    .any(|value| emit(Action::ChooseX { value }))
-                }
-            })
+            domain
+                .intervals
+                .into_iter()
+                .map(|r| (r, 1u32))
+                .chain(domain.alternating.into_iter().map(|r| (r, 2)))
+                .any(|(range, stride)| {
+                    let count = (range.maximum - range.minimum) / stride;
+                    let mut visit = |i| {
+                        emit(Action::ChooseX {
+                            value: range.minimum + i * stride,
+                        })
+                    };
+                    if count <= 64 {
+                        (0..=count).any(visit)
+                    } else {
+                        visit(0) || visit(count / 2) || visit(count)
+                    }
+                })
         })
     }
 
@@ -572,6 +671,7 @@ impl Game {
         if let Pending::ResolutionX { player } = self.state.pending {
             if self.choosing_evidence_x() {
                 return Some(XChoiceView {
+                    alternating: Vec::new(),
                     card: self.state.resolving.as_ref()?.item.source?.object,
                     intervals: vec![XInterval {
                         minimum: 0,
@@ -598,6 +698,7 @@ impl Game {
                 }
             }
             return Some(XChoiceView {
+                alternating: Vec::new(),
                 card: self.state.resolving.as_ref()?.item.source?.object,
                 intervals: vec![XInterval {
                     minimum: 0,
@@ -615,6 +716,8 @@ impl Game {
             self.cost_discount_intervals(a)
         } else if a.blight_x_cost() {
             self.blight_x_intervals(a)
+        } else if a.spell_discard_x() {
+            self.discard_spell_x_intervals(a)
         } else if a.spell_sacrifice_mana_value_x() {
             self.sacrifice_value_x_intervals(a)
         } else if a.declares_target_value_x() {
@@ -628,17 +731,20 @@ impl Game {
         {
             self.life_x_intervals(a)
         } else if a.item.kind == StackKind::Spell {
-            self.scalar_x_intervals(
-                a.item.controller,
-                a.item
-                    .source
-                    .expect("cost announcement has object source")
-                    .id,
-            )
+            return Some(
+                self.scalar_x_intervals(
+                    a.item.controller,
+                    a.item
+                        .source
+                        .expect("cost announcement has object source")
+                        .id,
+                ),
+            );
         } else {
             self.activation_x_intervals(a)
         };
         Some(XChoiceView {
+            alternating: Vec::new(),
             card: a
                 .item
                 .source
@@ -896,6 +1002,9 @@ impl Game {
                 .cast_event
                 .as_ref()
                 .map_or(0, |e| u128::from(e.mana_value)),
+            AmountValue::ControllerCyclingCardsInGraveyard => {
+                self.cycling_cards_in_graveyard(item.controller)
+            }
             AmountValue::ControllerLibrarySize => self.library_card_count(item.controller) as u128,
             AmountValue::CastOrCopySpellManaValue => match item.event_object.as_deref() {
                 Some(EventObjectView {
@@ -1231,6 +1340,19 @@ impl Game {
             AmountValue::DeclaredAttackerCount => item.declared_attacker_count(),
             AmountValue::SourceEquipmentCount => self.source_equipment_quantity(item),
             AmountValue::SourcePower => self.signed_source_power(item).max(0) as u128,
+            AmountValue::SourceMutations => {
+                let source = item.source.expect("source mutation quantity").object;
+                if self.object_ref(source.card) == source {
+                    u128::from(self.mutation_count(source))
+                } else {
+                    u128::from(
+                        item.source_quantity_lki
+                            .as_ref()
+                            .and_then(|view| view.mutations)
+                            .unwrap_or(0),
+                    )
+                }
+            }
             AmountValue::LifeEventAmount => {
                 item.life_event.expect("saved life event").amount.max(0) as u128
             }

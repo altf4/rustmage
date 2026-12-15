@@ -93,6 +93,9 @@ pub struct FaceView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn face_view(&self, object: ObjectRef, faces: CopyFaces) -> Option<FaceView> {
+        if self.merged_permanent(object).is_some() {
+            return None;
+        }
         let CopyFaces::Double {
             physical_front,
             back_up,
@@ -277,29 +280,44 @@ impl Game {
         }
     }
 
+    /// Every surviving physical card from the exact public departure is a
+    /// separate proposed entrant (CR 731.3c, 712.11a-b). Stage the proposals
+    /// together so neither the first card nor its eligibility gates the rest.
+    pub(super) fn departed_source_entries<'a>(
+        &'a self,
+        item: &'a SpellView,
+        zone: Zone,
+        transformed: bool,
+        controller: Option<Player>,
+    ) -> impl Iterator<Item = entries::EntryMove> + 'a {
+        item.source_move
+            .as_deref()
+            .filter(|movement| {
+                movement.origin == Zone::Battlefield
+                    && movement.destination == zone
+                    && item
+                        .source
+                        .is_some_and(|source| source.object == movement.before)
+            })
+            .into_iter()
+            .flat_map(TriggerSourceMoveView::objects_after)
+            .filter_map(move |object| {
+                self.source_return_entry(object, zone, transformed, controller)
+            })
+    }
+
     pub(super) fn return_departed_source_transformed(
         &mut self,
         item: &SpellView,
         tapped: bool,
         counters: &'static [(CounterKind, u64)],
     ) {
-        let (Some(source), Some(movement)) = (item.source, item.source_move.as_deref()) else {
-            return;
-        };
-        if movement.before != source.object
-            || movement.origin != Zone::Battlefield
-            || movement.destination != Zone::Graveyard
-        {
-            return;
-        }
-
-        let entries: Vec<_> = movement
-            .objects_after()
-            .filter_map(|object| {
-                let mut entry = self.source_return_entry(object, Zone::Graveyard, true, None)?;
+        let entries: Vec<_> = self
+            .departed_source_entries(item, Zone::Graveyard, true, None)
+            .map(|mut entry| {
                 entry.tapped = tapped;
                 entry.effect_counters = counters;
-                Some(entry)
+                entry
             })
             .collect();
         if !entries.is_empty() {
@@ -331,19 +349,15 @@ impl Game {
     /// Craft pays by moving the source to exile before the ability resolves.
     /// Only the exile incarnation recorded by that payment can return.
     pub(super) fn return_crafted_source_transformed(&mut self, item: &SpellView) {
-        let Some(source) = item.source else {
-            return;
-        };
-        let Some(movement) = item.source_move.as_ref().filter(|movement| {
-            movement.before == source.object
-                && movement.origin == Zone::Battlefield
-                && movement.destination == Zone::Exile
-        }) else {
-            return;
-        };
-        if let Some(mut entry) = self.source_return_entry(movement.after, Zone::Exile, true, None) {
-            entry.craft_materials = item.craft_materials.clone();
-            self.stage_entries(vec![entry], None);
+        let entries: Vec<_> = self
+            .departed_source_entries(item, Zone::Exile, true, None)
+            .map(|mut entry| {
+                entry.craft_materials = item.craft_materials.clone();
+                entry
+            })
+            .collect();
+        if !entries.is_empty() {
+            self.stage_entries(entries, None);
         }
     }
 
@@ -524,6 +538,7 @@ impl Game {
                 serial,
                 chosen_opponent: None,
             });
+        self.turn_merged_component(object, other);
         if !self.transform_under_temporary_copy(object, other) {
             self.forget_hand_size_source(object);
             self.remove_face_providers(object.card);

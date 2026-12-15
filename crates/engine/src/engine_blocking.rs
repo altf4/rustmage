@@ -163,6 +163,7 @@ impl Game {
                 ability_world::CharacteristicWorld::colors(self, blocker),
                 self.current_kinds(blocker),
                 a.controller != b.controller,
+                || self.object_mana_value(blocker) % 2 == 1,
             )
             || ability_world::CharacteristicWorld::protected_from_source_subtype(
                 self,
@@ -263,7 +264,20 @@ impl Game {
         if has_attacker_keyword(self, attacker, Keywords::MIN_THREE_BLOCKERS) {
             3
         } else if has_attacker_keyword(self, attacker, Keywords::MENACE) {
-            2
+            let controller = self.state.objects[attacker as usize].controller;
+            if self.state.static_sources.iter().copied().any(|source| {
+                self.state.objects[source as usize].controller == controller
+                    && self.active_rule_fragment(source, |fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::ControlledMenaceRequiresThreeBlockers
+                        )
+                    })
+            }) {
+                3
+            } else {
+                2
+            }
         } else {
             1
         }

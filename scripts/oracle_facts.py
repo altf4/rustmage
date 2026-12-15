@@ -50,7 +50,7 @@ def validate_supplemental_rules_body(card, standard_status):
 
     # Nonlegal supplemental records can pin separately reviewed rules bodies.
     if standard_status == 'not_legal' and 'oracle_text' not in card:
-        if (layout in ('normal', 'saga') and 'card_faces' not in card
+        if (layout in ('normal', 'saga', 'mutate') and 'card_faces' not in card
                 and valid_rules_body_hash(card.get(RULES_BODY_HASH))):
             return
         if (layout in DOUBLE_FACE_LAYOUTS and not top_level_pin

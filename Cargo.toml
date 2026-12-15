@@ -38,6 +38,7 @@ rustmage-cards-fra = { path = "crates/cards/fra", version = "=0.1.0" }
 rustmage-cards-frc = { path = "crates/cards/frc", version = "=0.1.0" }
 rustmage-cards-hob = { path = "crates/cards/hob", version = "=0.1.0" }
 rustmage-cards-hoc = { path = "crates/cards/hoc", version = "=0.1.0" }
+rustmage-cards-iko = { path = "crates/cards/iko", version = "=0.1.0" }
 rustmage-cards-inr = { path = "crates/cards/inr", version = "=0.1.0" }
 rustmage-cards-jmp = { path = "crates/cards/jmp", version = "=0.1.0" }
 rustmage-cards-khm = { path = "crates/cards/khm", version = "=0.1.0" }
@@ -278,6 +279,38 @@ path = "tests/m21_reprints/main.rs"
 [[test]]
 name = "m21_complete_games"
 path = "tests/m21_complete_games.rs"
+
+[[test]]
+name = "iko_cards_a"
+path = "tests/iko_cards_a/main.rs"
+
+[[test]]
+name = "iko_cards_b"
+path = "tests/iko_cards_b/main.rs"
+
+[[test]]
+name = "iko_cards_c"
+path = "tests/iko_cards_c/main.rs"
+
+[[test]]
+name = "iko_cards_d"
+path = "tests/iko_cards_d/main.rs"
+
+[[test]]
+name = "iko_cards_factories"
+path = "tests/iko_cards_factories/main.rs"
+
+[[test]]
+name = "iko_reprints"
+path = "tests/iko_reprints/main.rs"
+
+[[test]]
+name = "iko_complete_games"
+path = "tests/iko_complete_games.rs"
+
+[[test]]
+name = "iko_rules_scenarios"
+path = "tests/iko_rules_scenarios/main.rs"
 
 [[test]]
 name = "m21_rules_scenarios"

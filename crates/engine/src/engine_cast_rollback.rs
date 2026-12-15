@@ -293,10 +293,12 @@ impl Game {
                         | Action::ChooseDrawExileReplacement { .. }
                         | Action::ChoosePersistentDrawExile { .. }
                         | Action::ChooseFaceDownDrawExile { .. }
+                        | Action::ChooseCyclingDrawExile { .. }
                         | Action::ChooseSkipEmptyDrawReplacement { .. }
                         | Action::ChooseSelfCounterReplacement { .. }
                         | Action::ChooseZoneReplacement { .. }
                         | Action::ChooseMeldOrder { .. }
+                        | Action::ChooseMergeOrder { .. }
                 )
             {
                 rollback.foreign_choice = true;
@@ -311,7 +313,9 @@ impl Game {
         }
         if matches!(
             action,
-            Action::BeginRoomUnlock { .. } | Action::AnnounceForetell { .. }
+            Action::BeginRoomUnlock { .. }
+                | Action::AnnounceForetell { .. }
+                | Action::BeginCompanion
         ) {
             let rollback = CastRollback::new(self.state.clone(), actor, CardId::MAX);
             self.state.cast_rollback = Some(Box::new(rollback));
@@ -342,6 +346,7 @@ impl Game {
             | Action::AnnounceSourceGraveyardDisguise { card, .. }
             | Action::AnnounceSneak { card, .. }
             | Action::AnnounceCleave { card, .. }
+            | Action::AnnounceMutate { card, .. }
             | Action::AnnounceWebSlinging { card, .. }
             | Action::AnnounceBeamMeUp { card, .. }
             | Action::AnnounceAdventure { card }
@@ -522,6 +527,7 @@ impl Game {
             && self.state.attack_enlist.is_none()
             && self.face_up_payment().is_none()
             && self.state.room_unlock_payment().is_none()
+            && !self.companion_payment_pending()
             && !self.plot_payment().is_some_and(|request| request.foretell))
             || self.outcome().is_some()
         {

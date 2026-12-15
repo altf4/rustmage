@@ -449,7 +449,12 @@ impl FundingState<'_> {
         // actually sacrificable, and ignore all card-characteristic filters.
         let potential_graveyard = graveyard
             .saturating_add(battlefield)
-            .saturating_add(self.active_melds().count());
+            .saturating_add(self.active_melds().count())
+            .saturating_add(
+                self.active_merges()
+                    .map(|row| row.components.len() - 1)
+                    .sum(),
+            );
         let possible = match spec.kind.payment_kind() {
             EffectChoiceKind::Discard
             | EffectChoiceKind::DiscardNamed(_)
@@ -667,6 +672,9 @@ impl FundingState<'_> {
                                 | SpellCastLimitExceptCreatureType { .. }
                                 | SpellCostPerTarget { .. }
                                 | OpponentSpellsTargetingSourceGenericCost(_)
+                                | OpposingSpellTaxPerControlledKeywordCreature { .. }
+                                | OpponentNonhandCastProhibited
+                                | ControlledKeywordSpellsUncounterable(_)
                                 | ControlledSpellsTargetingCreatureReduction(_)
                                 | ChosenCardTypeSpellTax(_)
                                 | AdditionalTriggers { .. }
@@ -677,6 +685,7 @@ impl FundingState<'_> {
                                 | ControlledCreatureTapManaBonus(_)
                                 | ControlledLandColorlessTapManaBonus
                                 | ControlledPermanentColorlessTapManaBonus
+                                | ControlledNonlandTapManaBonus
                                 | ControlledArtifactTokenTapManaBonus => false,
                                 // This replacement changes only damage amounts;
                                 // pure tap/AddMana payments never deal damage.
@@ -1128,6 +1137,7 @@ impl FundingState<'_> {
         // These costs move one simultaneous group. Freeze all source facts
         // before any member or a layer provider leaves that world.
         for object in objects {
+            initial.freeze_projected_entry_copy_model(object.card);
             initial.remember_payment_departure(object.card);
         }
         let mut worlds = vec![(initial, Vec::new())];
@@ -1269,6 +1279,54 @@ impl FundingState<'_> {
         meld_front: Option<Card>,
     ) -> ObjectRef {
         let face_down_physical = self.projected_face_down_physical(before);
+        // An intervening event may already have transformed a component.
+        // Take this world's row, leaving the original game untouched.
+        let merge = if self
+            .roles()
+            .and_then(|r| r.merged_permanent(before))
+            .is_some()
+        {
+            self.prepare_entry_projection();
+            self.entry_projection
+                .as_mut()
+                .unwrap()
+                .roles
+                .take_merged_permanent(before)
+        } else {
+            None
+        };
+        // A card-only replacement applies beneath a token without changing
+        // the token's death or the number of permanent departures.
+        let card_zone = if zone == Zone::Graveyard
+            && merge.is_some()
+            && self.object(before.card).is_token()
+            && self.static_sources().iter().any(|&id| {
+                let provider = self.object(id);
+                let object = self.object(before.card);
+                provider.zone == Zone::Battlefield
+                    && provider.card.zone_replacement().is_some_and(|rule| {
+                        zone_replacements::opponent_graveyard_card_matches(
+                            rule,
+                            provider.controller,
+                            object.owner,
+                            object.controller,
+                            object.zone,
+                            true,
+                        )
+                    })
+                    && self.printed_abilities_available(id)
+            }) {
+            Zone::Exile
+        } else {
+            zone
+        };
+        let primary = if merge.as_ref().is_some_and(|row| !row.anchor().token) {
+            card_zone
+        } else {
+            zone
+        };
+        // This already selects either the payment's current layers or the
+        // live game. A missing projected row can mean the copy has expired.
         let physical_copy = self
             .temporary_copy_rows_state()
             .as_ref()
@@ -1276,19 +1334,21 @@ impl FundingState<'_> {
             .map(|row| (row.physical_card, row.physical_kind));
         let resource = &mut self.resources[index];
         let object = &mut resource.object;
-        let graveyard_arrival = object.zone != Zone::Graveyard && zone == Zone::Graveyard;
-        object.zone = zone;
+        let from = object.zone;
+        let graveyard_arrival = from != Zone::Graveyard && primary == Zone::Graveyard;
+        object.zone = primary;
         object.generation = object
             .generation
             .checked_add(1)
             .capacity("virtual generation exhausted");
         // Departure facts retain the old face. The new object has its
         // physical identity even when the melded permanent was a copy.
-        if let Some((card, kind)) = physical_copy {
+        if let Some(row) = &merge {
+            object.card = row.anchor().card;
+            object.copy_kind = row.original_kind;
+        } else if let Some((card, kind)) = physical_copy {
             object.card = card;
             object.copy_kind = kind;
-        } else {
-            self.game.restore_projected_copy_identity(before, object);
         }
         if let Some(front) = meld_front {
             object.card = front;
@@ -1331,13 +1391,24 @@ impl FundingState<'_> {
                 .retain(|(source, _)| *source != before);
         }
         live_counters::set(&mut self.named_counters, before, None);
-        self.project_copy_departure(before, after);
+        self.project_copy_departure(before, after, from, merge.as_ref());
         if graveyard_arrival {
             let card = &self.resources[index].object;
             if card.is_card() && CharacteristicWorld::kinds(self, after.card) & 1 != 0 {
                 let owner = card.owner;
                 self.zone_change_turn_history
                     .record_creature_card_arrival(owner);
+            }
+        }
+        if let Some(row) = merge {
+            for part in &row.components {
+                if part.object != before {
+                    self.project_nonbattlefield_move(
+                        part.object,
+                        if part.token { zone } else { card_zone },
+                        Some(part.card.front_face()),
+                    );
+                }
             }
         }
         after
@@ -2019,10 +2090,16 @@ impl FundingState<'_> {
         if rest.is_empty() {
             return true;
         }
-        let adjusted =
-            cast_origins::payment_requirements(self, c.actor, purpose, cost.colored, cost.generic);
-        if payable(pool, adjusted.required, adjusted.generic)
-            && self.complete_cost_rows(later, rest)
+        if convoke::payable_in(
+            self,
+            c.actor,
+            purpose,
+            pool,
+            &self.lots,
+            cost.colored,
+            cost.generic,
+            &[0; 32],
+        ) && self.complete_cost_rows(later, rest)
         {
             return true;
         }
@@ -2414,6 +2491,7 @@ impl FundingState<'_> {
             EffectChoiceKind::Behold
             | EffectChoiceKind::ChooseControlledOrWarpedCreature
             | EffectChoiceKind::ChooseControlledOrRevealCreature
+            | EffectChoiceKind::RevealCreatureCard
             | EffectChoiceKind::Sacrifice
             | EffectChoiceKind::SacrificeAttachedEquipment
             | EffectChoiceKind::SacrificeAttachedPermanent
@@ -2473,22 +2551,19 @@ impl FundingState<'_> {
                 return true;
             }
         }
-        if matches!(
-            spec.kind.payment_kind(),
-            EffectChoiceKind::SacrificePermanents(_)
-        ) && candidates.len() < amount
-        {
-            return false;
-        }
-        if remaining.is_empty()
-            && matches!(
+        // A count of distinct unrestricted payers suffices when no other
+        // clause remains. Reject a short hand before enumerating subsets,
+        // including in the binary search over possible X declarations.
+        let counted_group = spec.kind.discard_group_size().is_some()
+            || matches!(
                 spec.kind.payment_kind(),
                 EffectChoiceKind::TapPermanents(_) | EffectChoiceKind::SacrificePermanents(_)
-            )
-        {
-            return c.selected.len() <= amount
-                && (!c.exact || c.selected.len() == amount)
-                && candidates.len() >= amount;
+            );
+        if counted_group && candidates.len() < amount {
+            return false;
+        }
+        if remaining.is_empty() && counted_group {
+            return c.selected.len() <= amount && (!c.exact || c.selected.len() == amount);
         }
         if remaining.is_empty() && collecting_evidence {
             // The eligible mana values already met the threshold above. No other
@@ -2560,6 +2635,7 @@ impl FundingState<'_> {
                     | EffectChoiceKind::BeholdMany(_)
                     | EffectChoiceKind::ChooseControlledOrWarpedCreature
                     | EffectChoiceKind::ChooseControlledOrRevealCreature
+                    | EffectChoiceKind::RevealCreatureCard
             ) {
                 self.complete_cost_rows(later, remaining)
             } else if matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_)) {
@@ -3258,6 +3334,7 @@ impl Game {
                     | EffectChoiceKind::BeholdAndExile
                     | EffectChoiceKind::ChooseControlledOrWarpedCreature
                     | EffectChoiceKind::ChooseControlledOrRevealCreature
+                    | EffectChoiceKind::RevealCreatureCard
             )
         }) || delve::potential(self)
             || additional.is_some_and(|a| {
@@ -3374,6 +3451,7 @@ impl Game {
                             | EffectChoiceKind::BeholdAndExile
                             | EffectChoiceKind::ChooseControlledOrWarpedCreature
                             | EffectChoiceKind::ChooseControlledOrRevealCreature
+                            | EffectChoiceKind::RevealCreatureCard
                     )
                 }) || convoke::potential(self, spell.card, spell.cast_from_exile)
                     || improvise::potential(self, spell.card)
@@ -3412,6 +3490,7 @@ impl Game {
                                     | EffectChoiceKind::BeholdAndExile
                                     | EffectChoiceKind::ChooseControlledOrWarpedCreature
                                     | EffectChoiceKind::ChooseControlledOrRevealCreature
+                                    | EffectChoiceKind::RevealCreatureCard
                             )
                         })
                         || current.is_some_and(|a| {

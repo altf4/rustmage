@@ -29,6 +29,8 @@ pub struct DrawReplacementView {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub face_down_exile_sources: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub cycling_exile_sources: Vec<(ObjectRef, u16)>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub skip_empty_sources: Vec<ObjectRef>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -48,6 +50,9 @@ struct DrawRequest {
     replaced: bool,
     batch_checked: bool,
     excluded_doublers: Vec<ObjectRef>,
+    /// The activating hand object and its pre-discard types. This survives
+    /// copied abilities, draw splitting and an intervening card movement.
+    cycled: Option<(ObjectRef, u16)>,
     /// The owning resolution and what an actual draw contributes to it.
     followup: Option<(u64, DrawFollowup)>,
 }
@@ -81,6 +86,7 @@ pub(super) enum DrawExileOffer {
     Next(ObjectRef),
     Each { source: ObjectRef, amount: u16 },
     LinkedFaceDown(ObjectRef),
+    Cycling { source: ObjectRef, kinds: u16 },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -95,6 +101,7 @@ pub(super) struct MiracleState {
     draw_order: Option<DrawOrder>,
     remaining_choices: VecDeque<RevealChoice>,
     draws: VecDeque<DrawRequest>,
+    cycling_cast: bool,
     life_loss_after_draw: Option<(Player, i128)>,
     protection: Vec<Protection>,
     exile_replacements: Vec<DrawExileReplacement>,
@@ -158,7 +165,11 @@ impl Game {
             .filter(move |effect| effect.player == player)
             .map(|effect| effect.source)
     }
-    fn draw_exile_sources(&self, player: Player) -> Vec<DrawExileOffer> {
+    fn draw_exile_sources(
+        &self,
+        player: Player,
+        cycled: Option<(ObjectRef, u16)>,
+    ) -> Vec<DrawExileOffer> {
         use ability_world::CharacteristicWorld;
         let mut sources = Vec::new();
         for source in self.draw_exile_replacements(player) {
@@ -196,6 +207,15 @@ impl Game {
                     StaticAbilityFragment::ReplaceDrawWithTopExilePlay(amount) => {
                         DrawExileOffer::Each { source, amount }
                     }
+                    StaticAbilityFragment::ReplaceCyclingDrawWithSharedTypeCast => {
+                        let Some((object, kinds)) = cycled else {
+                            continue;
+                        };
+                        if source == object || kinds & 2 != 0 {
+                            continue;
+                        }
+                        DrawExileOffer::Cycling { source, kinds }
+                    }
                     StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile => {
                         DrawExileOffer::LinkedFaceDown(source)
                     }
@@ -218,6 +238,12 @@ impl Game {
     fn replace_draw_by_exiling(&mut self, player: Player, effect: DrawExileOffer) {
         let amount = match effect {
             DrawExileOffer::Each { amount, .. } => amount,
+            DrawExileOffer::Cycling { kinds, .. } => {
+                if self.exile_until_shared_type_cast(player, kinds) {
+                    self.state.miracle.get_or_insert_default().cycling_cast = true;
+                }
+                return;
+            }
             DrawExileOffer::LinkedFaceDown(source) => {
                 if let Some(card) = self.top_library_card(player) {
                     let origin = self.copy_ability_origin(source);
@@ -325,6 +351,25 @@ impl Game {
     pub(super) fn draw_many_interruptible(&mut self, player: Player, amount: u128) {
         self.draw_requests(player, amount, None);
     }
+    pub(super) fn draw_from_program(&mut self, player: Player, amount: u128, item: &SpellView) {
+        let cycled = match (item.kind, item.source) {
+            (StackKind::ActivatedAbility { ability }, Some(source))
+                if source.card.activation(ability).cycling =>
+            {
+                Some((source.object, source.facts.kinds))
+            }
+            _ => None,
+        };
+        self.perform_draw_request(DrawRequest {
+            player,
+            amount,
+            replaced: false,
+            followup: None,
+            batch_checked: false,
+            excluded_doublers: Vec::new(),
+            cycled,
+        });
+    }
     pub(super) fn draw_then_lose_life(&mut self, player: Player, amount: u128) {
         let life = i128::try_from(amount).capacity("life quantity representation exhausted");
         self.draw_requests(player, amount, None);
@@ -378,6 +423,7 @@ impl Game {
             replaced: false,
             followup,
             batch_checked: false,
+            cycled: None,
             excluded_doublers: Vec::new(),
         });
     }
@@ -400,7 +446,7 @@ impl Game {
         if exile_count == 0
             && self.top_library_card(player).is_none()
             && self.skips_empty_library_draws(player)
-            && self.draw_exile_sources(player).is_empty()
+            && self.draw_exile_sources(player, request.cycled).is_empty()
         {
             return;
         }
@@ -411,7 +457,7 @@ impl Game {
             // choose which overlapping replacement changes the event first.
             if request.amount == 1 && !additional.is_empty() {
                 let doublers = self.doubled_draw_sources(player).collect::<Vec<_>>();
-                let exilers = self.draw_exile_sources(player);
+                let exilers = self.draw_exile_sources(player, request.cycled);
                 let skip_empty = if !exilers.is_empty() && self.top_library_card(player).is_none() {
                     self.skip_empty_draw_sources(player).collect()
                 } else {
@@ -441,7 +487,7 @@ impl Game {
             .amount
             .min(self.library_card_count(player) as u128 + exile_count + 1);
         for index in 0..attempts {
-            let exilers = self.draw_exile_sources(player);
+            let exilers = self.draw_exile_sources(player, request.cycled);
             if let Some(&source) = exilers.first() {
                 let doublers = if request.replaced {
                     Vec::new()
@@ -457,6 +503,21 @@ impl Game {
                 };
                 if exilers.len() == 1 && doublers.is_empty() && skip_empty.is_empty() {
                     self.replace_draw_by_exiling(player, source);
+                    if self.cycling_cast_pending() {
+                        let remaining = request.amount - index - 1;
+                        if remaining > 0 {
+                            self.state
+                                .miracle
+                                .as_mut()
+                                .unwrap()
+                                .draws
+                                .push_front(DrawRequest {
+                                    amount: remaining,
+                                    ..request
+                                });
+                        }
+                        return;
+                    }
                     continue;
                 }
                 // Competing persistent replacements require a new choice for each draw,
@@ -608,6 +669,14 @@ impl Game {
                     _ => None,
                 })
                 .collect(),
+            cycling_exile_sources: order
+                .exilers
+                .iter()
+                .filter_map(|offer| match offer {
+                    DrawExileOffer::Cycling { source, kinds } => Some((*source, *kinds)),
+                    _ => None,
+                })
+                .collect(),
             skip_empty_sources: order.skip_empty.clone(),
         })
     }
@@ -697,8 +766,25 @@ impl Game {
         }
         self.finish_pending_draws();
     }
+    fn cycling_cast_pending(&self) -> bool {
+        self.state
+            .miracle
+            .as_ref()
+            .is_some_and(|state| state.cycling_cast)
+    }
+
+    /// Only resume after the exact uncast exiles have been put back.
+    pub(super) fn resume_cycling_draws(&mut self) -> bool {
+        if !self.cycling_cast_pending() || self.state.resolution_free_casts.is_some() {
+            return false;
+        }
+        self.state.miracle.as_mut().unwrap().cycling_cast = false;
+        self.finish_pending_draws();
+        true
+    }
+
     fn finish_pending_draws(&mut self) {
-        if self.miracle_choice_pending() {
+        if self.miracle_choice_pending() || self.cycling_cast_pending() {
             return;
         }
         loop {
@@ -707,7 +793,7 @@ impl Game {
                 break;
             };
             self.perform_draw_request(next);
-            if self.miracle_choice_pending() {
+            if self.miracle_choice_pending() || self.cycling_cast_pending() {
                 return;
             }
         }

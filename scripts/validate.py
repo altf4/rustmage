@@ -173,7 +173,10 @@ def main(argv=None):
     # and 2,062s (Windows) executing native tests. Comparable game targets
     # took up to 1.85x local time on Linux/macOS and 2.44x on Windows.
     native_case_timeout = 180
-    native_suite_timeout = 1500
+    # The 101-target suite including Ikoria took 1,477s through the first
+    # 97 targets and 103s for the remaining four. Allow 10% variation for
+    # local execution without changing case deadlines or the parent limit.
+    native_suite_timeout = 1740
     m21_case_timeout = 330
     if windows:
         # On Windows run 49220357113, common complete-game targets ran about
@@ -181,21 +184,32 @@ def main(argv=None):
         # replaying 17 of 20 games. Allow for that variation across the suite.
         if args.test_artifacts:
             native_case_timeout = 240
-        native_suite_timeout = 3000
+        # Windows run 49478683964 exhausted 3,000s in target 100 of 101.
+        # Longer targets took about 28% more time than in run 49467792514.
+        # Leave room for that variation within the existing CI deadline.
+        native_suite_timeout = 3400 if args.test_artifacts else 3000
         m21_case_timeout = 660
     elif sys.platform == 'darwin' or args.test_artifacts:
         native_suite_timeout = 2250
         m21_case_timeout = 480
+    macos_test_artifacts = sys.platform == 'darwin' and args.test_artifacts
+    clippy_timeout = 1500 if windows else 600
+    if macos_test_artifacts:
+        # Cold macOS run 49467792514 reached 600s while linting the root
+        # crate. This profile reuses the test binaries instead of building
+        # release artifacts, so its existing parent deadline has room.
+        clippy_timeout = 780
     commands = [
         ('source pins', [sys.executable, 'scripts/check_sources.py'], 45),
-        # Windows CI run 49219766198 reached 45s in workspace formatting.
-        ('format', [sys.executable, 'scripts/format_workspace.py', '--check'], 90 if windows else 45),
+        # Windows run 49219766198 and macOS run 49478683964 reached 45s here.
+        ('format', [sys.executable, 'scripts/format_workspace.py', '--check'],
+         90 if windows or macos_test_artifacts else 45),
         ('card format', [sys.executable, 'scripts/format_cards.py', '--check'], 90),
         ('script contracts', [sys.executable, 'scripts/test_assurance_runner.py'], 60),
         # Cold native toolchains on hosted Windows/macOS need time to populate
         # the per-set cache; compilation budgets are separate from game limits.
         ('clippy', ['cargo', 'clippy', '--workspace', '--all-targets', '--', '-D', 'warnings'],
-         1500 if windows else 600),
+         clippy_timeout),
         ('native assurance', [sys.executable, 'scripts/run_native_tests.py',
                               '--target-dir', str(target), '--report', str(report_dir/'native.json'),
                               '--test-timeout', str(native_case_timeout),

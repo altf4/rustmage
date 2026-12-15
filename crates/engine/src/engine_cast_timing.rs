@@ -41,6 +41,16 @@ pub(super) fn self_cast_timing_applies<W: ability_world::CharacteristicWorld + ?
                     && world.subtypes(id).has(world.definition(id), subtype)
             })
         }
+        SelfCastTiming::FlashWhileControlKeyword(keyword) => {
+            let query = characteristic_query::CharacteristicQuery::in_world(world);
+            (0..world.game().state.objects.len()).any(|id| {
+                let id = id as CardId;
+                let object = world.object(id);
+                object.zone == Zone::Battlefield
+                    && object.controller == actor
+                    && query.keywords(id).contains(keyword)
+            })
+        }
         SelfCastTiming::FlashAfterCrime => {
             world.game().state.players[actor.index()].committed_crime_this_turn
         }
@@ -100,7 +110,7 @@ impl Game {
         if sorcery
             || route_grants_flash
             || chosen.is_instant()
-            || chosen.info().keywords.contains(Keywords::FLASH)
+            || chosen.keywords().contains(Keywords::FLASH)
         {
             CastTiming::Unrestricted
         } else {

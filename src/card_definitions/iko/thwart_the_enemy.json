@@ -1,0 +1,55 @@
+{
+  "name": "Thwart the Enemy",
+  "catalogue_id": 10007,
+  "oracle_id": "5799baed-3457-4bf2-adf3-239a41dcc1c8",
+  "facts_sha256": "24609c6bd60911015bdce2306d6a9b4a59d92ba31e5755cdcc56c14c68fb2845",
+  "physical_metadata_sha256": "41f07037650399db22573a651a4ab95f3a9dab1e242216f17353cd7fd5e8950b",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/ThwartTheEnemy.java",
+  "java_sha256": "4d51ee7af0394a336d8ac259fab3bb674e8527b220e6fd9a2aaed2dceb367938",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventAllDamageByAllPermanentsEffect.java",
+      "sha256": "4210d61ead7f3f8c90eeb6c5a80d6f10bb50cd1744f5a6a502c9a21c2d9bf040"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
+  "rules_tests": "tests/iko_cards_c/combat.rs",
+  "scryfall_reference": {
+    "scryfall_id": "a7101f35-d8c9-4320-bffc-8bb25000d103",
+    "set": "iko",
+    "collector_number": "173",
+    "uri": "https://scryfall.com/card/iko/173/thwart-the-enemy?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a7101f35-d8c9-4320-bffc-8bb25000d103",
+    "type_line": "Instant",
+    "oracle_text_sha256": "0d513acf3015c1a6d303c7899a03b5c6fe3ff29b279af2c5f192f1aeb445cb87",
+    "response_sha256": "6f3b00a539efe3d11a1caab1da59ca0a192b912cdec356df03a91c1a7d35a64b"
+  }
+}

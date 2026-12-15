@@ -1,0 +1,1238 @@
+{
+  "companions": true,
+  "decks": [
+    {
+      "id": "simic",
+      "name": "Simic mutation with Umori",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Thornwood Falls",
+          "oracle_id": "ec96cde2-f1e6-495c-94e2-3e8ae79e556c",
+          "count": 4
+        },
+        {
+          "name": "Mysterious Egg",
+          "oracle_id": "d3b62851-6013-49e5-8808-fa61b1bdfe98",
+          "count": 4
+        },
+        {
+          "name": "Aegis Turtle",
+          "oracle_id": "f84c30e7-2ea8-43ff-9356-1f907558cfd9",
+          "count": 4
+        },
+        {
+          "name": "Pollywog Symbiote",
+          "oracle_id": "0a766368-c982-4cba-9638-c7a56978c240",
+          "count": 4
+        },
+        {
+          "name": "Essence Symbiote",
+          "oracle_id": "9875cb1b-d67e-4ac4-8c16-164f28d4e4d4",
+          "count": 4
+        },
+        {
+          "name": "Glowstone Recluse",
+          "oracle_id": "b2b76070-f103-4f83-ad21-119e6352f2cd",
+          "count": 4
+        },
+        {
+          "name": "Migratory Greathorn",
+          "oracle_id": "4c6c8155-efa0-4c22-b255-34974a80c496",
+          "count": 4
+        },
+        {
+          "name": "Dreamtail Heron",
+          "oracle_id": "1cadb1e1-19b6-4ce5-8eb5-7851cec7dfa3",
+          "count": 4
+        },
+        {
+          "name": "Parcelbeast",
+          "oracle_id": "de83b309-ac31-4a57-95e6-ccd3659e6c1f",
+          "count": 4
+        },
+        {
+          "name": "Trumpeting Gnarr",
+          "oracle_id": "734be5ec-6148-48b9-9021-380e9b62ec23",
+          "count": 4
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Umori, the Collector",
+          "oracle_id": "913383a1-9c0d-40a1-8c5a-b0a8a95c09a6",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "boros",
+      "name": "Boros cycling with Lurrus",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Wind-Scarred Crag",
+          "oracle_id": "b0af0c54-2a59-4075-8543-d41ff20c4c87",
+          "count": 4
+        },
+        {
+          "name": "Flourishing Fox",
+          "oracle_id": "44add927-4e6b-408e-907f-6a665add8b16",
+          "count": 4
+        },
+        {
+          "name": "Drannith Healer",
+          "oracle_id": "13e2a2c3-5ab5-4de4-96ca-5f9c72137000",
+          "count": 4
+        },
+        {
+          "name": "Valiant Rescuer",
+          "oracle_id": "c9de9f0b-bf07-4171-b54d-69033424a212",
+          "count": 4
+        },
+        {
+          "name": "Drannith Stinger",
+          "oracle_id": "edd1727e-3a6e-4d0e-b7ae-fae2108d2147",
+          "count": 4
+        },
+        {
+          "name": "Garrison Cat",
+          "oracle_id": "e7bc7c44-946c-4131-b764-add0c5f21020",
+          "count": 4
+        },
+        {
+          "name": "Forbidden Friendship",
+          "oracle_id": "d6192840-5e5d-48fa-a256-3b1e8c1c307a",
+          "count": 4
+        },
+        {
+          "name": "Go for Blood",
+          "oracle_id": "11cf103c-f8a3-4892-942d-2c4472dd5716",
+          "count": 4
+        },
+        {
+          "name": "Will of the All-Hunter",
+          "oracle_id": "dec281b4-e6d6-4b78-b755-358e07eb7c06",
+          "count": 4
+        },
+        {
+          "name": "Zenith Flare",
+          "oracle_id": "ae005f00-3817-40ca-b8be-069a4085cfee",
+          "count": 4
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Lurrus of the Dream-Den",
+          "oracle_id": "3bc757c1-3adb-4321-8832-8e1cc9e687f7",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "dimir",
+      "name": "Even costs with Gyruda",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Dismal Backwater",
+          "oracle_id": "865a2194-fca0-446e-aae3-ca475cd66e00",
+          "count": 4
+        },
+        {
+          "name": "Boot Nipper",
+          "oracle_id": "e6337404-2978-47a8-a5ae-4a70add2df69",
+          "count": 4
+        },
+        {
+          "name": "Glimmerbell",
+          "oracle_id": "1a8b7792-e105-40c8-b1b4-ab1a8f3731d8",
+          "count": 4
+        },
+        {
+          "name": "Pollywog Symbiote",
+          "oracle_id": "0a766368-c982-4cba-9638-c7a56978c240",
+          "count": 4
+        },
+        {
+          "name": "Facet Reader",
+          "oracle_id": "7aefe7a9-d696-4e2e-b1a5-d041d9e4e213",
+          "count": 4
+        },
+        {
+          "name": "Dirge Bat",
+          "oracle_id": "4746828f-46ea-439f-88de-5e54cc536545",
+          "count": 4
+        },
+        {
+          "name": "Capture Sphere",
+          "oracle_id": "2dc59566-10cb-468a-b6a2-17d6c0186e6d",
+          "count": 4
+        },
+        {
+          "name": "Heartless Act",
+          "oracle_id": "3641d572-8335-4804-88ad-edf4dc67a8e4",
+          "count": 4
+        },
+        {
+          "name": "Insatiable Hemophage",
+          "oracle_id": "46bfdcec-7cdc-413e-aa77-ed98b64f147b",
+          "count": 4
+        },
+        {
+          "name": "Bushmeat Poacher",
+          "oracle_id": "0287d541-3f73-4c8b-9a77-87f99898758d",
+          "count": 4
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Gyruda, Doom of Depths",
+          "oracle_id": "25eaa977-ca85-4f8d-8be5-9297a3edb14f",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "rakdos",
+      "name": "Odd costs with Obosh",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Bloodfell Caves",
+          "oracle_id": "64e29bfc-9313-4e8c-808c-bc27f6b018a6",
+          "count": 4
+        },
+        {
+          "name": "Serrated Scorpion",
+          "oracle_id": "abbdc656-02e9-43a0-8e2c-263d6c37c273",
+          "count": 4
+        },
+        {
+          "name": "Blisterspit Gremlin",
+          "oracle_id": "cd8a90a7-5502-405f-a49e-ad4252872595",
+          "count": 4
+        },
+        {
+          "name": "Zagoth Mamba",
+          "oracle_id": "aad05e4e-28cf-4dfe-bf5b-277a50d183ba",
+          "count": 4
+        },
+        {
+          "name": "Sonorous Howlbonder",
+          "oracle_id": "89645420-1a14-46bf-b27d-966553a95463",
+          "count": 4
+        },
+        {
+          "name": "Frenzied Raptor",
+          "oracle_id": "655c59d5-8666-476c-b494-411fa2e243a7",
+          "count": 4
+        },
+        {
+          "name": "Flame Spill",
+          "oracle_id": "de6ebf55-f1df-4c3c-bba5-8655b7daf488",
+          "count": 4
+        },
+        {
+          "name": "Springjaw Trap",
+          "oracle_id": "3a635b73-692f-4345-9628-cb4f9f0cddad",
+          "count": 4
+        },
+        {
+          "name": "Bastion of Remembrance",
+          "oracle_id": "c7f33cea-2ec8-4081-9208-a5b1d86721b3",
+          "count": 4
+        },
+        {
+          "name": "Cloudpiercer",
+          "oracle_id": "ed7885bf-c557-4328-b1a4-54780b2315f4",
+          "count": 4
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Obosh, the Preypiercer",
+          "oracle_id": "6985c8a9-9299-461b-8bef-bd2b2c739c11",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "selesnya",
+      "name": "Cats and Beasts with Kaheera",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Blossoming Sands",
+          "oracle_id": "45429b2c-be3b-4b2e-9bab-a059ccbda8cd",
+          "count": 4
+        },
+        {
+          "name": "Garrison Cat",
+          "oracle_id": "e7bc7c44-946c-4131-b764-add0c5f21020",
+          "count": 4
+        },
+        {
+          "name": "Maned Serval",
+          "oracle_id": "ac230f29-6d3b-4fe1-bcb0-6ffab95a1bd7",
+          "count": 4
+        },
+        {
+          "name": "Savai Sabertooth",
+          "oracle_id": "24f2cf61-22db-4e34-898f-6baa2957d3ae",
+          "count": 4
+        },
+        {
+          "name": "Cubwarden",
+          "oracle_id": "8c1b3f1b-40d8-4cd5-bedf-92c3c534be84",
+          "count": 4
+        },
+        {
+          "name": "Huntmaster Liger",
+          "oracle_id": "38f5e6bf-18a3-4ff3-9726-a25a9715a2d9",
+          "count": 4
+        },
+        {
+          "name": "Migratory Greathorn",
+          "oracle_id": "4c6c8155-efa0-4c22-b255-34974a80c496",
+          "count": 4
+        },
+        {
+          "name": "Essence Symbiote",
+          "oracle_id": "9875cb1b-d67e-4ac4-8c16-164f28d4e4d4",
+          "count": 4
+        },
+        {
+          "name": "Pacifism",
+          "oracle_id": "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330",
+          "count": 4
+        },
+        {
+          "name": "Gemrazer",
+          "oracle_id": "3dfb0c0a-b68f-43b9-8475-28d0192fc4ed",
+          "count": 4
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Kaheera, the Orphanguard",
+          "oracle_id": "35428c77-9731-4d4d-8f75-e939a491cf86",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "monsters",
+      "name": "Large creatures with Keruga",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 12
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Thornwood Falls",
+          "oracle_id": "ec96cde2-f1e6-495c-94e2-3e8ae79e556c",
+          "count": 4
+        },
+        {
+          "name": "Excavation Mole",
+          "oracle_id": "68e0b691-f332-4b0a-8173-bb8a48b463a1",
+          "count": 4
+        },
+        {
+          "name": "Honey Mammoth",
+          "oracle_id": "41da0e8c-ba86-446d-9719-667695c7f1cc",
+          "count": 4
+        },
+        {
+          "name": "Migratory Greathorn",
+          "oracle_id": "4c6c8155-efa0-4c22-b255-34974a80c496",
+          "count": 4
+        },
+        {
+          "name": "Glowstone Recluse",
+          "oracle_id": "b2b76070-f103-4f83-ad21-119e6352f2cd",
+          "count": 4
+        },
+        {
+          "name": "Gemrazer",
+          "oracle_id": "3dfb0c0a-b68f-43b9-8475-28d0192fc4ed",
+          "count": 4
+        },
+        {
+          "name": "Dreamtail Heron",
+          "oracle_id": "1cadb1e1-19b6-4ce5-8eb5-7851cec7dfa3",
+          "count": 4
+        },
+        {
+          "name": "Pouncing Shoreshark",
+          "oracle_id": "38630f89-bc22-49b2-b97e-d31a5169decc",
+          "count": 4
+        },
+        {
+          "name": "Crystalline Giant",
+          "oracle_id": "49a46cfa-f2e9-4718-a6cb-47dbb0792b56",
+          "count": 4
+        },
+        {
+          "name": "Greater Sandwurm",
+          "oracle_id": "d1dfed64-6e88-44c2-b479-9a2d072e4be7",
+          "count": 2
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Keruga, the Macrosage",
+          "oracle_id": "ca5121b2-e6d9-40bc-a2d2-05852c4efbe8",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "azorius",
+      "name": "Flying and entry effects with Yorion",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 13
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 13
+        },
+        {
+          "name": "Tranquil Cove",
+          "oracle_id": "5d641bf6-0f93-4189-8dc1-ec7ea446dade",
+          "count": 4
+        },
+        {
+          "name": "Raugrin Triome",
+          "oracle_id": "c7fa1dda-9312-4ec8-82cd-a1ba7bc33497",
+          "count": 4
+        },
+        {
+          "name": "Garrison Cat",
+          "oracle_id": "e7bc7c44-946c-4131-b764-add0c5f21020",
+          "count": 4
+        },
+        {
+          "name": "Maned Serval",
+          "oracle_id": "ac230f29-6d3b-4fe1-bcb0-6ffab95a1bd7",
+          "count": 4
+        },
+        {
+          "name": "Daysquad Marshal",
+          "oracle_id": "42de2d46-c98d-4ae5-a53d-97531592529b",
+          "count": 4
+        },
+        {
+          "name": "Patagia Tiger",
+          "oracle_id": "256ab710-4210-4142-973f-22ca029d5474",
+          "count": 4
+        },
+        {
+          "name": "Vulpikeet",
+          "oracle_id": "11d0c8a4-1dd0-4707-9c1d-19ed27d1934e",
+          "count": 4
+        },
+        {
+          "name": "Aegis Turtle",
+          "oracle_id": "f84c30e7-2ea8-43ff-9356-1f907558cfd9",
+          "count": 4
+        },
+        {
+          "name": "Glimmerbell",
+          "oracle_id": "1a8b7792-e105-40c8-b1b4-ab1a8f3731d8",
+          "count": 4
+        },
+        {
+          "name": "Frost Lynx",
+          "oracle_id": "9400e348-b0c6-4aa3-b92c-1fbc8bc3baf9",
+          "count": 4
+        },
+        {
+          "name": "Capture Sphere",
+          "oracle_id": "2dc59566-10cb-468a-b6a2-17d6c0186e6d",
+          "count": 4
+        },
+        {
+          "name": "Dreamtail Heron",
+          "oracle_id": "1cadb1e1-19b6-4ce5-8eb5-7851cec7dfa3",
+          "count": 4
+        },
+        {
+          "name": "Jubilant Skybonder",
+          "oracle_id": "aab55af7-8084-47b6-910f-75a75a6313a4",
+          "count": 4
+        },
+        {
+          "name": "Voracious Greatshark",
+          "oracle_id": "5d96840e-f9b3-4c86-8f59-f12e5736318f",
+          "count": 2
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Yorion, Sky Nomad",
+          "oracle_id": "e15504a7-2b67-4185-b916-172145f10b19",
+          "count": 1
+        }
+      ],
+      "size": 80
+    },
+    {
+      "id": "engines",
+      "name": "Activated abilities with Zirda",
+      "cards": [
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Wind-Scarred Crag",
+          "oracle_id": "b0af0c54-2a59-4075-8543-d41ff20c4c87",
+          "count": 4
+        },
+        {
+          "name": "Drannith Healer",
+          "oracle_id": "13e2a2c3-5ab5-4de4-96ca-5f9c72137000",
+          "count": 4
+        },
+        {
+          "name": "Valiant Rescuer",
+          "oracle_id": "c9de9f0b-bf07-4171-b54d-69033424a212",
+          "count": 4
+        },
+        {
+          "name": "Drannith Stinger",
+          "oracle_id": "edd1727e-3a6e-4d0e-b7ae-fae2108d2147",
+          "count": 4
+        },
+        {
+          "name": "Blisterspit Gremlin",
+          "oracle_id": "cd8a90a7-5502-405f-a49e-ad4252872595",
+          "count": 4
+        },
+        {
+          "name": "Springjaw Trap",
+          "oracle_id": "3a635b73-692f-4345-9628-cb4f9f0cddad",
+          "count": 4
+        },
+        {
+          "name": "Savai Crystal",
+          "oracle_id": "cd0c1165-673d-4936-8254-deedd0ebbe97",
+          "count": 4
+        },
+        {
+          "name": "Go for Blood",
+          "oracle_id": "11cf103c-f8a3-4892-942d-2c4472dd5716",
+          "count": 4
+        },
+        {
+          "name": "Raking Claws",
+          "oracle_id": "c2248d3d-3157-4610-868d-2b3fae2b1ec8",
+          "count": 4
+        },
+        {
+          "name": "Coordinated Charge",
+          "oracle_id": "688a0b7d-bf00-45ab-ab3f-9d19f52f019a",
+          "count": 4
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Zirda, the Dawnwaker",
+          "oracle_id": "7b515c56-7b1e-42a8-82b0-1b30201fb162",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "gruul",
+      "name": "Elementals and Dinosaurs with Jegantha",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Rugged Highlands",
+          "oracle_id": "6c922206-6e68-4dcd-9559-88da1074f2c4",
+          "count": 4
+        },
+        {
+          "name": "Almighty Brushwagg",
+          "oracle_id": "d8a3a89d-9d27-40ae-a1aa-d55cc6a79b0b",
+          "count": 4
+        },
+        {
+          "name": "Essence Symbiote",
+          "oracle_id": "9875cb1b-d67e-4ac4-8c16-164f28d4e4d4",
+          "count": 4
+        },
+        {
+          "name": "Glowstone Recluse",
+          "oracle_id": "b2b76070-f103-4f83-ad21-119e6352f2cd",
+          "count": 4
+        },
+        {
+          "name": "Migratory Greathorn",
+          "oracle_id": "4c6c8155-efa0-4c22-b255-34974a80c496",
+          "count": 4
+        },
+        {
+          "name": "Frenzied Raptor",
+          "oracle_id": "655c59d5-8666-476c-b494-411fa2e243a7",
+          "count": 4
+        },
+        {
+          "name": "Cloudpiercer",
+          "oracle_id": "ed7885bf-c557-4328-b1a4-54780b2315f4",
+          "count": 4
+        },
+        {
+          "name": "Ferocious Tigorilla",
+          "oracle_id": "4a7fef1e-3f11-4350-86da-6f1315fedc53",
+          "count": 4
+        },
+        {
+          "name": "Flame Spill",
+          "oracle_id": "de6ebf55-f1df-4c3c-bba5-8655b7daf488",
+          "count": 4
+        },
+        {
+          "name": "Fully Grown",
+          "oracle_id": "c98163f4-4a78-43f8-9855-4a23ebb9ceeb",
+          "count": 4
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Jegantha, the Wellspring",
+          "oracle_id": "f0587c55-06c1-4930-a62e-668f37464ce9",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "spells",
+      "name": "Izzet singleton spells with Lutri",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Swiftwater Cliffs",
+          "oracle_id": "2f4ad084-2062-44c0-9975-15f100204531",
+          "count": 4
+        },
+        {
+          "name": "Adaptive Shimmerer",
+          "oracle_id": "8003ca2d-0c1d-47c1-bcd1-4609615c7a82",
+          "count": 1
+        },
+        {
+          "name": "Farfinder",
+          "oracle_id": "7d306de8-a93b-429b-9436-0501be97dc8d",
+          "count": 1
+        },
+        {
+          "name": "Mysterious Egg",
+          "oracle_id": "d3b62851-6013-49e5-8808-fa61b1bdfe98",
+          "count": 1
+        },
+        {
+          "name": "Aegis Turtle",
+          "oracle_id": "f84c30e7-2ea8-43ff-9356-1f907558cfd9",
+          "count": 1
+        },
+        {
+          "name": "Anticipate",
+          "oracle_id": "a97da5a9-17fc-4367-81e1-17ff81601a63",
+          "count": 1
+        },
+        {
+          "name": "Avian Oddity",
+          "oracle_id": "d6a03a52-7e85-46de-920c-93a3f6479c4c",
+          "count": 1
+        },
+        {
+          "name": "Boon of the Wish-Giver",
+          "oracle_id": "1720d38a-c3c1-4294-85c1-a91fc7179d6f",
+          "count": 1
+        },
+        {
+          "name": "Capture Sphere",
+          "oracle_id": "2dc59566-10cb-468a-b6a2-17d6c0186e6d",
+          "count": 1
+        },
+        {
+          "name": "Convolute",
+          "oracle_id": "cd201ded-cfaf-4a51-9fcc-6a61b3c910b0",
+          "count": 1
+        },
+        {
+          "name": "Crystacean",
+          "oracle_id": "baddf7ee-f6b9-41e3-b930-57129952cc1d",
+          "count": 1
+        },
+        {
+          "name": "Dreamtail Heron",
+          "oracle_id": "1cadb1e1-19b6-4ce5-8eb5-7851cec7dfa3",
+          "count": 1
+        },
+        {
+          "name": "Essence Scatter",
+          "oracle_id": "46665089-aa3d-44c3-964d-6638dfbb5782",
+          "count": 1
+        },
+        {
+          "name": "Facet Reader",
+          "oracle_id": "7aefe7a9-d696-4e2e-b1a5-d041d9e4e213",
+          "count": 1
+        },
+        {
+          "name": "Frost Lynx",
+          "oracle_id": "9400e348-b0c6-4aa3-b92c-1fbc8bc3baf9",
+          "count": 1
+        },
+        {
+          "name": "Glimmerbell",
+          "oracle_id": "1a8b7792-e105-40c8-b1b4-ab1a8f3731d8",
+          "count": 1
+        },
+        {
+          "name": "Gust of Wind",
+          "oracle_id": "7cfc14ce-9940-4c61-9daa-2c6dbf1a80ad",
+          "count": 1
+        },
+        {
+          "name": "Hampering Snare",
+          "oracle_id": "4fd3dafe-e6a4-49d5-950a-e2fcc77eda98",
+          "count": 1
+        },
+        {
+          "name": "Neutralize",
+          "oracle_id": "c2c60973-b4d5-43fa-a0c4-b5688b28df05",
+          "count": 1
+        },
+        {
+          "name": "Of One Mind",
+          "oracle_id": "5a23c734-cbfb-419a-9bf1-126cb07fe427",
+          "count": 1
+        },
+        {
+          "name": "Pollywog Symbiote",
+          "oracle_id": "0a766368-c982-4cba-9638-c7a56978c240",
+          "count": 1
+        },
+        {
+          "name": "Pouncing Shoreshark",
+          "oracle_id": "38630f89-bc22-49b2-b97e-d31a5169decc",
+          "count": 1
+        },
+        {
+          "name": "Reconnaissance Mission",
+          "oracle_id": "11bf211c-95a3-4e7f-bd08-13f979d54e73",
+          "count": 1
+        },
+        {
+          "name": "Shark Typhoon",
+          "oracle_id": "8c0520fa-276b-4d21-b4a9-dce1fce59f6b",
+          "count": 1
+        },
+        {
+          "name": "Thieving Otter",
+          "oracle_id": "5dee663f-9e2e-4503-8086-fc51664fdf29",
+          "count": 1
+        },
+        {
+          "name": "Blisterspit Gremlin",
+          "oracle_id": "cd8a90a7-5502-405f-a49e-ad4252872595",
+          "count": 1
+        },
+        {
+          "name": "Cloudpiercer",
+          "oracle_id": "ed7885bf-c557-4328-b1a4-54780b2315f4",
+          "count": 1
+        },
+        {
+          "name": "Drannith Stinger",
+          "oracle_id": "edd1727e-3a6e-4d0e-b7ae-fae2108d2147",
+          "count": 1
+        },
+        {
+          "name": "Ferocious Tigorilla",
+          "oracle_id": "4a7fef1e-3f11-4350-86da-6f1315fedc53",
+          "count": 1
+        },
+        {
+          "name": "Fire Prophecy",
+          "oracle_id": "b5e51171-2e36-4b09-b43d-e5d437a19305",
+          "count": 1
+        },
+        {
+          "name": "Flame Spill",
+          "oracle_id": "de6ebf55-f1df-4c3c-bba5-8655b7daf488",
+          "count": 1
+        },
+        {
+          "name": "Forbidden Friendship",
+          "oracle_id": "d6192840-5e5d-48fa-a256-3b1e8c1c307a",
+          "count": 1
+        },
+        {
+          "name": "Frenzied Raptor",
+          "oracle_id": "655c59d5-8666-476c-b494-411fa2e243a7",
+          "count": 1
+        },
+        {
+          "name": "Heightened Reflexes",
+          "oracle_id": "513fd896-ab78-44fb-b136-f7c93288dc63",
+          "count": 1
+        },
+        {
+          "name": "Momentum Rumbler",
+          "oracle_id": "502230fb-3a7a-439c-adfa-f7820deacf87",
+          "count": 1
+        },
+        {
+          "name": "Prickly Marmoset",
+          "oracle_id": "a1ef3b31-b996-48ea-967a-2b56fb2fb22b",
+          "count": 1
+        },
+        {
+          "name": "Sprite Dragon",
+          "oracle_id": "a9d8ab76-70a4-475e-b87e-4737c090553a",
+          "count": 1
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Lutri, the Spellchaser",
+          "oracle_id": "158a6225-a246-4fd6-aa57-0df8067b4383",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "humans",
+      "name": "Human tokens and combat bonuses",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 12
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 8
+        },
+        {
+          "name": "Scoured Barrens",
+          "oracle_id": "d37f858e-03c8-4594-9b92-cd03699a1591",
+          "count": 4
+        },
+        {
+          "name": "Daysquad Marshal",
+          "oracle_id": "42de2d46-c98d-4ae5-a53d-97531592529b",
+          "count": 4
+        },
+        {
+          "name": "Drannith Healer",
+          "oracle_id": "13e2a2c3-5ab5-4de4-96ca-5f9c72137000",
+          "count": 4
+        },
+        {
+          "name": "Checkpoint Officer",
+          "oracle_id": "03e25120-b4e4-409e-8dbc-7574ea4c78d6",
+          "count": 4
+        },
+        {
+          "name": "Perimeter Sergeant",
+          "oracle_id": "6e1b21f9-c890-4d27-81d0-d38bf7493d33",
+          "count": 4
+        },
+        {
+          "name": "Sanctuary Lockdown",
+          "oracle_id": "66793ddf-aca3-44cb-8742-4eee178f31c6",
+          "count": 4
+        },
+        {
+          "name": "Valiant Rescuer",
+          "oracle_id": "c9de9f0b-bf07-4171-b54d-69033424a212",
+          "count": 4
+        },
+        {
+          "name": "Bastion of Remembrance",
+          "oracle_id": "c7f33cea-2ec8-4081-9208-a5b1d86721b3",
+          "count": 4
+        },
+        {
+          "name": "Nightsquad Commando",
+          "oracle_id": "04cffc41-05da-45fb-82da-2c4d4108c7e1",
+          "count": 4
+        },
+        {
+          "name": "Dead Weight",
+          "oracle_id": "b1804304-fac1-4b19-a48d-6ade9407972a",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "counters",
+      "name": "Keyword counters and counter recovery",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Jungle Hollow",
+          "oracle_id": "6de714e1-446d-4fb9-9e3d-bcd3ec6af9ca",
+          "count": 4
+        },
+        {
+          "name": "Boot Nipper",
+          "oracle_id": "e6337404-2978-47a8-a5ae-4a70add2df69",
+          "count": 4
+        },
+        {
+          "name": "Grimdancer",
+          "oracle_id": "4afd88fa-f8bb-46d4-9ba7-09419e6f858c",
+          "count": 4
+        },
+        {
+          "name": "Unexpected Fangs",
+          "oracle_id": "dfa8415d-2474-46ca-b92f-6e12e3268cf5",
+          "count": 4
+        },
+        {
+          "name": "Zagoth Mamba",
+          "oracle_id": "aad05e4e-28cf-4dfe-bf5b-277a50d183ba",
+          "count": 4
+        },
+        {
+          "name": "Glowstone Recluse",
+          "oracle_id": "b2b76070-f103-4f83-ad21-119e6352f2cd",
+          "count": 4
+        },
+        {
+          "name": "Hornbash Mentor",
+          "oracle_id": "ec3031ff-93db-48e9-9e09-335786cb85c2",
+          "count": 4
+        },
+        {
+          "name": "Migratory Greathorn",
+          "oracle_id": "4c6c8155-efa0-4c22-b255-34974a80c496",
+          "count": 4
+        },
+        {
+          "name": "Crystalline Giant",
+          "oracle_id": "49a46cfa-f2e9-4718-a6cb-47dbb0792b56",
+          "count": 4
+        },
+        {
+          "name": "The Ozolith",
+          "oracle_id": "1946ded1-5f53-409f-b0a6-5433bb0357d2",
+          "count": 2
+        },
+        {
+          "name": "Void Beckoner",
+          "oracle_id": "7185e345-d8a1-4dd3-a071-f90f265634b4",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "simic",
+      "p1": "boros",
+      "runs": [
+        {
+          "seed": 27031,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 27031,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 27032,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 27032,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "dimir",
+      "p1": "rakdos",
+      "runs": [
+        {
+          "seed": 27041,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 27041,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 27042,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 27042,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "selesnya",
+      "p1": "monsters",
+      "runs": [
+        {
+          "seed": 27051,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 27051,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 27052,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 27052,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "azorius",
+      "p1": "engines",
+      "runs": [
+        {
+          "seed": 27061,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 27061,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 27062,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 27062,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "gruul",
+      "p1": "spells",
+      "runs": [
+        {
+          "seed": 27071,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 27071,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 27072,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 27072,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "humans",
+      "p1": "counters",
+      "runs": [
+        {
+          "seed": 27081,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 27081,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 27082,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 27082,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "simic",
+      "p1": "counters",
+      "runs": [
+        {
+          "seed": 27091,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 27091,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 27092,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 27092,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "boros",
+      "p1": "humans",
+      "runs": [
+        {
+          "seed": 27101,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 27101,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 27102,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 27102,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@ type FrozenZoneMove = (
     bool,
     Option<ZoneMoveCompletion>,
     bool,
+    Option<Box<Vec<ObjectRef>>>,
 );
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -158,6 +159,15 @@ impl ManaEvent {
                 std::mem::size_of::<replacements::CounterPlacement>() + p.amount.owned_bytes()
             })
             + self.moves.len() * std::mem::size_of::<FrozenZoneMove>()
+            + self
+                .moves
+                .iter()
+                .map(|m| {
+                    m.6.as_ref().map_or(0, |v| {
+                        std::mem::size_of::<Vec<ObjectRef>>() + std::mem::size_of_val(v.as_slice())
+                    })
+                })
+                .sum::<usize>()
             + self.life_gains.len() * std::mem::size_of::<LifeGainReceipt>()
             + self
                 .life_payments
@@ -239,6 +249,16 @@ impl ManaReplay {
                         .map(entries::EntryBatch::bytes)
                         .sum::<usize>()
                     + active.moves.len() * std::mem::size_of::<FrozenZoneMove>()
+                    + active
+                        .moves
+                        .iter()
+                        .map(|m| {
+                            m.6.as_ref().map_or(0, |v| {
+                                std::mem::size_of::<Vec<ObjectRef>>()
+                                    + std::mem::size_of_val(v.as_slice())
+                            })
+                        })
+                        .sum::<usize>()
                     + active.life_gains.len() * std::mem::size_of::<LifeGainReceipt>()
                     + active
                         .life_payments
@@ -1042,8 +1062,15 @@ impl Game {
             .as_mut()?
             .active
             .as_mut()?;
-        let Some((expected, destination, shuffle, prevented, completion, meld_companion_first)) =
-            active.moves.pop_front()
+        let Some((
+            expected,
+            destination,
+            shuffle,
+            prevented,
+            completion,
+            meld_companion_first,
+            merge_order,
+        )) = active.moves.pop_front()
         else {
             active.failed = true;
             return None;
@@ -1060,6 +1087,7 @@ impl Game {
             // replay must not recompute their old replacement-source witnesses.
             reflexive: None,
             meld_companion_first,
+            merge_order,
             library_index: None,
         })
     }

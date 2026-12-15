@@ -204,14 +204,18 @@ impl Game {
         };
         match value {
             StatValue::PartySize => i128::from(party_size(world, owner)),
-            StatValue::ControlledCreatureKeywordCount(keyword) => objects()
+            StatValue::ControlledCreatureKeywordCount(keyword)
+            | StatValue::OtherControlledCreatureKeywordCount(keyword) => objects()
                 .filter(|&(id, object)| {
                     object.zone == Zone::Battlefield
                         && object.controller == owner
+                        && (!matches!(value, StatValue::OtherControlledCreatureKeywordCount(_))
+                            || world.reference(id) != source)
                         && kinds(id, object) & 1 != 0
                         && world.effective_keywords(id).contains(keyword)
                 })
-                .count() as i128,
+                .count()
+                as i128,
             StatValue::ControlledCreaturePowerAtLeast { minimum, other } => world
                 .controlled_creature_power_at_least(owner, other.then_some(source), minimum)
                 as i128,
@@ -1309,6 +1313,7 @@ impl Game {
                     .capacity("effect sum exhausted")
             }),
             AmountValue::Fixed(n) => u128::from(n),
+            AmountValue::SourceMutations => u128::from(self.mutation_count(source)),
             AmountValue::CrewContributorCount => self.crew_contributors(source).len() as u128,
             AmountValue::SourceDamageReceivedThisTurn => self.damage_received_this_turn(source),
             AmountValue::CraftMaterialManaValue => self
@@ -1316,6 +1321,20 @@ impl Game {
                 .into_iter()
                 .map(|object| u128::from(self.object_mana_value(object.card)))
                 .sum(),
+            AmountValue::OtherControlledPermanentsManaValueAtLeast(minimum) => {
+                self.state
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter(|&(index, object)| {
+                        let id = index as CardId;
+                        self.on_battlefield(id)
+                            && object.controller == owner
+                            && self.object_ref(id) != source
+                            && self.object_mana_value(id) >= minimum
+                    })
+                    .count() as u128
+            }
             AmountValue::ControlledCreaturePowerCount { minimum } => self
                 .characteristic_query()
                 .controlled_creature_power_count(owner, None, i128::from(minimum)..)
@@ -1383,24 +1402,30 @@ impl Game {
                 .objects
                 .iter()
                 .enumerate()
-                .filter(|(id, object)| {
-                    let reference = self.object_ref(*id as CardId);
-                    object.zone == Zone::Battlefield
-                        && object.controller == owner
-                        && !self.is_face_down(reference)
-                        && !self
-                            .copy_recipe(reference)
-                            .is_some_and(|recipe| recipe.exceptions.embalm)
+                .filter(|(_, object)| {
+                    object.zone == Zone::Battlefield && object.controller == owner
                 })
-                .map(
-                    |(id, object)| match (object.card.room(), rooms::doors(self, id as CardId)) {
-                        (Some(room), Some(doors)) => doors
-                            .active_halves(room)
-                            .map(|half| u128::from(half.mana_symbols_of_color(color)))
-                            .sum(),
-                        _ => u128::from(object.card.mana_symbols_of_color(color)),
-                    },
-                )
+                .filter_map(|(id, _)| {
+                    let id = id as CardId;
+                    let recipe = self.recipe(id);
+                    if self.is_face_down(self.object_ref(id)) || recipe.exceptions.embalm {
+                        return None;
+                    }
+                    // CR 700.5, 702.140e. A lower component contributes
+                    // abilities but no mana symbols, even on a copy.
+                    let top = recipe.top();
+                    if let Some(room) = top.room()
+                        && let Some(doors) = rooms::doors(self, id)
+                    {
+                        return Some(
+                            doors
+                                .active_halves(room)
+                                .map(|half| u128::from(half.mana_symbols_of_color(color)))
+                                .sum(),
+                        );
+                    }
+                    Some(u128::from(top.mana_symbols_of_color(color)))
+                })
                 .sum(),
             AmountValue::GreatestPermanentPower { filter, minimum } => {
                 let query = self.characteristic_query();
@@ -1457,6 +1482,9 @@ impl Game {
             AmountValue::OpponentCreaturesExiledThisTurn => u128::from(
                 self.state.players[owner.other().index()].controlled_creatures_exiled_this_turn,
             ),
+            AmountValue::ControllerCyclingCardsInGraveyard => {
+                self.cycling_cards_in_graveyard(owner)
+            }
             AmountValue::ControllerLibrarySize => self.library_card_count(owner) as u128,
             AmountValue::ControllerHandDeficit(n) => {
                 u128::from(n).saturating_sub(self.hand_count(owner) as u128)

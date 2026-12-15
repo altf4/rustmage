@@ -230,6 +230,7 @@ impl Game {
                             )
                         })
             }
+            SearchFilter::ColorCount(count) => count.matches(self.object_view(id).colors),
             SearchFilter::KindsSharingColors { kinds, colors } => {
                 self.current_kinds(id) & kinds != 0 && self.object_view(id).colors & colors != 0
             }

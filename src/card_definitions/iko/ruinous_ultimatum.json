@@ -1,0 +1,60 @@
+{
+  "name": "Ruinous Ultimatum",
+  "catalogue_id": 10038,
+  "oracle_id": "a6f38908-aa4f-4f99-a28e-85d11dab52e4",
+  "facts_sha256": "5e2c23ef9af59e3edccf43fecdfa5e5273f621b0f6fb8ac7c19df1126dd2ae22",
+  "physical_metadata_sha256": "094a74f6c7d6ad87cdadcc05c2d1bdbec207f6b4e1153028118d87850b22502c",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RuinousUltimatum.java",
+  "java_sha256": "1c04a13079f82b5d60db9adb9e53f665795cc745d9e6bdf1a0f1d6fcd7de6c64",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyAllEffect.java",
+      "sha256": "ff52578966339bd976dc24cb1505f5862e3ee9b7b1abf41d2d8fac78cb43b48d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterNonlandPermanent.java",
+      "sha256": "451cffb8d2af71777225c79e09772339e74603483d0f32ad2cc65c88e3a73cb9"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
+  "rules_tests": "tests/iko_cards_c/ultimatums.rs",
+  "scryfall_reference": {
+    "scryfall_id": "50c1d6ca-7789-46b5-bc89-85cc3915cb85",
+    "set": "iko",
+    "collector_number": "204",
+    "uri": "https://scryfall.com/card/iko/204/ruinous-ultimatum?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/50c1d6ca-7789-46b5-bc89-85cc3915cb85",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "19973fe3ecde41a14a429983a19f2fffc782ce91fb6375b5e33622c40dee17e1",
+    "response_sha256": "a836f96ce52e4c0e801ccf3b24188b5518398a70c578044e64a61ec9751113bb"
+  }
+}

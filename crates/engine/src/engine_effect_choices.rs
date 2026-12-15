@@ -203,6 +203,35 @@ impl Game {
         };
         true
     }
+    pub(super) fn start_nonland_type_choices(
+        &mut self,
+        item: &SpellView,
+        by_controller: bool,
+    ) -> bool {
+        let query = self.characteristic_query();
+        let mut available = [0; 2];
+        for (index, object) in self.state.objects.iter().enumerate() {
+            let card = index as CardId;
+            if self.on_battlefield(card) {
+                let kinds = query.kinds(card);
+                if kinds & 2 == 0 {
+                    available[object.controller.index()] |= kinds & (16 | 1 | 32 | 64);
+                }
+            }
+        }
+        self.start_effect_choice(
+            item,
+            EffectChoiceKind::KeepNonlandTypesThenSacrifice {
+                by_controller,
+                available,
+            },
+            PlayerSet::Each,
+            evidence::cost(0).filter,
+            1,
+            None,
+        )
+    }
+
     pub(super) fn effect_choice_candidate(
         &self,
         choice: &EffectChoice,
@@ -222,14 +251,19 @@ impl Game {
         if matches!(
             choice.kind,
             EffectChoiceKind::ExcludeExiledCardFromCast { .. }
+                | EffectChoiceKind::ReturnRememberedExileToLibrary
         ) {
             let resolution = self.state.resolving.as_ref().unwrap();
             let card = &self.state.objects[object.card as usize];
-            return player == resolution.item.controller.other()
-                && card.zone == Zone::Exile
-                && !card.card.is_land()
+            return card.zone == Zone::Exile
                 && self.object_ref(object.card) == object
-                && resolution.milled.contains(&object);
+                && resolution.milled.contains(&object)
+                && !choice.selected[player.index()].contains(&object)
+                && if choice.kind == EffectChoiceKind::ReturnRememberedExileToLibrary {
+                    card.is_card() && !self.exiled_face_down(object)
+                } else {
+                    player == resolution.item.controller.other() && !card.card.is_land()
+                };
         }
         if let EffectChoiceKind::ExileControlledUntilSourceLeaves {
             excluded_subtype: Some(subtype),
@@ -375,6 +409,19 @@ impl Game {
         ) {
             return false;
         }
+        if choice.kind == EffectChoiceKind::SacrificeBlockingEventAttacker
+            && !self
+                .state
+                .resolving
+                .as_ref()
+                .and_then(|r| r.item.entering_object)
+                .is_some_and(|attacker| {
+                    self.object_ref(attacker.card) == attacker
+                        && self.state.blocks.contains(&(object.card, attacker.card))
+                })
+        {
+            return false;
+        }
         if choice.kind == EffectChoiceKind::SacrificeCombatDamageDealer
             && self.live_combat_damage_dealer(&self.state.resolving.as_ref().unwrap().item)
                 != Some(object.card)
@@ -408,6 +455,36 @@ impl Game {
                 && self.current_kinds(object.card) & kinds != 0
                 && selected.len() < maximum as usize
                 && !selected.contains(&object);
+        }
+        if let EffectChoiceKind::KeepNonlandTypesThenSacrifice {
+            by_controller,
+            available,
+        } = choice.kind
+        {
+            if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
+                return false;
+            }
+            // Each slot is mandatory. A multitype permanent can fill several
+            // slots, including two consecutive choices of the very same object.
+            let first = if by_controller {
+                player
+            } else {
+                self.state.active
+            };
+            let next = [first, first.other()]
+                .into_iter()
+                .filter(|&owner| by_controller || owner == player)
+                .flat_map(|owner| {
+                    [16u16, 1, 32, 64]
+                        .into_iter()
+                        .filter(move |kind| available[owner.index()] & kind != 0)
+                        .map(move |kind| (owner, kind))
+                })
+                .nth(choice.selected[player.index()].len());
+            let kinds = self.current_kinds(object.card);
+            return next.is_some_and(|(owner, kind)| {
+                o.controller == owner && kinds & 2 == 0 && kinds & kind != 0
+            });
         }
         if choice.kind == EffectChoiceKind::KeepNonlandThenReturnOthers {
             return self.on_battlefield(object.card)
@@ -692,6 +769,20 @@ impl Game {
                 && !choice.selected[player.index()]
                     .iter()
                     .any(|prior| self.state.objects[prior.card as usize].owner == o.owner);
+        }
+        if choice.kind == EffectChoiceKind::ReturnDifferentNamedPermanents {
+            if o.owner != player
+                || !self.graveyard_return_kind_matches(object, crate::cards::PERMANENT_KINDS)
+                || !self.graveyard_target_can_enter(object, player, u64::MAX)
+            {
+                return false;
+            }
+            let name = self.object_name(object.card);
+            return !name.is_empty()
+                && choice.selected[player.index()].iter().all(|prior| {
+                    prior != &object
+                        && !crate::card_names::same_name(name, self.object_name(prior.card))
+                });
         }
         if choice.kind == EffectChoiceKind::ShuffleFromEachGraveyard {
             let selected = &choice.selected[player.index()];
@@ -1027,6 +1118,11 @@ impl Game {
                 | EffectChoiceKind::HandPermanent { .. }
                 | EffectChoiceKind::HandLand { .. }
         );
+        if choice.kind == EffectChoiceKind::ExileOwnedControlledPermanentsRemember
+            && o.owner != player
+        {
+            return false;
+        }
         let entitled_player = if hand_choice { o.owner } else { o.controller };
         if (entitled_player != player && choice.kind != EffectChoiceKind::RememberAnyPermanents)
             || self.object_ref(object.card) != object
@@ -1706,13 +1802,7 @@ impl Game {
         self.state.resolving.as_mut().unwrap().milled = events
             .iter()
             .filter(|event| event.moved && event.destination == Zone::Exile && event.was_card)
-            .flat_map(|event| {
-                event
-                    .melded_after
-                    .map_or([Some(event.after), None], |cards| cards.map(Some))
-                    .into_iter()
-                    .flatten()
-            })
+            .flat_map(ZoneChange::objects_after)
             .collect();
         self.finish_zone_events(&events, &[]);
     }
@@ -2075,6 +2165,9 @@ impl Game {
                     return self.graveyard_return_kind_matches(**r, kinds);
                 }
                 let (kinds, filter) = match choice.kind {
+                    EffectChoiceKind::ReturnDifferentNamedPermanents => {
+                        (crate::cards::PERMANENT_KINDS, None)
+                    }
                     EffectChoiceKind::GraveyardCreatures { kinds, filter, .. } => (kinds, filter),
                     _ => (1, None),
                 };
@@ -2566,7 +2659,11 @@ impl Game {
             }
         }
         let any_number = kind.any_number_selection();
-        if kind == EffectChoiceKind::ExileControlledPermanentsRemember {
+        if matches!(
+            kind,
+            EffectChoiceKind::ExileControlledPermanentsRemember
+                | EffectChoiceKind::ExileOwnedControlledPermanentsRemember
+        ) {
             self.state.resolving.as_mut().unwrap().milled.clear();
         }
         if any_number {
@@ -2650,6 +2747,22 @@ impl Game {
         };
         if let Some(skip_to) = choice.skip_to {
             assert!(skip_to <= self.state.resolving.as_ref().unwrap().program.len());
+        }
+        if let EffectChoiceKind::KeepNonlandTypesThenSacrifice {
+            by_controller,
+            available,
+        } = kind
+        {
+            for player in [item.controller, item.controller.other()] {
+                let chooser = if by_controller {
+                    item.controller
+                } else {
+                    player
+                };
+                choice.required[chooser.index()] += available[player.index()].count_ones();
+            }
+            self.state.resolving.as_mut().unwrap().choice = Some(Box::new(choice));
+            return self.advance_effect_choice();
         }
         if kind.ordered_permanent_choice() {
             self.prepare_ordered_permanent_choices(&mut choice, item.controller);
@@ -3366,6 +3479,26 @@ impl Game {
             }
             return false;
         }
+        if choice.kind == EffectChoiceKind::ReturnRememberedExileToLibrary {
+            let resolution = self.state.resolving.as_mut().unwrap();
+            let selected = resolution.choice.take().unwrap().selected;
+            // Exclude the chosen object even if a replacement keeps it in exile.
+            resolution
+                .milled
+                .retain(|r| !selected.iter().any(|row| row.contains(r)));
+            let ids = selected
+                .into_iter()
+                .flatten()
+                .filter(|r| {
+                    self.object_ref(r.card) == *r
+                        && self.state.objects[r.card as usize].zone == Zone::Exile
+                })
+                .map(|r| r.card)
+                .collect::<Vec<_>>();
+            let events = self.move_objects_raw(&ids, Zone::Library);
+            self.finish_zone_events(&events, &[]);
+            return false;
+        }
         if let EffectChoiceKind::ExcludeExiledCardFromCast { maximum_casts } = choice.kind {
             let resolution = self.state.resolving.as_mut().unwrap();
             let controller = resolution.item.controller;
@@ -3679,6 +3812,30 @@ impl Game {
                     0
                 }
             }));
+            return false;
+        }
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
+        ) {
+            let query = self.characteristic_query();
+            let sacrifices = self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .filter_map(|(i, o)| {
+                    let card = i as CardId;
+                    (self.on_battlefield(card)
+                        && query.kinds(card) & 2 == 0
+                        && !choice
+                            .selected
+                            .iter()
+                            .any(|kept| kept.contains(&self.object_ref(card))))
+                    .then_some((o.controller, card))
+                })
+                .collect::<Vec<_>>();
+            self.sacrifice_batch(&sacrifices);
             return false;
         }
         if choice.kind == EffectChoiceKind::KeepNonlandThenReturnOthers {
@@ -4135,13 +4292,7 @@ impl Game {
         if let EffectChoiceKind::CounterDistribution { kind, .. }
         | EffectChoiceKind::CounterDistributionForPlayer { kind, .. } = choice.kind
         {
-            let mut selected: Vec<_> = choice.selected.into_iter().flatten().collect();
-            selected.sort_unstable();
-            let changes = selected
-                .chunk_by(|left, right| left == right)
-                .map(|group| (group[0], Counters::of(kind, group.len() as u64)))
-                .collect();
-            self.effect_counters(changes, replacements::ResumeMode::Program);
+            self.apply_distributed_counters(choice.selected, kind);
             return false;
         }
         if let EffectChoiceKind::RememberedEntrantCounter(kind) = choice.kind {

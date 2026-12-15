@@ -1,0 +1,55 @@
+{
+  "name": "Boon of the Wish-Giver",
+  "catalogue_id": 9886,
+  "oracle_id": "1720d38a-c3c1-4294-85c1-a91fc7179d6f",
+  "facts_sha256": "fe7c70b1ae065ef595dd1c3b369dfa4a67c829eae2eef827341ffb770c8d0f90",
+  "physical_metadata_sha256": "93571c74ffbd46e4cd571144ac9129ab75dbd97376cfce19bdd62e496114c5e1",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BoonOfTheWishGiver.java",
+  "java_sha256": "66e3fbec297686b9bab8942d88599d3b5c2247b6e6ba028d2afb03e780009f60",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CyclingAbility.java",
+      "sha256": "ef482a6a01ae60a29d658b669d218e5a0c73bc6ef618b2d0c93b287cf5fe753c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
+  "rules_tests": "tests/iko_cards_a/cycles.rs",
+  "scryfall_reference": {
+    "scryfall_id": "0e790851-f0f7-4f1a-80e6-94be649499b6",
+    "set": "iko",
+    "collector_number": "43",
+    "uri": "https://scryfall.com/card/iko/43/boon-of-the-wish-giver?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0e790851-f0f7-4f1a-80e6-94be649499b6",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "8a4da8b44c05243e5f3036ca50e74c8f8113e5b88ec14cff3c0ec20de9ac6abb",
+    "response_sha256": "6f3b00a539efe3d11a1caab1da59ca0a192b912cdec356df03a91c1a7d35a64b"
+  }
+}

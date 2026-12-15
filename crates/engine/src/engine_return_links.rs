@@ -72,10 +72,10 @@ impl ReturnLinkView {
         tapped: bool,
         exile_after: bool,
     ) -> Self {
-        let additional_returning = event.melded_after.map(|cards| {
+        let additional_returning = (event.objects_after().count() > 1).then(|| {
             Box::new(
-                cards
-                    .into_iter()
+                event
+                    .objects_after()
                     .filter(|&object| object != event.after)
                     .map(|object| ReturnCardView {
                         object,
@@ -254,6 +254,11 @@ impl Game {
     ) -> bool {
         let before = &event.before;
         match filter {
+            ReturnDeathFilter::ControlledCreatureWithoutKeyword(keyword) => {
+                before.is_creature()
+                    && source.controller == before.controller
+                    && !before.keywords.contains(keyword)
+            }
             ReturnDeathFilter::SourceCounter { kind, minimum } => {
                 source.reference == before.reference && before.counters.get(kind) >= minimum
             }
@@ -442,7 +447,7 @@ impl Game {
         let returning = events
             .iter()
             .filter(|event| {
-                small && event.moved && event.destination == Zone::Exile && !event.before.is_token()
+                small && event.moved && event.destination == Zone::Exile && event.was_card
             })
             .map(|event| ReturnLinkView::from_event(event, item.controller, None, true, true))
             .collect();
@@ -622,7 +627,7 @@ impl Game {
             .iter()
             .filter(|event| {
                 event.moved
-                    && !event.before.is_token()
+                    && event.was_card
                     && (event.destination == Zone::Exile
                         || follow_public_move
                             && matches!(event.destination, Zone::Graveyard | Zone::Command))
@@ -840,7 +845,7 @@ impl Game {
                     && (event.destination == Zone::Exile
                         || (!actual_exile_only
                             && matches!(event.destination, Zone::Graveyard | Zone::Command)))
-                    && !event.before.is_token()
+                    && event.was_card
             })
             .flat_map(|event| {
                 event.objects_after().map(|object| ReturnCardView {
@@ -862,7 +867,7 @@ impl Game {
                 events.first()
             } else if actual_exile_only {
                 events.iter().find(|event| {
-                    event.moved && event.destination == Zone::Exile && event.before.is_token()
+                    event.moved && event.destination == Zone::Exile && !event.was_card
                 })
             } else {
                 None

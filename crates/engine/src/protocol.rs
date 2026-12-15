@@ -58,6 +58,12 @@ impl Session {
     ) -> Result<Self, crate::Error> {
         Ok(Self::from_game(Game::new_with_outside(config, outside)?))
     }
+    pub fn new_with_companions(
+        config: Config,
+        outside: crate::OutsideGameConfig,
+    ) -> Result<Self, crate::Error> {
+        Ok(Self::from_game(Game::new_with_companions(config, outside)?))
+    }
     /// Wrap an existing owned native game in the optional control interface.
     pub fn from_game(game: Game) -> Self {
         Self {

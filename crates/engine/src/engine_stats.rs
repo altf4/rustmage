@@ -298,6 +298,7 @@ impl Game {
                     | TriggerCondition::EquippedCreatureBecomesBlocked
                     | TriggerCondition::ControlledSubtypeBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureBecomesBlocked
+                    | TriggerCondition::ControlledKeywordCreatureBecomesBlocked(_)
                     | TriggerCondition::ControlledEquippedCreatureAttacks
                     | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
             )
@@ -339,6 +340,8 @@ impl Game {
             matches!(
                 ability.condition.event(),
                 TriggerCondition::Discarded { .. }
+                    | TriggerCondition::Cycled { .. }
+                    | TriggerCondition::FirstDiscardEachTurn
                     | TriggerCondition::DiscardedKinds { .. }
                     | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
                     | TriggerCondition::DiscardedSubtypeOrDisturb(_)
@@ -524,6 +527,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NinjutsuActivationReduction(_) | crate::cards::StaticAbilityFragment::OtherControlledExhaustGenericReduction(_)
                             | crate::cards::StaticAbilityFragment::ArtifactTokenActivationReduction(_)
                             | crate::cards::StaticAbilityFragment::ControlledActivationReduction { .. }
+                            | crate::cards::StaticAbilityFragment::ControllerNonmanaActivationReduction { .. }
                             | crate::cards::StaticAbilityFragment::BoastTwiceOnOwnTurn
                             | crate::cards::StaticAbilityFragment::BoastReductionPerControlledSubtype(_)
                             | crate::cards::StaticAbilityFragment::EquipmentAbilityTargetReduction(_)
@@ -539,6 +543,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledLandColorlessTapManaBonus
                             | crate::cards::StaticAbilityFragment::ControlledPermanentColorlessTapManaBonus
                             | crate::cards::StaticAbilityFragment::ControlledArtifactTokenTapManaBonus
+                            | crate::cards::StaticAbilityFragment::ControlledNonlandTapManaBonus
                             | crate::cards::StaticAbilityFragment::AttachmentManaBonus(_)
                             | crate::cards::StaticAbilityFragment::BasicLandTapManaBonus(_)
                             | crate::cards::StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
@@ -577,11 +582,13 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::NonlandEntryFromGraveyardOrLibraryProhibited
                             | crate::cards::StaticAbilityFragment::ExileUncastCreatureEntries
                             | crate::cards::StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited
+                            | crate::cards::StaticAbilityFragment::OpponentNonhandCastProhibited
                             | crate::cards::StaticAbilityFragment::NoncreatureGraveyardOrExileCastsProhibited
                             | crate::cards::StaticAbilityFragment::ControllerCannotCastPermanentSpells
                             | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }
                             | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceLifeCost(_)
                             | crate::cards::StaticAbilityFragment::OpponentSpellsTargetingSourceGenericCost(_)
+                            | crate::cards::StaticAbilityFragment::OpposingSpellTaxPerControlledKeywordCreature { .. }
                             | crate::cards::StaticAbilityFragment::SpellCostPerTarget { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSpellsTargetingCreatureReduction(_)
                             | crate::cards::StaticAbilityFragment::ChosenCardTypeSpellTax(_)
@@ -616,6 +623,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(_)
                             | crate::cards::StaticAbilityFragment::HandCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(_)
+                        | crate::cards::StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
+                        | crate::cards::StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
@@ -692,6 +701,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::CantLoseFromNonpositiveLife
                             | crate::cards::StaticAbilityFragment::OpposingCreatureHexproofAndWardDisabled
                             | crate::cards::StaticAbilityFragment::ControlledSpellsUncounterable(_)
+                            | crate::cards::StaticAbilityFragment::ControlledKeywordSpellsUncounterable(_)
                             | crate::cards::StaticAbilityFragment::StackItemsCannotBeCountered
                             | crate::cards::StaticAbilityFragment::SpellsCannotBeCountered
                             | crate::cards::StaticAbilityFragment::ControlledNoncreatureSpellsCannotBeCountered
@@ -733,10 +743,14 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ChosenTypeKeywords(..)
                             | crate::cards::StaticAbilityFragment::EntryChosenPermanentBonus(_)
                             | crate::cards::StaticAbilityFragment::EntryChosenPermanentKeywords(_)
+                            | crate::cards::StaticAbilityFragment::ProtectionFromChosenManaValueParity
                             | crate::cards::StaticAbilityFragment::ControlledCreatureScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureRecipientScaling { .. }
                             | crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes
                             | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater
+                            | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessWithKeyword(_)
+                            | crate::cards::StaticAbilityFragment::ControlledMenaceRequiresThreeBlockers
+                            | crate::cards::StaticAbilityFragment::ControlledCreaturesLethalByPower
                             | crate::cards::StaticAbilityFragment::CreatureCounterScaling { .. }
                             | crate::cards::StaticAbilityFragment::SourceCounterBonus { .. }
                             | crate::cards::StaticAbilityFragment::SourceGraveyardBonus { .. }
@@ -771,6 +785,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
                             | crate::cards::StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                        | crate::cards::StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
                             | crate::cards::StaticAbilityFragment::AttachmentToxic(_)
@@ -850,7 +865,7 @@ impl Game {
                 .card
                 .cast_timing_grants()
                 .is_empty()
-            || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::FirstEquipZeroCost { .. } | crate::cards::StaticAbilityFragment::EquipTargetReduction(_) | crate::cards::StaticAbilityFragment::CantDrawCards | crate::cards::StaticAbilityFragment::SkipEmptyLibraryDraws | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopExilePlay(_) | crate::cards::StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile | crate::cards::StaticAbilityFragment::LinkedExileFreeCastBySubtypeUnion(_) | crate::cards::StaticAbilityFragment::LinkedExileCreatureCounterCasting(_) | crate::cards::StaticAbilityFragment::LinkedExilePaidCast { .. })))
+            || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::FirstEquipZeroCost { .. } | crate::cards::StaticAbilityFragment::EquipTargetReduction(_) | crate::cards::StaticAbilityFragment::CantDrawCards | crate::cards::StaticAbilityFragment::SkipEmptyLibraryDraws | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopExilePlay(_) | crate::cards::StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile | crate::cards::StaticAbilityFragment::ReplaceCyclingDrawWithSharedTypeCast | crate::cards::StaticAbilityFragment::LinkedExileFreeCastBySubtypeUnion(_) | crate::cards::StaticAbilityFragment::LinkedExileCreatureCounterCasting(_) | crate::cards::StaticAbilityFragment::LinkedExilePaidCast { .. })))
             || zone_replacements::card_provides_prevention(self.state.objects[id as usize].card)
             || self.state.objects[id as usize].card.graveyard_activation_scope().is_some()
             || self.state.objects[id as usize].card.inherits_activations()

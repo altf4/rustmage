@@ -87,6 +87,9 @@ pub(super) struct RoleState {
     pub characteristic_sources: Vec<ObjectRef>,
     pub control_change_sources: Option<SharedVec<CardId>>,
     pub melded_permanents: Vec<meld::MeldedPermanent>,
+    pub merge_departure_orders: Vec<MergeDepartureOrder>,
+    pub merged: Option<SharedVec<mutate::MergedPermanent>>,
+    pub merge_activations: Option<SharedVec<SharedVec<Card>>>,
     pub meld_departure_orders: Vec<MeldDepartureOrder>,
     pub harnessed: Vec<ObjectRef>,
     pub source_prevention: Option<Box<source_prevention::SourcePreventionState>>,
@@ -204,6 +207,16 @@ impl RoleState {
                 std::mem::size_of::<Vec<CardId>>() + rows.len() * std::mem::size_of::<CardId>()
             })
             + self.melded_permanents.len() * std::mem::size_of::<meld::MeldedPermanent>()
+            + mutate::owned_bytes(&self.merged)
+            + self
+                .merge_departure_orders
+                .iter()
+                .map(|row| {
+                    std::mem::size_of::<MergeDepartureOrder>()
+                        + std::mem::size_of_val(row.cards.as_slice())
+                })
+                .sum::<usize>()
+            + mutate::activation_bytes(&self.merge_activations)
             + self.meld_departure_orders.len() * std::mem::size_of::<MeldDepartureOrder>()
             + self.harnessed.len() * std::mem::size_of::<ObjectRef>()
             + self
@@ -260,6 +273,15 @@ impl Game {
             .roles
             .as_ref()
             .is_some_and(|roles| roles.prohibit_opponent_nonhand_casts[player.other().index()])
+            || self.state.static_sources.iter().any(|&id| {
+                self.state.objects[id as usize].controller != player
+                    && self.active_rule_fragment(id, |fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::OpponentNonhandCastProhibited
+                        )
+                    })
+            })
     }
 
     pub(super) fn capture_reflexive_zone_action(

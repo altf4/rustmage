@@ -50,6 +50,9 @@ pub struct ExilePlayPermission {
     pub waterbend: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub requires_subtype: Option<&'static str>,
+    /// When the permission requires a subtype, require the same permanent to have one of these kinds.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub provider_kinds: Option<std::num::NonZeroU16>,
     /// Restrict only this permission by the colors of the selected spell face.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub spell_color_count: Option<crate::cards::ColorCount>,
@@ -832,6 +835,7 @@ impl Game {
                 airbend: false,
                 waterbend: false,
                 requires_subtype: None,
+                provider_kinds: None,
                 spell_color_count: None,
                 spell_color: None,
                 play_surcharge: None,
@@ -877,6 +881,55 @@ impl Game {
         ) {
             permission.play_surcharge = Some(surcharge);
         }
+    }
+
+    pub(super) fn grant_exiled_creature_cast_while_control_planeswalker(
+        &mut self,
+        player: Player,
+        subtype: &'static str,
+    ) {
+        let exiled = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled);
+        for object in exiled {
+            if self.object_ref(object.card) == object
+                && self.state.objects[object.card as usize].zone == Zone::Exile
+                && self.current_kinds(object.card) & 1 != 0
+                && let Some(permission) = self.grant_exile_play_permission_with_expiry(
+                    player,
+                    object,
+                    None,
+                    ExilePlayExpiry::WhileExiled,
+                )
+            {
+                permission.cast_only = true;
+                permission.requires_subtype = Some(subtype);
+                permission.provider_kinds =
+                    std::num::NonZeroU16::new(crate::cards::PLANESWALKER_KIND);
+            }
+        }
+    }
+
+    pub(super) fn exile_until_permanents(&mut self, player: Player, count: u128, nonland: bool) {
+        let mut hits = Vec::new();
+        while (hits.len() as u128) < count {
+            let Some(top) = self.top_library_card(player) else {
+                break;
+            };
+            let events = self.move_objects_raw(&[top], Zone::Exile);
+            for event in &events {
+                if event.moved && event.destination == Zone::Exile {
+                    let kinds = self.current_kinds(event.after.card);
+                    if kinds & crate::cards::PERMANENT_KINDS != 0 && (!nonland || kinds & 2 == 0) {
+                        hits.push(event.after);
+                    }
+                }
+            }
+            self.finish_zone_events(&events, &[]);
+            if !events.iter().any(|event| event.moved) {
+                // A prevented move leaves the same top card in place.
+                break;
+            }
+        }
+        self.state.resolving.as_mut().unwrap().milled = hits;
     }
 
     pub(super) fn exile_top_play_while_control_subtype(
@@ -1562,11 +1615,14 @@ impl Game {
                 && (event.before.zone != Zone::Exile
                     || !self.exiled_face_down(event.before.reference))
                 && event.was_card
-                && self.object_ref(event.after.card) == event.after
-                && self.state.objects[event.after.card as usize].zone == Zone::Hand
-                && !self.state.known_hand.contains(&event.after)
             {
-                self.state.known_hand.push(event.after);
+                for arrival in event.objects_after() {
+                    if self.object_ref(arrival.card) == arrival
+                        && self.state.objects[arrival.card as usize].zone == Zone::Hand
+                    {
+                        self.remember_public_hand(arrival);
+                    }
+                }
             }
             self.zone_triggers(event, death_sources, &sources, entry_rules);
             if event.moved && event.destination == Zone::Battlefield {
@@ -1783,6 +1839,7 @@ impl Game {
                 airbend: false,
                 waterbend: false,
                 requires_subtype: None,
+                provider_kinds: None,
                 spell_color_count: None,
                 spell_color: None,
                 play_surcharge: None,
@@ -1891,6 +1948,9 @@ impl Game {
             self.state.objects.iter().enumerate().any(|(id, o)| {
                 o.zone == Zone::Battlefield
                     && o.controller == permission.player
+                    && permission
+                        .provider_kinds
+                        .is_none_or(|kinds| self.current_kinds(id as CardId) & kinds.get() != 0)
                     && self.has_subtype(id as CardId, subtype)
             })
         })
@@ -1979,6 +2039,7 @@ impl Game {
                     airbend: false,
                     waterbend: false,
                     requires_subtype: Some(subtype),
+                    provider_kinds: None,
                     spell_color_count: None,
                     spell_color: None,
                     play_surcharge: None,
@@ -2215,6 +2276,7 @@ impl Game {
                 airbend: true,
                 waterbend: false,
                 requires_subtype: None,
+                provider_kinds: None,
                 spell_color_count: None,
                 spell_color: None,
                 play_surcharge: None,

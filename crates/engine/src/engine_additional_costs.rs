@@ -12,8 +12,16 @@ pub(super) fn chosen_cost_creature_matches<W: ability_world::CharacteristicWorld
     world.reference(reference.card) == reference
         && world.kinds(reference.card) & 1 != 0
         && match object.zone {
-            Zone::Battlefield => object.controller == actor,
-            Zone::Hand if choice == EffectChoiceKind::ChooseControlledOrRevealCreature => {
+            Zone::Battlefield => {
+                choice != EffectChoiceKind::RevealCreatureCard && object.controller == actor
+            }
+            Zone::Hand
+                if matches!(
+                    choice,
+                    EffectChoiceKind::ChooseControlledOrRevealCreature
+                        | EffectChoiceKind::RevealCreatureCard
+                ) =>
+            {
                 object.owner == actor && object.is_card()
             }
             Zone::Exile if choice == EffectChoiceKind::ChooseControlledOrWarpedCreature => {
@@ -1780,7 +1788,8 @@ impl Game {
                             amount: AmountValue::TappedCostCreaturePower,
                             ..
                         }
-                    )
+                    ) || (amount == 1
+                        && matches!(instruction, Instruction::PutCountersOnEventPermanent { .. }))
                 })
             }) {
                 let object = group[0];
@@ -1851,7 +1860,8 @@ impl Game {
         let spec = spec.in_zone(self.state.objects[object.card as usize].zone);
         match spec.kind.payment_kind() {
             EffectChoiceKind::ChooseControlledOrWarpedCreature
-            | EffectChoiceKind::ChooseControlledOrRevealCreature => {
+            | EffectChoiceKind::ChooseControlledOrRevealCreature
+            | EffectChoiceKind::RevealCreatureCard => {
                 a.item
                     .set_event_object(self.chosen_cost_power_event(object));
             }
@@ -1892,11 +1902,14 @@ impl Game {
             | EffectChoiceKind::ShuffleFromEachGraveyard
             | EffectChoiceKind::KeepCreaturesByPowerForEachPlayer(_)
             | EffectChoiceKind::KeepOneCreatureForEachPlayerThenSacrifice
+            | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
             | EffectChoiceKind::KeepNonlandThenReturnOthers
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
             | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
             | EffectChoiceKind::TransformAnyControlledWithSubtypes(_)
             | EffectChoiceKind::ExileControlledPermanentsRemember
+            | EffectChoiceKind::ExileOwnedControlledPermanentsRemember
+            | EffectChoiceKind::ReturnDifferentNamedPermanents
             | EffectChoiceKind::CopyDifferentNamedPermanents
             | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
             | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer
@@ -1917,6 +1930,7 @@ impl Game {
             | EffectChoiceKind::SacrificeAsCost
             | EffectChoiceKind::SacrificeCreatureCost { .. }
             | EffectChoiceKind::SacrificeCombatDamageDealer
+            | EffectChoiceKind::SacrificeBlockingEventAttacker
             | EffectChoiceKind::SacrificeSelection
             | EffectChoiceKind::SacrificeAndCount
             | EffectChoiceKind::SacrificeSelectionForPower
@@ -1961,6 +1975,7 @@ impl Game {
             | EffectChoiceKind::CopyOtherControlledCastTarget
             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
             | EffectChoiceKind::CopyRememberedExileCastFree { .. }
+            | EffectChoiceKind::ReturnRememberedExileToLibrary
             | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
             | EffectChoiceKind::TransferSuspectToEventCreature
             | EffectChoiceKind::ExileFaceUpDisguiseCreatures
@@ -2118,9 +2133,7 @@ impl Game {
                     && event.moved
                     && event.destination == Zone::Exile
                 {
-                    let cards = event
-                        .melded_after
-                        .map_or([Some(event.after), None], |cards| cards.map(Some));
+                    let cards = event.objects_after().collect();
                     a.item.set_event_object(EventObjectView {
                         object,
                         facts: EventObjectFacts::LinkedExileCost(cards),

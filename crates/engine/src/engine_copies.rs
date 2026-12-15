@@ -10,6 +10,21 @@ pub struct CopyRecipe {
     pub(super) sampled_size: Option<SampledTokenSize>,
     /// The complete immutable copiable definition, including fixed token exceptions.
     pub definition: Card,
+    /// A merge keeps the original permanent's ability definitions and
+    /// independently takes its characteristics from the component on top.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub merged_top: Option<Card>,
+    /// A subtype-setting copy exception already excluded the original CDA
+    /// before the next merge replaced its layer-one characteristics.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub(super) lower_subtype_cda_excluded: bool,
+    /// A fixed copy base previously excluded the lower card's power and
+    /// toughness ability, even after a merge changes that base again.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub(super) lower_stat_cda_excluded: bool,
+    /// Immutable activation donors. The referenced row belongs to this game.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) merge_activations: Option<std::num::NonZeroU32>,
     pub exceptions: CopyExceptions,
     /// Index of the immutable trigger templates installed by the creation effect.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -132,6 +147,9 @@ impl CopyFaces {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CopyRecipe {
+    pub(super) fn top(self) -> Card {
+        self.merged_top.unwrap_or(self.definition)
+    }
     pub(super) fn face_structure(self) -> CopyFaces {
         self.faces
             .unwrap_or_else(|| CopyFaces::for_definition(self.definition))
@@ -158,7 +176,10 @@ impl CopyRecipe {
     /// Later copied exceptions and external keyword grants are separate effects.
     pub(super) fn intrinsic_keywords(self) -> Keywords {
         let copied = self.definition.keywords();
-        let copied = if self.copy_types().replace || self.replacement_subtype.is_some() {
+        let copied = if self.lower_subtype_cda_excluded
+            || self.copy_types().replace
+            || self.replacement_subtype.is_some()
+        {
             copied.without(Keywords::CHANGELING)
         } else {
             copied
@@ -173,7 +194,7 @@ impl CopyRecipe {
                 .is_some_and(|overrides| overrides.keywords.contains(Keywords::CHANGELING))
     }
     pub(super) fn kinds(self) -> u16 {
-        let mut kinds = self.definition.kind_mask() | self.exceptions.add_card_types;
+        let mut kinds = self.top().kind_mask() | self.exceptions.add_card_types;
         if self.exceptions.artifact {
             kinds |= 16;
         }
@@ -293,6 +314,7 @@ impl CopyRecipe {
         self.copiable_colors_with_printed(self.definition.colors())
     }
     pub(super) fn copiable_colors_with_printed(self, printed: u8) -> u8 {
+        let printed = self.merged_top.map_or(printed, Card::colors);
         let base = self
             .color_override
             .unwrap_or(if self.exceptions.embalm { 1 } else { printed });
@@ -314,6 +336,10 @@ impl CopyRecipe {
     pub const fn new(definition: Card) -> Self {
         Self {
             definition,
+            merged_top: None,
+            lower_subtype_cda_excluded: false,
+            lower_stat_cda_excluded: false,
+            merge_activations: None,
             sampled_size: None,
             exceptions: CopyExceptions::NONE,
             copied_trigger_group: None,
@@ -333,21 +359,16 @@ impl CopyRecipe {
                 generic: 0,
             }];
         }
-        let (colored, generic) = self.definition.cost();
+        let (colored, generic) = self.top().cost();
         std::iter::once(ManaCost { colored, generic })
-            .chain(
-                self.definition
-                    .power_up_mana_cost_alternatives()
-                    .iter()
-                    .copied(),
-            )
+            .chain(self.top().power_up_mana_cost_alternatives().iter().copied())
             .collect()
     }
     pub const fn factory_identity(self) -> &'static str {
         "Copy"
     }
     pub(super) fn token_info(self) -> TokenInfo {
-        let card = self.definition;
+        let card = self.top();
         TokenInfo {
             factory_identity: self.factory_identity(),
             name: self

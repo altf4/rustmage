@@ -174,6 +174,7 @@ pub struct CreatureDamageShieldView {
 pub enum CreatureDamageShieldScope {
     ControlledCreatures,
     PlayerAndCreaturesFromCreatures,
+    OpposingCreatureSources,
     ControlledCreaturesFromColors(u8),
     CombatSourcesWithPowerAtMost(i128),
     CombatToControlledSubtype(&'static str),
@@ -205,6 +206,7 @@ pub enum DamagePreventionKind {
     ProtectionColorless,
     ProtectionMulticolored,
     ProtectionPlaneswalkers,
+    ProtectionManaValueParity,
     ProtectionCardName(crate::CardName),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -480,8 +482,7 @@ enum CounterCompletion {
     },
     MoveFromSource {
         source: ObjectRef,
-        kind: CounterKind,
-        amount: u64,
+        requested: Counters,
     },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -948,8 +949,10 @@ impl ReplacementState {
                                 r.item.owned_bytes()
                             }
                             CounterCompletion::Training(_)
-                            | CounterCompletion::ColorRecipients { .. }
-                            | CounterCompletion::MoveFromSource { .. } => 0,
+                            | CounterCompletion::ColorRecipients { .. } => 0,
+                            CounterCompletion::MoveFromSource { requested, .. } => {
+                                requested.owned_bytes()
+                            }
                         }
                 })
         };
@@ -1925,6 +1928,10 @@ impl Game {
                     continue;
                 }
                 let applies = match spec {
+                    ReplacementSpec::DoubleControlledOddManaValueDamage => {
+                        event.source.controller == object.controller
+                            && event.source.facts.odd_mana_value
+                    }
                     ReplacementSpec::DoubleControlledChosenTypeDamage => {
                         event.source.controller == object.controller
                             && matches!(ability_world::CharacteristicWorld::entry_value(self, source), Some(EntryChoiceValue::CreatureType(kind)) if event.source.facts.has_subtype(kind.name()))
@@ -2043,6 +2050,11 @@ impl Game {
                     }
                     ReplacementSpec::PreventSelfDamageRemovingCounters { kind, .. } => {
                         matches!(event.target, Target::Card(target) if self.on_battlefield(target) && self.object_ref(target) == source && self.counter_count(target, kind) > 0)
+                    }
+                    ReplacementSpec::PreventSelfNoncombatDamageWithCounters => {
+                        !event.combat
+                            && event.target == Target::Card(source.card)
+                            && self.damage_prevention_allowed(event)
                     }
                     ReplacementSpec::PreventSelfDamageWithCounters
                     | ReplacementSpec::HealPreviousDamageToSelf => {
@@ -2269,6 +2281,10 @@ impl Game {
                                         && self.has_subtype(target, subtype)),
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
                         ),
+                        CreatureDamageShieldScope::OpposingCreatureSources => (
+                            creature_source && event.source.controller != shield.controller,
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::PlayerAndCreaturesFromCreatures => (
                             creature_source
                                 && (controlled_creature
@@ -2353,6 +2369,9 @@ impl Game {
             if keywords.contains(Keywords::PROTECTION_EVERYTHING) {
                 add(DamagePreventionKind::ProtectionEverything);
             }
+            if keywords.protects_from_parity(|| Some(event.source.facts.odd_mana_value)) {
+                add(DamagePreventionKind::ProtectionManaValueParity);
+            }
             if keywords.contains(Keywords::PROTECTION_COLORLESS) && event.source.facts.colors == 0 {
                 add(DamagePreventionKind::ProtectionColorless);
             }
@@ -2410,6 +2429,7 @@ impl Game {
         let event = &mut batch.events[batch.next];
         match choice.source_card.replacement_effects()[usize::from(choice.ability)] {
             ReplacementSpec::DoubleControlledChosenTypeDamage
+            | ReplacementSpec::DoubleControlledOddManaValueDamage
             | ReplacementSpec::DoubleControlledSubtypeDamage(_)
             | ReplacementSpec::DoubleCreatureDamage
             | ReplacementSpec::DoubleEnteredCreatureDamage
@@ -2466,7 +2486,8 @@ impl Game {
                         .expect("applicable damage redirection has an enchanted recipient"),
                 );
             }
-            ReplacementSpec::PreventSelfDamageWithCounters => {
+            ReplacementSpec::PreventSelfDamageWithCounters
+            | ReplacementSpec::PreventSelfNoncombatDamageWithCounters => {
                 let amount = u64::try_from(event.amount)
                     .capacity("prevented damage counter quantity exhausted");
                 let player = self.state.objects[choice.source.card as usize].controller;
@@ -2477,7 +2498,9 @@ impl Game {
                         player,
                         amount,
                     ));
-                // CR 615.12: unpreventable damage still performs the additional effect.
+                // The noncombat variant requires actual prevention and is excluded
+                // above when damage cannot be prevented. The other effect still
+                // places counters under CR 615.12.
                 if self.damage_prevention_allowed(event) {
                     event.amount = 0;
                 }
@@ -2831,23 +2854,30 @@ impl Game {
                     && self.object_ref(p.object.card) == p.object
             })
         });
-        let move_from = if let Some(CounterCompletion::MoveFromSource {
-            source,
-            kind,
-            amount,
-        }) = completion.as_deref()
+        let move_from = if let Some(CounterCompletion::MoveFromSource { source, requested }) =
+            completion.as_deref()
             && let Some(placement) = placements.first_mut()
         {
-            // CR122.5: both sides of the move must be possible. The proposed
-            // source amount is independent of how replacements alter placement.
-            if placement.amount.get(*kind) > 0
-                && self.on_battlefield(source.card)
+            // CR 122.5. Pay each movable original quantity once, even when a
+            // replacement changes the number put on the recipient.
+            if self.on_battlefield(source.card)
                 && self.object_ref(source.card) == *source
-                && self.counter_count(source.card, *kind) >= *amount
                 && self.on_battlefield(placement.object.card)
                 && self.object_ref(placement.object.card) == placement.object
             {
-                Some((source.card, *kind, *amount))
+                let mut payment = Counters::default();
+                for kind in CounterKind::ALL {
+                    let amount = requested.get(kind);
+                    if amount == 0 || placement.amount.get(kind) == 0 {
+                        continue;
+                    }
+                    if self.counter_count(source.card, kind) >= amount {
+                        payment.add(kind, amount);
+                    } else {
+                        placement.amount.set(kind, 0);
+                    }
+                }
+                Some((source.card, payment))
             } else {
                 placement.amount = Counters::default();
                 None
@@ -2902,8 +2932,8 @@ impl Game {
                 }
             }
         }
-        if let Some((source, kind, amount)) = move_from {
-            self.pay_counters(source, &Counters::of(kind, amount));
+        if let Some((source, payment)) = move_from {
+            self.pay_counters(source, &payment);
         }
         if let Some(CounterCompletion::ColorRecipients { packet }) = completion.as_deref() {
             let recipients = placements
@@ -3445,11 +3475,10 @@ impl Game {
         source: ObjectRef,
         recipient: ObjectRef,
         player: Player,
-        kind: CounterKind,
-        amount: u64,
+        requested: Counters,
     ) {
-        let placements = self
-            .create_counter_placements(vec![(recipient, Counters::of(kind, amount))], Some(player));
+        let placements =
+            self.create_counter_placements(vec![(recipient, requested.clone())], Some(player));
         self.stage_counter_placements_inner(
             placements,
             [[0; 5]; 2],
@@ -3459,8 +3488,7 @@ impl Game {
             ResumeMode::Program,
             Some(Box::new(CounterCompletion::MoveFromSource {
                 source,
-                kind,
-                amount,
+                requested,
             })),
             Vec::new(),
         );
@@ -3490,6 +3518,26 @@ impl Game {
         }
         self.stage_counter_placements(placements, ResumeMode::Program);
     }
+    pub(super) fn apply_distributed_counters(
+        &mut self,
+        mut selected: [Vec<ObjectRef>; 2],
+        kind: CounterKind,
+    ) {
+        let mut placements = Vec::new();
+        // The chooser places the counters. In particular, a targeted player
+        // can be different from the controller of the resolving ability.
+        for player in [self.state.active, self.state.active.other()] {
+            let objects = &mut selected[player.index()];
+            objects.sort_unstable();
+            let changes = objects
+                .chunk_by(|left, right| left == right)
+                .map(|group| (group[0], Counters::of(kind, group.len() as u64)))
+                .collect();
+            placements.extend(self.create_counter_placements(changes, Some(player)));
+        }
+        self.stage_counter_placements(placements, ResumeMode::Program);
+    }
+
     pub(super) fn effect_counters(
         &mut self,
         changes: Vec<(ObjectRef, Counters)>,

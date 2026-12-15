@@ -1514,6 +1514,7 @@ impl Game {
                         | crate::cards::StaticAbilityFragment::GraveyardArtifactActivation(index)
                         | crate::cards::StaticAbilityFragment::HandCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledCreatureActivation(index)
+                        | crate::cards::StaticAbilityFragment::ControlledCreatureKeywordActivation { ability: index, .. }
                         | crate::cards::StaticAbilityFragment::ControlledSubtypeActivation { ability: index, .. }
                         | crate::cards::StaticAbilityFragment::ControlledNontokenCreatureActivation(index)
                         | crate::cards::StaticAbilityFragment::ControlledFaceDownCreatureActivation(index)
@@ -1627,7 +1628,7 @@ impl Game {
             self.move_object_to_library_position(source.object, LibraryDestination::Bottom)
                 .expect("legal graveyard-to-library source cost must move its exact card");
         } else if cost.exile_self {
-            let event = self.move_object(source.id, Zone::Exile);
+            let event = self.move_object_as_exile_cost(source.id, item.controller);
             if definition.program.iter().any(|instruction| {
                 matches!(
                     instruction,

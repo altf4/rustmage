@@ -124,7 +124,12 @@ impl Game {
         {
             return true;
         }
-        let origin = self.state.objects[card as usize].zone;
+        let origin = self.spell_origin(card);
+        if (origin != Zone::Hand || self.state.objects[card as usize].owner != actor)
+            && self.nonhand_cast_prohibited(actor)
+        {
+            return true;
+        }
         if matches!(origin, Zone::Graveyard | Zone::Library)
             && self.state.static_sources.iter().any(|&source| {
                 self.active_rule_fragment(source, |fragment| {
@@ -1051,6 +1056,13 @@ impl Game {
         let Some(definition) = definition.filter(|definition| !definition.is_land()) else {
             return false;
         };
+        if method == CastMethod::Mutate
+            && !definition
+                .mutate_spec()
+                .is_some_and(|spec| mana_base.is_some_and(|cost| spec.costs.contains(&cost)))
+        {
+            return false;
+        }
         if method == CastMethod::GrantedFlashback && definition.info().mana_cost.is_empty() {
             return false;
         }
@@ -1208,6 +1220,7 @@ impl Game {
                     | CastMethod::Harmonize
                     | CastMethod::Mayhem
                     | CastMethod::WebSlinging
+                    | CastMethod::Mutate
                     | CastMethod::Blitz
                     | CastMethod::BeamMeUp
                     | CastMethod::Miracle
@@ -1247,6 +1260,7 @@ impl Game {
                             | CastMethod::Madness
                             | CastMethod::Sneak
                             | CastMethod::WebSlinging
+                            | CastMethod::Mutate
                             | CastMethod::Blitz
                             | CastMethod::BeamMeUp
                     )
@@ -1282,8 +1296,20 @@ impl Game {
         {
             return false;
         }
+        let declared_x = item.x;
         let available = |plan| {
-            self.cast_definition_targets_available(plan, actor, self.object_ref(card), definition)
+            // A free spell or another fixed alternative already has a value
+            // for X. Its mana-value parity is not a future choice.
+            if let Some(x) = declared_x {
+                self.cast_targets_at_x(plan, actor, self.object_ref(card), definition, x)
+            } else {
+                self.cast_definition_targets_available(
+                    plan,
+                    actor,
+                    self.object_ref(card),
+                    definition,
+                )
+            }
         };
         let fixed_x = item.x.unwrap_or(0);
         let mode_plan = |plan: TargetPlan| {
@@ -1457,6 +1483,9 @@ impl Game {
                 || self.teamwork_intent_fundable(&a, true);
         }
         let fundable = |choice: &Announcement| {
+            if choice.spell_discard_x() && choice.item.x.is_none() {
+                return self.discard_spell_x_fundable(choice, 0);
+            }
             if choice.spell_sacrifice_mana_value_x() && choice.item.x.is_none() {
                 return self.visit_sacrifice_value_x(choice, |_| true);
             }

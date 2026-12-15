@@ -69,13 +69,22 @@ class OracleFactsTests(_FactsFixture):
         normal = dict(name='Archived Fixture', layout='normal', oracle_text_sha256='a'*64)
         faces = [dict(name='Archived Front', oracle_text_sha256='b'*64),
                  dict(name='Archived Back', oracle_text_sha256='c'*64)]
-        for card in [normal, dict(normal, layout='saga'),
+        for card in [normal, dict(normal, layout='saga'), dict(normal, layout='mutate'),
                      *[dict(name='Archived Front // Archived Back', layout=layout,
                                     card_faces=faces) for layout in ('transform', 'modal_dfc')]]:
             with self.subTest(layout=card['layout']):
                 facts, standard_ids = self.load_supplemental_body_fixture(card)
                 self.assertEqual(facts[CUTTER], dict(card, oracle_id=CUTTER))
                 self.assertEqual(standard_ids, {self.legal['oracle_id']})
+
+    def test_mutate_requires_a_single_rules_body(self):
+        card = dict(name='Archived Fixture', layout='mutate')
+        for fields in [{}, {'oracle_text': '', 'card_faces': []},
+                       {'oracle_text_sha256': 'a' * 63},
+                       {'oracle_text': '', 'oracle_text_sha256': 'a' * 64},
+                       {'card_faces': [], 'oracle_text_sha256': 'a' * 64}]:
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                self.load_supplemental_body_fixture(dict(card, **fields))
 
     def test_archived_faces_reject_invalid_missing_or_mixed_pins(self):
         front = dict(name='Archived Front', oracle_text_sha256='a'*64)

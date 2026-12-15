@@ -565,6 +565,7 @@ impl FundingState<'_> {
             }
             StepGuard::OpponentPermanentDealtExcessDamageThisTurn
             | StepGuard::ControlsPermanentSubtypeAny(_)
+            | StepGuard::ControlsCreaturesWithAndWithoutSubtype(_)
             | StepGuard::SourceInYourGraveyard
             | StepGuard::ControlsCreatureWithPowerAboveBase => {
                 self.game
@@ -749,7 +750,10 @@ impl FundingState<'_> {
                     })
                 })
             }
-            StepGuard::ImpendingHasTimeCounters => {
+            StepGuard::SourceHasCounters
+            | StepGuard::SourceKeyword { .. }
+            | StepGuard::OpponentControlsNoCounter(_)
+            | StepGuard::ImpendingHasTimeCounters => {
                 self.game
                     .step_guard_in_world(self, guard, player, source, movement.before.tapped)
             }
@@ -1684,6 +1688,10 @@ impl FundingState<'_> {
             crate::cards::EntryChoiceKind::NumberRange { minimum, maximum } => {
                 choices.extend((minimum..=maximum).map(EntryChoiceValue::Number));
             }
+            crate::cards::EntryChoiceKind::AnyCardType => {
+                choices
+                    .extend(crate::cards::CardTypeChoice::all().map(EntryChoiceValue::AnyCardType));
+            }
             crate::cards::EntryChoiceKind::NoncreatureCardTypeAfterOpponentHand
             | crate::cards::EntryChoiceKind::NonlandNoncreatureCardType => {
                 choices.extend(kind.card_type_choices().map(EntryChoiceValue::CardType));
@@ -2247,6 +2255,14 @@ impl FundingState<'_> {
                         .controlled_non_skeleton_creature_died[m.before.controller.index()] |=
                         !m.before.has_subtype("Skeleton");
                 }
+                if next
+                    .roles()
+                    .and_then(|r| r.merged_permanent(m.before.reference))
+                    .is_some()
+                {
+                    next.project_nonbattlefield_move(m.before.reference, m.destination, None);
+                    continue;
+                }
             }
             let mut entering_meld = m.meld.as_deref().copied();
             if m.destination == Zone::Battlefield
@@ -2280,10 +2296,8 @@ impl FundingState<'_> {
             if let Some((card, kind)) = physical_copy {
                 o.card = card;
                 o.copy_kind = kind;
-            } else {
-                next.game
-                    .restore_projected_copy_identity(m.before.reference, o);
             }
+            o.resolve_spell_copy(m.before.zone, m.destination);
             o.card = if m.destination == Zone::Battlefield && m.face_down.is_some() {
                 m.before.card
             } else if let Some(physical) = face_down_physical
@@ -2408,7 +2422,7 @@ impl FundingState<'_> {
                     m.destination,
                 );
             }
-            next.project_copy_departure(m.before.reference, source);
+            next.project_copy_departure(m.before.reference, source, m.before.zone, None);
             if m.destination == Zone::Battlefield
                 && let Some(copy) = &m.copy_preparation
                 && let Some(recipe) = copy
@@ -2417,7 +2431,7 @@ impl FundingState<'_> {
             {
                 let physical_card = m
                     .face_down
-                    .map(|face| face.physical)
+                    .map(|face| face.cause.definition())
                     .or(copy
                         .entering_face
                         .filter(|face| face.front_face() == physical_card.front_face()))
@@ -3497,11 +3511,22 @@ impl<'g> FundingState<'g> {
             // A simple sacrifice can restore daybound or nightbound. Its new face
             // must exist in the payment world before calculating mana output.
             && !self.mismatched_bound_source()
+            // A linked copy may be hiding the bound provider altogether.
+            // Follow the full departure path for that source so expiry runs
+            // before face synchronization and the next production choice.
+            && !self.temporary_copy_rows_state().as_ref().is_some_and(|rows| {
+                let source = self.reference(self.resources[step.resource].id);
+                rows.iter().any(|row| {
+                    row.object != source
+                        && row.layers.iter().any(|layer| layer.value.deadline.source() == Some(source))
+                })
+            })
             && self.game.state.exile_links.is_empty()
             && self.game.state.zone_rules.is_none()
             && self
                 .active_melds()
                 .all(|meld| meld.object.card != self.resources[step.resource].id)
+            && self.active_merges().all(|merge| merge.object.card != self.resources[step.resource].id)
             && {
                 #[cfg(feature = "test-support")]
                 {
@@ -4064,12 +4089,20 @@ impl<'g> FundingState<'g> {
                     found = finish(external);
                 }
             };
-            mana_lots::visit_allocations(
+            mana_lots::visit_cost_allocations(
                 self.game,
                 self.mana,
                 &self.lots,
                 purpose,
                 payment,
+                payment_symbols::restricted(&self.lots).then(|| {
+                    payment_symbols::Cost::adjusted(
+                        goal.required,
+                        adjusted,
+                        goal.snow_cost(),
+                        false,
+                    )
+                }),
                 visit_allocation,
             );
         });
@@ -4110,26 +4143,21 @@ impl FundingState<'_> {
                 .push(row);
             return;
         }
-        let physical = original_recipe.unwrap_or_else(|| CopyRecipe::new(physical_card));
-        let recipe = recipe.with_copy_effect_faces(physical.face_structure());
-        if let Some(rows) = self.copy_recipes.as_mut() {
-            rows.retain(|row| row.object != object);
-        }
-        let recipes = self.copy_recipes.get_or_insert_default();
-        let index = recipes.partition_point(|row| row.object.card < object.card);
-        recipes.insert(index, copies::CopyRow { object, recipe });
         let target = &mut self
             .resources
             .iter_mut()
             .find(|r| r.id == object.card)
             .unwrap()
             .object;
-        target.card = recipe.definition;
-        target.copy_kind = if physical_kind == CopyKind::Token || physical_card.is_token() {
-            CopyKind::Token
-        } else {
-            CopyKind::Physical
-        };
+        let recipe = row
+            .materialize_into(target, Some(row.active()), None)
+            .expect("the chosen entry copy has an active layer");
+        if let Some(rows) = self.copy_recipes.as_mut() {
+            rows.retain(|row| row.object != object);
+        }
+        let recipes = self.copy_recipes.get_or_insert_default();
+        let index = recipes.partition_point(|row| row.object.card < object.card);
+        recipes.insert(index, copies::CopyRow { object, recipe });
         let p = self.entry_projection.as_mut().unwrap();
         p.copy_origins.retain(|(source, _)| *source != object);
         p.copy_origins.push((object, Some(origin)));

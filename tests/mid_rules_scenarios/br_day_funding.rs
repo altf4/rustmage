@@ -182,6 +182,15 @@ fn an_ordinary_return_of_a_daybound_creature_establishes_day_for_the_projected_m
 
 #[test]
 fn sacrificing_the_aura_that_suppresses_daybound_unlocks_the_night_faces_mana() {
+    check_night_mana(false);
+}
+
+#[test]
+fn sacrificing_the_copy_source_restores_daybound_and_unlocks_the_night_faces_mana() {
+    check_night_mana(true);
+}
+
+fn check_night_mana(copy: bool) {
     const FRONT: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         extras: &CardExtras {
@@ -232,17 +241,38 @@ fn sacrificing_the_aura_that_suppresses_daybound_unlocks_the_night_faces_mana() 
         (Card::GrizzlyBears, &FRONT),
         (Card::HillGiant, &BACK),
         (aura, &BLANK),
+        (Card::LlanowarElves, &RETURN),
     ]);
     rules.pair_faces(Card::GrizzlyBears, Card::HillGiant);
     let mut g = scenario(p);
     let wolf = put(&mut g, p, "Grizzly Bears", Zone::Hand);
     g.move_object(wolf, Zone::Battlefield);
     g.state.objects[wolf as usize].summoning_sick = false;
-    let suppression = spawn(&mut g, p, aura, Zone::Hand);
-    cast(&mut g, suppression, Some(Target::Card(wolf)));
-    settle(&mut g);
+    let suppression = if copy {
+        let source = put(&mut g, p, "Llanowar Elves", Zone::Battlefield);
+        g.apply_temporary_copy(
+            g.object_ref(wolf),
+            CopyRecipe::new(Card::from_name("Bear Cub").unwrap()),
+            temporary_copy::CopyDeadline::WhileSource {
+                source: g.object_ref(source),
+            },
+        );
+        source
+    } else {
+        let aura = spawn(&mut g, p, aura, Zone::Hand);
+        cast(&mut g, aura, Some(Target::Card(wolf)));
+        settle(&mut g);
+        aura
+    };
     g.become_day_night(DayNight::Night);
-    assert_eq!(g.object_view(wolf).card, Card::GrizzlyBears);
+    assert_eq!(
+        g.object_view(wolf).card,
+        if copy {
+            Card::from_name("Bear Cub").unwrap()
+        } else {
+            Card::GrizzlyBears
+        }
+    );
     let spell = put(&mut g, p, "Chart a Course", Zone::Hand);
     g.state.players[p.index()].mana = [0; 6];
     let mut manual = g.clone();
@@ -250,6 +280,32 @@ fn sacrificing_the_aura_that_suppresses_daybound_unlocks_the_night_faces_mana() 
     assert_eq!(manual.object_view(wolf).card, Card::HillGiant);
     act(&mut manual, mana(wolf, [0, 1, 0, 0, 0, 0]));
     assert_eq!(manual.state.players[p.index()].mana, [0, 1, 0, 0, 0, 1]);
+
+    // Both an existing payment projection and a fresh mana search must
+    // find the same two activations as the individual actions above.
+    let goal = FundingGoal {
+        actor: p,
+        required: [0, 1, 0, 0, 0, 0],
+        generic: 1,
+        reserve: None,
+        source: None,
+    };
+    let before = g.snapshot();
+    let world = FundingState::from_game(&g, &goal);
+    assert!(
+        world.cost_departures(&[g.object_ref(suppression)], Zone::Graveyard, &mut |next| {
+            let restored =
+                characteristic_query::CharacteristicQuery::in_world(next).object_view(wolf);
+            assert_eq!(restored.card, Card::HillGiant);
+            assert!(restored.temporary_copy.is_none());
+            true
+        })
+    );
+    let mut projected = world.clone();
+    projected.prepare_entry_projection();
+    assert!(projected.reachable(&goal, &mut Default::default()));
+    assert!(world.reachable(&goal, &mut Default::default()));
+    assert_eq!(g.snapshot(), before);
 
     act(&mut g, Action::AnnounceCast { card: spell });
     act(&mut g, mana(suppression, [0, 0, 0, 0, 0, 1]));

@@ -364,7 +364,10 @@ impl Game {
                     trigger.condition.event(),
                     TriggerCondition::BattlefieldDeparture(_)
                         | TriggerCondition::BattlefieldDepartureBatch(_)
-                ) && trigger.targets.reads_event_mana_value()
+                ) && (trigger.targets.reads_event_mana_value()
+                    || trigger
+                        .program
+                        .contains(&Instruction::ReturnGraveyardCreatureBelowDepartureManaValue))
             })
         });
         let reads_equipment = sources.iter().any(|observer| {
@@ -561,13 +564,19 @@ impl Game {
         if self.capture_token_entry_departure_facts(event, program) {
             return;
         }
-        let facts = if program.contains(&Instruction::SearchCreatureBelowDepartureManaValueTapped) {
+        let facts = if program.contains(&Instruction::SearchCreatureBelowDepartureManaValueTapped)
+            || program.contains(&Instruction::ReturnGraveyardCreatureBelowDepartureManaValue)
+        {
             EventObjectFacts::DepartureManaValue(event.granted_departure_mana_value)
         } else if event.destination == Zone::Graveyard
             && event.was_card
             && program.contains(&Instruction::ReturnDepartedPermanentFaceDown)
         {
-            EventObjectFacts::DepartureArrival(event.after)
+            if let Some(cards) = &event.merged_after {
+                EventObjectFacts::MergedGraveyardArrivals(cards.as_ref().clone())
+            } else {
+                EventObjectFacts::DepartureArrival(event.after)
+            }
         } else if program.iter().any(|instruction| {
             matches!(
                 instruction,
@@ -666,6 +675,10 @@ impl Game {
                 arrival,
                 graveyard_companion: arrival
                     .and_then(|arrival| event.objects_after().find(|&object| object != arrival)),
+                merged_arrivals: arrival
+                    .and(event.merged_after.as_deref())
+                    .cloned()
+                    .unwrap_or_default(),
             }));
         self.bind_battlefield_departure_facts(event, facts);
         true

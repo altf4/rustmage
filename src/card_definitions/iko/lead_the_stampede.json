@@ -1,0 +1,60 @@
+{
+  "name": "Lead the Stampede",
+  "catalogue_id": 9998,
+  "oracle_id": "ea91be73-40f5-461a-bb39-d60216829a53",
+  "facts_sha256": "a027ce2a7abbadf6c23a3c4854158b195a706eeb72f89634e3f6919b7f83b9ab",
+  "physical_metadata_sha256": "b2397563ccd0f0a41d68ba67ba041800cf321adeb38a0f7aee462f95c3a7e1ec",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/l/LeadTheStampede.java",
+  "java_sha256": "9b9b98ec0bb7a1f623ea5cc55f17060f1b9dfd0a1da326009baf02e4bd523dde",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
+  "rules_tests": "tests/iko_cards_c/library.rs",
+  "scryfall_reference": {
+    "scryfall_id": "9e76b676-c7a3-4de6-a78d-3059a0df83f2",
+    "set": "iko",
+    "collector_number": "163",
+    "uri": "https://scryfall.com/card/iko/163/lead-the-stampede?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9e76b676-c7a3-4de6-a78d-3059a0df83f2",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "bff7143de61b32364d345638ad13d2fdd64f8bc926d4e7d6e85fd16001f23d6a",
+    "response_sha256": "6f3b00a539efe3d11a1caab1da59ca0a192b912cdec356df03a91c1a7d35a64b"
+  }
+}

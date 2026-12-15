@@ -185,8 +185,51 @@ impl Game {
             source.object,
             self.object_ref(target),
             item.controller,
+            Counters::of(kind, amount),
+        );
+    }
+
+    pub(super) fn move_source_counter_inventory(&mut self, item: &SpellView) {
+        let (Some(source), Some(target)) = (
+            self.resolution_counter_subject(item, Subject::Source),
+            self.resolution_counter_subject(item, Subject::Targets),
+        ) else {
+            return;
+        };
+        let counters = self.counter_amounts(source.card);
+        if source != target && counters.has_any() {
+            self.move_permanent_counters(source, target, item.controller, counters.to_owned());
+        }
+    }
+
+    pub(super) fn put_random_missing_counter(&mut self, item: &SpellView, kinds: &[CounterKind]) {
+        let Some(source) = self.resolution_counter_subject(item, Subject::Source) else {
+            return;
+        };
+        let missing = kinds
+            .iter()
+            .filter(|&&kind| self.counter_count(source.card, kind) == 0)
+            .fold(0u128, |mask, kind| mask | kind.history_bit());
+        let count = missing.count_ones();
+        if count == 0 {
+            return;
+        }
+        let index = if count == 1 {
+            0
+        } else {
+            self.state.rng.below(u64::from(count)) as usize
+        };
+        let kind = CounterKind::ALL
+            .into_iter()
+            .filter(|kind| missing & kind.history_bit() != 0)
+            .nth(index)
+            .expect("a missing counter kind was selected");
+        self.effect_counter_by(
+            source.card,
             kind,
-            amount,
+            1,
+            item.controller,
+            replacements::ResumeMode::Program,
         );
     }
     /// Remove a kind from the exact battlefield source and return the amount removed.

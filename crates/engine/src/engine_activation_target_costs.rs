@@ -105,7 +105,11 @@ impl Game {
         }
     }
 
-    fn activation_target_totals(&self, a: &Announcement, target: Target) -> [Option<ManaCost>; 2] {
+    pub(super) fn activation_target_totals(
+        &self,
+        a: &Announcement,
+        target: Target,
+    ) -> [Option<ManaCost>; 2] {
         let StackKind::ActivatedAbility { ability } = a.item.kind else {
             unreachable!()
         };

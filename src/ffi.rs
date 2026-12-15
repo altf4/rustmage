@@ -72,6 +72,8 @@ pub unsafe extern "C" fn rm_new_with_outside(
     struct Envelope {
         config: crate::Config,
         outside: crate::OutsideGameConfig,
+        #[serde(default)]
+        companions: bool,
     }
     let result = catch_unwind(AssertUnwindSafe(|| -> Result<Session, String> {
         if input.is_null() {
@@ -81,7 +83,12 @@ pub unsafe extern "C" fn rm_new_with_outside(
             .to_str()
             .map_err(|e| e.to_string())?;
         let envelope: Envelope = serde_json::from_str(text).map_err(|e| e.to_string())?;
-        Session::new_with_outside(envelope.config, envelope.outside).map_err(|e| e.to_string())
+        if envelope.companions {
+            Session::new_with_companions(envelope.config, envelope.outside)
+        } else {
+            Session::new_with_outside(envelope.config, envelope.outside)
+        }
+        .map_err(|e| e.to_string())
     }));
     match result {
         Ok(Ok(session)) => Box::into_raw(Box::new(session)),

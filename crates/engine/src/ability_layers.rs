@@ -154,6 +154,8 @@ pub enum StaticAbilityFragment {
     ReplaceDrawWithTopExilePlay(u16),
     /// Replace each individual draw by exiling the library top face down, linked to this exact source.
     ReplaceDrawWithLinkedFaceDownExile,
+    /// Replace a nonland cycling draw with a matching-type exile and optional free cast.
+    ReplaceCyclingDrawWithSharedTypeCast,
     LinkedExileFreeCastBySubtypeUnion(&'static [&'static str]),
     LinkedExileCreatureCounterCasting(u16),
     /// This permanent has the activated and triggered abilities of its chosen linked card.
@@ -204,6 +206,12 @@ pub enum StaticAbilityFragment {
         amount: ActivationReductionAmount,
         leave_one_mana: bool,
     },
+    /// Reduce the generic cost of nonmana abilities this player activates,
+    /// independent of source controller and zone, including cycling.
+    ControllerNonmanaActivationReduction {
+        generic: u32,
+        leave_one_mana: bool,
+    },
     ControlledLandTapManaBonus(Mana),
     /// Triggered mana when the controller taps a creature for mana.
     ControlledCreatureTapManaBonus(Mana),
@@ -213,6 +221,8 @@ pub enum StaticAbilityFragment {
     ControlledPermanentColorlessTapManaBonus,
     /// Add one mana of a type actually produced by a controlled artifact token tapped for mana.
     ControlledArtifactTokenTapManaBonus,
+    /// Add one mana of a type actually produced by a nonland tapped for mana.
+    ControlledNonlandTapManaBonus,
     AttachedChosenColor,
     AttachmentManaBonus(ManaProduction),
     BasicLandTapManaBonus(u16),
@@ -262,6 +272,8 @@ pub enum StaticAbilityFragment {
     /// Exile an entering nontoken creature unless this exact object was cast.
     ExileUncastCreatureEntries,
     CastFromGraveyardOrLibraryProhibited,
+    /// Opponents can cast only from their own hands. Playing lands is unaffected.
+    OpponentNonhandCastProhibited,
     /// Noncreature spells may not be cast from either named public zone.
     NoncreatureGraveyardOrExileCastsProhibited,
     /// Replace a controlled permanent's move to a graveyard with no move.
@@ -332,6 +344,12 @@ pub enum StaticAbilityFragment {
     ControlledStationWithGreaterToughness,
     /// Attached creature assigns combat damage with toughness only when greater.
     AttachmentCombatToughnessIfGreater,
+    /// Use toughness for the exact attachment recipient while it has this ability.
+    AttachmentCombatToughnessWithKeyword(Keywords),
+    /// Raise the minimum blocker count of a creature that currently has menace.
+    ControlledMenaceRequiresThreeBlockers,
+    /// Lethal damage on controlled creatures is measured against power.
+    ControlledCreaturesLethalByPower,
     /// Add one independent blocking requirement for this creature.
     MustBeBlocked,
     /// This source assigns combat damage using the magnitude of negative power.
@@ -375,6 +393,12 @@ pub enum StaticAbilityFragment {
     OpponentSpellsTargetingSourceLifeCost(u32),
     /// Opposing spells pay this generic increase once for targeting this permanent.
     OpponentSpellsTargetingSourceGenericCost(u32),
+    /// Each controlled creature with the specified keyword adds this tax
+    /// once to an opposing spell that targets it, even across target groups.
+    OpposingSpellTaxPerControlledKeywordCreature {
+        keyword: Keywords,
+        generic: u32,
+    },
     /// Reduce a controlled spell's generic cost once if any target is a creature permanent.
     ControlledSpellsTargetingCreatureReduction(u32),
     /// Signed change in the spell's generic cost for every distinct target chosen.
@@ -603,6 +627,8 @@ pub enum StaticAbilityFragment {
     EntryChosenPermanentBonus(Stats),
     /// Grant keywords to the exact permanent chosen by this as-entry ability.
     EntryChosenPermanentKeywords(Keywords),
+    /// Layer-six protection determined by this ability's own as-entry choice.
+    ProtectionFromChosenManaValueParity,
     /// Grant keywords to creatures of the source's chosen creature type.
     ChosenTypeKeywords(Keywords),
     /// Sample an earlier-layer quantity for each controlled creature's modifier.
@@ -774,6 +800,8 @@ pub enum StaticAbilityFragment {
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
     OpposingCreatureHexproofAndWardDisabled,
     ControlledSpellsUncounterable(u16),
+    /// Reevaluate the actual spell on the stack at the counter event.
+    ControlledKeywordSpellsUncounterable(Keywords),
     /// A rule restriction on explicit counters, independent of stack target legality.
     StackItemsCannotBeCountered,
     /// All spells, regardless of controller, cannot be countered.
@@ -1128,6 +1156,23 @@ pub enum StaticAbilityFragment {
     HandCreatureActivation(u16),
     /// Grant a nonmana activation to every creature this provider controls.
     ControlledCreatureActivation(u16),
+    /// A layer-six dependency on the recipient's effective abilities.
+    ControlledCreatureKeywordActivation {
+        keyword: Keywords,
+        ability: u16,
+    },
+    ControlledCreatureKeywordGrant {
+        keyword: Keywords,
+        grant: Keywords,
+    },
+    /// One grant to each matching controlled permanent in the subtype union.
+    ControlledSubtypeUnionKeywords {
+        subtypes: &'static [&'static str],
+        creature_only: bool,
+        legendary: bool,
+        other: bool,
+        keywords: Keywords,
+    },
     /// Layer six gives each controlled permanent of this subtype an indexed activation.
     ControlledSubtypeActivation {
         subtype: &'static str,

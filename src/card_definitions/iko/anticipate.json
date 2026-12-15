@@ -1,0 +1,50 @@
+{
+  "name": "Anticipate",
+  "catalogue_id": 9883,
+  "oracle_id": "a97da5a9-17fc-4367-81e1-17ff81601a63",
+  "facts_sha256": "2136c9cfbdd52a30be1b1cdc5b036408a08f0d96c5b8e41ef6c16aa1566e670c",
+  "physical_metadata_sha256": "9874e27e57f4ef0e345a1b837feeccc3cf86ac45b1a451a694f4c77971566a26",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/Anticipate.java",
+  "java_sha256": "9cdb09739809693b20458e6b72a59403163a939c8aed0233610427f3aa1add21",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
+  "rules_tests": "tests/iko_cards_a/spells.rs",
+  "scryfall_reference": {
+    "scryfall_id": "46b6dfb2-ffe4-44fb-bfd9-df11bc3193df",
+    "set": "iko",
+    "collector_number": "40",
+    "uri": "https://scryfall.com/card/iko/40/anticipate?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/46b6dfb2-ffe4-44fb-bfd9-df11bc3193df",
+    "type_line": "Instant",
+    "oracle_text_sha256": "c9278c65909906b7604c934e59eaa45c2e8c4649a6643703c32bf6649d4a9d6f",
+    "response_sha256": "6f3b00a539efe3d11a1caab1da59ca0a192b912cdec356df03a91c1a7d35a64b"
+  }
+}

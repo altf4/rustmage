@@ -53,7 +53,23 @@ impl Game {
             return false;
         };
         let owner = self.state.objects[first as usize].owner;
-        if let &[first, second] = cards.as_slice() {
+        if cards.len() > 1
+            && item
+                .source_move
+                .as_ref()
+                .is_some_and(|movement| movement.merged_after.is_some())
+        {
+            cards = self
+                .order_merged_components(MergeOrderingChoice {
+                    permanent: item.source_move.as_ref().unwrap().before,
+                    destination: Zone::Library,
+                    player: owner,
+                    components: cards.iter().map(|&id| self.object_ref(id)).collect(),
+                })
+                .into_iter()
+                .map(|card| card.card)
+                .collect();
+        } else if let &[first, second] = cards.as_slice() {
             // A single melded permanent can yield both physical cards. They
             // enter the same library together in their owner's private order.
             let components = [self.object_ref(first), self.object_ref(second)];
@@ -152,7 +168,11 @@ impl Game {
         let event = self.move_object_to_library_at(object.card, index);
         let placed = event.moved && event.destination == Zone::Library;
         if placed && event.was_card {
-            if let Some([first, _]) = event.melded_after {
+            if let Some(first) = event
+                .objects_after()
+                .next()
+                .filter(|_| event.objects_after().count() > 1)
+            {
                 if self.top_library_card(owner) == Some(first.card) {
                     self.remember_private_library_top(owner, owner, first);
                 }

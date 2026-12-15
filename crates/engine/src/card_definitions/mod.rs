@@ -43,6 +43,13 @@ impl CardRules {
         static_groups: &[],
     };
     pub const fn checked_effect(&self) -> Effect {
+        assert!(
+            self.extras.mutate.is_some() == (self.keywords.0 & Keywords::MUTATE.0 != 0),
+            "mutate requires a keyword and its casting terms"
+        );
+        if let Some(spec) = self.extras.mutate {
+            assert!(!spec.costs.is_empty() && matches!(self.effect, Effect::Creature(..)));
+        }
         let rooms = self.extras.dungeon_rooms;
         assert!(
             matches!(self.effect, Effect::Dungeon) != rooms.is_empty(),
@@ -107,6 +114,11 @@ impl CardRules {
             }
             _ => 0,
         };
+        assert!(
+            self.extras.entry_mode_counters.is_empty()
+                || self.extras.entry_mode_counters.len() == mode_count,
+            "counter bundles must match the entry modes"
+        );
         let mut index = 0;
         while index < self.extras.entry_mode_triggers.len() {
             let (slot, mode) = self.extras.entry_mode_triggers[index];
@@ -516,6 +528,8 @@ pub const fn object(kinds: u8) -> TargetRule {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub struct CardExtras {
+    /// Outside-game keyword, never a restriction on casting a main-deck card.
+    pub companion: Option<CompanionCondition>,
     /// Printed total toxic value before copy exceptions and continuous effects.
     pub toxic: u32,
     pub snow: bool,
@@ -604,6 +618,8 @@ pub struct CardExtras {
     pub read_ahead: bool,
     /// (trigger slot, named-mode index), checked only at the triggering event.
     pub entry_mode_triggers: &'static [(u16, u16)],
+    /// One bundle for each labeled entry mode, applied before counter replacements.
+    pub entry_mode_counters: &'static [&'static [CounterKind]],
     pub entry_copy: Option<EntryCopySpec>,
     pub entry_copy_options: Option<&'static EntryCopyOptions>,
     /// Copiable keyword exceptions added by this as-entry copy replacement.
@@ -635,6 +651,7 @@ pub struct CardExtras {
     pub warp: Option<&'static WarpSpec>,
     pub blitz: Option<&'static BlitzSpec>,
     pub cleave: Option<&'static CleaveSpec>,
+    pub mutate: Option<&'static MutateSpec>,
     pub impending: Option<ImpendingSpec>,
     pub disguise_cost: Option<ManaCost>,
     pub disguise: Option<DisguiseSpec>,
@@ -754,6 +771,7 @@ pub struct CardExtras {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CardExtras {
     pub const EMPTY: Self = Self {
+        companion: None,
         toxic: 0,
         snow: false,
         activation_snow_costs: &[],
@@ -815,6 +833,7 @@ impl CardExtras {
         note_controller_life_as_enters: false,
         read_ahead: false,
         entry_mode_triggers: &[],
+        entry_mode_counters: &[],
         entry_copy: None,
         entry_copy_options: None,
         entry_copy_keywords: Keywords::NONE,
@@ -843,6 +862,7 @@ impl CardExtras {
         warp: None,
         blitz: None,
         cleave: None,
+        mutate: None,
         impending: None,
         disguise_cost: None,
         disguise: None,

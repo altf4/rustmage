@@ -38,6 +38,35 @@ fn mana_value_group_available(
     })
 }
 
+/// A candidate fits if some set including it meets the quota and power cap.
+/// The cheapest set uses every available negative power subject to the slot
+/// limit, then enough nonnegative powers to meet the minimum. A new candidate
+/// either occupies a spare slot or replaces the largest of the mandatory picks.
+/// No subsets (or permutations of the same set) need to be generated.
+fn next_power_limit(mut powers: Vec<i128>, min: usize, max: usize, left: i128) -> Option<i128> {
+    let minimum = min.max(1);
+    if powers.len() < minimum || max < minimum {
+        return None;
+    }
+    let negatives = powers.iter().filter(|&&power| power < 0).count();
+    let size = negatives.clamp(minimum, max);
+    let (_, last, _) = powers.select_nth_unstable(size - 1);
+    let replacement = if negatives >= minimum && negatives < max {
+        0
+    } else {
+        *last
+    };
+    let cheapest = powers[..size]
+        .iter()
+        .copied()
+        .try_fold(0i128, i128::checked_add)
+        .capacity("target power total exhausted");
+    if cheapest > left {
+        return None;
+    }
+    Some(left.saturating_sub(cheapest.saturating_sub(replacement)))
+}
+
 // Disjoint target groups need enough candidates in each pool and in their union.
 // Count only remaining slots and exclude exact choices already made in either group.
 fn disjoint_target_groups_available(
@@ -332,7 +361,7 @@ impl Announcement {
                 None => self.item.source?.card.foretell_cost(),
             },
             CastMethod::GrantedFixedFlashback(cost) => Some(cost),
-            CastMethod::WebSlinging => self.origin_alternative_cost,
+            CastMethod::WebSlinging | CastMethod::Mutate => self.origin_alternative_cost,
             CastMethod::BeamMeUp | CastMethod::BeamMeUpGranted(_) => self.origin_alternative_cost,
             CastMethod::LinkedExileWaterbend => self.origin_alternative_cost,
             CastMethod::Warp => Some(self.warp_spec().mana),
@@ -483,6 +512,7 @@ impl Announcement {
                     | CastMethod::Madness
                     | CastMethod::WebSlinging
                     | CastMethod::Cleave
+                    | CastMethod::Mutate
                     | CastMethod::BeamMeUp
                     | CastMethod::BeamMeUpGranted(_) => {
                         self.fixed_alternative_cost().is_some_and(|base| {
@@ -536,6 +566,10 @@ impl Announcement {
                                 .kind
                                 .declared_discount_cost(count)
                                 .map(|kind| AdditionalCost { kind, ..cost });
+                        }
+                        if cost.kind == EffectChoiceKind::DiscardXCards(None) {
+                            let count = std::num::NonZeroU32::new(self.item.x?)?;
+                            cost.kind = EffectChoiceKind::DiscardXCards(Some(count));
                         }
                         if cost.kind == EffectChoiceKind::BlightXCost {
                             cost.kind = EffectChoiceKind::BlightCost(self.item.x.unwrap_or(0));
@@ -785,6 +819,7 @@ impl Announcement {
                         CastMethod::WebSlinging
                             | CastMethod::Blitz
                             | CastMethod::Cleave
+                            | CastMethod::Mutate
                             | CastMethod::BeamMeUp
                             | CastMethod::BeamMeUpGranted(_)
                     )
@@ -1456,6 +1491,7 @@ struct TargetSourceCharacteristics<'a> {
     attachment_event_recipient: Option<ObjectRef>,
     spell: Option<Card>,
     choosing_cast_targets: bool,
+    spell_odd: Option<bool>,
     source_quantities: Option<&'a SourceQuantityView>,
     source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
@@ -1477,6 +1513,10 @@ impl<'a> TargetSourceCharacteristics<'a> {
             attachment_event_recipient: None,
             spell: Some(definition),
             choosing_cast_targets: true,
+            spell_odd: definition
+                .x_symbols()
+                .is_multiple_of(2)
+                .then(|| definition.fixed_mana_value() % 2 == 1),
             source_quantities: None,
             source_counters: None,
             event_object: None,
@@ -1510,6 +1550,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
                 .as_ref()
                 .map(|event| event.recipient),
             spell: (item.kind == StackKind::Spell).then_some(source.card),
+            spell_odd: (item.kind == StackKind::Spell).then(|| item.mana_value() % 2 == 1),
             choosing_cast_targets: false,
             source_quantities: item.source_quantity_lki.as_deref(),
             source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
@@ -1787,6 +1828,26 @@ impl Game {
                 })
             });
         }
+        if let Some(TargetGroupConstraint::TotalPowerAtMost(limit)) = rule.group_constraint() {
+            let Some(left) = selected().try_fold(i128::from(limit), |left, target| {
+                let Target::Card(card) = target else {
+                    return None;
+                };
+                left.checked_sub(self.stats(card).power)
+            }) else {
+                return false;
+            };
+            let mut powers = Vec::new();
+            self.visit_item_targets(item, rule, |target| {
+                if remaining(target)
+                    && let Target::Card(card) = target
+                {
+                    powers.push(self.stats(card).power);
+                }
+                false
+            });
+            return next_power_limit(powers, needed, needed, left).is_some();
+        }
         let distinct_values =
             rule.group_constraint() == Some(TargetGroupConstraint::DistinctManaValues);
         let mut values = std::collections::BTreeSet::new();
@@ -1880,6 +1941,29 @@ impl Game {
             Some(TargetSourceCharacteristics::for_spell(source, definition)),
             true,
         )
+    }
+
+    /// Preflight for a concrete X before an announcement exists. The ordinary
+    /// broad preflight allows either parity until X is known.
+    pub(super) fn cast_targets_at_x(
+        &self,
+        plan: TargetPlan,
+        actor: Player,
+        source: ObjectRef,
+        definition: Card,
+        x: u32,
+    ) -> bool {
+        let plan = plan.bind_chosen_x_mana_value(x);
+        let mut context = TargetSourceCharacteristics::for_spell(source, definition);
+        context.spell_odd = Some(
+            (definition.fixed_mana_value() + u64::from(definition.x_symbols()) * u64::from(x)) % 2
+                == 1,
+        );
+        if let Some(world) = self.cast_departure(source, actor) {
+            self.target_specs_available_in_world(&world, plan, actor, source, Some(context), true)
+        } else {
+            self.target_specs_available_in_world(self, plan, actor, source, Some(context), true)
+        }
     }
 
     pub(super) fn minimum_cast_target_x(
@@ -2010,6 +2094,31 @@ impl Game {
                     )
                 });
             }
+            if let Some(TargetGroupConstraint::TotalPowerAtMost(limit)) = constraint {
+                let mut powers = Vec::new();
+                self.visit_targets_in_world(
+                    world,
+                    spec.rule,
+                    actor,
+                    source,
+                    qualification,
+                    |target| {
+                        if let Target::Card(card) = target
+                            && (!exclude_source || card != source.card)
+                        {
+                            powers.push(world.power(card));
+                        }
+                        false
+                    },
+                );
+                return next_power_limit(
+                    powers,
+                    usize::from(spec.min),
+                    spec.max,
+                    i128::from(limit),
+                )
+                .is_some();
+            }
             if constraint == Some(TargetGroupConstraint::OptionalOtherThanEarlierGroups) {
                 return false;
             }
@@ -2125,6 +2234,59 @@ impl Game {
         )
     }
 
+    fn group_power(&self, chosen: &[BoundTarget], group: u16) -> i128 {
+        let query = self.characteristic_query();
+        chosen
+            .iter()
+            .filter(|bound| bound.group == group)
+            .map(|bound| {
+                let Target::Card(card) = bound.target else {
+                    unreachable!("power budget needs card targets")
+                };
+                query.stats(card).power
+            })
+            .try_fold(0i128, i128::checked_add)
+            .capacity("target power total exhausted")
+    }
+
+    pub(super) fn target_power_remaining(&self, a: &Announcement) -> Option<i128> {
+        let TargetGroupConstraint::TotalPowerAtMost(limit) = a.spec.rule.group_constraint()? else {
+            return None;
+        };
+        Some(i128::from(limit).saturating_sub(self.group_power(&a.item.targets, a.group)))
+    }
+
+    pub(super) fn next_target_power_limit(
+        &self,
+        a: &Announcement,
+        count: usize,
+        left: i128,
+    ) -> Option<i128> {
+        let exact = self.exact_x_targets(&a.item, a.group);
+        let min = exact
+            .unwrap_or(usize::from(a.spec.min))
+            .saturating_sub(count);
+        let max = exact
+            .unwrap_or(a.spec.max)
+            .min(a.spec.max)
+            .saturating_sub(count);
+        let mut powers = Vec::new();
+        let query = self.characteristic_query();
+        self.visit_item_targets(&a.item, a.spec.rule, |target| {
+            if let Target::Card(card) = target
+                && !a
+                    .item
+                    .targets
+                    .iter()
+                    .any(|b| b.group == a.group && b.target == target)
+            {
+                powers.push(query.stats(card).power);
+            }
+            false
+        });
+        next_power_limit(powers, min, max, left)
+    }
+
     /// Graveyard identity is its owner's player, never the battlefield controller.
     /// Bindings already own exact incarnations; this relationship adds no state.
     pub(super) fn target_group_compatible(
@@ -2137,6 +2299,21 @@ impl Game {
         let Some(constraint) = rule.group_constraint() else {
             return true;
         };
+        if let TargetGroupConstraint::TotalPowerAtMost(maximum) = constraint {
+            let Target::Card(card) = target else {
+                return false;
+            };
+            let mut total = self.group_power(chosen, group);
+            if !chosen
+                .iter()
+                .any(|b| b.group == group && b.target == target)
+            {
+                total = total
+                    .checked_add(self.stats(card).power)
+                    .capacity("target power total exhausted");
+            }
+            return total <= i128::from(maximum);
+        }
         if let TargetGroupConstraint::TotalManaValueAtMost(maximum) = constraint {
             let mut total = 0u128;
             for bound in chosen.iter().filter(|b| b.group == group) {
@@ -2207,6 +2384,7 @@ impl Game {
         match constraint {
             TargetGroupConstraint::OtherThanGroup(_) | TargetGroupConstraint::OptionalOtherThanEarlierGroups
                 | TargetGroupConstraint::TotalManaValueAtMost(_)
+                | TargetGroupConstraint::TotalPowerAtMost(_)
                 | TargetGroupConstraint::DistinctCardTypeSlots
                 | TargetGroupConstraint::DistinctColorSlots => unreachable!(),
             TargetGroupConstraint::TotalManaValueAtMostX => false,
@@ -2604,11 +2782,21 @@ impl Game {
         let failed: Vec<_> = item
             .targets
             .iter()
-            .filter_map(|bound| {
-                let Some(TargetGroupConstraint::TotalManaValueAtMost(maximum)) =
-                    plan.group(bound.group)?.rule.group_constraint()
-                else {
+            .enumerate()
+            .filter_map(|(index, bound)| {
+                // Slots stay in announcement order. Compute each surviving
+                // group's budget once, after stale bindings have been removed.
+                if index > 0 && item.targets[index - 1].group == bound.group {
                     return None;
+                }
+                let maximum = match plan.group(bound.group)?.rule.group_constraint()? {
+                    TargetGroupConstraint::TotalPowerAtMost(maximum) => {
+                        return (self.group_power(&item.targets, bound.group)
+                            > i128::from(maximum))
+                        .then_some(bound.group);
+                    }
+                    TargetGroupConstraint::TotalManaValueAtMost(maximum) => maximum,
+                    _ => return None,
                 };
                 let total: u128 = item
                     .targets
@@ -2695,7 +2883,10 @@ impl Game {
         // A triggered ability has no such declaration; an absent X is zero.
         if item.kind == StackKind::Spell
             && item.x.is_none()
-            && mode.targets.has_chosen_x_mana_value()
+            && (mode.targets.has_chosen_x_mana_value()
+                || item
+                    .source
+                    .is_some_and(|s| self.parity_depends_on_x(s.card)))
         {
             let source = item.source.expect("modal spell source");
             return self.cast_definition_targets_available(
@@ -3206,6 +3397,32 @@ impl Game {
         }
     }
 
+    fn target_source_odd<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        source: ObjectRef,
+        qualification: Option<TargetSourceCharacteristics<'_>>,
+    ) -> Option<bool> {
+        let qualification = self.target_source_context(source, qualification);
+        if let Some(q) = qualification
+            && q.spell.is_some()
+        {
+            return q.spell_odd;
+        }
+        let source = qualification.map_or(source, |q| q.reference);
+        if self.state.objects.get(source.card as usize).is_some()
+            && world.reference(source.card) == source
+            && world.object(source.card).zone != Zone::PhasedOut
+        {
+            Some(world.odd_source_mana_value(source.card))
+        } else {
+            qualification.and_then(|q| {
+                q.target_lki
+                    .map(|last| last.odd_mana_value)
+                    .or_else(|| q.snapshot.map(|facts| facts.odd_mana_value))
+            })
+        }
+    }
     fn target_source_qualities<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
@@ -3492,6 +3709,7 @@ impl Game {
                     TargetGroupConstraint::OtherThanGroup(_)
                     | TargetGroupConstraint::OptionalOtherThanEarlierGroups
                     | TargetGroupConstraint::SharedCreatureType
+                    | TargetGroupConstraint::TotalPowerAtMost(_)
                     | TargetGroupConstraint::TotalManaValueAtMost(_) => None,
                     TargetGroupConstraint::TotalManaValueAtMostX => return false,
                 };
@@ -3558,6 +3776,9 @@ impl Game {
                         object.card.disturb_cost().is_some()
                             && world.printed_abilities_available(id)
                     }
+                    TargetPredicate::HasCycling => {
+                        world.definition(id).has_cycling() && world.printed_abilities_available(id)
+                    }
                     TargetPredicate::HasKicker => {
                         world.definition(id).has_kicker() && world.printed_abilities_available(id)
                     }
@@ -3573,6 +3794,9 @@ impl Game {
                         chosen.is_some_and(|kind| has_subtype(id, kind.name()))
                     }
                     TargetPredicate::OwnedByController => object.owner == controller,
+                    TargetPredicate::SameOwnerAsSource => {
+                        lookup(source.card).is_some_and(|spell| spell.owner == object.owner)
+                    }
                     TargetPredicate::ControllerGraveyardCardsAtLeast(minimum) => {
                         activations::graveyard_cards_at_least(world, object.controller, 0, minimum)
                     }
@@ -3858,6 +4082,9 @@ impl Game {
                     keywords.contains(Keywords::PROTECTION_EVERYTHING)
                         || (obj.controller != controller
                             && keywords.contains(Keywords::PROTECTION_OPPONENTS))
+                        || keywords.protects_from_parity(|| {
+                            self.target_source_odd(world, source, qualification)
+                        })
                         || keywords.has_qualified_protection()
                             && self
                                 .target_source_qualities(world, controller, source, qualification)
@@ -4618,7 +4845,8 @@ impl Game {
                 && (matches!(item.kind, StackKind::ActivatedAbility { ability } if source.card.activation(ability).declares_target_value_x())
                     || item.kind == StackKind::Spell
                         && source.card.x_symbols() != 0
-                        && plan.has_chosen_x_mana_value())
+                        && (plan.has_chosen_x_mana_value()
+                            || self.parity_depends_on_x(source.card)))
                 || self.item_targets_available(&item, plan)
                 || source.card.gift().is_some_and(|gift| {
                     self.item_targets_available(&item, gift.promised_targets)

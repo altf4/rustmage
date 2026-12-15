@@ -198,14 +198,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     }
     pub(super) fn base_stats(&self, id: CardId) -> Stats {
         let object = self.object(id);
-        let mut stats = if let Some((power, toughness)) = object.card.vehicle_stats() {
+        let recipe = self.recipe(id);
+        let mut stats = if let Some((power, toughness)) = recipe.top().vehicle_stats() {
             // CR 208.3: a Vehicle card keeps its power and toughness outside the battlefield.
             if object.zone == Zone::Battlefield && !self.is_creature(id) {
                 return Stats::default();
             }
             Stats { power, toughness }
         } else {
-            match object.card.effect() {
+            match recipe.top().effect() {
                 Effect::Creature(power, toughness) => Stats {
                     power: i128::from(power),
                     toughness: i128::from(toughness),
@@ -213,12 +214,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 _ => Stats::default(),
             }
         };
-        if let Some(base) = self.recipe(id).copiable_base() {
+        if let Some(base) = recipe.copiable_base() {
             stats = base;
         }
         // Layer 7a applies in every zone, before setters and additive modifiers.
         if let Some(base) = object.card.dynamic_stats()
-            && self.recipe(id).copiable_base().is_none()
+            && !recipe.lower_stat_cda_excluded
+            && recipe.copiable_base().is_none()
             && self.continuous_fragment_available(id, |fragment| {
                 matches!(fragment, StaticAbilityFragment::DynamicStats(..))
             })
@@ -945,6 +947,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         if let Some(
             condition @ (crate::cards::SelfCastTiming::FlashAfterCrime
             | crate::cards::SelfCastTiming::FlashWithGraveyardManaValues(_)
+            | crate::cards::SelfCastTiming::FlashWhileControlKeyword(_)
             | crate::cards::SelfCastTiming::FlashWhileControlSubtype(_)),
         ) = definition.self_cast_timing()
             && super::cast_timing::self_cast_timing_applies(self.world, controller, condition)
@@ -1104,6 +1107,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+                        | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. } => {
                             if let Some(grant) = ability_evaluation::controlled_subtype_keywords(
                                 self,
@@ -1837,6 +1841,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             self.attachment_status(self.reference(id));
         let counters = self.counter_amounts(id);
         ObjectView {
+            odd_mana_value: self.odd_source_mana_value(id),
             additional_triggers: trigger_multiplicity::additional_triggers_with_power(
                 self,
                 id,
@@ -1919,7 +1924,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 && stats.power > base.power,
             keywords: self.keywords(id),
             toxic: self.toxic_value(id),
-            copy_recipe: self.stored_recipe(id),
+            // Last-known values describe the whole permanent, not the
+            // transformable faces of an individual component (CR 731.2i).
+            copy_recipe: self.stored_recipe(id).map(|recipe| {
+                if self
+                    .roles()
+                    .and_then(|roles| roles.merged_permanent(self.reference(id)))
+                    .is_some()
+                {
+                    recipe.with_faces(copies::CopyFaces::Single)
+                } else {
+                    recipe
+                }
+            }),
             temporary_copy: if obj.zone == Zone::Battlefield {
                 self.world
                     .temporary_copy_view(self.object_ref(id))

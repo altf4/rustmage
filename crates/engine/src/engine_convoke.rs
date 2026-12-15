@@ -172,6 +172,14 @@ pub(super) fn payable_in<W: ability_world::CharacteristicWorld + ?Sized>(
     let snow_colors = !all_colors
         && required[..5] != [0; 5]
         && cast_origins::spends_snow_as_any_color(world, player, purpose);
+    if let Some(supply) = payment_symbols::Supply::eligible(pool, lots, purpose) {
+        let adjusted =
+            cast_origins::payment_requirements(world, player, purpose, required, generic);
+        return supply.payable(
+            payment_symbols::Cost::adjusted(required, adjusted, 0, snow_colors),
+            Some(masks),
+        );
+    }
     if !all_colors && !snow_colors {
         return payable(pool, required, generic, masks);
     }

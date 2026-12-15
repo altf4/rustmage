@@ -43,6 +43,13 @@ with Cargo, use `python3 scripts/resource_guard.py -- cargo test --test blb_scen
 - [Rust examples](examples/) show how to drive games and branch game state.
 - [Python bindings](python/rustmage.py) expose the engine to Python applications.
 
+To offer companion declarations before opening hands, use
+`Game::new_with_companions(config, outside)` in Rust or pass both
+`outside=...` and `companions=True` to the Python `Game` constructor.
+Each player can decline or reveal an eligible companion. The existing outside
+pool constructors skip declarations. The [Ikoria game tests](tests/iko_complete_games.rs)
+exercise all ten companions with [set-only decks](data/decks/iko-set-only.json).
+
 ## Build and run
 
 Install Rust through rustup (the repository pins 1.98.0) and Python 3.10 or
@@ -103,23 +110,23 @@ Frozen tabletop/MTGO snapshot as of **2026-11-14**.
 
 ## Pioneer tracker
 
-**34 / 68 sets complete · 50%**
+**35 / 68 sets complete · 51%**
 
 `██████████░░░░░░░░░░`
 
-**8,587 / 15,079 unique Pioneer-legal cards implemented · 57%**
+**8,822 / 15,079 unique Pioneer-legal cards implemented · 59%**
 
-`███████████░░░░░░░░░`
+`████████████░░░░░░░░`
 
 Tabletop snapshot through **2026-10-15**.
 
 ## Modern tracker
 
-**34 / 113 sets complete · 30%**
+**35 / 113 sets complete · 31%**
 
 `██████░░░░░░░░░░░░░░`
 
-**8,594 / 22,711 unique Modern-legal cards implemented · 38%**
+**8,829 / 22,711 unique Modern-legal cards implemented · 39%**
 
 `████████░░░░░░░░░░░░`
 

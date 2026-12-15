@@ -115,6 +115,7 @@ impl Game {
         if before.zone == Zone::Stack && before.reference == source.object {
             before.card = source.card;
             before.name = source.card.name();
+            before.odd_mana_value = ManaValueParity::Odd.matches(item.mana_value());
             before.kinds = characteristic_layers::add_nonland_permanent_artifact(
                 self,
                 item.controller,
@@ -182,16 +183,16 @@ impl Game {
     }
     /// Real stack and announcement packets carry the chosen immutable definition.
     pub(super) fn effective_spell_card(&self, id: CardId) -> Card {
-        if let Some(a) = &self.state.announcing
-            && a.item.kind == StackKind::Spell
-            && let Some(source) = a.item.source
-            && source.id == id
-        {
-            return source.card;
-        }
+        self.effective_spell_packet(id)
+            .and_then(|item| item.source)
+            .map_or(self.state.objects[id as usize].card, |source| source.card)
+    }
+    pub(super) fn effective_spell_packet(&self, id: CardId) -> Option<&SpellView> {
         self.state
-            .stack
+            .announcing
             .iter()
+            .map(|a| &a.item)
+            .chain(&self.state.stack)
             .chain(
                 self.state
                     .mana_announcement_stack
@@ -199,13 +200,9 @@ impl Game {
                     .flat_map(|frames| frames.iter().map(|frame| &frame.announcement.item)),
             )
             .chain(self.state.resolving.iter().map(|r| &r.item))
-            .find_map(|s| {
-                (s.kind == StackKind::Spell)
-                    .then_some(s.source)
-                    .flatten()
-                    .filter(|source| source.id == id)
+            .find(|item| {
+                item.kind == StackKind::Spell && item.source.is_some_and(|source| source.id == id)
             })
-            .map_or(self.state.objects[id as usize].card, |source| source.card)
     }
     pub(super) fn alternate_cast_available(
         &self,

@@ -232,6 +232,7 @@ impl Game {
     }
     pub(super) fn remember_face_down_controller(&mut self, object: ObjectRef, controller: Player) {
         let mask = self.face_down_knowledge_mask(controller);
+        self.remember_hidden_components(mask, |reference, _| reference == object);
         if let Some(state) = &mut self.state.manifest {
             for row in state.permanents.iter_mut().chain(state.spells.iter_mut()) {
                 if row.object == object {
@@ -241,6 +242,7 @@ impl Game {
         }
     }
     pub(super) fn remember_controlled_player_faces(&mut self, player: Player, viewer: Player) {
+        self.remember_hidden_components(1 << viewer.index(), |_, controller| controller == player);
         let objects = &self.state.objects;
         if let Some(state) = &mut self.state.manifest {
             for row in state.permanents.iter_mut().chain(state.spells.iter_mut()) {
@@ -629,6 +631,7 @@ impl Game {
             }
         }
         Some(XChoiceView {
+            alternating: Vec::new(),
             card: request.object,
             intervals: vec![XInterval {
                 minimum: 0,
@@ -806,6 +809,7 @@ impl Game {
         self.forget_hand_size_source(object);
         self.remove_face_providers(object.card);
         self.state.objects[object.card as usize].card = physical;
+        self.uncover_merged_components(object, physical);
         if !self.reveal_temporary_copy(object, physical) {
             self.register_battlefield_providers(object.card);
         }
@@ -1189,24 +1193,45 @@ impl Game {
     }
 
     pub(super) fn return_departed_permanent_face_down(&mut self, item: &SpellView) {
-        let Some(object) = item
-            .event_object
-            .as_ref()
-            .and_then(|event| event.facts.departure_arrival())
-        else {
+        let Some(event) = item.event_object.as_deref() else {
             return;
         };
-        let current = &self.state.objects[object.card as usize];
-        if current.zone != Zone::Graveyard
-            || current.card.kind_mask() & crate::cards::PERMANENT_KINDS == 0
-        {
+        // One death, but the trigger follows each resulting card independently
+        // (CR 731.3c). A departed component cannot strand the rest.
+        let arrivals = if matches!(event.facts, EventObjectFacts::MergedGraveyardArrivals(_)) {
+            event.graveyard_objects().collect::<Vec<_>>()
+        } else {
+            event.facts.departure_arrival().into_iter().collect()
+        };
+        let moves: Vec<_> = arrivals
+            .into_iter()
+            .filter_map(|object| {
+                let current = &self.state.objects[object.card as usize];
+                if current.zone != Zone::Graveyard
+                    || current.card.kind_mask() & crate::cards::PERMANENT_KINDS == 0
+                {
+                    return None;
+                }
+                self.face_down_entry(object, current.owner, FaceDownCause::OtherEffect, true)
+            })
+            .collect();
+        if moves.is_empty() {
             return;
         }
-        if let Some(movement) =
-            self.face_down_entry(object, current.owner, FaceDownCause::OtherEffect, true)
+        if moves.len() > 1
+            && let Some(frame) = self
+                .state
+                .resolving
+                .as_mut()
+                .and_then(|r| r.search_result.as_mut())
         {
-            self.stage_entries(vec![movement], None);
+            frame.blink_companions = moves
+                .iter()
+                .skip(1)
+                .map(|movement| (movement.before.reference, None))
+                .collect();
         }
+        self.stage_entries(moves, None);
     }
 
     pub(super) fn cloak_library_top(&mut self, player: Player, owner: Player) {

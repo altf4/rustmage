@@ -3,6 +3,15 @@ use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct CyclingHistoryView {
+    pub player: Player,
+    pub name: &'static str,
+    pub count: u64,
+    pub last_turn: u32,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct DiscardTriggerView {
     pub player: Player,
     pub amount: u32,
@@ -37,6 +46,7 @@ pub(super) enum DiscardAfter {
     ReflexiveManaValue {
         controller: Player,
         required_kinds: u16,
+        excluded_kinds: u16,
         amount: u16,
         ability: u16,
     },
@@ -192,6 +202,85 @@ impl Game {
         (event.moved && known).then_some(event.before.kinds)
     }
 
+    pub(super) fn cycling_cards_in_graveyard(&self, player: Player) -> u128 {
+        self.state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|&(id, card)| {
+                card.owner == player
+                    && card.zone == Zone::Graveyard
+                    && card.is_card()
+                    && card.card.has_cycling()
+                    && ability_world::CharacteristicWorld::printed_abilities_available(
+                        self,
+                        id as CardId,
+                    )
+            })
+            .count() as u128
+    }
+
+    // Called only from the committed cycling cost. Neither a normal
+    // discard nor copying the stack ability is another activation.
+    fn record_cycle(&mut self, player: Player, name: &'static str) -> bool {
+        let turn = self.state.turn;
+        let rows = self
+            .state
+            .cycling_history
+            .get_or_insert_with(Default::default);
+        let first = !rows
+            .iter()
+            .any(|row| row.player == player && row.last_turn == turn);
+        if let Some(row) = rows
+            .iter_mut()
+            .find(|row| row.player == player && crate::card_names::same_name(row.name, name))
+        {
+            row.count = row.count.checked_add(1).capacity("cycling count exhausted");
+            row.last_turn = turn;
+        } else {
+            rows.push(CyclingHistoryView {
+                player,
+                name,
+                count: 1,
+                last_turn: turn,
+            });
+        }
+        first
+    }
+
+    pub(super) fn shuffle_cycled_source_or_enter(
+        &mut self,
+        item: &SpellView,
+        name: &str,
+        minimum: u16,
+    ) {
+        let enters = self.state.cycling_history.as_ref().is_some_and(|rows| {
+            rows.iter().any(|row| {
+                row.player == item.controller
+                    && crate::card_names::same_name(row.name, name)
+                    && row.count >= u64::from(minimum)
+            })
+        });
+        // SelfCycled is dispatched with the arriving object as its source,
+        // never a later incarnation of the physical card.
+        let discarded = item.source_move.as_deref().and_then(|movement| {
+            let object = movement.after;
+            let card = &self.state.objects[object.card as usize];
+            (movement.origin == Zone::Hand
+                && movement.destination == Zone::Graveyard
+                && item.source.is_some_and(|source| source.object == object)
+                && self.object_ref(object.card) == object
+                && card.zone == Zone::Graveyard
+                && card.owner == item.controller)
+                .then_some(object.card)
+        });
+        if !enters {
+            self.shuffle_cards_into_library(item.controller, discarded.as_slice());
+        } else if let Some(id) = discarded {
+            self.stage_entries(vec![self.entry_move(id, Zone::Battlefield, false)], None);
+        }
+    }
+
     pub(super) fn discard_cycling(&mut self, card: ObjectRef, x: Option<u32>) {
         self.discard_batch_with_cycle_x(&[card.card], Some(card), None, None, x);
     }
@@ -290,6 +379,17 @@ impl Game {
                 .checked_add(1)
                 .capacity("discard count exhausted");
         }
+        let first_discards = self
+            .state
+            .players
+            .each_ref()
+            .map(|p| p.cards_discarded_this_turn == 0);
+        let first_cycle = cycled.is_some_and(|cycled| {
+            events
+                .iter()
+                .find(|event| event.before.reference == cycled)
+                .is_some_and(|event| self.record_cycle(event.before.owner, event.before.name()))
+        });
         // Commit the entire simultaneous batch before any discard/zone observer.
         for (p, count) in self.state.players.iter_mut().zip(counts) {
             p.cards_discarded_this_turn = p
@@ -331,7 +431,15 @@ impl Game {
                         && ability.condition.event() == TriggerCondition::SelfCycled
                         && self.state.pending_triggers.len() > before
                     {
-                        self.state.pending_triggers.last_mut().unwrap().x = cycling_x;
+                        let packet = self.state.pending_triggers.last_mut().unwrap();
+                        packet.x = cycling_x;
+                        if ability
+                            .program
+                            .iter()
+                            .any(|op| matches!(op, Instruction::ShuffleCycledSourceOrEnter { .. }))
+                        {
+                            packet.source_move = Some(Box::new(event.source_movement()));
+                        }
                     }
                 }
             }
@@ -340,6 +448,16 @@ impl Game {
             for (index, ability) in source.trigger_templates() {
                 let condition = ability.condition.event();
                 let (relation, one_or_more, kinds) = match condition {
+                    TriggerCondition::Cycled { first_each_turn }
+                        if cycled.is_some() && (!first_each_turn || first_cycle) =>
+                    {
+                        (CastRelation::You, false, 0)
+                    }
+                    TriggerCondition::FirstDiscardEachTurn
+                        if first_discards[source.controller.index()] =>
+                    {
+                        (CastRelation::You, true, 0)
+                    }
                     TriggerCondition::DiscardedSubtypeOrDisturb(_) => (CastRelation::You, false, 0),
                     TriggerCondition::Discarded {
                         relation,
@@ -379,6 +497,9 @@ impl Game {
                             event.moved
                                 && event.before.owner == player
                                 && match condition {
+                                    TriggerCondition::Cycled { .. } => {
+                                        cycled == Some(event.before.reference)
+                                    }
                                     TriggerCondition::DiscardedOneOrMoreExcludingKinds {
                                         excluded,
                                         ..
@@ -521,6 +642,7 @@ impl Game {
             Some(DiscardAfter::ReflexiveManaValue {
                 controller,
                 required_kinds,
+                excluded_kinds,
                 amount,
                 ability,
             }) => {
@@ -540,10 +662,11 @@ impl Game {
                             && self.discarded_card_kinds(event).is_some()
                     })
                     .collect();
-                if required_kinds != 0
+                if (required_kinds != 0 || excluded_kinds != 0)
                     && !known.iter().any(|event| {
-                        self.discarded_card_kinds(event)
-                            .is_some_and(|kinds| kinds & required_kinds != 0)
+                        let kinds = event.before.kinds;
+                        (required_kinds == 0 || kinds & required_kinds != 0)
+                            && kinds & excluded_kinds == 0
                     })
                 {
                     return;

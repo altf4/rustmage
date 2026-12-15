@@ -207,7 +207,7 @@ class ValidatorTests(unittest.TestCase):
             workflow)
         self.assertEqual(len(workflow_limits), 2, 'expected job and validation step deadlines')
         for platform, compile_budget, suite_budget, m21_budget, lint_budget, release_budget, parent_budget in [
-            ('linux', 2100, 1500, '330', 600, 900, 5700),
+            ('linux', 2100, 1740, '330', 600, 900, 5700),
             ('darwin', 3300, 2250, '480', 600, 900, 7500),
             ('win32', 6000, 3000, '660', 1500, 1800, 13000),
         ]:
@@ -216,6 +216,9 @@ class ValidatorTests(unittest.TestCase):
                 status, _, report, commands = self.invoke('--release', '--python', 'smoke')
                 timeouts = self.command_timeouts[first_command:]
                 self.assertEqual(status, 0)
+                format_index = next(i for i, (command, _) in enumerate(commands)
+                                    if 'scripts/format_workspace.py' in command)
+                self.assertEqual(timeouts[format_index], 90 if platform == 'win32' else 45)
                 index = next(i for i, (command, _) in enumerate(commands)
                              if 'scripts/run_native_tests.py' in command)
                 command = commands[index][0]
@@ -307,15 +310,22 @@ class ValidatorTests(unittest.TestCase):
                 log.write_text('Compiling rustmage\n' + '\n'.join(map(json.dumps, messages * 2)))
 
         self.on_command = emit_receipts
-        for platform, case_seconds, suite_seconds, m21_seconds in [
-            ('linux', '180', '2250', '480'), ('darwin', '180', '2250', '480'),
-            ('win32', '240', '3000', '660'),
+        for platform, case_seconds, suite_seconds, m21_seconds, lint_seconds in [
+            ('linux', '180', '2250', '480', 600), ('darwin', '180', '2250', '480', 780),
+            ('win32', '240', '3400', '660', 1500),
         ]:
             with self.subTest(platform=platform), patch.object(validate.sys, 'platform', platform):
                 retire = ['--retire-native-binaries'] if platform == 'darwin' else []
                 first_command = len(self.command_timeouts)
                 status, path, report, commands = self.invoke('--test-artifacts', '--python', 'smoke', *retire)
                 self.assertEqual(status, 0)
+                format_index = next(i for i, (command, _) in enumerate(commands)
+                                    if 'scripts/format_workspace.py' in command)
+                self.assertEqual(self.command_timeouts[first_command + format_index],
+                                 45 if platform == 'linux' else 90)
+                lint_index = next(i for i, (command, _) in enumerate(commands)
+                                  if command[:2] == ['cargo', 'clippy'])
+                self.assertEqual(self.command_timeouts[first_command + lint_index], lint_seconds)
                 native_command = next(command for command, _ in commands if 'scripts/run_native_tests.py' in command)
                 self.assertEqual(native_command[native_command.index('--suite-timeout') + 1], suite_seconds)
                 self.assertEqual(native_command[native_command.index('--test-timeout') + 1], case_seconds)

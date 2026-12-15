@@ -146,7 +146,11 @@ impl Game {
                     && self.state.objects[r.card as usize].zone == Zone::Exile
                     && self.state.objects[r.card as usize].is_card()
             })
-            .map(|r| self.entry_move(r.card, Zone::Hand, false))
+            .map(|r| {
+                let mut movement = self.entry_move(r.card, Zone::Hand, false);
+                movement.reveal_hand = !self.exiled_face_down(r);
+                movement
+            })
             .collect();
         self.stage_entries(moves, None);
     }

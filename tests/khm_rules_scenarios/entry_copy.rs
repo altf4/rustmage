@@ -511,6 +511,31 @@ fn a_manifested_entry_masks_the_copy_until_it_turns_face_up() {
             .any(|o| o.card == Card::from_name("Grizzly Bears").unwrap())
     );
     assert!(opposite.next_entry_copies.is_empty());
+    // Inspect nested copy metadata as well as the visible face. The card
+    // beneath the mask is still secret when a copy was chosen on entry.
+    let masked = opposite
+        .objects
+        .iter()
+        .find(|o| o.reference == face_down)
+        .unwrap();
+    assert!(
+        masked
+            .temporary_copy
+            .as_ref()
+            .is_none_or(|copy| copy.physical_card == masked.card)
+    );
+    assert!(
+        opposite
+            .face_down_permanents
+            .iter()
+            .any(|o| o.object == face_down && o.underlying.is_none())
+    );
+    assert!(
+        g.observe(p)
+            .face_down_permanents
+            .iter()
+            .any(|o| o.object == face_down && o.underlying == Some(Card::GrizzlyBears))
+    );
     choose(
         &mut g,
         |a| matches!(a, Action::BeginFaceUp { object, .. } if *object == face_down),

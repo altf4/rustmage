@@ -219,12 +219,10 @@ pub(super) trait CharacteristicWorld {
         &self,
         actor: Player,
         source: CardId,
+        activation: Option<&ActivatedAbility>,
     ) -> power_up::ActivationDiscounts {
         let subject = self.object(source);
         let mut discounts = power_up::ActivationDiscounts::default();
-        if subject.zone != Zone::Battlefield {
-            return discounts;
-        }
         let mut query = None;
         for &id in self.static_sources() {
             let provider = self.object(id);
@@ -239,27 +237,38 @@ pub(super) trait CharacteristicWorld {
                 .iter()
                 .flat_map(|g| g.fragments)
             {
-                let StaticAbilityFragment::ControlledActivationReduction {
-                    kinds,
-                    amount,
-                    leave_one_mana,
-                } = *fragment
-                else {
-                    continue;
-                };
-                if let ActivationReductionAmount::FirstArtifactActivation(_) = amount {
-                    if provider.controller != actor
-                        || self.artifact_activated_this_turn(actor)
-                        || self.kinds(source) & 16 == 0
-                    {
-                        continue;
+                let (amount, leave_one_mana) = match *fragment {
+                    StaticAbilityFragment::ControlledActivationReduction {
+                        kinds,
+                        amount,
+                        leave_one_mana,
+                    } if subject.zone == Zone::Battlefield => {
+                        if let ActivationReductionAmount::FirstArtifactActivation(_) = amount {
+                            if provider.controller != actor
+                                || self.artifact_activated_this_turn(actor)
+                                || self.kinds(source) & 16 == 0
+                            {
+                                continue;
+                            }
+                        } else if provider.controller != subject.controller {
+                            continue;
+                        }
+                        if kinds != 0 && self.kinds(source) & kinds == 0 {
+                            continue;
+                        }
+                        (amount, leave_one_mana)
                     }
-                } else if provider.controller != subject.controller {
-                    continue;
-                }
-                if kinds != 0 && self.kinds(source) & kinds == 0 {
-                    continue;
-                }
+                    StaticAbilityFragment::ControllerNonmanaActivationReduction {
+                        generic,
+                        leave_one_mana,
+                    } if provider.controller == actor
+                        // Intrinsic and granted mana actions have no printed template.
+                        && activation.is_some_and(|ability| ability.mana_production().is_none()) =>
+                    {
+                        (ActivationReductionAmount::Fixed(generic), leave_one_mana)
+                    }
+                    _ => continue,
+                };
                 let query = query.get_or_insert_with(|| {
                     characteristic_query::CharacteristicQuery::in_world(self)
                 });
@@ -442,7 +451,7 @@ pub(super) trait CharacteristicWorld {
                     }),
             );
         let mut discounts = self
-            .controlled_activation_discounts(actor, source)
+            .controlled_activation_discounts(actor, source, Some(definition.activation(ability)))
             .with_ordinary(u64::from(ordinary));
         if definition.activation(ability).guard == ActivationGuard::Boast {
             discounts = discounts.with_ordinary(boast::generic_discount(self, actor));
@@ -771,12 +780,28 @@ pub(super) trait CharacteristicWorld {
     fn is_equipment(&self, id: CardId) -> bool {
         self.kinds(id) & 16 != 0 && self.subtypes(id).has(self.definition(id), "Equipment")
     }
+    /// Frozen in damage and targeting facts, including the declared X of a stack spell.
+    fn odd_source_mana_value(&self, id: CardId) -> bool {
+        if self.object(id).zone == Zone::Stack
+            && let Some(item) = self.game().effective_spell_packet(id)
+            && item
+                .source
+                .is_some_and(|source| source.object == self.reference(id))
+        {
+            ManaValueParity::Odd.matches(item.mana_value())
+        } else {
+            ManaValueParity::Odd.matches(self.mana_value(id))
+        }
+    }
     fn mana_value(&self, id: CardId) -> u64 {
         let object = self.object(id);
         if object.zone == Zone::Exile && self.game().exiled_face_down(self.reference(id))
             || self.recipe(id).exceptions.embalm
         {
             return 0;
+        }
+        if let Some(top) = self.recipe(id).merged_top {
+            return top.fixed_mana_value();
         }
         if object.zone == Zone::Battlefield
             && self.temporary_copy_view(self.reference(id)).is_none()
@@ -848,13 +873,15 @@ pub(super) trait CharacteristicWorld {
                     .melded_permanents
                     .iter()
                     .any(|row| row.object == self.reference(id))
+                    || roles.merged_permanent(self.reference(id)).is_some()
             })
     }
     fn copiable_name(&self, id: CardId) -> &'static str {
-        self.recipe(id)
+        let recipe = self.recipe(id);
+        recipe
             .overrides
             .and_then(|value| value.name)
-            .unwrap_or_else(|| self.definition(id).name())
+            .unwrap_or_else(|| recipe.top().name())
     }
     fn intrinsic_keywords(&self, id: CardId) -> Keywords {
         self.recipe(id).intrinsic_keywords()
@@ -877,7 +904,7 @@ pub(super) trait CharacteristicWorld {
             .recipe(id)
             .overrides
             .and_then(|value| value.legendary)
-            .unwrap_or_else(|| self.definition(id).is_legendary());
+            .unwrap_or_else(|| self.recipe(id).top().is_legendary());
         intrinsic
             || characteristic_layers::grants_legendary(self, id)
             || self.object(id).zone == Zone::Battlefield
@@ -899,7 +926,7 @@ pub(super) trait CharacteristicWorld {
     }
     fn snow(&self, id: CardId) -> bool {
         let recipe = self.recipe(id);
-        (recipe.definition.is_snow() || recipe.exceptions.add_snow) && !self.face_down(id)
+        (recipe.top().is_snow() || recipe.exceptions.add_snow) && !self.face_down(id)
             || self.attachment_rule_applies(id, |fragment| {
                 matches!(fragment, StaticAbilityFragment::AttachedSnow)
             })
@@ -2711,16 +2738,30 @@ pub(super) fn aura_can_enchant<W: CharacteristicWorld + ?Sized>(
 ) -> bool {
     let kinds =
         characteristic_layers::add_nonland_permanent_artifact(world, controller, aura.kind_mask());
-    aura_can_enchant_with_kinds(world, aura, controller, colors, kinds, subtypes, target)
+    aura_can_enchant_with_kinds(
+        world,
+        aura,
+        controller,
+        colors,
+        kinds,
+        || aura.fixed_mana_value() % 2 == 1,
+        subtypes,
+        target,
+    )
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "Live and prospective Auras can carry different source qualities"
+)]
 pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
     world: &W,
     aura: Card,
     controller: Player,
     colors: u8,
     kinds: u16,
+    source_odd: impl FnOnce() -> bool,
     subtypes: impl Fn() -> GrantedSubtypes,
     target: ObjectRef,
 ) -> bool {
@@ -2735,7 +2776,7 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
         && world.reference(recipient) == target
         && !characteristic_query::CharacteristicQuery::in_world(world)
             .keywords(recipient)
-            .protects_from_controller(colors, kinds, !same_controller)
+            .protects_from_controller(colors, kinds, !same_controller, source_odd)
         && !world.protected_from_source_subtype(
             recipient,
             || kinds & 1 != 0,
