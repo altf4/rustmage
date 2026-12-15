@@ -293,6 +293,7 @@ impl Game {
                         | Action::ChooseDrawExileReplacement { .. }
                         | Action::ChoosePersistentDrawExile { .. }
                         | Action::ChooseFaceDownDrawExile { .. }
+                        | Action::ChooseCyclingDrawExile { .. }
                         | Action::ChooseSkipEmptyDrawReplacement { .. }
                         | Action::ChooseSelfCounterReplacement { .. }
                         | Action::ChooseZoneReplacement { .. }

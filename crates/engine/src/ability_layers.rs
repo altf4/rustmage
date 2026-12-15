@@ -154,6 +154,8 @@ pub enum StaticAbilityFragment {
     ReplaceDrawWithTopExilePlay(u16),
     /// Replace each individual draw by exiling the library top face down, linked to this exact source.
     ReplaceDrawWithLinkedFaceDownExile,
+    /// Replace a nonland cycling draw with a matching-type exile and optional free cast.
+    ReplaceCyclingDrawWithSharedTypeCast,
     LinkedExileFreeCastBySubtypeUnion(&'static [&'static str]),
     LinkedExileCreatureCounterCasting(u16),
     /// This permanent has the activated and triggered abilities of its chosen linked card.

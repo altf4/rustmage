@@ -1457,6 +1457,9 @@ impl Game {
             AmountValue::OpponentCreaturesExiledThisTurn => u128::from(
                 self.state.players[owner.other().index()].controlled_creatures_exiled_this_turn,
             ),
+            AmountValue::ControllerCyclingCardsInGraveyard => {
+                self.cycling_cards_in_graveyard(owner)
+            }
             AmountValue::ControllerLibrarySize => self.library_card_count(owner) as u128,
             AmountValue::ControllerHandDeficit(n) => {
                 u128::from(n).saturating_sub(self.hand_count(owner) as u128)

@@ -987,6 +987,7 @@ define_actions! {
     ChooseDrawExileReplacement { source: ObjectRef },
     ChoosePersistentDrawExile { source: ObjectRef, amount: u16 },
     ChooseFaceDownDrawExile { source: ObjectRef },
+    ChooseCyclingDrawExile { source: ObjectRef, kinds: u16 },
     ChooseSkipEmptyDrawReplacement { source: ObjectRef },
     ChooseSelfCounterReplacement { effect: u16 },
     ChooseDamagePrevention { source: ObjectRef, prevention: DamagePreventionKind },
@@ -4136,6 +4137,7 @@ struct State {
     )]
     delayed_upkeep_tokens: Option<Box<Vec<SpellView>>>,
     modal_history: modal_history::Rows,
+    cycling_history: Option<SharedVec<CyclingHistoryView>>,
     face_changes: faces::Rows,
     transform_choices: Option<Box<faces::TransformBatch>>,
     room_state: Option<std::sync::Arc<rooms::RoomState>>,
@@ -5312,6 +5314,9 @@ pub struct Observation {
     pub objects: Vec<ObjectView>,
     /// Public modes already chosen for exact source incarnations.
     pub modal_history: Vec<ModalHistoryView>,
+    /// Committed cycling activations by player and rules name.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub cycling_history: Vec<CyclingHistoryView>,
     pub exile_links: Vec<ExileLink>,
     pub exile_permissions: Vec<ExilePlayPermission>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -5911,6 +5916,7 @@ impl Game {
                 delayed_main_mana: None,
                 delayed_upkeep_tokens: None,
                 modal_history: None,
+                cycling_history: None,
                 face_changes: None,
                 transform_choices: None,
                 room_state: None,
@@ -7731,6 +7737,11 @@ impl Game {
                     }
                     for source in order.face_down_exile_sources {
                         if emit(Action::ChooseFaceDownDrawExile { source }) {
+                            return true;
+                        }
+                    }
+                    for (source, kinds) in order.cycling_exile_sources {
+                        if emit(Action::ChooseCyclingDrawExile { source, kinds }) {
                             return true;
                         }
                     }
@@ -9717,6 +9728,12 @@ impl Game {
             }
             Action::ChooseFaceDownDrawExile { source } => {
                 self.choose_draw_exile_replacement(miracle::DrawExileOffer::LinkedFaceDown(source));
+            }
+            Action::ChooseCyclingDrawExile { source, kinds } => {
+                self.choose_draw_exile_replacement(miracle::DrawExileOffer::Cycling {
+                    source,
+                    kinds,
+                });
             }
             Action::ChooseSkipEmptyDrawReplacement { .. } => {
                 self.choose_skip_empty_draw_replacement();
@@ -16527,6 +16544,10 @@ impl Game {
             evidence: self.evidence_view(viewer),
             last_evidence: s.evidence_data.as_ref().and_then(|d| d.last.clone()),
             objects,
+            cycling_history: s
+                .cycling_history
+                .as_ref()
+                .map_or_else(Vec::new, |rows| rows.to_vec()),
             modal_history: s
                 .modal_history
                 .as_ref()
@@ -17406,6 +17427,10 @@ impl Game {
                 .as_ref()
                 .map_or(0, |batch| batch.owned_bytes())
             + modal_history::owned_bytes(&s.modal_history)
+            + s.cycling_history.as_ref().map_or(0, |rows| {
+                std::mem::size_of::<Vec<CyclingHistoryView>>()
+                    + rows.len() * std::mem::size_of::<CyclingHistoryView>()
+            })
             + turn_cast_grants::owned_bytes(&s.turn_cast_grants)
             + s.uncounterable_spell_ids.as_ref().map_or(0, |ids| {
                 std::mem::size_of::<Vec<u64>>() + ids.len() * std::mem::size_of::<u64>()
@@ -17770,7 +17795,7 @@ pub use entry_tap::{EntryTapEffect, EntryTapKind, EntryTapView};
 
 pub use resolution_mana::{ResolutionCostView, ResolutionPaymentView};
 
-pub use discard_events::DiscardTriggerView;
+pub use discard_events::{CyclingHistoryView, DiscardTriggerView};
 
 pub use draw_events::DrawTriggerView;
 

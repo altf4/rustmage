@@ -1547,6 +1547,8 @@ impl Game {
                     | TriggerCondition::Madness
                     | TriggerCondition::SelfCycled
                     | TriggerCondition::Discarded { .. }
+                    | TriggerCondition::Cycled { .. }
+                    | TriggerCondition::FirstDiscardEachTurn
                     | TriggerCondition::DiscardedKinds { .. }
                     | TriggerCondition::DiscardedSubtypeOrDisturb(_)
                     | TriggerCondition::DiscardedKindsOneOrMore { .. }
@@ -6001,7 +6003,7 @@ impl Game {
                 return;
             }
             self.finish_power_difference_boost();
-            if self.finish_cascade() {
+            if self.finish_cascade() || self.resume_cycling_draws() {
                 return;
             }
             if self.advance_replacements(false) {
@@ -8707,6 +8709,9 @@ impl Game {
                 }
                 Instruction::ShuffleSourceIntoOwnerLibrary => {
                     self.shuffle_source_into_owner_library(&item);
+                }
+                Instruction::ShuffleCycledSourceOrEnter { name, minimum } => {
+                    self.shuffle_cycled_source_or_enter(&item, name, minimum);
                 }
                 Instruction::ShuffleDiscardedSourceIntoLibrary => {
                     self.shuffle_discarded_source_into_library(&item);
@@ -16742,7 +16747,10 @@ impl Game {
                         _ => unreachable!(),
                     };
                     for player in self.program_players(set, &item) {
-                        self.draw_many(player, amount);
+                        self.draw_from_program(player, amount, &item);
+                        if self.state.resolution_free_casts.is_some() {
+                            return;
+                        }
                     }
                 }
                 Instruction::LookAtLibraryTops(set) => {

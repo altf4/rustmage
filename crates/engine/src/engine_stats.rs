@@ -339,6 +339,8 @@ impl Game {
             matches!(
                 ability.condition.event(),
                 TriggerCondition::Discarded { .. }
+                    | TriggerCondition::Cycled { .. }
+                    | TriggerCondition::FirstDiscardEachTurn
                     | TriggerCondition::DiscardedKinds { .. }
                     | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
                     | TriggerCondition::DiscardedSubtypeOrDisturb(_)
@@ -850,7 +852,7 @@ impl Game {
                 .card
                 .cast_timing_grants()
                 .is_empty()
-            || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::FirstEquipZeroCost { .. } | crate::cards::StaticAbilityFragment::EquipTargetReduction(_) | crate::cards::StaticAbilityFragment::CantDrawCards | crate::cards::StaticAbilityFragment::SkipEmptyLibraryDraws | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopExilePlay(_) | crate::cards::StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile | crate::cards::StaticAbilityFragment::LinkedExileFreeCastBySubtypeUnion(_) | crate::cards::StaticAbilityFragment::LinkedExileCreatureCounterCasting(_) | crate::cards::StaticAbilityFragment::LinkedExilePaidCast { .. })))
+            || self.state.objects[id as usize].card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment| matches!(fragment, crate::cards::StaticAbilityFragment::FirstEquipZeroCost { .. } | crate::cards::StaticAbilityFragment::EquipTargetReduction(_) | crate::cards::StaticAbilityFragment::CantDrawCards | crate::cards::StaticAbilityFragment::SkipEmptyLibraryDraws | crate::cards::StaticAbilityFragment::ReplaceDrawWithTopExilePlay(_) | crate::cards::StaticAbilityFragment::ReplaceDrawWithLinkedFaceDownExile | crate::cards::StaticAbilityFragment::ReplaceCyclingDrawWithSharedTypeCast | crate::cards::StaticAbilityFragment::LinkedExileFreeCastBySubtypeUnion(_) | crate::cards::StaticAbilityFragment::LinkedExileCreatureCounterCasting(_) | crate::cards::StaticAbilityFragment::LinkedExilePaidCast { .. })))
             || zone_replacements::card_provides_prevention(self.state.objects[id as usize].card)
             || self.state.objects[id as usize].card.graveyard_activation_scope().is_some()
             || self.state.objects[id as usize].card.inherits_activations()

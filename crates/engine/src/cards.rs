@@ -699,6 +699,8 @@ pub enum TargetPredicate {
     HasDisturb,
     /// The card has a kicker ability, independent of any casting choice.
     HasKicker,
+    /// A cycling ability, including any typecycling variant.
+    HasCycling,
     SourceChosenCreatureType,
     OwnedByController,
     /// Compare the owners of spell and target independently of their controllers.
@@ -8234,6 +8236,12 @@ pub enum Instruction {
     /// Shuffle the source's exact discard-cost result into your library from
     /// your graveyard. Shuffle the library even when that result is absent.
     ShuffleDiscardedSourceIntoLibrary,
+    /// On cycling, shuffle the exact discarded card back, or return it to
+    /// the battlefield if this player has cycled that name enough times.
+    ShuffleCycledSourceOrEnter {
+        name: &'static str,
+        minimum: u16,
+    },
     ShuffleAttachedIntoOwnerLibrary,
     ShuffleTargetIntoLibrary,
     /// Shuffle the live source and valid target into their owners' libraries together.
@@ -9040,6 +9048,7 @@ pub enum AmountValue {
     OpponentCreaturesExiledThisTurn,
     ControllerHandDeficit(u16),
     ControllerLibrarySize,
+    ControllerCyclingCardsInGraveyard,
     /// How many more cards the opponent has in hand than this player.
     OpponentHandSizeExcess,
     /// Current hand size of the spell's surviving targeted player.
@@ -11760,6 +11769,13 @@ pub enum TriggerCondition {
     SelfDiscarded,
     SelfDiscardedByOpponentEffect,
     SelfCycled,
+    /// A cycling activation by the controller. A battlefield observer
+    /// necessarily sees another object, even after a prior zone change.
+    Cycled {
+        first_each_turn: bool,
+    },
+    /// The controller's first nonempty simultaneous discard batch this turn.
+    FirstDiscardEachTurn,
     /// The holder's madness replacement exiled this exact discarded card.
     Madness,
     Discarded {
@@ -14551,6 +14567,13 @@ impl Card {
                     )
                 })
             })
+    }
+
+    pub(crate) fn has_cycling(self) -> bool {
+        self.activations()
+            .iter()
+            .enumerate()
+            .any(|(index, ability)| ability.cycling && !self.grants_activation(index as u16))
     }
     pub(crate) fn has_printed_activation(self, nonmana_only: bool) -> bool {
         self.activations()

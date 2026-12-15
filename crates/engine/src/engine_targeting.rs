@@ -3560,6 +3560,9 @@ impl Game {
                         object.card.disturb_cost().is_some()
                             && world.printed_abilities_available(id)
                     }
+                    TargetPredicate::HasCycling => {
+                        world.definition(id).has_cycling() && world.printed_abilities_available(id)
+                    }
                     TargetPredicate::HasKicker => {
                         world.definition(id).has_kicker() && world.printed_abilities_available(id)
                     }
