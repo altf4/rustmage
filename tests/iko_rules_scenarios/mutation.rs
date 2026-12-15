@@ -542,6 +542,56 @@ fn a_mid_payment_transformation_updates_the_token_component_before_departure() {
 }
 
 #[test]
+fn an_expired_layer_cannot_restore_an_earlier_token_face_on_a_later_payment() {
+    use rustmage_core::engine::characteristic_query::CharacteristicQuery;
+    let front = Card::from_name("Bear Cub").unwrap();
+    let rules = fixture_rules::activate(&[(front, &HOST)]);
+    rules.pair_faces(front, Card::HillGiant);
+    let p = Player::P1;
+    let (mut g, host, _) = seed(p);
+    let source = put(&mut g, p, "Forest", Zone::Battlefield);
+    let target = g.object_ref(host);
+    let link = g.object_ref(source);
+    g.state.objects[host as usize].copy_kind = CopyKind::Token;
+    g.set_copy_recipe(
+        target,
+        CopyRecipe::new(front).with_creature_form("Cat", 0, (2, 4)),
+    );
+    g.apply_temporary_copy(
+        target,
+        CopyRecipe::new(Card::GrizzlyBears),
+        temporary_copy::CopyDeadline::WhileSource { source: link },
+    );
+    let before = g.snapshot();
+    let mut committed = g.clone();
+    committed.move_object(source, Zone::Graveyard);
+    committed.prune_source_bound_copies();
+    committed.transform_permanent(target);
+    committed.move_object(host, Zone::Graveyard);
+    let actual = committed.object_view(host);
+    assert_eq!(actual.card, Card::HillGiant);
+    let world = funding::FundingState::from_game(&g, &payment_goal(p));
+    assert!(
+        world.cost_departures(&[link], Zone::Graveyard, &mut |uncovered| {
+            let mut event = uncovered.projected_event_game();
+            assert_eq!(event.object_view(host).card, front);
+            assert!(event.temporary_copy_view(target).is_none());
+            event.transform_permanent(target);
+            let changed = uncovered.after_projected_event(&event);
+            changed.cost_departures(&[target], Zone::Graveyard, &mut |next| {
+                let preview = CharacteristicQuery::in_world(next).object_view(host);
+                assert_eq!(preview.copy_recipe, actual.copy_recipe);
+                assert_eq!(preview.card, actual.card);
+                assert_eq!(preview.reference, actual.reference);
+                assert!(preview.is_token() && preview.has_subtype("Cat"));
+                true
+            })
+        })
+    );
+    assert_eq!(g.snapshot(), before);
+}
+
+#[test]
 fn ending_a_linked_copy_uses_the_current_top_component_for_token_status_in_both_worlds() {
     use rustmage_core::engine::temporary_copy::CopyDeadline;
     let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND)]);
