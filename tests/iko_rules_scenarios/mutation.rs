@@ -905,3 +905,295 @@ fn double_faced_component_turns_but_the_merged_permanent_and_its_copy_are_single
         assert!(g.keywords(token).contains(Keywords::LIFELINK));
     }
 }
+
+#[test]
+fn a_token_host_cannot_reveal_which_physical_card_went_on_top() {
+    let _rules =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND), (Card::Divination, &TOP)]);
+    let p = Player::P0;
+    let (mut g, host, first) = seed(p);
+    g.state.objects[host as usize].copy_kind = CopyKind::Token;
+    g.set_copy_recipe(
+        g.object_ref(host),
+        CopyRecipe::new(g.object_view(host).card),
+    );
+    let second = twice(&mut g, p, host, first);
+    let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
+    cast(&mut g, spell, Some(Target::Card(host)));
+    passes(&mut g);
+    let mut other = g.clone();
+    order_departure(&mut g, p, Zone::Library, &[first, second]);
+    order_departure(&mut other, p, Zone::Library, &[second, first]);
+    assert_eq!(g.top_library_card(p), Some(first));
+    assert_eq!(other.top_library_card(p), Some(second));
+    assert_eq!(
+        serde_json::to_value(g.observe(p.other())).unwrap(),
+        serde_json::to_value(other.observe(p.other())).unwrap()
+    );
+}
+
+#[test]
+fn public_bounce_remembers_every_hand_arrival_but_not_a_later_incarnation() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND)]);
+    let p = Player::P1;
+    let (mut g, host, first) = seed(p);
+    let second = twice(&mut g, p, host, first);
+    let spell = put(&mut g, p, "Unsummon", Zone::Hand);
+    cast(&mut g, spell, Some(Target::Card(host)));
+    settle(&mut g);
+    for id in [host, first, second] {
+        assert_eq!(g.object_view(id).zone, Zone::Hand);
+        assert!(g.observe(p.other()).known_hand.contains(&g.object_ref(id)));
+    }
+    g.move_object(second, Zone::Library);
+    g.move_object(second, Zone::Hand);
+    assert!(
+        !g.observe(p.other())
+            .known_hand
+            .contains(&g.object_ref(second))
+    );
+    assert!(
+        g.observe(p.other())
+            .known_hand
+            .contains(&g.object_ref(first))
+    );
+}
+
+#[test]
+fn only_a_concealed_top_dies_face_down_and_all_remaining_cards_return_separately() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND)]);
+    let p = Player::P0;
+    for top in [false, true] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Yarus, Roar of the Old Gods", Zone::Battlefield);
+        let host = put(&mut g, p, "Hill Giant", Zone::Library);
+        let entry = g.manifest_entry(g.object_ref(host), p).unwrap();
+        g.stage_entries(vec![entry], None);
+        assert!(!g.advance_entries());
+        g.give_priority();
+        let first = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+        merge(&mut g, first, host, top);
+        let murder = put(&mut g, p, "Murder", Zone::Hand);
+        cast(&mut g, murder, Some(Target::Card(host)));
+        passes(&mut g);
+        order_departure(&mut g, p, Zone::Graveyard, &[first, host]);
+        assert_eq!(g.state.stack.len(), usize::from(!top));
+        if top {
+            continue;
+        }
+        let mut stale = g.clone();
+        stale.move_object(host, Zone::Exile);
+        stale.move_object(host, Zone::Graveyard);
+        resolve_return(&mut stale);
+        assert_eq!(stale.object_view(host).zone, Zone::Graveyard);
+        assert_eq!(stale.object_view(first).zone, Zone::Battlefield);
+        assert!(!stale.is_face_down(stale.object_ref(first)));
+        resolve_return(&mut g);
+        for (id, name) in [(host, "Hill Giant"), (first, "Grizzly Bears")] {
+            assert_eq!(g.object_view(id).zone, Zone::Battlefield);
+            assert_eq!(g.object_view(id).name, name);
+            assert!(!g.is_face_down(g.object_ref(id)));
+        }
+    }
+}
+
+#[test]
+fn the_retained_copy_activation_remains_usable_from_beneath_a_new_top() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let host = put(&mut g, p, "Likeness Looter", Zone::Battlefield);
+    let bear = put(&mut g, p, "Bear Cub", Zone::Graveyard);
+    let giant = put(&mut g, p, "Hill Giant", Zone::Graveyard);
+    let source = g.object_ref(host);
+    for (target, x, action) in [
+        (
+            bear,
+            2,
+            Action::AnnounceActivate {
+                card: host,
+                ability: 1,
+                counter_payment: Counters::default(),
+            },
+        ),
+        (giant, 4, Action::AnnounceRetainedCopyAbility { source }),
+    ] {
+        super::choices_common::branch(&mut g, action);
+        act(&mut g, Action::ChooseX { value: x });
+        act(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+        pay(&mut g);
+        settle(&mut g);
+        assert_eq!(g.object_view(host).name, g.object_view(target).name);
+        if target == bear {
+            let first = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+            merge(&mut g, first, host, true);
+            assert_eq!(g.object_view(host).name, "Grizzly Bears");
+            assert!(g.keywords(host).contains(Keywords::FLYING));
+        }
+    }
+    assert_eq!(g.object_ref(host), source);
+    assert_eq!(g.mutation_count(source), 1);
+}
+
+#[test]
+fn a_modified_spell_copy_contributes_its_exceptions_in_the_chosen_position() {
+    const MODIFIED: CardRules = CardRules {
+        effect: Effect::Spell(
+            rustmage_core::cards::authored::one(TargetRule::Spell),
+            &[Instruction::CopyTargetSpell {
+                group: 0,
+                retarget: false,
+                exceptions: CopyExceptions {
+                    remove_legendary: true,
+                    add_keywords: Keywords::VIGILANCE,
+                    ..CopyExceptions::NONE
+                },
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let legend = Card::from_name("Squee, Dubious Monarch").unwrap();
+    let _rules = fixture_rules::activate(&[(legend, &GROUND), (Card::Shock, &MODIFIED)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let host = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let spell = spawn(&mut g, p, legend, Zone::Hand);
+    announce_mutation(&mut g, spell, host, GREEN);
+    let copy = spawn(&mut g, p, Card::Shock, Zone::Hand);
+    cast(&mut g, copy, Some(Target::Spell(spell)));
+    passes(&mut g);
+    passes(&mut g);
+    act(&mut g, Action::ChooseMutationPlacement { on_top: true });
+    assert_eq!(g.object_view(host).name, legend.name());
+    assert!(!g.object_view(host).is_legendary());
+    assert!(g.keywords(host).contains(Keywords::VIGILANCE));
+    passes(&mut g);
+    for on_top in [true, false] {
+        let mut branch = g.clone();
+        act(&mut branch, Action::ChooseMutationPlacement { on_top });
+        assert_eq!(branch.object_view(host).is_legendary(), on_top);
+        assert!(branch.keywords(host).contains(Keywords::VIGILANCE));
+    }
+}
+
+#[test]
+fn earthbend_returns_each_live_card_tapped_after_the_permanent_dies() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let land = put(&mut g, p, "Forest", Zone::Battlefield);
+    let cub = put(&mut g, p, "Badgermole Cub", Zone::Hand);
+    cast(&mut g, cub, None);
+    passes(&mut g);
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(land),
+        },
+    );
+    settle(&mut g);
+    let first = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+    merge(&mut g, first, land, false);
+    let spell = put(&mut g, p, "Murder", Zone::Hand);
+    cast(&mut g, spell, Some(Target::Card(land)));
+    passes(&mut g);
+    order_departure(&mut g, p, Zone::Graveyard, &[land, first]);
+    let mut stale = g.clone();
+    stale.move_object(land, Zone::Exile);
+    resolve_return(&mut stale);
+    assert_eq!(stale.object_view(land).zone, Zone::Exile);
+    assert_eq!(stale.object_view(first).zone, Zone::Battlefield);
+    assert!(stale.object_view(first).tapped);
+    resolve_return(&mut g);
+    for id in [land, first] {
+        assert_eq!(g.object_view(id).zone, Zone::Battlefield);
+        assert!(g.object_view(id).tapped);
+    }
+    assert_eq!(g.object_view(land).counters.get(CounterKind::PlusOne), 0);
+}
+
+#[test]
+fn declined_delayed_payment_follows_both_results_even_when_the_anchor_leaves() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND)]);
+    let p = Player::P1;
+    let (mut g, host, first) = seed(p);
+    merge(&mut g, first, host, true);
+    g.state.objects[host as usize].controller = p.other();
+    let koya = put(&mut g, p, "Koya, Death from Above", Zone::Hand);
+    cast(&mut g, koya, None);
+    passes(&mut g);
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(host),
+        },
+    );
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut g, Action::FinishTargets);
+    }
+    passes(&mut g);
+    order_departure(&mut g, p, Zone::Exile, &[host, first]);
+    settle(&mut g);
+    for leave in [false, true] {
+        let mut branch = g.clone();
+        if leave {
+            branch.move_object(host, Zone::Hand);
+        }
+        branch.begin_step(Step::End);
+        branch.prepare_triggers();
+        passes(&mut branch);
+        if branch
+            .legal_actions()
+            .contains(&Action::DeclineResolutionMana)
+        {
+            super::choices_common::branch(&mut branch, Action::DeclineResolutionMana);
+        }
+        while matches!(branch.state.pending, Pending::EntryTimestamp { .. }) {
+            choose(&mut branch, |a| {
+                matches!(a, Action::ChooseEntryTimestamp { .. })
+            });
+        }
+        settle(&mut branch);
+        assert_eq!(
+            branch.object_view(host).zone,
+            if leave { Zone::Hand } else { Zone::Battlefield }
+        );
+        assert_eq!(branch.object_view(first).zone, Zone::Battlefield);
+        assert_eq!(branch.object_view(first).controller, p);
+    }
+}
+
+#[test]
+fn a_lower_subtype_ability_survives_on_the_merged_creature_and_its_copy() {
+    let _rules =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND), (Card::Divination, &COPY)]);
+    let p = Player::P0;
+    for (name, old_type) in [("Stonework Packbeast", "Beast"), ("Tajuru Paragon", "Elf")] {
+        let mut g = scenario(p);
+        let host = put(&mut g, p, name, Zone::Battlefield);
+        assert!(g.has_subtype(host, old_type));
+        let first = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+        merge(&mut g, first, host, true);
+        let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(host)));
+        settle(&mut g);
+        let copy = g
+            .state
+            .objects
+            .iter()
+            .position(|o| o.zone == Zone::Battlefield && o.is_token())
+            .unwrap() as CardId;
+        for id in [host, copy] {
+            assert!(g.has_subtype(id, "Bear"));
+            assert!(!g.has_subtype(id, old_type));
+            for role in ["Cleric", "Rogue", "Warrior", "Wizard"] {
+                assert!(g.has_subtype(id, role), "{name} should retain {role}");
+            }
+        }
+    }
+}
