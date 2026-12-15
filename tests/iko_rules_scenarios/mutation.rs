@@ -426,6 +426,8 @@ fn blink_separates_every_component_and_does_not_return_a_token() {
         let (mut g, host, first) = seed(p);
         if token {
             g.state.objects[host as usize].copy_kind = CopyKind::Token;
+            let copy = CopyRecipe::new(g.state.objects[host as usize].card);
+            g.set_copy_recipe(g.object_ref(host), copy);
         }
         merge(&mut g, first, host, top);
         let second = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
