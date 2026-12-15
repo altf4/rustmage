@@ -199,6 +199,11 @@ fn dire_tactics_exiles_every_component_but_charges_only_the_merged_toughness() {
     settle(&mut g);
     let spell = put(&mut g, p, "Dire Tactics", Zone::Hand);
     cast(&mut g, spell, Some(Target::Card(host)));
+    resolve(&mut g);
+    let order = g.observe(p).merge_ordering_choice.unwrap();
+    assert_eq!(order.destination, Zone::Exile);
+    let first = *order.components.iter().find(|o| o.card == part).unwrap();
+    branch(&mut g, Action::ChooseMergeOrder { first });
     settle(&mut g);
     for id in [host, part] {
         assert_eq!(g.object_view(id).zone, Zone::Exile);

@@ -146,3 +146,12 @@ fn recover(g: &Game, card: CardId) -> Action {
 
 #[path = "iko_cards_c/graveyard.rs"]
 mod graveyard;
+
+#[path = "iko_cards_c/ultimatums.rs"]
+mod ultimatums;
+
+fn pick(g: &Game, card: CardId) -> Action {
+    Action::ChooseEffectObject {
+        object: g.object_ref(card),
+    }
+}
