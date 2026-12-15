@@ -55,3 +55,9 @@ mod grave;
 
 #[path = "iko_cards_b/removal.rs"]
 mod removal;
+
+#[path = "iko_cards_b/combat_spells.rs"]
+mod combat_spells;
+
+#[path = "iko_cards_b/noncreature.rs"]
+mod noncreature;
