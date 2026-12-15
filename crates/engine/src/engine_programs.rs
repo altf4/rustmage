@@ -12412,7 +12412,11 @@ impl Game {
                 Instruction::CreateTokenWithPaidExileTriggers(token) => {
                     self.create_token_with_paid_exile_triggers(&item, token)
                 }
-                Instruction::CreateTargetCopyTappedAttackingWithTrigger {
+                Instruction::CreateTargetCopyWithTrigger {
+                    ability,
+                    nonlegendary,
+                }
+                | Instruction::CreateTargetCopyTappedAttackingWithTrigger {
                     ability,
                     nonlegendary,
                 } => {
@@ -12428,13 +12432,17 @@ impl Game {
                             ..CopyExceptions::NONE
                         });
                         let recipe = self.recipe_with_triggers(recipe, [template]);
-                        self.stage_tapped_attacking_copy(
-                            &item,
-                            recipe,
-                            1,
-                            None,
-                            temporary_tokens::TokenCleanup::None,
-                        );
+                        if matches!(instruction, Instruction::CreateTargetCopyWithTrigger { .. }) {
+                            self.stage_copy_creation(item.controller, recipe, 1);
+                        } else {
+                            self.stage_tapped_attacking_copy(
+                                &item,
+                                recipe,
+                                1,
+                                None,
+                                temporary_tokens::TokenCleanup::None,
+                            );
+                        }
                     }
                 }
                 Instruction::CreateTargetCopyTappedAttacking
@@ -12920,10 +12928,15 @@ impl Game {
                     self.sacrifice_source_reflexive(&item, ability);
                 }
                 Instruction::ExileAndCopyGraveyardCard | Instruction::ExileAndCopyNightmare => {
-                    self.exile_and_copy_graveyard_card(
-                        &item,
-                        instruction == Instruction::ExileAndCopyNightmare,
-                    );
+                    let exceptions = if instruction == Instruction::ExileAndCopyNightmare {
+                        CopyExceptions::NIGHTMARE
+                    } else {
+                        CopyExceptions::NONE
+                    };
+                    self.exile_and_copy_graveyard_card(&item, exceptions, false);
+                }
+                Instruction::ExileAndCopyGraveyardCardRememberEntrants(exceptions) => {
+                    self.exile_and_copy_graveyard_card(&item, *exceptions, true);
                 }
                 Instruction::ExileGraveyardTargetsCopyUntilOwnEndStep => {
                     self.exile_graveyard_targets_copy_until_own_end_step(&item);

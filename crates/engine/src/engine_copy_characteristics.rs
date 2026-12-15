@@ -300,7 +300,15 @@ impl Game {
                 .extend(moves.iter().map(|m| m.before.reference));
         }
     }
-    pub(super) fn exile_and_copy_graveyard_card(&mut self, item: &SpellView, nightmare: bool) {
+    pub(super) fn exile_and_copy_graveyard_card(
+        &mut self,
+        item: &SpellView,
+        exceptions: CopyExceptions,
+        remember_entrants: bool,
+    ) {
+        if remember_entrants {
+            self.state.resolving.as_mut().unwrap().remembered_objects = None;
+        }
         let Some(id) = item.targets.iter().find_map(|b| match b.target {
             Target::Card(id) => Some(id),
             _ => None,
@@ -309,13 +317,18 @@ impl Game {
         };
         // Capture printed graveyard values before the attempted move. Failure or
         // replacement of that move does not cancel the following copy instruction.
-        let mut recipe = CopyRecipe::new(self.state.objects[id as usize].card);
+        let recipe =
+            CopyRecipe::new(self.state.objects[id as usize].card).with_exceptions(exceptions);
         self.move_object(id, Zone::Exile);
-        if nightmare {
-            recipe.exceptions = CopyExceptions::NIGHTMARE;
+        if exceptions.nightmare {
             self.state.nightmare_cull = Some(Default::default());
         }
-        self.stage_copy_creation(item.controller, recipe, 1);
+        let completion = if remember_entrants {
+            replacements::TokenCompletion::RememberEntrants
+        } else {
+            replacements::TokenCompletion::None
+        };
+        self.stage_copy_creation_inner(item.controller, recipe, 1, completion);
     }
     pub(super) fn exile_and_copy_creature_as(
         &mut self,

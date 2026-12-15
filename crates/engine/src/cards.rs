@@ -4916,6 +4916,11 @@ pub enum Instruction {
     CreateAttackingSourceCopyWithCounters(CounterKind),
     /// Create a tapped, attacking token copy and independently choose its defender.
     CreateTargetCopyTappedAttacking,
+    /// Add one copiable triggered ability to the target's recipe before token entry.
+    CreateTargetCopyWithTrigger {
+        ability: u16,
+        nonlegendary: bool,
+    },
     /// Give each attacking copy the indicated immutable trigger as part of its copiable values.
     CreateTargetCopyTappedAttackingWithTrigger {
         ability: u16,
@@ -5485,6 +5490,8 @@ pub enum Instruction {
     },
     /// Exile the graveyard target and make an ordinary token copy from its printed face.
     ExileAndCopyGraveyardCard,
+    /// Add copiable exceptions to the graveyard card and remember all resulting tokens.
+    ExileAndCopyGraveyardCardRememberEntrants(&'static CopyExceptions),
     ExileAndCopyNightmare,
     /// Exile surviving graveyard targets, then copy the actual exiled creatures
     /// in one event and sacrifice that token group at the controller's next end step.
