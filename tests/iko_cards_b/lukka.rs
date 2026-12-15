@@ -160,17 +160,28 @@ fn lukka_samples_the_merged_top_cards_mana_value_before_exiling_all_components()
     let equal = put(&mut g, p, "Porcuparrot", Zone::Library);
     activate(&mut g, walker, 1, &[Target::Card(host)]);
     passes(&mut g);
-    for id in [host, component] {
-        assert_eq!(g.object_view(id).zone, Zone::Exile);
+    let order = g.observe(p).merge_ordering_choice.unwrap();
+    assert_eq!(order.destination, Zone::Exile);
+    assert_eq!(order.components.len(), 2);
+    assert!(g.observe(p.other()).merge_ordering_choice.is_none());
+    for first in order.components {
+        let mut branch = g.clone();
+        apply_raw_and_index(&mut branch, Action::ChooseMergeOrder { first });
+        for id in [host, component] {
+            assert_eq!(branch.object_view(id).zone, Zone::Exile);
+        }
+        assert_eq!(
+            branch.observe(p).library_selection.unwrap().remaining.len(),
+            3
+        );
+        for card in [equal, too_small] {
+            reject(&mut branch, Action::SelectLibrary { card });
+        }
+        act(&mut branch, Action::SelectLibrary { card: selected });
+        act(&mut branch, Action::FinishLibrarySelection);
+        settle(&mut branch);
+        assert_eq!(branch.object_view(selected).zone, Zone::Battlefield);
     }
-    assert_eq!(g.observe(p).library_selection.unwrap().remaining.len(), 3);
-    for card in [equal, too_small] {
-        reject(&mut g, Action::SelectLibrary { card });
-    }
-    act(&mut g, Action::SelectLibrary { card: selected });
-    act(&mut g, Action::FinishLibrarySelection);
-    settle(&mut g);
-    assert_eq!(g.object_view(selected).zone, Zone::Battlefield);
 }
 
 #[test]
