@@ -770,3 +770,53 @@ fn face_down_source_that_cannot_turn_up_offers_every_exiled_component_in_either_
     assert_eq!(g.object_view(host).zone, Zone::Exile);
     assert_eq!(g.object_view(part).zone, Zone::Exile);
 }
+
+const TRANSFORM_ATTACHED: CardRules = CardRules {
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfDies,
+        targets: one(object(TargetZone::Battlefield, 1 | 64, 1)),
+        program: &[Instruction::ReturnDepartedSourceTransformedAttachedToTargetPermanent],
+    }],
+    ..MERGE
+};
+
+#[test]
+fn an_attached_return_checks_the_back_face_and_attachment_legality_for_each_card() {
+    let front = Card::from_name("Vengeful Strangler").unwrap();
+    let back = Card::from_name("Bear Cub").unwrap();
+    let rules =
+        fixture_rules::activate(&[(front, &TRANSFORM_ATTACHED), (Card::GrizzlyBears, &MERGE)]);
+    // CR 712.11b keeps the sorcery in the graveyard. CR 303.4h allows
+    // the ordinary creature back face to enter without an attachment.
+    rules.pair_faces(Card::HillGiant, Card::Divination);
+    rules.pair_faces(Card::GrizzlyBears, back);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let host = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let aura = add_component(&mut g, p, host, front, false);
+    let creature = add_component(&mut g, p, host, Card::GrizzlyBears, false);
+    let target = put(&mut g, p.other(), "Savannah Lions", Zone::Battlefield);
+    let kill = put(&mut g, p, "Murder", Zone::Hand);
+    cast(&mut g, kill, Some(Target::Card(host)));
+    resolve(&mut g);
+    order_components(&mut g, p, Zone::Graveyard, &[host, creature, aura]);
+    aim(&mut g, Target::Card(target));
+    let mut stale = g.clone();
+    stale.move_object(target, Zone::Exile);
+    stale.move_object(target, Zone::Battlefield);
+    settle(&mut stale);
+    for id in [host, creature, aura] {
+        assert_eq!(stale.object_view(id).zone, Zone::Graveyard);
+    }
+    resolve(&mut g);
+    finish_entrants(&mut g);
+    assert_eq!(g.object_view(host).zone, Zone::Graveyard);
+    assert_eq!(
+        g.object_view(aura).card,
+        Card::from_name("Strangling Grasp").unwrap()
+    );
+    assert_eq!(g.object_view(aura).attached_to, Some(g.object_ref(target)));
+    assert_eq!(g.object_view(creature).zone, Zone::Battlefield);
+    assert_eq!(g.object_view(creature).card, back);
+    assert!(g.object_view(creature).attached_to.is_none());
+}
