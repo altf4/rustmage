@@ -437,6 +437,100 @@ fn private_library_order_is_not_the_order_of_the_preexisting_permanent() {
     );
 }
 
+fn projected_sacrifice(g: &Game, p: Player, sacrifice: CardId, examine: CardId) -> ObjectView {
+    use rustmage_core::engine::characteristic_query::CharacteristicQuery;
+    let goal = funding::FundingGoal {
+        actor: p,
+        required: [0; 6],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    let world = funding::FundingState::from_game(g, &goal);
+    let mut result = None;
+    assert!(
+        world.cost_departures(&[g.object_ref(sacrifice)], Zone::Graveyard, &mut |next| {
+            result = Some(CharacteristicQuery::in_world(next).object_view(examine));
+            true
+        })
+    );
+    result.unwrap()
+}
+
+#[test]
+fn leaving_token_component_recovers_its_creation_exceptions_before_it_ceases_to_exist() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND)]);
+    let p = Player::P0;
+    for top in [false, true] {
+        let (mut g, host, spell) = seed(p);
+        let original = CopyRecipe::new(g.state.objects[host as usize].card).with_creature_form(
+            "Cat",
+            0,
+            (3, 3),
+        );
+        g.state.objects[host as usize].copy_kind = CopyKind::Token;
+        g.set_copy_recipe(g.object_ref(host), original);
+        merge(&mut g, spell, host, top);
+        let before = g.snapshot();
+        let predicted = projected_sacrifice(&g, p, host, host);
+        assert_eq!(before, g.snapshot());
+        g.move_object(host, Zone::Graveyard);
+        let actual = g.object_view(host);
+        assert_eq!(predicted.reference, actual.reference);
+        for departed in [actual, predicted] {
+            assert_eq!(departed.zone, Zone::Graveyard);
+            assert!(departed.is_token());
+            assert_eq!(departed.copy_recipe, Some(original));
+            assert!(departed.has_subtype("Cat"));
+            assert_eq!((departed.power, departed.toughness), (3, 3));
+        }
+        let physical = g.object_view(spell);
+        assert_eq!(physical.zone, Zone::Graveyard);
+        assert!(!physical.is_token());
+        assert_eq!(physical.copy_recipe, None);
+    }
+}
+
+#[test]
+fn ending_a_linked_copy_uses_the_current_top_component_for_token_status_in_both_worlds() {
+    use rustmage_core::engine::temporary_copy::CopyDeadline;
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND)]);
+    let p = Player::P1;
+    for top in [false, true] {
+        let (mut g, host, spell) = seed(p);
+        let source = put(&mut g, p, "Forest", Zone::Battlefield);
+        let original = CopyRecipe::new(g.state.objects[host as usize].card).with_creature_form(
+            "Cat",
+            0,
+            (2, 4),
+        );
+        g.state.objects[host as usize].copy_kind = CopyKind::Token;
+        g.set_copy_recipe(g.object_ref(host), original);
+        g.apply_temporary_copy(
+            g.object_ref(host),
+            CopyRecipe::new(Card::HillGiant),
+            CopyDeadline::WhileSource {
+                source: g.object_ref(source),
+            },
+        );
+        merge(&mut g, spell, host, top);
+        let before = g.snapshot();
+        let predicted = projected_sacrifice(&g, p, source, host);
+        assert_eq!(before, g.snapshot());
+        g.move_object(source, Zone::Graveyard);
+        g.prune_source_bound_copies();
+        let live = g.object_view(host);
+        assert_eq!(predicted.reference, live.reference);
+        assert_eq!(predicted.copy_recipe, live.copy_recipe);
+        for view in [live, predicted] {
+            assert_eq!(view.zone, Zone::Battlefield);
+            assert_eq!(view.is_token(), !top);
+            assert_eq!(view.has_subtype("Cat"), !top);
+            assert!(!view.has_subtype("Giant"));
+        }
+    }
+}
+
 #[test]
 fn blink_separates_every_component_and_does_not_return_a_token() {
     let _rules =
@@ -880,6 +974,10 @@ fn double_faced_component_turns_but_the_merged_permanent_and_its_copy_are_single
             }
         );
         assert!(merged.face.is_none());
+        // A departing or phased-out creature is copied from this view.
+        // The underlying component still needs both faces for transforming.
+        assert_eq!(merged.copy_recipe, Some(g.copiable_recipe(target)));
+        assert!(g.can_transform_permanent(target));
         assert_eq!(
             view.merged_permanents[0]
                 .components
@@ -904,6 +1002,45 @@ fn double_faced_component_turns_but_the_merged_permanent_and_its_copy_are_single
         assert!(g.keywords(host).contains(Keywords::VIGILANCE));
         assert!(g.keywords(token).contains(Keywords::LIFELINK));
     }
+}
+
+#[test]
+fn combat_copy_uses_the_single_face_of_a_departed_merged_dealer() {
+    let front = Card::from_name("Bear Cub").unwrap();
+    let rules = fixture_rules::activate(&[(front, &HOST), (Card::GrizzlyBears, &GROUND)]);
+    rules.pair_faces(front, Card::HillGiant);
+    let p = Player::P0;
+    let (mut g, host, spell) = seed(p);
+    put(&mut g, p, "Impostor Syndrome", Zone::Battlefield);
+    merge(&mut g, spell, host, false);
+    g.apply_damage_batch(&[DamageEvent {
+        source: g.damage_source(host),
+        target: Target::Player(p.other()),
+        combat: true,
+        amount: 1,
+        preventable: true,
+    }]);
+    g.advance_replacements(false);
+    g.prepare_triggers();
+    assert_eq!(g.state.stack.len(), 1);
+    g.transform_permanent(g.object_ref(host));
+    assert_eq!(g.object_view(host).card, Card::HillGiant);
+    let removal = put(&mut g, p, "Murder", Zone::Hand);
+    cast(&mut g, removal, Some(Target::Card(host)));
+    passes(&mut g);
+    order_departure(&mut g, p, Zone::Graveyard, &[host, spell]);
+    settle(&mut g);
+    assert_eq!(g.object_view(host).zone, Zone::Graveyard);
+    let token = g
+        .observe(p)
+        .objects
+        .into_iter()
+        .find(|v| v.zone == Zone::Battlefield && v.is_token())
+        .unwrap();
+    assert_eq!(token.card, Card::HillGiant);
+    assert!(token.face.is_none());
+    assert!(!g.can_transform_permanent(token.reference));
+    assert_eq!(g.mutation_count(token.reference), 0);
 }
 
 #[test]

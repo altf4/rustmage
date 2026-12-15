@@ -334,6 +334,26 @@ fn damage_copy_uses_latest_copiable_values_of_the_dealer_even_after_departure() 
     recipe.definition = Card::from_name("Savannah Lions").unwrap();
     game.set_copy_recipe(exact, recipe);
     let still_live = game.clone();
+    // A planner considering a sacrifice must see the same new card as
+    // the committed move. The earlier copy only belongs to the old object.
+    let mut predicted = None;
+    let world = funding::FundingState::from_game(
+        &game,
+        &funding::FundingGoal {
+            actor: player,
+            required: [0; 6],
+            generic: 0,
+            reserve: None,
+            source: None,
+        },
+    );
+    assert!(
+        world.cost_departures(&[exact], Zone::Graveyard, &mut |next| {
+            predicted =
+                Some(characteristic_query::CharacteristicQuery::in_world(next).object_view(dealer));
+            true
+        })
+    );
     game.move_object(dealer, Zone::Graveyard);
     let grave = game.object_view(dealer);
     assert_ne!(grave.reference, exact);
@@ -341,6 +361,15 @@ fn damage_copy_uses_latest_copiable_values_of_the_dealer_even_after_departure() 
     assert!(!grave.is_legendary());
     assert!(game.copy_recipe(grave.reference).is_none());
     assert_eq!(still_live.copy_recipe(exact), Some(recipe));
+    let predicted = predicted.unwrap();
+    assert_eq!(predicted.reference, grave.reference);
+    assert_eq!(predicted.name, grave.name);
+    assert_eq!(predicted.copy_recipe, grave.copy_recipe);
+    assert_eq!(predicted.is_legendary(), grave.is_legendary());
+    assert_eq!(
+        (predicted.power, predicted.toughness),
+        (grave.power, grave.toughness)
+    );
     game.move_object(dealer, Zone::Battlefield);
     game.move_object(observer, Zone::Graveyard);
     settle(&mut game);
