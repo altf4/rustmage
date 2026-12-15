@@ -24,30 +24,28 @@ fn vivien_shows_only_her_controller_the_top_and_permits_ordinary_and_mutating_cr
         g.object_ref(spell)
     );
     assert!(g.observe(p.other()).known_library_top[p.index()].is_none());
-    assert!(
-        !g.legal_actions()
-            .iter()
-            .any(|a| matches!(a,Action::AnnounceLibraryTop{object,..} if object.card==spell))
-    );
+    reject(&mut g, Action::AnnounceCast { card: spell });
     let part = put(&mut g, p, "Glowstone Recluse", Zone::Library);
     let mut gone = g.clone();
     gone.move_object(vivien, Zone::Exile);
     assert!(!gone.legal_actions().iter().any(|a| matches!(a,
         Action::AnnounceMutate{card,..}if *card==part)));
     let mut ordinary = g.clone();
-    choose(
-        &mut ordinary,
-        |a| matches!(a,Action::AnnounceLibraryTop{object,face:CastFace::Normal,..}if object.card==part),
+    cast(&mut ordinary, part, None);
+    assert_eq!(
+        ordinary.state.stack.last().unwrap().cast.unwrap().origin,
+        Zone::Library
     );
-    pay(&mut ordinary);
     settle(&mut ordinary);
     assert_eq!(stats(&ordinary, part), (2, 3));
-    choose(
-        &mut g,
-        |a| matches!(a,Action::AnnounceMutate{card,origin:PaidCastOrigin::LibraryTop{..},..}if *card==part),
-    );
+    let action = mutate_action(&g, part, 3, [0, 0, 0, 0, 1, 0]);
+    act(&mut g, action);
     aim(&mut g, Target::Card(host));
     pay(&mut g);
+    assert_eq!(
+        g.state.stack.last().unwrap().cast.unwrap().origin,
+        Zone::Library
+    );
     resolve(&mut g);
     branch(&mut g, Action::ChooseMutationPlacement { on_top: true });
     settle(&mut g);

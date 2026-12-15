@@ -172,3 +172,6 @@ mod costs;
 
 #[path = "iko_cards_c/walkers.rs"]
 mod walkers;
+
+#[path = "iko_cards_c/attacks.rs"]
+mod attacks;
