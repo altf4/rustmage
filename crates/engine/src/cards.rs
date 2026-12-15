@@ -1388,6 +1388,8 @@ pub enum ManaRestriction {
     SpellManaValueAtLeast(u64),
     /// Only spells whose selected face has the specified number of colors.
     SpellColorCount(ColorCount),
+    /// Colored spell whose selected face has no X symbol in its mana cost.
+    ColoredSpellWithoutX,
     /// Cast a spell of this mana value or a spell with X in its actual mana cost.
     SpellManaValueAtLeastOrX(u64),
     /// A creature spell with this mana value or X in its selected face's mana cost.
@@ -14694,6 +14696,7 @@ impl Card {
                             | F::ControlledLandColorlessTapManaBonus
                             | F::ControlledPermanentColorlessTapManaBonus
                             | F::ControlledArtifactTokenTapManaBonus
+                            | F::ControlledNonlandTapManaBonus
                             | F::AttachmentManaBonus(_)
                             | F::BasicLandTapManaBonus(_)
                     )

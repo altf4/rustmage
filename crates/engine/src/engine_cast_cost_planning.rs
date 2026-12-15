@@ -685,6 +685,7 @@ impl FundingState<'_> {
                                 | ControlledCreatureTapManaBonus(_)
                                 | ControlledLandColorlessTapManaBonus
                                 | ControlledPermanentColorlessTapManaBonus
+                                | ControlledNonlandTapManaBonus
                                 | ControlledArtifactTokenTapManaBonus => false,
                                 // This replacement changes only damage amounts;
                                 // pure tap/AddMana payments never deal damage.

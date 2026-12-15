@@ -61,6 +61,7 @@ pub enum ManaRestrictionView {
     TurnFaceUp,
     FaceDownSpellOrTurnCreatureFaceUp,
     SpellColorCount(ColorCount),
+    ColoredSpellWithoutX,
     SpellKinds(u16),
     ChosenTypeOrLegendaryCreatureSpell(Option<CreatureType>),
 }
@@ -224,6 +225,7 @@ impl Quality {
     ) -> Self {
         Self {
             restriction: match quality.restriction {
+                ManaRestriction::ColoredSpellWithoutX => ManaRestrictionView::ColoredSpellWithoutX,
                 ManaRestriction::SpellColorCount(count) => {
                     ManaRestrictionView::SpellColorCount(count)
                 }
@@ -390,6 +392,10 @@ impl Quality {
             return false;
         }
         match self.restriction {
+            ManaRestrictionView::ColoredSpellWithoutX => {
+                matches!(purpose, Purpose::Spell(facts)
+                    if facts.card.colors() != 0 && facts.card.x_symbols() == 0)
+            }
             ManaRestrictionView::SpellColorCount(count) => {
                 matches!(purpose, Purpose::Spell(facts) if count.matches(facts.card.colors()))
             }

@@ -221,6 +221,8 @@ pub enum StaticAbilityFragment {
     ControlledPermanentColorlessTapManaBonus,
     /// Add one mana of a type actually produced by a controlled artifact token tapped for mana.
     ControlledArtifactTokenTapManaBonus,
+    /// Add one mana of a type actually produced by a nonland tapped for mana.
+    ControlledNonlandTapManaBonus,
     AttachedChosenColor,
     AttachmentManaBonus(ManaProduction),
     BasicLandTapManaBonus(u16),

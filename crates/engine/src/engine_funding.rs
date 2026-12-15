@@ -1684,6 +1684,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                                         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
+                                        | StaticAbilityFragment::ControlledNonlandTapManaBonus
                                         | StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
                                         | StaticAbilityFragment::ControlledLandsAllBasicTypes
                                         | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
@@ -4443,7 +4444,7 @@ impl<'g> FundingState<'g> {
                             *total = total.saturating_add(u128::from(amount));
                         }
                     }
-                    ControlledArtifactTokenTapManaBonus
+                    ControlledArtifactTokenTapManaBonus | ControlledNonlandTapManaBonus
                         if !fixed_control || self.object(id).controller == self.actor =>
                     {
                         for total in &mut bonus {
