@@ -307,15 +307,18 @@ class ValidatorTests(unittest.TestCase):
                 log.write_text('Compiling rustmage\n' + '\n'.join(map(json.dumps, messages * 2)))
 
         self.on_command = emit_receipts
-        for platform, case_seconds, suite_seconds, m21_seconds in [
-            ('linux', '180', '2250', '480'), ('darwin', '180', '2250', '480'),
-            ('win32', '240', '3000', '660'),
+        for platform, case_seconds, suite_seconds, m21_seconds, lint_seconds in [
+            ('linux', '180', '2250', '480', 600), ('darwin', '180', '2250', '480', 780),
+            ('win32', '240', '3000', '660', 1500),
         ]:
             with self.subTest(platform=platform), patch.object(validate.sys, 'platform', platform):
                 retire = ['--retire-native-binaries'] if platform == 'darwin' else []
                 first_command = len(self.command_timeouts)
                 status, path, report, commands = self.invoke('--test-artifacts', '--python', 'smoke', *retire)
                 self.assertEqual(status, 0)
+                lint_index = next(i for i, (command, _) in enumerate(commands)
+                                  if command[:2] == ['cargo', 'clippy'])
+                self.assertEqual(self.command_timeouts[first_command + lint_index], lint_seconds)
                 native_command = next(command for command, _ in commands if 'scripts/run_native_tests.py' in command)
                 self.assertEqual(native_command[native_command.index('--suite-timeout') + 1], suite_seconds)
                 self.assertEqual(native_command[native_command.index('--test-timeout') + 1], case_seconds)

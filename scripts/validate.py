@@ -189,6 +189,12 @@ def main(argv=None):
     elif sys.platform == 'darwin' or args.test_artifacts:
         native_suite_timeout = 2250
         m21_case_timeout = 480
+    clippy_timeout = 1500 if windows else 600
+    if sys.platform == 'darwin' and args.test_artifacts:
+        # Cold macOS run 49467792514 reached 600s while linting the root
+        # crate. This profile reuses the test binaries instead of building
+        # release artifacts, so its existing parent deadline has room.
+        clippy_timeout = 780
     commands = [
         ('source pins', [sys.executable, 'scripts/check_sources.py'], 45),
         # Windows CI run 49219766198 reached 45s in workspace formatting.
@@ -198,7 +204,7 @@ def main(argv=None):
         # Cold native toolchains on hosted Windows/macOS need time to populate
         # the per-set cache; compilation budgets are separate from game limits.
         ('clippy', ['cargo', 'clippy', '--workspace', '--all-targets', '--', '-D', 'warnings'],
-         1500 if windows else 600),
+         clippy_timeout),
         ('native assurance', [sys.executable, 'scripts/run_native_tests.py',
                               '--target-dir', str(target), '--report', str(report_dir/'native.json'),
                               '--test-timeout', str(native_case_timeout),
