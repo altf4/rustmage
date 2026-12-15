@@ -216,6 +216,9 @@ class ValidatorTests(unittest.TestCase):
                 status, _, report, commands = self.invoke('--release', '--python', 'smoke')
                 timeouts = self.command_timeouts[first_command:]
                 self.assertEqual(status, 0)
+                format_index = next(i for i, (command, _) in enumerate(commands)
+                                    if 'scripts/format_workspace.py' in command)
+                self.assertEqual(timeouts[format_index], 90 if platform == 'win32' else 45)
                 index = next(i for i, (command, _) in enumerate(commands)
                              if 'scripts/run_native_tests.py' in command)
                 command = commands[index][0]
@@ -316,6 +319,10 @@ class ValidatorTests(unittest.TestCase):
                 first_command = len(self.command_timeouts)
                 status, path, report, commands = self.invoke('--test-artifacts', '--python', 'smoke', *retire)
                 self.assertEqual(status, 0)
+                format_index = next(i for i, (command, _) in enumerate(commands)
+                                    if 'scripts/format_workspace.py' in command)
+                self.assertEqual(self.command_timeouts[first_command + format_index],
+                                 45 if platform == 'linux' else 90)
                 lint_index = next(i for i, (command, _) in enumerate(commands)
                                   if command[:2] == ['cargo', 'clippy'])
                 self.assertEqual(self.command_timeouts[first_command + lint_index], lint_seconds)

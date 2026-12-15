@@ -189,16 +189,18 @@ def main(argv=None):
     elif sys.platform == 'darwin' or args.test_artifacts:
         native_suite_timeout = 2250
         m21_case_timeout = 480
+    macos_test_artifacts = sys.platform == 'darwin' and args.test_artifacts
     clippy_timeout = 1500 if windows else 600
-    if sys.platform == 'darwin' and args.test_artifacts:
+    if macos_test_artifacts:
         # Cold macOS run 49467792514 reached 600s while linting the root
         # crate. This profile reuses the test binaries instead of building
         # release artifacts, so its existing parent deadline has room.
         clippy_timeout = 780
     commands = [
         ('source pins', [sys.executable, 'scripts/check_sources.py'], 45),
-        # Windows CI run 49219766198 reached 45s in workspace formatting.
-        ('format', [sys.executable, 'scripts/format_workspace.py', '--check'], 90 if windows else 45),
+        # Windows run 49219766198 and macOS run 49478683964 reached 45s here.
+        ('format', [sys.executable, 'scripts/format_workspace.py', '--check'],
+         90 if windows or macos_test_artifacts else 45),
         ('card format', [sys.executable, 'scripts/format_cards.py', '--check'], 90),
         ('script contracts', [sys.executable, 'scripts/test_assurance_runner.py'], 60),
         # Cold native toolchains on hosted Windows/macOS need time to populate
