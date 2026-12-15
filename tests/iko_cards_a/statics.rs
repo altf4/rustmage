@@ -42,7 +42,9 @@ fn magistrate_follows_control_and_only_restricts_casting_from_outside_hand() {
     settle(&mut g);
     assert!(g.on_battlefield(creature));
     let cycling = hand(&mut g, p, "Drannith Healer");
-    cycle(&mut g, cycling, [0, 0, 0, 0, 0, 1]);
+    act(&mut g, activate(cycling));
+    pay(&mut g);
+    assert_eq!(g.object_view(cycling).zone, Zone::Graveyard);
     settle(&mut g);
     assert_eq!(g.object_view(top).zone, Zone::Hand);
     act(
@@ -287,7 +289,7 @@ fn venturer_protects_the_chosen_parity_including_tokens_and_x_on_the_stack() {
     let mut g = scenario(p);
     let id = hand(&mut g, p, "Lavabrink Venturer");
     let even = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
-    let odd = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    let odd = put(&mut g, p.other(), "Serra Angel", Zone::Battlefield);
     let token =
         g.create_token_batch_capture(p.other(), Card::DrakeToken, 1, false, None, true)[0].card;
     cast(&mut g, id, None);
