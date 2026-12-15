@@ -64,3 +64,6 @@ mod noncreature;
 
 #[path = "iko_cards_b/lukka.rs"]
 mod lukka;
+
+#[path = "iko_cards_b/vadrok.rs"]
+mod vadrok;
