@@ -4,7 +4,7 @@
   "oracle_id": "3656338d-ca08-465b-b09a-d8d8d1196eec",
   "facts_sha256": "58fd0f6f8c1db8f2efc2753f8c26e82ff354844f7d40f7c1bec8ee891d74a6c0",
   "physical_metadata_sha256": "b8e83cfb2cd1b1d1efbaba137cbebbb4047904f2e5b1d3a91d56eb793aab7e1c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlazingVolley.java",
   "java_sha256": "e7368b9f6819fa8a75bfbf6799a19beaf631baf187f5030a81a38d62ae22c5d3",

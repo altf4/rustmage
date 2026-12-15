@@ -4,7 +4,7 @@
   "oracle_id": "b5306bf4-0cba-48dd-8af8-7c7821db7e02",
   "facts_sha256": "7ea70714a4509f260e7bc8740b7a14bd204d4f549022f40e4ce07c048607f34e",
   "physical_metadata_sha256": "0413870292e0e8dc3bb209269ec19c15525203aad4634e8b7ef017d3a728c284",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/Pyroceratops.java",
   "java_sha256": "238899d26d8e6571bfb70c85f68d00f19fe7bf80afb3d7663ef21dbec975e1c2",

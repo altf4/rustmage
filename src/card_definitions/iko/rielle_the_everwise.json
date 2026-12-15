@@ -4,7 +4,7 @@
   "oracle_id": "6f981e70-5828-49ac-8a72-cf1cc09be991",
   "facts_sha256": "87427c8f5d2e24315bfb35cb3302f051898a2cd322478b0cadea52cffb5a8dd4",
   "physical_metadata_sha256": "408bf608ef6b8bc2a5ede8c26dc4fcc8d5cf0ffa99e2620c0541994e2adfb001",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RielleTheEverwise.java",
   "java_sha256": "896b7750233a7c17768187128f9f0eaf679e2fb76301927c4217f3693b100ad8",

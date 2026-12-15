@@ -4,7 +4,7 @@
   "oracle_id": "a3b226b9-f149-4578-882b-77447608380a",
   "facts_sha256": "ce1005d03fc15237091ea2b488371d73a4ffd78b91afb33d3ad86710b3c6b5ec",
   "physical_metadata_sha256": "9ec9ba351c158274645dea71aed80dc44fc2ef0a0d90fb210f017747fc8e917e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpelleaterWolverine.java",
   "java_sha256": "5e0e69f010f01eaf54aaf5491d766cfa4dfb2056fff5dc716ebb3b4a5452ae61",

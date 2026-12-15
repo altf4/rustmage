@@ -4,7 +4,7 @@
   "oracle_id": "0f3c3e5f-6af3-4af2-8703-4ccc8ed8f675",
   "facts_sha256": "418f86447a0131eaae76c4f416d4c2fb183524b84fc27b73a49d4bf110e2d090",
   "physical_metadata_sha256": "932f33e45330090aee375b3ffc6ff6b6b269571d55348098a8b6415fff18c139",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CatharticReunion.java",
   "java_sha256": "513a16c4bfa9415bd395e632952186423f0c86829627dd181bd56da132400477",

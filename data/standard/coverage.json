@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "408eb207ec2fee03ead471731b3f5c5a9aeb693d15426eba7476145e27cf2137",
+  "catalogue_version": "2cb509025faea24e2f0e1a16d1ac91ed159ac404694f4a9b1ff719376f580c06",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9078,
+  "implemented_total": 9093,
   "token_definitions": 354,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -72138,40 +72138,40 @@
     {
       "name": "Blazing Volley",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/blazing_volley.rs",
       "set": "iko"
     },
     {
       "name": "Blisterspit Gremlin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/blisterspit_gremlin.rs",
       "set": "iko"
     },
     {
       "name": "Blitz of the Thunder-Raptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/blitz_of_the_thunder_raptor.rs",
       "set": "iko"
     },
     {
       "name": "Cathartic Reunion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/cathartic_reunion.rs",
       "set": "iko"
     },
     {
       "name": "Clash of Titans",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/clash_of_titans.rs",
       "set": "iko"
     },
@@ -72210,16 +72210,16 @@
     {
       "name": "Fire Prophecy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/fire_prophecy.rs",
       "set": "iko"
     },
     {
       "name": "Flame Spill",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/flame_spill.rs",
       "set": "iko"
     },
@@ -72322,8 +72322,8 @@
     {
       "name": "Pyroceratops",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/pyroceratops.rs",
       "set": "iko"
     },
@@ -72370,16 +72370,16 @@
     {
       "name": "Spelleater Wolverine",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/spelleater_wolverine.rs",
       "set": "iko"
     },
     {
       "name": "Tentative Connection",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/tentative_connection.rs",
       "set": "iko"
     },
@@ -72882,8 +72882,8 @@
     {
       "name": "Rielle, the Everwise",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/rielle_the_everwise.rs",
       "set": "iko"
     },
@@ -72922,8 +72922,8 @@
     {
       "name": "Slitherwisp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/slitherwisp.rs",
       "set": "iko"
     },
@@ -72938,16 +72938,16 @@
     {
       "name": "Song of Creation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/song_of_creation.rs",
       "set": "iko"
     },
     {
       "name": "Sprite Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/sprite_dragon.rs",
       "set": "iko"
     },
@@ -72978,8 +72978,8 @@
     {
       "name": "Whirlwind of Thought",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/whirlwind_of_thought.rs",
       "set": "iko"
     },

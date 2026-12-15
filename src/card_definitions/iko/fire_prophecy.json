@@ -4,7 +4,7 @@
   "oracle_id": "b5e51171-2e36-4b09-b43d-e5d437a19305",
   "facts_sha256": "0200c362bf99c36e48605fe6f116644cda7dc16e000069f1b0359e0c3cc9a464",
   "physical_metadata_sha256": "ab1b66569d5bdae19daee38bfe3b8daae3688cf547e4a0c96ea7e1c3be4bdbc9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FireProphecy.java",
   "java_sha256": "c58de2948787397ab655434ccb3cdc22c5c1633cd005f02b4598097fd0121a00",

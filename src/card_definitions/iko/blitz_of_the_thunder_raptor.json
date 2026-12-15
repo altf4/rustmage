@@ -4,7 +4,7 @@
   "oracle_id": "d2db3f9c-26fe-487b-bbb7-8bc6f33456f1",
   "facts_sha256": "bff6c23047fe0a65bf9b35d114aa9b62467f9c0a53fa47c20e040f7bb3edf682",
   "physical_metadata_sha256": "ea442fdb21652dd94242cea63cb5302e8e9b846a7f2c13f166bc899c899388c7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlitzOfTheThunderRaptor.java",
   "java_sha256": "afecf74ec30406190bb96ac154eb732495244b5e8e84b1ae5bfc369eca0d017a",

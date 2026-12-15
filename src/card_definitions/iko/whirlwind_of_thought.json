@@ -4,7 +4,7 @@
   "oracle_id": "6467cbb7-1e4e-482d-a20f-6cb9fc0f1ad1",
   "facts_sha256": "18bdc1bb10ef750533a75aad16d8e647156b2ee24ce93aa893735b071bf9b44d",
   "physical_metadata_sha256": "5582036d7f92f24dfa375d866e544b9a33a560c745fd648bb8fe45f977d232f0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WhirlwindOfThought.java",
   "java_sha256": "a6ef0afda431a030d4ecd4524f4f808ababa5e763f438f25ccd297e11352c671",

@@ -4,7 +4,7 @@
   "oracle_id": "de6ebf55-f1df-4c3c-bba5-8655b7daf488",
   "facts_sha256": "fdc6dc99cc637f76efc164de5974e88548624370486300a4a08defebe1557a0c",
   "physical_metadata_sha256": "20686e168796f1fa2c520b5a02e361caa9d65a79b731a4abc0adb010fcc570f7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlameSpill.java",
   "java_sha256": "8308d53e1fdfe2b532e21eb3204d084367e05b45bdc98c8e4005131513fa52d3",

@@ -4,7 +4,7 @@
   "oracle_id": "cd8a90a7-5502-405f-a49e-ad4252872595",
   "facts_sha256": "475d195a0f47199f69dde9d0751d2582f5617daeb5a2fa2f5069af9b6d673fbe",
   "physical_metadata_sha256": "57857c88d6fc89c67c6e0ef39cb3187ced1b8f0a0af0a65dc9ca6b76746d2647",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlisterspitGremlin.java",
   "java_sha256": "50c9a91633db5e6db5a136e7c88c1ed7240bee6a026898eba0cd2078c233526d",

@@ -4,7 +4,7 @@
   "oracle_id": "75b73eb2-dafd-43db-9e96-7e1995d9849f",
   "facts_sha256": "a7d9a804c2bdf5811f89ac7c99dbde232e4f89cf3f1ceee7c9929919af192df6",
   "physical_metadata_sha256": "c363a87a3449a3043ebd3ab7d8ad2154d6c560115433a580afd4ebfc2fcbc87c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SongOfCreation.java",
   "java_sha256": "aa8d8fcdb49217c4e888c446cea6fc9f07e8540122aba31bce173714f8c9bcd5",

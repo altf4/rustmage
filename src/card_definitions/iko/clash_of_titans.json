@@ -4,7 +4,7 @@
   "oracle_id": "198c05ca-fb2d-4f15-a28f-1dad36466a4f",
   "facts_sha256": "46ca66db237d09a20d27b8d9b9fdbccbeb92f236c2c1e97898f1eed0cfcc292d",
   "physical_metadata_sha256": "f0980fea093e08aa69608b621e8d7264b05faa2f4b8b5ac0edf22d50b248705a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClashOfTitans.java",
   "java_sha256": "2d6f44ba475b69e83c9540653f3a52517740edd818bf8b009be0983128a9fda4",

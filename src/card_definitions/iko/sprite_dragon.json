@@ -4,7 +4,7 @@
   "oracle_id": "a9d8ab76-70a4-475e-b87e-4737c090553a",
   "facts_sha256": "6be89a441b090bafc6a5965d9484e1ad183f1add3e71275179f9a31a4a99d15d",
   "physical_metadata_sha256": "ed30269d2c128758749385c37d2c272bcba3747c4f2c67065e621f8babab164a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpriteDragon.java",
   "java_sha256": "aa780cf9857d84b184f037c2d6a7e148d48639a68b614dfbd488467e1ab4a5d1",

@@ -4,7 +4,7 @@
   "oracle_id": "ccc4f21f-cf8c-40bb-a6d6-1f624320c5b2",
   "facts_sha256": "d77b288b5fae94a47efa51a856c4871655a70c6d3ebc064f2aa6aeaa8821565a",
   "physical_metadata_sha256": "4c9a2540642642f444f836fa81d79f7488871bcdc5e03823dccd8f6b074d8065",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/Slitherwisp.java",
   "java_sha256": "9f2402fdc36937d630fd36f31dd74522a5b5318e7017e7133aa82d3421217aeb",
