@@ -21,9 +21,17 @@ fn ram_through_uses_live_keywords_marked_damage_and_the_creature_as_dealer() {
         stale.move_object(id, Zone::Hand);
         stale.move_object(id, Zone::Battlefield);
         settle(&mut stale);
-        for who in [p, q] {
-            assert_eq!(stale.state.players[who.index()].life, 20);
-        }
+        // Only the returning Mammoth's entry trigger changes life.
+        assert_eq!(
+            stale.state.players[p.index()].life,
+            if id == dealer { 24 } else { 20 }
+        );
+        assert_eq!(stale.state.players[q.index()].life, 20);
+        assert!(stale.on_battlefield(target_card));
+        assert_eq!(
+            stale.object_view(target_card).damage,
+            if id == dealer { 1 } else { 0 }
+        );
     }
     let mut plain = g.clone();
     settle(&mut plain);
