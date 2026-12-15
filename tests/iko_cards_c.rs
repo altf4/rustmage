@@ -155,3 +155,11 @@ fn pick(g: &Game, card: CardId) -> Action {
         object: g.object_ref(card),
     }
 }
+
+#[path = "iko_cards_c/spells.rs"]
+mod spells;
+
+fn step(g: &mut Game, step: Step) {
+    g.begin_step(step);
+    g.prepare_triggers();
+}
