@@ -33,25 +33,12 @@ impl Game {
         let Some(source) = item.source else {
             return;
         };
-        let Some(movement) = item.source_move.as_ref().filter(|m| {
-            m.before == source.object
-                && m.origin == Zone::Battlefield
-                && m.destination == Zone::Graveyard
-        }) else {
-            return;
-        };
-        let entries: Vec<_> = movement
-            .objects_after()
-            .filter_map(|r| {
-                let o = &self.state.objects[r.card as usize];
-                if o.is_token() || o.zone != Zone::Graveyard || self.object_ref(r.card) != r {
-                    return None;
-                }
-                let mut entry = self.entry_move(r.card, Zone::Battlefield, false);
-                entry.controller = o.owner;
+        let entries: Vec<_> = self
+            .departed_source_entries(item, Zone::Graveyard, false, None)
+            .map(|mut entry| {
                 entry.effect_counter = Some((CounterKind::PlusOne, 1));
                 entry.blank_with_haste_after = Some(source.object);
-                Some(entry)
+                entry
             })
             .collect();
         if !entries.is_empty() {
