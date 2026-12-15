@@ -150,3 +150,64 @@ fn cycle(g: &mut Game, id: CardId, payment: Mana) {
     assert_eq!(g.object_view(id).zone, Zone::Graveyard);
     assert_eq!(g.state.players[p.index()].mana, [0; 6]);
 }
+
+#[path = "iko_cards_a/mutations.rs"]
+mod mutations;
+
+fn white(generic: u32) -> ManaCost {
+    ManaCost {
+        generic,
+        colored: [1, 0, 0, 0, 0, 0],
+    }
+}
+
+fn blue(generic: u32) -> ManaCost {
+    ManaCost {
+        generic,
+        colored: [0, 1, 0, 0, 0, 0],
+    }
+}
+
+fn mutate_action(card: CardId, cost: ManaCost) -> Action {
+    Action::AnnounceMutate {
+        card,
+        cost,
+        origin: PaidCastOrigin::Ordinary,
+        face: CastFace::Normal,
+        flash_surcharge: false,
+    }
+}
+
+fn announce_mutate(g: &mut Game, card: CardId, host: CardId, cost: ManaCost) {
+    act(g, mutate_action(card, cost));
+    act(g, target(host));
+    complete(g);
+}
+
+fn merge(g: &mut Game, host: CardId, name: &str, cost: ManaCost, on_top: bool) -> CardId {
+    let p = g.actor().unwrap();
+    let id = hand(g, p, name);
+    let mut mana = cost.colored;
+    mana[5] = cost.generic;
+    g.state.players[p.index()].mana = mana;
+    announce_mutate(g, id, host, cost);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6], "{name}");
+    pass_pair(g);
+    act(g, Action::ChooseMutationPlacement { on_top });
+    order_triggers(g);
+    assert_eq!(g.object_view(id).zone, Zone::Outside);
+    id
+}
+
+fn order_departure(g: &mut Game) {
+    for _ in 0..8 {
+        if g.observe(g.actor().unwrap())
+            .merge_ordering_choice
+            .is_none()
+        {
+            return;
+        }
+        choose(g, |a| matches!(a, Action::ChooseMergeOrder { .. }));
+    }
+    panic!("unexpected number of components");
+}
