@@ -515,3 +515,151 @@ fn copied_activated_abilities_have_distinct_slots_and_a_fresh_mutation_count() {
         assert_eq!(g.state.players[0].life, life + amount);
     }
 }
+
+#[test]
+fn projected_costs_split_all_physical_cards_once_and_retain_their_identities() {
+    use rustmage_core::engine::ability_world::CharacteristicWorld;
+    use rustmage_core::engine::funding::{FundingGoal, FundingState};
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND)]);
+    let p = Player::P0;
+    let (mut g, host, first) = seed(p);
+    let second = twice(&mut g, p, host, first);
+    let goal = FundingGoal {
+        actor: p,
+        required: [0; 6],
+        generic: 0,
+        reserve: None,
+        source: None,
+    };
+    let before = g.snapshot();
+    let world = FundingState::from_game(&g, &goal);
+    assert!(
+        !world.cost_departures(&[g.object_ref(first)], Zone::Hand, &mut |_| panic!(
+            "component is not a separate cost object"
+        ))
+    );
+    for destination in [Zone::Hand, Zone::Graveyard, Zone::Exile, Zone::Library] {
+        assert!(
+            world.cost_departures(&[g.object_ref(host)], destination, &mut |next| {
+                let key = next.key(&goal);
+                for id in [host, first, second] {
+                    let projected = next.object(id);
+                    let card = if id == host {
+                        Card::from_name("Bear Cub").unwrap()
+                    } else {
+                        Card::GrizzlyBears
+                    };
+                    assert_eq!(
+                        (projected.zone, projected.card, projected.owner),
+                        (destination, card, p)
+                    );
+                    assert_eq!(
+                        next.reference(id).generation,
+                        g.object_ref(id).generation + 1
+                    );
+                    assert!(next.stored_recipe(id).is_none());
+                    assert!(
+                        key.resources
+                            .iter()
+                            .any(|r| r.identity == Some((id, next.reference(id).generation))
+                                && r.definition == card.index())
+                    );
+                }
+                assert_eq!(
+                    next.creatures_died(),
+                    u64::from(destination == Zone::Graveyard)
+                );
+                true
+            })
+        );
+    }
+    assert_eq!(before, g.snapshot());
+}
+
+#[test]
+fn face_down_top_masks_all_lower_abilities_without_disclosing_the_physical_card() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &MUTATOR)]);
+    let p = Player::P1;
+    let mut root = scenario(p);
+    let host = put(&mut root, p, "Hill Giant", Zone::Library);
+    let entry = root.manifest_entry(root.object_ref(host), p).unwrap();
+    root.stage_entries(vec![entry], None);
+    assert!(!root.advance_entries());
+    root.give_priority();
+    let old = root.object_ref(host);
+    for top in [false, true] {
+        let mut g = root.clone();
+        let card = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+        merge(&mut g, card, host, top);
+        assert_eq!(g.object_ref(host), old);
+        let physical = |viewer: Player| {
+            g.observe(viewer).merged_permanents[0]
+                .components
+                .iter()
+                .find(|part| part.object == old)
+                .unwrap()
+                .card
+        };
+        assert_eq!(physical(p), Some(Card::from_name("Hill Giant").unwrap()));
+        assert_eq!(physical(p.other()), None);
+        assert_eq!(g.is_face_down(old), !top);
+        if top {
+            assert_eq!(g.state.stack.len(), 1);
+            assert_eq!(g.object_view(host).name, "Grizzly Bears");
+            assert!(g.keywords(host).contains(Keywords::FLYING));
+            settle(&mut g);
+        } else {
+            assert!(g.state.stack.is_empty());
+            assert_eq!(stats(&g, host), (2, 2));
+            assert!(!g.keywords(host).contains(Keywords::FLYING));
+            assert!(g.turn_manifest_face_up(old, p));
+            assert!(g.keywords(host).contains(Keywords::FLYING));
+            assert_eq!(g.object_view(host).name, "Hill Giant");
+            assert_eq!(stats(&g, host), (3, 3));
+            assert!(
+                g.observe(p.other()).merged_permanents[0]
+                    .components
+                    .iter()
+                    .all(|part| !part.face_down && part.card.is_some())
+            );
+        }
+    }
+}
+
+#[test]
+fn merged_characteristics_obey_the_relative_timestamp_of_copy_effects() {
+    use rustmage_core::engine::temporary_copy::CopyDeadline;
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &MUTATOR),
+        (Card::from_name("Bear Cub").unwrap(), &HOST),
+    ]);
+    let p = Player::P0;
+    for top in [false, true] {
+        let (mut g, host, first) = seed(p);
+        let original = g.object_ref(host);
+        let hill = Card::from_name("Hill Giant").unwrap();
+        g.apply_temporary_copy(original, CopyRecipe::new(hill), CopyDeadline::EndOfTurn);
+        merge(&mut g, first, host, top);
+        settle(&mut g);
+        assert!(!g.keywords(host).contains(Keywords::VIGILANCE));
+        assert!(g.keywords(host).contains(Keywords::FLYING));
+        assert_eq!(g.object_mana_value(host), if top { 2 } else { 4 });
+        assert_eq!(g.object_view(host).has_subtype("Giant"), !top);
+        assert_eq!(g.object_view(host).has_subtype("Bear"), top);
+        assert!(g.expire_temporary_copies(true));
+        assert_eq!(stats(&g, host), if top { (4, 3) } else { (1, 5) });
+        assert!(g.keywords(host).contains(Keywords::VIGILANCE));
+        assert!(g.keywords(host).contains(Keywords::FLYING));
+        g.apply_temporary_copy(original, CopyRecipe::new(hill), CopyDeadline::EndOfTurn);
+        assert_eq!(stats(&g, host), (3, 3));
+        assert!(!g.keywords(host).contains(Keywords::FLYING));
+        assert_eq!(g.mutation_count(original), 1);
+        assert!(g.expire_temporary_copies(true));
+        assert_eq!(
+            g.object_view(host).name,
+            if top { "Grizzly Bears" } else { "Bear Cub" }
+        );
+        assert!(g.keywords(host).contains(Keywords::FLYING));
+        assert_eq!(g.object_ref(host), original);
+    }
+}

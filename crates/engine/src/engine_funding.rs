@@ -1363,6 +1363,16 @@ impl<'g> FundingState<'g> {
                     && self.reference(row.object.card) == row.object
             })
     }
+    fn active_merges(&self) -> impl Iterator<Item = &mutate::MergedPermanent> {
+        self.roles()
+            .and_then(|roles| roles.merged.as_ref())
+            .into_iter()
+            .flat_map(|rows| rows.iter())
+            .filter(move |row| {
+                self.object(row.object.card).zone == Zone::Battlefield
+                    && self.reference(row.object.card) == row.object
+            })
+    }
     fn projected_face_down_physical(&self, object: ObjectRef) -> Option<Card> {
         self.entry_projection.as_ref().map_or_else(
             || self.game.face_down_physical(object),
@@ -1392,7 +1402,8 @@ impl<'g> FundingState<'g> {
         if let Some(index) = index {
             self.copy_recipes.as_mut().unwrap().remove(index);
         }
-        if let Some(recipe) = recipe {
+        // The composite layer does not follow any physical card out of play.
+        if let Some(recipe) = recipe.filter(|_| self.game.merged_permanent(before).is_none()) {
             let rows = self.copy_recipes.get_or_insert_default();
             let index = rows.partition_point(|row| row.object.card < after.card);
             rows.insert(
@@ -4100,6 +4111,9 @@ impl<'g> FundingState<'g> {
                                 .melded_permanents
                                 .iter()
                                 .any(|row| row.object.card == r.id || row.entry.companion.card == r.id)
+                            || roles.merged.as_ref().is_some_and(|rows| rows.iter().any(|row| {
+                                row.components.iter().any(|part| part.object.card == r.id)
+                            }))
                     })
                     || self.continuation.as_ref().is_some_and(|c| c.selects(r.id))
                     || self
@@ -5379,7 +5393,7 @@ impl<'g> FundingState<'g> {
         }
         // A departure may reveal off-battlefield abilities on either front or
         // meet a zone-count guard. The current inventory cannot bound them.
-        if self.active_melds().next().is_some() {
+        if self.active_melds().next().is_some() || self.active_merges().next().is_some() {
             return true;
         }
         // A virtual sacrifice can supply a previously absent graveyard mana
@@ -5857,6 +5871,12 @@ impl<'g> FundingState<'g> {
                     .active_melds()
                     .flat_map(|row| row.entry.front_cards)
                     .map(|card| u128::from(card.fixed_mana_value()))
+                    .chain(
+                        self.active_merges()
+                            .flat_map(|row| row.components.iter())
+                            .filter(|part| !part.token)
+                            .map(|part| u128::from(part.card.fixed_mana_value())),
+                    )
                     .sum::<u128>();
             upper < u128::from(n)
         }) || !self.optimistic(goal)

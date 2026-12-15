@@ -449,7 +449,12 @@ impl FundingState<'_> {
         // actually sacrificable, and ignore all card-characteristic filters.
         let potential_graveyard = graveyard
             .saturating_add(battlefield)
-            .saturating_add(self.active_melds().count());
+            .saturating_add(self.active_melds().count())
+            .saturating_add(
+                self.active_merges()
+                    .map(|row| row.components.len() - 1)
+                    .sum(),
+            );
         let possible = match spec.kind.payment_kind() {
             EffectChoiceKind::Discard
             | EffectChoiceKind::DiscardNamed(_)
@@ -1272,6 +1277,7 @@ impl FundingState<'_> {
         meld_front: Option<Card>,
     ) -> ObjectRef {
         let face_down_physical = self.projected_face_down_physical(before);
+        let merge = self.game.merged_permanent(before);
         let physical_copy = self
             .temporary_copy_rows_state()
             .as_ref()
@@ -1287,7 +1293,10 @@ impl FundingState<'_> {
             .capacity("virtual generation exhausted");
         // Departure facts retain the old face. The new object has its
         // physical identity even when the melded permanent was a copy.
-        if let Some((card, kind)) = physical_copy {
+        if let Some(row) = merge {
+            object.card = row.anchor().card;
+            object.copy_kind = row.original_kind;
+        } else if let Some((card, kind)) = physical_copy {
             object.card = card;
             object.copy_kind = kind;
         } else {
@@ -1341,6 +1350,17 @@ impl FundingState<'_> {
                 let owner = card.owner;
                 self.zone_change_turn_history
                     .record_creature_card_arrival(owner);
+            }
+        }
+        if let Some(row) = merge {
+            for part in &row.components {
+                if part.object != before {
+                    self.project_nonbattlefield_move(
+                        part.object,
+                        zone,
+                        Some(part.card.front_face()),
+                    );
+                }
             }
         }
         after

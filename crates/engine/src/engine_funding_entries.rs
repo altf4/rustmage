@@ -3510,6 +3510,7 @@ impl<'g> FundingState<'g> {
             && self
                 .active_melds()
                 .all(|meld| meld.object.card != self.resources[step.resource].id)
+            && self.active_merges().all(|merge| merge.object.card != self.resources[step.resource].id)
             && {
                 #[cfg(feature = "test-support")]
                 {
