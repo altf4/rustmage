@@ -523,6 +523,8 @@ pub const fn object(kinds: u8) -> TargetRule {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub struct CardExtras {
+    /// Outside-game keyword, never a restriction on casting a main-deck card.
+    pub companion: Option<CompanionCondition>,
     /// Printed total toxic value before copy exceptions and continuous effects.
     pub toxic: u32,
     pub snow: bool,
@@ -762,6 +764,7 @@ pub struct CardExtras {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CardExtras {
     pub const EMPTY: Self = Self {
+        companion: None,
         toxic: 0,
         snow: false,
         activation_snow_costs: &[],

@@ -115,6 +115,24 @@ class BindingContractTests(unittest.TestCase):
         self.assertEqual(after["actor"], "P1")
         self.assertGreater(after["revision"], before["revision"])
 
+    def test_companion_declarations_are_private_optional_and_before_opening_hands(self):
+        outside = {"mode": "ConstructedSideboard", "pools": [["Shock"], []]}
+        with game(outside=outside, companions=True) as handle:
+            initial = handle.observe("P0")
+            self.assertEqual(initial["decision"], "companion")
+            choice = {"kind": "ChooseCompanion", "index": None}
+            self.assertEqual(initial["actions"], [{"kind": "Concede"}, choice])
+            self.assertNotIn("Shock", json.dumps(handle.observe("P1")))
+            self.assertEqual([p["hand_count"] for p in initial["players"]], [0, 0])
+            handle.step(initial, initial["actions"].index(choice))
+            reply = handle.observe("P1")
+            self.assertEqual(reply["actions"], initial["actions"])
+            handle.act(reply, choice)
+            with game(outside=outside) as legacy:
+                self.assertEqual(state(handle.observe("P0")), state(legacy.observe("P0")))
+        with self.assertRaisesRegex(EngineError, "outside pools"):
+            game(companions=True)
+
     def test_outside_constructor_round_trip_and_invalid_envelopes(self):
         outside = {"mode": "ConstructedSideboard", "pools": [["Shock"], []]}
         with game(outside=outside) as handle:

@@ -31,7 +31,7 @@ class CapacityError(EngineError):
 
 
 class Game:
-    def __init__(self, decks, seed=0, starting_player="P0", deck_rules="Constructed", *, library=None, outside=None):
+    def __init__(self, decks, seed=0, starting_player="P0", deck_rules="Constructed", *, library=None, outside=None, companions=False):
         self._lock = threading.RLock()
         self._handle = None
         if library is None:
@@ -44,13 +44,18 @@ class Game:
         error = ctypes.c_void_p()
         config = json.dumps(dict(decks=decks, seed=seed, starting_player=starting_player, deck_rules=deck_rules)).encode()
         if outside is None:
+            if companions:
+                raise EngineError("companion declarations require explicit outside pools")
             self._handle = self._lib.rm_new(config, ctypes.byref(error))
         else:
             if not hasattr(self._lib, "rm_new_with_outside"):
                 raise EngineError("native library does not support outside-game pools")
             self._lib.rm_new_with_outside.argtypes = [ctypes.c_char_p, ctypes.POINTER(ctypes.c_void_p)]
             self._lib.rm_new_with_outside.restype = ctypes.c_void_p
-            envelope = json.dumps(dict(config=json.loads(config), outside=outside)).encode()
+            options = dict(config=json.loads(config), outside=outside)
+            if companions:
+                options["companions"] = True
+            envelope = json.dumps(options).encode()
             self._handle = self._lib.rm_new_with_outside(envelope, ctypes.byref(error))
         if not self._handle:
             message = self._take_string(error.value) if error.value else "engine creation failed"

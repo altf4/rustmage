@@ -820,11 +820,15 @@ pub mod boast;
 #[path = "engine_borrowed_activations.rs"]
 pub mod borrowed_activations;
 #[doc(hidden)]
+#[path = "engine_companions.rs"]
+pub mod companions;
+#[doc(hidden)]
 #[path = "engine_inherited_activations.rs"]
 pub mod inherited_activations;
 #[doc(hidden)]
 #[path = "engine_legendary_split_search.rs"]
 pub mod legendary_split_search;
+pub use companions::CompanionView;
 #[doc(hidden)]
 #[path = "engine_outside_choices.rs"]
 pub mod outside_choices;
@@ -952,6 +956,10 @@ macro_rules! define_actions {
     }
 }
 define_actions! {
+    ChooseCompanion { index: Option<u16> },
+    BeginCompanion,
+    PayCompanion { payment: Mana },
+    AbortCompanion,
     AssignLibraryPile { object: ObjectRef, pile: LibraryPile },
     ChooseLibraryPile { pile: LibraryPile },
     AssignBattlefieldPile { object: ObjectRef, pile: BattlefieldPile },
@@ -1614,6 +1622,7 @@ pub struct OutsideGameConfig {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct OutsideGameState {
+    companions: companions::Companions,
     mode: OutsideGameMode,
     pools: [Vec<Card>; 2],
     choice: Option<outside_choices::Choice>,
@@ -3531,6 +3540,13 @@ pub struct LifeTriggerView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Pending {
+    CompanionChoice {
+        player: Player,
+        minimum: u16,
+    },
+    CompanionPayment {
+        player: Player,
+    },
     Dungeon {
         player: Player,
         choices: &'static [Card],
@@ -5023,6 +5039,9 @@ pub struct Observation {
     pub owned_outside: Option<[Option<Vec<Card>>; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub known_outside: Option<[Vec<Card>; 2]>,
+    /// Public designation, independent of any later hidden-zone movement.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub companions: Option<[Option<CompanionView>; 2]>,
     /// Tournament players may count their opponents' physical sideboards.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sideboard_counts: Option<[usize; 2]>,
@@ -5522,10 +5541,24 @@ pub struct Observation {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub fn new(config: Config) -> Result<Self, Error> {
-        Self::new_inner(config, None)
+        Self::new_inner(config, None, false)
     }
 
     pub fn new_with_outside(config: Config, outside: OutsideGameConfig) -> Result<Self, Error> {
+        Self::new_with_outside_setup(config, outside, false)
+    }
+
+    /// Invite both seats to declare a companion before shuffling. The ordinary
+    /// outside constructor records that both already declined this optional step.
+    pub fn new_with_companions(config: Config, outside: OutsideGameConfig) -> Result<Self, Error> {
+        Self::new_with_outside_setup(config, outside, true)
+    }
+
+    fn new_with_outside_setup(
+        config: Config,
+        outside: OutsideGameConfig,
+        companions: bool,
+    ) -> Result<Self, Error> {
         if outside.mode == OutsideGameMode::ConstructedSideboard
             && config.deck_rules == DeckRules::Freeform
         {
@@ -5605,10 +5638,14 @@ impl Game {
                 }
             }
         }
-        Self::new_inner(config, Some(outside))
+        Self::new_inner(config, Some(outside), companions)
     }
 
-    fn new_inner(config: Config, outside: Option<OutsideGameConfig>) -> Result<Self, Error> {
+    fn new_inner(
+        config: Config,
+        outside: Option<OutsideGameConfig>,
+        companions: bool,
+    ) -> Result<Self, Error> {
         for deck in &config.decks {
             // Explicit representation bound, never silent truncation.
             if deck.len() < 7 || deck.len() > 65_535 {
@@ -5748,7 +5785,20 @@ impl Game {
             attempted_empty_draw: false,
             combat_red_mana: 0,
         });
-        let mut rng = Rng(config.seed);
+        let rng = Rng(config.seed);
+        let pending = if companions {
+            let minimum = match (config.deck_rules, outside.as_ref().unwrap().mode) {
+                (_, OutsideGameMode::LimitedSideboard) => 40,
+                (DeckRules::Freeform, _) => 7,
+                _ => 60,
+            };
+            Pending::CompanionChoice {
+                player: config.starting_player,
+                minimum,
+            }
+        } else {
+            Pending::Mulligan(config.starting_player)
+        };
         for (p, deck) in [Player::P0, Player::P1].into_iter().zip(config.decks) {
             for card in deck {
                 let id = objects.len() as CardId;
@@ -5786,13 +5836,13 @@ impl Game {
                 });
                 players[p.index()].library.push(id);
             }
-            rng.shuffle(&mut players[p.index()].library);
         }
         let mut game = Self {
             revision: 0,
             state: State {
                 outside_game: outside.map(|value| {
                     Box::new(OutsideGameState {
+                        companions: Default::default(),
                         mode: value.mode,
                         pools: value.pools,
                         choice: None,
@@ -5947,7 +5997,7 @@ impl Game {
                 starting: config.starting_player,
                 turn: 1,
                 step: Step::Pregame,
-                pending: Pending::Mulligan(config.starting_player),
+                pending,
                 sba_batch: None,
                 entry_batch: None,
                 stack: Vec::new(),
@@ -5975,19 +6025,29 @@ impl Game {
                 outcome: None,
             },
         };
+        if !companions {
+            game.deal_opening_hands();
+        }
+        Ok(game)
+    }
+
+    fn deal_opening_hands(&mut self) {
+        for player in &mut self.state.players {
+            self.state.rng.shuffle(&mut player.library);
+        }
         for p in [Player::P0, Player::P1] {
             for _ in 0..7 {
-                game.draw(p);
+                self.draw(p);
             }
         }
-        if game.state.objects.iter().any(|o| {
+        if self.state.objects.iter().any(|o| {
             o.card.zone_replacement().is_some()
                 || zone_replacements::card_provides_prevention(o.card)
                 || life_gain::can_double(o.card)
         }) {
-            game.state.zone_rules = Some(Box::default());
+            self.state.zone_rules = Some(Box::default());
         }
-        Ok(game)
+        self.state.pending = Pending::Mulligan(self.state.starting);
     }
 
     pub fn revision(&self) -> u64 {
@@ -6016,6 +6076,8 @@ impl Game {
         match self.state.pending {
             Pending::OpeningHand { player: p, .. }
             | Pending::OptionalSearch(p)
+            | Pending::CompanionChoice { player: p, .. }
+            | Pending::CompanionPayment { player: p }
             | Pending::Mulligan(p)
             | Pending::Bottom { player: p, .. } => Some(p),
             Pending::Priority => Some(self.state.priority),
@@ -6451,6 +6513,7 @@ impl Game {
                     && self.plot_payment().is_none()
                     && self.face_up_payment().is_none()
                     && self.state.room_unlock_payment().is_none()
+                    && !self.companion_payment_pending()
                     && self.state.combat_payment.is_none()
                     && self.state.attack_enlist.is_none()
                     // The successive mana choices still reverse one casting proposal.
@@ -6523,6 +6586,13 @@ impl Game {
             && self
                 .plot_payment()
                 .is_some_and(|request| request.foretell && !self.plot_payment_fundable(*request))
+        {
+            self.finish_cast_rollback(false);
+        }
+        if let Pending::CompanionPayment { player } = self.state.pending
+            && self.state.entry_batch.is_none()
+            && self.state.replacements.is_none()
+            && !self.can_take_companion(player)
         {
             self.finish_cast_rollback(false);
         }
@@ -7594,6 +7664,12 @@ impl Game {
                     return true;
                 }
             }
+            Pending::CompanionChoice { player, minimum } => {
+                return self.visit_companion_choices(player, minimum, emit);
+            }
+            Pending::CompanionPayment { player } => {
+                return emit(Action::AbortCompanion) || self.visit_companion_payment(player, emit);
+            }
             Pending::Mulligan(p) => {
                 if emit(Action::Keep) {
                     return true;
@@ -7688,6 +7764,9 @@ impl Game {
                 let sorcery = actor == s.active
                     && matches!(s.step, Step::Main1 | Step::Main2)
                     && s.stack.is_empty();
+                if sorcery && self.can_take_companion(actor) && emit(Action::BeginCompanion) {
+                    return true;
+                }
                 if self.visit_once_linked_plays(actor, &mut emit) {
                     return true;
                 }
@@ -9876,6 +9955,10 @@ impl Game {
             Action::ChooseAuraPlayerAttachment { player } => {
                 self.choose_aura_player_attachment(player)
             }
+            Action::ChooseCompanion { index } => self.choose_companion(actor, index),
+            Action::BeginCompanion => self.begin_companion(actor),
+            Action::PayCompanion { payment } => self.pay_companion(actor, payment),
+            Action::AbortCompanion => self.finish_cast_rollback(false),
             Action::Keep => {
                 self.state.players[actor.index()].kept = true;
                 self.next_mulligan(actor);
@@ -15532,6 +15615,7 @@ impl Game {
             outside_entry_replacement: self.outside_entry_replacement_view(viewer),
             owned_outside: self.owned_outside_view(viewer),
             known_outside: self.known_outside_view(),
+            companions: self.companion_view(),
             sideboard_counts: self.sideboard_counts_view(),
             keyword_choice: match &s.pending {
                 Pending::KeywordChoice {
@@ -16124,6 +16208,8 @@ impl Game {
                 Pending::ConniveOrder { .. } => "connive_order",
                 Pending::OpeningHand { .. } => "opening_hand",
                 Pending::OptionalSearch(_) => "optional_search",
+                Pending::CompanionChoice { .. } => "companion",
+                Pending::CompanionPayment { .. } => "companion_payment",
                 Pending::Mulligan(_) => "mulligan",
                 Pending::Bottom { .. } => "bottom",
                 Pending::Priority => "priority",

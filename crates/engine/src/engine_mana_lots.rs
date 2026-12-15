@@ -2247,6 +2247,7 @@ impl Game {
             ),
             Action::PayForetell { payment } => (*payment, Purpose::Foretell),
             Action::PayPlot { payment }
+            | Action::PayCompanion { payment }
             | Action::PayResolutionMana { payment }
             | Action::PayAttackCost { payment }
             | Action::PayBlockCost { payment } => (*payment, Purpose::Other),

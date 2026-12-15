@@ -13405,6 +13405,22 @@ impl Keywords {
     }
 }
 
+/// Checked against the physical starting deck before any cards are drawn.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum CompanionCondition {
+    EvenManaValues,
+    UniqueManaSymbols,
+    CreatureSubtypes(&'static [&'static str]),
+    MinimumNonlandManaValue(u64),
+    MaximumPermanentManaValue(u64),
+    UniqueNonlandNames,
+    OddNonlandManaValues,
+    SharedNonlandType,
+    MinimumExtraCards(u16),
+    ActivatedPermanents,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, Serialize)]
 pub struct CardInfo {

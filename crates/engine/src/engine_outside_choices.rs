@@ -39,6 +39,7 @@ pub enum Selection {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ChoiceKind {
+    Companion,
     Pair,
     PrivateOne,
     PrivateTop,
@@ -262,12 +263,14 @@ impl OutsideGameState {
         match selection {
             Selection::Pool(index) => {
                 let player = owner.index();
+                let revealed_companion = self.companions.remove_slot(owner, index);
                 let next_version = self.pool_versions[player]
                     .checked_add(1)
                     .capacity("outside pool version exhausted");
                 let known = &mut self.known[player];
                 if obscure {
                     known.clear();
+                    known.extend(revealed_companion);
                 } else {
                     known.retain(|&entry| entry != index);
                     for entry in known {
@@ -373,6 +376,7 @@ impl Game {
         // this decision would disclose information about the hidden pool.
         let state = self.state.outside_game.get_or_insert_with(|| {
             Box::new(OutsideGameState {
+                companions: Default::default(),
                 mode: OutsideGameMode::CasualCollection,
                 pools: [Vec::new(), Vec::new()],
                 choice: None,
@@ -985,12 +989,29 @@ impl Game {
             match event.provider_choices.as_slice() {
                 [] => {
                     let shuffle = event.shuffle_after.then_some(event.owner);
+                    let companion = self
+                        .state
+                        .outside_game
+                        .as_ref()
+                        .unwrap()
+                        .choice
+                        .as_ref()
+                        .unwrap()
+                        .kind
+                        == ChoiceKind::Companion;
+                    let owner = event.owner;
                     assert!(
                         self.commit_outside_hand(),
                         "outside selection remains valid"
                     );
                     if let Some(player) = shuffle {
                         self.shuffle_library_cards(player);
+                    }
+                    if companion {
+                        self.state.pending = Pending::Priority;
+                        self.state.priority = owner;
+                        self.state.passes = 0;
+                        return;
                     }
                     self.run_program();
                     return;
@@ -1176,6 +1197,11 @@ impl Game {
         if !known.contains(&slot) {
             known.push(slot);
         }
+    }
+
+    pub(super) fn admit_companion(&mut self, owner: Player, slot: u16) {
+        self.start_outside_choice_inner(owner, ChoiceKind::Companion, None, &[]);
+        self.choose_outside_card(Selection::Pool(slot));
     }
 
     pub(super) fn admit_revealed_outside_to_hand(&mut self, owner: Player, origin: u64, slot: u16) {

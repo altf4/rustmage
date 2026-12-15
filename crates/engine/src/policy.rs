@@ -531,6 +531,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::PayForetell { .. }
             | Action::PayFaceUp { .. }
             | Action::PayRoomUnlock { .. }
+            | Action::PayCompanion { .. }
             | Action::PayAttackCost { .. }
             | Action::PayBlockCost { .. } => 100,
             Action::ChooseSpellCost { .. } | Action::ChooseActivationCost { .. } => 50,
@@ -695,6 +696,9 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 }
             }
             Action::KeepRole { .. } | Action::KeepLegend { .. } => 100,
+            Action::ChooseCompanion { index: Some(_) } => 100,
+            Action::ChooseCompanion { index: None } => 0,
+            Action::BeginCompanion => 35,
             Action::Keep | Action::FinishOpeningHand => 100,
             Action::BeginOnBattlefield { .. } => 110,
             Action::Mulligan => -100,
@@ -922,6 +926,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::CancelBlockDeclaration
             | Action::AbortBlockPayment
             | Action::AbortFaceUpPayment
+            | Action::AbortCompanion
             | Action::AbortRoomUnlock => -100,
             Action::Pass
             | Action::FinishAttackers

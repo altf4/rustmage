@@ -8263,6 +8263,32 @@ impl Game {
             emit,
         )
     }
+    pub(super) fn visit_companion_payment(
+        &self,
+        player: Player,
+        mut emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        let goal = companions::goal(player);
+        let mut world = FundingState::from_game(self, &goal);
+        world.set_purpose(mana_lots::Purpose::Other);
+        if world.visit_available_payments(&goal, |payment| {
+            emit(Action::PayCompanion {
+                payment: concrete_payment(payment),
+            })
+        }) {
+            return true;
+        }
+        world.visit_distinct_actions(
+            &goal,
+            |step| {
+                world.visit_applied_for(step, Some(&goal), &mut |next| {
+                    next.guided_mana_resume_fundable(&Pending::CompanionPayment { player })
+                })
+            },
+            &mut emit,
+        )
+    }
+
     pub(super) fn can_fund_room_unlock(&self, request: RoomUnlockPaymentView) -> bool {
         let goal = request.goal();
         let mut world = FundingState::from_game(self, &goal);
@@ -8653,6 +8679,7 @@ impl Game {
                     None,
                 )
             }
+            Pending::CompanionPayment { .. } => (companions::goal(actor), false, None, None),
             Pending::PlotPayment { .. } => (self.plot_payment().unwrap().goal(), false, None, None),
             Pending::RoomUnlockPayment { .. } => (
                 self.state
@@ -9362,6 +9389,7 @@ impl FundingState<'_> {
 impl Game {
     pub(super) fn guided_mana_goal(&self, pending: &Pending) -> Option<FundingGoal> {
         let (actor, required, generic) = match pending {
+            Pending::CompanionPayment { player } => return Some(companions::goal(*player)),
             Pending::PlotPayment { .. } => return Some(self.plot_payment()?.goal()),
             Pending::RoomUnlockPayment { .. } => {
                 return Some(self.state.room_unlock_payment()?.goal());
