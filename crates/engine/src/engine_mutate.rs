@@ -101,6 +101,42 @@ impl Game {
             .map_or(0, |row| (row.components.len() - 1) as u64)
     }
 
+    // A face-down top uses its live manifest record. A covered component
+    // retains the last known viewers after that record has been removed.
+    fn manifest_viewers(&self, object: ObjectRef) -> Option<u8> {
+        self.state
+            .manifest
+            .as_ref()?
+            .permanents
+            .iter()
+            .find(|part| part.object == object)
+            .map(|part| if part.known { 3 } else { part.known_to })
+    }
+
+    pub(super) fn remember_hidden_components(
+        &mut self,
+        mask: u8,
+        include: impl Fn(ObjectRef, Player) -> bool,
+    ) {
+        let Some(rows) = self.state.roles.as_mut().and_then(|r| r.merged.as_mut()) else {
+            return;
+        };
+        for row in rows.iter_mut() {
+            if row.masked_recipe.is_none()
+                && include(
+                    row.object,
+                    self.state.objects[row.object.card as usize].controller,
+                )
+            {
+                for part in &mut row.components {
+                    if part.face_down {
+                        part.known_to |= mask;
+                    }
+                }
+            }
+        }
+    }
+
     pub(super) fn merged_views(&self, viewer: Player) -> Vec<MergedPermanentView> {
         let Some(rows) = self
             .state
@@ -122,7 +158,9 @@ impl Game {
                             object: part.object,
                             card: (!part.face_down
                                 || self.state.outcome.is_some()
-                                || part.known_to & (1 << viewer.index()) != 0
+                                || self.manifest_viewers(part.object).unwrap_or(part.known_to)
+                                    & (1 << viewer.index())
+                                    != 0
                                 || self.shares_information(viewer, controller))
                             .then_some(part.card),
                             token: part.token,
@@ -303,12 +341,7 @@ impl Game {
             card: hidden.unwrap_or_else(|| self.physical_definition(id)),
             token: object.is_token(),
             face_down: hidden.is_some(),
-            known_to: self
-                .state
-                .manifest
-                .as_ref()
-                .and_then(|state| state.permanents.iter().find(|part| part.object == target))
-                .map_or(0, |part| if part.known { 3 } else { part.known_to }),
+            known_to: self.manifest_viewers(target).unwrap_or_default(),
         };
         let before = self.object_view(spell.card);
         let token = self.state.objects[spell.card as usize].is_spell_copy();
@@ -371,6 +404,13 @@ impl Game {
         let masked = hidden.is_some() && !on_top;
         row.masked_recipe = masked.then(|| Box::new(recipe));
         if on_top {
+            if hidden.is_some() {
+                row.components
+                    .iter_mut()
+                    .find(|part| part.object == target)
+                    .expect("concealed anchor")
+                    .known_to = original.known_to;
+            }
             row.components.insert(0, added);
             self.state.objects[id as usize].copy_kind = if token {
                 CopyKind::Token

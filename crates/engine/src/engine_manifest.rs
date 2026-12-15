@@ -232,6 +232,7 @@ impl Game {
     }
     pub(super) fn remember_face_down_controller(&mut self, object: ObjectRef, controller: Player) {
         let mask = self.face_down_knowledge_mask(controller);
+        self.remember_hidden_components(mask, |reference, _| reference == object);
         if let Some(state) = &mut self.state.manifest {
             for row in state.permanents.iter_mut().chain(state.spells.iter_mut()) {
                 if row.object == object {
@@ -241,6 +242,7 @@ impl Game {
         }
     }
     pub(super) fn remember_controlled_player_faces(&mut self, player: Player, viewer: Player) {
+        self.remember_hidden_components(1 << viewer.index(), |_, controller| controller == player);
         let objects = &self.state.objects;
         if let Some(state) = &mut self.state.manifest {
             for row in state.permanents.iter_mut().chain(state.spells.iter_mut()) {

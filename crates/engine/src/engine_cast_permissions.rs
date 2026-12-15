@@ -1297,7 +1297,18 @@ impl Game {
             return false;
         }
         let available = |plan| {
-            self.cast_definition_targets_available(plan, actor, self.object_ref(card), definition)
+            // A free spell or another fixed alternative already has a value
+            // for X. Its mana-value parity is not a future choice.
+            if let Some(x) = item.x {
+                self.cast_targets_at_x(plan, actor, self.object_ref(card), definition, x)
+            } else {
+                self.cast_definition_targets_available(
+                    plan,
+                    actor,
+                    self.object_ref(card),
+                    definition,
+                )
+            }
         };
         let fixed_x = item.x.unwrap_or(0);
         let mode_plan = |plan: TargetPlan| {
