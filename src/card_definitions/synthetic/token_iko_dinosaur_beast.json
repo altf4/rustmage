@@ -1,0 +1,50 @@
+{
+  "name": "@token/iko-dinosaur-beast",
+  "catalogue_id": 10089,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "28e07431355287d97777c6e95732fb513209af6913bd38dc543ec6667b7b1730",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/DinosaurBeastToken.java",
+  "java_sha256": "bb33a0a41e5a5029b86fb34dc7b49e8b9f5709b95a36b86757f02399f364bde6",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
+  "rules_tests": "tests/iko_cards_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "9d447365-3aca-4996-9098-efcbe6f28f57",
+    "set": "tiko",
+    "collector_number": "11",
+    "uri": "https://scryfall.com/card/tiko/11/dinosaur-beast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9d447365-3aca-4996-9098-efcbe6f28f57",
+    "type_line": "Token Creature — Dinosaur Beast",
+    "oracle_text_sha256": "06d375c77047aa371fc0cbdea553e466d534b93acefbe31155df800f7d54381f",
+    "response_sha256": "4716cffcc25033a5584fc2662222594f52ab12ff3a2b97ebe035c2991bd6d60b"
+  }
+}

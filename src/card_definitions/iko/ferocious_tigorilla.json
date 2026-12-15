@@ -1,0 +1,65 @@
+{
+  "name": "Ferocious Tigorilla",
+  "catalogue_id": 9952,
+  "oracle_id": "4a7fef1e-3f11-4350-86da-6f1315fedc53",
+  "facts_sha256": "8842b72b1e8f09388639e0fa946ef2dcfa7a04f19cc14dc173afb14e78e8936c",
+  "physical_metadata_sha256": "68f9d0b0cdd90730b27e7982f17a1bfe536f857432be6faa0d34593941495f59",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FerociousTigorilla.java",
+  "java_sha256": "ab7a0f1e90b156d95ca4c0a1a9870d9c2992a221c2705ac1690a118c1d8ebedf",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldAbility.java",
+      "sha256": "8f8fd13f114dcff33a7022d97b46aa6af78c44986d66d9e9757c7838ada4d81f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCounterChoiceSourceEffect.java",
+      "sha256": "3d69bbd5612a839393eb502aa36acefbc483bae39f4fa9d88b9a1196b8978eeb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "4fbb9e86cbb05606d932a4e961c1bd25ef4b1e92fb7ba9271d2ce53c3311bcd4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
+  "rules_tests": "tests/iko_cards_b.rs",
+  "scryfall_reference": {
+    "scryfall_id": "5976e8d8-5122-4423-b3eb-61170390ad7a",
+    "set": "iko",
+    "collector_number": "115",
+    "uri": "https://scryfall.com/card/iko/115/ferocious-tigorilla?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5976e8d8-5122-4423-b3eb-61170390ad7a",
+    "type_line": "Creature — Cat Ape",
+    "oracle_text_sha256": "898174668e7795705e72d2e9e51e83578bb6e56b67e470ea9fdee1f19c5119a8",
+    "response_sha256": "6f3b00a539efe3d11a1caab1da59ca0a192b912cdec356df03a91c1a7d35a64b"
+  }
+}

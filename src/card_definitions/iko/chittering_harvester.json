@@ -1,0 +1,70 @@
+{
+  "name": "Chittering Harvester",
+  "catalogue_id": 9919,
+  "oracle_id": "9473b445-294b-4572-8267-f1f2fc2a05a7",
+  "facts_sha256": "8e24791da6a4ffc239da0439a785dbd123e1c4dd4ad205f07e085c314106c8a5",
+  "physical_metadata_sha256": "a79e45e47f73d7f1a0bcb63fed23e6a9aea3c136c1a41508c6eb43acc0729d29",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ChitteringHarvester.java",
+  "java_sha256": "fc7a256a8fae201a979daed0a14f612b28c22acc5c9cac51400aee1699434735",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/MutatesSourceTriggeredAbility.java",
+      "sha256": "f1923760537751a2d6e194a2837c1039efd37d5e45c580e74b6808ef4293ff24"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SacrificeOpponentsEffect.java",
+      "sha256": "87271d2cfbecbfa5595745bae8136f2a9d23002b394f5583e5bec3c24842d759"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MutateAbility.java",
+      "sha256": "fc84265442a5a02f9da83480e6d1cedd83c6314f09f2d93c54290f855486064a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
+  "rules_tests": "tests/iko_cards_b.rs",
+  "scryfall_reference": {
+    "scryfall_id": "d51a0700-d4d3-4b7e-bdb5-6cd913c948d9",
+    "set": "iko",
+    "collector_number": "80",
+    "uri": "https://scryfall.com/card/iko/80/chittering-harvester?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d51a0700-d4d3-4b7e-bdb5-6cd913c948d9",
+    "type_line": "Creature — Nightmare",
+    "oracle_text_sha256": "51308ce9da010b065cda541e14c3c0591a9ea8b2fbc5574ecdd892e74372f402",
+    "response_sha256": "6f3b00a539efe3d11a1caab1da59ca0a192b912cdec356df03a91c1a7d35a64b"
+  }
+}

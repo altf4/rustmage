@@ -1,0 +1,70 @@
+{
+  "name": "Regal Leosaur",
+  "catalogue_id": 10036,
+  "oracle_id": "fc445b1d-229d-4cf3-8203-8872d8957a15",
+  "facts_sha256": "200c520c2fc081c0441043f60a61905c391069361aeff8818e3e2a272b1a56dc",
+  "physical_metadata_sha256": "2af7dfff2d4483f49bca32faaa5ebfa0e99522417459ebef5ef4a889d876c212",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RegalLeosaur.java",
+  "java_sha256": "0871e2067ac6b68d1b64ec40c0805d9fb7125c02d70e961785d6e7fb2938d39b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/MutatesSourceTriggeredAbility.java",
+      "sha256": "f1923760537751a2d6e194a2837c1039efd37d5e45c580e74b6808ef4293ff24"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MutateAbility.java",
+      "sha256": "fc84265442a5a02f9da83480e6d1cedd83c6314f09f2d93c54290f855486064a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
+  "rules_tests": "tests/iko_cards_c.rs",
+  "scryfall_reference": {
+    "scryfall_id": "b6fdf313-740b-4976-911f-9fb5eb54afce",
+    "set": "iko",
+    "collector_number": "202",
+    "uri": "https://scryfall.com/card/iko/202/regal-leosaur?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b6fdf313-740b-4976-911f-9fb5eb54afce",
+    "type_line": "Creature — Dinosaur Cat",
+    "oracle_text_sha256": "315f08c222ee4e3edd6529d337ba1edaa59936d2f11f21c52f09b2e2cfc56ed3",
+    "response_sha256": "a836f96ce52e4c0e801ccf3b24188b5518398a70c578044e64a61ec9751113bb"
+  }
+}

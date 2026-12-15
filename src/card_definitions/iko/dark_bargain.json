@@ -1,0 +1,55 @@
+{
+  "name": "Dark Bargain",
+  "catalogue_id": 9921,
+  "oracle_id": "2f872417-3dbe-40ec-ac91-e3132c0b7514",
+  "facts_sha256": "7484b1099eaa5aaece34a48a1da748cb945f06d21ae64d71e762e4be8be553f6",
+  "physical_metadata_sha256": "c811b61c48ce867f3e4a75d7082ad40e6dfa89b92735b374487486d7e3220fe6",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DarkBargain.java",
+  "java_sha256": "9ce7e15d7793ae2669e10ec5859f74cf407fe3ef38b9c26ea71cffd6a002ac02",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageControllerEffect.java",
+      "sha256": "069383d3272a14cdd7359dc6071c52621fa1dd8dedfba385a1f3d6601c2c3ab9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
+  "rules_tests": "tests/iko_cards_b.rs",
+  "scryfall_reference": {
+    "scryfall_id": "6ef6f861-90ef-4e1d-9f17-1dd306e7d0af",
+    "set": "iko",
+    "collector_number": "82",
+    "uri": "https://scryfall.com/card/iko/82/dark-bargain?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6ef6f861-90ef-4e1d-9f17-1dd306e7d0af",
+    "type_line": "Instant",
+    "oracle_text_sha256": "32950042007f2e5b35899b8f52053bdfd109f8cbb5b6e20c7a1edae6f2fb7e90",
+    "response_sha256": "6f3b00a539efe3d11a1caab1da59ca0a192b912cdec356df03a91c1a7d35a64b"
+  }
+}

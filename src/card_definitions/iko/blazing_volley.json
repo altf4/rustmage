@@ -1,0 +1,50 @@
+{
+  "name": "Blazing Volley",
+  "catalogue_id": 9944,
+  "oracle_id": "3656338d-ca08-465b-b09a-d8d8d1196eec",
+  "facts_sha256": "58fd0f6f8c1db8f2efc2753f8c26e82ff354844f7d40f7c1bec8ee891d74a6c0",
+  "physical_metadata_sha256": "b8e83cfb2cd1b1d1efbaba137cbebbb4047904f2e5b1d3a91d56eb793aab7e1c",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BlazingVolley.java",
+  "java_sha256": "e7368b9f6819fa8a75bfbf6799a19beaf631baf187f5030a81a38d62ae22c5d3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllEffect.java",
+      "sha256": "0b4150468bb32f733a8cbc6485ae511b5141e87a1efc8b744911d62a7648c313"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterOpponentsCreaturePermanent.java",
+      "sha256": "9e64645fa99f5e9c77a41dd9490e629a050201ee2fb8cb973bebdef3a3914942"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/ikoria-lair-behemoths-and-commander-2020-edition-release-notes-2020-04-10",
+  "rules_tests": "tests/iko_cards_b.rs",
+  "scryfall_reference": {
+    "scryfall_id": "3adc0288-acdf-4a99-9bfb-919cae1aeb69",
+    "set": "iko",
+    "collector_number": "107",
+    "uri": "https://scryfall.com/card/iko/107/blazing-volley?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/3adc0288-acdf-4a99-9bfb-919cae1aeb69",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "7e2ebbc7c98f9068f7e83930edd18bcfe78ee64a184eae28267e583afc1b8ccb",
+    "response_sha256": "6f3b00a539efe3d11a1caab1da59ca0a192b912cdec356df03a91c1a7d35a64b"
+  }
+}
