@@ -214,12 +214,22 @@ pub(super) fn printed_trigger_available(
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn named_halves<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> Option<&'static RoomSpec> {
+    // CR 731.2a. A lower Room still provides its door abilities, but the
+    // upper component supplies the name for observations and the legend rule.
+    let room = world.definition(id).room()?;
+    world.recipe(id).merged_top.is_none().then_some(room)
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn battlefield_name<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
 ) -> Option<&'static str> {
-    let definition = world.definition(id);
-    let room = definition.room()?;
+    let room = named_halves(world, id)?;
     let doors = doors(world, id)?;
     // A copy exception can name the whole permanent independently of its halves.
     if let Some(name) = world.recipe(id).overrides.and_then(|value| value.name) {
@@ -241,7 +251,7 @@ pub(super) fn battlefield_name<W: CharacteristicWorld + ?Sized>(
         RoomDoors {
             left: true,
             right: true,
-        } => Some(definition.name()),
+        } => Some(world.definition(id).name()),
     }
 }
 

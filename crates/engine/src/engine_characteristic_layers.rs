@@ -936,7 +936,7 @@ pub(super) fn battlefield_names<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
 ) -> [&'static str; 2] {
-    let Some(room) = world.definition(id).room() else {
+    let Some(room) = rooms::named_halves(world, id) else {
         return [name(world, id), ""];
     };
     if let Some(name) = battlefield_name_change(world, id)
