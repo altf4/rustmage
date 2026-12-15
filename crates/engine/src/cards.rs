@@ -1752,6 +1752,9 @@ pub enum LibraryRemainder {
     Shuffle,
     Graveyard,
     Hand,
+    /// Move only the unselected cards to hand alongside the selected battlefield entries.
+    /// A card that cannot enter stays in the library unless an effect moves it elsewhere.
+    HandWithBattlefieldEntries,
     BottomAny,
     BottomRandom,
 }

@@ -738,7 +738,8 @@ impl Game {
             }
             return false;
         }
-        let private_look = (remembers_hand && !effect.public)
+        let private_look = (!effect.public
+            && (remembers_hand || spec.remainder == LibraryRemainder::HandWithBattlefieldEntries))
             || completion.preserves_private_keep_look(spec, effect.public);
         if private_look {
             self.remember_private_library_top(owner, chooser, remaining[0]);
@@ -1576,7 +1577,9 @@ impl Game {
         };
         // A deterministic hand move carries an existing top witness into the hand.
         // Other private selections can hide which of several looked cards moved.
-        let all_looked_to_hand = f.spec.remainder == LibraryRemainder::Hand
+        let simultaneous_entries = f.spec.remainder == LibraryRemainder::HandWithBattlefieldEntries;
+        let all_looked_to_hand = (f.spec.remainder == LibraryRemainder::Hand
+            || simultaneous_entries)
             && (f.selected.is_empty() || f.destination == LibraryPickDestination::Hand);
         let all_looked_cards_selected_for_hand = f.destination == LibraryPickDestination::Hand
             && !f.selected.is_empty()
@@ -1591,7 +1594,8 @@ impl Game {
         } else {
             None
         };
-        let preserve_top = all_looked_to_hand
+        let preserve_top = simultaneous_entries
+            || all_looked_to_hand
             || all_looked_cards_selected_for_hand
             || f.top_land == Some(TopLandStage::BattlefieldOrHand)
             || f.completion.preserves_private_keep_look(f.spec, f.public)
@@ -1611,6 +1615,23 @@ impl Game {
                 self.state.objects[reference.card as usize].zone,
                 Zone::Library
             );
+        }
+        if simultaneous_entries {
+            // Split the original choices before any replacement or attachment decisions.
+            // An Aura that cannot attach stays in the library instead of joining the hand.
+            assert_eq!(f.destination, LibraryPickDestination::Battlefield);
+            let moves = f
+                .selected
+                .iter()
+                .map(|r| self.entry_move(r.card, Zone::Battlefield, false))
+                .chain(
+                    f.remaining
+                        .iter()
+                        .map(|r| self.entry_move(r.card, Zone::Hand, false)),
+                )
+                .collect();
+            self.stage_entries(moves, None);
+            return;
         }
         if f.destination == LibraryPickDestination::Cloak {
             f.selected.reverse();
@@ -1957,6 +1978,9 @@ impl Game {
                 let ids: Vec<_> = f.remaining.iter().map(|r| r.card).collect();
                 let events = self.move_objects_raw(&ids, Zone::Graveyard);
                 self.finish_zone_events(&events, &[]);
+            }
+            LibraryRemainder::HandWithBattlefieldEntries => {
+                unreachable!("hand moves are part of the entry batch")
             }
             LibraryRemainder::Hand => {
                 let ids: Vec<_> = f.remaining.iter().map(|r| r.card).collect();
@@ -2349,7 +2373,7 @@ impl Game {
                 LibraryRemainder::OptionalGraveyard => "optional_graveyard",
                 LibraryRemainder::OptionalBottom => "optional_bottom",
                 LibraryRemainder::Graveyard => "graveyard",
-                LibraryRemainder::Hand => "hand",
+                LibraryRemainder::Hand | LibraryRemainder::HandWithBattlefieldEntries => "hand",
                 LibraryRemainder::Shuffle => "shuffle",
                 LibraryRemainder::BottomAny => "bottom_any",
                 LibraryRemainder::BottomRandom => "bottom_random",
