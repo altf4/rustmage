@@ -164,3 +164,221 @@ fn lurrus_permission_is_for_one_low_value_permanent_on_the_controllers_turn() {
     reject(&mut g, replay(turtle));
     assert!(g.keywords(cat).contains(Keywords::LIFELINK));
 }
+
+#[test]
+fn lutri_can_redirect_a_copy_of_its_controllers_spell_only_on_a_cast_entry() {
+    let mut g = scenario(P);
+    let bear = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    let enemy = put(&mut g, Q, "Shock", Zone::Hand);
+    let own = put(&mut g, P, "Shock", Zone::Hand);
+    let otter = put(&mut g, P, LUTRI, Zone::Hand);
+    cast(&mut g, own, Some(Target::Player(Q)));
+    act(&mut g, Action::Pass);
+    cast(&mut g, enemy, Some(Target::Player(P)));
+    act(&mut g, Action::Pass);
+
+    let mut blink = g.clone();
+    let other = put(&mut blink, P, LUTRI, Zone::Battlefield);
+    let spell = put(&mut blink, P, "Planar Incision", Zone::Hand);
+    cast(&mut blink, spell, Some(Target::Card(other)));
+    resolve(&mut blink);
+    assert_eq!(blink.state.stack.len(), 2);
+    settle(&mut blink);
+    assert_eq!(blink.state.players[1].life, 18);
+
+    cast_hybrid(&mut g, otter, [0, 1, 0, 1, 0, 0], 1);
+    resolve(&mut g);
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Spell(enemy),
+        },
+    );
+    iko::aim(&mut g, Target::Spell(own));
+    resolve(&mut g);
+    let mut keep = g.clone();
+    act(&mut keep, Action::FinishStackTargets);
+    settle(&mut keep);
+    assert_eq!(keep.state.players[1].life, 16);
+
+    branch(
+        &mut g,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Card(bear),
+        },
+    );
+    act(&mut g, Action::FinishStackTargets);
+    assert!(g.state.stack.last().unwrap().is_copy);
+    settle(&mut g);
+    assert_eq!(g.state.players[1].life, 18);
+    assert_eq!(g.object_view(bear).zone, Zone::Graveyard);
+}
+
+#[test]
+fn obosh_uses_the_announced_x_and_recognizes_a_sacrificed_artifacts_damage() {
+    let mut g = scenario(P);
+    put(&mut g, P, OBOSH, Zone::Battlefield);
+    let dino = put(&mut g, Q, "Gigantosaurus", Zone::Battlefield);
+    for (x, damage) in [(2, 2), (3, 6)] {
+        let mut child = g.clone();
+        let geyser = put(&mut child, P, "Volcanic Geyser", Zone::Hand);
+        act(&mut child, Action::AnnounceCast { card: geyser });
+        act(&mut child, Action::ChooseX { value: x });
+        iko::aim(&mut child, Target::Card(dino));
+        pay(&mut child);
+        settle(&mut child);
+        assert_eq!(child.object_view(dino).damage, damage);
+    }
+    let trap = put(&mut g, P, "Springjaw Trap", Zone::Battlefield);
+    act(&mut g, activate(trap, 0));
+    iko::aim(&mut g, Target::Player(Q));
+    pay(&mut g);
+    assert_eq!(g.object_view(trap).zone, Zone::Graveyard);
+    settle(&mut g);
+    assert_eq!(g.state.players[1].life, 14);
+    let shot = put(&mut g, Q, "Shock", Zone::Hand);
+    if g.actor() == Some(P) {
+        act(&mut g, Action::Pass);
+    }
+    cast(&mut g, shot, Some(Target::Player(P)));
+    settle(&mut g);
+    assert_eq!(g.state.players[0].life, 18);
+}
+
+#[test]
+fn umori_chooses_a_public_type_on_entry_and_discounts_a_multitype_spell_only_once() {
+    let mut g = scenario(P);
+    let ooze = put(&mut g, P, UMORI, Zone::Hand);
+    let giant = put(&mut g, P, "Crystalline Giant", Zone::Hand);
+    let rock = put(&mut g, P, "Indatha Crystal", Zone::Hand);
+    cast_hybrid(&mut g, ooze, [0, 0, 1, 0, 1, 0], 2);
+    resolve(&mut g);
+    let artifact = CardTypeChoice::Noncreature(NoncreatureCardType::Artifact);
+    for choice in [CardTypeChoice::Creature, artifact] {
+        let mut child = g.clone();
+        let value = EntryChoiceValue::AnyCardType(choice);
+        branch(&mut child, Action::ChooseEntryValue { value });
+        assert_eq!(
+            child
+                .observe(Q)
+                .objects
+                .into_iter()
+                .find(|o| o.id == ooze)
+                .unwrap()
+                .entry_choice,
+            Some(value)
+        );
+        child.state.players[0].mana = [0, 0, 0, 0, 0, 1];
+        reject(&mut child, Action::AnnounceCast { card: giant });
+        child.state.players[0].mana[5] = 2;
+        assert_eq!(
+            child
+                .legal_actions()
+                .contains(&Action::AnnounceCast { card: rock }),
+            choice == artifact
+        );
+        cast(&mut child, giant, None);
+        assert_eq!(child.state.players[0].mana, [0; 6]);
+        settle(&mut child);
+        assert!(child.on_battlefield(giant));
+    }
+}
+
+#[test]
+fn zirda_reduction_leaves_one_for_cycling_and_its_own_tap_action() {
+    let mut g = scenario(P);
+    let fox = put(&mut g, P, ZIRDA, Zone::Battlefield);
+    let land = put(&mut g, P, "Ketria Triome", Zone::Hand);
+    let rock = put(&mut g, P, "Ketria Crystal", Zone::Hand);
+    let bear = put(&mut g, Q, "Grizzly Bears", Zone::Battlefield);
+    for (card, ability) in [(land, 0), (rock, 1), (fox, 0)] {
+        g.state.players[0].mana = [0; 6];
+        reject(&mut g, activate(card, ability));
+        g.state.players[0].mana[5] = 1;
+        act(&mut g, activate(card, ability));
+        if card == fox {
+            iko::aim(&mut g, Target::Card(bear));
+        }
+        pay(&mut g);
+        assert_eq!(g.state.players[0].mana, [0; 6]);
+        settle(&mut g);
+    }
+    assert_eq!(g.state.players[0].cards_drawn_this_turn, 2);
+    assert!(g.object_view(fox).tapped);
+    assert!(g.keywords(bear).contains(Keywords::CANT_BLOCK));
+    g.finish_cleanup();
+    assert!(!g.keywords(bear).contains(Keywords::CANT_BLOCK));
+}
+
+#[test]
+fn yorion_can_decline_or_exile_a_merge_and_returns_each_surviving_component_separately() {
+    let mut g = scenario(P);
+    let land = put(&mut g, P, "Island", Zone::Battlefield);
+    let borrowed = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+    g.record_control(g.object_ref(borrowed), P, None);
+    let gone = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let host = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    let part = put(&mut g, P, "Parcelbeast", Zone::Hand);
+    g.create_tokens(P, Card::from_catalogue_id(5241), 1, false);
+    let token = g.controlled_token_ids(P).next().unwrap();
+    act(
+        &mut g,
+        Action::AnnounceMutate {
+            card: part,
+            face: CastFace::Normal,
+            cost: ManaCost {
+                generic: 0,
+                colored: [0, 1, 0, 0, 1, 0],
+            },
+            origin: PaidCastOrigin::Ordinary,
+            flash_surcharge: false,
+        },
+    );
+    iko::aim(&mut g, Target::Card(host));
+    pay(&mut g);
+    resolve(&mut g);
+    act(&mut g, Action::ChooseMutationPlacement { on_top: false });
+    settle(&mut g);
+    let bird = put(&mut g, P, YORION, Zone::Hand);
+    cast_hybrid(&mut g, bird, [1, 1, 0, 0, 0, 0], 3);
+    resolve(&mut g);
+    resolve(&mut g);
+    let mut decline = g.clone();
+    act(&mut decline, Action::FinishEffectChoice);
+    settle(&mut decline);
+    assert_eq!(decline.mutation_count(decline.object_ref(host)), 1);
+    let select = |id| Action::ChooseEffectObject {
+        object: decline.object_ref(id),
+    };
+    for id in [land, borrowed, bird] {
+        reject(&mut g, select(id));
+    }
+    for id in [host, token, gone] {
+        act(&mut g, select(id));
+    }
+    if g.legal_actions().contains(&Action::FinishEffectChoice) {
+        branch(&mut g, Action::FinishEffectChoice);
+    }
+    let order = g.observe(P).merge_ordering_choice.unwrap();
+    assert_eq!(order.destination, Zone::Exile);
+    assert!(g.observe(Q).merge_ordering_choice.is_none());
+    let first = *order.components.iter().find(|o| o.card == part).unwrap();
+    branch(&mut g, Action::ChooseMergeOrder { first });
+    settle(&mut g);
+    for id in [host, part, gone] {
+        assert_eq!(g.object_view(id).zone, Zone::Exile);
+    }
+    g.move_object(gone, Zone::Graveyard);
+    g.move_object(gone, Zone::Exile);
+    g.move_object(bird, Zone::Graveyard);
+    g.begin_step(Step::End);
+    g.prepare_triggers();
+    settle(&mut g);
+    assert!(g.on_battlefield(host) && g.on_battlefield(part));
+    assert_eq!(stats(&g, host), (2, 2));
+    assert_eq!(stats(&g, part), (2, 4));
+    assert_eq!(g.mutation_count(g.object_ref(host)), 0);
+    assert_eq!(g.object_view(gone).zone, Zone::Exile);
+    assert_eq!(g.controlled_token_ids(P).count(), 0);
+}
