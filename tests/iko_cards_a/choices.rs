@@ -394,9 +394,15 @@ fn protocol_waits_for_payment_then_opens_a_separate_targeted_response_before_the
     let mut artifact = pay_blink(decline);
     let before = artifact.object_ref(rock);
     act(&mut artifact, target(rock));
-    settle(&mut artifact);
+    pass_pair(&mut artifact);
     assert_ne!(artifact.object_ref(rock), before);
     assert!(artifact.on_battlefield(rock));
+    // The Sylex's exile trigger is above the second cycling draw.
+    assert_eq!(artifact.state.stack.len(), 2);
+    pass_pair(&mut artifact);
+    act(&mut artifact, Action::DeclineResolutionMana);
+    settle(&mut artifact);
+    assert_eq!(artifact.hand_count(p), 2);
     let mut g = pay_blink(g);
     assert_eq!(g.state.players[p.index()].mana, [0; 6]);
     for wrong in [enemy, land, protocol] {
