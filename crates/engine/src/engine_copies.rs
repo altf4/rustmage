@@ -18,6 +18,10 @@ pub struct CopyRecipe {
     /// before the next merge replaced its layer-one characteristics.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub(super) lower_subtype_cda_excluded: bool,
+    /// A fixed copy base previously excluded the lower card's power and
+    /// toughness ability, even after a merge changes that base again.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub(super) lower_stat_cda_excluded: bool,
     /// Immutable activation donors. The referenced row belongs to this game.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) merge_activations: Option<std::num::NonZeroU32>,
@@ -334,6 +338,7 @@ impl CopyRecipe {
             definition,
             merged_top: None,
             lower_subtype_cda_excluded: false,
+            lower_stat_cda_excluded: false,
             merge_activations: None,
             sampled_size: None,
             exceptions: CopyExceptions::NONE,

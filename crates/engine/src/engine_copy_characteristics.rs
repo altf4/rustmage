@@ -400,7 +400,7 @@ impl Game {
         // would still be an Aura creature and cannot enter attached (CR303.4g).
         let copiable_aura = recipe.kinds() & 32 != 0
             && !recipe.copy_types().replace
-            && recipe.definition.has_subtype("Aura");
+            && recipe.top().has_subtype("Aura");
         if !was_aura && !copiable_aura && recipe.can_create_token() {
             let mut recipe = recipe.with_exceptions(CopyExceptions {
                 add_card_types: 1,
