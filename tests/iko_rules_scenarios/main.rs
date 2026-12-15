@@ -2,6 +2,7 @@
 mod support;
 
 mod casting_companions;
+mod casting_costs;
 mod casting_spells;
 mod choices_basics;
 mod choices_common;
