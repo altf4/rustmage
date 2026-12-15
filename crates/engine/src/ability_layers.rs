@@ -206,6 +206,12 @@ pub enum StaticAbilityFragment {
         amount: ActivationReductionAmount,
         leave_one_mana: bool,
     },
+    /// Reduce the generic cost of nonmana abilities this player activates,
+    /// independent of source controller and zone, including cycling.
+    ControllerNonmanaActivationReduction {
+        generic: u32,
+        leave_one_mana: bool,
+    },
     ControlledLandTapManaBonus(Mana),
     /// Triggered mana when the controller taps a creature for mana.
     ControlledCreatureTapManaBonus(Mana),

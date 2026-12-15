@@ -2874,7 +2874,7 @@ impl<'g> FundingState<'g> {
                         if increase == 0 {
                             power_up::ActivationDiscounts::default()
                         } else {
-                            self.controlled_activation_discounts(self.actor, entry.id)
+                            self.controlled_activation_discounts(self.actor, entry.id, None)
                         },
                         increase,
                         0,
@@ -2978,7 +2978,7 @@ impl<'g> FundingState<'g> {
                         if increase == 0 {
                             power_up::ActivationDiscounts::default()
                         } else {
-                            self.controlled_activation_discounts(self.actor, entry.id)
+                            self.controlled_activation_discounts(self.actor, entry.id, None)
                         },
                         increase,
                         0,

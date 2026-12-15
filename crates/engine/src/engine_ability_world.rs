@@ -219,12 +219,10 @@ pub(super) trait CharacteristicWorld {
         &self,
         actor: Player,
         source: CardId,
+        activation: Option<&ActivatedAbility>,
     ) -> power_up::ActivationDiscounts {
         let subject = self.object(source);
         let mut discounts = power_up::ActivationDiscounts::default();
-        if subject.zone != Zone::Battlefield {
-            return discounts;
-        }
         let mut query = None;
         for &id in self.static_sources() {
             let provider = self.object(id);
@@ -239,27 +237,38 @@ pub(super) trait CharacteristicWorld {
                 .iter()
                 .flat_map(|g| g.fragments)
             {
-                let StaticAbilityFragment::ControlledActivationReduction {
-                    kinds,
-                    amount,
-                    leave_one_mana,
-                } = *fragment
-                else {
-                    continue;
-                };
-                if let ActivationReductionAmount::FirstArtifactActivation(_) = amount {
-                    if provider.controller != actor
-                        || self.artifact_activated_this_turn(actor)
-                        || self.kinds(source) & 16 == 0
-                    {
-                        continue;
+                let (amount, leave_one_mana) = match *fragment {
+                    StaticAbilityFragment::ControlledActivationReduction {
+                        kinds,
+                        amount,
+                        leave_one_mana,
+                    } if subject.zone == Zone::Battlefield => {
+                        if let ActivationReductionAmount::FirstArtifactActivation(_) = amount {
+                            if provider.controller != actor
+                                || self.artifact_activated_this_turn(actor)
+                                || self.kinds(source) & 16 == 0
+                            {
+                                continue;
+                            }
+                        } else if provider.controller != subject.controller {
+                            continue;
+                        }
+                        if kinds != 0 && self.kinds(source) & kinds == 0 {
+                            continue;
+                        }
+                        (amount, leave_one_mana)
                     }
-                } else if provider.controller != subject.controller {
-                    continue;
-                }
-                if kinds != 0 && self.kinds(source) & kinds == 0 {
-                    continue;
-                }
+                    StaticAbilityFragment::ControllerNonmanaActivationReduction {
+                        generic,
+                        leave_one_mana,
+                    } if provider.controller == actor
+                        // Intrinsic and granted mana actions have no printed template.
+                        && activation.is_some_and(|ability| ability.mana_production().is_none()) =>
+                    {
+                        (ActivationReductionAmount::Fixed(generic), leave_one_mana)
+                    }
+                    _ => continue,
+                };
                 let query = query.get_or_insert_with(|| {
                     characteristic_query::CharacteristicQuery::in_world(self)
                 });
@@ -442,7 +451,7 @@ pub(super) trait CharacteristicWorld {
                     }),
             );
         let mut discounts = self
-            .controlled_activation_discounts(actor, source)
+            .controlled_activation_discounts(actor, source, Some(definition.activation(ability)))
             .with_ordinary(u64::from(ordinary));
         if definition.activation(ability).guard == ActivationGuard::Boast {
             discounts = discounts.with_ordinary(boast::generic_discount(self, actor));
