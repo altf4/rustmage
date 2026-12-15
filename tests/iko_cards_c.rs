@@ -178,3 +178,6 @@ mod attacks;
 
 #[path = "iko_cards_c/grants.rs"]
 mod grants;
+
+#[path = "iko_cards_c/combat.rs"]
+mod combat;
