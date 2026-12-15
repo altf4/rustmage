@@ -1491,6 +1491,7 @@ struct TargetSourceCharacteristics<'a> {
     attachment_event_recipient: Option<ObjectRef>,
     spell: Option<Card>,
     choosing_cast_targets: bool,
+    spell_odd: Option<bool>,
     source_quantities: Option<&'a SourceQuantityView>,
     source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
@@ -1512,6 +1513,8 @@ impl<'a> TargetSourceCharacteristics<'a> {
             attachment_event_recipient: None,
             spell: Some(definition),
             choosing_cast_targets: true,
+            spell_odd: (definition.x_symbols() % 2 == 0)
+                .then(|| definition.fixed_mana_value() % 2 == 1),
             source_quantities: None,
             source_counters: None,
             event_object: None,
@@ -1545,6 +1548,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
                 .as_ref()
                 .map(|event| event.recipient),
             spell: (item.kind == StackKind::Spell).then_some(source.card),
+            spell_odd: (item.kind == StackKind::Spell).then(|| item.mana_value() % 2 == 1),
             choosing_cast_targets: false,
             source_quantities: item.source_quantity_lki.as_deref(),
             source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
@@ -1935,6 +1939,29 @@ impl Game {
             Some(TargetSourceCharacteristics::for_spell(source, definition)),
             true,
         )
+    }
+
+    /// Preflight for a concrete X before an announcement exists. The ordinary
+    /// broad preflight allows either parity until X is known.
+    pub(super) fn cast_targets_at_x(
+        &self,
+        plan: TargetPlan,
+        actor: Player,
+        source: ObjectRef,
+        definition: Card,
+        x: u32,
+    ) -> bool {
+        let plan = plan.bind_chosen_x_mana_value(x);
+        let mut context = TargetSourceCharacteristics::for_spell(source, definition);
+        context.spell_odd = Some(
+            (definition.fixed_mana_value() + u64::from(definition.x_symbols()) * u64::from(x)) % 2
+                == 1,
+        );
+        if let Some(world) = self.cast_departure(source, actor) {
+            self.target_specs_available_in_world(&world, plan, actor, source, Some(context), true)
+        } else {
+            self.target_specs_available_in_world(self, plan, actor, source, Some(context), true)
+        }
     }
 
     pub(super) fn minimum_cast_target_x(
@@ -3365,6 +3392,32 @@ impl Game {
         }
     }
 
+    fn target_source_odd<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        source: ObjectRef,
+        qualification: Option<TargetSourceCharacteristics<'_>>,
+    ) -> Option<bool> {
+        let qualification = self.target_source_context(source, qualification);
+        if let Some(q) = qualification
+            && q.spell.is_some()
+        {
+            return q.spell_odd;
+        }
+        let source = qualification.map_or(source, |q| q.reference);
+        if self.state.objects.get(source.card as usize).is_some()
+            && world.reference(source.card) == source
+            && world.object(source.card).zone != Zone::PhasedOut
+        {
+            Some(world.odd_source_mana_value(source.card))
+        } else {
+            qualification.and_then(|q| {
+                q.target_lki
+                    .map(|last| last.odd_mana_value)
+                    .or_else(|| q.snapshot.map(|facts| facts.odd_mana_value))
+            })
+        }
+    }
     fn target_source_qualities<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
@@ -4024,6 +4077,9 @@ impl Game {
                     keywords.contains(Keywords::PROTECTION_EVERYTHING)
                         || (obj.controller != controller
                             && keywords.contains(Keywords::PROTECTION_OPPONENTS))
+                        || keywords.protects_from_parity(|| {
+                            self.target_source_odd(world, source, qualification)
+                        })
                         || keywords.has_qualified_protection()
                             && self
                                 .target_source_qualities(world, controller, source, qualification)

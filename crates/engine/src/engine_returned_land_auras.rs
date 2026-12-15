@@ -99,6 +99,7 @@ pub(super) fn can_enchant<W: CharacteristicWorld + ?Sized>(
     controller: Player,
     colors: u8,
     kinds: u16,
+    source_odd: impl FnOnce() -> bool,
     subtypes: GrantedSubtypes,
     spec: &LandAuraSpec,
     target: ObjectRef,
@@ -109,7 +110,7 @@ pub(super) fn can_enchant<W: CharacteristicWorld + ?Sized>(
         && matches_land(world, spec, controller, id)
         && !characteristic_query::CharacteristicQuery::in_world(world)
             .keywords(id)
-            .protects_from_controller(colors, kinds, false)
+            .protects_from_controller(colors, kinds, false, source_odd)
         && !world.protected_from_source_subtype(
             id,
             || kinds & 1 != 0,
@@ -155,6 +156,7 @@ impl entries::EntryMove {
                     self.controller,
                     aura.colors,
                     aura.kinds,
+                    || aura.odd_mana_value,
                     aura.granted_subtypes,
                     spec,
                     target,
@@ -171,6 +173,7 @@ impl entries::EntryMove {
                 self.controller,
                 self.before.colors,
                 kinds,
+                || self.before.odd_mana_value,
                 || Game::entry_choice_subtypes(self),
                 target,
             )

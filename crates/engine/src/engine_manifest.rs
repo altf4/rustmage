@@ -629,6 +629,7 @@ impl Game {
             }
         }
         Some(XChoiceView {
+            alternating: Vec::new(),
             card: request.object,
             intervals: vec![XInterval {
                 minimum: 0,

@@ -2333,6 +2333,7 @@ pub(crate) struct TargetingLki {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct SourceTargetLki {
     controller: Player,
+    odd_mana_value: bool,
     kinds: u16,
     colors: u8,
 }
@@ -2594,6 +2595,7 @@ impl SpellView {
         {
             source.target_lki = Some(SourceTargetLki {
                 controller: before.controller,
+                odd_mana_value: before.odd_mana_value,
                 kinds: before.kinds,
                 colors: before.colors,
             });
@@ -3399,6 +3401,9 @@ struct DamageChoice {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub struct DamageFacts {
+    /// Includes X for a stack spell and survives the source changing zones.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub odd_mana_value: bool,
     /// Effective rules name at the event, retained when its source pays a
     /// sacrifice cost before committed activation observers run.
     pub name: &'static str,
@@ -3441,6 +3446,7 @@ impl DamageFacts {
     }
     fn from_view(view: &ObjectView) -> Self {
         Self {
+            odd_mana_value: view.odd_mana_value,
             name: view.name,
             controller: view.controller,
             kinds: view.kinds,
@@ -4289,6 +4295,9 @@ pub struct EndureChoiceView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ObjectView {
+    /// Internal parity witness for effective and last-known source mana values.
+    #[serde(skip)]
+    pub(crate) odd_mana_value: bool,
     /// Trigger-time witness for conditional printed abilities, qualified by
     /// this exact ability acquisition rather than a dormant raw copy choice.
     #[serde(skip)]
@@ -4948,7 +4957,7 @@ pub struct DamageAssignmentRange {
     pub minimum: i128,
     pub maximum: i128,
 }
-/// Every integer in this inclusive interval is legal; intervals are sorted and disjoint.
+/// Inclusive endpoints. The containing X choice determines the stride.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct XInterval {
@@ -4960,13 +4969,24 @@ pub struct XInterval {
 pub struct XChoiceView {
     pub card: ObjectRef,
     pub intervals: Vec<XInterval>,
+    /// Non-contiguous ranges, each stepping by two from its inclusive minimum.
+    /// Used when the only legal targets require a particular mana-value parity.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub alternating: Vec<XInterval>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl XChoiceView {
+    pub fn is_empty(&self) -> bool {
+        self.intervals.is_empty() && self.alternating.is_empty()
+    }
     pub fn contains(&self, value: u32) -> bool {
         self.intervals
             .iter()
             .any(|r| value >= r.minimum && value <= r.maximum)
+            || self
+                .alternating
+                .iter()
+                .any(|r| value >= r.minimum && value <= r.maximum && (value - r.minimum) % 2 == 0)
     }
 }
 
@@ -15185,6 +15205,7 @@ impl Game {
                 event.source.facts.colors,
                 event.source.facts.kinds,
                 self.state.objects[id as usize].controller != event.source.controller,
+                || event.source.facts.odd_mana_value,
             )
             || ability_world::CharacteristicWorld::protected_from_source_subtype(
                 self,

@@ -10098,6 +10098,8 @@ pub enum ReplacementSpec {
     /// An opponent of the provider puts half of each kind on a permanent or player, rounded down.
     HalveCountersPlacedByOpponents,
     DoubleControlledChosenTypeDamage,
+    /// Use the actual dealer's effective or last-known mana value, including spell X.
+    DoubleControlledOddManaValueDamage,
     /// Double damage dealt by a source of this subtype controlled by the provider's controller.
     DoubleControlledSubtypeDamage(&'static str),
     /// Increase damage from a controlled permanent with any listed subtype.
@@ -13466,6 +13468,8 @@ impl Keywords {
             | Self::PROTECTION_COLORLESS.0
             | Self::PROTECTION_MULTICOLORED.0
             | Self::PROTECTION_PLANESWALKERS.0
+            | Self::PROTECTION_ODD.0
+            | Self::PROTECTION_EVEN.0
             | (31u64 << 32),
     );
     /// A resolved blocking restriction, independent of the attacker's abilities.
@@ -13473,6 +13477,8 @@ impl Keywords {
     pub const HEXPROOF_PLANESWALKERS: Self = Self(1u64 << 58);
     pub const PROTECTION_PLANESWALKERS: Self = Self(1u64 << 59);
     pub const ASSIGN_AS_UNBLOCKED: Self = Self(1u64 << 60);
+    pub const PROTECTION_ODD: Self = Self(1u64 << 61);
+    pub const PROTECTION_EVEN: Self = Self(1u64 << 62);
     /// Present even when a creature spell is cast normally.
     pub const MUTATE: Self = Self(1u64 << 63);
     const HEXPROOF_COLOR_SHIFT: u32 = 40;
@@ -13522,8 +13528,26 @@ impl Keywords {
             || (self.contains(Self::PROTECTION_INSTANT_SORCERY) && kinds & (4 | 8) != 0)
             || (self.contains(Self::PROTECTION_PLANESWALKERS) && kinds & 64 != 0)
     }
-    pub(crate) fn protects_from_controller(self, colors: u8, kinds: u16, opponent: bool) -> bool {
-        self.protects_from(colors, kinds) || (opponent && self.contains(Self::PROTECTION_OPPONENTS))
+    pub(crate) fn protects_from_parity(self, source_odd: impl FnOnce() -> Option<bool>) -> bool {
+        let both = Self::PROTECTION_ODD.union(Self::PROTECTION_EVEN);
+        self.intersects(both)
+            && self.contains(match source_odd() {
+                Some(true) => Self::PROTECTION_ODD,
+                Some(false) => Self::PROTECTION_EVEN,
+                // A spell with undeclared X could still satisfy either parity.
+                None => both,
+            })
+    }
+    pub(crate) fn protects_from_controller(
+        self,
+        colors: u8,
+        kinds: u16,
+        opponent: bool,
+        source_odd: impl FnOnce() -> bool,
+    ) -> bool {
+        self.protects_from(colors, kinds)
+            || (opponent && self.contains(Self::PROTECTION_OPPONENTS))
+            || self.protects_from_parity(|| Some(source_odd()))
     }
     pub fn contains(self, keyword: Self) -> bool {
         self.0 & keyword.0 == keyword.0

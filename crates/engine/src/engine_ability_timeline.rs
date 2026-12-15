@@ -131,6 +131,7 @@ impl Card {
                             | StaticAbilityFragment::ChosenCreatureType
                             | StaticAbilityFragment::ChosenTypeKeywords(..)
                             | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
+                            | StaticAbilityFragment::ProtectionFromChosenManaValueParity
                             | StaticAbilityFragment::ChosenBasicLandType
                             | StaticAbilityFragment::ChosenBasicLandTypeInAddition
                             | StaticAbilityFragment::ControlledLandsAllBasicTypes

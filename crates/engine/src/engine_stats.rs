@@ -743,6 +743,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::ChosenTypeKeywords(..)
                             | crate::cards::StaticAbilityFragment::EntryChosenPermanentBonus(_)
                             | crate::cards::StaticAbilityFragment::EntryChosenPermanentKeywords(_)
+                            | crate::cards::StaticAbilityFragment::ProtectionFromChosenManaValueParity
                             | crate::cards::StaticAbilityFragment::ControlledCreatureScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureRecipientScaling { .. }
                             | crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes

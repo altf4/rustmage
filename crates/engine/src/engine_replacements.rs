@@ -206,6 +206,7 @@ pub enum DamagePreventionKind {
     ProtectionColorless,
     ProtectionMulticolored,
     ProtectionPlaneswalkers,
+    ProtectionManaValueParity,
     ProtectionCardName(crate::CardName),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1927,6 +1928,10 @@ impl Game {
                     continue;
                 }
                 let applies = match spec {
+                    ReplacementSpec::DoubleControlledOddManaValueDamage => {
+                        event.source.controller == object.controller
+                            && event.source.facts.odd_mana_value
+                    }
                     ReplacementSpec::DoubleControlledChosenTypeDamage => {
                         event.source.controller == object.controller
                             && matches!(ability_world::CharacteristicWorld::entry_value(self, source), Some(EntryChoiceValue::CreatureType(kind)) if event.source.facts.has_subtype(kind.name()))
@@ -2364,6 +2369,9 @@ impl Game {
             if keywords.contains(Keywords::PROTECTION_EVERYTHING) {
                 add(DamagePreventionKind::ProtectionEverything);
             }
+            if keywords.protects_from_parity(|| Some(event.source.facts.odd_mana_value)) {
+                add(DamagePreventionKind::ProtectionManaValueParity);
+            }
             if keywords.contains(Keywords::PROTECTION_COLORLESS) && event.source.facts.colors == 0 {
                 add(DamagePreventionKind::ProtectionColorless);
             }
@@ -2421,6 +2429,7 @@ impl Game {
         let event = &mut batch.events[batch.next];
         match choice.source_card.replacement_effects()[usize::from(choice.ability)] {
             ReplacementSpec::DoubleControlledChosenTypeDamage
+            | ReplacementSpec::DoubleControlledOddManaValueDamage
             | ReplacementSpec::DoubleControlledSubtypeDamage(_)
             | ReplacementSpec::DoubleCreatureDamage
             | ReplacementSpec::DoubleEnteredCreatureDamage

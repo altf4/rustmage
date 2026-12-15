@@ -163,6 +163,7 @@ impl Game {
                 ability_world::CharacteristicWorld::colors(self, blocker),
                 self.current_kinds(blocker),
                 a.controller != b.controller,
+                || self.object_mana_value(blocker) % 2 == 1,
             )
             || ability_world::CharacteristicWorld::protected_from_source_subtype(
                 self,

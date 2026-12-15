@@ -627,6 +627,8 @@ pub enum StaticAbilityFragment {
     EntryChosenPermanentBonus(Stats),
     /// Grant keywords to the exact permanent chosen by this as-entry ability.
     EntryChosenPermanentKeywords(Keywords),
+    /// Layer-six protection determined by this ability's own as-entry choice.
+    ProtectionFromChosenManaValueParity,
     /// Grant keywords to creatures of the source's chosen creature type.
     ChosenTypeKeywords(Keywords),
     /// Sample an earlier-layer quantity for each controlled creature's modifier.

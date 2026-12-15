@@ -674,6 +674,7 @@ fn can_attach_with_target_kinds<W: ability_world::CharacteristicWorld + ?Sized>(
                 world.colors(source.card),
                 world.kinds(source.card),
                 controller != world.object(target.card).controller,
+                || world.mana_value(source.card) % 2 == 1,
             )
         && !world.protected_from_source_subtype(
             target.card,

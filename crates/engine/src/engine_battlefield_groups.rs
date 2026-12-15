@@ -622,14 +622,19 @@ impl Game {
     pub(super) fn program_damage_source(&self, item: &SpellView) -> DamageSource {
         let source = item.source.expect("damage instruction requires a source");
         let mut facts = source.facts;
-        if self.object_ref(source.id) == source.object {
-            if self.state.objects[source.id as usize].zone != Zone::PhasedOut {
-                return self.damage_source(source.id);
+        if self.object_ref(source.id) == source.object
+            && self.state.objects[source.id as usize].zone != Zone::PhasedOut
+        {
+            let mut dealer = self.damage_source(source.id);
+            if item.kind == StackKind::Spell {
+                dealer.facts.odd_mana_value = ManaValueParity::Odd.matches(item.mana_value());
             }
-            if let Some(last) = source.target_lki {
-                facts.colors = last.colors;
-                facts.controller = last.controller;
-            }
+            return dealer;
+        }
+        if let Some(last) = source.target_lki {
+            facts.colors = last.colors;
+            facts.odd_mana_value = last.odd_mana_value;
+            facts.controller = last.controller;
         }
         if let Some(name) = item.source_name_lki() {
             facts.name = name;

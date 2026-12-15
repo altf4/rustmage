@@ -45,6 +45,7 @@ impl Game {
             ability_world::CharacteristicWorld::attachment_status(self, self.object_ref(id));
         let counter = self.counter_amounts(id).has_any();
         DamageFacts {
+            odd_mana_value: ability_world::CharacteristicWorld::odd_source_mana_value(self, id),
             name: self.object_name(id),
             token: object.is_token(),
             controller: object.controller,

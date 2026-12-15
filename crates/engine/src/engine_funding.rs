@@ -1681,6 +1681,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
                                         | StaticAbilityFragment::EntryChosenPermanentBonus(_)
                                         | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
+                                        | StaticAbilityFragment::ProtectionFromChosenManaValueParity
                                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                                         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
