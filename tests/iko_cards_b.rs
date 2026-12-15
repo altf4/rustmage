@@ -46,3 +46,6 @@ mod cycle_spells;
 
 #[path = "iko_cards_b/mutation.rs"]
 mod mutation;
+
+#[path = "iko_cards_b/deaths.rs"]
+mod deaths;
