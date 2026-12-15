@@ -177,13 +177,20 @@ impl Game {
         exclude_source: bool,
         fixed: Option<u16>,
         minimum_power: Option<i32>,
+        players: Option<PlayerSet>,
     ) {
-        let targets: Vec<_> = item
-            .targets
-            .iter()
-            .filter(|&&bound| self.same_target_object(bound))
-            .map(|bound| bound.target)
-            .collect();
+        let targets: Vec<_> = match players {
+            Some(players) => self
+                .program_players(players, item)
+                .map(Target::Player)
+                .collect(),
+            None => item
+                .targets
+                .iter()
+                .filter(|&&bound| self.same_target_object(bound))
+                .map(|bound| bound.target)
+                .collect(),
+        };
         if targets.is_empty() {
             return;
         }

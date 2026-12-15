@@ -630,12 +630,17 @@ impl Game {
         let chosen_type = self.source_chosen_creature_type(item);
         let strict_bound = match effect.look {
             LibraryLook::UntilMatchBelowManaValue { bound, .. } => {
-                Some(self.item_amount(bound, item))
+                Some((self.item_amount(bound, item), std::cmp::Ordering::Less))
+            }
+            LibraryLook::UntilMatchAboveManaValue { bound, .. } => {
+                Some((self.item_amount(bound, item), std::cmp::Ordering::Greater))
             }
             _ => None,
         };
         let within_strict_bound = |game: &Self, id| {
-            strict_bound.is_none_or(|bound| u128::from(game.object_mana_value(id)) < bound)
+            strict_bound.is_none_or(|(bound, ordering)| {
+                u128::from(game.object_mana_value(id)).cmp(&bound) == ordering
+            })
         };
         let limit = match effect.look {
             LibraryLook::Fixed(n) => usize::from(n),
@@ -684,7 +689,8 @@ impl Game {
                 }
             }
             LibraryLook::UntilMatch(filter)
-            | LibraryLook::UntilMatchBelowManaValue { filter, .. } => self.state.players
+            | LibraryLook::UntilMatchBelowManaValue { filter, .. }
+            | LibraryLook::UntilMatchAboveManaValue { filter, .. } => self.state.players
                 [owner.index()]
             .library
             .iter()
@@ -746,7 +752,8 @@ impl Game {
                 within_strict_bound(self, r.card)
                     && self.library_selection_matches(spec.filter, r.card, chosen_type)
                     && match effect.look {
-                        LibraryLook::UntilMatchBelowManaValue { filter, .. } => {
+                        LibraryLook::UntilMatchBelowManaValue { filter, .. }
+                        | LibraryLook::UntilMatchAboveManaValue { filter, .. } => {
                             self.library_selection_matches(filter, r.card, chosen_type)
                         }
                         _ => true,
@@ -901,6 +908,7 @@ impl Game {
                         | LibraryLook::UntilKindsCount { .. }
                         | LibraryLook::UntilMatch(_)
                         | LibraryLook::UntilMatchBelowManaValue { .. }
+                        | LibraryLook::UntilMatchAboveManaValue { .. }
                 ),
             public: effect.public,
             entering: false,

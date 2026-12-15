@@ -174,6 +174,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::DiscardScaled(_, value)
             | Instruction::AddCastEntryCounters { amount: value, .. }
             | Instruction::SearchCreatureExactManaValueWithoutShuffle(value)
+            | Instruction::ExileUntilPermanents { amount: value, .. }
             | Instruction::SearchScaled { maximum: value, .. }
             | Instruction::DrawThenDiscardIfDrew { amount: value, .. }
             | Instruction::SetCreatureForm { base: value, .. }
@@ -738,6 +739,9 @@ fn reads_chosen_type(program: &[Instruction]) -> bool {
                 || match effect.look {
                     LibraryLook::UntilMatch(quality)
                     | LibraryLook::UntilMatchBelowManaValue {
+                        filter: quality, ..
+                    }
+                    | LibraryLook::UntilMatchAboveManaValue {
                         filter: quality, ..
                     } => filter(quality),
                     _ => false,

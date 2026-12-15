@@ -1896,6 +1896,11 @@ pub enum LibraryLook {
         filter: LibrarySelectionFilter,
         bound: AmountValue,
     },
+    /// Stop at the first matching card strictly above the sampled mana value.
+    UntilMatchAboveManaValue {
+        filter: LibrarySelectionFilter,
+        bound: AmountValue,
+    },
     UntilKindsCount {
         kinds: u16,
         count: u16,
@@ -1917,7 +1922,8 @@ impl LibrarySelectionEffect {
             LibraryLook::Amount(amount)
             | LibraryLook::UntilNonlandCount(amount)
             | LibraryLook::UntilCount { amount, .. }
-            | LibraryLook::UntilMatchBelowManaValue { bound: amount, .. } => Some(amount),
+            | LibraryLook::UntilMatchBelowManaValue { bound: amount, .. }
+            | LibraryLook::UntilMatchAboveManaValue { bound: amount, .. } => Some(amount),
             _ => None,
         };
         let destination = match self.destination {
@@ -5827,6 +5833,14 @@ pub enum Instruction {
     /// Grant the exact face-up exiled top card while the beneficiary controls
     /// a permanent of this subtype.
     ExileTopPlayWhileControlSubtype(&'static str),
+    /// Exiled creatures in the last result may be cast while the player
+    /// controls a planeswalker of this subtype. Eligibility is fixed at exile.
+    GrantExiledCreatureCastWhileControlPlaneswalker(&'static str),
+    /// Exile one at a time and retain only the successful permanent hits.
+    ExileUntilPermanents {
+        amount: AmountValue,
+        nonland: bool,
+    },
     /// Exile from the top until a nonland is actually exiled, then grant only
     /// a cast of that exact card through this turn.
     ExileUntilNonlandCastThisTurn,
@@ -7070,6 +7084,11 @@ pub enum Instruction {
         filters: &'static [BattlefieldFilter],
         exclude_source: bool,
     },
+    /// Each matching permanent deals its own power to the indicated players without targeting.
+    PermanentsDealPowerDamageToPlayers {
+        filters: &'static [BattlefieldFilter],
+        players: PlayerSet,
+    },
     /// As above, using only sources with at least this much effective power.
     PermanentsDealPowerDamageAtLeast {
         filters: &'static [BattlefieldFilter],
@@ -7326,6 +7345,8 @@ pub enum Instruction {
     SearchUniquelyNamedAuraForSourceAtMostEventManaValue,
     /// Search for a creature of strictly lesser mana value than the departing event object.
     SearchCreatureBelowDepartureManaValueTapped,
+    /// Search after the next creature cast, using that cast's actual mana value including X.
+    SearchCreatureBelowCastManaValue,
     /// A nontargeted choice after any earlier instructions, bounded by the departure snapshot.
     ReturnGraveyardCreatureBelowDepartureManaValue,
     /// Search for a card of these kinds sharing at least one current or last-known source color.

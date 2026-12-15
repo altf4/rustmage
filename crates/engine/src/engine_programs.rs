@@ -13695,21 +13695,34 @@ impl Game {
                 Instruction::PermanentsDealPowerDamage {
                     filters,
                     exclude_source,
-                } => self.permanents_deal_damage(&item, filters, exclude_source, None, None),
+                } => self.permanents_deal_damage(&item, filters, exclude_source, None, None, None),
+                Instruction::PermanentsDealPowerDamageToPlayers { filters, players } => {
+                    self.permanents_deal_damage(&item, filters, false, None, None, Some(players))
+                }
                 Instruction::PermanentsDealPowerDamageAtLeast {
                     filters,
                     exclude_source,
                     minimum,
-                } => {
-                    self.permanents_deal_damage(&item, filters, exclude_source, None, Some(minimum))
-                }
+                } => self.permanents_deal_damage(
+                    &item,
+                    filters,
+                    exclude_source,
+                    None,
+                    Some(minimum),
+                    None,
+                ),
                 Instruction::PermanentsDealFixedDamage {
                     filters,
                     exclude_source,
                     amount,
-                } => {
-                    self.permanents_deal_damage(&item, filters, exclude_source, Some(amount), None)
-                }
+                } => self.permanents_deal_damage(
+                    &item,
+                    filters,
+                    exclude_source,
+                    Some(amount),
+                    None,
+                    None,
+                ),
                 Instruction::SacrificeTarget { group } => {
                     let id = item.targets.iter().find_map(|bound| {
                         (bound.group == group && self.same_target_object(*bound))
@@ -14303,6 +14316,7 @@ impl Game {
                 }
                 Instruction::SearchCreatureManaValue { .. }
                 | Instruction::SearchCreatureBelowDepartureManaValueTapped
+                | Instruction::SearchCreatureBelowCastManaValue
                 | Instruction::SearchSharingSourceColor { .. }
                 | Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
                 | Instruction::SearchUniquelyNamedAuraForSourceAtMostEventManaValue => {
@@ -14342,12 +14356,20 @@ impl Game {
                                 false,
                             )
                         }
-                        Instruction::SearchCreatureBelowDepartureManaValueTapped => {
-                            let bound = item
-                                .event_object
-                                .as_ref()
-                                .and_then(|event| event.target_mana_value(self))
-                                .expect("captured departure mana value");
+                        Instruction::SearchCreatureBelowDepartureManaValueTapped
+                        | Instruction::SearchCreatureBelowCastManaValue => {
+                            let bound =
+                                if instruction == Instruction::SearchCreatureBelowCastManaValue {
+                                    item.cast_event
+                                        .as_ref()
+                                        .expect("captured creature spell")
+                                        .mana_value
+                                } else {
+                                    item.event_object
+                                        .as_ref()
+                                        .and_then(|event| event.target_mana_value(self))
+                                        .expect("captured departure mana value")
+                                };
                             let filter = match bound.checked_sub(1) {
                                 Some(maximum) => crate::SearchFilter::KindsManaValue {
                                     kinds: 1,
@@ -15293,6 +15315,19 @@ impl Game {
                 }
                 Instruction::ExileTopPlayWhileSourceControlled => {
                     self.exile_top_play_while_source_controlled(&item);
+                }
+                Instruction::GrantExiledCreatureCastWhileControlPlaneswalker(subtype) => {
+                    self.grant_exiled_creature_cast_while_control_planeswalker(
+                        item.controller,
+                        subtype,
+                    );
+                }
+                Instruction::ExileUntilPermanents { amount, nonland } => {
+                    self.exile_until_permanents(
+                        item.controller,
+                        self.item_amount(amount, &item),
+                        nonland,
+                    );
                 }
                 Instruction::ExileTopPlayWhileControlSubtype(subtype) => {
                     self.exile_top_play_while_control_subtype(item.controller, subtype);
