@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "e49b6b44e8d41a2830181511731cb91411af7bfb1a590f1cd2c59631ab00a62d",
+  "catalogue_version": "408eb207ec2fee03ead471731b3f5c5a9aeb693d15426eba7476145e27cf2137",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8957,
+  "implemented_total": 9078,
   "token_definitions": 354,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -71362,16 +71362,16 @@
     {
       "name": "Farfinder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/farfinder.rs",
       "set": "iko"
     },
     {
       "name": "Mysterious Egg",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/mysterious_egg.rs",
       "set": "iko"
     },
@@ -71394,16 +71394,16 @@
     {
       "name": "Coordinated Charge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/coordinated_charge.rs",
       "set": "iko"
     },
     {
       "name": "Cubwarden",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/cubwarden.rs",
       "set": "iko"
     },
@@ -71426,8 +71426,8 @@
     {
       "name": "Drannith Healer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/drannith_healer.rs",
       "set": "iko"
     },
@@ -71450,8 +71450,8 @@
     {
       "name": "Flourishing Fox",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/flourishing_fox.rs",
       "set": "iko"
     },
@@ -71474,16 +71474,16 @@
     {
       "name": "Huntmaster Liger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/huntmaster_liger.rs",
       "set": "iko"
     },
     {
       "name": "Imposing Vantasaur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/imposing_vantasaur.rs",
       "set": "iko"
     },
@@ -71522,8 +71522,8 @@
     {
       "name": "Majestic Auricorn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/majestic_auricorn.rs",
       "set": "iko"
     },
@@ -71578,8 +71578,8 @@
     {
       "name": "Snare Tactician",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/snare_tactician.rs",
       "set": "iko"
     },
@@ -71594,8 +71594,8 @@
     {
       "name": "Splendor Mare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/splendor_mare.rs",
       "set": "iko"
     },
@@ -71626,64 +71626,64 @@
     {
       "name": "Valiant Rescuer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/valiant_rescuer.rs",
       "set": "iko"
     },
     {
       "name": "Vulpikeet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/vulpikeet.rs",
       "set": "iko"
     },
     {
       "name": "Will of the All-Hunter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/will_of_the_all_hunter.rs",
       "set": "iko"
     },
     {
       "name": "Anticipate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/anticipate.rs",
       "set": "iko"
     },
     {
       "name": "Archipelagore",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/archipelagore.rs",
       "set": "iko"
     },
     {
       "name": "Avian Oddity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/avian_oddity.rs",
       "set": "iko"
     },
     {
       "name": "Boon of the Wish-Giver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/boon_of_the_wish_giver.rs",
       "set": "iko"
     },
     {
       "name": "Convolute",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/convolute.rs",
       "set": "iko"
     },
@@ -71698,8 +71698,8 @@
     {
       "name": "Dreamtail Heron",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/dreamtail_heron.rs",
       "set": "iko"
     },
@@ -71714,24 +71714,24 @@
     {
       "name": "Facet Reader",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/facet_reader.rs",
       "set": "iko"
     },
     {
       "name": "Frost Lynx",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/frost_lynx.rs",
       "set": "iko"
     },
     {
       "name": "Frostveil Ambush",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/frostveil_ambush.rs",
       "set": "iko"
     },
@@ -71746,24 +71746,24 @@
     {
       "name": "Gust of Wind",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/gust_of_wind.rs",
       "set": "iko"
     },
     {
       "name": "Hampering Snare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/hampering_snare.rs",
       "set": "iko"
     },
     {
       "name": "Keep Safe",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/keep_safe.rs",
       "set": "iko"
     },
@@ -71786,24 +71786,24 @@
     {
       "name": "Neutralize",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/neutralize.rs",
       "set": "iko"
     },
     {
       "name": "Of One Mind",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/of_one_mind.rs",
       "set": "iko"
     },
     {
       "name": "Ominous Seas",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/ominous_seas.rs",
       "set": "iko"
     },
@@ -71818,48 +71818,48 @@
     {
       "name": "Pollywog Symbiote",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/pollywog_symbiote.rs",
       "set": "iko"
     },
     {
       "name": "Pouncing Shoreshark",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/pouncing_shoreshark.rs",
       "set": "iko"
     },
     {
       "name": "Reconnaissance Mission",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/reconnaissance_mission.rs",
       "set": "iko"
     },
     {
       "name": "Sea-Dasher Octopus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/sea_dasher_octopus.rs",
       "set": "iko"
     },
     {
       "name": "Shark Typhoon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/shark_typhoon.rs",
       "set": "iko"
     },
     {
       "name": "Startling Development",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/startling_development.rs",
       "set": "iko"
     },
@@ -71882,24 +71882,24 @@
     {
       "name": "Bastion of Remembrance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/bastion_of_remembrance.rs",
       "set": "iko"
     },
     {
       "name": "Blitz Leech",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/blitz_leech.rs",
       "set": "iko"
     },
     {
       "name": "Blood Curdle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/blood_curdle.rs",
       "set": "iko"
     },
@@ -71914,88 +71914,88 @@
     {
       "name": "Bushmeat Poacher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/bushmeat_poacher.rs",
       "set": "iko"
     },
     {
       "name": "Call of the Death-Dweller",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/call_of_the_death_dweller.rs",
       "set": "iko"
     },
     {
       "name": "Cavern Whisperer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/cavern_whisperer.rs",
       "set": "iko"
     },
     {
       "name": "Chittering Harvester",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/chittering_harvester.rs",
       "set": "iko"
     },
     {
       "name": "Corpse Churn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/corpse_churn.rs",
       "set": "iko"
     },
     {
       "name": "Dark Bargain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/dark_bargain.rs",
       "set": "iko"
     },
     {
       "name": "Dirge Bat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/dirge_bat.rs",
       "set": "iko"
     },
     {
       "name": "Durable Coilbug",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/durable_coilbug.rs",
       "set": "iko"
     },
     {
       "name": "Duskfang Mentor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/duskfang_mentor.rs",
       "set": "iko"
     },
     {
       "name": "Easy Prey",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/easy_prey.rs",
       "set": "iko"
     },
     {
       "name": "Extinction Event",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/extinction_event.rs",
       "set": "iko"
     },
@@ -72018,80 +72018,80 @@
     {
       "name": "Hunted Nightmare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/hunted_nightmare.rs",
       "set": "iko"
     },
     {
       "name": "Insatiable Hemophage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/insatiable_hemophage.rs",
       "set": "iko"
     },
     {
       "name": "Lurking Deadeye",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/lurking_deadeye.rs",
       "set": "iko"
     },
     {
       "name": "Memory Leak",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/memory_leak.rs",
       "set": "iko"
     },
     {
       "name": "Mutual Destruction",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/mutual_destruction.rs",
       "set": "iko"
     },
     {
       "name": "Mythos of Nethroi",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/mythos_of_nethroi.rs",
       "set": "iko"
     },
     {
       "name": "Nightsquad Commando",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/nightsquad_commando.rs",
       "set": "iko"
     },
     {
       "name": "Serrated Scorpion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/serrated_scorpion.rs",
       "set": "iko"
     },
     {
       "name": "Suffocating Fumes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/suffocating_fumes.rs",
       "set": "iko"
     },
     {
       "name": "Unbreakable Bond",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/unbreakable_bond.rs",
       "set": "iko"
     },
@@ -72122,16 +72122,16 @@
     {
       "name": "Whisper Squad",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/whisper_squad.rs",
       "set": "iko"
     },
     {
       "name": "Zagoth Mamba",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/zagoth_mamba.rs",
       "set": "iko"
     },
@@ -72178,8 +72178,8 @@
     {
       "name": "Cloudpiercer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/cloudpiercer.rs",
       "set": "iko"
     },
@@ -72194,8 +72194,8 @@
     {
       "name": "Everquill Phoenix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/everquill_phoenix.rs",
       "set": "iko"
     },
@@ -72226,16 +72226,16 @@
     {
       "name": "Footfall Crater",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/footfall_crater.rs",
       "set": "iko"
     },
     {
       "name": "Forbidden Friendship",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/forbidden_friendship.rs",
       "set": "iko"
     },
@@ -72250,16 +72250,16 @@
     {
       "name": "Frillscare Mentor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/frillscare_mentor.rs",
       "set": "iko"
     },
     {
       "name": "Go for Blood",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/go_for_blood.rs",
       "set": "iko"
     },
@@ -72306,8 +72306,8 @@
     {
       "name": "Porcuparrot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/porcuparrot.rs",
       "set": "iko"
     },
@@ -72330,8 +72330,8 @@
     {
       "name": "Raking Claws",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/raking_claws.rs",
       "set": "iko"
     },
@@ -72346,8 +72346,8 @@
     {
       "name": "Rooting Moloch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/rooting_moloch.rs",
       "set": "iko"
     },
@@ -72362,8 +72362,8 @@
     {
       "name": "Shredded Sails",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/shredded_sails.rs",
       "set": "iko"
     },
@@ -72386,16 +72386,16 @@
     {
       "name": "Unpredictable Cyclone",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/unpredictable_cyclone.rs",
       "set": "iko"
     },
     {
       "name": "Weaponize the Monsters",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/weaponize_the_monsters.rs",
       "set": "iko"
     },
@@ -72410,8 +72410,8 @@
     {
       "name": "Adventurous Impulse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/adventurous_impulse.rs",
       "set": "iko"
     },
@@ -72426,8 +72426,8 @@
     {
       "name": "Auspicious Starrix",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/auspicious_starrix.rs",
       "set": "iko"
     },
@@ -72458,8 +72458,8 @@
     {
       "name": "Essence Symbiote",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/essence_symbiote.rs",
       "set": "iko"
     },
@@ -72482,8 +72482,8 @@
     {
       "name": "Fertilid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/fertilid.rs",
       "set": "iko"
     },
@@ -72506,16 +72506,16 @@
     {
       "name": "Gemrazer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/gemrazer.rs",
       "set": "iko"
     },
     {
       "name": "Glowstone Recluse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/glowstone_recluse.rs",
       "set": "iko"
     },
@@ -72570,8 +72570,8 @@
     {
       "name": "Lead the Stampede",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/lead_the_stampede.rs",
       "set": "iko"
     },
@@ -72586,8 +72586,8 @@
     {
       "name": "Migratory Greathorn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/migratory_greathorn.rs",
       "set": "iko"
     },
@@ -72610,8 +72610,8 @@
     {
       "name": "Mythos of Brokkos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/mythos_of_brokkos.rs",
       "set": "iko"
     },
@@ -72634,8 +72634,8 @@
     {
       "name": "Survivors' Bond",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/survivors_bond.rs",
       "set": "iko"
     },
@@ -72674,24 +72674,24 @@
     {
       "name": "Back for More",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/back_for_more.rs",
       "set": "iko"
     },
     {
       "name": "Boneyard Lurker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/boneyard_lurker.rs",
       "set": "iko"
     },
     {
       "name": "Brokkos, Apex of Forever",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/brokkos_apex_of_forever.rs",
       "set": "iko"
     },
@@ -72714,32 +72714,32 @@
     {
       "name": "Death's Oasis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/death_s_oasis.rs",
       "set": "iko"
     },
     {
       "name": "Dire Tactics",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/dire_tactics.rs",
       "set": "iko"
     },
     {
       "name": "Eerie Ultimatum",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/eerie_ultimatum.rs",
       "set": "iko"
     },
     {
       "name": "Emergent Ultimatum",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/emergent_ultimatum.rs",
       "set": "iko"
     },
@@ -72770,24 +72770,24 @@
     {
       "name": "Genesis Ultimatum",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/genesis_ultimatum.rs",
       "set": "iko"
     },
     {
       "name": "Illuna, Apex of Wishes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/illuna_apex_of_wishes.rs",
       "set": "iko"
     },
     {
       "name": "Inspired Ultimatum",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/inspired_ultimatum.rs",
       "set": "iko"
     },
@@ -72810,8 +72810,8 @@
     {
       "name": "Lore Drakkis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/lore_drakkis.rs",
       "set": "iko"
     },
@@ -72826,16 +72826,16 @@
     {
       "name": "Necropanther",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/necropanther.rs",
       "set": "iko"
     },
     {
       "name": "Nethroi, Apex of Death",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/nethroi_apex_of_death.rs",
       "set": "iko"
     },
@@ -72850,8 +72850,8 @@
     {
       "name": "Parcelbeast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/parcelbeast.rs",
       "set": "iko"
     },
@@ -72874,8 +72874,8 @@
     {
       "name": "Regal Leosaur",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/regal_leosaur.rs",
       "set": "iko"
     },
@@ -72890,8 +72890,8 @@
     {
       "name": "Ruinous Ultimatum",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/ruinous_ultimatum.rs",
       "set": "iko"
     },
@@ -72930,8 +72930,8 @@
     {
       "name": "Snapdax, Apex of the Hunt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/snapdax_apex_of_the_hunt.rs",
       "set": "iko"
     },
@@ -72962,16 +72962,16 @@
     {
       "name": "Trumpeting Gnarr",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/trumpeting_gnarr.rs",
       "set": "iko"
     },
     {
       "name": "Vadrok, Apex of Thunder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/vadrok_apex_of_thunder.rs",
       "set": "iko"
     },
@@ -73002,136 +73002,136 @@
     {
       "name": "Alert Heedbonder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/alert_heedbonder.rs",
       "set": "iko"
     },
     {
       "name": "Cunning Nightbonder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/cunning_nightbonder.rs",
       "set": "iko"
     },
     {
       "name": "Fiend Artisan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/fiend_artisan.rs",
       "set": "iko"
     },
     {
       "name": "Gyruda, Doom of Depths",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/gyruda_doom_of_depths.rs",
       "set": "iko"
     },
     {
       "name": "Jegantha, the Wellspring",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/jegantha_the_wellspring.rs",
       "set": "iko"
     },
     {
       "name": "Jubilant Skybonder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/jubilant_skybonder.rs",
       "set": "iko"
     },
     {
       "name": "Kaheera, the Orphanguard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/kaheera_the_orphanguard.rs",
       "set": "iko"
     },
     {
       "name": "Keruga, the Macrosage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/keruga_the_macrosage.rs",
       "set": "iko"
     },
     {
       "name": "Lurrus of the Dream-Den",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/lurrus_of_the_dream_den.rs",
       "set": "iko"
     },
     {
       "name": "Lutri, the Spellchaser",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/lutri_the_spellchaser.rs",
       "set": "iko"
     },
     {
       "name": "Obosh, the Preypiercer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/obosh_the_preypiercer.rs",
       "set": "iko"
     },
     {
       "name": "Proud Wildbonder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/proud_wildbonder.rs",
       "set": "iko"
     },
     {
       "name": "Sonorous Howlbonder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/sonorous_howlbonder.rs",
       "set": "iko"
     },
     {
       "name": "Umori, the Collector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/umori_the_collector.rs",
       "set": "iko"
     },
     {
       "name": "Yorion, Sky Nomad",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/yorion_sky_nomad.rs",
       "set": "iko"
     },
     {
       "name": "Zirda, the Dawnwaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/zirda_the_dawnwaker.rs",
       "set": "iko"
     },
     {
       "name": "Crystalline Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/crystalline_giant.rs",
       "set": "iko"
     },
@@ -73154,8 +73154,8 @@
     {
       "name": "The Ozolith",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/the_ozolith.rs",
       "set": "iko"
     },
@@ -73250,8 +73250,8 @@
     {
       "name": "Zilortha, Strength Incarnate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/zilortha_strength_incarnate.rs",
       "set": "iko"
     }

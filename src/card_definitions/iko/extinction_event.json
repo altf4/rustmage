@@ -4,7 +4,7 @@
   "oracle_id": "0a11a3a8-ee5f-4caf-bf84-c8248e07c825",
   "facts_sha256": "5c7ea4350ad2fc72b57391e3d811a6292059b73df34067ceb9754f2c41e4371c",
   "physical_metadata_sha256": "0d528fbeec13e1191623f51693ef80a95474cf8bed61aee18644b3d23ccf224b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExtinctionEvent.java",
   "java_sha256": "1f92b8615bf68954b9dad84ef22419d468a4cd4a2dd3a0c71f556e8fa5aad510",

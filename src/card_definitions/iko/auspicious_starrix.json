@@ -4,7 +4,7 @@
   "oracle_id": "8432df19-dbf4-457b-8c0b-1f4b3a0a37d2",
   "facts_sha256": "09ea745daa607b6bd749465e9f69481940555da3b241ed72a107e1ca3cb47012",
   "physical_metadata_sha256": "2aad3e2b43b15a90edecf481ee043d0c3efa9f4b3792e4031d683916e54fc979",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AuspiciousStarrix.java",
   "java_sha256": "f0ba189fe76a1ad1d8f606a42135194252b62a4ffb0736cc15e7e7239bea673a",

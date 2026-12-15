@@ -4,7 +4,7 @@
   "oracle_id": "14596108-a8ed-4e68-b787-d655b28bdab4",
   "facts_sha256": "eecbcfdf179ffeb544357c953401bd0a09468e0f5575da7fb8baa55c6db2e49d",
   "physical_metadata_sha256": "07f2eacf937e9b314193107df12c309340839d50392256e03d9da6f22eb1bc45",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MythosOfBrokkos.java",
   "java_sha256": "c8ce581efdd52510ec8ca9d2f63755c1b341eb41188ecd38ee30352b40dce615",

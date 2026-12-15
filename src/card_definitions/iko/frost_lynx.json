@@ -4,7 +4,7 @@
   "oracle_id": "9400e348-b0c6-4aa3-b92c-1fbc8bc3baf9",
   "facts_sha256": "e4fcd9ba66ed87cb30fff083f3e7132b2dab0ef522dd41fbd466f078e6ea9eca",
   "physical_metadata_sha256": "e083d834e2e72478919ec3ff949ed9c8b20aa3ecee9d5c0894e9d30ff3fbe29b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FrostLynx.java",
   "java_sha256": "7a3da91e5e1dca2799605d8e1325ea1eee43d4e0f094e71020d3bd5913d34b13",

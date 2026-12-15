@@ -4,7 +4,7 @@
   "oracle_id": "b5aae2f9-ced6-41d3-9121-418831ef5b8f",
   "facts_sha256": "e37fb242ee3b2bde599d57f10c1e3c961aabb86386b39f13dd2d0110fe565ef8",
   "physical_metadata_sha256": "20d1d9fddf481e52b7a173cd3efd822ff14e6eb763681e2464a2f14bbdf0e0bf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HuntedNightmare.java",
   "java_sha256": "5d30fa7fe6c853939d5161bfd143228a63e201570ea437e7b8260c1f31e59419",

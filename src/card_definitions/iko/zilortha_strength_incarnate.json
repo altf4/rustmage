@@ -4,7 +4,7 @@
   "oracle_id": "2dba8d8d-891e-482e-8014-879f701d0619",
   "facts_sha256": "68629dd37607c8453ec4da3a1889bc6e2f23cbe67489142f915ca3194de51208",
   "physical_metadata_sha256": "450385a39772dd506dc48c7bfbfb0eeb0a5b85e95fd731084787d4cfd9f4ca01",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZilorthaStrengthIncarnate.java",
   "java_sha256": "a2aa2588ff9f51f9edf7982f2937c22197e8d678cb4b7706d7ca4ea1f674cb67",

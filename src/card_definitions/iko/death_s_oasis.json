@@ -4,7 +4,7 @@
   "oracle_id": "b10f6915-96b6-4e87-8171-4d3e96bfd48c",
   "facts_sha256": "39a9648878947bb9c9a9e30acba6ba952a55224cd65cefd401325ece6649ae0d",
   "physical_metadata_sha256": "e941e02ae70224a6550a27ba9064633e0b303923fb7b8134d4316eb56f286cf4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DeathsOasis.java",
   "java_sha256": "c5022c4910d91ada25ec6bb453a1ddb86563884e80c1d41e727a2e5c4cef7cb7",

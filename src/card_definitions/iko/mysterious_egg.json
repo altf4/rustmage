@@ -4,7 +4,7 @@
   "oracle_id": "d3b62851-6013-49e5-8808-fa61b1bdfe98",
   "facts_sha256": "a373591ef82c7d97f6002409eb144c925d78b9079d0bba4b2c4bfd5f9a209945",
   "physical_metadata_sha256": "b7d25e16ba24bcac830a845c816d99ac7e371dbb3f02e121e16d3a6c47a9e39f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MysteriousEgg.java",
   "java_sha256": "04219d27ff60ba722c92f8aeb3dbcbafdf0fe3c771f7b98dcd0ed5c5c952098d",

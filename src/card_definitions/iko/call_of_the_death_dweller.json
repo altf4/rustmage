@@ -4,7 +4,7 @@
   "oracle_id": "97773064-6534-4761-8c73-3ffd713f4569",
   "facts_sha256": "f2ca28e719bff9c91e05bf437e3b9a85be375ae1de621a3c2de0fca84abeae6e",
   "physical_metadata_sha256": "b6dda7cf36f863230476489d63b05e4d9b5fd5b6f88249c614089990f4f9c2a5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CallOfTheDeathDweller.java",
   "java_sha256": "845f77fd399548ed9b13c354681a61a8770778d1dd61460c8c5348308729ace3",

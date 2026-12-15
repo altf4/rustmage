@@ -4,7 +4,7 @@
   "oracle_id": "fa2154fb-6756-4cf8-85a6-68264fb7a0b2",
   "facts_sha256": "7cf267cc3a83ee412f9c13b0614bc34865876869ae6eb169ab146e604df3825f",
   "physical_metadata_sha256": "56d2ded2b088888508a67c3e0f6fd7656ccb156b67f07ad2fe54f73502d7fa96",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WeaponizeTheMonsters.java",
   "java_sha256": "80e0b9cf9ca5024b89b82e2f004bfc56be29ee4c9cd3405950124607971fcc1f",

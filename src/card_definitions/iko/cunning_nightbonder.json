@@ -4,7 +4,7 @@
   "oracle_id": "7351317d-62a1-4894-9811-aa950c49eece",
   "facts_sha256": "5fdddddaf77a8e319e2c29783be49140c50c063ba9f04eb8ace0c6523f2f7437",
   "physical_metadata_sha256": "3327073923cddf6f36c8d07a910a17ef48d6444ebe16b41f2a814f9cad80290c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CunningNightbonder.java",
   "java_sha256": "c8b2d315ddebc6bcb6ce2d1fa813b36ec9c852ef97fdf89dd9612990fac5aeca",

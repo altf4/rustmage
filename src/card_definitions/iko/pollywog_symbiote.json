@@ -4,7 +4,7 @@
   "oracle_id": "0a766368-c982-4cba-9638-c7a56978c240",
   "facts_sha256": "3435bb08c313c56366ece76c2f9a5a797ca698ea0c684a3c9245eef00eeb2f58",
   "physical_metadata_sha256": "f37ef6e72d38e9276075acf7973d54a0294f277c517491e3c6f75a2ea0c802c9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PollywogSymbiote.java",
   "java_sha256": "a9d4926ee78f4ee1dd401aa0d9eb92ce67f78e9ccb0e3e9b9cb923a1e5525edb",

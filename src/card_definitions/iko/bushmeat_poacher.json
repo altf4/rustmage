@@ -4,7 +4,7 @@
   "oracle_id": "0287d541-3f73-4c8b-9a77-87f99898758d",
   "facts_sha256": "d994b4edc427470c80a363fdd1bc06f7ed4636a42986a0f41f9a6b00a290716d",
   "physical_metadata_sha256": "04e12b65447bc702cf7878fdfda794ab12ce870c6d7804db06d3c453a36b7310",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BushmeatPoacher.java",
   "java_sha256": "ef20fb45a1c54446cfb84ddc3d77fe46d8b4e52c97d28162244d11b05bb24b61",

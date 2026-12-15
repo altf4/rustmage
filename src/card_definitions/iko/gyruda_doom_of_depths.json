@@ -4,7 +4,7 @@
   "oracle_id": "25eaa977-ca85-4f8d-8be5-9297a3edb14f",
   "facts_sha256": "a9fc6fe7a2dfb5b91255f2132a7441df8da942583b9c7f613176b1a9c415fe7b",
   "physical_metadata_sha256": "dbe60ee18984b953fed9806fe35faf83a59b55f4b2307622e1b6d3e15de2c366",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GyrudaDoomOfDepths.java",
   "java_sha256": "b7ed06b30208378c01b86af6233db97d38025e66bdd43fc8497b627e54fb7981",

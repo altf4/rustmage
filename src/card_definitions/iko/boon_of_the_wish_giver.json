@@ -4,7 +4,7 @@
   "oracle_id": "1720d38a-c3c1-4294-85c1-a91fc7179d6f",
   "facts_sha256": "fe7c70b1ae065ef595dd1c3b369dfa4a67c829eae2eef827341ffb770c8d0f90",
   "physical_metadata_sha256": "93571c74ffbd46e4cd571144ac9129ab75dbd97376cfce19bdd62e496114c5e1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BoonOfTheWishGiver.java",
   "java_sha256": "66e3fbec297686b9bab8942d88599d3b5c2247b6e6ba028d2afb03e780009f60",

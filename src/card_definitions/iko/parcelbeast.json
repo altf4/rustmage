@@ -4,7 +4,7 @@
   "oracle_id": "de83b309-ac31-4a57-95e6-ccd3659e6c1f",
   "facts_sha256": "784fe68e1421912c078f88520d5396cf34d7f6e656921bae77754c17e97927f7",
   "physical_metadata_sha256": "33371b12b201a9053ffe039fb182a62228adc222544f4636ee30ffd38e8bceb7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/Parcelbeast.java",
   "java_sha256": "0fc42a8c09e1379a62b1444b90e7b284ba7416cd2a6ffe9eaf1adcaa631d7c29",

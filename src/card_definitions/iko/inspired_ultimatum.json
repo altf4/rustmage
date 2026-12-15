@@ -4,7 +4,7 @@
   "oracle_id": "76ca315a-4979-4fda-8d3f-b7f4e5d3a622",
   "facts_sha256": "c94e9f8eeeb6a44e61e94419a49193d1e1b42040ff4a3339995062f12158b14d",
   "physical_metadata_sha256": "9420043792f65b37550dacb13c89a88c35ca8b066d4d2428ad01509424853a76",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InspiredUltimatum.java",
   "java_sha256": "4a9caf78a1502496ed8bcaef4eb9514fed6adba2d89c5510932175cf2c11a81b",

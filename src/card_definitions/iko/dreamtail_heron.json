@@ -4,7 +4,7 @@
   "oracle_id": "1cadb1e1-19b6-4ce5-8eb5-7851cec7dfa3",
   "facts_sha256": "88b30a0b54e47c89546f12fe8729993d25fd6e4a98ae9387b00f0b32684acb7a",
   "physical_metadata_sha256": "d28ef7a7328fcd0b65596de0eacb0f8e5b26b5adfa5635f39809ea2f0a9eab85",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DreamtailHeron.java",
   "java_sha256": "121cfe4dc43c9a8a0a5f1e8c353a4198cd8660a386c9a7a2061909de799f1960",

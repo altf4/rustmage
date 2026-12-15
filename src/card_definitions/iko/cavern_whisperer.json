@@ -4,7 +4,7 @@
   "oracle_id": "b42147e1-cf90-4c12-8abe-7f2931d0607c",
   "facts_sha256": "058976bee522486231346888470da322fa02ee68c14d58dc3686e39ca3b0ee31",
   "physical_metadata_sha256": "001bebd1b55736cb01adf482ff62f869d5cdba19d6bf7f922d67d1590c7b5a5a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CavernWhisperer.java",
   "java_sha256": "d062b1ed76fc235bad29ce3be10aa76ea1a9209138c3a613b157ec2d61eb2f69",

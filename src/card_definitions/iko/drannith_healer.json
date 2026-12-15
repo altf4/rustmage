@@ -4,7 +4,7 @@
   "oracle_id": "13e2a2c3-5ab5-4de4-96ca-5f9c72137000",
   "facts_sha256": "ff4d471c91796a349c9083079bc4eada01581caf2743407e941443f881516e25",
   "physical_metadata_sha256": "5d8caabf07c887150992abcbe7ef5b7c38077c5d3e380e37d93d235a3299af6e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DrannithHealer.java",
   "java_sha256": "566a1e954780f9bc81d838b41f6b4ae2a389465bc12c4d73d64897233a60571d",

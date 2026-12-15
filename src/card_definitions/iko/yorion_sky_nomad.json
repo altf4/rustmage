@@ -4,7 +4,7 @@
   "oracle_id": "e15504a7-2b67-4185-b916-172145f10b19",
   "facts_sha256": "486cc0efa15855ae6432a8fb406fe9f33060b617722ef7efe98ae42b9a571e62",
   "physical_metadata_sha256": "d9e3d6dd828f5edf1c1e093cffe065f5b5aba9a7ad1be147157dfbed4ea05afb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YorionSkyNomad.java",
   "java_sha256": "422615a41664e472cfd70e0d321ff5572a6bdfcc492573a79d9a6348909ec655",

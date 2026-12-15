@@ -4,7 +4,7 @@
   "oracle_id": "11cf103c-f8a3-4892-942d-2c4472dd5716",
   "facts_sha256": "f476ae163adc865854c301b8c505947fcb7279c5d4d0dd7d650e1cff463d5f80",
   "physical_metadata_sha256": "fefc0ca4f01a21bc342ed286c3f9c22a95f5b0cf80f39617c07d40a190eea50f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoForBlood.java",
   "java_sha256": "841151161b6759674cfe02820c71f95ad7e25776e94c051a4fa9b3a93a3e4c81",

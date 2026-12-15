@@ -4,7 +4,7 @@
   "oracle_id": "fc445b1d-229d-4cf3-8203-8872d8957a15",
   "facts_sha256": "200c520c2fc081c0441043f60a61905c391069361aeff8818e3e2a272b1a56dc",
   "physical_metadata_sha256": "2af7dfff2d4483f49bca32faaa5ebfa0e99522417459ebef5ef4a889d876c212",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RegalLeosaur.java",
   "java_sha256": "0871e2067ac6b68d1b64ec40c0805d9fb7125c02d70e961785d6e7fb2938d39b",

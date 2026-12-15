@@ -4,7 +4,7 @@
   "oracle_id": "04cffc41-05da-45fb-82da-2c4d4108c7e1",
   "facts_sha256": "82c60008b4aa8feab2eabd6c46fc9be2bf9462a84514f082063ec3f0b64029e2",
   "physical_metadata_sha256": "eb2c051c017c5695c890fcd47bcad598e543d9013d95956812ef11515dc72545",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NightsquadCommando.java",
   "java_sha256": "75ac3d7fa62de98edf3933bfa26fd0f2c45c7d5c68cf35963d67728fe0d639e5",

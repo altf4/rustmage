@@ -4,7 +4,7 @@
   "oracle_id": "89645420-1a14-46bf-b27d-966553a95463",
   "facts_sha256": "f58969108c2d7724ed4384d21cab48b5ade1052ce1372f37aea0e691ad07006d",
   "physical_metadata_sha256": "fc2d0eed77d5ab6995086c9ea90343481527c47f3fe3f8cfa5d2aba0da8f78bd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SonorousHowlbonder.java",
   "java_sha256": "551decc8988c63aa049b8cd862effe944efdc4bf07eb4eca5323fea1d313af82",

@@ -4,7 +4,7 @@
   "oracle_id": "e2aeac0b-af74-4c47-9ac1-51fbf869c95f",
   "facts_sha256": "2bf26b5051221da41037a94062510d899744abf014af0bdcb406466e6f56a9ce",
   "physical_metadata_sha256": "987b2e956a86025de4f5a63ccb34b3fef2f02d50074a3ee24c76c76df8b560af",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CorpseChurn.java",
   "java_sha256": "7b5ccb6abe9b6adfc9192e2929f9450c5b51df649856e158faecc6fbed6f2663",

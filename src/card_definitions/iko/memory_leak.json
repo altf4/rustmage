@@ -4,7 +4,7 @@
   "oracle_id": "256d884f-5dea-4906-a53d-cf14d43e6bc8",
   "facts_sha256": "4f50ac5d4f8e4c2470484141136103e1f18b0e9fce8b4788abc3838c4932434c",
   "physical_metadata_sha256": "5abb816509bcf0353679d2a6a9880b83b6a5b5d46ec3692465660974e3ab5077",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MemoryLeak.java",
   "java_sha256": "5f7e3ca76dd11e8f43b1b922f35d22857a2a5f627ec5ed755b7e195f7f412da3",

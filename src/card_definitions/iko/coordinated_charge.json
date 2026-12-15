@@ -4,7 +4,7 @@
   "oracle_id": "688a0b7d-bf00-45ab-ab3f-9d19f52f019a",
   "facts_sha256": "a92ef067693cdfae9aacc1cc39f106553215fb2e16278ca11801936f46aa8ac6",
   "physical_metadata_sha256": "c3209d4321e3743279983678618b080e22a9a0e4b2a9d9ec4df78d629214dffa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CoordinatedCharge.java",
   "java_sha256": "059d91d3fe80686056890a810126a3f5750ceaec839a9656641ed20d3fa56198",

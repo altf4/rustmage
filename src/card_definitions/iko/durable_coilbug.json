@@ -4,7 +4,7 @@
   "oracle_id": "a421582a-f673-4f43-beb5-28ee785da11e",
   "facts_sha256": "34a659aa9bf2890a89212c9757b85869c571a9e401189013bd8b21b1d89663ac",
   "physical_metadata_sha256": "6e08baef3e6939483b3bec09e283cd607854afee6a43aa4c1492f3f85edd7238",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DurableCoilbug.java",
   "java_sha256": "23aca8d41cf3953d983669b05532a0de45b663f2234565d0554a1593cf6c3afc",

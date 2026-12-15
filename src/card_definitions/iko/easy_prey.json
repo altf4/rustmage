@@ -4,7 +4,7 @@
   "oracle_id": "b783246a-e00b-4cdf-9111-fe0afb896a8e",
   "facts_sha256": "93fd6a64ac2eaad1d4756fb8458cd5f32c9081da20190db88cc74e5bb7d84109",
   "physical_metadata_sha256": "9d5d05de45ff335130f6a5dc6afe321772e0509ef1be8cd0d10a0375151e25bb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EasyPrey.java",
   "java_sha256": "d736a304c1effffeecf28446d1574f684a2a7891bf20e6d879d0cc6a8f76a354",

@@ -4,7 +4,7 @@
   "oracle_id": "ca4fdf89-a74e-4086-8109-b0f9dd91710e",
   "facts_sha256": "95749ffa8ce8bb0743ce910ac81db7e2394743bdc71a9948d5560376ac8979a9",
   "physical_metadata_sha256": "3d682b45bbc7e1a9ff0e73fecf8d1b142b675cab079ff47329ef6223352eb440",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FootfallCrater.java",
   "java_sha256": "e50b76945e981d1be8cce18e7045472c530298f44b90de7b9fc8743c918b6a5f",

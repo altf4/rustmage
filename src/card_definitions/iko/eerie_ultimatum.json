@@ -4,7 +4,7 @@
   "oracle_id": "5674f6ae-ed5d-441e-a534-b5dd415165fd",
   "facts_sha256": "f2325e49ace92d431ddaff3288454699a98255ce198f30bb1fe36a3f5792931a",
   "physical_metadata_sha256": "fe9c3cc4db4d2570a406446ee7dc49cbe8432078c495935949301c0f6ba951bc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EerieUltimatum.java",
   "java_sha256": "3e67cd5762673928d480a219b34ae346027f5dc4fb552fa161da327160f99f58",

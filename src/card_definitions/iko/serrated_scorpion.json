@@ -4,7 +4,7 @@
   "oracle_id": "abbdc656-02e9-43a0-8e2c-263d6c37c273",
   "facts_sha256": "4f58bd91d988242f38f688dffbbaa887329e018708e4d997917ae225d4911e8c",
   "physical_metadata_sha256": "925c1d4040201e0e9a1165f8c95275b50afb12e9ee91632440b3fae84f583f0d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SerratedScorpion.java",
   "java_sha256": "27afaaebb0f3c2c0e9ca9052ababff03e7059167fc8513975615032f64b8884c",

@@ -4,7 +4,7 @@
   "oracle_id": "5bf49f39-b3d5-4148-8dc2-b5b5011769d2",
   "facts_sha256": "055138116cbd29a3ee2a1df3c6b94596fb65a2471bf07d4e814196e1486c59eb",
   "physical_metadata_sha256": "fe12338b26838d83abe300ed6e1f0c855bd0e3dbb136fc062ef927b03e6a886b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AdventurousImpulse.java",
   "java_sha256": "8a6c96a10a34e6ae78cacaf4afadca448052f762069f4800e998a75eec71bacc",

@@ -4,7 +4,7 @@
   "oracle_id": "d6192840-5e5d-48fa-a256-3b1e8c1c307a",
   "facts_sha256": "ab6d0250d0aaeb87d5810f58efdea4514f3088acf971470b8de453ea7fe8cd05",
   "physical_metadata_sha256": "9381e734eaddc41688a739d0aee1d7ee29c1b8f9287baceda554153a09529ebd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/ForbiddenFriendship.java",
   "java_sha256": "205995e24ac314a3253c95c691bd3a72889913665721e1a31ea5d6ea98c03b3b",

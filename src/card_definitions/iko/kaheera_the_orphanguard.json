@@ -4,7 +4,7 @@
   "oracle_id": "35428c77-9731-4d4d-8f75-e939a491cf86",
   "facts_sha256": "775332ca171d560bb76ad084bb32ca997c6ef8f1c03c77a327236ccaf0a136c5",
   "physical_metadata_sha256": "badb8c64cce929c4dea013eba49f1d79f63ad95ee57fa69d17b9bac84ed33584",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KaheeraTheOrphanguard.java",
   "java_sha256": "1b8d466898a0c9f055406bce25376316dce9de2c0c3e1c836fe24006e6f4ea36",

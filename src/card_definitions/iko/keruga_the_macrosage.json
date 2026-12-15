@@ -4,7 +4,7 @@
   "oracle_id": "ca5121b2-e6d9-40bc-a2d2-05852c4efbe8",
   "facts_sha256": "98e893e3d09b0420ad231927424079d5bf0fd160de079e285b38032cf2f3f307",
   "physical_metadata_sha256": "7d749f43738056b381a9465e44357e324b5a8b12f9a40562de1e2fa14d5c4423",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KerugaTheMacrosage.java",
   "java_sha256": "f0e8eaf9305093dfecd2f19ef6010ff9423832abbe9e9fd257f757c19a5bb0f7",

@@ -4,7 +4,7 @@
   "oracle_id": "e1efd99f-d918-4cd1-b85f-b90b106c3c88",
   "facts_sha256": "1ffeb7a6ea75f8c3a1f9eae9117ec18ecdaf643ab4b8b17c05126a6a65829457",
   "physical_metadata_sha256": "6fee9658034e7070f60c8990ac4f266194e9f3b846c40f1eb5765f1fbbd94967",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/Porcuparrot.java",
   "java_sha256": "a9e44f6ef2278b85f276f865f9079f19fd305337ffd61972f17a2507808fa5a0",

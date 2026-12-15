@@ -4,7 +4,7 @@
   "oracle_id": "5cf069cf-3a10-4427-a02b-5405429b5652",
   "facts_sha256": "626b45927cfedac66d29b02acf6dbb2eef41bcb0e85074b1f3703c26649bc3d9",
   "physical_metadata_sha256": "e7e2063682df31416225c0d8fd1f7a8aeabbeb4c1b8678018fb33b5fdb95fcbd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FrostveilAmbush.java",
   "java_sha256": "8c1959c7819b799e1186ee2d387b20a99fd8cae8ea7481f719628a9c810a0b85",

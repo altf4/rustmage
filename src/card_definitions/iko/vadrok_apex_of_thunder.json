@@ -4,7 +4,7 @@
   "oracle_id": "775c41fa-2316-43c9-af34-ac9c9b0db7e2",
   "facts_sha256": "0e3f508d5e98bbc7d2e7e5a75cda12f1f3f982dd53546caac9b03f1188d390cb",
   "physical_metadata_sha256": "d1fb7195e0e44cc54f40377fe19c945befe559fe97aa6698d467dbd518ae1382",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VadrokApexOfThunder.java",
   "java_sha256": "4939da5f6ed97b98e52510ff1ad19cc58dbc05049c2ec77d1129cbab607aae42",

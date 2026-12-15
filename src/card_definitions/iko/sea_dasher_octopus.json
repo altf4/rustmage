@@ -4,7 +4,7 @@
   "oracle_id": "0b718d21-6873-4613-ad15-660d30527fcd",
   "facts_sha256": "592b403dab21cb98f2906dd18599adc38003278bb3af1fb2ec47f45acc9598cc",
   "physical_metadata_sha256": "46f07280f0d34caa165fb8d2402e2f894fbba116c77b6f0afbf4dcd6b34ec0e1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SeaDasherOctopus.java",
   "java_sha256": "9b51416f81b9951d247bd1701a5bad9019ee4b63be5b06fbce3d831e1c91e921",

@@ -4,7 +4,7 @@
   "oracle_id": "b2b76070-f103-4f83-ad21-119e6352f2cd",
   "facts_sha256": "67332bc93df8ad5d13752a2c302b3975a069565fa9eb6eaba6230dcdeec1506d",
   "physical_metadata_sha256": "13884eb5884671063840f942c531d209194be920ceef2a0cfbfe6d85a18008d6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GlowstoneRecluse.java",
   "java_sha256": "0a71d65f359dd6a776e981efc3dc8e6d3b63a69314814d52bb01b56bf23f038d",

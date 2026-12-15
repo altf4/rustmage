@@ -4,7 +4,7 @@
   "oracle_id": "36cfdbd6-f971-4ee5-aa1b-fa3ddad5b4b1",
   "facts_sha256": "887733ee046fd476a9e027b9ad0c5f60b917915f23a736d050bc73b440bd6ed0",
   "physical_metadata_sha256": "0c9849ca894f0d609435f8a9709bf96ba54ed34523c25476f175d9ac5a83bba9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnbreakableBond.java",
   "java_sha256": "f08078dd69e4c1b6b65447d9c839e464ccc440a8dbbc0a1bc26610ef18996ce9",

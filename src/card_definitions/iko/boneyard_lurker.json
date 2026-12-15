@@ -4,7 +4,7 @@
   "oracle_id": "88aa5cd0-811a-4682-b2b0-2decbd13b332",
   "facts_sha256": "a5f48d11f430e4856fd37fcee1d70c12f1e8a2a638181c3ffc1fa9940b40991b",
   "physical_metadata_sha256": "4512211a1fed7405d7ecda9c3bfcf61a49fd033544b79d32b071f5e2d91fc027",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BoneyardLurker.java",
   "java_sha256": "cc082bc61b95ae985f08dc8dc6f905acc43db1e3742d818d2400f4dde62f97bb",

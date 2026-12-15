@@ -4,7 +4,7 @@
   "oracle_id": "3c9d217e-d7f8-43df-9bb6-58d29f93e2c4",
   "facts_sha256": "af610968e1d2c61c7a76d061facf8f9f83522b1c5ded17dc0dbc4f6ff51acd22",
   "physical_metadata_sha256": "e3fe42e30a6e9450f40e09e1855612d0dc31832ada0ee024510e1f38aa9c9384",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FrillscareMentor.java",
   "java_sha256": "4e618fb8cc97cb04c7e2fea59a4540af1e679ae5125df6ceed78368831794457",

@@ -4,7 +4,7 @@
   "oracle_id": "08daa30f-7ce0-4a72-b539-fbb0c585fd73",
   "facts_sha256": "4b4920cb0ad99c98d2e9b3db2f61b668d51cab28aad94b04f325406adc031d4a",
   "physical_metadata_sha256": "a0d8cb905562888ebaf909769ed5d2c6ee932848f52d7950f94d7223b9d8f83e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IllunaApexOfWishes.java",
   "java_sha256": "13eff304d4959b257b3832fd0d78213f761fd12e26cde12a71d5f1f7337da631",

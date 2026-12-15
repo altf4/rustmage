@@ -4,7 +4,7 @@
   "oracle_id": "46bfdcec-7cdc-413e-aa77-ed98b64f147b",
   "facts_sha256": "dd3babdaeedf86b66797d66299769de7f47046bf995344fa7f8305d1cf7a69f0",
   "physical_metadata_sha256": "b11d4297f46ff196d40fd52fb97c028156ffbc3cd9a12637bf69508948e96b4f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InsatiableHemophage.java",
   "java_sha256": "efe1cecbb15e410958595fe527a1de14d5b3668ffc1afd93d98e13c9cab257b3",

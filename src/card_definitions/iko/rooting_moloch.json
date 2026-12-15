@@ -4,7 +4,7 @@
   "oracle_id": "4056c1dd-9db4-4ff6-9dc5-a69e8da1d2a6",
   "facts_sha256": "456c45da615e83936db9d79d20c794ff4bcd74bb457e7b96bfd8923094921af4",
   "physical_metadata_sha256": "2609d37d5372343efdb8cc459f58b63214b63e31c19de02815db7c25b4b9454d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RootingMoloch.java",
   "java_sha256": "2029221572663d9c5263cbba93d8087a58e8ef2c0b311ed290946f9e7cdc13a6",

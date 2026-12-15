@@ -4,7 +4,7 @@
   "oracle_id": "8c0520fa-276b-4d21-b4a9-dce1fce59f6b",
   "facts_sha256": "00ab5baf352aa5f79cd40ef910f03d61f18c7d791b5a132ceff1533a39cb8c98",
   "physical_metadata_sha256": "36fee0911c49ee16f965debc253ddc2780bb0e16d518e221aa8da0cce90c39dd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SharkTyphoon.java",
   "java_sha256": "5e200bd7929936d40278ad74c0d0c43372ff7507ac6197aa1101d491f21f4d7f",

@@ -4,7 +4,7 @@
   "oracle_id": "913383a1-9c0d-40a1-8c5a-b0a8a95c09a6",
   "facts_sha256": "7458f9054fdcfb18835ed677d396c7ad5657759d9b4c80614d46992d71a63dd6",
   "physical_metadata_sha256": "c613cf773e56b3c0ef3d03727926225e1d4d539301f4093189b41d88a15d0e4e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UmoriTheCollector.java",
   "java_sha256": "5415a6d0428487cdc806c36452a78c6d38bde08438d07fcebee7638fda535ee8",

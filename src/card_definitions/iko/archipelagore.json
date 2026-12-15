@@ -4,7 +4,7 @@
   "oracle_id": "ae1df2ad-f34c-4569-92f2-98be776c612d",
   "facts_sha256": "261c9b2ebbff208cd9dfd0d962963c8312f6948c811910efa093abb98afe323c",
   "physical_metadata_sha256": "7126309e2650516d4e3f883f1a511502ed130f980fd10fe8d5ef1db25bfc0208",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/Archipelagore.java",
   "java_sha256": "aaf0472b7a6e55f1e6637cab6ad3e45c14d8274ad9d9decaa6ffade10e2d0eee",

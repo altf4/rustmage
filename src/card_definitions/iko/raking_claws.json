@@ -4,7 +4,7 @@
   "oracle_id": "c2248d3d-3157-4610-868d-2b3fae2b1ec8",
   "facts_sha256": "3293efb9cd94a078ebe09c049093c683cf60f5d614513784851cfc7195f063ce",
   "physical_metadata_sha256": "ca9e09b79013f2628bd1ec6e5b12b41e0251e47bb98bbab034683f82107c73ba",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RakingClaws.java",
   "java_sha256": "a0f7ec1414909d9b5e255b25eaf1733df9c8643031fa2e7ae54b30159ffc0d56",

@@ -4,7 +4,7 @@
   "oracle_id": "a0d5fce0-a439-496a-9fcf-9271503f3ce8",
   "facts_sha256": "b5c88a777448936792fd2ae88bc30b7bfb49031a6e92641aa27adfcc846f02bb",
   "physical_metadata_sha256": "b44dde8feb80529c9168f2133a5be454905dc196a2d654fc2f05c9d33d419cab",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/ImposingVantasaur.java",
   "java_sha256": "75d259e41ca8802dfb56eae80a4e8818da1d2a89c05d4e1bd9ade8e08c203a47",

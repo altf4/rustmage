@@ -4,7 +4,7 @@
   "oracle_id": "80c7b1b4-4e37-4aef-9432-d629d71b7045",
   "facts_sha256": "e79ddb060b07daf033d13bb6383bace30c21aeb5b7c9093b6090596c09201d4e",
   "physical_metadata_sha256": "01f1f1b94e4ddf0048ee637cb6b2f8fc4f50a7ed9e7b103c49306f62834677a1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SuffocatingFumes.java",
   "java_sha256": "21023ccc4fa2174b9d469dcf8fbfdc71f0dadc5c841460eee45538c27867c9a8",

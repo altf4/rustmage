@@ -4,7 +4,7 @@
   "oracle_id": "38630f89-bc22-49b2-b97e-d31a5169decc",
   "facts_sha256": "34ac74856987a04638a06ddc568a4cdb6bd8824e07cf8df7b83609fbf48a14e8",
   "physical_metadata_sha256": "38ce33bdeb368a7803796eff4d299d3ef21af28c0c9913552ded11d98831d78b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PouncingShoreshark.java",
   "java_sha256": "347acb5da1d7ff0aaeafb8508e88c7d78f0a20df47f4a2c3edaa485b64f11888",

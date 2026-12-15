@@ -4,7 +4,7 @@
   "oracle_id": "7d306de8-a93b-429b-9436-0501be97dc8d",
   "facts_sha256": "6a8e2ac7f2efdccccadcb0b9d8c811a904a836420e10f34315df4b88372ccd10",
   "physical_metadata_sha256": "bd32f4a41dc6ccae6653272df8d4bb69e8b205d76afc31f122e97da2cadc2373",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/Farfinder.java",
   "java_sha256": "5bbb48ad4069d458f12687e1c0eded4dae9f949e0abb587eeb1a2604b118ff16",

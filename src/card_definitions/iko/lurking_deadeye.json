@@ -4,7 +4,7 @@
   "oracle_id": "d1dd27eb-ba7b-4d5d-a36c-3f350df2ad51",
   "facts_sha256": "4ba6a6d15ced55045b6bd73f6bb3cd64d0de5560ed485f449753d4b92dbfb6ac",
   "physical_metadata_sha256": "61b584ed52d9d9cf2cdb6420e33255e6a0b0734727b5d3ab607714431cfc7cc6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LurkingDeadeye.java",
   "java_sha256": "82d06e0609496177bd5edc34d0b4479dcffa3eaaf1c534c843e63a8bec2f0773",

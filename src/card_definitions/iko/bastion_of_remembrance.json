@@ -4,7 +4,7 @@
   "oracle_id": "c7f33cea-2ec8-4081-9208-a5b1d86721b3",
   "facts_sha256": "9ac7adc30fce234a3072794714a5efaad7efd5eb576e6e8fddc5fd0bb918b64d",
   "physical_metadata_sha256": "0fa58dcf0a2a657b608e521fd7900edcb269583c2cd5d64563a6f2b9769aebf1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BastionOfRemembrance.java",
   "java_sha256": "a1323c43b533c573da12c1b7efc84d5b37ca8c7fc52550479e6131592f7b2dd0",

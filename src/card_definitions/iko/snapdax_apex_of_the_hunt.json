@@ -4,7 +4,7 @@
   "oracle_id": "b2b78623-5a10-4ef7-b983-3d82478269c3",
   "facts_sha256": "6a348d79d8a16c2586ccb9870de11b5ac78b992a320cb38418e89157e105b718",
   "physical_metadata_sha256": "2cd839c74317b62ef928ec5c039364ad8a885361bb6135315797a9a30ddd2ad4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SnapdaxApexOfTheHunt.java",
   "java_sha256": "22109bda36e15f5e77877f167d875f1af09ff88afd029b723d3efd7142160b25",

@@ -4,7 +4,7 @@
   "oracle_id": "11bf211c-95a3-4e7f-bd08-13f979d54e73",
   "facts_sha256": "1e9bd1c67cb6d3f7025adbdd515bfb4100a9af717783af824cc85e4d22e9571b",
   "physical_metadata_sha256": "312c588d9521b67fc0e9653faec9064defcfa1d2cad9c2f4e7b0d03a7759994e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReconnaissanceMission.java",
   "java_sha256": "9fcf77f1b7088c56fda3c9fe4ecfcc90fa1ac56ff632f8bc6dd61659ede0c053",

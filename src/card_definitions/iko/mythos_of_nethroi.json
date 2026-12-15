@@ -4,7 +4,7 @@
   "oracle_id": "16da72a3-d980-4dd8-99f2-8191cce00978",
   "facts_sha256": "5f199d003ba36ee43a79a8a48973c53d5eaeb0f694e6481c06fe27f93b6c2a99",
   "physical_metadata_sha256": "4a26d16c7594658106b043b503a18d7baea4460dc466a525bca22e16b400b55f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MythosOfNethroi.java",
   "java_sha256": "2f4cdd0be61ae5e3e18acbd1c00e5fe95a151b41fe91872cbe8f025a9b77f8f4",

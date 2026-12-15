@@ -4,7 +4,7 @@
   "oracle_id": "56ba78c1-d1eb-4cc1-b70d-98c35d2972ba",
   "facts_sha256": "c5c4886386f8aba0f2ed97dbf0b1e7d27644919ddc5d8c4b645db0c56e158d31",
   "physical_metadata_sha256": "c32464bd6a33d87138406e624e66b9b8574a35b8f8702cfeb73cac49510e63c5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EverquillPhoenix.java",
   "java_sha256": "00dca31b49bf33f32d88e28ed8f004715ed6343ba60cc24d0acf4c18964eb628",

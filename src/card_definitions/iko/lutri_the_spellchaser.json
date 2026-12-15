@@ -4,7 +4,7 @@
   "oracle_id": "158a6225-a246-4fd6-aa57-0df8067b4383",
   "facts_sha256": "c1db8655d9feb4cece33031e0ae0a41b4568ff3fc6e239384e3c1a6ec0a9d068",
   "physical_metadata_sha256": "a94ddb87330d0a6b610843f55b9d312b60ca5ed1a10a3143d1fb4201c2c95cfa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LutriTheSpellchaser.java",
   "java_sha256": "e0e50cf91df5d8aa443cb6c79c483f5a763a25902b219b0556c511b19b99e3ee",

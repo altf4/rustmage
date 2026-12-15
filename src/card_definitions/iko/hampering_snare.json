@@ -4,7 +4,7 @@
   "oracle_id": "4fd3dafe-e6a4-49d5-950a-e2fcc77eda98",
   "facts_sha256": "52ea2d7a4652bfbdbc431c8fdd0699e76bedec029000fe59598fd2732da38c77",
   "physical_metadata_sha256": "5642549d195164535f0598d81baecdb2e7c88a9899946982f8c38dff1cf3fc68",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HamperingSnare.java",
   "java_sha256": "fdd3b65b4d905845b0e7fa1b5794429b71cbe2647ad0dd3084f0047e5d542867",

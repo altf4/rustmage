@@ -4,7 +4,7 @@
   "oracle_id": "e9137b54-3464-4f57-95e3-f94bf2ac854e",
   "facts_sha256": "c3ee160945a8a4f9473c618fa3fe7a864e7bdee9eb4ff7bb7e03ddf4cb588cca",
   "physical_metadata_sha256": "5bd4bb81eac0b37b566f76a1ece3d6652e490e2af85ef8dcf9a9513755b375e4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrokkosApexOfForever.java",
   "java_sha256": "2cea86359d1d9738e5cec904008c8780d8146c043ce685ddc655a9cf01b296b7",

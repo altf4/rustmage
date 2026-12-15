@@ -4,7 +4,7 @@
   "oracle_id": "3dfb0c0a-b68f-43b9-8475-28d0192fc4ed",
   "facts_sha256": "a2828e2b53db9094d293bd61f12aa9504135bbd841515dc1e463c503ebc09b92",
   "physical_metadata_sha256": "50fd705a35e8f24fa3b135999b478505a101061348ea562d1d705fd876da0e00",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/Gemrazer.java",
   "java_sha256": "0c1f1941f1e12a0fb97be13fdbc0ca033c4c717e0395aeac6c837f1c281f0629",

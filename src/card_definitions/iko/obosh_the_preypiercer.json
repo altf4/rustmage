@@ -4,7 +4,7 @@
   "oracle_id": "6985c8a9-9299-461b-8bef-bd2b2c739c11",
   "facts_sha256": "f2ee7eed96da0de18951e3b20e40138e997f69c6af1c3cd617396d0a9385264e",
   "physical_metadata_sha256": "0214122f8eecc06508c6b63dea2a5b244e3cf9cb72adf89d1f99fc6b37ca99be",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OboshThePreypiercer.java",
   "java_sha256": "d143dcd97e63787c1a426d23bf5467055b46eb03e4a4a3f1b37ce675684a1b6f",

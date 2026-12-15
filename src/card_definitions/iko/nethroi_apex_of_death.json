@@ -4,7 +4,7 @@
   "oracle_id": "66bef5a7-79b7-4a9c-98dc-8670f867f04c",
   "facts_sha256": "4d916204cb2b21e8c65ff57a201d6f143b67c7802ac7ece34447ec292546e766",
   "physical_metadata_sha256": "946514373f9003dc345857d162d7864f23bc0b835fdf6f8672892aa9967e985e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NethroiApexOfDeath.java",
   "java_sha256": "f504bda042bf01792aea30a8e75e265b5b5c3c1624b7d0ec2596825173ea8cbd",

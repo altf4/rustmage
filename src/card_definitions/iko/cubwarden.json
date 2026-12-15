@@ -4,7 +4,7 @@
   "oracle_id": "8c1b3f1b-40d8-4cd5-bedf-92c3c534be84",
   "facts_sha256": "08d8875f16d1c19eff92d073540f849893a53f3aeb60c65a5eda845241f09ce0",
   "physical_metadata_sha256": "f2f2bc639246f0dc935fa7f66462bc92918a06036dc45b45f17e09ee47e523a6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/Cubwarden.java",
   "java_sha256": "a3f42eddfdffb173a8f379408eff2a27c7d59961f1efc50fbfc59c32da26804d",

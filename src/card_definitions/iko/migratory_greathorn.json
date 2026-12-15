@@ -4,7 +4,7 @@
   "oracle_id": "4c6c8155-efa0-4c22-b255-34974a80c496",
   "facts_sha256": "54691fa8e4c13a8c55c8ac5f864eed0c746067aa029175628b04d05c185e2031",
   "physical_metadata_sha256": "2c663526e2146d02852fc1d46010dd590b754c8bba4c1c8fe2b09657d0c6c8a3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MigratoryGreathorn.java",
   "java_sha256": "9247a228d2dbb7467a1f278a96be95cfe238e7135c0071e8f4548cf8307d1d6a",

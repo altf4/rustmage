@@ -4,7 +4,7 @@
   "oracle_id": "9c13f77a-800c-4fb6-b54a-89a96e12d279",
   "facts_sha256": "5ad05b94674ccc131a1996c3eed66ad206565d8fb308811405046d28b1a57e6d",
   "physical_metadata_sha256": "289e6dd809fc8e28964daa86cbebc2e2e04ede48b4219a8b012c64d3c1b0ed1f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MajesticAuricorn.java",
   "java_sha256": "93a9b037ebc1aba318076016588b5c6b5e6c65e3c6aedf3da817e079aed80ea6",

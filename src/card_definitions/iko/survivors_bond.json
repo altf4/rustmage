@@ -4,7 +4,7 @@
   "oracle_id": "ff53c3a0-988a-40a4-b5f9-e5a4b634f5eb",
   "facts_sha256": "b236ec09da21eda5581025b1da92e8cf4a7973c38e3c023503f0dc040e888588",
   "physical_metadata_sha256": "be9655ce4d7d2e3d471841330ab37305c4e037baecd56647b5cff4c67086757f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SurvivorsBond.java",
   "java_sha256": "6b2f3ce516e54034db837a2d9b39d6e5cfa17c342e22a2ee4477c4c18905cd30",

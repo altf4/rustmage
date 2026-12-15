@@ -4,7 +4,7 @@
   "oracle_id": "3ec271d8-8264-4574-8c4c-e57b35872b1e",
   "facts_sha256": "3ad6f9584aaf138a2f294bdfd78b1574f3861914c72ef44af766682e12748458",
   "physical_metadata_sha256": "8d763ed23a191385282ae113cf0d4f12459ce893acc858aff65faad31d815543",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LoreDrakkis.java",
   "java_sha256": "e3a01d4b5a6fb6094e115ae1e772e3b629a2b57a4dc20cd3e7883b4422db8f16",

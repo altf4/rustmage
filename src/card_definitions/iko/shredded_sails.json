@@ -4,7 +4,7 @@
   "oracle_id": "ea908d2d-d443-4385-a71a-ebb00938cd57",
   "facts_sha256": "4b5725bf26472e74de8092f0dca356ecfb70fec76217e35c580c8d5cbe7c1ad4",
   "physical_metadata_sha256": "d8702cd73a6231c0098bea503a85859ed396a33665557ba5d54706896b593000",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShreddedSails.java",
   "java_sha256": "31b742d5365557189ba86dbd998491afab4e90cc056c718aa9731abf7c52dea8",

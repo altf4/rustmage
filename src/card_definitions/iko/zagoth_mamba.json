@@ -4,7 +4,7 @@
   "oracle_id": "aad05e4e-28cf-4dfe-bf5b-277a50d183ba",
   "facts_sha256": "1a6a4837be6f75c15f2fd2d77750d9f0aee25a4455afd8fbb0fe99a486d96d3d",
   "physical_metadata_sha256": "89adce989527bec8033435dea8f39283398bb48d6cdc88f7f568668106ca1dac",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZagothMamba.java",
   "java_sha256": "45e23b2549a0cf58dbf19b21556d7c519a80632c29a8866ddbca6a556fba22de",

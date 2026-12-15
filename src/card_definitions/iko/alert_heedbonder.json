@@ -4,7 +4,7 @@
   "oracle_id": "683a06b6-af77-440f-81b9-8958597a7324",
   "facts_sha256": "4b6c24786989884ff1559ead179e25cbb6b32cc3414d6abf9fb218ede868f253",
   "physical_metadata_sha256": "9776d2b3b15937de7fce132c757fa10d53f98311296c2f0f32fdb60c29449c28",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlertHeedbonder.java",
   "java_sha256": "6735f10891eda3d2fe9657de70153db4e19aac6b04e83b182f1a32ba1a6dcb43",

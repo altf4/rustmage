@@ -4,7 +4,7 @@
   "oracle_id": "9875cb1b-d67e-4ac4-8c16-164f28d4e4d4",
   "facts_sha256": "1b537eac105489c3a70b68ae4b433cd573e09929667d8acaa2a491e2ff527e43",
   "physical_metadata_sha256": "523e05773a23b0efab2ef9c49915a50cb36272476e75eaf98b50a77edb230565",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EssenceSymbiote.java",
   "java_sha256": "f393ae639999b00f471e0fe3f0303913526ecdc6e6f93b47f2c3fefa59c2c00d",

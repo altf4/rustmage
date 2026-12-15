@@ -4,7 +4,7 @@
   "oracle_id": "a6f38908-aa4f-4f99-a28e-85d11dab52e4",
   "facts_sha256": "5e2c23ef9af59e3edccf43fecdfa5e5273f621b0f6fb8ac7c19df1126dd2ae22",
   "physical_metadata_sha256": "094a74f6c7d6ad87cdadcc05c2d1bdbec207f6b4e1153028118d87850b22502c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RuinousUltimatum.java",
   "java_sha256": "1c04a13079f82b5d60db9adb9e53f665795cc745d9e6bdf1a0f1d6fcd7de6c64",

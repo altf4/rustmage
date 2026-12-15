@@ -4,7 +4,7 @@
   "oracle_id": "0eecdfb3-3b05-4051-a660-060ff6df80ef",
   "facts_sha256": "2c88538d123f98542747d8d9c777606c8d427eca51d85dd20b346e9f6db84cb0",
   "physical_metadata_sha256": "640d0617bac2066ec7f03804a7458ab86f495fbabc5fb404f3fd78ad4783417f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EmergentUltimatum.java",
   "java_sha256": "293a0b677a826fb8bda3aecbb04c6e0dfeb9dc92a4993884d975f48442ca2d74",

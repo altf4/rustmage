@@ -4,7 +4,7 @@
   "oracle_id": "7b515c56-7b1e-42a8-82b0-1b30201fb162",
   "facts_sha256": "15587f9c636feb8b7104a578a1bd46fa1effcd9019c5a6400b587ce83aea462c",
   "physical_metadata_sha256": "2223c59f5e0963aa54b7544a88ac71671b9a72f1f7f95e9c05ffff2151650412",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZirdaTheDawnwaker.java",
   "java_sha256": "9724e55751f4b083e290645b35f76b199bcf72bbb6018723fa0fe1556c441f04",

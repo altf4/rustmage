@@ -4,7 +4,7 @@
   "oracle_id": "9473b445-294b-4572-8267-f1f2fc2a05a7",
   "facts_sha256": "8e24791da6a4ffc239da0439a785dbd123e1c4dd4ad205f07e085c314106c8a5",
   "physical_metadata_sha256": "a79e45e47f73d7f1a0bcb63fed23e6a9aea3c136c1a41508c6eb43acc0729d29",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChitteringHarvester.java",
   "java_sha256": "fc7a256a8fae201a979daed0a14f612b28c22acc5c9cac51400aee1699434735",

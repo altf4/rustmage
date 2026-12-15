@@ -4,7 +4,7 @@
   "oracle_id": "7cfc14ce-9940-4c61-9daa-2c6dbf1a80ad",
   "facts_sha256": "adbc6fc58b78586036a3f5c4e9669fdb3b53c13ca8eda26a68469018c6507d13",
   "physical_metadata_sha256": "401225ec5f6ffb2ac8caf591604d9a3fb4983e85df31590c7e237fffacb7bee1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GustOfWind.java",
   "java_sha256": "8b9817b0a965c7d1550f67e439b7098c64b088f4a1405a9b1c6ff27f9446e8db",

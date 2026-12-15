@@ -4,7 +4,7 @@
   "oracle_id": "d6a03a52-7e85-46de-920c-93a3f6479c4c",
   "facts_sha256": "68da0529a6b1ca81097a2203ffe3abec2fdcce3abe2f84a1ab982fc9b3cb8199",
   "physical_metadata_sha256": "96f8da60f49174c62dd12ddf601cc9838ac568976a1e395608a1e5115d274bbd",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AvianOddity.java",
   "java_sha256": "edfa25b5014c489693c50a375cb2adad1898a460a9d4ba88a315d5121c006677",

@@ -4,7 +4,7 @@
   "oracle_id": "8b50de69-121a-48c4-bd7c-c8858f35f6ed",
   "facts_sha256": "c9a4a0023faff99033c7ae78475a30eaf8c47190a9ac77dd06d26b3554f705af",
   "physical_metadata_sha256": "fe10ee8cc052e354f251b6ae122abeb906aaef4535fd089f86cadd77067fba35",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodCurdle.java",
   "java_sha256": "af344e0525671898e0a3e21cec49378f15ae210d320ef9336f42955b85a13619",

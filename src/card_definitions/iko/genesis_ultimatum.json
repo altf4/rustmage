@@ -4,7 +4,7 @@
   "oracle_id": "06f42f49-32f0-413b-8437-b8efa4d647c2",
   "facts_sha256": "5d593eb8ae800d094055e605b56e76cf68052a80a0131c76382e3f411e0f60d6",
   "physical_metadata_sha256": "c8b41a87443e61364a97002980b5d9d18fafa0e6eab0d3cb17ad84cebcc1ba89",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GenesisUltimatum.java",
   "java_sha256": "ca1e764c243526b8d8c1cf5925407024c2c6954c629ddd7d1f3dc0689f61a808",

@@ -4,7 +4,7 @@
   "oracle_id": "3bc757c1-3adb-4321-8832-8e1cc9e687f7",
   "facts_sha256": "a57bf41ae1f7f7b0db09e034d954d4dcbbc4b1bbb6e194b77922839e76049571",
   "physical_metadata_sha256": "b0ebadbe168741eb6d3728b003913dcb5db8ec99bfcc8a784eaba63d1027dbeb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LurrusOfTheDreamDen.java",
   "java_sha256": "120b842020c451d0cc13dcd077376c57d026375ceb58a31b84ebe5f442fbb993",

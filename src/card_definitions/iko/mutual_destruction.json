@@ -4,7 +4,7 @@
   "oracle_id": "b01cd710-3906-486b-8bb5-8c4efa46e4d9",
   "facts_sha256": "ae2c82c5694a8a2cb1c1641643d899864cf6f9b5d4606a6592c703efce79a612",
   "physical_metadata_sha256": "f5fa95edee00598952650ce439a114e9afae2b01b231cccfb7bc45d97bacf298",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MutualDestruction.java",
   "java_sha256": "edfb84ddaa947e5dac6cfe38df12786e9328bf5a6510df0d1cee8a2b4050068e",

@@ -4,7 +4,7 @@
   "oracle_id": "734be5ec-6148-48b9-9021-380e9b62ec23",
   "facts_sha256": "f9918fa1a8400430a4566c929815f8f7c8acf6ba688abf559459c7934bf1352f",
   "physical_metadata_sha256": "226f7bcf2a04392ecdde305ad389d839e2d19cbb01fd02a369a218424356aea0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TrumpetingGnarr.java",
   "java_sha256": "c43894224b45c6e22a62f2916bd421b81d7da07a7e65cf227f898c7ef1ccf955",

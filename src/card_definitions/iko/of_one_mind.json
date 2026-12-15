@@ -4,7 +4,7 @@
   "oracle_id": "5a23c734-cbfb-419a-9bf1-126cb07fe427",
   "facts_sha256": "798a441b78d036466a6db4635f4b8d51cf8b378e55e9007a056cf2890c4cc698",
   "physical_metadata_sha256": "eaa463f000040011255160f975abaf3eb5301f6be622b71cd1437c139ecbf801",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OfOneMind.java",
   "java_sha256": "33fa8f0b5c5481dfae4b6159d6edda1df59d2e893553fa4d417d65f91c6b8046",

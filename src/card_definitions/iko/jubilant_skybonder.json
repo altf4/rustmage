@@ -4,7 +4,7 @@
   "oracle_id": "aab55af7-8084-47b6-910f-75a75a6313a4",
   "facts_sha256": "395cf4edf92f2277fdcac79a23ebd0d19b16acc9ebe2bc67077c7ba16d558c96",
   "physical_metadata_sha256": "aa3ba629b69d4081a421ebee0199fe4b3c88094512871fed5cea134a88138dd1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JubilantSkybonder.java",
   "java_sha256": "0a5ea303d55582cfcef4df06bf8c35adccceea319c7dae872488f55021d370a1",

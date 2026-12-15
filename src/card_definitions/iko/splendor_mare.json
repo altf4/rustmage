@@ -4,7 +4,7 @@
   "oracle_id": "fd2a00d1-9f21-4d54-9458-024fa03354b8",
   "facts_sha256": "32cd66fd0cdd97d76afda7b1e098b7a3d160864f5df8a1c774a4f0a0349c25a4",
   "physical_metadata_sha256": "cfed44085139914cd9d593f40ecd47c8131dc3453d751da40c03037f070fac54",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SplendorMare.java",
   "java_sha256": "78e4ae82e1a2330df2559fd546123706431bea51567dc0615379ee306c56a30f",

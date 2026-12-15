@@ -4,7 +4,7 @@
   "oracle_id": "49a46cfa-f2e9-4718-a6cb-47dbb0792b56",
   "facts_sha256": "9ef52674f49881c5b0195d5a9d628ea7ac911747d3115d74c5bf60f557d2a22b",
   "physical_metadata_sha256": "09add83cc29ce4648262afe01f6762b50f49dcf6fdd818b1cee93e7ffa23a12d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CrystallineGiant.java",
   "java_sha256": "46cf36a41bdaff58defd44bc3a1eb44609534bebeed4d2f6fa30a547ed8b9f40",

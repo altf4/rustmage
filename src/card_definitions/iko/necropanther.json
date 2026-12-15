@@ -4,7 +4,7 @@
   "oracle_id": "7df82bf8-b232-48e1-858b-1571c48b6f46",
   "facts_sha256": "a41073f556f4e49c4e61276ae4d3f1022cd0cbd9b65b41f9c4c92e6345bf3265",
   "physical_metadata_sha256": "b890a4def71a3b88503d39e7b875ba28c1cfdf21b31610949f0baba38456504d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/Necropanther.java",
   "java_sha256": "9e7be01fb5d2bd6a75c90ef06c73c377c1fc1a81c7d2973f3b6c50f1840cd582",

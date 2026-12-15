@@ -4,7 +4,7 @@
   "oracle_id": "1946ded1-5f53-409f-b0a6-5433bb0357d2",
   "facts_sha256": "1ecfd2bbdda3c0f67f63892ecb544b35df07a954627192b0e1f287d5d144df28",
   "physical_metadata_sha256": "680f9e76bd22fda24cf17072e3017431a50e061c1ff573116a8079d63df4ff77",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheOzolith.java",
   "java_sha256": "edfb78f14d6d6f95509b3f1f70c12aef427fec66ff3861a3068f377077ed8e17",

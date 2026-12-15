@@ -4,7 +4,7 @@
   "oracle_id": "5b67a944-ab0b-4155-8bc0-becb1b38b3bb",
   "facts_sha256": "a4c998c9f0a5abe43c6dcf42cfea4721f47e480c284235c20225399a29e2686b",
   "physical_metadata_sha256": "aa7f68fba5ac3413ef3fbc8990eb78ff266a949a7eebe0ff5c05d18af7b6109b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnpredictableCyclone.java",
   "java_sha256": "19a9114ec78ccc618ad536af124a8fd06a28cd16fd8105056eafa3bec04c0047",

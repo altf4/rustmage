@@ -4,7 +4,7 @@
   "oracle_id": "0c8cb2ec-5b58-497c-a6e7-2d25512d5a44",
   "facts_sha256": "c07fd88ded4cc721a4f642526f2ee33fadd535a3f8dd967e9c19fecbdf089bc6",
   "physical_metadata_sha256": "616224326397df98ba725da6dcd017d1f2c059e6f469cfbe6fa228600e35a2d2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DireTactics.java",
   "java_sha256": "2d3c128e35ffabf165cd17082324251aae6de0f180622b5cfa608232b9041ae8",

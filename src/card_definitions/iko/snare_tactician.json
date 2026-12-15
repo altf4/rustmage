@@ -4,7 +4,7 @@
   "oracle_id": "efee89a6-b730-45b6-bb84-33de0f25ad47",
   "facts_sha256": "e79f760058d53c821cf1c6525f5fc38728c9c384c2c0dc10aa117e68d4c195d1",
   "physical_metadata_sha256": "2bbc7114458080d68426651a7b55018273acc402c01d0fb8fb948ab63a8284fa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SnareTactician.java",
   "java_sha256": "7fb912ac0393d304c3e4484052b0138840f6810d2d4cb4df98e55822b47054a2",

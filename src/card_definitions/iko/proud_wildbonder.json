@@ -4,7 +4,7 @@
   "oracle_id": "e72f995e-288f-4d32-b067-ae73eea87e67",
   "facts_sha256": "115039277790b513ea8f90d8b33a242484900885c977b2c45bcffc1194589146",
   "physical_metadata_sha256": "dbda145b68abc38ba7d6b3116e6ce2a41e621a194a0dcb49ce4a8d3330f7fd66",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/ProudWildbonder.java",
   "java_sha256": "3e6f9324dd131f5bca65e0ec50d19de2fe219f1b8ca2a5994deeb8370c35c6db",

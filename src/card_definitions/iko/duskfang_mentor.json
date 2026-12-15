@@ -4,7 +4,7 @@
   "oracle_id": "d8b770c2-0406-4a2d-95d9-e14bb5d3bdc6",
   "facts_sha256": "98252d747186e5ec87072b6a2e1ada6cc93d815884aee05f1500d7fdc5f8f56d",
   "physical_metadata_sha256": "a3f48f5eb73fbb33c9da85234e7e6fea119872b2cf76480ec428c9a046acdecc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DuskfangMentor.java",
   "java_sha256": "831403412708613802949dcee9ecba1e641ad352028bfcc59e64caec26a7ee85",

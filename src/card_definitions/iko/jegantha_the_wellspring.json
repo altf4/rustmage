@@ -4,7 +4,7 @@
   "oracle_id": "f0587c55-06c1-4930-a62e-668f37464ce9",
   "facts_sha256": "f5b13b3a9a1db2e4bef27a666551d9c30cb246e1997ad4c9d9596dd2264d7df2",
   "physical_metadata_sha256": "99902e65badb00d1aaa57bd1bba211f5448f5068b3772a3937b1318e2529fa8a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JeganthaTheWellspring.java",
   "java_sha256": "298dd939e0681e489f1ab50131859e488f5f56972e43a95d0ff8fef31f373929",

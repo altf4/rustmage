@@ -4,7 +4,7 @@
   "oracle_id": "2f872417-3dbe-40ec-ac91-e3132c0b7514",
   "facts_sha256": "7484b1099eaa5aaece34a48a1da748cb945f06d21ae64d71e762e4be8be553f6",
   "physical_metadata_sha256": "c811b61c48ce867f3e4a75d7082ad40e6dfa89b92735b374487486d7e3220fe6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DarkBargain.java",
   "java_sha256": "9ce7e15d7793ae2669e10ec5859f74cf407fe3ef38b9c26ea71cffd6a002ac02",

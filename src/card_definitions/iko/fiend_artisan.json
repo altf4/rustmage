@@ -4,7 +4,7 @@
   "oracle_id": "43b8456a-3333-4936-a09c-324327619c36",
   "facts_sha256": "cbe7d9c74a2444fd7e1c30c2f5464fdb21e75f17249e46bb5218633a12f70673",
   "physical_metadata_sha256": "51046a4343bc2f6ed3e497539540079bc345eb55fce8d614e9ee8d1a658bf7ef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FiendArtisan.java",
   "java_sha256": "dae43e32fa742ec0d959d2306aca0dec73bb6c83e5fe9575e527ecb5d2c766c0",
