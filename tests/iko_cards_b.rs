@@ -49,3 +49,6 @@ mod mutation;
 
 #[path = "iko_cards_b/deaths.rs"]
 mod deaths;
+
+#[path = "iko_cards_b/grave.rs"]
+mod grave;
