@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum DonorAbility {
+    Merged(usize),
     Printed(Option<u64>),
     Retained(Option<u64>),
     Granted {
@@ -203,11 +204,84 @@ pub(super) fn library_top_donor<W: CharacteristicWorld + ?Sized>(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn has_provider<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
-    world.static_sources().iter().any(|&id| {
-        let object = world.object(id);
-        object.zone == Zone::Battlefield
-            && (object.card.inherits_activations() || object.card.grants_other_walkers_loyalty())
+    has_merged_activations(world)
+        || world.static_sources().iter().any(|&id| {
+            let object = world.object(id);
+            object.zone == Zone::Battlefield
+                && (object.card.inherits_activations()
+                    || object.card.grants_other_walkers_loyalty())
+        })
+}
+
+pub(super) fn has_merged_activations<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
+    world.copy_rows_state().as_ref().is_some_and(|rows| {
+        rows.iter()
+            .any(|row| row.recipe.merge_activations.is_some())
     })
+}
+
+/// Copiable activated abilities of the other components are already present
+/// before layer six starts. They can be inherited or removed like printed
+/// abilities. Each instance uses the merged permanent itself as its source.
+pub(super) fn seed_merged_activations<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    objects: &mut [LayerSixObject],
+    slots: &mut Vec<borrowed_activations::SlotRow>,
+) {
+    let Some(groups) = world
+        .roles()
+        .and_then(|state| state.merge_activations.as_ref())
+    else {
+        return;
+    };
+    for row in world.copy_rows_state().iter().flat_map(|rows| rows.iter()) {
+        let source = row.object;
+        let id = source.card;
+        let Some(group) = row.recipe.merge_activations else {
+            continue;
+        };
+        if world.reference(id) != source || world.object(id).zone != Zone::Battlefield {
+            continue;
+        }
+        let inherited = &mut objects[id as usize].inherited;
+        for (component, &definition) in groups[(group.get() - 1) as usize].iter().enumerate() {
+            for (index, activation) in definition.activations().iter().enumerate() {
+                let ability = index as u16;
+                if activation.origin != crate::cards::ActivationOrigin::Battlefield
+                    || definition.grants_activation(ability)
+                    || definition.self_granted_activation_template(ability)
+                    || definition.legacy_subtype_mana_activation(ability)
+                {
+                    continue;
+                }
+                let mut descriptor = BorrowedDescriptor {
+                    source,
+                    grantor: None,
+                    donor: source,
+                    zone: Zone::Battlefield,
+                    definition,
+                    ability,
+                    slot: 0,
+                    link: None,
+                    used: false,
+                    once_per_turn: false,
+                    acquisition: 0,
+                    inherited: Some(Acquisition {
+                        borrower_origin: world.ability_origin(id),
+                        line: 0,
+                        spend_any_color: false,
+                        donor: source,
+                        ability: DonorAbility::Merged(component),
+                    }),
+                    mana: None,
+                    attachment: None,
+                };
+                borrowed_activations::assign_slot(world, slots, &mut descriptor);
+                inherited.push(descriptor);
+            }
+        }
+        borrowed_activations::assign_inherited_links(slots, inherited);
+    }
 }
 
 pub(super) fn may_receive<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> bool {
@@ -216,6 +290,9 @@ pub(super) fn may_receive<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId
         return false;
     }
     world.definition(id).inherits_activations()
+        || world
+            .stored_recipe(id)
+            .is_some_and(|recipe| recipe.merge_activations.is_some())
         || (world.static_sources().iter().any(|&source| {
             source != id
                 && world.object(source).controller == object.controller

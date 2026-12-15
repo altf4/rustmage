@@ -85,6 +85,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::ModalUpToStat { modes, .. } => {
                 for mode in modes {
                     let nested = selected(mode.program);
+                    result.mutations |= nested.mutations;
                     result.noted_life |= nested.noted_life;
                     result.power |= nested.power;
                     result.colors |= nested.colors;

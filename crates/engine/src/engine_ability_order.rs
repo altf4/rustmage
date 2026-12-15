@@ -326,11 +326,15 @@ pub(super) fn apply_layer_six<W: ability_world::CharacteristicWorld + ?Sized>(
     effects: &[LayerSixEffect],
 ) -> LayerSixResult {
     let donors = inherited_activations::DonorInventories::new(world, effects);
-    let mut inherited_slots = if donors.is_empty() {
+    let merged = inherited_activations::has_merged_activations(world);
+    let mut inherited_slots = if donors.is_empty() && !merged {
         Vec::new()
     } else {
         world.borrowed_slots().to_vec()
     };
+    if merged {
+        inherited_activations::seed_merged_activations(world, &mut objects, &mut inherited_slots);
+    }
     let mut pending = vec![true; effects.len()];
     let mut started = vec![false; effects.len()];
     let times: Vec<_> = effects.iter().map(|e| e.timestamp).collect();
