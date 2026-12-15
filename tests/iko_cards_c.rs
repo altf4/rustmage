@@ -175,3 +175,6 @@ mod walkers;
 
 #[path = "iko_cards_c/attacks.rs"]
 mod attacks;
+
+#[path = "iko_cards_c/grants.rs"]
+mod grants;

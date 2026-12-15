@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::FightSource],
         },
         TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
+            condition: TriggerCondition::SelfAttacksDefendingPlayer,
             targets: one(TargetRule::DefendingPermanent(16 | 32)),
             program: &[Instruction::Destroy],
         },
