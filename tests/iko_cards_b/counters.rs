@@ -213,3 +213,45 @@ fn momentum_rumbler_advances_on_the_next_attack_and_rechecks_after_heightened_re
     );
     assert_eq!(game.counter_count(rumbler, CounterKind::FirstStrike), 1);
 }
+
+#[test]
+fn copies_and_blinks_choose_independent_entry_counters_before_doubling() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = cast_named(&mut g, "Boot Nipper", None);
+    passes(&mut g);
+    act(&mut g, entry_mode(0));
+    settle(&mut g);
+    put(&mut g, p, "Doubling Season", Zone::Battlefield);
+
+    let copy = cast_named(&mut g, "Mirrorhall Mimic", None);
+    passes(&mut g);
+    let original = g.object_ref(source);
+    act(
+        &mut g,
+        Action::ChooseEntryCopy {
+            object: Some(original),
+        },
+    );
+    apply_raw_and_index(&mut g, entry_mode(1));
+    settle(&mut g);
+    assert_eq!(
+        g.object_view(copy).counters,
+        Counters::of(CounterKind::Lifelink, 2)
+    );
+    assert_eq!(
+        g.object_view(source).counters,
+        Counters::of(CounterKind::Deathtouch, 1)
+    );
+
+    cast_named(&mut g, "Planar Incision", Some(Target::Card(source)));
+    passes(&mut g);
+    apply_raw_and_index(&mut g, entry_mode(1));
+    settle(&mut g);
+    assert_ne!(g.object_ref(source), original);
+    assert_eq!(
+        g.object_view(source).counters,
+        Counters::of(CounterKind::Lifelink, 2).with(CounterKind::PlusOne, 2)
+    );
+    assert_eq!(stats(&g, source), (4, 3));
+}

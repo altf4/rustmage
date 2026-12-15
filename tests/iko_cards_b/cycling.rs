@@ -222,8 +222,10 @@ fn yidaro_counts_names_across_turns_and_only_returns_the_exact_fourth_copy_befor
         let mut stale = g.clone();
         stale.move_object(card, Zone::Exile);
         stale.move_object(card, Zone::Graveyard);
+        let rng = stale.state.rng;
         passes(&mut stale);
         assert_eq!(stale.object_view(card).zone, Zone::Graveyard);
+        assert_eq!(stale.state.rng != rng, count < 4);
         act(&mut g, Action::Pass);
         apply_raw_and_index(&mut g, Action::Pass);
         assert_eq!(g.state.players[0].cards_drawn_this_turn, draws);
@@ -242,5 +244,38 @@ fn yidaro_counts_names_across_turns_and_only_returns_the_exact_fourth_copy_befor
             advance(&mut g, |g| g.state.step == Step::Main2);
             assert_eq!(g.state.players[1].life, 12);
         }
+    }
+}
+
+#[test]
+fn overlapping_yidaro_triggers_use_the_live_count_and_each_returns_its_own_discard() {
+    const NAME: &str = "Yidaro, Wandering Monster";
+    let p = Player::P1;
+    let mut g = scenario(p);
+    for _ in 0..2 {
+        let card = put(&mut g, p, NAME, Zone::Hand);
+        cycle(&mut g, card);
+        settle(&mut g);
+    }
+    let third = put(&mut g, p, NAME, Zone::Hand);
+    let fourth = put(&mut g, p, NAME, Zone::Hand);
+    cycle(&mut g, third);
+    cycle(&mut g, fourth);
+    assert_eq!(g.state.stack.len(), 4);
+    passes(&mut g);
+    assert_eq!(g.object_view(fourth).zone, Zone::Battlefield);
+    assert_eq!(g.object_view(third).zone, Zone::Graveyard);
+    passes(&mut g);
+    assert_eq!(g.state.players[1].cards_drawn_this_turn, 3);
+    passes(&mut g);
+    assert_eq!(g.state.pending, Pending::Legend { player: p });
+    for (keep, discarded) in [(third, fourth), (fourth, third)] {
+        let mut branch = g.clone();
+        let object = branch.object_ref(keep);
+        apply_raw_and_index(&mut branch, Action::KeepLegend { object });
+        settle(&mut branch);
+        assert_eq!(branch.object_view(keep).zone, Zone::Battlefield);
+        assert_eq!(branch.object_view(discarded).zone, Zone::Graveyard);
+        assert_eq!(branch.state.players[1].cards_drawn_this_turn, 4);
     }
 }
