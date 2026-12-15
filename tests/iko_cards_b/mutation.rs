@@ -196,7 +196,15 @@ fn cloudpiercer_uses_one_optional_private_discard_and_never_draws_without_it() {
     let host = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
     let mut empty = g.clone();
     merge(&mut empty, "Cloudpiercer", host, R3, true);
-    resolve(&mut empty);
+    passes(&mut empty);
+    assert!(
+        !empty
+            .legal_actions()
+            .iter()
+            .any(|action| matches!(action, Action::Discard { .. }))
+    );
+    act(&mut empty, Action::DeclineEffectPayment);
+    settle(&mut empty);
     assert_eq!(empty.state.players[0].cards_drawn_this_turn, 0);
 
     let card = put(&mut g, p, "Shock", Zone::Hand);
