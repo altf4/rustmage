@@ -1,3 +1,5 @@
+#[path = "../support/iko.rs"]
+mod iko;
 #[path = "../support/mod.rs"]
 mod support;
 
