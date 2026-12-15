@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "2cb509025faea24e2f0e1a16d1ac91ed159ac404694f4a9b1ff719376f580c06",
+  "catalogue_version": "f10590a24693f41fe86b38e30fca4fc7b0c35bd799aa65aad55266bad9e3bc14",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9093,
+  "implemented_total": 9112,
   "token_definitions": 354,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -71434,8 +71434,8 @@
     {
       "name": "Drannith Magistrate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/drannith_magistrate.rs",
       "set": "iko"
     },
@@ -71466,8 +71466,8 @@
     {
       "name": "Helica Glider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/helica_glider.rs",
       "set": "iko"
     },
@@ -71490,16 +71490,16 @@
     {
       "name": "Keensight Mentor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/keensight_mentor.rs",
       "set": "iko"
     },
     {
       "name": "Lavabrink Venturer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/lavabrink_venturer.rs",
       "set": "iko"
     },
@@ -71514,8 +71514,8 @@
     {
       "name": "Luminous Broodmoth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/luminous_broodmoth.rs",
       "set": "iko"
     },
@@ -71586,8 +71586,8 @@
     {
       "name": "Solid Footing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/solid_footing.rs",
       "set": "iko"
     },
@@ -71610,8 +71610,8 @@
     {
       "name": "Stormwild Capridor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/stormwild_capridor.rs",
       "set": "iko"
     },
@@ -71770,8 +71770,8 @@
     {
       "name": "Mystic Subdual",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/mystic_subdual.rs",
       "set": "iko"
     },
@@ -71810,8 +71810,8 @@
     {
       "name": "Phase Dolphin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/phase_dolphin.rs",
       "set": "iko"
     },
@@ -71866,16 +71866,16 @@
     {
       "name": "Wingfold Pteron",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/wingfold_pteron.rs",
       "set": "iko"
     },
     {
       "name": "Wingspan Mentor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/wingspan_mentor.rs",
       "set": "iko"
     },
@@ -72282,8 +72282,8 @@
     {
       "name": "Lukka, Coppercoat Outcast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/lukka_coppercoat_outcast.rs",
       "set": "iko"
     },
@@ -72298,8 +72298,8 @@
     {
       "name": "Mythos of Vadrok",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/mythos_of_vadrok.rs",
       "set": "iko"
     },
@@ -72450,8 +72450,8 @@
     {
       "name": "Charge of the Forever-Beast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/charge_of_the_forever_beast.rs",
       "set": "iko"
     },
@@ -72546,8 +72546,8 @@
     {
       "name": "Humble Naturalist",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/humble_naturalist.rs",
       "set": "iko"
     },
@@ -72698,8 +72698,8 @@
     {
       "name": "Channeled Force",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/channeled_force.rs",
       "set": "iko"
     },
@@ -72794,8 +72794,8 @@
     {
       "name": "Kinnan, Bonder Prodigy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/kinnan_bonder_prodigy.rs",
       "set": "iko"
     },
@@ -72906,8 +72906,8 @@
     {
       "name": "Skull Prophet",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/skull_prophet.rs",
       "set": "iko"
     },
@@ -72954,8 +72954,8 @@
     {
       "name": "Titans' Nest",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/titans_nest.rs",
       "set": "iko"
     },

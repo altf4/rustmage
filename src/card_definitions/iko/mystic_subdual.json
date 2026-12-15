@@ -4,7 +4,7 @@
   "oracle_id": "fdd423d5-f19b-4bb2-98ca-75cc3c058d32",
   "facts_sha256": "0002b504bfd205b839aacfd6236d5d0ccb5a9e77fadd8b556b3ee84f8ca8f3d5",
   "physical_metadata_sha256": "36e020e9f6e78887536a088ccd15e5d3d08c4a6e20799f75f90f086ec59154e4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MysticSubdual.java",
   "java_sha256": "e6272a354e717b79341f7cb82c3e47c5a9a1327a2fa0f1ab5b34eeba000143cc",

@@ -4,7 +4,7 @@
   "oracle_id": "2b3b0e56-0b83-403b-bdfd-b5b7c0accf1b",
   "facts_sha256": "7528afa52714b6b8a3a747ddef2a460ab00f5c4d6ec4d68071c58b4967914951",
   "physical_metadata_sha256": "c0212eb18a5fe8544c2fae5aa8a1c949225ff899f03c4e3b73cfae83f87039d8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WingspanMentor.java",
   "java_sha256": "7132f7692b9b75ca16fc403e57d080ac3812daca0d73a55305aebf2c875397e5",

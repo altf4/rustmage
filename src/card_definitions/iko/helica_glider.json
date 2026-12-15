@@ -4,7 +4,7 @@
   "oracle_id": "8bcdb107-3827-4280-9e5e-7f1e771ef0c5",
   "facts_sha256": "3df8b5e7fdcba6f87da62e3571d1a880310d644de0cbaea207fa005a36ada730",
   "physical_metadata_sha256": "15989d16f13a232588da21e6e4e65c23af3e2c54c39a66e4d72b81315193a54c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HelicaGlider.java",
   "java_sha256": "1f363ed3ffdf7e8a3a1968f7bd5efc74e972490764454b1e5badb2cbca18014f",

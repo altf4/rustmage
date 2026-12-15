@@ -4,7 +4,7 @@
   "oracle_id": "937f0c60-003e-446d-8889-059f7b4a2dd6",
   "facts_sha256": "30600c4f31643528699eb3a073672ef6c0ffca972fa4a6529328348824339b6d",
   "physical_metadata_sha256": "1a0815ba349c22d1fe93b2ae16fc23a44a27c165869836842df460f9a816882b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChargeOfTheForeverBeast.java",
   "java_sha256": "e21e928c9382a8900ca696cde62acf88e0c08d0b84c891aae0ac8a451ae55b13",

@@ -4,7 +4,7 @@
   "oracle_id": "1ca97394-4e8c-4698-bea1-554f9b10927b",
   "facts_sha256": "09755d769ef0273b2e737cbb5607a3d915cad1aaa042df94ab833644f59b8e6d",
   "physical_metadata_sha256": "ae475b6de75e1f688a112a8653147ca2d8fdda07a8cf87be7bde6534a9aead71",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LukkaCoppercoatOutcast.java",
   "java_sha256": "82e41e9e238c2c72832d78630bcd03cde211be55d86e3aabb56f666dc3b8da05",

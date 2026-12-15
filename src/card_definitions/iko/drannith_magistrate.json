@@ -4,7 +4,7 @@
   "oracle_id": "aadd10d0-6dd0-4bdc-8d93-ff08e29a5863",
   "facts_sha256": "8b9899ea600c19750a30aa2da50e99f248cca46dfc8ebbc0c210d4fe7526ca6c",
   "physical_metadata_sha256": "47f7f345d4b4664031f7c79bd2df5dfb5de5d8bcbb8dbb00b7d9e9c7c90fbfef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DrannithMagistrate.java",
   "java_sha256": "843f2e19ddc27bcd7df6b773238fd5ec96f7a920d5dee9145a0fc57094490d36",

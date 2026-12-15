@@ -4,7 +4,7 @@
   "oracle_id": "e12ed186-01c1-4da5-b90f-cfbb77c4e8d0",
   "facts_sha256": "ce7d2d62dcefd21b8d0ecaf039ce3e4b298d343c47560345d2775a0e27e0dc1f",
   "physical_metadata_sha256": "b97b9a4b80981e7b506c1176726d60bea918a39b4b0e1b87bd63fa09cf61bcee",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChanneledForce.java",
   "java_sha256": "08c1ceb8a5a721a1d726029b52be8719ce8971dfe40e7875ea25c213b42b1000",

@@ -4,7 +4,7 @@
   "oracle_id": "8d11aa49-d4cd-48b1-aa0f-8548fa733416",
   "facts_sha256": "0b259dc23a24e34b06318476218b5719c595b7f3af3bc7b89dfc138ab213f086",
   "physical_metadata_sha256": "02b0455c22b7e802de8099436184a12c3e52d1c92e5f13a73601c639e5a929aa",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KinnanBonderProdigy.java",
   "java_sha256": "f3d936fdaaf5adafff129ec0ae1b0dfefb860ecdeb785c0b93895c473ccc3e30",

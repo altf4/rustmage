@@ -4,7 +4,7 @@
   "oracle_id": "ea66ffa3-d084-434f-91a6-fdff49806285",
   "facts_sha256": "ec88e5b5c49f1224b986ebb4cb43cb05b1f8d66e126bcd440ca8313e3f96aa49",
   "physical_metadata_sha256": "c91c3f3380af6bc86c2fbabce249a5cf26436c418f050b04c6bf7a174e4499c1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LavabrinkVenturer.java",
   "java_sha256": "4c8427b38d05ebf81dcd9faa64469958f839b417f94c495f92b8d07fbb140a88",

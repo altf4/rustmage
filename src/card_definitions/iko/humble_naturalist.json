@@ -4,7 +4,7 @@
   "oracle_id": "ff3a69a7-a244-4958-9e8b-d153942c1ba6",
   "facts_sha256": "38b0dc6303b416305b60e2be08ea6bd7d197544cef656d9f47ebdbde673ea505",
   "physical_metadata_sha256": "bd11a8bc87c3ce57e255de44a126d172d4a08bf5ac74b6074b44b39f9c9f6a45",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HumbleNaturalist.java",
   "java_sha256": "f58a2bd41b3b0103f3b5d31df81b686212961e2345eefa78fac816914125646a",

@@ -4,7 +4,7 @@
   "oracle_id": "04505544-8341-4bd9-afa7-b31d6b415c47",
   "facts_sha256": "8a29c5b22d7cca4339a85c4fa005e4f88b311b79a678f7ecbdf979fd56989fe0",
   "physical_metadata_sha256": "d7c417e7690f8307d926252756b9d297739878aef29bf74efd988581b8d0fc79",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TitansNest.java",
   "java_sha256": "d3b65d7c112b8635a76ec69c0b973f194929857d8d0432af54733965807b84d1",

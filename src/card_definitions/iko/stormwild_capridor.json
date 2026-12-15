@@ -4,7 +4,7 @@
   "oracle_id": "2e83e8c8-adc4-4e33-9f8b-966b7231a6c9",
   "facts_sha256": "00d4d58d3d95a5867360b516b8b5883d781fa29b1e441c9b151a0a40749e3f23",
   "physical_metadata_sha256": "a7d92483c4a2af3f49e75ab203fc0333c9ad6b528f344b8d49a4a5d01c297777",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StormwildCapridor.java",
   "java_sha256": "9a09dbd69e0c9c0cccff57f183571eda7d6f894fce28fd6cc22f51a42cf0d615",

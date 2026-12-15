@@ -4,7 +4,7 @@
   "oracle_id": "0b72fdeb-80b2-4691-93b9-8df5307b4641",
   "facts_sha256": "19dfef873f337e21808366a8107fec4f9cd459dc2c51e8ad3f2aadcd28d7db8b",
   "physical_metadata_sha256": "3720acf7b19acdd8044c08a0af6873ca479362193b0fa64535756e21b00f398d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MythosOfVadrok.java",
   "java_sha256": "3d320f40857f223be28bca1a41ec72f152f8a9d9750132c2a3a18379da8b76dd",

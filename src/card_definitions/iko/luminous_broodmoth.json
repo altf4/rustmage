@@ -4,7 +4,7 @@
   "oracle_id": "28c7c816-07e7-42fb-923c-bf149ba28b38",
   "facts_sha256": "0519afe26f6b0351e79bcc7e5296b557dfd868d19fa1219e5edcfd9f6b049065",
   "physical_metadata_sha256": "43f5788f96d347be3b9af7d5d834745aefa54f3675e1b32f6c834ce2b80ab8de",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LuminousBroodmoth.java",
   "java_sha256": "e2c968d62c4d2d30d672dabdffa4e981c52e1508a33f3d5da8a7cc6e2d56aefe",

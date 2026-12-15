@@ -4,7 +4,7 @@
   "oracle_id": "b70b739b-b147-4abe-8e48-26e7ea02a9f6",
   "facts_sha256": "071aba6f8e90454afa4732da13bdc2e76667db16695269b25bc90418b2d949d4",
   "physical_metadata_sha256": "d70af91885b7dfcd0fc4c2904753746238944618e8b647d1b7695f454c21f67d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PhaseDolphin.java",
   "java_sha256": "53cc3f259c400ce20cc42c9e2fd73d4d3684fe78990898428927d266f04dd1b6",

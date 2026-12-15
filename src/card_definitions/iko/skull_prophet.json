@@ -4,7 +4,7 @@
   "oracle_id": "39b51f62-8421-42d1-86d3-74fd6e6f31a2",
   "facts_sha256": "7bd24e1117659c0113c1d8685df768a70f81eab329cb2ef0817532d964acc70f",
   "physical_metadata_sha256": "9e2ef53e82c693af859882e629a73bc9e76444e022304ab5aab4a5525dcff4ec",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkullProphet.java",
   "java_sha256": "808cf60d255f052d709b055e29b4682442917379eb60da9b22235f9691ae007b",
