@@ -157,6 +157,58 @@ fn only_the_upper_component_names_an_animated_room_for_the_legend_rule() {
     settle(&mut g);
     assert_eq!(g.object_view(old).zone, Zone::Graveyard);
     assert!(g.on_battlefield(room));
+    assert_eq!(
+        g.amount_value(AmountValue::Devotion(ChoiceColor::Red), object, p),
+        1
+    );
+}
+
+#[test]
+fn devotion_counts_the_mana_cost_of_the_upper_component_and_its_copy() {
+    let p = Player::P1;
+    let mut parent = scenario(p);
+    let host = put(&mut parent, p, "Grizzly Bears", Zone::Battlefield);
+    let parrot = put(&mut parent, p, "Porcuparrot", Zone::Hand);
+    announce_mutation(
+        &mut parent,
+        parrot,
+        host,
+        ManaCost {
+            generic: 2,
+            colored: [0, 0, 0, 1, 0, 0],
+        },
+    );
+    passes(&mut parent);
+    for on_top in [false, true] {
+        let mut g = parent.clone();
+        act(&mut g, Action::ChooseMutationPlacement { on_top });
+        settle(&mut g);
+        let mimic = put(&mut g, p, "Glasspool Mimic // Glasspool Shore", Zone::Hand);
+        cast(&mut g, mimic, None);
+        passes(&mut g);
+        let object = Some(g.object_ref(host));
+        act(&mut g, Action::ChooseEntryCopy { object });
+        settle(&mut g);
+        assert_eq!(g.object_view(mimic).name, g.object_view(host).name);
+
+        let clive = put(
+            &mut g,
+            p,
+            "Clive, Ifrit's Dominant // Ifrit, Warden of Inferno",
+            Zone::Hand,
+        );
+        cast(&mut g, clive, None);
+        passes(&mut g);
+        order_triggers(&mut g);
+        passes(&mut g);
+        crate::iko::branch(&mut g, Action::ChooseOptional { accept: true });
+        settle(&mut g);
+        // Clive contributes two red symbols. Each upper Porcuparrot adds one.
+        assert_eq!(
+            g.state.players[p.index()].cards_drawn_this_turn,
+            if on_top { 4 } else { 2 }
+        );
+    }
 }
 
 #[test]
