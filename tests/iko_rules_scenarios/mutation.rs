@@ -1481,3 +1481,41 @@ fn merging_preserves_a_real_power_ability_but_cannot_restore_one_excluded_by_a_c
         assert_eq!(stats(&g, token), if fixed { (4, 3) } else { (2, 2) });
     }
 }
+
+#[test]
+fn an_entering_copy_uses_the_merged_top_and_copies_the_component_abilities_once() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &MUTATOR)]);
+    let p = Player::P1;
+    for top in [false, true] {
+        let (mut g, host, first) = seed(p);
+        put(&mut g, p, "Garruk's Uprising", Zone::Battlefield);
+        merge(&mut g, first, host, top);
+        settle(&mut g);
+        let before = g.state.players[p.index()].life;
+        assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 0);
+        let mimic = put(&mut g, p, "Glasspool Mimic // Glasspool Shore", Zone::Hand);
+        cast(&mut g, mimic, None);
+        passes(&mut g);
+        let action = Action::ChooseEntryCopy {
+            object: Some(g.object_ref(host)),
+        };
+        super::choices_common::branch(&mut g, action);
+        order_triggers(&mut g);
+        settle(&mut g);
+        assert_eq!(
+            g.object_view(mimic).name,
+            if top { "Grizzly Bears" } else { "Bear Cub" }
+        );
+        assert_eq!(stats(&g, mimic), if top { (4, 3) } else { (2, 2) });
+        assert_eq!(
+            g.state.players[p.index()].cards_drawn_this_turn,
+            u64::from(top)
+        );
+        assert_eq!(g.state.players[p.index()].life, before + 5);
+        assert_eq!(g.mutation_count(g.object_ref(mimic)), 0);
+        assert!(g.keywords(mimic).contains(Keywords::FLYING));
+        for kind in ["Bear", "Shapeshifter", "Rogue"] {
+            assert!(g.has_subtype(mimic, kind));
+        }
+    }
+}
