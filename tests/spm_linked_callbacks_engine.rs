@@ -333,7 +333,14 @@ fn damage_copy_uses_latest_copiable_values_of_the_dealer_even_after_departure() 
 
     recipe.definition = Card::from_name("Savannah Lions").unwrap();
     game.set_copy_recipe(exact, recipe);
+    let still_live = game.clone();
     game.move_object(dealer, Zone::Graveyard);
+    let grave = game.object_view(dealer);
+    assert_ne!(grave.reference, exact);
+    assert_eq!(grave.name, "Grizzly Bears");
+    assert!(!grave.is_legendary());
+    assert!(game.copy_recipe(grave.reference).is_none());
+    assert_eq!(still_live.copy_recipe(exact), Some(recipe));
     game.move_object(dealer, Zone::Battlefield);
     game.move_object(observer, Zone::Graveyard);
     settle(&mut game);
@@ -347,4 +354,9 @@ fn damage_copy_uses_latest_copiable_values_of_the_dealer_even_after_departure() 
     assert!(!copy.is_legendary());
     assert_eq!(copy.counters.plus_one, 0);
     assert_eq!(game.object_view(dealer).name, "Grizzly Bears");
+    let returned = game.object_view(dealer);
+    assert_ne!(returned.reference, grave.reference);
+    assert!(!returned.is_legendary());
+    assert_eq!((returned.power, returned.toughness), (2, 2));
+    assert_eq!(returned.counters.plus_one, 0);
 }
