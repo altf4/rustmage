@@ -214,3 +214,6 @@ fn order_departure(g: &mut Game) {
 
 #[path = "iko_cards_a/spells.rs"]
 mod spells;
+
+#[path = "iko_cards_a/statics.rs"]
+mod statics;
