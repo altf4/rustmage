@@ -219,9 +219,15 @@ fn first_discard_group_draws_the_actual_batch_only_once_and_cycle_is_a_discard()
             put(&mut g, p, "Hill Giant", Zone::Battlefield);
         }
         let spell = put(&mut g, p, "Shock", Zone::Hand);
-        put(&mut g, p, "Island", Zone::Hand);
-        put(&mut g, p, "Grizzly Bears", Zone::Hand);
+        let land = put(&mut g, p, "Island", Zone::Hand);
+        let creature = put(&mut g, p, "Grizzly Bears", Zone::Hand);
         cast(&mut g, spell, None);
+        passes(&mut g);
+        act(&mut g, Action::Discard { card: land });
+        assert_eq!(g.state.players[0].cards_discarded_this_turn, 0);
+        assert_eq!(g.object_view(land).zone, Zone::Hand);
+        reject(&mut g, Action::Discard { card: land });
+        g = branch(g, Action::Discard { card: creature });
         settle(&mut g);
         assert_eq!(g.state.players[0].cards_discarded_this_turn, 2);
         assert!(g.observe(p).cycling_history.is_empty());
