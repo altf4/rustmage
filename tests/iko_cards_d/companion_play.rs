@@ -306,9 +306,28 @@ fn zirda_reduction_leaves_one_for_cycling_and_its_own_tap_action() {
     }
     assert_eq!(g.state.players[0].cards_drawn_this_turn, 2);
     assert!(g.object_view(fox).tapped);
-    assert!(g.keywords(bear).contains(Keywords::CANT_BLOCK));
+    // This is a turn restriction on blocking, independent of the creature's abilities.
+    assert!(!g.can_be_blocker(bear));
+    g.remove_abilities_exact(
+        &[g.object_ref(bear)],
+        g.object_ref(fox),
+        P,
+        AnimationDuration::EndOfTurn,
+    );
+    g.move_object(fox, Zone::Graveyard);
+    let attacker = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let mut combat = g.clone();
+    attack(&mut combat, attacker);
+    reject(
+        &mut combat,
+        Action::Block {
+            attacker,
+            blocker: bear,
+        },
+    );
     g.finish_cleanup();
-    assert!(!g.keywords(bear).contains(Keywords::CANT_BLOCK));
+    g.state.active = P;
+    assert!(g.can_be_blocker(bear));
 }
 
 #[test]
