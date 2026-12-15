@@ -43,3 +43,6 @@ mod cycling;
 
 #[path = "iko_cards_b/cycle_spells.rs"]
 mod cycle_spells;
+
+#[path = "iko_cards_b/mutation.rs"]
+mod mutation;
