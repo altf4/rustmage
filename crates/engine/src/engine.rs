@@ -15467,11 +15467,31 @@ impl Game {
         self.lethal_damage_to_creature(blocker, source.keywords.contains(Keywords::DEATHTOUCH))
     }
 
+    /// Shared by trample, excess damage and state-based destruction.
+    fn lethal_damage_limit(&self, recipient: CardId, stats: Stats) -> i128 {
+        let controller = self.state.objects[recipient as usize].controller;
+        if stats.power != stats.toughness
+            && self.state.static_sources.iter().copied().any(|id| {
+                self.state.objects[id as usize].controller == controller
+                    && self.active_rule_fragment(id, |fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::ControlledCreaturesLethalByPower
+                        )
+                    })
+            })
+        {
+            stats.power
+        } else {
+            stats.toughness
+        }
+    }
+
     fn lethal_damage_to_creature(&self, recipient: CardId, deathtouch: bool) -> i128 {
         let obj = &self.state.objects[recipient as usize];
         let remaining = self
-            .stats(recipient)
-            .toughness
+            .lethal_damage_limit(recipient, self.stats(recipient))
+            .max(0)
             .checked_sub(obj.damage)
             .capacity("damage assignment representation exhausted")
             .max(0);

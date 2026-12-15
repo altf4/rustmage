@@ -4478,6 +4478,8 @@ pub enum Instruction {
     PreventControlledCreatureDamageFromColorsThisTurn(u8),
     /// Prevent creature damage to the controller and their current creatures this turn.
     PreventCreatureDamageToControllerAndCreaturesThisTurn,
+    /// Prevent damage from opposing creatures, regardless of recipient or combat status.
+    PreventOpposingCreatureDamageThisTurn,
     /// Until your next turn, double damage to the damaged player or their permanents.
     DoubleDamageToDamagedPlayerUntilNextTurn,
     /// Replace damage to the controller's current creatures until their next turn,
@@ -7089,6 +7091,11 @@ pub enum Instruction {
         recipient: u16,
     },
     PowerDamage {
+        source: u16,
+        recipient: u16,
+    },
+    /// If the creature dealing its power has trample, split off excess to the defender.
+    PowerDamageWithTrample {
         source: u16,
         recipient: u16,
     },
@@ -10122,6 +10129,8 @@ pub enum ReplacementSpec {
     },
     /// Prevent incoming damage and put that many +1/+1 counters on the recipient.
     PreventSelfDamageWithCounters,
+    /// One +1/+1 counter per point actually prevented from noncombat damage.
+    PreventSelfNoncombatDamageWithCounters,
     /// Prevent damage to this permanent's controller and put one counter on it per damage source.
     PreventControllerDamageWithCounterPerSource(CounterKind),
     /// Prevent damage from a controlled source to an opponent. Each opponent mills that many cards.

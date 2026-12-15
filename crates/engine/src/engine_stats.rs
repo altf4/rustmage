@@ -748,6 +748,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater
                             | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessWithKeyword(_)
                             | crate::cards::StaticAbilityFragment::ControlledMenaceRequiresThreeBlockers
+                            | crate::cards::StaticAbilityFragment::ControlledCreaturesLethalByPower
                             | crate::cards::StaticAbilityFragment::CreatureCounterScaling { .. }
                             | crate::cards::StaticAbilityFragment::SourceCounterBonus { .. }
                             | crate::cards::StaticAbilityFragment::SourceGraveyardBonus { .. }

@@ -48,6 +48,29 @@ impl Game {
         };
         self.creatures_deal_power_damage(source, recipient, fight, factor);
     }
+    pub(super) fn power_damage_with_trample(
+        &mut self,
+        item: &SpellView,
+        source: u16,
+        recipient: u16,
+    ) {
+        let (Some(source), Some(recipient)) = (
+            self.damage_permanent_target(item, source, 1),
+            self.damage_permanent_target(item, recipient, 1),
+        ) else {
+            return;
+        };
+        let dealer = self.damage_source(source);
+        if dealer.keywords.contains(Keywords::TRAMPLE) {
+            self.split_damage_at_lethal(
+                dealer,
+                self.object_ref(recipient),
+                dealer.facts.power.max(0),
+            );
+        } else {
+            self.apply_damage_batch(&[power_damage_event(dealer, Target::Card(recipient))]);
+        }
+    }
     pub(super) fn fight_for_excess(&mut self, item: &SpellView, source: u16, recipient: u16) {
         self.clear_tracked_excess_damage();
         let (Some(source), Some(recipient)) = (

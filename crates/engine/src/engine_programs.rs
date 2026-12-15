@@ -6249,6 +6249,7 @@ impl Game {
                     | Instruction::GrantKeywordsToUnchosenTargets { .. }
                     | Instruction::LoyaltyDamage { .. }
                     | Instruction::PowerDamage { .. }
+                    | Instruction::PowerDamageWithTrample { .. }
                     | Instruction::CreaturePowerDamageAny { .. }
                     | Instruction::CreaturePowerDamageBatch { .. }
                     | Instruction::SacrificeTarget { .. }
@@ -8921,6 +8922,11 @@ impl Game {
                     .prevent_creature_damage_this_turn(
                         &item,
                         CreatureDamageShieldScope::ControlledCreaturesFromColors(colors),
+                    ),
+                Instruction::PreventOpposingCreatureDamageThisTurn => self
+                    .prevent_creature_damage_this_turn(
+                        &item,
+                        CreatureDamageShieldScope::OpposingCreatureSources,
                     ),
                 Instruction::PreventCreatureDamageToControllerAndCreaturesThisTurn => self
                     .prevent_creature_damage_this_turn(
@@ -13732,6 +13738,9 @@ impl Game {
                         matches!(instruction, Instruction::Fight { .. }),
                         1,
                     );
+                }
+                Instruction::PowerDamageWithTrample { source, recipient } => {
+                    self.power_damage_with_trample(&item, source, recipient);
                 }
                 Instruction::FightForExcess { source, recipient } => {
                     self.fight_for_excess(&item, source, recipient);

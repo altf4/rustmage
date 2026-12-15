@@ -346,6 +346,8 @@ pub enum StaticAbilityFragment {
     AttachmentCombatToughnessWithKeyword(Keywords),
     /// Raise the minimum blocker count of a creature that currently has menace.
     ControlledMenaceRequiresThreeBlockers,
+    /// Lethal damage on controlled creatures is measured against power.
+    ControlledCreaturesLethalByPower,
     /// Add one independent blocking requirement for this creature.
     MustBeBlocked,
     /// This source assigns combat damage using the magnitude of negative power.

@@ -288,10 +288,11 @@ impl Game {
             }
             if self.is_creature(id) {
                 let query = characteristics.get_or_init(|| self.characteristic_query());
-                let toughness = query.stats(id).toughness;
-                if toughness <= 0 {
+                let stats = query.stats(id);
+                if stats.toughness <= 0 {
                     batch.deaths.push(id);
-                } else if (object.damage >= toughness || object.deathtouch_since_sba)
+                } else if (object.deathtouch_since_sba
+                    || object.damage > 0 && object.damage >= self.lethal_damage_limit(id, stats))
                     && !query.keywords(id).contains(Keywords::INDESTRUCTIBLE)
                 {
                     batch.destruction_deaths.push(id);

@@ -174,6 +174,7 @@ pub struct CreatureDamageShieldView {
 pub enum CreatureDamageShieldScope {
     ControlledCreatures,
     PlayerAndCreaturesFromCreatures,
+    OpposingCreatureSources,
     ControlledCreaturesFromColors(u8),
     CombatSourcesWithPowerAtMost(i128),
     CombatToControlledSubtype(&'static str),
@@ -2045,6 +2046,11 @@ impl Game {
                     ReplacementSpec::PreventSelfDamageRemovingCounters { kind, .. } => {
                         matches!(event.target, Target::Card(target) if self.on_battlefield(target) && self.object_ref(target) == source && self.counter_count(target, kind) > 0)
                     }
+                    ReplacementSpec::PreventSelfNoncombatDamageWithCounters => {
+                        !event.combat
+                            && event.target == Target::Card(source.card)
+                            && self.damage_prevention_allowed(event)
+                    }
                     ReplacementSpec::PreventSelfDamageWithCounters
                     | ReplacementSpec::HealPreviousDamageToSelf => {
                         matches!(event.target, Target::Card(target) if self.on_battlefield(target) && self.object_ref(target) == source)
@@ -2270,6 +2276,10 @@ impl Game {
                                         && self.has_subtype(target, subtype)),
                             DamagePreventionKind::ControlledCreaturesThisTurn(shield.id),
                         ),
+                        CreatureDamageShieldScope::OpposingCreatureSources => (
+                            creature_source && event.source.controller != shield.controller,
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::PlayerAndCreaturesFromCreatures => (
                             creature_source
                                 && (controlled_creature
@@ -2467,7 +2477,8 @@ impl Game {
                         .expect("applicable damage redirection has an enchanted recipient"),
                 );
             }
-            ReplacementSpec::PreventSelfDamageWithCounters => {
+            ReplacementSpec::PreventSelfDamageWithCounters
+            | ReplacementSpec::PreventSelfNoncombatDamageWithCounters => {
                 let amount = u64::try_from(event.amount)
                     .capacity("prevented damage counter quantity exhausted");
                 let player = self.state.objects[choice.source.card as usize].controller;
@@ -2478,7 +2489,9 @@ impl Game {
                         player,
                         amount,
                     ));
-                // CR 615.12: unpreventable damage still performs the additional effect.
+                // The noncombat variant requires actual prevention and is excluded
+                // above when damage cannot be prevented. The other effect still
+                // places counters under CR 615.12.
                 if self.damage_prevention_allowed(event) {
                     event.amount = 0;
                 }

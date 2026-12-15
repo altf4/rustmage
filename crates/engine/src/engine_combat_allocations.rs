@@ -261,8 +261,16 @@ impl Game {
         else {
             return;
         };
-        let source = self.program_damage_source(item);
-        let amount = i128::from(amount);
+        self.split_damage_at_lethal(self.program_damage_source(item), target, i128::from(amount));
+    }
+
+    /// Determine both recipients before applying replacements to either damage event.
+    pub(super) fn split_damage_at_lethal(
+        &mut self,
+        source: DamageSource,
+        target: ObjectRef,
+        amount: i128,
+    ) {
         let creature_damage =
             amount.min(self.excess_damage_threshold(
                 target.card,
