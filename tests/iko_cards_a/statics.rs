@@ -655,3 +655,114 @@ fn dolphin_restricts_all_blockers_of_another_attacker_even_after_losing_abilitie
         }));
     }
 }
+
+#[test]
+fn counter_prohibition_stops_entry_and_replacement_counters_but_not_prevention() {
+    use rustmage_core::cards::authored::CardRules;
+
+    const BARRIER: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::CounterProhibition(1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &BARRIER)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    spawn(&mut g, p.other(), Card::HillGiant, Zone::Battlefield);
+    let insect = hand(&mut g, p, "Adaptive Shimmerer");
+    cast(&mut g, insect, None);
+    settle(&mut g);
+    assert_eq!(g.object_view(insect).zone, Zone::Graveyard);
+    let glider = hand(&mut g, p, "Helica Glider");
+    cast(&mut g, glider, None);
+    pass_pair(&mut g);
+    act(&mut g, entry_mode(0));
+    settle(&mut g);
+    assert_eq!(stats(&g, glider), (2, 2));
+    assert_eq!(g.counter_count(glider, CounterKind::Flying), 0);
+    assert!(!g.keywords(glider).contains(Keywords::FLYING));
+    let goat = field(&mut g, p, "Stormwild Capridor");
+    let burn = put(&mut g, p, "Shock", Zone::Hand);
+    cast(&mut g, burn, Some(Target::Card(goat)));
+    settle(&mut g);
+    assert_eq!(g.object_view(goat).damage, 0);
+    assert_eq!(stats(&g, goat), (1, 3));
+}
+
+#[test]
+fn development_removes_a_tiger_target_and_the_human_discount_until_cleanup() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let officer = field(&mut g, p, "Checkpoint Officer");
+    let tiger = hand(&mut g, p, "Patagia Tiger");
+    let draw = hand(&mut g, p, "Of One Mind");
+    cast(&mut g, tiger, None);
+    pass_pair(&mut g);
+    act(&mut g, target(officer));
+    complete(&mut g);
+    let mut changed = g.clone();
+    let serpent = hand(&mut changed, p, "Startling Development");
+    cast(&mut changed, serpent, Some(Target::Card(officer)));
+    settle(&mut changed);
+    assert_eq!(stats(&changed, officer), (4, 4));
+    assert!(!changed.object_view(officer).has_subtype("Human"));
+    changed.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+    reject(&mut changed, Action::AnnounceCast { card: draw });
+    next_main(&mut changed);
+    next_main(&mut changed);
+    assert!(changed.object_view(officer).has_subtype("Human"));
+    changed.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+    cast(&mut changed, draw, None);
+    settle(&mut changed);
+    assert_eq!(changed.state.players[p.index()].cards_drawn_this_turn, 3);
+    settle(&mut g);
+    assert_eq!(stats(&g, officer), (3, 4));
+    g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+    cast(&mut g, draw, None);
+    settle(&mut g);
+    assert_eq!(g.hand_count(p), 2);
+}
+
+#[test]
+fn symbiote_ignores_a_mutate_spell_copy_and_an_unrelated_creature() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    field(&mut g, p, "Pollywog Symbiote");
+    let bear = put(&mut g, p, "Bear Cub", Zone::Hand);
+    g.state.players[p.index()].mana = [0, 0, 0, 0, 1, 0];
+    reject(&mut g, Action::AnnounceCast { card: bear });
+    g.state.players[p.index()].mana[5] = 1;
+    cast(&mut g, bear, None);
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 0);
+    let mutator = hand(&mut g, p, "Vulpikeet");
+    let copy = put(&mut g, p, "Double Major", Zone::Hand);
+    g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 2];
+    cast(&mut g, mutator, None);
+    assert_eq!(g.state.stack.len(), 2);
+    g.state.players[p.index()].mana = [0, 1, 0, 0, 1, 0];
+    cast(&mut g, copy, Some(Target::Spell(mutator)));
+    pass_pair(&mut g);
+    assert_eq!(g.state.stack.len(), 3);
+    assert!(g.state.stack.last().unwrap().is_copy);
+    pass_pair(&mut g);
+    assert_eq!(g.state.stack.len(), 2);
+    assert!(
+        g.observe(p)
+            .objects
+            .iter()
+            .any(|view| view.zone == Zone::Battlefield
+                && view.is_token()
+                && view.name == "Vulpikeet")
+    );
+    let drawn = g.top_library_card(p).unwrap();
+    pass_pair(&mut g);
+    act(&mut g, Action::Discard { card: drawn });
+    settle(&mut g);
+    assert!(g.on_battlefield(mutator));
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 1);
+}
