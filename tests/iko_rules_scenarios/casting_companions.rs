@@ -60,7 +60,12 @@ fn physical_starting_deck_checks_faces_symbols_names_and_activated_abilities() {
         even,
         &[Card::GrizzlyBears, card("Cease // Desist")]
     ));
-    assert!(!can_reveal(even, &[card("Mirror Room // Fractured Realm")]));
+    // Rooms combine both mana values during deck construction.
+    let ten = card("Mirror Room // Fractured Realm");
+    let seven = card("Central Elevator // Promising Stairs");
+    assert_eq!((ten.fixed_mana_value(), seven.fixed_mana_value()), (10, 7));
+    assert!(can_reveal(even, &[ten]));
+    assert!(!can_reveal(even, &[seven]));
     let symbols = companion!(UniqueManaSymbols);
     assert!(can_reveal(
         symbols,
@@ -104,10 +109,8 @@ fn physical_starting_deck_checks_faces_symbols_names_and_activated_abilities() {
     ));
     assert!(!can_reveal(unique, &[Card::Shock, Card::Shock]));
     let odd = companion!(OddNonlandManaValues);
-    assert!(can_reveal(
-        odd,
-        &[card("Mirror Room // Fractured Realm"), Card::Shock]
-    ));
+    assert!(can_reveal(odd, &[seven, Card::Shock]));
+    assert!(!can_reveal(odd, &[ten]));
     assert!(!can_reveal(odd, &[Card::GrizzlyBears]));
     let common = companion!(SharedNonlandType);
     assert!(can_reveal(
