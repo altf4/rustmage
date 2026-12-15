@@ -16,6 +16,8 @@ const FETCH: &str = "Companion moved to hand as a special action";
 const CAST: &str = "The designated companion was cast";
 const MERGE: &str = "Mutation merged two creatures";
 const REPEAT: &str = "An already merged creature mutated again";
+const ABOVE: &str = "Mutating spell placed on top";
+const BELOW: &str = "Mutating spell placed underneath";
 const DEPART: &str = "Merged components separated";
 const CYCLE: &str = "A cycling activation drew a card";
 const REWARD: &str = "Cycling triggered a life change or a counter";
@@ -118,7 +120,14 @@ impl Ikoria {
                     })
                     .unwrap();
                 assert!(self.taken[index].replace(new.id).is_none());
-                self.note(coverage,FETCH,json!({"player":player,"card":public.card.name(),"hand":new.reference,"payment":payment}));
+                self.note(
+                    coverage,
+                    FETCH,
+                    json!({
+                        "player": player, "card": public.card.name(),
+                        "hand": new.reference, "payment": payment,
+                    }),
+                );
             }
             _ => {}
         }
@@ -158,11 +167,8 @@ impl Ikoria {
         if let Action::ChooseMutationPlacement { on_top } = action {
             let placement = before.mutation_placement.as_ref().unwrap();
             let target = placement.target;
-            let old = before
-                .merged_permanents
-                .iter()
-                .find(|m| m.object == target)
-                .map_or(1, |m| m.components.len());
+            let existing = before.merged_permanents.iter().find(|m| m.object == target);
+            let old = existing.map_or(1, |m| m.components.len());
             let merged = after
                 .merged_permanents
                 .iter()
@@ -172,9 +178,24 @@ impl Ikoria {
             let index = if *on_top { 0 } else { old };
             let part = merged.components[index];
             assert_eq!(part.object.card, placement.spell.card);
-            self.note(coverage,if old==1{MERGE}else{REPEAT},json!({
-                "host":target,"on_top":on_top,"size":old+1,"card":part.card.unwrap().name(),"component":part.object,
-            }));
+            let offset = usize::from(*on_top);
+            if let Some(previous) = existing {
+                assert_eq!(
+                    &merged.components[offset..offset + old],
+                    &previous.components
+                );
+            } else {
+                assert_eq!(merged.components[offset].object, target);
+            }
+            coverage.note(if *on_top { ABOVE } else { BELOW });
+            self.note(
+                coverage,
+                if old == 1 { MERGE } else { REPEAT },
+                json!({
+                    "host": target, "on_top": on_top, "size": old + 1,
+                    "card": part.card.unwrap().name(), "component": part.object,
+                }),
+            );
         }
         for old in &before.merged_permanents {
             if after
@@ -254,7 +275,14 @@ impl Ikoria {
             .zip(exact(after, source))
             .is_some_and(|(a, b)| b.counters.plus_one > a.counters.plus_one);
         if self.cycling.remove(&item.id) && drew {
-            self.note(coverage,CYCLE,json!({"card":card.name(),"player":p,"item":item.id,"draws":after.players[us].cards_drawn_this_turn}));
+            self.note(
+                coverage,
+                CYCLE,
+                json!({
+                    "card": card.name(), "player": p, "item": item.id,
+                    "draws": after.players[us].cards_drawn_this_turn,
+                }),
+            );
         }
         if !matches!(item.kind, StackKind::TriggeredAbility { .. }) {
             return;
@@ -266,7 +294,15 @@ impl Ikoria {
             _ => false,
         };
         if triggered {
-            self.note(coverage,REWARD,json!({"source":source,"card":card.name(),"item":item.id,"counter":gained,"life":[before.players[us].life,after.players[us].life],"opponent":[before.players[them].life,after.players[them].life]}));
+            self.note(
+                coverage,
+                REWARD,
+                json!({
+                    "source": source, "card": card.name(), "item": item.id, "counter": gained,
+                    "life": [before.players[us].life, after.players[us].life],
+                    "opponent": [before.players[them].life, after.players[them].life],
+                }),
+            );
         }
         if card.name() == "Perimeter Sergeant"
             && body(after, p).any(|o| {
@@ -301,7 +337,14 @@ impl Ikoria {
                     .iter()
                     .any(|c| matches!(*c, "Glowstone Recluse" | "Mysterious Egg" | "Vulpikeet")))
         {
-            self.note(coverage,MUTATION_REWARD,json!({"host":source,"cards":components,"item":item.id,"draw":drew,"token":token,"land":land,"counter":gained}));
+            self.note(
+                coverage,
+                MUTATION_REWARD,
+                json!({
+                    "host": source, "cards": components, "item": item.id,
+                    "draw": drew, "token": token, "land": land, "counter": gained,
+                }),
+            );
         }
     }
 }
@@ -345,8 +388,9 @@ impl Mechanics for Ikoria {
             )
         });
         if payoff {
-            return actions.iter().position(|a|{
-                matches!(a,Action::AnnounceActivate{card,..} if before.objects.iter().any(|o|o.id==*card&&o.zone==Zone::Hand))
+            return actions.iter().position(|a| {
+                matches!(a, Action::AnnounceActivate { card, .. } if before.objects.iter()
+                    .any(|o| o.id == *card && o.zone == Zone::Hand))
             });
         }
         None
@@ -390,7 +434,14 @@ impl Mechanics for Ikoria {
                     && previous
                         .is_none_or(|b| b.counters.get(kind) == 0 && !b.keywords.contains(keyword))
                 {
-                    self.note(coverage,COUNTER,json!({"card":o.card.name(),"object":o.reference,"counter":kind,"turn":after.turn}));
+                    self.note(
+                        coverage,
+                        COUNTER,
+                        json!({
+                            "card": o.card.name(), "object": o.reference,
+                            "counter": kind, "turn": after.turn,
+                        }),
+                    );
                 }
             }
         }
@@ -417,8 +468,8 @@ fn matches(pairs: Range<usize>, required: &[&str]) -> WorkloadCoverage {
         run_pair::<Ikoria>("iko", &workload, &pool, pair, &mut coverage);
     }
     assert_eq!(coverage.games, games);
-    assert!(coverage.private_branches > 0);
-    for event in required {
+    assert_eq!(coverage.private_branches, games);
+    for event in required.iter().chain(&[ABOVE, BELOW]) {
         assert!(
             coverage.events.contains_key(event),
             "missing {event}, saw {:?}",
@@ -441,17 +492,46 @@ fn ikoria_matches_mutation_cycling_and_parity() {
             CYCLE,
             REWARD,
             MUTATION_REWARD,
+            "Umori, the Collector",
+            "Lurrus of the Dream-Den",
+            "Gyruda, Doom of Depths",
+            "Obosh, the Preypiercer",
         ],
     );
     assert_eq!(coverage.cast_colors, 31);
 }
 #[test]
 fn ikoria_matches_large_creatures_and_activated_abilities() {
-    matches(2..4, &[REVEAL, FETCH, CAST, MERGE, COUNTER]);
+    matches(
+        2..4,
+        &[
+            REVEAL,
+            FETCH,
+            CAST,
+            MERGE,
+            COUNTER,
+            "Kaheera, the Orphanguard",
+            "Keruga, the Macrosage",
+            "Yorion, Sky Nomad",
+            "Zirda, the Dawnwaker",
+        ],
+    );
 }
 #[test]
 fn ikoria_matches_singletons_humans_and_keyword_counters() {
-    let coverage = matches(4..6, &[REVEAL, FETCH, CAST, HUMAN, COUNTER, TRIBAL]);
+    let coverage = matches(
+        4..6,
+        &[
+            REVEAL,
+            FETCH,
+            CAST,
+            HUMAN,
+            COUNTER,
+            TRIBAL,
+            "Jegantha, the Wellspring",
+            "Lutri, the Spellchaser",
+        ],
+    );
     assert_eq!(coverage.cast_colors, 31);
 }
 #[test]
