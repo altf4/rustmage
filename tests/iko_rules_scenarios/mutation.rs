@@ -437,16 +437,19 @@ fn private_library_order_is_not_the_order_of_the_preexisting_permanent() {
     );
 }
 
-fn projected_sacrifice(g: &Game, p: Player, sacrifice: CardId, examine: CardId) -> ObjectView {
-    use rustmage_core::engine::characteristic_query::CharacteristicQuery;
-    let goal = funding::FundingGoal {
+fn payment_goal(p: Player) -> funding::FundingGoal {
+    funding::FundingGoal {
         actor: p,
         required: [0; 6],
         generic: 0,
         reserve: None,
         source: None,
-    };
-    let world = funding::FundingState::from_game(g, &goal);
+    }
+}
+
+fn projected_sacrifice(g: &Game, p: Player, sacrifice: CardId, examine: CardId) -> ObjectView {
+    use rustmage_core::engine::characteristic_query::CharacteristicQuery;
+    let world = funding::FundingState::from_game(g, &payment_goal(p));
     let mut result = None;
     assert!(
         world.cost_departures(&[g.object_ref(sacrifice)], Zone::Graveyard, &mut |next| {
@@ -488,6 +491,46 @@ fn leaving_token_component_recovers_its_creation_exceptions_before_it_ceases_to_
         assert_eq!(physical.zone, Zone::Graveyard);
         assert!(!physical.is_token());
         assert_eq!(physical.copy_recipe, None);
+    }
+}
+
+#[test]
+fn a_mid_payment_transformation_updates_the_token_component_before_departure() {
+    use rustmage_core::engine::characteristic_query::CharacteristicQuery;
+    let front = Card::from_name("Bear Cub").unwrap();
+    let rules = fixture_rules::activate(&[(front, &HOST), (Card::GrizzlyBears, &GROUND)]);
+    rules.pair_faces(front, Card::HillGiant);
+    let p = Player::P0;
+    for top in [false, true] {
+        let (mut g, host, spell) = seed(p);
+        let mut original = CopyRecipe::new(front).with_creature_form("Cat", 0, (2, 4));
+        let target = g.object_ref(host);
+        g.state.objects[host as usize].copy_kind = CopyKind::Token;
+        g.set_copy_recipe(target, original);
+        merge(&mut g, spell, host, top);
+        let second = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+        merge(&mut g, second, host, false);
+        let before = g.snapshot();
+        let world = funding::FundingState::from_game(&g, &payment_goal(p));
+        let mut event = world.projected_event_game();
+        event.transform_permanent(target);
+        assert_eq!(original.turn_face(), Some(Card::HillGiant));
+        let changed = world.after_projected_event(&event);
+        event.move_object(host, Zone::Graveyard);
+        let committed = event.object_view(host);
+        assert_eq!(committed.card, Card::HillGiant);
+        assert_eq!(committed.copy_recipe, Some(original));
+        assert!(
+            changed.cost_departures(&[target], Zone::Graveyard, &mut |next| {
+                let predicted = CharacteristicQuery::in_world(next).object_view(host);
+                assert_eq!(predicted.reference, committed.reference);
+                assert_eq!(predicted.card, committed.card);
+                assert_eq!(predicted.copy_recipe, committed.copy_recipe);
+                assert!(predicted.is_token() && predicted.has_subtype("Cat"));
+                true
+            })
+        );
+        assert_eq!(g.snapshot(), before);
     }
 }
 
@@ -729,6 +772,60 @@ fn face_down_top_masks_all_lower_abilities_without_disclosing_the_physical_card(
 }
 
 #[test]
+fn hidden_merge_stays_masked_when_a_source_changes_during_a_payment() {
+    use rustmage_core::engine::temporary_copy::CopyDeadline;
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &MUTATOR)]);
+    let p = Player::P1;
+    for apply_before in [true, false] {
+        let mut g = scenario(p);
+        let source = put(&mut g, p, "Forest", Zone::Battlefield);
+        let later = put(&mut g, p, "Island", Zone::Battlefield);
+        let host = put(&mut g, p, "Bear Cub", Zone::Library);
+        let entry = g.manifest_entry(g.object_ref(host), p).unwrap();
+        g.stage_entries(vec![entry], None);
+        assert!(!g.advance_entries());
+        g.give_priority();
+        let target = g.object_ref(host);
+        let grant = |g: &mut Game, source| {
+            g.apply_temporary_copy(
+                target,
+                CopyRecipe::new(Card::HillGiant),
+                CopyDeadline::WhileSource {
+                    source: g.object_ref(source),
+                },
+            )
+        };
+        if apply_before {
+            grant(&mut g, source);
+        }
+        let spell = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+        merge(&mut g, spell, host, false);
+        if !apply_before {
+            grant(&mut g, source);
+        }
+        grant(&mut g, later);
+        let masked = g.object_view(host);
+        let predicted = projected_sacrifice(&g, p, later, host);
+        g.move_object(later, Zone::Graveyard);
+        g.prune_source_bound_copies();
+        for view in [predicted, g.object_view(host)] {
+            assert_eq!(view.card, masked.card);
+            assert_eq!(view.name, "");
+            assert!(view.copy_recipe.is_none());
+            assert_eq!((view.power, view.toughness), (2, 2));
+            assert!(!view.keywords.contains(Keywords::FLYING));
+        }
+        assert!(g.turn_manifest_face_up(target, p));
+        assert_eq!(g.object_view(host).name, "Hill Giant");
+        assert_eq!(g.keywords(host).contains(Keywords::FLYING), apply_before);
+        g.move_object(source, Zone::Graveyard);
+        g.prune_source_bound_copies();
+        assert_eq!(g.object_view(host).name, "Bear Cub");
+        assert!(g.keywords(host).contains(Keywords::FLYING));
+    }
+}
+
+#[test]
 fn merged_characteristics_obey_the_relative_timestamp_of_copy_effects() {
     use rustmage_core::engine::temporary_copy::CopyDeadline;
     let _rules = fixture_rules::activate(&[
@@ -806,6 +903,20 @@ fn copying_a_mutating_spell_produces_a_token_component_not_an_entry() {
     assert!(copied.is_copy);
     assert_eq!(copied.cast.unwrap().method, CastMethod::Mutate);
     let token = copied.source.unwrap().object.card;
+    // A copied mutating spell still makes a token if it has to enter
+    // normally. Projecting entry must agree with the fallback resolution.
+    let landing = root.entry_move(token, Zone::Battlefield, false);
+    let preview = FundingState::from_game(&root, &payment_goal(p))
+        .preview_entry_view(&landing)
+        .unwrap();
+    let mut fallback = root.clone();
+    fallback.move_object(host, Zone::Graveyard);
+    passes(&mut fallback);
+    let entered = fallback.object_view(token);
+    assert!(entered.is_token());
+    assert_eq!(preview.reference, entered.reference);
+    assert_eq!(preview.is_token(), entered.is_token());
+    assert_eq!(preview.copy_recipe, entered.copy_recipe);
     passes(&mut root);
     super::choices_common::branch(&mut root, Action::ChooseMutationPlacement { on_top: true });
     assert!(root.object_view(host).is_token());
@@ -1002,6 +1113,36 @@ fn double_faced_component_turns_but_the_merged_permanent_and_its_copy_are_single
         assert!(g.keywords(host).contains(Keywords::VIGILANCE));
         assert!(g.keywords(token).contains(Keywords::LIFELINK));
     }
+}
+
+#[test]
+fn payment_return_remembers_the_merged_model_before_any_component_departs() {
+    let front = Card::from_name("Bear Cub").unwrap();
+    let rules = fixture_rules::activate(&[(front, &HOST), (Card::GrizzlyBears, &GROUND)]);
+    rules.pair_faces(front, Card::HillGiant);
+    let p = Player::P0;
+    let (mut g, host, spell) = seed(p);
+    merge(&mut g, spell, host, false);
+    let target = g.object_ref(host);
+    g.transform_permanent(target);
+    let model = g.copiable_recipe(target);
+    g.register_next_entry_copy(target, 1);
+    let other = put(&mut g, p, "Savannah Lions", Zone::Exile);
+    g.state.exile_links.push(ExileLink {
+        source: target,
+        ability_origin: None,
+        exiled: g.object_ref(other),
+        return_zone: Zone::Battlefield,
+    });
+    let before = g.snapshot();
+    let returned = projected_sacrifice(&g, p, host, other);
+    assert_eq!(g.snapshot(), before);
+    assert_eq!(returned.zone, Zone::Battlefield);
+    assert_eq!(returned.card, Card::HillGiant);
+    assert!(returned.face.is_none());
+    let world = funding::FundingState::from_game(&g, &payment_goal(p));
+    assert_eq!(entry_copies::blueprint_in_world(&world, host), model);
+    assert_eq!(returned.copy_recipe, Some(model));
 }
 
 #[test]
