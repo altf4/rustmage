@@ -404,6 +404,13 @@ fn land_cycles_and_ordinary_draws_bypass_replacement_and_a_miss_restores_the_lib
     settle(&mut g);
     assert_eq!(g.state.players[0].cards_drawn_this_turn, 1);
     assert_eq!(g.state.players[0].library.len(), 7);
+    for viewer in [p, p.other()] {
+        let reveals = g.observe(viewer).zone_reveals;
+        assert_eq!(reveals.len(), 7);
+        assert!(reveals.iter().all(|r| r.from == Zone::Library
+            && r.owner == p
+            && r.card == Card::from_name("Forest").unwrap()));
+    }
     g.draw_many_interruptible(p, 1);
     assert_eq!(g.state.players[0].cards_drawn_this_turn, 2);
 }

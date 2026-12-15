@@ -1197,3 +1197,130 @@ fn a_lower_subtype_ability_survives_on_the_merged_creature_and_its_copy() {
         }
     }
 }
+
+#[test]
+fn a_merged_death_applies_the_return_modification_to_each_separate_entrant() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let host = put(&mut g, p, "Hellcat, Undying Vigilante", Zone::Library);
+    let entry = g.manifest_entry(g.object_ref(host), p).unwrap();
+    g.stage_entries(vec![entry], None);
+    assert!(!g.advance_entries());
+    g.give_priority();
+    let first = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+    merge(&mut g, first, host, false);
+    assert!(g.turn_manifest_face_up(g.object_ref(host), p));
+    let murder = put(&mut g, p, "Murder", Zone::Hand);
+    cast(&mut g, murder, Some(Target::Card(host)));
+    passes(&mut g);
+    order_departure(&mut g, p, Zone::Graveyard, &[first, host]);
+    assert_eq!(g.state.stack.len(), 1);
+    resolve_return(&mut g);
+    for id in [host, first] {
+        assert_eq!(g.object_view(id).zone, Zone::Battlefield);
+        assert_eq!(g.counter_count(id, CounterKind::PlusOne), 1);
+        assert!(g.keywords(id).contains(Keywords::HASTE));
+        assert!(!g.printed_abilities_available(id));
+    }
+    assert!(!g.keywords(first).contains(Keywords::MUTATE));
+}
+
+#[test]
+fn only_the_mutating_route_checks_target_discounts_and_taxes() {
+    const TAX: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::OpposingSpellTaxPerControlledKeywordCreature {
+                    keyword: Keywords::FLYING,
+                    generic: 2,
+                },
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND), (Card::HillGiant, &TAX)]);
+    let p = Player::P0;
+    let (mut base, host, card) = seed(p);
+    let mut discount = base.clone();
+    put(&mut discount, p, "Killian, Ink Duelist", Zone::Battlefield);
+    discount.state.players[0].mana = [0, 0, 0, 0, 1, 0];
+    assert!(
+        !discount
+            .legal_actions()
+            .iter()
+            .any(|a| matches!(a,Action::Cast{card:id,..} if *id==card))
+    );
+    announce_mutation(&mut discount, card, host, GREEN);
+    assert_eq!(discount.state.players[0].mana, [0; 6]);
+    base.state.players[0].mana = [0, 0, 0, 0, 1, 1];
+    let mut hinata = base.clone();
+    put(
+        &mut hinata,
+        p.other(),
+        "Hinata, Dawn-Crowned",
+        Zone::Battlefield,
+    );
+    reject(
+        &mut hinata,
+        announcement(card, GREEN, PaidCastOrigin::Ordinary),
+    );
+    cast(&mut hinata, card, None);
+    settle(&mut hinata);
+    assert_eq!(hinata.object_view(card).zone, Zone::Battlefield);
+    let flying = put(&mut base, p, "Serra Angel", Zone::Battlefield);
+    base.state.objects[flying as usize].controller = p.other();
+    put(&mut base, p.other(), "Hill Giant", Zone::Battlefield);
+    let mut funded = base.clone();
+    act(
+        &mut base,
+        announcement(card, GREEN, PaidCastOrigin::Ordinary),
+    );
+    reject(
+        &mut base,
+        Action::ChooseTarget {
+            target: Target::Card(flying),
+        },
+    );
+    act(
+        &mut base,
+        Action::ChooseTarget {
+            target: Target::Card(host),
+        },
+    );
+    pay(&mut base);
+    funded.state.players[0].mana[5] += 2;
+    announce_mutation(&mut funded, card, flying, GREEN);
+    assert_eq!(funded.state.players[0].mana, [0; 6]);
+}
+
+#[test]
+fn the_payer_orders_a_merged_exile_cost_even_on_the_opposing_turn() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let host = put(&mut g, p, "Feldon's Cane", Zone::Battlefield);
+    let aura = put(&mut g, p, "Zoetic Glyph", Zone::Hand);
+    cast(&mut g, aura, Some(Target::Card(host)));
+    settle(&mut g);
+    let first = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+    merge(&mut g, first, host, false);
+    g.state.active = p.other();
+    g.state.priority = p;
+    let action = Action::AnnounceActivate {
+        card: host,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    super::choices_common::branch(&mut g, action);
+    if matches!(g.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut g);
+    }
+    order_departure(&mut g, p, Zone::Exile, &[first, host]);
+    for id in [host, first] {
+        assert_eq!(g.object_view(id).zone, Zone::Exile);
+    }
+}
