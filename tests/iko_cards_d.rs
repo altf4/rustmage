@@ -14,6 +14,8 @@ use support::*;
 mod bonders;
 #[path = "iko_cards_d/mana.rs"]
 mod mana;
+#[path = "iko_cards_d/power.rs"]
+mod power;
 #[path = "iko_cards_d/tools.rs"]
 mod tools;
 
