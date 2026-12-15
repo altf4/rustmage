@@ -1,5 +1,7 @@
 //! Check actual payment options on separate descendants of a single position.
-use super::*;
+use crate::iko::branch;
+use rustmage_core::engine::{Action, CardId, Game};
+
 fn tap_options(g: &Game, id: CardId) -> Vec<Action> {
     g.legal_actions()
         .into_iter()
