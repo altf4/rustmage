@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "afb0f763371d15a4e6d0f7e621d3701d7036577a0cf045f2bd67d2e60ca09c56",
+  "catalogue_version": "d7fb43139dfe7547eb94606458deec33afb4c3afbfa4286c43dc18fa691a4db4",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9126,
+  "implemented_total": 9134,
   "token_definitions": 354,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -72618,8 +72618,8 @@
     {
       "name": "Ram Through",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/ram_through.rs",
       "set": "iko"
     },
@@ -72642,8 +72642,8 @@
     {
       "name": "Thwart the Enemy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/thwart_the_enemy.rs",
       "set": "iko"
     },
@@ -72706,8 +72706,8 @@
     {
       "name": "Chevill, Bane of Monsters",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/chevill_bane_of_monsters.rs",
       "set": "iko"
     },
@@ -72802,8 +72802,8 @@
     {
       "name": "Labyrinth Raptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/labyrinth_raptor.rs",
       "set": "iko"
     },
@@ -72842,8 +72842,8 @@
     {
       "name": "Offspring's Revenge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/offspring_s_revenge.rs",
       "set": "iko"
     },
@@ -72858,16 +72858,16 @@
     {
       "name": "Primal Empathy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/primal_empathy.rs",
       "set": "iko"
     },
     {
       "name": "Quartzwood Crasher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/quartzwood_crasher.rs",
       "set": "iko"
     },
@@ -72914,8 +72914,8 @@
     {
       "name": "Skycat Sovereign",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/skycat_sovereign.rs",
       "set": "iko"
     },

@@ -4,7 +4,7 @@
   "oracle_id": "50863075-a30b-4238-8e31-5af32a39d886",
   "facts_sha256": "d5e5105dcf9256c3e28cc4221d04386dfb82fb718d59ead6d7f25683720a5eb1",
   "physical_metadata_sha256": "8b4cdf448e786dea2442c44e266c417e36e2c1246c76dcd9f1323412e706a068",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChevillBaneOfMonsters.java",
   "java_sha256": "4773ccb5c35943ad589cea2068e62b74090df4f57332211b0e3904c3480ff271",

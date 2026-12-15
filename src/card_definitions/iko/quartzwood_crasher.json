@@ -4,7 +4,7 @@
   "oracle_id": "178a79e2-64fd-4777-95fe-98b7834a642a",
   "facts_sha256": "b8ab07d298d228a39e41f1644b01c4f596fde1405740ddd3d789c51a78df24b5",
   "physical_metadata_sha256": "33fe74298766d552612b887e31902e29d1f5be06a51bd6b0a38339b8a621b4e4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/q/QuartzwoodCrasher.java",
   "java_sha256": "9a383e8214e667d5815e4cf82a929397a64663a8936579d562c5ea59c8cb31bb",

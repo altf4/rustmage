@@ -4,7 +4,7 @@
   "oracle_id": "e9fa3e3c-4a7e-4a18-b2ef-15d53ff55321",
   "facts_sha256": "33c995040f7304526e46fbb31207dea8c0addc327805caa2290ded85df0fe2e5",
   "physical_metadata_sha256": "e313790c331663817d1b419143496d17fa9d07c5a7c1fa5bbf59951366b56a56",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OffspringsRevenge.java",
   "java_sha256": "9e80a82133ee1f59d7144bea7938dbb4fe79416eeb008a9699f9ffb8df9401f5",

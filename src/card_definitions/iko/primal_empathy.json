@@ -4,7 +4,7 @@
   "oracle_id": "24645d9e-5e6d-411d-be41-c2bd1659937f",
   "facts_sha256": "9f160cd10faebbd4007e61cdab1928dc7e39edf014a9255e90a06a8c0bdf4efe",
   "physical_metadata_sha256": "6773fd93cfddf205c97aed7372272e6ac7704dfdf4f7337e7b268a5d150b7d24",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PrimalEmpathy.java",
   "java_sha256": "1c3a3c93cc55654a10e8b82126bd1443960bcb99629d0a08da8e303eac6e8d5d",

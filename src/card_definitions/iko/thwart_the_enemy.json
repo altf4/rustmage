@@ -4,7 +4,7 @@
   "oracle_id": "5799baed-3457-4bf2-adf3-239a41dcc1c8",
   "facts_sha256": "24609c6bd60911015bdce2306d6a9b4a59d92ba31e5755cdcc56c14c68fb2845",
   "physical_metadata_sha256": "41f07037650399db22573a651a4ab95f3a9dab1e242216f17353cd7fd5e8950b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThwartTheEnemy.java",
   "java_sha256": "4d51ee7af0394a336d8ac259fab3bb674e8527b220e6fd9a2aaed2dceb367938",

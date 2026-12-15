@@ -4,7 +4,7 @@
   "oracle_id": "4b1befff-48fa-47a3-832e-bdaf43495c02",
   "facts_sha256": "c22d383d8208eca9d1af3f8a939534d459e0995abe3d1f10aad79842393d3934",
   "physical_metadata_sha256": "fd616ed23c963ba73e3574fd39d1f622ebd41c0605365af28f5801842dd0fd2a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RamThrough.java",
   "java_sha256": "6e14a6fae39c55b623106aaf59e57cbc2e5143b6432033799dd11d16c079579e",

@@ -4,7 +4,7 @@
   "oracle_id": "a29b2e93-d872-4be8-8b15-57f57282ed45",
   "facts_sha256": "823faa90dbace05f2948c7c11b6ca7e49bc331203312650c90e08b0db1d68cb1",
   "physical_metadata_sha256": "63da68d7aec9ef6b0a273beb76221306832cf2e74f872b2e872c133c0c58aadc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LabyrinthRaptor.java",
   "java_sha256": "0b61324ac6f833a76fcf038538b41f6b6120b7df652834815f643cf43999f784",
