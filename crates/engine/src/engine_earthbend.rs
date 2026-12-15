@@ -74,15 +74,13 @@ impl Game {
             let mut item = row.item;
             item.id = self.next_stack_id();
             item.kind = StackKind::DelayedReturn;
-            item.return_link = Some(Box::new(ReturnLinkView {
-                exile_after: false,
-                additional_returning: None,
-                object: event.after,
-                zone: event.destination,
-                controller: item.controller,
-                counter: None,
-                tapped: true,
-            }));
+            item.return_link = Some(Box::new(ReturnLinkView::from_event(
+                event,
+                item.controller,
+                None,
+                true,
+                false,
+            )));
             item.targets.clear();
             item.refer_zone_event(event);
             item.target_type_slots = None;

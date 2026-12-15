@@ -14134,6 +14134,9 @@ impl Game {
             self.remember_revealed_disguise(before.id);
             self.record_zone_reveal(row.underlying, before.owner, Zone::Stack);
         }
+        // A concealed lower component must be revealed on departure, but it
+        // does not make the permanent itself face down (CR 731.2).
+        let was_face_down = before.zone == Zone::Battlefield && self.is_face_down(before.reference);
         let departing_merge = self.take_merged_permanent(before.reference);
         let manifested_physical = if before.zone == Zone::Battlefield {
             self.take_face_down_physical(before.reference).or_else(|| {
@@ -14403,12 +14406,13 @@ impl Game {
             self.shuffle_zone_card(&before, shuffle);
         }
         // If the original slot is a token, use a surviving physical card for
-        // the primary receipt. All other results remain discoverable as well.
+        // the primary receipt, independent of its owner's private order.
+        // The ordered arrivals are still available to the destination.
         let after = merged_after
             .as_ref()
             .and_then(|cards| {
                 (!cards.contains(&after))
-                    .then(|| cards.first().copied())
+                    .then(|| cards.iter().min_by_key(|card| card.card).copied())
                     .flatten()
             })
             .unwrap_or(after);
@@ -14468,7 +14472,7 @@ impl Game {
         }
         ZoneChange {
             was_card,
-            was_face_down: manifested_physical.is_some(),
+            was_face_down,
             granted_departure_mana_value,
             linked_exile_life,
             melded_after,

@@ -572,7 +572,11 @@ impl Game {
             && event.was_card
             && program.contains(&Instruction::ReturnDepartedPermanentFaceDown)
         {
-            EventObjectFacts::DepartureArrival(event.after)
+            if let Some(cards) = &event.merged_after {
+                EventObjectFacts::MergedGraveyardArrivals(cards.as_ref().clone())
+            } else {
+                EventObjectFacts::DepartureArrival(event.after)
+            }
         } else if program.iter().any(|instruction| {
             matches!(
                 instruction,

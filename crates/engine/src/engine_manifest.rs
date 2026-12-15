@@ -1191,24 +1191,45 @@ impl Game {
     }
 
     pub(super) fn return_departed_permanent_face_down(&mut self, item: &SpellView) {
-        let Some(object) = item
-            .event_object
-            .as_ref()
-            .and_then(|event| event.facts.departure_arrival())
-        else {
+        let Some(event) = item.event_object.as_deref() else {
             return;
         };
-        let current = &self.state.objects[object.card as usize];
-        if current.zone != Zone::Graveyard
-            || current.card.kind_mask() & crate::cards::PERMANENT_KINDS == 0
-        {
+        // One death, but the trigger follows each resulting card independently
+        // (CR 731.3c). A departed component cannot strand the rest.
+        let arrivals = if matches!(event.facts, EventObjectFacts::MergedGraveyardArrivals(_)) {
+            event.graveyard_objects().collect::<Vec<_>>()
+        } else {
+            event.facts.departure_arrival().into_iter().collect()
+        };
+        let moves: Vec<_> = arrivals
+            .into_iter()
+            .filter_map(|object| {
+                let current = &self.state.objects[object.card as usize];
+                if current.zone != Zone::Graveyard
+                    || current.card.kind_mask() & crate::cards::PERMANENT_KINDS == 0
+                {
+                    return None;
+                }
+                self.face_down_entry(object, current.owner, FaceDownCause::OtherEffect, true)
+            })
+            .collect();
+        if moves.is_empty() {
             return;
         }
-        if let Some(movement) =
-            self.face_down_entry(object, current.owner, FaceDownCause::OtherEffect, true)
+        if moves.len() > 1
+            && let Some(frame) = self
+                .state
+                .resolving
+                .as_mut()
+                .and_then(|r| r.search_result.as_mut())
         {
-            self.stage_entries(vec![movement], None);
+            frame.blink_companions = moves
+                .iter()
+                .skip(1)
+                .map(|movement| (movement.before.reference, None))
+                .collect();
         }
+        self.stage_entries(moves, None);
     }
 
     pub(super) fn cloak_library_top(&mut self, player: Player, owner: Player) {

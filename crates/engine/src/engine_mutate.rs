@@ -182,35 +182,53 @@ impl Game {
         recipe
     }
 
+    /// Only abilities of a lower component survive in the copiable values.
+    /// Effects that granted them as part of a copy are already in layer one.
+    fn lower_abilities(recipe: CopyRecipe) -> CopyExceptions {
+        let old = recipe.exceptions;
+        CopyExceptions {
+            add_keywords: old
+                .add_keywords
+                .union(recipe.overrides.map_or(Keywords::NONE, |o| o.keywords)),
+            add_toxic: old.add_toxic,
+            sacrifice_abilities: old.sacrifice_abilities,
+            sacrifice_only_abilities: old.sacrifice_only_abilities,
+            conditional_sacrifice_abilities: old.conditional_sacrifice_abilities,
+            retained_activation: old.retained_activation,
+            equip_generic_reduction: old.equip_generic_reduction,
+            construct_bonuses: old.construct_bonuses,
+            ..CopyExceptions::NONE
+        }
+    }
+
     fn mutation_recipe(
         &mut self,
         previous: CopyRecipe,
-        donor: Card,
+        donor: CopyRecipe,
         on_top: bool,
         cohort: u64,
     ) -> CopyRecipe {
-        let mut recipe = self.add_mutation_abilities(previous, donor, cohort);
+        let mut recipe = self.add_mutation_abilities(previous, donor.definition, cohort);
+        if let Some(group) = donor.copied_trigger_group {
+            let extra = self.state.copied_trigger_groups.as_ref().unwrap()
+                [(group.get() - 1) as usize]
+                .templates()
+                .to_vec();
+            recipe = self.recipe_with_triggers(recipe, extra);
+        }
         if on_top {
             // Keep the lower card as the immutable provider of its original
             // printed abilities, including static abilities and their links.
             // A new upper component supplants previous type/name/size overrides.
-            recipe.merged_top = Some(donor);
-            recipe.sampled_size = None;
-            recipe.color_override = None;
-            recipe.starting_loyalty = None;
-            recipe.replacement_subtype = None;
-            let retained = recipe
-                .overrides
-                .map_or(Keywords::NONE, |overrides| overrides.keywords);
-            recipe.overrides = None;
-            let old = recipe.exceptions;
-            recipe.exceptions = CopyExceptions {
-                add_keywords: old.add_keywords.union(retained),
-                add_toxic: old.add_toxic,
-                sacrifice_abilities: old.sacrifice_abilities,
-                conditional_sacrifice_abilities: old.conditional_sacrifice_abilities,
-                ..CopyExceptions::NONE
-            };
+            recipe.exceptions = Self::lower_abilities(recipe).union(donor.exceptions);
+            recipe.merged_top = Some(donor.definition);
+            recipe.sampled_size = donor.sampled_size;
+            recipe.color_override = donor.color_override;
+            recipe.starting_loyalty = donor.starting_loyalty;
+            recipe.replacement_subtype = donor.replacement_subtype;
+            recipe.overrides = donor.overrides;
+        } else {
+            recipe.exceptions = recipe.exceptions.union(Self::lower_abilities(donor));
         }
         recipe
     }
@@ -220,7 +238,7 @@ impl Game {
     fn mutate_earlier_copy_layers(
         &mut self,
         object: ObjectRef,
-        donor: Card,
+        donor: CopyRecipe,
         on_top: bool,
         cohort: u64,
     ) {
@@ -292,7 +310,10 @@ impl Game {
         };
         let before = self.object_view(spell.card);
         let token = self.state.objects[spell.card as usize].is_spell_copy();
-        let donor = before.card;
+        let donor = self
+            .copy_recipe(spell)
+            .unwrap_or_else(|| CopyRecipe::new(before.card));
+        let physical = before.card;
         let cohort = self.next_role_timestamp();
         let previous = self
             .merged_permanent(target)
@@ -318,7 +339,7 @@ impl Game {
         debug_assert!(event.moved);
         let added = Component {
             object: event.after,
-            card: donor,
+            card: physical,
             token,
             face_down: false,
             known_to: 3,

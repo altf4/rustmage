@@ -1615,11 +1615,14 @@ impl Game {
                 && (event.before.zone != Zone::Exile
                     || !self.exiled_face_down(event.before.reference))
                 && event.was_card
-                && self.object_ref(event.after.card) == event.after
-                && self.state.objects[event.after.card as usize].zone == Zone::Hand
-                && !self.state.known_hand.contains(&event.after)
             {
-                self.state.known_hand.push(event.after);
+                for arrival in event.objects_after() {
+                    if self.object_ref(arrival.card) == arrival
+                        && self.state.objects[arrival.card as usize].zone == Zone::Hand
+                    {
+                        self.remember_public_hand(arrival);
+                    }
+                }
             }
             self.zone_triggers(event, death_sources, &sources, entry_rules);
             if event.moved && event.destination == Zone::Battlefield {

@@ -220,15 +220,13 @@ impl Game {
                     Zone::Exile | Zone::Graveyard | Zone::Command
                 ))
             .then(|| {
-                Box::new(ReturnLinkView {
-                    object: event.after,
-                    zone: event.destination,
-                    controller: event.before.owner,
-                    counter: None,
-                    tapped: false,
-                    exile_after: false,
-                    additional_returning: None,
-                })
+                Box::new(ReturnLinkView::from_event(
+                    event,
+                    event.before.owner,
+                    None,
+                    false,
+                    false,
+                ))
             })
         });
         self.state.resolving.as_mut().unwrap().item.return_link = returning;

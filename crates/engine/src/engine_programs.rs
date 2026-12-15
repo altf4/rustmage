@@ -8060,8 +8060,29 @@ impl Game {
                     }
                 }
                 Instruction::TurnEntryResultFaceUp => {
-                    if let Some(object) = self.captured_entry_result() {
+                    let mut entries =
+                        self.captured_entry_results_by_controller(item.controller, true);
+                    entries
+                        .extend(self.captured_entry_results_by_controller(item.controller, false));
+                    let mut remaining = entries.into_iter().peekable();
+                    while let Some(object) = remaining.next() {
+                        if !self.is_face_down(object) {
+                            continue;
+                        }
                         self.turn_manifest_face_up(object, item.controller);
+                        if self
+                            .state
+                            .manifest
+                            .as_ref()
+                            .is_some_and(|s| s.face_up_completion.is_some())
+                        {
+                            // Resume after this incarnation has turned face up,
+                            // without overwriting its pending counter placement.
+                            if remaining.peek().is_some() {
+                                self.state.resolving.as_mut().unwrap().pc -= 1;
+                            }
+                            break;
+                        }
                     }
                 }
                 Instruction::TurnSourceFaceUpOrExile => {
