@@ -4,7 +4,7 @@
   "oracle_id": "7185e345-d8a1-4dd3-a071-f90f265634b4",
   "facts_sha256": "42e92309b3846bfaceccac2ef578e9425babcb1538565445385edccc7f9a3782",
   "physical_metadata_sha256": "b91bfd57202c8ec395667303a9e16bd56e16837946835be600fb79d848f64e5a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/VoidBeckoner.java",
   "java_sha256": "c988a3e8f40bf64cc10ec4d0af39a71fce9205d1ecdce7d254d5a7a1dc7a1e1a",

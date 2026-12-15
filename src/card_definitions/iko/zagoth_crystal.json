@@ -4,7 +4,7 @@
   "oracle_id": "87edb566-8929-4961-9c03-d3657a8c6feb",
   "facts_sha256": "bbf8196ffe2fdcb1ccc1389844f0cd99f66010192bd06c1271fd19a081088036",
   "physical_metadata_sha256": "5f58f22c100d0804c2a82fb60447d4f3a9616588ae85b39c27afd204a1a102c3",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZagothCrystal.java",
   "java_sha256": "e0211feb6e75e3ebc25965f52a3729b9747c128683398d5a11baf95a32e5dfc1",

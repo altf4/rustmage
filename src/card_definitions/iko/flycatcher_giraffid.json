@@ -4,7 +4,7 @@
   "oracle_id": "0264b059-75cb-41e6-9e51-262ac22b4c60",
   "facts_sha256": "99905cbae73ce77c4cdb5cd25cd344ac9da2b54e265783409e6d6bfd6e429f45",
   "physical_metadata_sha256": "47fde6272ccb9538353b2edd7b27317ae1569ec8af770da9b26cf0b6cb92e146",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlycatcherGiraffid.java",
   "java_sha256": "97c0e1703108dda08b0931298853ccaf4aed31cd191893121ee5dd3151ab9401",

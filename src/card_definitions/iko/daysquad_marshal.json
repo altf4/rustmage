@@ -4,7 +4,7 @@
   "oracle_id": "42de2d46-c98d-4ae5-a53d-97531592529b",
   "facts_sha256": "87ee54147168c70cc82c29d8bd05c82ed62601a24809495886c98b1a3810ad01",
   "physical_metadata_sha256": "b8fb201f0cac20080dae325b91e6e551ff32b28d63ca0626c3beb7c83a956b09",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DaysquadMarshal.java",
   "java_sha256": "2f0994040a0fd6777468be2565d2258789d43618489128e84532054b7d6481f1",

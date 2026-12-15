@@ -4,7 +4,7 @@
   "oracle_id": "66793ddf-aca3-44cb-8742-4eee178f31c6",
   "facts_sha256": "b57183a8cb56166e4bcecacf97ff90c7ba3981513929570a20aef4b319e5d9c7",
   "physical_metadata_sha256": "821483815c2b57ede598f4a7dacbe37cccee069e761b61a6dc54cdcc5966a858",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SanctuaryLockdown.java",
   "java_sha256": "5eee1ada71c1579519552fa2d0f0a4698e004d317260dc8a6c187ec202adb740",

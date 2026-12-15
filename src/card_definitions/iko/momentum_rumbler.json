@@ -4,7 +4,7 @@
   "oracle_id": "502230fb-3a7a-439c-adfa-f7820deacf87",
   "facts_sha256": "6d204f61e3d117c3b1fe79e33589f8afd611eccfc2ccf9d303857062904b10d7",
   "physical_metadata_sha256": "ad82a4c5e9f214156c290a673e8bee09789194979db0d7268ff657bc7e5c332b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MomentumRumbler.java",
   "java_sha256": "5402115e39b94cf5b2f26ffc2b45a8ed8a4b7f4891443a3dd8b583af7bfc327b",

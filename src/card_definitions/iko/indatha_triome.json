@@ -4,7 +4,7 @@
   "oracle_id": "ec2b3779-55f7-4169-aa66-6312fb52721f",
   "facts_sha256": "33c8983e043b2b519e7dc672a13149bdd67a492840f973080e34ad22adac37cc",
   "physical_metadata_sha256": "c2f03fe39793e6d9af190a057aba9e063b3dec38959fdbf523964cd696d88993",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IndathaTriome.java",
   "java_sha256": "0f1cb90b447423b06fe71f7dbf53a7339b08668b84298519df65951c4e808143",

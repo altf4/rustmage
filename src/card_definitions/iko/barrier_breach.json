@@ -4,7 +4,7 @@
   "oracle_id": "581425e6-3128-4f83-9efc-17028fc65078",
   "facts_sha256": "f70be1bd34e5182da142068ef38cb557200308ebc9d1bceeb0bf294db5b1064a",
   "physical_metadata_sha256": "a0c7eaa9fb11167bd6c8c6b5546ff79385204ea0038922ff3f7700f65a8cebc6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BarrierBreach.java",
   "java_sha256": "d6fab6902facf2bf8ef27f34c9ba69eace14d0096e924caa4b571acd4285fa2c",

@@ -4,7 +4,7 @@
   "oracle_id": "68e0b691-f332-4b0a-8173-bb8a48b463a1",
   "facts_sha256": "5529de40b799bcee9f42e52f1faa927ca5598cac8303e97c067182394a4842f6",
   "physical_metadata_sha256": "f19b27b06f8badf7378ddc54f8e3f4b81d95b35f42df0166b1b8167a15c6f45a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExcavationMole.java",
   "java_sha256": "c8a44dd110bc9ffb4ab0a969060c2052d7c0b2d2eb87038e89f63fb814828b48",

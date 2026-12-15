@@ -4,7 +4,7 @@
   "oracle_id": "cd0c1165-673d-4936-8254-deedd0ebbe97",
   "facts_sha256": "c456ba26cd3c9c7c3fe966ce4eba9c81823b76fd09105facac24814ef224018a",
   "physical_metadata_sha256": "fd4ac0a26b4b4baebcaa0471095987d58dc0df9ef39cb9c6b1c43ac9adb80743",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SavaiCrystal.java",
   "java_sha256": "b3fe9edde19c9228c781a0780f43016e68e195d8d7d5414226b8de2d828ffffb",

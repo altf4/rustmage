@@ -4,7 +4,7 @@
   "oracle_id": "6c0e22f2-f0f3-43e6-87c5-c543032112d8",
   "facts_sha256": "5a8dc46e0e610d8b2dcda6f8671ce6c1a88bb18480c37bf379692f52cf170d3b",
   "physical_metadata_sha256": "ed5f502849bb78b87310bb97220afd032f113cd423e798aef6a7be47b8e29813",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/y/YidaroWanderingMonster.java",
   "java_sha256": "105f06126943c6becbaa829bfddd7f8aa7e6afc7f85e4e2ff24b8c8d40d24ea9",

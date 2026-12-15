@@ -4,7 +4,7 @@
   "oracle_id": "d8838e16-96ca-4f73-ad61-7e98a76c4baf",
   "facts_sha256": "ba49d5b30965176e089636bb0888998855f10fee95cf695ba22b255fdadb0c53",
   "physical_metadata_sha256": "008c345e570f8aeb2f826ebb40bf5d223884e204edce9f47b72ff5cc73ea974a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BladeBanish.java",
   "java_sha256": "1ac4275c53d30addaa329d30e0761aab70e83c7d10f02e08034c79a45943661c",

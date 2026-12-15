@@ -4,7 +4,7 @@
   "oracle_id": "6e1b21f9-c890-4d27-81d0-d38bf7493d33",
   "facts_sha256": "b7056427ff3a9a64cfe8f892be72ddf0f07dcf7a10f48290ca52c4ebafa1fa6c",
   "physical_metadata_sha256": "d3aeb1ff726d55001b216fa9fe21256375f646dfb119e061314bbabf37bb552a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PerimeterSergeant.java",
   "java_sha256": "2cdb6ba17137edd9294e8348e5ecbb0ea64cfd97cde244a0921f1d05e182174d",

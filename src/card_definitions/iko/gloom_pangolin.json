@@ -4,7 +4,7 @@
   "oracle_id": "bcbdeccc-2baa-4158-bf87-8b88e7a19248",
   "facts_sha256": "da071486c8b0c93d3a19eb821324fd858a3ba10952cb4e33df8df9ed2a3e9a29",
   "physical_metadata_sha256": "09503cadd7c3f43a56ca6c1554196dae45d5cee329107ac797bd7373b9c78c04",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GloomPangolin.java",
   "java_sha256": "cfea57f84691bb89edebcda0f1c32a8f147d8556fa6f292a8c7bb4dbd1466022",

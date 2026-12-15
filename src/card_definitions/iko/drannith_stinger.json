@@ -4,7 +4,7 @@
   "oracle_id": "edd1727e-3a6e-4d0e-b7ae-fae2108d2147",
   "facts_sha256": "2a4ed7ad7622c6d1c174dc2b59664c7f652fb4ad5763772d070e888f8a7cad31",
   "physical_metadata_sha256": "b1e86ca4f10fd7525037a6351cce086fb26be560cc623dba8a6bb83facb2898e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DrannithStinger.java",
   "java_sha256": "ccf728b80fcace8daceb9f5421b9e82df879718b9e92ef149ccfc8781cbcfcee",

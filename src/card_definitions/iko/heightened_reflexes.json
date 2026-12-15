@@ -4,7 +4,7 @@
   "oracle_id": "513fd896-ab78-44fb-b136-f7c93288dc63",
   "facts_sha256": "6bf1b77ba4f1d0fbb05f9bd04a219fbff0ed5b5777339439d58cec0272435556",
   "physical_metadata_sha256": "727e612e64eadd370b4c770aac687025b0d19ae92740ec90c40345d77986e674",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeightenedReflexes.java",
   "java_sha256": "d0511a154aa6028985d33a02e935ea44d01c5898e85c2c85eb4c909b5d009fd7",

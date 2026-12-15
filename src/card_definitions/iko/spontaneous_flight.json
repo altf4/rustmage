@@ -4,7 +4,7 @@
   "oracle_id": "04da8c46-9703-47f2-974b-c144464ec380",
   "facts_sha256": "4b43c46e323dc44804f747e7d95436f54747a6679a08af3c82264bbf309f7f0c",
   "physical_metadata_sha256": "f1ecd16568977d658fb594895f45a7c8e7c4244ccf03999d7c208f5f44025832",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SpontaneousFlight.java",
   "java_sha256": "8e5f46e05a6e9061bd4be28a6056b28cfa20d492ab3c2de42c9aedb5c381a599",

@@ -4,7 +4,7 @@
   "oracle_id": "fdd46004-eaba-4024-8687-39b23dc6a58c",
   "facts_sha256": "35436d7469cd3c2974fe50a618aa72dffb797ee8c9d6712605d898f2760f25c9",
   "physical_metadata_sha256": "e21f464493b3f1b632c2e29befabd5d3e3b40320b418b694aea9de0036abe584",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZagothTriome.java",
   "java_sha256": "9cc6c3fb46e534954dacdc28241b94adba1ee98f7bd4030a230a76bfe40d5753",

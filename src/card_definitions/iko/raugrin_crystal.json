@@ -4,7 +4,7 @@
   "oracle_id": "ae4a8470-4517-42c7-a7f6-ef7635e10fe5",
   "facts_sha256": "378640a725034be0a5996368a5cea973ea117875cb3c65c6f0566cb84be45440",
   "physical_metadata_sha256": "751b879492da6b6260b228b7732fbb3f5d6ba7d0bec390e964ac7ce01f226881",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RaugrinCrystal.java",
   "java_sha256": "c48627385f549fc0915e63898ab6dda920fcb882ed804eced0e3dd3891f12ce6",

@@ -4,7 +4,7 @@
   "oracle_id": "4a7fef1e-3f11-4350-86da-6f1315fedc53",
   "facts_sha256": "8842b72b1e8f09388639e0fa946ef2dcfa7a04f19cc14dc173afb14e78e8936c",
   "physical_metadata_sha256": "68f9d0b0cdd90730b27e7982f17a1bfe536f857432be6faa0d34593941495f59",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FerociousTigorilla.java",
   "java_sha256": "ab7a0f1e90b156d95ca4c0a1a9870d9c2992a221c2705ac1690a118c1d8ebedf",

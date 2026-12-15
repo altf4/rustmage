@@ -4,7 +4,7 @@
   "oracle_id": "d1dfed64-6e88-44c2-b479-9a2d072e4be7",
   "facts_sha256": "5dde35f50ffaad2bb19d82a23bcd5e21faf006de1bf36d8e8ff2828535169760",
   "physical_metadata_sha256": "ebe802da386f44fbfc92311b5bc183ecbe3da1f3c98ad0a0ae25542aed4f3c87",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GreaterSandwurm.java",
   "java_sha256": "52bf5accde1043b08e95a1438fdb8f8230ef3ef7ff793fe0007b9cba35a2fc6e",

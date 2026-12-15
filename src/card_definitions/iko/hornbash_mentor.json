@@ -4,7 +4,7 @@
   "oracle_id": "ec3031ff-93db-48e9-9e09-335786cb85c2",
   "facts_sha256": "516587f8c51e125fae15f7edeb348efdbcc6fc8b96017eb16e14579be5f34cab",
   "physical_metadata_sha256": "2534208702e7c5be2ce03fa663c6dd3476c62c198d40a63a957493792d728c58",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HornbashMentor.java",
   "java_sha256": "3568e1a5c78d4100fe6cea0bea298a43245813d382222bdbc99a61993939e699",

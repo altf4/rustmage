@@ -4,7 +4,7 @@
   "oracle_id": "73f6619c-9d92-434e-9f06-52e0ff15cb5e",
   "facts_sha256": "730022b4ad2486f15278fbd0de16c9b5fe1a54c5cea700a6e76e13e17fc75733",
   "physical_metadata_sha256": "5c2bd8e505ba0b43afcf6c90c178c1644de7a2927afa1537f44dc20fdd93416e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReptilianReflection.java",
   "java_sha256": "ea46f53c25a2dcd9f6a91c371b16505518edeeb8380826fedde368cff22630c7",

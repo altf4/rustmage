@@ -4,7 +4,7 @@
   "oracle_id": "5b83fede-851c-4e9d-98ba-d88f6caffc1b",
   "facts_sha256": "184a14c80c06a122a02647295da689f0c7cbf6f73cbd746a604d516f8d0e6f18",
   "physical_metadata_sha256": "4fda78f1915b36aa44da7984d90a283cf566bf0aea18e48e33588f797c9278f0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SuddenSpinnerets.java",
   "java_sha256": "10718f3ba71798dabafd0025045cdb0ca6854ed83e0706c72a652be6051ac529",

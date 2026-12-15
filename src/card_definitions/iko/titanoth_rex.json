@@ -4,7 +4,7 @@
   "oracle_id": "8656a32b-eb95-402b-9daf-0b6d876b4b13",
   "facts_sha256": "cec67810c2bcb73ca10a2253461d720bc022db5f89151ba57da893567651ce7a",
   "physical_metadata_sha256": "f256294141485bd42edd90d48c8c7af1cd35e8b61e413e9d7247e26bf2cd1ce1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TitanothRex.java",
   "java_sha256": "ba78aac9deec1651e12a86cf84cbb128008ad9c2b9a2c4b9b5242e4dd5a7b259",

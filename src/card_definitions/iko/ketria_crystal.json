@@ -4,7 +4,7 @@
   "oracle_id": "3ee5d7b6-0263-4239-a5fb-de1e1a220c55",
   "facts_sha256": "5e141d9b68639a92b7b9ce749d57e9e44c081c6776479e43e5dde38cb59d353c",
   "physical_metadata_sha256": "7a7d4e0e12b42cb816c179210a47ca76f88ff7fd870210e9d331bb2320c08d66",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KetriaCrystal.java",
   "java_sha256": "3c730b4131367b7b45bd97fbdf85cd2c8668cfdca04d2ca6dd8414f9ef0080e5",

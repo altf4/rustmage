@@ -4,7 +4,7 @@
   "oracle_id": "6add505a-9c0f-42e6-898d-be3194c3df33",
   "facts_sha256": "d85ff22a75ff1fd64f141ca7dea5b31c586db6e4111ccb3921c710eb239c02dc",
   "physical_metadata_sha256": "6cc0eca870c0933ff1012cbf6be9ba529628f6bfc2dff05b96e613b2ffd38ede",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DivineArrow.java",
   "java_sha256": "6fd336336f680936ead98f92c1d65be58ba47ba6ef24d1ce4f2dde8429cc2552",

@@ -4,7 +4,7 @@
   "oracle_id": "4afd88fa-f8bb-46d4-9ba7-09419e6f858c",
   "facts_sha256": "355b0006b8738ac09e90ec71a176de55ee829b989371d51b249b311661cd49ae",
   "physical_metadata_sha256": "373c49a034425d25109f6aa365ef474a3f7c8390811517740a528b6efe313ed6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/Grimdancer.java",
   "java_sha256": "dbbd283495b57036668d48330345f7590382759361fee8f288b8a1266d075694",

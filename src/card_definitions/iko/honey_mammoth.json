@@ -4,7 +4,7 @@
   "oracle_id": "41da0e8c-ba86-446d-9719-667695c7f1cc",
   "facts_sha256": "206b9f56ce2f41d4296d0f78e9d92932b563fffea0b064a8e10eedc085dbb8ae",
   "physical_metadata_sha256": "e68d1462402291a280b7adbd3319374a6baa036c5a3571018476b8035c84ccc2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HoneyMammoth.java",
   "java_sha256": "b37b6114af69ba9c7092365eb43d66177dd72ec18010807db925f53832b5f3de",

@@ -4,7 +4,7 @@
   "oracle_id": "a1ef3b31-b996-48ea-967a-2b56fb2fb22b",
   "facts_sha256": "20918e9c184bd95fa933c8e10fced38c3952dfa1691fd8053ce23ba37e72c7be",
   "physical_metadata_sha256": "2a8f42d0c84be9d2c7d3bebe8e5ea9b92f206bdef66a994145c43179a6684dde",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PricklyMarmoset.java",
   "java_sha256": "019e6f54d9532ad7c4bde94547eb9ebaac1b5352a1d9951179ae0aa74a74ab00",

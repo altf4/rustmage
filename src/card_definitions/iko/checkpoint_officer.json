@@ -4,7 +4,7 @@
   "oracle_id": "03e25120-b4e4-409e-8dbc-7574ea4c78d6",
   "facts_sha256": "72cecc2953ffa897a0588e397cf919cb5b37acc7ca1710e5fc968911784d291e",
   "physical_metadata_sha256": "3322f30b8d0e3524196f2d256eff06f432abdf164da0f73340e2c806597f091f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CheckpointOfficer.java",
   "java_sha256": "0a5f327fb596425a38d02db2d99e1ad3df08f54bdcf50e896b3ff5e3b1d5210d",

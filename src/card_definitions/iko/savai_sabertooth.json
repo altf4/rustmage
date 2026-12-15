@@ -4,7 +4,7 @@
   "oracle_id": "24f2cf61-22db-4e34-898f-6baa2957d3ae",
   "facts_sha256": "bc096942ebe9297692d9c31d8ab6d0d7e5193b6ff321151bcfde7e382a5ee7ec",
   "physical_metadata_sha256": "2aa1f919c153b2cd7c91bd989998dec61f1731e8306e2413fd79b2e271b43881",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SavaiSabertooth.java",
   "java_sha256": "7dcd465f92d5cc667e3270ce4d2ac8093a731898d127c169063bbd60c6093020",

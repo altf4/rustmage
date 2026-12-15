@@ -4,7 +4,7 @@
   "oracle_id": "6bae00e8-06cf-4ac4-a1cc-757e454109fe",
   "facts_sha256": "ef19a48da2d3feb8cc01ae2141a8dbc619415ecf50765df3cfa0fe846af8bf30",
   "physical_metadata_sha256": "da5d94a1532fee77ff734e74f1357c37fb8917853416f60dba180f0e90c4ef59",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KetriaTriome.java",
   "java_sha256": "dbe9db5647c8579b9ab5fa9611df079df6d3cfc3118c3e22af872e352d7ccfa8",

@@ -4,7 +4,7 @@
   "oracle_id": "c7fa1dda-9312-4ec8-82cd-a1ba7bc33497",
   "facts_sha256": "cba5f56b92932104f13e963b6bf8ba1969e0ddbf963e1c52fcf7cdb65691366c",
   "physical_metadata_sha256": "7dc991f90cbaa71c8d933638c5fbf3585bf1469b0767e8619d7a238d60be84a2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RaugrinTriome.java",
   "java_sha256": "d8e5a3fef6dcb8e1ff44bf51a6d0a2c6a70a91212de4475929e8d8d24f407355",

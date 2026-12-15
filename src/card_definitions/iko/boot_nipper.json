@@ -4,7 +4,7 @@
   "oracle_id": "e6337404-2978-47a8-a5ae-4a70add2df69",
   "facts_sha256": "cfa75c2fe950bf5223e13dc77253c71ae5418029018a15c116dc10a39f11f1b4",
   "physical_metadata_sha256": "e5fab56bca6c42e72c03e07ac46323a3e0fd22e1ca9a56df555d56f5e50c8251",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BootNipper.java",
   "java_sha256": "89f2bfe2708107347b1786242ccefe60cfacabe93491a1deba254180e99aec91",

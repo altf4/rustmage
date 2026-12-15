@@ -4,7 +4,7 @@
   "oracle_id": "ae005f00-3817-40ca-b8be-069a4085cfee",
   "facts_sha256": "c54a5a388b3a6badd47cbf1914b9d1190a664b36746ffe1243d2221239ea0080",
   "physical_metadata_sha256": "95244f0c774823e11f17f7362795dbab63bbcf3c2e12cb40f22bfb0ff4f5ceb5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZenithFlare.java",
   "java_sha256": "7d225d5b7da87217d7fc87acb32704a38c6536c843590fa9ea79e249dbc12fc3",

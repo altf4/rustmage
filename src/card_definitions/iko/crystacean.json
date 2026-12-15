@@ -4,7 +4,7 @@
   "oracle_id": "baddf7ee-f6b9-41e3-b930-57129952cc1d",
   "facts_sha256": "61e0bac4458c3de90ffe80aadab85ae4d2e0f0e486629d9ddeb5cf8e43311699",
   "physical_metadata_sha256": "f482e7897ff2b088b9ae7408e129e685f75e93c71f4e1e1a7dde1ad076768074",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/Crystacean.java",
   "java_sha256": "3ec662ce44980244af10dd38773b3a7a13d4da421a6287420f7b30bb9a934f8c",

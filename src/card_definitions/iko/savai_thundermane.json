@@ -4,7 +4,7 @@
   "oracle_id": "620a2037-8bf5-48e0-af94-f4f7d3650c60",
   "facts_sha256": "af17eb840e2337d950c8789ad8f527d459fdc4f8b56d27fae86ce06e5c378f5f",
   "physical_metadata_sha256": "8aaf3980d1ba3c6f7b175c4635c448d4d4ce4d5ac46a32f3177e0eea1532a8a4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SavaiThundermane.java",
   "java_sha256": "9dd240c0aef5571a5641c0d47c936dd1dada4d62fa0981efb275836d33738f8d",

@@ -4,7 +4,7 @@
   "oracle_id": "28cc015f-1f3e-417a-9762-de25109fee5c",
   "facts_sha256": "842a3934b096a181a3d69c55c30b9f5bcb7febf28bf40586b0c3cac48aeccb33",
   "physical_metadata_sha256": "eb79fb4ea8ca45cf3bd14158770336a9ea1a2fe8b2b2de81b4c2bde95d2a785f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MosscoatGoriak.java",
   "java_sha256": "ea52adca3883a3a1547278b8ebcba567170be697d14aa9889c05bfa20a44334e",

@@ -4,7 +4,7 @@
   "oracle_id": "655c59d5-8666-476c-b494-411fa2e243a7",
   "facts_sha256": "73792644c40e3fd7a16849980fa48738375d9af696b5c310db331d5934954556",
   "physical_metadata_sha256": "b562c76f9d044b1498910c7f0488aa2b82628cc2570e90662eb4042bdee028d9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FrenziedRaptor.java",
   "java_sha256": "6e0faaf73233b5487e3537b47deed1dc5e8e3a3a72697f6252d27c6d15e5a646",

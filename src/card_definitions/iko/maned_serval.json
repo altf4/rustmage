@@ -4,7 +4,7 @@
   "oracle_id": "ac230f29-6d3b-4fe1-bcb0-6ffab95a1bd7",
   "facts_sha256": "c32475c8e52baad74b0a881cc0e7c71e67b5f4f5674859e2f8e53b29e194ac0d",
   "physical_metadata_sha256": "267034edbb99eaf9dc44cd1f3d537653da9001b9b895f0391b4a06ca52270ee4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/ManedServal.java",
   "java_sha256": "f2f8f3ced3302331e9a6dad3c645c4563ecad442b28c1414fdc93e919241187f",

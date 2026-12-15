@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "094562761afc6c0079cf32e6be1a1be9b732448cf61bc66d1c09fc6f60b91437",
+  "catalogue_version": "1e32e67af22dc27ca2e2e0019bc8243b45c376d52b85ef4e1d2b0ff71e09cbfa",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 8896,
+  "implemented_total": 8954,
   "token_definitions": 354,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -71354,8 +71354,8 @@
     {
       "name": "Adaptive Shimmerer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/adaptive_shimmerer.rs",
       "set": "iko"
     },
@@ -71378,16 +71378,16 @@
     {
       "name": "Blade Banish",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/blade_banish.rs",
       "set": "iko"
     },
     {
       "name": "Checkpoint Officer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/checkpoint_officer.rs",
       "set": "iko"
     },
@@ -71410,16 +71410,16 @@
     {
       "name": "Daysquad Marshal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/daysquad_marshal.rs",
       "set": "iko"
     },
     {
       "name": "Divine Arrow",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/divine_arrow.rs",
       "set": "iko"
     },
@@ -71458,8 +71458,8 @@
     {
       "name": "Garrison Cat",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/garrison_cat.rs",
       "set": "iko"
     },
@@ -71530,8 +71530,8 @@
     {
       "name": "Maned Serval",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/maned_serval.rs",
       "set": "iko"
     },
@@ -71546,32 +71546,32 @@
     {
       "name": "Patagia Tiger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/patagia_tiger.rs",
       "set": "iko"
     },
     {
       "name": "Perimeter Sergeant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/perimeter_sergeant.rs",
       "set": "iko"
     },
     {
       "name": "Sanctuary Lockdown",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/sanctuary_lockdown.rs",
       "set": "iko"
     },
     {
       "name": "Savai Sabertooth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/savai_sabertooth.rs",
       "set": "iko"
     },
@@ -71602,8 +71602,8 @@
     {
       "name": "Spontaneous Flight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/spontaneous_flight.rs",
       "set": "iko"
     },
@@ -71690,8 +71690,8 @@
     {
       "name": "Crystacean",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/crystacean.rs",
       "set": "iko"
     },
@@ -71738,8 +71738,8 @@
     {
       "name": "Glimmerbell",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/glimmerbell.rs",
       "set": "iko"
     },
@@ -71906,8 +71906,8 @@
     {
       "name": "Boot Nipper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/boot_nipper.rs",
       "set": "iko"
     },
@@ -72002,16 +72002,16 @@
     {
       "name": "Gloom Pangolin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/gloom_pangolin.rs",
       "set": "iko"
     },
     {
       "name": "Grimdancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/grimdancer.rs",
       "set": "iko"
     },
@@ -72098,24 +72098,24 @@
     {
       "name": "Unexpected Fangs",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/unexpected_fangs.rs",
       "set": "iko"
     },
     {
       "name": "Unlikely Aid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/unlikely_aid.rs",
       "set": "iko"
     },
     {
       "name": "Void Beckoner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/void_beckoner.rs",
       "set": "iko"
     },
@@ -72186,8 +72186,8 @@
     {
       "name": "Drannith Stinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/drannith_stinger.rs",
       "set": "iko"
     },
@@ -72202,8 +72202,8 @@
     {
       "name": "Ferocious Tigorilla",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/ferocious_tigorilla.rs",
       "set": "iko"
     },
@@ -72242,8 +72242,8 @@
     {
       "name": "Frenzied Raptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/frenzied_raptor.rs",
       "set": "iko"
     },
@@ -72266,16 +72266,16 @@
     {
       "name": "Heightened Reflexes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/heightened_reflexes.rs",
       "set": "iko"
     },
     {
       "name": "Lava Serpent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/lava_serpent.rs",
       "set": "iko"
     },
@@ -72290,8 +72290,8 @@
     {
       "name": "Momentum Rumbler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/momentum_rumbler.rs",
       "set": "iko"
     },
@@ -72314,8 +72314,8 @@
     {
       "name": "Prickly Marmoset",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/prickly_marmoset.rs",
       "set": "iko"
     },
@@ -72338,8 +72338,8 @@
     {
       "name": "Reptilian Reflection",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/reptilian_reflection.rs",
       "set": "iko"
     },
@@ -72354,8 +72354,8 @@
     {
       "name": "Sanctuary Smasher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/sanctuary_smasher.rs",
       "set": "iko"
     },
@@ -72402,8 +72402,8 @@
     {
       "name": "Yidaro, Wandering Monster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/yidaro_wandering_monster.rs",
       "set": "iko"
     },
@@ -72418,8 +72418,8 @@
     {
       "name": "Almighty Brushwagg",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/almighty_brushwagg.rs",
       "set": "iko"
     },
@@ -72434,16 +72434,16 @@
     {
       "name": "Barrier Breach",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/barrier_breach.rs",
       "set": "iko"
     },
     {
       "name": "Bristling Boar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/bristling_boar.rs",
       "set": "iko"
     },
@@ -72466,8 +72466,8 @@
     {
       "name": "Excavation Mole",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/excavation_mole.rs",
       "set": "iko"
     },
@@ -72490,16 +72490,16 @@
     {
       "name": "Flycatcher Giraffid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/flycatcher_giraffid.rs",
       "set": "iko"
     },
     {
       "name": "Fully Grown",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/fully_grown.rs",
       "set": "iko"
     },
@@ -72522,24 +72522,24 @@
     {
       "name": "Greater Sandwurm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/greater_sandwurm.rs",
       "set": "iko"
     },
     {
       "name": "Honey Mammoth",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/honey_mammoth.rs",
       "set": "iko"
     },
     {
       "name": "Hornbash Mentor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/hornbash_mentor.rs",
       "set": "iko"
     },
@@ -72554,8 +72554,8 @@
     {
       "name": "Ivy Elemental",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/ivy_elemental.rs",
       "set": "iko"
     },
@@ -72578,8 +72578,8 @@
     {
       "name": "Migration Path",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/migration_path.rs",
       "set": "iko"
     },
@@ -72594,16 +72594,16 @@
     {
       "name": "Monstrous Step",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/monstrous_step.rs",
       "set": "iko"
     },
     {
       "name": "Mosscoat Goriak",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/mosscoat_goriak.rs",
       "set": "iko"
     },
@@ -72626,8 +72626,8 @@
     {
       "name": "Sudden Spinnerets",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/sudden_spinnerets.rs",
       "set": "iko"
     },
@@ -72650,8 +72650,8 @@
     {
       "name": "Titanoth Rex",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/titanoth_rex.rs",
       "set": "iko"
     },
@@ -72666,8 +72666,8 @@
     {
       "name": "Wilt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/wilt.rs",
       "set": "iko"
     },
@@ -72898,8 +72898,8 @@
     {
       "name": "Savai Thundermane",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/savai_thundermane.rs",
       "set": "iko"
     },
@@ -72994,8 +72994,8 @@
     {
       "name": "Zenith Flare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/zenith_flare.rs",
       "set": "iko"
     },
@@ -73138,16 +73138,16 @@
     {
       "name": "Indatha Crystal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/indatha_crystal.rs",
       "set": "iko"
     },
     {
       "name": "Ketria Crystal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/ketria_crystal.rs",
       "set": "iko"
     },
@@ -73162,16 +73162,16 @@
     {
       "name": "Raugrin Crystal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/raugrin_crystal.rs",
       "set": "iko"
     },
     {
       "name": "Savai Crystal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/savai_crystal.rs",
       "set": "iko"
     },
@@ -73194,8 +73194,8 @@
     {
       "name": "Zagoth Crystal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/zagoth_crystal.rs",
       "set": "iko"
     },
@@ -73210,40 +73210,40 @@
     {
       "name": "Indatha Triome",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/indatha_triome.rs",
       "set": "iko"
     },
     {
       "name": "Ketria Triome",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/ketria_triome.rs",
       "set": "iko"
     },
     {
       "name": "Raugrin Triome",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/raugrin_triome.rs",
       "set": "iko"
     },
     {
       "name": "Savai Triome",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/savai_triome.rs",
       "set": "iko"
     },
     {
       "name": "Zagoth Triome",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/zagoth_triome.rs",
       "set": "iko"
     },

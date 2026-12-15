@@ -4,7 +4,7 @@
   "oracle_id": "af045109-ed00-469f-814b-c759c0c5357c",
   "facts_sha256": "dcd9986c67d2413d08baaf1605e02519a834e2c5c2878280b8552dd75c4ecc21",
   "physical_metadata_sha256": "7fff1dcbafe5520cc5d34140b780f2e3dbe3a7411a99f4d0d49e277b1cb87613",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MonstrousStep.java",
   "java_sha256": "fa619af0e94d70e4ecf19b4f1a88e8d887f75b9c4b388b701422e30dc49fa738",

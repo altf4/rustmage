@@ -4,7 +4,7 @@
   "oracle_id": "29925297-b6d4-4fc8-a585-1425c1482ec6",
   "facts_sha256": "e03fdafa6e886d00bc6bfddeb806b32afbd15f4f6d59af0ff0ff1c559ce864b1",
   "physical_metadata_sha256": "a09f869d1ad3e40a6efa7eaf25cc94bb0948cbd86ea48bbdc0b889fccf339221",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SanctuarySmasher.java",
   "java_sha256": "905cefded1d02d4acca94aa8a92196d0788005272e261cfe8d0b7ae804a2efd4",

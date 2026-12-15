@@ -4,7 +4,7 @@
   "oracle_id": "f4aed3d2-04f5-49a4-a6be-d3cf097903f8",
   "facts_sha256": "2d41a4a623dca04ac8691c1aec7a7c469d9617bc4087cc1e4476c97601600693",
   "physical_metadata_sha256": "9e6d9254845ad0f8443a1f1fea41cd6b5338862c8fe745685c976b967474c424",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BristlingBoar.java",
   "java_sha256": "e85c934495c70c01b3af1557a3af562883525bfc4bf0bd318c2f66371f6e92ac",

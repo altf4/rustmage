@@ -4,7 +4,7 @@
   "oracle_id": "00625242-9348-4ef4-b975-f2ac82fee21d",
   "facts_sha256": "bbc323c0ade5c9f1eeb11cefeb6fb5c347f5bf5a3dcaabb2ea2d4928b397b083",
   "physical_metadata_sha256": "f9547bf9ca2707953dfcacc01177382808711a1b28f4b7e7f2682586f1328c80",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SavaiTriome.java",
   "java_sha256": "8cd6ecf82edca737f189d160394432d9ab1c7ecff9db978d76d3ae8cbd2db381",

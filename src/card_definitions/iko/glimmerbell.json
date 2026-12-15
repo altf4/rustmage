@@ -4,7 +4,7 @@
   "oracle_id": "1a8b7792-e105-40c8-b1b4-ab1a8f3731d8",
   "facts_sha256": "cf32921a694f0b8ec6f12d6b13f3b76aa1740c2265617cc4693388ed24796faa",
   "physical_metadata_sha256": "39d7e120a89e62cd986fb8e2e9fe205a47f1932a0f89ecf9cf4870213ddc6999",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/Glimmerbell.java",
   "java_sha256": "7bc3d988d84fc026489d29e80325ad4d8ded0287c054d8f855b2c057db885011",

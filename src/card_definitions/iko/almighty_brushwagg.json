@@ -4,7 +4,7 @@
   "oracle_id": "d8a3a89d-9d27-40ae-a1aa-d55cc6a79b0b",
   "facts_sha256": "ff79176d8f3f12821b992cf0313842b879caee83e3f8fb15ed5d751a087c4e7e",
   "physical_metadata_sha256": "791703488fb132ea8fd52e9eaf812788927f2d9ea547df617ec4397b31974da2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlmightyBrushwagg.java",
   "java_sha256": "b6a484a52f924d9b379d9fb9f368597cbccbf6989307ad8e5abb4da6fa34aab1",
