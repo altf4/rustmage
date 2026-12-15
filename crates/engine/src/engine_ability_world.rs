@@ -873,6 +873,10 @@ pub(super) trait CharacteristicWorld {
                     .melded_permanents
                     .iter()
                     .any(|row| row.object == self.reference(id))
+                    || roles
+                        .merged
+                        .as_ref()
+                        .is_some_and(|rows| rows.iter().any(|row| row.object == self.reference(id)))
             })
     }
     fn copiable_name(&self, id: CardId) -> &'static str {

@@ -93,6 +93,9 @@ pub struct FaceView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn face_view(&self, object: ObjectRef, faces: CopyFaces) -> Option<FaceView> {
+        if self.merged_permanent(object).is_some() {
+            return None;
+        }
         let CopyFaces::Double {
             physical_front,
             back_up,
@@ -524,6 +527,7 @@ impl Game {
                 serial,
                 chosen_opponent: None,
             });
+        self.turn_merged_component(object, other);
         if !self.transform_under_temporary_copy(object, other) {
             self.forget_hand_size_source(object);
             self.remove_face_providers(object.card);

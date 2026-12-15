@@ -15769,6 +15769,11 @@ impl Game {
             })
             .map(|(i, _)| {
                 let mut object = query.object_view(i as CardId);
+                if let Some(top) = object.copy_recipe.and_then(|recipe| recipe.merged_top) {
+                    // Expose the visible face. The copy recipe retains the
+                    // original ability provider for clients inspecting actions.
+                    object.card = top;
+                }
                 if object.phased_out {
                     object.zone = Zone::Battlefield;
                 }

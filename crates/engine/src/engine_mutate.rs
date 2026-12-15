@@ -298,6 +298,7 @@ impl Game {
             .merged_permanent(target)
             .and_then(|row| row.masked_recipe.as_deref())
             .copied()
+            .or_else(|| self.copy_recipe(target))
             .unwrap_or_else(|| self.copiable_recipe(target));
         let recipe = self.mutation_recipe(previous, donor, on_top, cohort);
         self.mutate_earlier_copy_layers(target, donor, on_top, cohort);
@@ -474,6 +475,21 @@ impl Game {
             roles.merged = None;
         }
         Some(row)
+    }
+
+    /// CR 731.2i. Only the original creature can be double-faced. The
+    /// mutating spells in this pool are all single-faced creature cards.
+    pub(super) fn turn_merged_component(&mut self, object: ObjectRef, other: Card) {
+        if let Some(part) = self
+            .state
+            .roles
+            .as_mut()
+            .and_then(|state| state.merged.as_mut())
+            .and_then(|rows| rows.iter_mut().find(|row| row.object == object))
+            .and_then(|row| row.components.iter_mut().find(|part| part.object == object))
+        {
+            part.card = other;
+        }
     }
 
     pub(super) fn forget_merge_departure_order(&mut self, object: ObjectRef) {

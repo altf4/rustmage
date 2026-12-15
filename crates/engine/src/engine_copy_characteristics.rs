@@ -10,6 +10,11 @@ impl Game {
         let recipe = self
             .copy_recipe(object)
             .unwrap_or_else(|| CopyRecipe::new(self.state.objects[object.card as usize].card));
+        if self.merged_permanent(object).is_some() {
+            // A double-faced component can still turn, but a token copy of
+            // the whole merged permanent has only the visible face.
+            return recipe.with_faces(copies::CopyFaces::Single);
+        }
         let faces = self.physical_copy_faces(object);
         if self
             .temporary_copy_row(object)

@@ -834,3 +834,74 @@ fn casting_with_the_keyword_is_not_the_same_event_as_successfully_merging() {
         assert_eq!(g.mutation_count(g.object_ref(host)), u64::from(alternative));
     }
 }
+
+#[test]
+fn double_faced_component_turns_but_the_merged_permanent_and_its_copy_are_single_faced() {
+    use rustmage_core::engine::ability_world::CharacteristicWorld;
+    let p = Player::P1;
+    let front = Card::from_name("Bear Cub").unwrap();
+    const BACK: CardRules = CardRules {
+        effect: Effect::Creature(3, 6),
+        keywords: Keywords::LIFELINK,
+        ..CardRules::EMPTY
+    };
+    let rules = fixture_rules::activate(&[
+        (front, &HOST),
+        (Card::HillGiant, &BACK),
+        (Card::GrizzlyBears, &GROUND),
+        (Card::Divination, &COPY),
+    ]);
+    rules.pair_faces(front, Card::HillGiant);
+    for top in [true, false] {
+        let (mut g, host, first) = seed(p);
+        merge(&mut g, first, host, top);
+        let next = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+        merge(&mut g, next, host, false);
+        let target = g.object_ref(host);
+        assert!(g.can_transform_permanent(target));
+        g.transform_permanent(target);
+        assert_eq!(g.object_ref(host), target);
+        assert!(!g.is_transformed(host));
+        assert!(g.keywords(host).contains(Keywords::LIFELINK));
+        assert!(!g.keywords(host).contains(Keywords::VIGILANCE));
+        assert_eq!(stats(&g, host), if top { (4, 3) } else { (3, 6) });
+        let view = g.observe(p.other());
+        let merged = view
+            .objects
+            .iter()
+            .find(|object| object.id == host)
+            .unwrap();
+        assert_eq!(
+            merged.card,
+            if top {
+                Card::GrizzlyBears
+            } else {
+                Card::HillGiant
+            }
+        );
+        assert!(merged.face.is_none());
+        assert_eq!(
+            view.merged_permanents[0]
+                .components
+                .iter()
+                .find(|part| part.object == target)
+                .unwrap()
+                .card,
+            Some(Card::HillGiant)
+        );
+        let copy = spawn(&mut g, p, Card::Divination, Zone::Hand);
+        cast(&mut g, copy, Some(Target::Card(host)));
+        settle(&mut g);
+        let token = g
+            .state
+            .objects
+            .iter()
+            .position(|o| o.zone == Zone::Battlefield && o.is_token())
+            .unwrap() as CardId;
+        assert!(!g.can_transform_permanent(g.object_ref(token)));
+        assert_eq!(stats(&g, token), stats(&g, host));
+        g.transform_permanent(target);
+        assert!(g.keywords(host).contains(Keywords::VIGILANCE));
+        assert!(g.keywords(token).contains(Keywords::LIFELINK));
+    }
+}
