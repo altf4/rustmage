@@ -3511,6 +3511,16 @@ impl<'g> FundingState<'g> {
             // A simple sacrifice can restore daybound or nightbound. Its new face
             // must exist in the payment world before calculating mana output.
             && !self.mismatched_bound_source()
+            // A linked copy may be hiding the bound provider altogether.
+            // Follow the full departure path for that source so expiry runs
+            // before face synchronization and the next production choice.
+            && !self.temporary_copy_rows_state().as_ref().is_some_and(|rows| {
+                let source = self.reference(self.resources[step.resource].id);
+                rows.iter().any(|row| {
+                    row.object != source
+                        && row.layers.iter().any(|layer| layer.value.deadline.source() == Some(source))
+                })
+            })
             && self.game.state.exile_links.is_empty()
             && self.game.state.zone_rules.is_none()
             && self
