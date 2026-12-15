@@ -163,3 +163,6 @@ fn step(g: &mut Game, step: Step) {
     g.begin_step(step);
     g.prepare_triggers();
 }
+
+#[path = "iko_cards_c/mana.rs"]
+mod mana;
