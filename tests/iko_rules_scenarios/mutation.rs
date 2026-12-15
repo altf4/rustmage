@@ -202,3 +202,302 @@ fn mutation_targets_use_spell_ownership_and_resolution_keeps_the_host_controller
     assert_eq!(game.state.players[1].life, 21);
     assert_eq!(game.state.players[0].life, 20);
 }
+
+const GROUND: CardRules = CardRules {
+    keywords: Keywords::MUTATE,
+    triggers: &[],
+    activated: &[ActivatedAbility {
+        exhaust: false,
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        cycling: false,
+        cost: ActivationCost {
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLifeScaled(
+            PlayerSet::Controller,
+            AmountValue::SourceMutations,
+        )],
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..MUTATOR
+};
+const WATCH: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    keywords: Keywords::FLYING,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::ReturnDeath(
+            ReturnDeathFilter::ControlledCreatureWithoutKeyword(Keywords::FLYING),
+        ),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::ReturnDeathCardWithCounters {
+            under_controller: false,
+            tapped: false,
+            counter: CounterKind::Flying,
+            amount: 1,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+const BLINK: CardRules = CardRules {
+    effect: Effect::Spell(
+        rustmage_core::cards::authored::one(TargetRule::Creature),
+        &[Instruction::BlinkImmediately {
+            counter: None,
+            tapped: false,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const COPY: CardRules = CardRules {
+    effect: Effect::Spell(
+        rustmage_core::cards::authored::one(TargetRule::Creature),
+        &[Instruction::CreateCopyToken {
+            subject: Subject::Targets,
+            amount: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const TOP: CardRules = CardRules {
+    effect: Effect::Spell(
+        rustmage_core::cards::authored::one(TargetRule::Creature),
+        &[Instruction::TopLibrary],
+    ),
+    ..CardRules::EMPTY
+};
+fn order_triggers(game: &mut Game) {
+    for _ in 0..8 {
+        if !matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            return;
+        }
+        choose(game, |a| matches!(a, Action::PutTrigger { .. }));
+    }
+    panic!("trigger ordering did not terminate");
+}
+fn merge(game: &mut Game, card: CardId, host: CardId, on_top: bool) {
+    announce_mutation(game, card, host, GREEN);
+    passes(game);
+    act(game, Action::ChooseMutationPlacement { on_top });
+    order_triggers(game);
+}
+fn twice(game: &mut Game, p: Player, host: CardId, first: CardId) -> CardId {
+    merge(game, first, host, true);
+    settle(game);
+    let next = spawn(game, p, Card::GrizzlyBears, Zone::Hand);
+    merge(game, next, host, false);
+    next
+}
+fn order_departure(game: &mut Game, who: Player, zone: Zone, ids: &[CardId]) {
+    use super::choices_common::branch;
+    assert_eq!(game.actor(), Some(who));
+    let mut stale = None;
+    for (n, &id) in ids[..ids.len() - 1].iter().enumerate() {
+        let order = game.observe(who).merge_ordering_choice.unwrap();
+        assert_eq!(order.destination, zone);
+        assert_eq!(order.player, who);
+        assert_eq!(order.components.len(), ids.len() - n);
+        assert!(game.observe(who.other()).merge_ordering_choice.is_none());
+        let first = *order
+            .components
+            .iter()
+            .find(|object| object.card == id)
+            .unwrap();
+        if let Some(first) = stale {
+            reject(game, Action::ChooseMergeOrder { first });
+        }
+        branch(game, Action::ChooseMergeOrder { first });
+        stale = Some(first);
+    }
+}
+
+#[test]
+fn duplicate_components_have_independent_triggers_and_freeze_the_last_mutation_count() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &MUTATOR)]);
+    let p = Player::P0;
+    let (mut g, host, first) = seed(p);
+    let second = twice(&mut g, p, host, first);
+    assert_eq!(g.state.stack.len(), 2);
+    assert_eq!(g.state.players[0].life, 21);
+    let murder = put(&mut g, p, "Murder", Zone::Hand);
+    cast(&mut g, murder, Some(Target::Card(host)));
+    passes(&mut g);
+    order_departure(&mut g, p, Zone::Graveyard, &[second, host, first]);
+    let order = g.observe(p.other()).merge_departure_orders;
+    assert_eq!(order.len(), 1);
+    assert_eq!(
+        order[0].cards,
+        [second, host, first].map(|id| g.object_ref(id))
+    );
+    assert_eq!(g.state.nontoken_creatures_died_this_turn, 1);
+    assert!(g.observe(p).merged_permanents.is_empty());
+    for id in [host, first, second] {
+        assert_eq!(g.object_view(id).zone, Zone::Graveyard);
+        assert!(g.copy_recipe(g.object_ref(id)).is_none());
+    }
+    settle(&mut g);
+    assert_eq!(g.state.players[0].life, 25);
+    assert_eq!(g.mutation_count(g.object_ref(host)), 0);
+}
+
+#[test]
+fn returned_death_tracks_physical_components_individually_and_uses_their_owners() {
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &GROUND),
+        (Card::from_name("Hill Giant").unwrap(), &WATCH),
+    ]);
+    let p = Player::P1;
+    let (mut g, host, first) = seed(p);
+    let second = twice(&mut g, p, host, first);
+    put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    g.state.objects[host as usize].controller = p.other();
+    let murder = put(&mut g, p, "Murder", Zone::Hand);
+    cast(&mut g, murder, Some(Target::Card(host)));
+    passes(&mut g);
+    order_departure(&mut g, p, Zone::Graveyard, &[first, second, host]);
+    assert_eq!(g.state.stack.len(), 1, "one permanent died");
+    let mut stale = g.clone();
+    stale.move_object(first, Zone::Exile);
+    stale.move_object(first, Zone::Graveyard);
+    settle(&mut stale);
+    assert_eq!(stale.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(stale.object_view(second).zone, Zone::Battlefield);
+    settle(&mut g);
+    for id in [host, first, second] {
+        let view = g.object_view(id);
+        assert_eq!(view.zone, Zone::Battlefield);
+        assert_eq!(view.controller, p);
+        assert_eq!(view.counters.get(CounterKind::Flying), 1);
+        assert!(view.keywords.contains(Keywords::FLYING));
+    }
+    assert_eq!(g.object_view(host).card.name(), "Bear Cub");
+    assert!(g.observe(p).merge_departure_orders.is_empty());
+    g.state.objects[host as usize].controller = p.other();
+    let murder = put(&mut g, p, "Murder", Zone::Hand);
+    cast(&mut g, murder, Some(Target::Card(host)));
+    settle(&mut g);
+    assert_eq!(g.object_view(host).zone, Zone::Graveyard);
+}
+
+#[test]
+fn private_library_order_is_not_the_order_of_the_preexisting_permanent() {
+    let _rules =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND), (Card::Divination, &TOP)]);
+    let p = Player::P0;
+    let (mut g, host, first) = seed(p);
+    let second = twice(&mut g, p, host, first);
+    let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
+    cast(&mut g, spell, Some(Target::Card(host)));
+    passes(&mut g);
+    let mut branch = g.clone();
+    order_departure(&mut g, p, Zone::Library, &[second, host, first]);
+    order_departure(&mut branch, p, Zone::Library, &[host, first, second]);
+    for (game, expected) in [
+        (&g, [second, host, first]),
+        (&branch, [host, first, second]),
+    ] {
+        assert_eq!(
+            game.state.players[0]
+                .library
+                .iter()
+                .rev()
+                .take(3)
+                .copied()
+                .collect::<Vec<_>>(),
+            expected
+        );
+        assert!(game.observe(p.other()).merge_departure_orders.is_empty());
+    }
+    assert_eq!(
+        serde_json::to_value(g.observe(p.other())).unwrap(),
+        serde_json::to_value(branch.observe(p.other())).unwrap()
+    );
+}
+
+#[test]
+fn blink_separates_every_component_and_does_not_return_a_token() {
+    let _rules =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND), (Card::Divination, &BLINK)]);
+    let p = Player::P0;
+    for (token, top) in [(false, true), (true, true), (true, false)] {
+        let (mut g, host, first) = seed(p);
+        if token {
+            g.state.objects[host as usize].copy_kind = CopyKind::Token;
+        }
+        merge(&mut g, first, host, top);
+        let second = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+        merge(&mut g, second, host, false);
+        let old = g.object_ref(host);
+        assert_eq!(g.object_view(host).is_token(), token && !top);
+        let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(host)));
+        passes(&mut g);
+        let mut order = vec![first, second];
+        if !token {
+            order.push(host);
+        }
+        order_departure(&mut g, p, Zone::Exile, &order);
+        settle(&mut g);
+        assert_ne!(old, g.object_ref(host));
+        assert_eq!(
+            g.object_view(host).zone,
+            if token {
+                Zone::Outside
+            } else {
+                Zone::Battlefield
+            }
+        );
+        assert_eq!(g.object_view(first).zone, Zone::Battlefield);
+        assert_eq!(g.object_view(second).zone, Zone::Battlefield);
+        assert!(g.observe(p).merged_permanents.is_empty());
+        assert!(g.observe(p).merge_departure_orders.is_empty());
+    }
+}
+
+#[test]
+fn copied_activated_abilities_have_distinct_slots_and_a_fresh_mutation_count() {
+    let _rules =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &GROUND), (Card::Divination, &COPY)]);
+    let p = Player::P0;
+    let (mut g, host, first) = seed(p);
+    twice(&mut g, p, host, first);
+    let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
+    cast(&mut g, spell, Some(Target::Card(host)));
+    settle(&mut g);
+    let token = g
+        .state
+        .objects
+        .iter()
+        .position(|o| o.zone == Zone::Battlefield && o.is_token())
+        .unwrap() as CardId;
+    assert_eq!(stats(&g, token), (4, 3));
+    assert_eq!(g.object_view(token).name, "Grizzly Bears");
+    let observed = g.observe(p).inherited_abilities;
+    for id in [host, token] {
+        let slots: Vec<_> = observed
+            .iter()
+            .filter(|ability| ability.source == g.object_ref(id))
+            .map(|a| a.slot)
+            .collect();
+        assert_eq!(slots.len(), 2);
+        assert_ne!(slots[0], slots[1]);
+    }
+    let announce = |g: &Game, id| {
+        g.legal_actions().into_iter().find(|action| matches!(action, Action::AnnounceInheritedAbility { source, .. } if source.card == id))
+    };
+    assert!(announce(&g, token).is_none(), "new copy is summoning sick");
+    for (id, amount) in [(host, 2), (token, 0)] {
+        g.state.objects[id as usize].summoning_sick = false;
+        let action = announce(&g, id).unwrap();
+        super::choices_common::branch(&mut g, action);
+        pay(&mut g);
+        assert!(g.object_view(id).tapped);
+        assert!(announce(&g, id).is_none());
+        let life = g.state.players[0].life;
+        settle(&mut g);
+        assert_eq!(g.state.players[0].life, life + amount);
+    }
+}
