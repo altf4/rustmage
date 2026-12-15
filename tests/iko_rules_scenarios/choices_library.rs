@@ -223,7 +223,7 @@ fn exile_scan_preserves_misses_and_stops_at_exact_permanent_count() {
 }
 
 #[test]
-fn a_choice_of_entry_or_hand_requires_a_legal_aura_attachment_on_resolution() {
+fn resolving_an_exiled_aura_checks_attachments_without_targeting() {
     let _rules = fixture_rules::activate(&[(Card::Divination, &EXILE_CHOICE)]);
     let p = Player::P1;
     let mut g = scenario(p);
@@ -231,18 +231,14 @@ fn a_choice_of_entry_or_hand_requires_a_legal_aura_attachment_on_resolution() {
     let spell = put(&mut g, p, "Divination", Zone::Hand);
     let aura = put(&mut g, p, "Pacifism", Zone::Library);
     cast(&mut g, spell, None);
-    let mut forced = g.clone();
-    forced.move_object(bear, Zone::Hand);
-    resolve(&mut forced);
-    assert_eq!(forced.object_view(aura).zone, Zone::Hand);
-    assert!(
-        forced
-            .observe(p.other())
-            .known_hand
-            .contains(&forced.object_ref(aura))
-    );
-    reject(&mut forced, Action::ChooseOptional { accept: false });
+    let mut missing = g.clone();
+    missing.move_object(bear, Zone::Hand);
+    resolve(&mut missing);
+    branch(&mut missing, Action::ChooseOptional { accept: false });
+    settle(&mut missing);
+    assert_eq!(missing.object_view(aura).zone, Zone::Exile);
 
+    g.state.objects[bear as usize].gained_keywords = Keywords::HEXPROOF;
     resolve(&mut g);
     branch(&mut g, Action::ChooseOptional { accept: false });
     let object = g.object_ref(bear);

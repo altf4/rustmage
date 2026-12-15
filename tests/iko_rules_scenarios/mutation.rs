@@ -99,6 +99,67 @@ fn seed(player: Player) -> (Game, CardId, CardId) {
 }
 
 #[test]
+fn only_the_upper_component_names_an_animated_room_for_the_legend_rule() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let room = put(
+        &mut g,
+        p,
+        "Bottomless Pool // Locker Room",
+        Zone::Battlefield,
+    );
+    let object = g.object_ref(room);
+    g.open_room_on_entry(object, RoomDoor::Left);
+    let zur = put(&mut g, p, "Zur, Eternal Schemer", Zone::Battlefield);
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: zur,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    crate::iko::aim(&mut g, Target::Card(room));
+    pay(&mut g);
+    settle(&mut g);
+    assert!(g.is_creature(room));
+    let old = put(&mut g, p, "Vadrok, Apex of Thunder", Zone::Battlefield);
+    let spell = put(&mut g, p, "Vadrok, Apex of Thunder", Zone::Hand);
+    announce_mutation(
+        &mut g,
+        spell,
+        room,
+        ManaCost {
+            generic: 1,
+            colored: [1, 0, 0, 2, 0, 0],
+        },
+    );
+    passes(&mut g);
+    let doors = g.object_view(room).room_doors.unwrap();
+    assert!(doors.left && !doors.right);
+    let mut below = g.clone();
+    crate::iko::branch(
+        &mut below,
+        Action::ChooseMutationPlacement { on_top: false },
+    );
+    settle(&mut below);
+    assert_eq!(below.object_view(room).name, "Bottomless Pool");
+    assert!(below.on_battlefield(old));
+
+    crate::iko::branch(&mut g, Action::ChooseMutationPlacement { on_top: true });
+    let merged = g.object_view(room);
+    assert_eq!(merged.name, "Vadrok, Apex of Thunder");
+    assert_eq!(merged.reference, object);
+    assert_eq!(merged.room_doors, Some(doors));
+    assert_eq!(merged.colors, g.object_view(old).colors);
+    assert_eq!(g.state.pending, Pending::Legend { player: p });
+    crate::iko::branch(&mut g, Action::KeepLegend { object });
+    settle(&mut g);
+    assert_eq!(g.object_view(old).zone, Zone::Graveyard);
+    assert!(g.on_battlefield(room));
+}
+
+#[test]
 fn positions_retain_identity_and_are_independent_owned_decisions() {
     let _rules = fixture_rules::activate(&[
         (Card::GrizzlyBears, &MUTATOR),
