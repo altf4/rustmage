@@ -281,6 +281,32 @@ fn check_night_mana(copy: bool) {
     act(&mut manual, mana(wolf, [0, 1, 0, 0, 0, 0]));
     assert_eq!(manual.state.players[p.index()].mana, [0, 1, 0, 0, 0, 1]);
 
+    // Both an existing payment projection and a fresh mana search must
+    // find the same two activations as the individual actions above.
+    let goal = FundingGoal {
+        actor: p,
+        required: [0, 1, 0, 0, 0, 0],
+        generic: 1,
+        reserve: None,
+        source: None,
+    };
+    let before = g.snapshot();
+    let world = FundingState::from_game(&g, &goal);
+    assert!(
+        world.cost_departures(&[g.object_ref(suppression)], Zone::Graveyard, &mut |next| {
+            let restored =
+                characteristic_query::CharacteristicQuery::in_world(next).object_view(wolf);
+            assert_eq!(restored.card, Card::HillGiant);
+            assert!(restored.temporary_copy.is_none());
+            true
+        })
+    );
+    let mut projected = world.clone();
+    projected.prepare_entry_projection();
+    assert!(projected.reachable(&goal, &mut Default::default()));
+    assert!(world.reachable(&goal, &mut Default::default()));
+    assert_eq!(g.snapshot(), before);
+
     act(&mut g, Action::AnnounceCast { card: spell });
     act(&mut g, mana(suppression, [0, 0, 0, 0, 0, 1]));
     assert_eq!(g.object_view(wolf).card, Card::HillGiant);
