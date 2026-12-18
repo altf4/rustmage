@@ -663,6 +663,9 @@ impl Game {
                 ) | Instruction::MayPayControllerLifeScaled {
                     amount: AmountValue::DeathEventPower,
                     ..
+                } | Instruction::IfAmountAtLeast {
+                    value: AmountValue::DeathEventPower | AmountValue::DeathEventToughness,
+                    ..
                 } | Instruction::DrawScaled(_, AmountValue::DeathEventPower)
                     | Instruction::DamageScaled(AmountValue::DeathEventPower)
                     | Instruction::DamageAllTargetsScaled(AmountValue::DeathEventPower)

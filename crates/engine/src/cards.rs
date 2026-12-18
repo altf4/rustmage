@@ -13537,6 +13537,8 @@ pub enum ZoneReplacementRule {
     ExileOpposingCreatureDeathLinked,
     /// Exile a dying creature damaged this turn by a source this permanent’s controller controlled.
     ExileCreatureDamagedByController,
+    /// Replace a creature's death only while the exact permanent that damaged it this turn has this ability.
+    ExileCreatureDamagedBySource,
     /// Exile opposing nontoken creatures that would die, with a linked life gain.
     ExileOpposingNontokenCreatureDeathLinked {
         life: u8,

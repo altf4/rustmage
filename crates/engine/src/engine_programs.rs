@@ -2109,6 +2109,8 @@ impl Game {
                 matches!(
                     instruction,
                     Instruction::LoseLife(PlayerSet::EventPlayer, _)
+                        | Instruction::DamagePlayers(PlayerSet::EventPlayer, _)
+                        | Instruction::DamagePlayersScaled(PlayerSet::EventPlayer, _)
                 )
             })
         {

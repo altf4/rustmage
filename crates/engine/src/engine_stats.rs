@@ -824,6 +824,7 @@ impl Game {
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeath { .. }
                         | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { .. }
                         | crate::cards::ZoneReplacementRule::ExileCreatureDamagedByController
+                        | crate::cards::ZoneReplacementRule::ExileCreatureDamagedBySource
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeathLinked
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeathPlain
                         | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeathLinked { .. }

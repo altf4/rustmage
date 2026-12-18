@@ -1056,7 +1056,7 @@ impl Game {
                     && own == Some(ZoneReplacementRule::ExileSelfCreatureDeath))
                 || exile_from_providers
                 || (creature_departure
-                    && death_exile::controller_damage_exile(
+                    && death_exile::live_damage_exile(
                         self,
                         self.state.permanent_damage_history.as_ref(),
                         before.reference,

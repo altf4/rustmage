@@ -62,12 +62,12 @@ impl DamageHistory {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl FundingState<'_> {
-    pub(super) fn controller_damage_exile(&self, object: ObjectRef) -> bool {
+    pub(super) fn live_damage_exile(&self, object: ObjectRef) -> bool {
         let history = self.damage_history.as_ref().map_or_else(
             || self.game.state.permanent_damage_history.as_ref(),
             |history| history.permanents.as_ref(),
         );
-        death_exile::controller_damage_exile(self, history, object)
+        death_exile::live_damage_exile(self, history, object)
     }
 
     pub(super) fn projected_event_game(&self) -> Game {

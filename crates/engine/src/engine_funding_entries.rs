@@ -3548,7 +3548,7 @@ impl<'g> FundingState<'g> {
                 }
             }
             && self.game.state.death_exile_replacements.is_none()
-            && !self.controller_damage_exile(self.reference(self.resources[step.resource].id))
+            && !self.live_damage_exile(self.reference(self.resources[step.resource].id))
             && !self.game.state.players[self.actor.other().index()].exile_opposing_creature_deaths
             && self.counter_count(self.resources[step.resource].id, CounterKind::Finality) == 0
         {

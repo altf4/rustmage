@@ -1093,7 +1093,7 @@ impl FundingState<'_> {
                 }) || (o.zone == Zone::Battlefield
                     && (self.counter_count(r.card, CounterKind::Finality) > 0
                         || self.game.opponent_death_exile_applies(o.controller, kinds)
-                        || (kinds & 1 != 0 && self.controller_damage_exile(*r))
+                        || (kinds & 1 != 0 && self.live_damage_exile(*r))
                         || self
                             .game
                             .state
