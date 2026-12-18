@@ -14,3 +14,4 @@ mod c_combat;
 mod c_entries;
 mod c_mana;
 mod d_factories;
+mod d_library;
