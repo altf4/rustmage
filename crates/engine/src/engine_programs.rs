@@ -1708,6 +1708,7 @@ impl Game {
                     | TriggerCondition::ControlledKeywordCreatureBecomesBlocked(_)
                     | TriggerCondition::ControlledCreatureAttacks
                     | TriggerCondition::OtherControlledToxicCreatureAttacks
+                    | TriggerCondition::OtherControlledCreatureAttacks
                     | TriggerCondition::ControlledSuspectedCreaturesAttack
                     | TriggerCondition::CrewedVehicleAttacks
                     | TriggerCondition::ControlledSubtypeAttackDeclaration(_)
@@ -4152,7 +4153,9 @@ impl Game {
                 }
                 enum AttackRequirement {
                     Any,
-                    OtherToxic,
+                    Other {
+                        toxic: bool,
+                    },
                     EqualPowerToughness,
                     Keyword(Keywords),
                     Counter(CounterKind),
@@ -4168,8 +4171,12 @@ impl Game {
                     | TriggerCondition::ControlledCreatureAttacksOrBlocks => {
                         Some(AttackRequirement::Any)
                     }
-                    TriggerCondition::OtherControlledToxicCreatureAttacks => {
-                        Some(AttackRequirement::OtherToxic)
+                    TriggerCondition::OtherControlledCreatureAttacks
+                    | TriggerCondition::OtherControlledToxicCreatureAttacks => {
+                        Some(AttackRequirement::Other {
+                            toxic: condition
+                                == TriggerCondition::OtherControlledToxicCreatureAttacks,
+                        })
                     }
                     TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness => {
                         Some(AttackRequirement::EqualPowerToughness)
@@ -4194,11 +4201,13 @@ impl Game {
                     for attacker in declared {
                         let qualifies = match requirement {
                             AttackRequirement::Any => true,
-                            AttackRequirement::OtherToxic => {
+                            AttackRequirement::Other { toxic } => {
                                 self.object_ref(attacker.card) != source.reference
                                     && self.state.objects[attacker.card as usize].controller
                                         == source.controller
-                                    && self.characteristic_query().toxic_value(attacker.card) != 0
+                                    && (!toxic
+                                        || self.characteristic_query().toxic_value(attacker.card)
+                                            != 0)
                             }
                             AttackRequirement::EqualPowerToughness => {
                                 let stats = self.stats(attacker.card);
@@ -4239,6 +4248,7 @@ impl Game {
                                     | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
                                     | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
                                     | TriggerCondition::OtherControlledToxicCreatureAttacks
+                                    | TriggerCondition::OtherControlledCreatureAttacks
                             ) {
                                 trigger.entering_object = Some(object);
                             }
@@ -5862,6 +5872,22 @@ impl Game {
                             || ability_world::CharacteristicWorld::colors(&query, index as CardId)
                                 .count_ones()
                                 >= 2)
+                    {
+                        eligible[object.controller.index()] = true;
+                    }
+                }
+                [self.state.active, self.state.active.other()]
+                    .map(|player| eligible[player.index()].then_some(player))
+            }
+            PlayerSet::ControllingCreaturePowerAtLeast(minimum) => {
+                let mut eligible = [false; 2];
+                let query = self.characteristic_query();
+                for (index, object) in self.state.objects.iter().enumerate() {
+                    let id = index as CardId;
+                    if object.zone == Zone::Battlefield
+                        && !eligible[object.controller.index()]
+                        && ability_world::CharacteristicWorld::kinds(&query, id) & 1 != 0
+                        && query.stats(id).power >= i128::from(minimum)
                     {
                         eligible[object.controller.index()] = true;
                     }
@@ -17404,8 +17430,13 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::WinIfLibraryEmpty => {
-                    if self.library_card_count(item.controller) == 0 {
+                Instruction::WinIfLibraryEmpty | Instruction::WinIfLibraryAtMostRememberedCount => {
+                    let threshold = if instruction == Instruction::WinIfLibraryEmpty {
+                        0
+                    } else {
+                        self.item_amount(AmountValue::RememberedCount, &item)
+                    };
+                    if self.library_card_count(item.controller) as u128 <= threshold {
                         self.try_win_game(item.controller);
                         if self.state.outcome.is_some() {
                             self.state.resolving = None;
@@ -17723,6 +17754,24 @@ impl Game {
                         &item,
                         SourceLinkedEffectKind::GrantManaChoiceUntilSourceCast { colors },
                     ),
+                Instruction::TapNonlandsAndSkipNextUntap(players) => {
+                    let selected = self.program_players(players, &item).collect::<Vec<_>>();
+                    let recipients = self
+                        .state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(id, o)| {
+                            let id = id as CardId;
+                            (o.zone == Zone::Battlefield
+                                && selected.contains(&o.controller)
+                                && self.current_kinds(id) & 2 == 0)
+                                .then_some(id)
+                        })
+                        .collect::<Vec<_>>();
+                    self.tap_objects_as(item.controller, &recipients);
+                    self.prevent_next_controller_untaps(recipients);
+                }
                 Instruction::TapPermanentGroup(filters) => {
                     let recipients = self.battlefield_group(&item, filters);
                     self.tap_objects_as(item.controller, &recipients);

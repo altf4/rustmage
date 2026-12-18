@@ -1033,6 +1033,8 @@ pub enum PlayerSet {
     ControllingAnyKind(u16),
     /// Each player who currently controls a creature with two or more colors.
     ControllingMulticoloredCreature,
+    /// Each qualifying player once, in active-player order.
+    ControllingCreaturePowerAtLeast(i32),
     /// Each player tied for the greatest number of currently controlled creatures.
     MostCreatures,
     /// Each player whose own persistent speed is strictly below this threshold.
@@ -5983,6 +5985,8 @@ pub enum Instruction {
     WinGame,
     /// Win if the resolving controller has no cards in their library.
     WinIfLibraryEmpty,
+    /// Compare the controller's current library with a previously sampled quantity.
+    WinIfLibraryAtMostRememberedCount,
     WinIfDistinctSubtypeNames {
         subtype: &'static str,
         minimum: u16,
@@ -7850,6 +7854,8 @@ pub enum Instruction {
     UntapControlledLands,
     /// Tap the current deduplicated non-targeted battlefield recipient union.
     TapPermanentGroup(&'static [BattlefieldFilter]),
+    /// Tap these players' current nonlands and prevent those exact objects' next step untap.
+    TapNonlandsAndSkipNextUntap(PlayerSet),
     /// Untap the current deduplicated non-targeted battlefield recipient union.
     UntapPermanentGroup(&'static [BattlefieldFilter]),
     /// Freeze controlled creatures with any kind of counter, then grant through cleanup.
@@ -12467,6 +12473,8 @@ pub enum TriggerCondition {
     ControlledCreatureAttacks,
     /// One declaration event per other controlled attacker with positive effective toxic.
     OtherControlledToxicCreatureAttacks,
+    /// Each other creature this controller actually declared as an attacker.
+    OtherControlledCreatureAttacks,
     /// Once per declaration containing at least one suspected attacker.
     ControlledSuspectedCreaturesAttack,
     /// One event for each declared attacker with the live keyword.

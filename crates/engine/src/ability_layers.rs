@@ -1454,6 +1454,7 @@ pub enum UntapRestriction {
     All,
     ControllerStep,
     ControllerStepUnless(StatValue),
+    ControllerStepIf(StatValue),
 }
 
 /// One printed Aura effect, shared across its earlier characteristic layers.
