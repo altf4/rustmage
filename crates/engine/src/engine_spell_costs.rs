@@ -530,6 +530,7 @@ impl Game {
                     CastMethod::Airbend
                         | CastMethod::Blitz
                         | CastMethod::Cleave
+                        | CastMethod::Escape
                         | CastMethod::Mutate
                         | CastMethod::Foretell
                         | CastMethod::Disturb

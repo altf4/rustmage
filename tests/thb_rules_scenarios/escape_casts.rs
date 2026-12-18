@@ -86,6 +86,13 @@ fn printed_escape_exiles_other_cards_simultaneously_and_uses_live_origin_discoun
         reject(&mut locked, escape.clone());
         branch(&mut g, escape.clone());
         assert_eq!(g.object_view(bear).zone, Zone::Stack);
+        assert_eq!(
+            g.state.announcing.as_ref().unwrap().total_cost,
+            Some(ManaCost {
+                generic: 2,
+                colored: [0, 0, 0, 1, 0, 0]
+            })
+        );
         branch(&mut g, Action::BeginOrderedCosts);
         clause(&mut g, CastCostClause::Escape(2));
         for invalid in [bear, foreign] {
