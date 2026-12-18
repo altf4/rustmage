@@ -489,6 +489,17 @@ impl Game {
             if a.item.cast.is_some_and(|cast| cast.method.is_mayhem()) {
                 return a.mayhem_cost_options().next().expect("Mayhem cost");
             }
+            if a.item
+                .cast
+                .is_some_and(|cast| matches!(cast.method, CastMethod::GrantedEscape(_)))
+            {
+                // An unrelated alternative may be stored alongside the printed cost.
+                // Only printed equivalents survive a grant, and a single equivalent
+                // needs no explicit mana-choice action.
+                return a
+                    .cast_base_cost_for_index(0)
+                    .expect("printed escape mana cost");
+            }
             if a.item.cast.is_some_and(|c| {
                 matches!(
                     c.method,
