@@ -4,7 +4,7 @@
   "oracle_id": "faf296b0-59e5-4ec9-9912-e5e21c0ce9f5",
   "facts_sha256": "9389fe5b3dd392c210f1708a5a884b2403f0a179254b28885f2f210c92b5c69e",
   "physical_metadata_sha256": "44de31481370c29500ae006c8cdbb4de62c53a76fb06adf9724f88f411068fbf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElspethSunsNemesis.java",
   "java_sha256": "a1e7ba63a95960be66cac75564504c83bf308996fea641b6c9ca53db8d4ecd7b",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_sagas.rs",
   "scryfall_reference": {
     "scryfall_id": "81aec42f-abb7-42f9-96f5-f1ee2f94db52",
     "set": "thb",

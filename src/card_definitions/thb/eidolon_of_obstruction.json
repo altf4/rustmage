@@ -4,7 +4,7 @@
   "oracle_id": "15d38195-b661-42c1-82c9-1af2a3ba2ea5",
   "facts_sha256": "e45ee5460db7f5ae978c78b84098ae60ea18f344e338ffd53071316699bcff09",
   "physical_metadata_sha256": "595165d105eb50e5e4b2e1d7b25c9ca7886c6b0e9526251e5274eb7fe1c52f9a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EidolonOfObstruction.java",
   "java_sha256": "b8049a1ca32e1caffe9969c11d2d302b32045a783c98aa2aba18e5d1b846ef87",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_sagas.rs",
   "scryfall_reference": {
     "scryfall_id": "2f48f802-df9d-45b2-afea-98699bcdf0d6",
     "set": "thb",

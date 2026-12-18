@@ -4,7 +4,7 @@
   "oracle_id": "84d0c616-2fce-47f4-bfdd-783741a63fd2",
   "facts_sha256": "fe790c188c45456d8b4e096b70f150be6b491450fd9866f72bbbb3b18d5617b5",
   "physical_metadata_sha256": "656c442e1823433dc8eaca550c07eab8ae303bd1d9ee1ddb66e7df87eaa19e8f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KioraBestsTheSeaGod.java",
   "java_sha256": "38f7d2e6caf05ff36864fa32410f2b831f011876b5a31c19c8c9122140eb6465",
@@ -141,7 +141,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_sagas.rs",
   "scryfall_reference": {
     "scryfall_id": "2b604451-4f6c-4cfa-8d3a-01f18d01d88f",
     "set": "thb",

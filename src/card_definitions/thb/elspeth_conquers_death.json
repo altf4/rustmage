@@ -4,7 +4,7 @@
   "oracle_id": "40c88392-2aa7-4e12-86a4-8d680219e670",
   "facts_sha256": "0913ea36c264bb87589fcd4187dace7ec9039904316b03c116f2920ca29a81d3",
   "physical_metadata_sha256": "5bdf991355e1b898a0f157609bd6331ace2f9fdc8bc76e62855d6b08cd2e647c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElspethConquersDeath.java",
   "java_sha256": "b146b1c456ac24e6c284a2f9ead54a54ea8c0e6f7f678cc5507a2bb5e16e3c6f",
@@ -171,7 +171,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_sagas.rs",
   "scryfall_reference": {
     "scryfall_id": "ea20208b-1939-4c69-8cfd-c0a42f9dc427",
     "set": "thb",

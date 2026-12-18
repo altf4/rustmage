@@ -4,7 +4,7 @@
   "oracle_id": "e2ea1901-68ac-4afc-adc2-ac6bc7465311",
   "facts_sha256": "ca1d528758b1f5ebe97c68b2309c63c3a253a9bc5d3161dd9faa943e69f2b965",
   "physical_metadata_sha256": "f75d9ffe58a19542ea24762eef00a8572a964225dfa802ee07bedc88a6696a6d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MedomaisProphecy.java",
   "java_sha256": "cf94d78b6dba5fdeb9c8488b6a21be4389e9efbc045de8d53a0ff5955f8253da",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_sagas.rs",
   "scryfall_reference": {
     "scryfall_id": "3d2bd7b4-28de-4d9e-86c5-a46bd608cb02",
     "set": "thb",

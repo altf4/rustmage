@@ -4,7 +4,7 @@
   "oracle_id": "1ae54fe7-b1d3-4c13-a8ef-f502cf3eb1a0",
   "facts_sha256": "6ab722a872106769c32e874cfd33280003bc6953977f076e765394efadf538cb",
   "physical_metadata_sha256": "adefef2f0c51a306ca6fc080c6c0b0a6e70d8333fc99a1f2000f779cb963c32a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheBirthOfMeletis.java",
   "java_sha256": "1e850f4a8fad0e6ca869c7d9b33c16ccd8e7ef9a34acf298a55c648b746860c2",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_sagas.rs",
   "scryfall_reference": {
     "scryfall_id": "d824f8bd-58f8-4796-80b5-5cd3033d35e8",
     "set": "thb",
