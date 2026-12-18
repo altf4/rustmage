@@ -789,6 +789,7 @@ impl Game {
                     | EventObjectFacts::CombatDamageCohort { .. }
                     | EventObjectFacts::DefenderAttackDepartures(_)
                     | EventObjectFacts::DepartureManaValue(_)
+                    | EventObjectFacts::DepartureAuras(_)
                     | EventObjectFacts::InstantSorcerySpell { .. }
                     | EventObjectFacts::DepartureQuantities(_)
                     | EventObjectFacts::DepartureArrival(_)
