@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: u32::MAX,
         }),
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::MayIfSourceOnBattlefield { skip: 1 },
             Instruction::CopyTargetRetainingThisTrigger,
         ],
     }],
