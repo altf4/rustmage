@@ -1,6 +1,9 @@
 //! Graveyard casting, alternative-cost selection and atomic card groups.
 use crate::support::*;
-use crate::thb::{aim, branch};
+use crate::thb::{
+    aim, branch, choose_clause as clause, escape_action as route, pay_card as choose_card,
+    pay_escape,
+};
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
@@ -43,35 +46,6 @@ const GRANT: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-
-fn route(game: &Game, card: CardId, granted: Option<u16>) -> Action {
-    Action::AnnounceEscape {
-        object: game.object_ref(card),
-        face: CastFace::Normal,
-        granted,
-        flash_surcharge: false,
-    }
-}
-
-fn clause(game: &mut Game, cost: CastCostClause) {
-    let view = game.observe(game.actor().unwrap()).cast_costs.unwrap();
-    let index = view
-        .clauses
-        .iter()
-        .position(|row| row.clause == cost && !row.paid)
-        .unwrap();
-    branch(
-        game,
-        Action::ChooseCastCost {
-            clause: index as u16,
-        },
-    );
-}
-
-fn choose_card(game: &mut Game, card: CardId) {
-    let object = game.object_ref(card);
-    branch(game, Action::ChooseAdditionalCost { object });
-}
 
 #[test]
 fn printed_escape_exiles_other_cards_simultaneously_and_uses_live_origin_discount() {
@@ -422,16 +396,6 @@ fn granted_game(p: Player, name: &str) -> (Game, CardId, [CardId; 3]) {
     (g, spell, fuel)
 }
 
-fn granted_payment(g: &mut Game, fuel: [CardId; 3]) {
-    branch(g, Action::BeginOrderedCosts);
-    clause(g, CastCostClause::Escape(3));
-    for id in fuel {
-        choose_card(g, id);
-    }
-    clause(g, CastCostClause::Mana);
-    pay(g);
-}
-
 #[test]
 fn granted_escape_casts_one_face_for_its_own_cost_and_resolves_adventure_normally() {
     let _scope = fixture_rules::activate(&[(Card::HillGiant, &GRANT)]);
@@ -447,7 +411,7 @@ fn granted_escape_casts_one_face_for_its_own_cost_and_resolves_adventure_normall
         flash_surcharge: false,
     };
     branch(&mut g, adventure);
-    granted_payment(&mut g, fuel);
+    pay_escape(&mut g, &fuel);
     let face = g.spell_characteristics().pop().unwrap();
     assert_eq!((face.name, face.mana_value), ("Train Troops", 5));
     assert_eq!(g.state.players[p.index()].mana, [0; 6]);
@@ -476,7 +440,7 @@ fn granted_escape_casts_one_face_for_its_own_cost_and_resolves_adventure_normall
     choose(&mut split, |action| {
         matches!(action, Action::ChooseSpellCost { .. })
     });
-    granted_payment(&mut split, fuel);
+    pay_escape(&mut split, &fuel);
     let face = split.spell_characteristics().pop().unwrap();
     assert_eq!((face.name, face.mana_value), ("Flotsam", 2));
     settle(&mut split);
@@ -492,7 +456,7 @@ fn zero_and_phyrexian_costs_are_still_payable_through_granted_escape() {
     g.state.players[p.index()].mana = [0; 6];
     let escape = route(&g, spell, Some(3));
     branch(&mut g, escape);
-    granted_payment(&mut g, fuel);
+    pay_escape(&mut g, &fuel);
     settle(&mut g);
     assert!(g.object_view(spell).escaped);
     assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
@@ -592,7 +556,7 @@ fn the_graveyard_target_may_pay_escape_but_then_becomes_illegal() {
     for target in [fuel[0], opposing] {
         let mut child = g.clone();
         aim(&mut child, Target::Card(target));
-        granted_payment(&mut child, fuel);
+        pay_escape(&mut child, &fuel);
         settle(&mut child);
         assert_eq!(child.object_view(spell).zone, Zone::Graveyard);
         assert_eq!(child.hand_count(p), usize::from(target == opposing));
@@ -614,7 +578,7 @@ fn granted_escape_never_combines_with_a_discounted_alternative() {
     reject(&mut g, escape.clone());
     g.state.players[p.index()].mana = [0, 0, 2, 0, 0, 3];
     branch(&mut g, escape);
-    granted_payment(&mut g, fuel);
+    pay_escape(&mut g, &fuel);
     assert_eq!(g.state.players[p.index()].mana, [0; 6]);
     assert_eq!(g.state.stack.last().unwrap().mana_value(), 5);
 }

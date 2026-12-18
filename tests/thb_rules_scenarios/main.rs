@@ -1,7 +1,7 @@
 #[path = "../support/mod.rs"]
 mod support;
 #[allow(dead_code)]
-#[path = "../support/iko.rs"]
+#[path = "../support/thb.rs"]
 mod thb;
 
 mod auras_costs;
