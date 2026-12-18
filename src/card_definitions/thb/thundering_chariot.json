@@ -4,7 +4,7 @@
   "oracle_id": "589ea35b-c64e-4cf6-81c5-806e9463e992",
   "facts_sha256": "4e63a80b45ffe4a1df7d7b3662cefebd30c3b767689ab38b1ccebe43274cd965",
   "physical_metadata_sha256": "8a0c2350e661e7ee8c4365d811704942c7b1a0b4940abf80f24f1e351f636021",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThunderingChariot.java",
   "java_sha256": "823bf6dbe8cefd2d6b953935a8aaba28701c26d1e052a01e6d9d527682c4fa44",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_abilities.rs",
   "scryfall_reference": {
     "scryfall_id": "cd2fa92d-5521-421c-b3f8-7c14bbef3080",
     "set": "thb",

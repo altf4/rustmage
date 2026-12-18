@@ -4,7 +4,7 @@
   "oracle_id": "0e3246ef-e0b4-49bc-a715-b69c4b6be461",
   "facts_sha256": "da969d99a0451d739d64a00dc244668c542144ee0dcaf4104a35cc9b34e0404e",
   "physical_metadata_sha256": "bc1c50da8719e90b548e2f4511c4e7751a9dda10fcba744f59115d9c6b97417d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkolaGrovedancer.java",
   "java_sha256": "925c42707bb3602a8b4dc701aa6acf3c0f5985548b608592f35cd356dd2ff906",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_abilities.rs",
   "scryfall_reference": {
     "scryfall_id": "076ec900-345d-4720-96b6-441bce01618a",
     "set": "thb",
