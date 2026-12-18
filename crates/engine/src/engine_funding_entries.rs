@@ -2427,7 +2427,14 @@ impl FundingState<'_> {
             {
                 manifested.push((source, face_down.physical));
             }
-            live_counters::set(&mut next.named_counters, source, m.counters.named.clone());
+            live_counters::set(
+                &mut next.named_counters,
+                source,
+                CounterAmounts::from(&m.counters)
+                    .named
+                    .cloned()
+                    .map(Box::new),
+            );
             if m.destination == Zone::Battlefield {
                 next.entry_projection
                     .as_mut()
@@ -2945,7 +2952,7 @@ impl FundingState<'_> {
                     .unwrap()
                     .object
                     .counters = total.hot();
-                live_counters::set(&mut next.named_counters, *object, total.named);
+                live_counters::set(&mut next.named_counters, *object, total.into_named());
                 keyword_counters::sync_effects(
                     &mut next.entry_projection.as_mut().unwrap().roles,
                     *object,
@@ -3439,7 +3446,7 @@ impl<'g> FundingState<'g> {
                     .unwrap()
                     .object
                     .counters = total.hot();
-                live_counters::set(&mut next.named_counters, object, total.named);
+                live_counters::set(&mut next.named_counters, object, total.into_named());
                 keyword_counters::sync_effects(
                     &mut next.entry_projection.as_mut().unwrap().roles,
                     object,

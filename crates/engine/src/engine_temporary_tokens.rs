@@ -21,18 +21,8 @@ pub(super) enum TokenAttack {
     ChooseDefender,
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum TokenCleanup {
-    None,
-    NextUpkeepSacrifice,
-    EndCombatSacrifice,
-    NextEndStepSacrifice,
-    OwnEndStepSacrifice,
-    NextOwnTurnEndStepSacrifice,
-    NextEndStepDestroy,
-    NextEndStepExile { ability: u16 },
-}
+pub use rustmage_card_types::engine::temporary_tokens::TokenCleanup;
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn create_linked_exile_attacking_copies(&mut self, item: &SpellView) {

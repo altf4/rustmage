@@ -8,10 +8,10 @@ pub struct CapacityExceeded {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Debug)]
-pub(crate) struct CapacitySignal(pub CapacityExceeded);
+pub struct CapacitySignal(pub CapacityExceeded);
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(crate) trait CapacityExt<T> {
+pub trait CapacityExt<T> {
     fn capacity(self, resource: &'static str) -> T;
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

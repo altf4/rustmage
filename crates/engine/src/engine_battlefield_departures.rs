@@ -33,8 +33,12 @@ fn is_attachment_death_trigger(ability: &TriggeredAbility) -> bool {
         )
 }
 
-impl TriggerCondition {
-    pub(super) fn matches_creature_death(self, source: &ObjectView, before: &ObjectView) -> bool {
+pub(super) trait CreatureDeath {
+    fn matches_creature_death(self, source: &ObjectView, before: &ObjectView) -> bool;
+}
+
+impl CreatureDeath for TriggerCondition {
+    fn matches_creature_death(self, source: &ObjectView, before: &ObjectView) -> bool {
         let Self::CreatureDies {
             relation,
             other,
@@ -52,7 +56,12 @@ impl TriggerCondition {
     }
 }
 
-impl DepartureRule {
+pub(super) trait DepartureMatch {
+    fn from_legacy(filter: DepartureFilter) -> Self;
+    fn matches(self, source: &ObjectView, event: &ZoneChange) -> bool;
+}
+
+impl DepartureMatch for DepartureRule {
     fn from_legacy(filter: DepartureFilter) -> Self {
         Self {
             kinds: filter.kinds,
@@ -72,7 +81,7 @@ impl DepartureRule {
         }
     }
 
-    pub(super) fn matches(self, source: &ObjectView, event: &ZoneChange) -> bool {
+    fn matches(self, source: &ObjectView, event: &ZoneChange) -> bool {
         if !self.destinations.is_empty() && !self.destinations.contains(&event.destination) {
             return false;
         }

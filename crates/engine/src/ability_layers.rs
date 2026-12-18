@@ -1404,7 +1404,8 @@ pub enum StaticAbilityFragment {
 }
 
 impl StaticAbilityFragment {
-    pub(crate) fn controlled_subtype_mana_template(
+    #[doc(hidden)]
+    pub fn controlled_subtype_mana_template(
         self,
         provider: Card,
         other: bool,
@@ -1421,7 +1422,8 @@ impl StaticAbilityFragment {
             _ => None,
         }
     }
-    pub(crate) fn controlled_subtype_entry_counters(
+    #[doc(hidden)]
+    pub fn controlled_subtype_entry_counters(
         self,
         opponent_lost_life: impl FnOnce() -> bool,
     ) -> Option<(&'static str, CounterKind, u64, bool)> {
@@ -1440,14 +1442,16 @@ impl StaticAbilityFragment {
         }
     }
 
-    pub(crate) fn attachment_mana_matches_kinds(self, kinds: u16) -> bool {
+    #[doc(hidden)]
+    pub fn attachment_mana_matches_kinds(self, kinds: u16) -> bool {
         match self {
             Self::AttachmentCreatureMana(_) => kinds & 1 != 0,
             Self::AttachmentLandMana(_) => kinds & 2 != 0,
             _ => true,
         }
     }
-    pub(crate) fn attachment_mana(self) -> Option<ManaProduction> {
+    #[doc(hidden)]
+    pub fn attachment_mana(self) -> Option<ManaProduction> {
         match self {
             Self::AttachmentMana(production)
             | Self::AttachmentCreatureMana(production)

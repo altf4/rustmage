@@ -58,18 +58,20 @@ publish = false
 test = false
 doctest = false
 [dependencies]
-rustmage-core = {{ path = "../../engine", version = "=0.1.0" }}
+rustmage-card-types = {{ path = "../../engine/card-types", version = "=0.1.0" }}
 '''
         if code == 'synthetic':
-            outputs[directory/'Cargo.toml'] += '\n[features]\ntest-support = ["rustmage-core/test-support"]\n'
+            outputs[directory/'Cargo.toml'] += '\n[features]\ntest-support = ["rustmage-card-types/test-support"]\n'
         dependencies.append(f'{package} = {{ path = "crates/cards/{code}", version = "=0.1.0" }}')
         lines = ['// Generated module links and metadata, never rule behavior.',
-                 '#![allow(unused_imports)]', 'use rustmage_core::engine;', '#[rustfmt::skip]', 'mod cards {',
-                 'pub use rustmage_core::cards::*;',
-                 'pub type Card = rustmage_core::Card;',
+                 '#![allow(unused_imports)]', 'use rustmage_card_types::engine;', '#[rustfmt::skip]', 'mod cards {',
+                 # Older definitions explicitly name rustmage_core in their constants.
+                 'use rustmage_card_types as rustmage_core;',
+                 'pub use rustmage_card_types::cards::*;',
+                 'pub type Card = rustmage_card_types::Card;',
                  '#[allow(dead_code, non_snake_case)]',
                  'pub const fn Card(index: u16) -> Card { Card::from_catalogue_id(index) }',
-                 'use rustmage_core::cards::authored::{CardRules, CardExtras, generic, one, object};',
+                 'use rustmage_card_types::cards::authored::{CardRules, CardExtras, generic, one, object};',
                  'mod authored {', 'use super::*;']
         for card in members:
             lines += [f'pub(super) mod {card["module"]} {{',
@@ -126,10 +128,9 @@ rustmage-core = {{ path = "../../engine", version = "=0.1.0" }}
              '#[rustfmt::skip]', 'static SUPPORTED: &[Card] = &[',
              *(f'Card::from_catalogue_id({i}),' for i in all_ids), '];', suffix,
              '// SAFETY: this exact-version Rust workspace supplies the one immutable',
-             '// registry declared by rustmage-core. No mutable state or runtime loading.',
-             '#[unsafe(export_name = "__rustmage_catalogue_v2_0_1_0")]',
+             '// registry declared by rustmage-card-types. No mutable state or runtime loading.',
+             '#[unsafe(export_name = "__rustmage_catalogue_v3_0_1_0")]',
              'pub static LINKED_CATALOGUE: Catalogue = Catalogue {',
-             'funding: rustmage_funding::PLANNER,',
              'version: CATALOGUE_VERSION, colors: &COLORS, definitions: &DEFINITIONS,',
              'names: &NAME_INDEX, rules: &RULES, supported: SUPPORTED,',
              'back_face, face_parent, physical_identity, token_info, emblem_info,',

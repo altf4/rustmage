@@ -2906,8 +2906,23 @@ pub(super) fn aura_artifact_or_non_aura_enchantment<W: CharacteristicWorld + ?Si
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl ManaProduction {
-    pub(super) fn linked_exile_card_color<W: CharacteristicWorld + ?Sized>(
+pub(super) trait ManaInWorld {
+    fn linked_exile_card_color<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        source: ObjectRef,
+        origin: Option<u64>,
+    ) -> Self;
+    fn in_world<W: CharacteristicWorld + ?Sized>(self, world: &W, source: CardId) -> Self;
+    fn in_world_for_controller<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        source: CardId,
+        controller: Player,
+    ) -> Self;
+}
+
+impl ManaInWorld for ManaProduction {
+    fn linked_exile_card_color<W: CharacteristicWorld + ?Sized>(
         world: &W,
         source: ObjectRef,
         origin: Option<u64>,
@@ -2920,14 +2935,10 @@ impl ManaProduction {
         }
     }
     /// Evaluate against the actual game or a speculative funding overlay.
-    pub(super) fn in_world<W: CharacteristicWorld + ?Sized>(
-        self,
-        world: &W,
-        source: CardId,
-    ) -> Self {
+    fn in_world<W: CharacteristicWorld + ?Sized>(self, world: &W, source: CardId) -> Self {
         self.in_world_for_controller(world, source, world.object(source).controller)
     }
-    pub(super) fn in_world_for_controller<W: CharacteristicWorld + ?Sized>(
+    fn in_world_for_controller<W: CharacteristicWorld + ?Sized>(
         self,
         world: &W,
         source: CardId,

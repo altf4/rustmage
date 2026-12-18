@@ -12,9 +12,9 @@ pub(super) struct NamedCounterRow {
 impl NamedCounterRow {
     pub(super) fn count(&self, kind: CounterKind) -> u64 {
         self.amounts
-            .0
+            .entries()
             .binary_search_by_key(&kind, |(kind, _)| *kind)
-            .map_or(0, |index| self.amounts.0[index].1)
+            .map_or(0, |index| self.amounts.entries()[index].1)
     }
     pub(super) fn object(&self) -> ObjectRef {
         self.object
@@ -82,7 +82,7 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
             + rows.len() * std::mem::size_of::<NamedCounterRow>()
             + rows
                 .iter()
-                .map(|r| r.amounts.0.len() * std::mem::size_of::<(CounterKind, u64)>())
+                .map(|r| std::mem::size_of_val(r.amounts.entries()))
                 .sum::<usize>()
     })
 }
@@ -116,7 +116,11 @@ impl Game {
                 .basic_land_types
                 .retain(|row| !row.expires_with(object, &counters));
         }
-        set(&mut self.state.named_counters, object, counters.named);
+        set(
+            &mut self.state.named_counters,
+            object,
+            counters.into_named(),
+        );
         if before != after {
             keyword_counters::sync_effects(
                 self.state.roles.get_or_insert_with(Default::default),
@@ -295,12 +299,10 @@ impl Game {
         }
         let mut counters = self.counter_amounts(id).to_owned();
         counters.pay(payment);
-        if payment.named.is_some() && self.on_battlefield(id) {
+        let paid = CounterAmounts::from(payment);
+        if paid.named.is_some() && self.on_battlefield(id) {
             let controller = self.state.objects[id as usize].controller;
-            self.record_named_counter_removal(
-                controller,
-                CounterAmounts::from(payment).named_mask(),
-            );
+            self.record_named_counter_removal(controller, paid.named_mask());
         }
         self.set_counters(id, counters);
     }

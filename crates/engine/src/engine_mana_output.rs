@@ -281,9 +281,27 @@ impl ManaOutput {
                 .map_or(0, |p| std::mem::size_of::<Pending>() + p.owned_bytes())
     }
 }
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl ManaProduction {
-    pub(super) fn source_counter_kind(self) -> Option<CounterKind> {
+pub(super) trait ManaAtStart {
+    fn source_counter_kind(self) -> Option<CounterKind>;
+    fn with_sacrifice_mana_value(self, mana_value: u64) -> Self;
+    fn has_late_choice(self) -> bool;
+    fn visit_at_start_with_fixed_choice<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        source: CardId,
+        late_fixed: bool,
+        emit: impl FnMut(Mana) -> bool,
+    ) -> bool;
+    fn accepts_at_start<W: CharacteristicWorld + ?Sized>(
+        self,
+        world: &W,
+        source: CardId,
+        selected: Mana,
+    ) -> bool;
+}
+
+impl ManaAtStart for ManaProduction {
+    fn source_counter_kind(self) -> Option<CounterKind> {
         match self.base() {
             Self::ChoiceStat {
                 amount: &StatValue::SourceCounters(kind),
@@ -293,7 +311,7 @@ impl ManaProduction {
         }
     }
 
-    pub(super) fn with_sacrifice_mana_value(self, mana_value: u64) -> Self {
+    fn with_sacrifice_mana_value(self, mana_value: u64) -> Self {
         let Self::SacrificeManaValue(color) = self.base() else {
             return self;
         };
@@ -302,7 +320,7 @@ impl ManaProduction {
         Self::Fixed(mana)
     }
 
-    pub(super) fn has_late_choice(self) -> bool {
+    fn has_late_choice(self) -> bool {
         matches!(
             self.base(),
             Self::Choice { .. }
@@ -324,7 +342,7 @@ impl ManaProduction {
     }
     /// Planning fixed domains uses concrete outputs once; real costly actions
     /// may additionally retain an unselected choice until those costs finish.
-    pub(super) fn visit_at_start_with_fixed_choice<W: CharacteristicWorld + ?Sized>(
+    fn visit_at_start_with_fixed_choice<W: CharacteristicWorld + ?Sized>(
         self,
         world: &W,
         source: CardId,
@@ -351,7 +369,7 @@ impl ManaProduction {
         );
         (late_dynamic || (late_fixed && self.has_late_choice())) && !zero && emit([0; 6])
     }
-    pub(super) fn accepts_at_start<W: CharacteristicWorld + ?Sized>(
+    fn accepts_at_start<W: CharacteristicWorld + ?Sized>(
         self,
         world: &W,
         source: CardId,

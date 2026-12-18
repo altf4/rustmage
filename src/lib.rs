@@ -1,6 +1,12 @@
 //! Deterministic in-process Magic engine. Consumers need only this crate.
 mod catalogue;
 mod ffi;
+
+// Keep the planner's runtime types out of the card definition dependency graph.
+// SAFETY: this assembly supplies the sole immutable Planner expected by core.
+#[unsafe(export_name = "__rustmage_funding_v1_0_1_0")]
+static LINKED_PLANNER: rustmage_core::engine::funding::planner::Planner = rustmage_funding::PLANNER;
+
 pub use cards::{
     BasicLandType, CREATURE_TYPES, Card, CardInfo, ChoiceColor, CounterKind, Counters,
     CreatureType, DayNight, EffectChoiceKind, EmblemInfo, EntryChoiceKind, EntryChoiceValue,

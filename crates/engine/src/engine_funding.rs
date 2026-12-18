@@ -3685,15 +3685,16 @@ impl<'g> FundingState<'g> {
                 });
             let payment = automatic_payment.as_ref().unwrap_or(&step.counters);
             counters.pay(payment);
-            if payment.named.is_some() && object.zone == Zone::Battlefield {
+            let paid = CounterAmounts::from(payment);
+            if paid.named.is_some() && object.zone == Zone::Battlefield {
                 self.zone_change_turn_history.removed_named_counters[object.controller.index()] |=
-                    CounterAmounts::from(payment).named_mask();
+                    paid.named_mask();
             }
             object.counters = counters.hot();
             if !payment.is_empty() {
                 self.expire_projected_basic_land_types(reference, &counters);
             }
-            live_counters::set(&mut self.named_counters, reference, counters.named);
+            live_counters::set(&mut self.named_counters, reference, counters.into_named());
             if payment.get(CounterKind::Blight) != 0 {
                 self.expire_projected_blighted_land(reference);
             }
@@ -3843,7 +3844,7 @@ impl<'g> FundingState<'g> {
             self.zone_change_turn_history.removed_named_counters[controller.index()] |=
                 CounterKind::Time.history_bit();
             self.expire_projected_basic_land_types(source, &counters);
-            live_counters::set(&mut self.named_counters, source, counters.named);
+            live_counters::set(&mut self.named_counters, source, counters.into_named());
         }
     }
     fn add_funding_output(
@@ -8894,7 +8895,7 @@ impl FundingState<'_> {
         }
         object.counters = counters.hot();
         self.expire_projected_basic_land_types(r, &counters);
-        live_counters::set(&mut self.named_counters, r, counters.named);
+        live_counters::set(&mut self.named_counters, r, counters.into_named());
         if kind == CounterKind::Blight {
             self.expire_projected_blighted_land(r);
         }

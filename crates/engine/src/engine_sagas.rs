@@ -55,10 +55,7 @@ impl Game {
                     subtypes: self.granted_subtypes(id),
                     kind: self.current_kinds(id),
                     power: self.stats(id).power,
-                    amount: Counters {
-                        lore: 1,
-                        ..Counters::default()
-                    },
+                    amount: Counters::of(CounterKind::Lore, 1),
                     effect: false,
                     entry_index: None,
                     phyrexian_life: 0,

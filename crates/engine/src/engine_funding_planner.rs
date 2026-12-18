@@ -3,8 +3,15 @@
 //! but only the engine constructs its successor and checks the continuation.
 use super::*;
 
+unsafe extern "Rust" {
+    #[link_name = "__rustmage_funding_v1_0_1_0"]
+    static LINKED_PLANNER: Planner;
+}
+
 pub(in crate::engine) fn linked_planner() -> &'static Planner {
-    &crate::cards::generated::catalogue().funding
+    // SAFETY: the assembly supplies a single immutable static using the
+    // identical Planner type from this exact-version engine dependency.
+    unsafe { &LINKED_PLANNER }
 }
 
 pub type VisitPayments = fn([u128; 6], Mana, u64, &mut dyn FnMut([u64; 6]) -> bool) -> bool;

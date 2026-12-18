@@ -497,13 +497,8 @@ struct CounterTriggerCompletion {
     kind: CounterKind,
     ability: u16,
 }
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-pub struct TokenGroupView {
-    pub token: Card,
-    pub amount: u128,
-    pub tapped: bool,
-}
+pub use rustmage_card_types::engine::replacements::TokenGroupView;
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct RoleReflexiveCompletion {

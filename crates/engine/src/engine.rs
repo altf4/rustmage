@@ -763,43 +763,31 @@ pub mod steps;
 #[doc(hidden)]
 #[path = "engine_tokens.rs"]
 pub mod tokens;
+// Implementations that query live game state belong to the runtime.
+#[cfg(not(feature = "test-support"))]
+use self::{ability_timeline::CardLayers, ability_world::ManaInWorld};
+#[cfg(feature = "test-support")]
+pub use self::{ability_timeline::CardLayers, ability_world::ManaInWorld};
+use self::{
+    battlefield_departures::{CreatureDeath, DepartureMatch},
+    blitz::BlitzCard,
+    cast_origins::CastOrigins,
+    cast_permissions::FreeHandCast,
+    cast_route_costs::GraveyardCastCosts,
+    entry_batch_triggers::EntryProhibition,
+    escape::EscapeCard,
+    hand_size::HandSizeCard,
+    mana_output::ManaAtStart,
+    nonmana_x::{NonmanaActivation, NonmanaSpell},
+    scalar_x::ScalarXFilter,
+    storm::StormGrant,
+};
 use crate::rng::Rng;
 use crate::{Card, Keywords, Mana, TokenInfo};
+pub(crate) use continuous_control::AttachmentControl;
 use serde::{Deserialize, Serialize};
 
-/// Stable physical-card slot; ceased token slots may be reused.
-/// Use `ObjectRef` for a particular game-object incarnation.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub type CardId = u32;
-
-/// Rules identity within a game branch. Every zone change creates a new incarnation.
-/// References are scoped to their game/snapshot; revision guards still protect actions.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-pub struct ObjectRef {
-    pub card: CardId,
-    pub generation: u64,
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-pub enum Player {
-    P0,
-    P1,
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Player {
-    pub fn other(self) -> Self {
-        match self {
-            Self::P0 => Self::P1,
-            Self::P1 => Self::P0,
-        }
-    }
-    pub fn index(self) -> usize {
-        self as usize
-    }
-}
+pub use rustmage_card_types::engine::{CardId, ObjectRef, Player, Zone};
 
 /// Actual entry controller, retained even after control of the permanent changes.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -837,19 +825,18 @@ pub use companions::CompanionView;
 #[doc(hidden)]
 #[path = "engine_outside_choices.rs"]
 pub mod outside_choices;
+use borrowed_activations::Descriptor as BorrowedDescriptor;
+pub use borrowed_activations::{
+    AcquiredTriggersView, BorrowedAbilityView, GraveyardBorrowedAbilityView,
+};
+pub use inherited_activations::InheritedAbilityView;
 pub use legendary_split_search::LegendarySplitSearchView;
 pub use outside_choices::{
     OutsideEntryDestination, OutsideEntryProviderView, OutsideEntryReplacementView,
     OutsideEntrySelfEffectView,
 };
 #[doc(hidden)]
-#[path = "engine_outside_names.rs"]
-pub mod outside_names;
-use borrowed_activations::Descriptor as BorrowedDescriptor;
-pub use borrowed_activations::{
-    AcquiredTriggersView, BorrowedAbilityView, GraveyardBorrowedAbilityView,
-};
-pub use inherited_activations::InheritedAbilityView;
+pub use rustmage_card_types::engine::outside_names;
 #[doc(hidden)]
 #[path = "engine_graveyard_borrowing.rs"]
 pub mod graveyard_borrowing;
@@ -865,23 +852,6 @@ pub mod targeting;
 use targeting::{Announcement, LimitedCastPermission};
 #[path = "engine_mandatory_loops.rs"]
 mod mandatory_loops;
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-pub enum Zone {
-    Library,
-    Hand,
-    Battlefield,
-    /// Internal status for a permanent still on the battlefield under CR 702.26.
-    /// Phasing never uses the zone-change machinery or changes object identity.
-    PhasedOut,
-    Stack,
-    Graveyard,
-    Exile,
-    Command,
-    /// Internal token or meld-component slot; never a game zone.
-    Outside,
-}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]

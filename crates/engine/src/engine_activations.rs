@@ -68,22 +68,6 @@ pub(super) struct ActivationPayment {
     pub completion: ActivationPaymentCompletion,
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl ActivatedAbility {
-    pub(super) fn source_zone(&self) -> Zone {
-        match self.origin {
-            ActivationOrigin::Battlefield | ActivationOrigin::OpponentBattlefieldAsSorcery => {
-                Zone::Battlefield
-            }
-            ActivationOrigin::Hand => Zone::Hand,
-            ActivationOrigin::Emblem => Zone::Command,
-            ActivationOrigin::Graveyard | ActivationOrigin::GraveyardBottomLibrary => {
-                Zone::Graveyard
-            }
-        }
-    }
-}
-
 /// A pure loyalty activation has no mana-payment window in which to remove a
 /// counter prohibition. Composite costs need their funding world evaluated at
 /// the eventual payment point instead of applying this early restriction.

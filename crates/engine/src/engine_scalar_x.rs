@@ -5,9 +5,12 @@ use crate::cards::CastFilter;
 
 const SCALAR_X_END: u64 = u32::MAX as u64 + 1;
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl CastFilter {
-    pub(super) fn add_scalar_x_cuts(self, card: Card, cuts: &mut Vec<u64>) {
+pub(super) trait ScalarXFilter {
+    fn add_scalar_x_cuts(self, card: Card, cuts: &mut Vec<u64>);
+}
+
+impl ScalarXFilter for CastFilter {
+    fn add_scalar_x_cuts(self, card: Card, cuts: &mut Vec<u64>) {
         let symbols = u64::from(card.x_symbols());
         if symbols == 0 {
             return;

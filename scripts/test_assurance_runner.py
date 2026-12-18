@@ -27,11 +27,32 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class AssuranceRunnerTests(unittest.TestCase):
+    def test_set_crates_are_independent_of_the_gameplay_runtime(self):
+        metadata = json.loads(subprocess.check_output(
+            ['cargo', 'metadata', '--no-deps', '--format-version=1'], cwd=ROOT))
+        # Include optional and test dependencies. A path through the shared
+        # types or a fixture would also invalidate every set during a test.
+        graph = {p['name']: {d['name'] for d in p['dependencies'] if d.get('path')}
+                 for p in metadata['packages']}
+        sets = {name for name in graph if name.startswith('rustmage-cards-')}
+        self.assertTrue(sets)
+        self.assertIn('rustmage-card-types', graph['rustmage-core'])
+        for name in sets:
+            self.assertIn('rustmage-card-types', graph[name], name)
+        seen = set()
+        pending = list(sets)
+        while pending:
+            name = pending.pop()
+            if name not in seen:
+                seen.add(name)
+                pending.extend(graph[name])
+        self.assertTrue(seen.isdisjoint({'rustmage', 'rustmage-core', 'rustmage-funding'}), seen)
+
     def test_only_the_assembly_depends_on_the_mana_planner(self):
         metadata = json.loads(subprocess.check_output(
             ['cargo', 'metadata', '--no-deps', '--format-version=1'], cwd=ROOT))
-        # A dependency from core, even through another workspace package,
-        # would invalidate every set on a planner-only edit.
+        # The planner consumes core's borrowed queries. Only the top-level
+        # assembly may link that implementation.
         consumers = {package['name'] for package in metadata['packages']
                      if any(dep['name'] == 'rustmage-funding' for dep in package['dependencies'])}
         self.assertEqual(consumers, {'rustmage'})

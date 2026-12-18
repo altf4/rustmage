@@ -4,7 +4,7 @@ use super::{Card, ChoiceColor, ManaCost, PhyrexianSymbol};
 /// Replace the printed primary assignment of each flexible symbol in turn,
 /// keeping distinct mana and life totals and dropping duplicate assignments.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(crate) fn phyrexian_payment_options(
+pub fn phyrexian_payment_options(
     base: ManaCost,
     symbols: impl IntoIterator<Item = PhyrexianSymbol>,
 ) -> Vec<(ManaCost, u16)> {
@@ -72,17 +72,20 @@ fn count_colors(cost: &str, colors: u8) -> u64 {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Card {
     /// Chosen immutable face mana cost, not the actual mana spent to cast it.
-    pub(crate) fn mana_symbols_of_color(self, color: ChoiceColor) -> u64 {
+    #[doc(hidden)]
+    pub fn mana_symbols_of_color(self, color: ChoiceColor) -> u64 {
         count(self.info().mana_cost, color)
     }
 
     /// A hybrid glyph contributes once even if both halves match (CR 700.5).
-    pub(crate) fn mana_symbols_of_colors(self, colors: u8) -> u64 {
+    #[doc(hidden)]
+    pub fn mana_symbols_of_colors(self, colors: u8) -> u64 {
         count_colors(self.info().mana_cost, colors)
     }
 
     /// Each hybrid or Phyrexian glyph counts once, regardless of how it can be paid.
-    pub(crate) fn colored_mana_symbol_count(self) -> usize {
+    #[doc(hidden)]
+    pub fn colored_mana_symbol_count(self) -> usize {
         colored_count(self.info().mana_cost)
     }
 }
@@ -110,7 +113,7 @@ pub struct PrintedManaCost {
     pub x_symbols: u32,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(crate) fn printed_cost(cost: &str) -> Option<PrintedManaCost> {
+pub fn printed_cost(cost: &str) -> Option<PrintedManaCost> {
     use super::ManaCost;
     if cost.is_empty() {
         return None;
@@ -162,7 +165,7 @@ pub(crate) fn printed_cost(cost: &str) -> Option<PrintedManaCost> {
     Some(result)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(crate) enum ManaOptions {
+pub enum ManaOptions {
     Static(super::ManaCostOptions),
     Printed(std::vec::IntoIter<super::ManaCost>),
 }

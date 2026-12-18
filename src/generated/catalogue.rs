@@ -42915,10 +42915,9 @@ pub(crate) fn emblem_info(card: Card) -> Option<&'static EmblemInfo> { match car
     _ => None, } }
 
 // SAFETY: this exact-version Rust workspace supplies the one immutable
-// registry declared by rustmage-core. No mutable state or runtime loading.
-#[unsafe(export_name = "__rustmage_catalogue_v2_0_1_0")]
+// registry declared by rustmage-card-types. No mutable state or runtime loading.
+#[unsafe(export_name = "__rustmage_catalogue_v3_0_1_0")]
 pub static LINKED_CATALOGUE: Catalogue = Catalogue {
-funding: rustmage_funding::PLANNER,
 version: CATALOGUE_VERSION, colors: &COLORS, definitions: &DEFINITIONS,
 names: &NAME_INDEX, rules: &RULES, supported: SUPPORTED,
 back_face, face_parent, physical_identity, token_info, emblem_info,

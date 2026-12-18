@@ -44,9 +44,14 @@ pub(super) fn owned_bytes(rows: &Rows) -> usize {
             + rows.len() * std::mem::size_of::<GraveyardCastPermissionView>()
     })
 }
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Card {
-    pub(super) fn has_own_turn_free_hand_cast(self) -> bool {
+pub(super) trait FreeHandCast {
+    fn has_own_turn_free_hand_cast(self) -> bool;
+    fn has_creature_count_free_hand_cast(self) -> bool;
+    fn has_free_hand_cast(self) -> bool;
+}
+
+impl FreeHandCast for Card {
+    fn has_own_turn_free_hand_cast(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|f| {
                 matches!(
@@ -57,7 +62,7 @@ impl Card {
             })
         })
     }
-    pub(super) fn has_creature_count_free_hand_cast(self) -> bool {
+    fn has_creature_count_free_hand_cast(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|f| {
                 matches!(
@@ -67,7 +72,7 @@ impl Card {
             })
         })
     }
-    pub(super) fn has_free_hand_cast(self) -> bool {
+    fn has_free_hand_cast(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
             group
                 .fragments

@@ -27,8 +27,8 @@ being placed in the core engine, with cards merely picking from sets of common
 abilities. However, there are many mechanically unique effects that keep this
 from being universal. 
 
-The Cargo workspace builds the engine, mana planner, per-set definitions and
-integration tests separately. Applications still use one `rustmage` dependency.
+The Cargo workspace builds card types, the engine, the mana planner, per-set
+definitions and integration tests separately. Applications use one `rustmage` dependency.
 See the repository's [authoring and validation instructions](AGENTS.md).
 
 For a bug fix or feature, follow the [focused development workflow](AGENTS.md#everyday-bug-fixes-and-features).
@@ -47,18 +47,31 @@ mana payment regression with
 python3 scripts/resource_guard.py -- cargo test --profile focus --test thb_rules_scenarios devotion_mana::filters_cannot_use_one_land_for_two_missing_symbols -- --exact
 ```
 
-The profile disables optimization for the engine and planner. Its initial build
+The profile disables optimization for the engine, card types and planner. Its initial build
 uses a separate target subdirectory. Keep the same profile for both sides of a
 fix. Use the normal test profile for complete games and the release profile for
 speed measurements.
+
+### What rebuilds after an edit
+
+The runtime and each set depend independently on
+[`rustmage-card-types`](crates/engine/card-types/src/lib.rs). It owns the
+shared vocabulary in [cards.rs](crates/engine/src/cards.rs), including
+`Card`, `Instruction` and typed costs. The top-level library links the
+immutable catalogue and the planner separately.
+
+| Changed source | Expected rebuild with a warm target |
+| --- | --- |
+| Gameplay in `rustmage-core` | Core, planner and downstream targets. All sets stay fresh. |
+| Mana planner only | Planner and downstream targets. Core and all sets stay fresh. |
+| One authored card | Its set and downstream targets, assuming the shared vocabulary is unchanged. |
+| Shared card types | Core, planner, all sets and downstream targets. |
 
 The [mana planner](crates/engine/funding/src/lib.rs) owns the search order,
 payment enumeration and numeric bounds. The engine owns projected state, move
 generation and the checks that accept a payment. The top-level library links
 the planner through the [borrowed search interface](crates/engine/src/engine_funding_planner.rs).
-Changing only the planner rebuilds it and downstream targets. Changing the
-interface or engine still rebuilds dependent sets. Add `--timings` to the Cargo
-test command to inspect which packages were rebuilt.
+Add `--timings` to the Cargo test command to inspect which packages were rebuilt.
 
 ## Examples and bindings
 

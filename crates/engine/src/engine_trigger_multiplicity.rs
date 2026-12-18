@@ -28,15 +28,13 @@ impl TriggerMultiplicityState {
             })
     }
 }
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Card {
-    fn has_additional_triggers(self) -> bool {
-        self.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                matches!(fragment, StaticAbilityFragment::AdditionalTriggers { .. })
-            })
-        })
-    }
+fn has_additional_triggers(card: Card) -> bool {
+    card.static_ability_groups().iter().any(|group| {
+        group
+            .fragments
+            .iter()
+            .any(|fragment| matches!(fragment, StaticAbilityFragment::AdditionalTriggers { .. }))
+    })
 }
 
 #[derive(Clone, Copy)]
@@ -272,7 +270,7 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
 impl Game {
     pub(super) fn register_trigger_multiplier_source(&mut self, id: CardId) {
         let card = self.state.objects[id as usize].card;
-        if !card.has_additional_triggers() && !card.has_opponent_entry_trigger_prohibition() {
+        if !has_additional_triggers(card) && !card.has_opponent_entry_trigger_prohibition() {
             return;
         }
         let state = self

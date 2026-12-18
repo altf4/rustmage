@@ -9,8 +9,9 @@ test = false
 doctest = false
 [features]
 # Internal white-box fixtures. Never enabled by the public library's defaults.
-test-support = ["dep:rustmage-test-access"]
+test-support = ["dep:rustmage-test-access", "rustmage-card-types/test-support"]
 [dependencies]
+rustmage-card-types = { path = "card-types", version = "=0.1.0" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["arbitrary_precision"] }
 rustmage-test-access = { path = "../test-access", version = "=0.1.0", optional = true }

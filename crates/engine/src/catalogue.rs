@@ -25,16 +25,14 @@ pub struct Catalogue {
     pub basic_land_names: &'static str,
     pub interchangeable_names: &'static str,
     pub outside_names: &'static str,
-    /// The assembly links the planner alongside the set crates. Core never
-    /// depends on the implementation of either.
-    pub funding: crate::engine::funding::planner::Planner,
 }
 
 unsafe extern "Rust" {
-    #[link_name = "__rustmage_catalogue_v2_0_1_0"]
+    #[link_name = "__rustmage_catalogue_v3_0_1_0"]
     static LINKED_CATALOGUE: Catalogue;
 }
 
+#[inline]
 pub fn catalogue() -> &'static Catalogue {
     // SAFETY: rustmage's assembly defines this immutable static with the very same
     // Catalogue type from this exact-version dependency. It and all borrowed data

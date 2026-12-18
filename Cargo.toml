@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/engine", "crates/engine/funding", "crates/test-access", "crates/cards/*"]
+members = ["crates/engine", "crates/engine/card-types", "crates/engine/funding", "crates/test-access", "crates/cards/*"]
 default-members = ["."]
 resolver = "3"
 
@@ -100,6 +100,9 @@ inherits = "test"
 [profile.focus.package.rustmage-core]
 opt-level = 0
 
+[profile.focus.package.rustmage-card-types]
+opt-level = 0
+
 [profile.focus.package.rustmage-funding]
 opt-level = 0
 
@@ -118,6 +121,9 @@ rustmage-core = { path = "crates/engine", version = "=0.1.0", features = ["test-
 
 # Optimize the stable runtime once; keep card definitions and test bodies cheap.
 [profile.test.package.rustmage-core]
+opt-level = 1
+
+[profile.test.package.rustmage-card-types]
 opt-level = 1
 [profile.test.package.rustmage-funding]
 opt-level = 1

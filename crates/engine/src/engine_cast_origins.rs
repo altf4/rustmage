@@ -5,9 +5,14 @@ use crate::cards::{CastFilter, StaticAbilityFragment};
 fn is_false(value: &bool) -> bool {
     !*value
 }
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Card {
-    pub(super) fn reveals_library_top(self) -> bool {
+pub(super) trait CastOrigins {
+    fn reveals_library_top(self) -> bool;
+    fn has_activation_mana_flexibility(self) -> bool;
+    fn has_cast_origin_abilities(self) -> bool;
+}
+
+impl CastOrigins for Card {
+    fn reveals_library_top(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
             group
                 .fragments
@@ -16,7 +21,7 @@ impl Card {
         })
     }
 
-    pub(super) fn has_activation_mana_flexibility(self) -> bool {
+    fn has_activation_mana_flexibility(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
             group.fragments.iter().any(|fragment| {
                 matches!(
@@ -27,7 +32,7 @@ impl Card {
             })
         })
     }
-    pub(super) fn has_cast_origin_abilities(self) -> bool {
+    fn has_cast_origin_abilities(self) -> bool {
         self.static_ability_groups().iter().any(|g| {
             g.fragments.iter().any(|f| {
                 matches!(

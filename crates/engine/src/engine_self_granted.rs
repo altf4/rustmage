@@ -2,66 +2,8 @@
 use super::ability_world::CharacteristicWorld;
 use super::*;
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-pub enum SelfGrantedAbilityKind {
-    /// A self-granted base-power setter is layer7b, not a CDA (CR604.3a).
-    ControllerHandPower,
-    /// Self-granted layer7b setter for both axes, using current controlled lands.
-    ControllerLandStats,
-    /// Source-owned layer7c bonus, counting current controlled artifacts.
-    ControllerArtifactBonus,
-    /// Source-independent granted attack requirement while this exact permanent remains.
-    AttacksEachCombat,
-    /// This creature's controller may assign its combat damage as though it were unblocked.
-    CombatDamageAsUnblocked,
-    /// Replace this permanent's departure from the battlefield with exile.
-    ExileOnLeavingBattlefield,
-    /// Replace this exact permanent’s move from battlefield to graveyard with exile.
-    ExileOnDeath,
-    /// This permanent has first strike on its current controller's turn.
-    OwnTurnFirstStrike,
-    /// Other creatures controlled by the current controller of this exact permanent.
-    OtherControlledCreatureKeywords(Keywords),
-    /// A resolved static ability allowing the current controller to play lands
-    /// from their graveyard while this exact permanent retains the grant.
-    PlayLandFromGraveyard,
-    /// Each acquired instance increases the current controller's land allowance.
-    AdditionalLandPlays(u16),
-    /// A static ability granting controlled permanents one of these tap mana colors.
-    ControlledPermanentTapMana { kinds: u16, colors: u8 },
-    /// A real immutable activated template, independently acquired per grant.
-    Activated { ability: u16 },
-    /// Equip and the static bonus granted by the same Equipment form.
-    EquipAndBoost {
-        equip: u16,
-        power: i32,
-        toughness: i32,
-    },
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl SelfGrantedAbilityKind {
-    pub(super) fn controlled_tap_mana(self) -> Option<(u16, ManaProduction)> {
-        match self {
-            Self::ControlledPermanentTapMana { kinds, colors } => Some((
-                kinds,
-                ManaProduction::Choice {
-                    mask: colors,
-                    amount: 1,
-                },
-            )),
-            _ => None,
-        }
-    }
+pub use rustmage_card_types::engine::SelfGrantedAbilityKind;
 
-    pub(super) fn activation(self) -> Option<u16> {
-        match self {
-            Self::Activated { ability } => Some(ability),
-            Self::EquipAndBoost { equip, .. } => Some(equip),
-            _ => None,
-        }
-    }
-}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Row {

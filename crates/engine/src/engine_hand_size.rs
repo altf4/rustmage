@@ -152,15 +152,19 @@ impl HandSizeState {
             + self.reductions.len() * std::mem::size_of::<HandSizeReductionView>()
     }
 }
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Card {
-    pub(super) fn hand_size_setting(self) -> Option<HandSizeSetting> {
+pub(super) trait HandSizeCard {
+    fn hand_size_setting(self) -> Option<HandSizeSetting>;
+    fn has_finite_hand_size_setting(self) -> bool;
+}
+
+impl HandSizeCard for Card {
+    fn hand_size_setting(self) -> Option<HandSizeSetting> {
         self.static_ability_groups()
             .iter()
             .flat_map(|g| g.fragments)
             .find_map(HandSizeSetting::from_fragment)
     }
-    pub(super) fn has_finite_hand_size_setting(self) -> bool {
+    fn has_finite_hand_size_setting(self) -> bool {
         self.hand_size_setting()
             .is_some_and(HandSizeSetting::finite)
     }

@@ -54,9 +54,12 @@ impl ControlWatch {
     }
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Card {
-    pub(crate) fn controls_attached(self) -> bool {
+pub(crate) trait AttachmentControl {
+    fn controls_attached(self) -> bool;
+}
+
+impl AttachmentControl for Card {
+    fn controls_attached(self) -> bool {
         self.static_ability_groups().iter().any(|group| {
             group
                 .fragments

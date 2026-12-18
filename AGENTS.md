@@ -55,6 +55,10 @@ Catalogue entries or partial card implementations do not satisfy it.
   file once in its suite and keep Cargo test autodiscovery disabled. Consumers declare only
   `rustmage`; ship one native library. Never add card definitions or mutable
   catalogue/name/admission data to the engine's compilation.
+- Set crates depend on `rustmage-card-types` for typed rules and shared values.
+  Its [crate root](crates/engine/card-types/src/lib.rs) owns the existing
+  `crates/engine/src/cards.rs` source. Keep gameplay, state-dependent methods
+  and the planner interface in `rustmage-core` so runtime edits leave sets fresh.
 - Keep mana search and payment algorithms in `crates/engine/funding/`.
   The planner depends on core's borrowed queries. Only the top-level library
   links the implementation, so edits to the planner leave core and sets fresh.

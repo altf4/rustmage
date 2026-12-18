@@ -82,8 +82,12 @@ impl roles::RoleState {
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Card {
-    pub(super) fn has_layer6_provider(self) -> bool {
+pub(super) trait CardLayers {
+    fn has_layer6_provider(self) -> bool;
+}
+
+impl CardLayers for Card {
+    fn has_layer6_provider(self) -> bool {
         self.role().is_some()
             || self.impending_spec().is_some()
             || self.static_ability_groups().iter().any(|group| {
