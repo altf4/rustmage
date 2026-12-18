@@ -1615,58 +1615,59 @@ impl FundingState<'_> {
             && spell.linked_mana_source.is_none()
             && self.controls().is_none()
             && self.game.state.temporary_controls.is_none()
-            && !self.land_type_removes_abilities()
-            && self.roles().is_none_or(|roles| {
-                roles.source_linked_effects.is_empty()
-                    && roles.resolved_ability_modifications.is_empty()
-                    && roles.basic_land_types.is_empty()
-                    && roles.animations.is_empty()
-                    && roles.live_static.is_empty()
-                    && roles
-                        .ability_removal_sources
-                        .iter()
-                        .chain(&roles.characteristic_sources)
-                        .all(|&source| self.fixed_escape_attachment(source))
-            })
+            && self.fixed_escape_payment_layers()
         {
             return Some(self.mana_clause_with_reserve(c, reserve));
         }
         None
     }
 
-    /// These layers depend only on the attachment's fixed values and its
-    /// exact battlefield link. Exiling graveyard cards or tapping helpers
-    /// cannot change either, even when the enchanted permanent grants convoke.
-    /// A live recipient filter or an unknown characteristic provider still
-    /// requires the projected payment search.
-    fn fixed_escape_attachment(&self, source: ObjectRef) -> bool {
-        use StaticAbilityFragment::*;
-        let object = self.object(source.card);
-        if object.zone != Zone::Battlefield || self.reference(source.card) != source {
+    /// With controller, copy and face changes excluded, the type and color
+    /// layers read battlefield identities, attachments, counters, choices and
+    /// timestamps. Neither graveyard exile nor tapping for mana changes those
+    /// inputs. The same holds for ability removal by an attachment, loyalty
+    /// counters, land types or a resolved effect on an exact permanent.
+    ///
+    /// Live removal can depend on a subtype earned from the graveyard or
+    /// from tapping. An animation can also depend on a helper's tap state.
+    /// In either case retain the ordered search. Changes to power, toughness
+    /// or keywords alone do not affect the matching of contributors or lots.
+    fn fixed_escape_payment_layers(&self) -> bool {
+        let Some(roles) = self.roles() else {
             return true;
+        };
+        if roles
+            .animations
+            .iter()
+            .any(|row| row.while_source_tapped.is_some())
+        {
+            return false;
         }
-        object
-            .attached_to
-            .is_some_and(|host| self.attachment_link(source, host))
-            && self.definition(source.card) == object.card
-            && object
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
-                .all(|fragment| {
+        let provides = |source: ObjectRef, predicate: fn(&StaticAbilityFragment) -> bool| {
+            self.object(source.card).zone == Zone::Battlefield
+                && self.reference(source.card) == source
+                && self
+                    .definition(source.card)
+                    .static_ability_groups()
+                    .iter()
+                    .flat_map(|group| group.fragments)
+                    .any(predicate)
+        };
+        let live_removal = roles.ability_removal_sources.iter().any(|&source| {
+            provides(source, |fragment| {
+                matches!(fragment, StaticAbilityFragment::RemoveLiveAbilities(_))
+            })
+        });
+        !live_removal
+            || !roles.ability_timestamps.iter().any(|row| {
+                provides(row.source, |fragment| {
                     matches!(
                         fragment,
-                        AttachedCharacteristics(_)
-                            | AttachedCreatureBase(..)
-                            | AttachedChosenColor
-                            | RemoveAttachedAbilities
-                            | RemoveAttachedKeywords(_)
-                            | AttachmentStats(_)
-                            | AttachmentKeywords(_)
-                            | IntrinsicKeywords(_)
+                        StaticAbilityFragment::SourceGraveyardAllTypes { .. }
+                            | StaticAbilityFragment::SourceTappedCreatureTypes(_)
                     )
                 })
+            })
     }
 
     fn escape_contribution_deficit(
