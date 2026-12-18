@@ -1651,25 +1651,37 @@ impl FundingState<'_> {
     /// When mana and the escape group are independent, every legal prefix
     /// extends iff enough distinct cards remain. No subsets need projection.
     fn independent_escape_completion(&self, c: &CostContext, remaining: &[usize]) -> Option<bool> {
-        let amount = match *remaining {
-            [i] => {
-                let CastCostClause::Escape(amount) = c.clauses[i].clause else {
-                    return None;
-                };
-                amount
+        let mut amount = None;
+        let mut mana = false;
+        let mut competing = false;
+        for &i in remaining {
+            match c.clauses[i].clause {
+                CastCostClause::Escape(n) => amount = Some(n),
+                CastCostClause::Mana => mana = true,
+                _ => competing = true,
             }
-            [i, j] => match (c.clauses[i].clause, c.clauses[j].clause) {
-                (CastCostClause::Mana, CastCostClause::Escape(amount))
-                | (CastCostClause::Escape(amount), CastCostClause::Mana) => {
-                    if !self.escape_mana_bound(c)? {
-                        return Some(false);
-                    }
-                    amount
-                }
-                _ => return None,
-            },
-            _ => return None,
-        };
+        }
+        let amount = amount?;
+        // Other costs can create new fuel (e.g. by discarding), and a
+        // battlefield departure can reveal a previously absent contributor.
+        // Use only the negative mana bound, and only if no linked return,
+        // copy expiry or face change can add definitions to the inventory.
+        if competing
+            && (!mana
+                || !self.game.state.exile_links.is_empty()
+                || self.game.state.bound_sources.is_some()
+                || self.entry_projection.is_some()
+                || self.copy_recipes.is_some()
+                || self.temporary_copy_rows_state().is_some())
+        {
+            return None;
+        }
+        if mana && !self.escape_mana_bound(c)? {
+            return Some(false);
+        }
+        if competing {
+            return None;
+        }
         let selected = &c.escape_exiles;
         if selected.len() > usize::from(amount) || self.graveyard_exiles_prohibited() {
             return Some(false);
