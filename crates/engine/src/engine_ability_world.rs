@@ -979,9 +979,7 @@ pub(super) trait CharacteristicWorld {
             return card.mana_color();
         }
         if self.kinds(id) & 2 != 0
-            && let Some(color) = ["Plains", "Island", "Swamp", "Mountain", "Forest"]
-                .iter()
-                .position(|subtype| self.subtypes(id).has(card, subtype))
+            && let Some(color) = self.subtypes(id).basic_land_colors(card).next()
         {
             return Some(color);
         }
@@ -2432,26 +2430,21 @@ pub(super) trait CharacteristicWorld {
         if self.object(id).zone != Zone::Battlefield || self.kinds(id) & 2 == 0 {
             return;
         }
-        let Some(first) = self.intrinsic_mana_color(id) else {
-            return;
-        };
-        for (color, subtype) in ["Plains", "Island", "Swamp", "Mountain", "Forest"]
-            .iter()
-            .enumerate()
-        {
-            if (color != first || (!card.is_land() && card.mana_color().is_some()))
-                && self.subtypes(id).has(card, subtype)
-            {
-                let mut production = [0; 6];
-                production[color] = 1;
-                result.push(ability_order::GrantedManaAbility {
-                    source: self.reference(id),
-                    production: ManaProduction::Fixed(production),
-                    sacrifice: false,
-                    subtype_derived: true,
-                    origin: None,
-                });
-            }
+        // The caller handles ability removal through layer six. Here the first
+        // basic type occupies TapMana, unless a nonland's printed ability already
+        // occupies it. In that case every basic type is an additional grant.
+        let printed = !card.is_land() && card.mana_color().is_some();
+        let subtypes = self.subtypes(id);
+        for color in subtypes.basic_land_colors(card).skip(usize::from(!printed)) {
+            let mut production = [0; 6];
+            production[color] = 1;
+            result.push(ability_order::GrantedManaAbility {
+                source: self.reference(id),
+                production: ManaProduction::Fixed(production),
+                sacrifice: false,
+                subtype_derived: true,
+                origin: None,
+            });
         }
     }
     fn attachment_link(&self, source: ObjectRef, recipient: ObjectRef) -> bool {

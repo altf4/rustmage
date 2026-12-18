@@ -72,6 +72,29 @@ fn has_all_basic_types(game: &Game, land: CardId) -> bool {
         .all(|kind| view.has_subtype(kind))
 }
 
+const BASIC_MANA: [Mana; 5] = [
+    [1, 0, 0, 0, 0, 0],
+    [0, 1, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0, 0],
+    [0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 1, 0],
+];
+
+fn assert_mana_actions(game: &Game, source: CardId, expected_grants: &[Mana]) {
+    let actions = game.legal_actions();
+    assert!(actions.contains(&Action::TapMana { card: source }));
+    let grants: Vec<_> = actions
+        .iter()
+        .filter_map(|a| match a {
+            Action::TapGrantedMana {
+                card, production, ..
+            } if *card == source => Some(*production),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(grants, expected_grants);
+}
+
 #[test]
 fn live_colors_use_timestamp_order_and_basic_types_follow_later_land_types() {
     let _rules = fixture_rules::activate(&[
@@ -97,6 +120,15 @@ fn live_colors_use_timestamp_order_and_basic_types_follow_later_land_types() {
         assert_eq!(game.object_view(enemy).colors, 16);
         assert_eq!(game.object_view(out_of_play).colors, 16);
         assert!(!has_all_basic_types(&game, enemy_land));
+
+        // A nonland's printed mana ability retains TapMana. When it becomes
+        // a land it gets all five grants, including the matching green one.
+        let mut branch = game.clone();
+        let elves = put(&mut branch, player, "Llanowar Elves", Zone::Battlefield);
+        let change = put(&mut branch, player, "Opt", Zone::Hand);
+        cast(&mut branch, change, Some(Target::Card(elves)));
+        settle(&mut branch);
+        assert_mana_actions(&branch, elves, &BASIC_MANA);
 
         let paint = put(&mut game, player, "Quick Study", Zone::Hand);
         cast(&mut game, paint, Some(Target::Card(artifact)));
@@ -136,6 +168,8 @@ fn actual_and_projected_land_mana_keep_the_original_ability_and_each_added_color
         let source = put(&mut game, player, "Anthem of Champions", Zone::Battlefield);
         let first = put(&mut game, player, "Forest", Zone::Battlefield);
         let second = put(&mut game, player, "Hidden Courtyard", Zone::Battlefield);
+        // The first basic type occupies TapMana, even for a printed Forest.
+        assert_mana_actions(&game, first, &BASIC_MANA[1..]);
         let spell = put(&mut game, player, "Lightning Helix", Zone::Hand);
         let announce = Action::AnnounceCast { card: spell };
         let mut short = game.clone();

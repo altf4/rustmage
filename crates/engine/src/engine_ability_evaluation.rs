@@ -1251,6 +1251,18 @@ pub(super) fn evaluate_inherited<W: CharacteristicWorld + ?Sized>(world: &W) -> 
     evaluate(world, true)
 }
 
+fn basic_land_mana(source: ObjectRef, color: usize) -> GrantedManaAbility {
+    let mut production = [0; 6];
+    production[color] = 1;
+    GrantedManaAbility {
+        source,
+        production: ManaProduction::Fixed(production),
+        sacrifice: false,
+        subtype_derived: true,
+        origin: Some(ManaGrantOrigin::BasicLandType(color as u8)),
+    }
+}
+
 fn evaluate<W: CharacteristicWorld + ?Sized>(
     world: &W,
     include_inheritance: bool,
@@ -1261,7 +1273,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
     let mut effects = Vec::new();
     let mut groups = Vec::new();
     let mut equipped_bonuses = Vec::new();
-    let objects = game
+    let mut objects: Vec<_> = game
         .state
         .objects
         .iter()
@@ -1293,42 +1305,11 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                 grants: Vec::new(),
                 self_grants: Vec::new(),
                 inherited: Vec::new(),
-                // Native land subtypes exist before any later layer-six removal.
-                // Type-setting effects add their own timestamped grants below.
-                mana: if object.zone == Zone::Battlefield {
-                    let timeline = subtypes::basic_land_timeline(world, i as CardId);
-                    let native = timeline.has_events.then_some(timeline.initial_types);
-                    let current = (native.is_none() && world.kinds(i as CardId) & 2 != 0)
-                        .then(|| world.subtypes(i as CardId));
-                    ["Plains", "Island", "Swamp", "Mountain", "Forest"]
-                        .iter()
-                        .enumerate()
-                        .filter_map(|(color, subtype)| {
-                            let has_subtype = native.map_or_else(
-                                || current.is_some_and(|types| types.has(object.card, subtype)),
-                                |mask| mask & (1 << color) != 0,
-                            );
-                            if !has_subtype {
-                                return None;
-                            }
-                            let mut production = [0; 6];
-                            production[color] = 1;
-                            Some(GrantedManaAbility {
-                                source: world.reference(i as CardId),
-                                production: ManaProduction::Fixed(production),
-                                sacrifice: false,
-                                subtype_derived: true,
-                                origin: Some(ManaGrantOrigin::BasicLandType(color as u8)),
-                            })
-                        })
-                        .collect()
-                } else {
-                    Vec::new()
-                },
+                mana: Vec::new(),
             }
         })
         .collect();
-    for (i, _) in game.state.objects.iter().enumerate() {
+    for (i, layer) in objects.iter_mut().enumerate() {
         let id = i as CardId;
         let object = world.object(id);
         if object.zone != Zone::Battlefield
@@ -1337,43 +1318,49 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             continue;
         }
         let source = world.reference(id);
-        {
-            for (timestamp, change) in subtypes::basic_land_timeline(world, id).ability_changes {
-                let action = match change {
-                    subtypes::BasicLandAbilityChange::Remove => LayerSixAction::RemoveSubtypeMana,
-                    subtypes::BasicLandAbilityChange::Add(kind)
-                    | subtypes::BasicLandAbilityChange::Set(kind) => {
-                        let mut production = [0; 6];
-                        production[kind.index()] = 1;
-                        let grants = vec![LayerSixGrant {
-                            recipient: id,
-                            toxic: 0,
-                            condition: GrantCondition::Always,
-                            keywords: Keywords::NONE,
-                            abilities: Vec::new(),
-                            mana: vec![GrantedManaAbility {
-                                source,
-                                production: ManaProduction::Fixed(production),
-                                sacrifice: false,
-                                subtype_derived: true,
-                                origin: Some(ManaGrantOrigin::BasicLandType(kind.index() as u8)),
-                            }],
-                        }];
-                        if matches!(change, subtypes::BasicLandAbilityChange::Set(_)) {
-                            LayerSixAction::RemovePrintedAndGrant(grants)
-                        } else {
-                            LayerSixAction::GrantEach(grants)
-                        }
+        // The native grants and timestamped changes must use the same layer-four
+        // result. Keep it local to this object in this actual or projected world.
+        let timeline = subtypes::basic_land_timeline(world, id);
+        if object.zone == Zone::Battlefield {
+            if timeline.has_events {
+                for kind in crate::cards::BasicLandType::ALL {
+                    if timeline.initial_types & (1 << kind.index()) != 0 {
+                        layer.mana.push(basic_land_mana(source, kind.index()));
                     }
-                };
-                effects.push(LayerSixEffect {
-                    provider: None,
-                    started_earlier: true,
-                    timestamp,
-                    recipients: vec![id],
-                    action,
-                });
+                }
+            } else if world.kinds(id) & 2 != 0 {
+                for color in world.subtypes(id).basic_land_colors(object.card) {
+                    layer.mana.push(basic_land_mana(source, color));
+                }
             }
+        }
+        for (timestamp, change) in timeline.ability_changes {
+            let action = match change {
+                subtypes::BasicLandAbilityChange::Remove => LayerSixAction::RemoveSubtypeMana,
+                subtypes::BasicLandAbilityChange::Add(kind)
+                | subtypes::BasicLandAbilityChange::Set(kind) => {
+                    let grants = vec![LayerSixGrant {
+                        recipient: id,
+                        toxic: 0,
+                        condition: GrantCondition::Always,
+                        keywords: Keywords::NONE,
+                        abilities: Vec::new(),
+                        mana: vec![basic_land_mana(source, kind.index())],
+                    }];
+                    if matches!(change, subtypes::BasicLandAbilityChange::Set(_)) {
+                        LayerSixAction::RemovePrintedAndGrant(grants)
+                    } else {
+                        LayerSixAction::GrantEach(grants)
+                    }
+                }
+            };
+            effects.push(LayerSixEffect {
+                provider: None,
+                started_earlier: true,
+                timestamp,
+                recipients: vec![id],
+                action,
+            });
         }
         for (group, origin) in world
             .recipe(id)

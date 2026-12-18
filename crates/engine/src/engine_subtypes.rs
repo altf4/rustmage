@@ -297,6 +297,20 @@ impl GrantedSubtypes {
             card.has_subtype(subtype) || self.contains(subtype)
         }
     }
+    /// Iterate the basic land types of this one layer-four result in mana order.
+    pub(super) fn basic_land_colors(&self, card: Card) -> impl Iterator<Item = usize> {
+        let printed_only = *self == Self::default();
+        crate::cards::BasicLandType::ALL
+            .into_iter()
+            .filter(move |kind| {
+                if printed_only {
+                    card.has_subtype(kind.name())
+                } else {
+                    self.has(card, kind.name())
+                }
+            })
+            .map(crate::cards::BasicLandType::index)
+    }
     pub(super) fn creature_type_set(self, card: Card) -> CreatureTypeSet {
         let mut result = CreatureTypeSet::default();
         if self == Self::default() && !card.keywords().contains(Keywords::CHANGELING) {
@@ -1393,10 +1407,8 @@ pub(super) fn native_basic_lands<W: super::ability_world::CharacteristicWorld + 
 ) -> u8 {
     let mut mask = GrantedSubtypes::default();
     mask.apply_copy_subtypes(Some(world.recipe(id)));
-    crate::cards::BasicLandType::ALL
-        .into_iter()
-        .filter(|kind| mask.has(world.definition(id), kind.name()))
-        .fold(0, |bits, kind| bits | (1 << kind.index()))
+    mask.basic_land_colors(world.definition(id))
+        .fold(0, |bits, color| bits | (1 << color))
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
