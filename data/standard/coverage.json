@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "393ea4389797654fa2712f7667f9716414cd0e64e3616fedaa87927259f2d148",
+  "catalogue_version": "0fe72930e61f76770e3b23bb7f3fb07b882cabf4373e8f18158347266a906f4f",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9363,
+  "implemented_total": 9375,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -73394,8 +73394,8 @@
     {
       "name": "Heliod's Intervention",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/heliod_s_intervention.rs",
       "set": "thb"
     },
@@ -73818,8 +73818,8 @@
     {
       "name": "Thassa's Intervention",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/thassa_s_intervention.rs",
       "set": "thb"
     },
@@ -73850,8 +73850,8 @@
     {
       "name": "Thryx, the Sudden Storm",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/thryx_the_sudden_storm.rs",
       "set": "thb"
     },
@@ -74242,8 +74242,8 @@
     {
       "name": "Anax, Hardened in the Forge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/anax_hardened_in_the_forge.rs",
       "set": "thb"
     },
@@ -74322,8 +74322,8 @@
     {
       "name": "Flummoxed Cyclops",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/flummoxed_cyclops.rs",
       "set": "thb"
     },
@@ -74354,8 +74354,8 @@
     {
       "name": "Incendiary Oracle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/incendiary_oracle.rs",
       "set": "thb"
     },
@@ -74434,8 +74434,8 @@
     {
       "name": "Purphoros, Bronze-Blooded",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/purphoros_bronze_blooded.rs",
       "set": "thb"
     },
@@ -74458,8 +74458,8 @@
     {
       "name": "Skophos Maze-Warden",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/skophos_maze_warden.rs",
       "set": "thb"
     },
@@ -74474,8 +74474,8 @@
     {
       "name": "Stampede Rider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/stampede_rider.rs",
       "set": "thb"
     },
@@ -74938,8 +74938,8 @@
     {
       "name": "Haktos the Unscarred",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/haktos_the_unscarred.rs",
       "set": "thb"
     },
@@ -74954,8 +74954,8 @@
     {
       "name": "Klothys, God of Destiny",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/klothys_god_of_destiny.rs",
       "set": "thb"
     },
@@ -75138,8 +75138,8 @@
     {
       "name": "Athreos, Shroud-Veiled",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/athreos_shroud_veiled.rs",
       "set": "thb"
     },
