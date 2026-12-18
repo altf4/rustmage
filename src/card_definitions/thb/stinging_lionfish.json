@@ -4,7 +4,7 @@
   "oracle_id": "ffd6c4b8-928d-40f1-9549-d13fa0b3af82",
   "facts_sha256": "13d3e5a50e4310a64edbf866eda9296dd0a19bb345aa5625d5dcf4a5c67a4865",
   "physical_metadata_sha256": "49ae0d082fe2774e1c91b044991f8c24200f41247c373347161db2b5ac8b0669",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StingingLionfish.java",
   "java_sha256": "946223e50ad158413be9d7b1e767f44262edb2006951b77d5a1b4f7de7cef77d",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_stack.rs",
   "scryfall_reference": {
     "scryfall_id": "0162a0b8-a2d1-4664-a445-331aee6d5175",
     "set": "thb",

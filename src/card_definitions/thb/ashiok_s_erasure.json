@@ -4,7 +4,7 @@
   "oracle_id": "13cf3ef7-d88e-4cc7-a4d8-cedc671f356a",
   "facts_sha256": "4788671cc89d37c11880282a2e02e0d8eed24de35cdce1a200167337befa7e8e",
   "physical_metadata_sha256": "77dea15f04daf2b6a5515c561e999c54f92a862a45aa87df4e338ffe814ac018",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AshioksErasure.java",
   "java_sha256": "16093ed85bf4b978f2bff867082cc632296acac00f9d21f0c6b7e02699ac62bd",
@@ -141,7 +141,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_stack.rs",
   "scryfall_reference": {
     "scryfall_id": "d568c679-8421-4184-a73c-b18c4164fea5",
     "set": "thb",
