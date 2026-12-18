@@ -828,3 +828,43 @@ fn escape_bounds_contributors_even_with_ability_removal() {
     put(&mut g, p, "Eirdu, Carrier of Dawn", Zone::Battlefield);
     assert!(g.legal_actions().contains(&escape));
 }
+
+#[test]
+fn escape_keeps_fixed_convoke_colors_and_attached_ability_removal() {
+    use rustmage_core::engine::funding::cast_cost_planning::TEST_GRAVEYARD_GROUP_PROJECTIONS as GROUPS;
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &DOUBLE_RED)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    let spell = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+    for _ in 0..10 {
+        put(&mut g, p, "Forest", Zone::Graveyard);
+    }
+    let escape = route(&g, spell, None);
+    let check = |game: &Game, legal| {
+        GROUPS.set(0);
+        assert_eq!(game.legal_actions().contains(&escape), legal);
+        assert_eq!(GROUPS.get(), 0);
+    };
+    let god = put(&mut g, p, "Eirdu, Carrier of Dawn", Zone::Battlefield);
+    put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let opponent = put(&mut g, p.other(), "Angel of Vitality", Zone::Battlefield);
+    let mut unrelated = g.clone();
+    let aura = put(
+        &mut unrelated,
+        p.other(),
+        "Witness Protection",
+        Zone::Battlefield,
+    );
+    unrelated.state.objects[aura as usize].attached_to = Some(unrelated.object_ref(opponent));
+    // Having two untapped creatures is insufficient to convoke two red symbols.
+    check(&unrelated, false);
+    for _ in 0..2 {
+        put(&mut unrelated, p, "Hill Giant", Zone::Battlefield);
+        put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    }
+    check(&unrelated, true);
+    let aura = put(&mut g, p.other(), "Witness Protection", Zone::Battlefield);
+    g.state.objects[aura as usize].attached_to = Some(g.object_ref(god));
+    check(&g, false);
+}
