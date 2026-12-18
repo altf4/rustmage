@@ -2082,7 +2082,7 @@ impl Game {
     }
 
     fn entry_subtypes(m: &entries::EntryMove, include_return_effect: bool) -> GrantedSubtypes {
-        if m.land_aura.is_some() {
+        if m.returned_aura.is_some() {
             return GrantedSubtypes::aura_only();
         }
         if m.food_return.is_some() {

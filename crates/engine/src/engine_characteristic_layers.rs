@@ -326,18 +326,29 @@ fn source_conditional_creature<W: CharacteristicWorld + ?Sized>(
     })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn impending_type_timestamp<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> Option<u64> {
+fn remove_creature_timestamp<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+) -> Option<u64> {
     let object = world.object(id);
-    if object.zone != Zone::Battlefield
-        || !object.cast_for_impending
-        || object.card.impending_spec().is_none()
-        || world.counter_count(id, CounterKind::Time) == 0
-    {
+    if object.zone != Zone::Battlefield {
         return None;
     }
+    let roles = world.roles()?;
     let source = world.reference(id);
-    world
-        .roles()?
+    // Layer-six ability loss cannot retroactively disable a layer-four effect.
+    let impending = object.cast_marker == Some(CastMarker::Impending)
+        && object.card.impending_spec().is_some()
+        && world.counter_count(id, CounterKind::Time) > 0;
+    if !impending && !object.card.static_ability_groups().iter().any(|group| {
+        group.fragments.iter().any(|fragment| {
+            matches!(*fragment, StaticAbilityFragment::SourceNoncreatureBelowDevotion { colors, minimum }
+                if stat_values::devotion_in_world(world, object.controller, colors) < u64::from(minimum))
+        }) && entry_modes::group_enabled(world, source, group)
+    }) {
+        return None;
+    }
+    roles
         .ability_timestamps
         .iter()
         .find(|row| row.source == source)
@@ -408,7 +419,7 @@ pub(super) fn kinds<W: CharacteristicWorld + ?Sized>(
         .is_none_or(|r| r.characteristic_sources.is_empty())
         && world.roles().is_none_or(|r| r.animations.is_empty())
         && source_conditional_creature(world, id).is_none_or(|change| change.kinds == 0)
-        && impending_type_timestamp(world, id).is_none()
+        && remove_creature_timestamp(world, id).is_none()
         && source_type_forms(world, id).next().is_none()
     {
         if world
@@ -540,6 +551,7 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
             let change = match spec.form {
                 PermanentForm::Creature => CardTypeChange::Set(1),
                 PermanentForm::Land => CardTypeChange::Set(2),
+                PermanentForm::Enchantment => CardTypeChange::Set(32),
                 PermanentForm::FoodArtifact | PermanentForm::TreasureArtifact => {
                     CardTypeChange::Set(16)
                 }
@@ -556,7 +568,7 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
             Some((time, change))
         })
         .collect();
-    if let Some(timestamp) = impending_type_timestamp(world, id) {
+    if let Some(timestamp) = remove_creature_timestamp(world, id) {
         changes.push((timestamp, CardTypeChange::Remove(1)));
     }
     if let Some(change) = source_conditional_creature(world, id)
@@ -1070,6 +1082,7 @@ fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 
             if matches!(
                 spec.form,
                 PermanentForm::AddCreature
+                    | PermanentForm::Enchantment
                     | PermanentForm::CreatureWithoutPlaneswalker
                     | PermanentForm::AddCreatureSubtypes
                     | PermanentForm::AddCreatureSubtypesAndColors
@@ -1208,7 +1221,7 @@ pub(super) fn subtype_changes<W: CharacteristicWorld + ?Sized>(
         .is_none_or(|r| r.characteristic_sources.is_empty())
         && world.roles().is_none_or(|r| r.animations.is_empty())
         && source_conditional_creature(world, id).is_none()
-        && impending_type_timestamp(world, id).is_none()
+        && remove_creature_timestamp(world, id).is_none()
         && source_type_forms(world, id).next().is_none()
     {
         return Vec::new();
@@ -1255,7 +1268,7 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
                     SubtypeChange::Named(s.creature_types, false)
                 }
                 PermanentForm::AddCreature => SubtypeChange::Add(s.creature_types),
-                PermanentForm::CreatureWithoutPlaneswalker => {
+                PermanentForm::CreatureWithoutPlaneswalker | PermanentForm::Enchantment => {
                     SubtypeChange::FilterByEffectiveCardTypes
                 }
                 PermanentForm::AddCardTypes(_) => {
@@ -1284,12 +1297,12 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
     {
         changes.push((change.timestamp, subtypes));
     }
-    if let Some(timestamp) = impending_type_timestamp(world, id)
+    if let Some(timestamp) = remove_creature_timestamp(world, id)
         && !can_have_creature_subtypes(timestamp)
     {
         changes.push((timestamp, SubtypeChange::RemoveCreatureTypes));
     }
-    if let Some(row) = returned_land_auras::row(world, id) {
+    if let Some(row) = returned_auras::row(world, id) {
         changes.push((row.timestamp, SubtypeChange::AuraOnly));
     }
     changes.extend(source_type_forms(world, id).map(|(row, _, change)| (row.timestamp, change)));
@@ -1881,7 +1894,7 @@ impl Game {
         &mut self,
         item: &SpellView,
         creature_types: AnimationCreatureTypes,
-        colors: u8,
+        colors: Option<u8>,
         size: AmountValue,
         keywords: Keywords,
         type_mode: AnimationTypeMode,
@@ -1900,17 +1913,17 @@ impl Game {
                 self.object_ref(id),
                 spec,
                 type_mode,
-                Some(colors),
+                colors,
                 AnimationLimit::AsSpecified,
             );
         }
     }
     pub(super) fn forget_animations(&mut self, object: ObjectRef) {
         if let Some(state) = &mut self.state.roles {
-            if let Some(rows) = &mut state.returned_land_auras {
+            if let Some(rows) = &mut state.returned_auras {
                 rows.retain(|row| row.object != object);
                 if rows.is_empty() {
-                    state.returned_land_auras = None;
+                    state.returned_auras = None;
                 }
             }
             state.animations.retain(|row| {

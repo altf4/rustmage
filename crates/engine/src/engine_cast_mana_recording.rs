@@ -77,6 +77,7 @@ impl Game {
             entries: Vec::new(),
             life_payments: Vec::new(),
             life_gains: Vec::new(),
+            gain_followup: 0,
             moves: Vec::new(),
             allocations: Vec::new(),
             triggers: Vec::new(),
@@ -411,6 +412,16 @@ impl Game {
                 entry_index,
                 exiled,
             });
+        }
+    }
+    pub(super) fn record_mana_gain_followup(&mut self, amount: u8) {
+        if let Some(capture) = self
+            .state
+            .cast_rollback
+            .as_mut()
+            .and_then(|r| r.capture.as_mut())
+        {
+            capture.event.gain_followup = amount;
         }
     }
     pub(super) fn record_cast_mana_life_gain(&mut self, player: Player, base: i128, amount: i128) {

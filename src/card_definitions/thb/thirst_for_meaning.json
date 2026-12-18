@@ -1,0 +1,75 @@
+{
+  "name": "Thirst for Meaning",
+  "catalogue_id": 10163,
+  "oracle_id": "70e58068-90d2-4720-a11c-5d243046b4a3",
+  "facts_sha256": "fabfa4b37a3716e7305eed5e2853bcd20c190405acc1310b04b2b3f6f102d813",
+  "physical_metadata_sha256": "5ef27c8375fad05bf73b2c47b9037936ca53d475432cb96f127e90dbe766155e",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/ThirstForMeaning.java",
+  "java_sha256": "06ecd58285fa9cac9f839a583026931d102e010f0cafd1478b24e06195632714",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/DiscardCardCost.java",
+      "sha256": "085ef2bd42c1943cba6d91100388647826c8d236f4bacfc79140b806a340d189"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/DiscardTargetCost.java",
+      "sha256": "003c775808c1e2c48f7c67ce1fd2f1c24d7fa905bcf61b52609e8e73b82aed01"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DoIfCostPaid.java",
+      "sha256": "c84b08da6727b909e6d8e955c3e36558bb29f8b0985f95e13c2e8d9d382def3a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardControllerEffect.java",
+      "sha256": "48291599ed7d9537f89672284579f8c07f14b4ac974a3f482efa6ef593837717"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterEnchantmentCard.java",
+      "sha256": "07e15aa8e48ba8750ab8ebb5d2a07b775bf93814bdb5a5a9e18b025ea0c5326f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/a_spells.rs",
+  "scryfall_reference": {
+    "scryfall_id": "2422973d-36ee-4b8c-9a47-fcd160aa9f63",
+    "set": "thb",
+    "collector_number": "74",
+    "uri": "https://scryfall.com/card/thb/74/thirst-for-meaning?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2422973d-36ee-4b8c-9a47-fcd160aa9f63",
+    "type_line": "Instant",
+    "oracle_text_sha256": "8361a67e39eee072938ceecf2c28341c2735e3c1a252966fafbfc5fd2e1b9b5b",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

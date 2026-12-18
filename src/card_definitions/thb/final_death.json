@@ -1,0 +1,50 @@
+{
+  "name": "Final Death",
+  "catalogue_id": 10184,
+  "oracle_id": "1be3eea4-eaff-469c-9689-abadac1e848c",
+  "facts_sha256": "19bd389e9bbe677cb6e6ac5c20f91cfaac60a5fa3c0eaeb9a77bc8a19a71c927",
+  "physical_metadata_sha256": "70821ec853448ae8ba7fd22e554d1f2f9aafa65e89e726097571dcd9224b9b5e",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FinalDeath.java",
+  "java_sha256": "cf1e80eaa959db2e6ff1a7da4f51680e43d291f5af7cf2678a89ee842a222d90",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/b_black_spells.rs",
+  "scryfall_reference": {
+    "scryfall_id": "8e5b8580-9198-4735-83c1-289400c1d814",
+    "set": "thb",
+    "collector_number": "95",
+    "uri": "https://scryfall.com/card/thb/95/final-death?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8e5b8580-9198-4735-83c1-289400c1d814",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a4b23ac12daed915d5cde308b56f7b7d6bfa41f7953bed991a3c40e0a7c928dc",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

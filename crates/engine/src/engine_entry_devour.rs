@@ -456,7 +456,10 @@ impl Game {
         if self.advance_entry_tap_effects() {
             return true;
         }
-        if let Some(index) = self.early_entry_value_index() {
+        while let Some(index) = self.early_entry_value_index() {
+            if self.apply_random_entry_value(index) {
+                continue;
+            }
             let player = self.state.entry_batch.as_ref().unwrap().moves[index].controller;
             self.state.pending = Pending::EntryValue { player };
             return true;

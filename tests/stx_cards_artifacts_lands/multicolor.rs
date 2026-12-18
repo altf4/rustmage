@@ -51,6 +51,12 @@ fn combat_damage_that_reaches_the_player_bounds_the_required_graveyard_target_an
             !blocked
         );
         target(&mut g, Target::Card(two));
+        let mut prohibited = g.clone();
+        put(&mut prohibited, q, "Weathered Runestone", Zone::Battlefield);
+        pass_pair(&mut prohibited);
+        reject(&mut prohibited, Action::ChooseOptional { accept: true });
+        assert_eq!(prohibited.state.pending, Pending::Priority);
+        assert_eq!(prohibited.object_view(two).zone, Zone::Graveyard);
         pass_pair(&mut g);
         let mut decline = g.clone();
         checked(&mut decline, Action::ChooseOptional { accept: false });

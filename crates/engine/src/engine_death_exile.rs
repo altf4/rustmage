@@ -1,9 +1,9 @@
-//! Until-cleanup replacements for battlefield-to-graveyard moves.
+//! Live and until-cleanup replacements for battlefield-to-graveyard moves.
 use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::ZoneReplacementRule;
 
-pub(super) fn controller_damage_exile(
+pub(super) fn live_damage_exile(
     world: &impl CharacteristicWorld,
     history: Option<&SharedVec<event_counter_core::PermanentDamageRecord>>,
     recipient: ObjectRef,
@@ -18,11 +18,22 @@ pub(super) fn controller_damage_exile(
     players != 0
         && world.static_source_candidates().into_iter().any(|id| {
             let source = world.object(id);
-            source.zone == Zone::Battlefield
-                && players & (1 << source.controller.index()) != 0
-                && world.recipe(id).definition.zone_replacement()
-                    == Some(ZoneReplacementRule::ExileCreatureDamagedByController)
-                && world.printed_abilities_available(id)
+            if source.zone != Zone::Battlefield {
+                return false;
+            }
+            let matches = match world.recipe(id).definition.zone_replacement() {
+                Some(ZoneReplacementRule::ExileCreatureDamagedByController) => {
+                    players & (1 << source.controller.index()) != 0
+                }
+                Some(ZoneReplacementRule::ExileCreatureDamagedBySource) => {
+                    let reference = world.reference(id);
+                    history
+                        .iter()
+                        .any(|row| row.view.recipient == recipient && row.view.source == reference)
+                }
+                _ => false,
+            };
+            matches && world.printed_abilities_available(id)
         })
 }
 

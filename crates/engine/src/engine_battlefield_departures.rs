@@ -104,6 +104,11 @@ impl DepartureRule {
             DepartureSubject::EnchantedOrEquipped { other } => {
                 before.enchanted_or_equipped && (!other || source.reference != before.reference)
             }
+            DepartureSubject::Enchanted { by_you } => event
+                .battlefield_departure_observers
+                .as_ref()
+                .and_then(|group| group.aura_counts.get(&before.reference))
+                .is_some_and(|counts| !by_you || counts[source.controller.index()] != 0),
             DepartureSubject::AttachedToSource => source.attached_to == Some(before.reference),
             DepartureSubject::SelfOnly => source.reference == before.reference,
         };
@@ -129,6 +134,7 @@ pub(super) struct DepartureObservers {
     sources: Vec<DepartureObserver>,
     mana_values: Vec<(ObjectRef, u64)>,
     equipped_creatures: Vec<(ObjectRef, Vec<ObjectRef>)>,
+    aura_counts: std::collections::BTreeMap<ObjectRef, [u32; 2]>,
 }
 
 impl DepartureObservers {
@@ -370,6 +376,27 @@ impl Game {
                         .contains(&Instruction::ReturnGraveyardCreatureBelowDepartureManaValue))
             })
         });
+        // Capture the entire attachment relation before moving any member of
+        // the batch. This includes Auras and observers leaving simultaneously.
+        let mut aura_counts = std::collections::BTreeMap::new();
+        if sources.iter().any(|observer| {
+            observer.source.trigger_templates().any(|(_, trigger)| {
+                matches!(trigger.condition.event(),
+                    TriggerCondition::BattlefieldDeparture(rule)
+                    | TriggerCondition::BattlefieldDepartureBatch(rule)
+                    if matches!(rule.subject, DepartureSubject::Enchanted { .. }))
+            })
+        }) {
+            for &id in &self.state.attachment_sources {
+                let aura = &self.state.objects[id as usize];
+                if aura.zone == Zone::Battlefield
+                    && let Some(recipient) = aura.attached_to
+                    && ability_world::CharacteristicWorld::is_aura(self, id)
+                {
+                    aura_counts.entry(recipient).or_insert([0u32; 2])[aura.controller.index()] += 1;
+                }
+            }
+        }
         let reads_equipment = sources.iter().any(|observer| {
             observer.source.trigger_templates().any(|(_, trigger)| {
                 trigger.condition.event()
@@ -406,6 +433,7 @@ impl Game {
             sources,
             mana_values,
             equipped_creatures,
+            aura_counts,
         }))
     }
 
@@ -564,7 +592,20 @@ impl Game {
         if self.capture_token_entry_departure_facts(event, program) {
             return;
         }
-        let facts = if program.contains(&Instruction::SearchCreatureBelowDepartureManaValueTapped)
+        let facts = if program.iter().any(|op| {
+            matches!(
+                op,
+                Instruction::DrawScaled(_, AmountValue::DeathEventControlledAuras)
+            )
+        }) {
+            let counts = event
+                .battlefield_departure_observers
+                .as_ref()
+                .and_then(|group| group.aura_counts.get(&event.before.reference))
+                .copied()
+                .unwrap_or_default();
+            EventObjectFacts::DepartureAuras(counts)
+        } else if program.contains(&Instruction::SearchCreatureBelowDepartureManaValueTapped)
             || program.contains(&Instruction::ReturnGraveyardCreatureBelowDepartureManaValue)
         {
             EventObjectFacts::DepartureManaValue(event.granted_departure_mana_value)
@@ -621,6 +662,9 @@ impl Game {
                     AmountValue::DeathEventToughness | AmountValue::DeathEventPower
                 ) | Instruction::MayPayControllerLifeScaled {
                     amount: AmountValue::DeathEventPower,
+                    ..
+                } | Instruction::IfAmountAtLeast {
+                    value: AmountValue::DeathEventPower | AmountValue::DeathEventToughness,
                     ..
                 } | Instruction::DrawScaled(_, AmountValue::DeathEventPower)
                     | Instruction::DamageScaled(AmountValue::DeathEventPower)

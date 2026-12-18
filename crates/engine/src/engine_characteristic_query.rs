@@ -1715,6 +1715,18 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     .contains(&timestamp)
             })
     }
+    pub(super) fn granted_target_tax(&self, id: CardId) -> u64 {
+        self.evaluation.as_ref().map_or(0, |evaluation| {
+            evaluation.result.objects[id as usize]
+                .grants
+                .iter()
+                .filter_map(|grant| match grant.kind {
+                    ability_order::GrantedAbilityKind::TargetTax(amount) => Some(u64::from(amount)),
+                    _ => None,
+                })
+                .fold(0, u64::saturating_add)
+        })
+    }
     pub(super) fn equipped_death_multiplier_available(
         &self,
         bearer: CardId,
@@ -1800,6 +1812,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                         ability_order::GrantedAbilityKind::PlaneswalkerAttackLimit => {
                             Some(ability_evaluation::GrantedStaticRule::PlaneswalkerAttackLimit)
                         }
+                        ability_order::GrantedAbilityKind::TargetTax(amount) => {
+                            Some(ability_evaluation::GrantedStaticRule::TargetTax(amount))
+                        }
                         ability_order::GrantedAbilityKind::LookAtLibraryTop => {
                             Some(ability_evaluation::GrantedStaticRule::LookAtLibraryTop)
                         }
@@ -1841,7 +1856,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             self.attachment_status(self.reference(id));
         let counters = self.counter_amounts(id);
         ObjectView {
-            odd_mana_value: self.odd_source_mana_value(id),
+            source_mana_value: self.source_mana_value(id),
             additional_triggers: trigger_multiplicity::additional_triggers_with_power(
                 self,
                 id,
@@ -1885,8 +1900,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             tapped: obj.tapped,
             summoning_sick: obj.summoning_sick,
             entered_from_cast_spell: obj.entered_from_cast_spell,
-            cast_for_warp: obj.cast_for_warp,
-            cast_for_impending: obj.cast_for_impending,
+            escaped: obj.cast_marker == Some(CastMarker::Escape),
+            cast_for_warp: obj.cast_marker == Some(CastMarker::Warp),
+            cast_for_impending: obj.cast_marker == Some(CastMarker::Impending),
             exile_on_exit: self
                 .world
                 .game()
@@ -1999,6 +2015,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn object(&self, id: CardId) -> &Object {
         self.world.object(id)
+    }
+    fn prospective_entrant(&self) -> Option<CardId> {
+        self.world.prospective_entrant()
     }
     fn ability_origin(&self, id: CardId) -> Option<u64> {
         self.world.ability_origin(id)

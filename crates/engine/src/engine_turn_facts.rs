@@ -145,6 +145,8 @@ pub(super) struct TurnEventHistory {
     pub(super) damage_to_players: Vec<PlayerDamageHistoryView>,
     pub(super) noncombat_damage_received: [u128; 2],
     activated_permanents: Vec<ObjectRef>,
+    /// Public names of completed casts, including spells that already left the stack.
+    pub(super) cast_names: Vec<(Player, &'static str)>,
     declared_blockers: Vec<ObjectRef>,
     plus_one_counter_recipients: [bool; 2],
     plus_one_counters_put_on_controlled_creatures: [u128; 2],
@@ -188,6 +190,7 @@ impl TurnEventHistory {
                 .sum::<usize>()
             + std::mem::size_of_val(self.damage_to_players.as_slice())
             + std::mem::size_of_val(self.activated_permanents.as_slice())
+            + std::mem::size_of_val(self.cast_names.as_slice())
             + std::mem::size_of_val(self.declared_blockers.as_slice())
     }
 }

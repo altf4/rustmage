@@ -200,6 +200,27 @@ impl Game {
             )
     }
 
+    pub(super) fn protection_depends_on_x(&self, card: Card) -> bool {
+        self.parity_depends_on_x(card)
+            || (card.x_symbols() != 0 && self.value_protection_exceptions().next().is_some())
+    }
+
+    fn value_protection_exceptions(&self) -> impl Iterator<Item = u64> + '_ {
+        self.state
+            .entry_values
+            .iter()
+            .flat_map(|rows| rows.iter())
+            .filter_map(|row| {
+                if matches!(row.value, EntryChoiceValue::Number(_))
+                    && self.on_battlefield(row.object.card)
+                {
+                    ability_world::CharacteristicWorld::protection_exception(self, row.object.card)
+                } else {
+                    None
+                }
+            })
+    }
+
     pub(super) fn scalar_x_intervals_with_announcement(
         &self,
         actor: Player,
@@ -239,7 +260,7 @@ impl Game {
             && let Effect::Modal(modes) = card.effect()
             && modes
                 .iter()
-                .any(|mode| mode.targets.chosen_x_mana_ceiling().is_some())
+                .any(|mode| mode.targets.chosen_x_target_ceiling().is_some())
         {
             modes
                 .iter()
@@ -354,16 +375,30 @@ impl Game {
         // Parity can alternate at every X. Search each progression separately
         // without enumerating X, and only when a parity choice is present.
         let parity = self.parity_depends_on_x(card);
+        // Exact-value protection may admit just one X, even when the
+        // adjacent lower and higher costs have no legal target.
+        let mut check_protection = parity;
+        if symbols != 0 {
+            for value in self.value_protection_exceptions() {
+                check_protection = true;
+                if let Some(delta) = value.checked_sub(card.fixed_mana_value())
+                    && delta.is_multiple_of(symbols)
+                {
+                    let x = delta / symbols;
+                    cuts.extend([x, x.saturating_add(1)]);
+                }
+            }
+        }
         let modes = match card.effect() {
             Effect::Modal(modes) if current.is_none_or(|a| a.item.mode.is_none()) => Some(modes),
             _ => None,
         };
-        if parity
-            && (plan.has_chosen_x_mana_value()
+        if check_protection
+            && (plan.has_chosen_x_target_value()
                 || modes.is_some_and(|modes| {
                     modes
                         .iter()
-                        .any(|mode| mode.targets.has_chosen_x_mana_value())
+                        .any(|mode| mode.targets.has_chosen_x_target_value())
                 }))
         {
             // Only battlefield sources can add parity-dependent eligibility
@@ -380,7 +415,7 @@ impl Game {
         cuts.sort_unstable();
         cuts.dedup();
         let fundable = |x| {
-            if parity {
+            if check_protection {
                 if let Some(modes) = modes {
                     if !modes.iter().enumerate().any(|(index, mode)| {
                         self.spell_mode_eligible(actor, source, card, index)
@@ -397,7 +432,7 @@ impl Game {
                 let mut candidate = a.clone();
                 candidate.item.x = Some(x);
                 candidate.plan = self.chosen_x_target_plan(&candidate, x);
-                if parity
+                if check_protection
                     && modes.is_none()
                     && !self.item_targets_available(&candidate.item, candidate.plan)
                 {
@@ -519,7 +554,7 @@ impl Game {
         let definition = source.card.activation(ability);
         let minimum = definition.minimum_x();
         let counted_objects = definition.counted_object_x_cost();
-        let ceiling = definition.targets.chosen_x_mana_ceiling();
+        let ceiling = definition.targets.chosen_x_target_ceiling();
         let fundable = |value: u32| {
             let mut probe = a.clone();
             probe.item.x = Some(value);
@@ -547,11 +582,10 @@ impl Game {
         let mut boundaries = vec![u64::from(minimum), end];
         if let Some((spec, base)) = ceiling {
             // A newly legal target can change the achievable price, so funding is
-            // monotone only between mana values at which the target set changes.
-            let strict = u64::from(matches!(spec.rule, TargetRule::ManaValueLessThanX { .. }));
+            // monotone only between values at which the target set changes.
             self.visit_item_targets(&a.item, *base, |target| {
                 if let Target::Card(card) = target {
-                    let bound = self.object_mana_value(card).saturating_add(strict);
+                    let bound = Self::target_x_bound(self, spec.rule, card);
                     if u64::from(minimum) < bound && bound < end {
                         boundaries.push(bound);
                     }
@@ -1220,6 +1254,14 @@ impl Game {
                     .and_then(|event| event.facts.departure_creature())
                     .filter(|dead| dead.creature && dead.power > source)
                     .map_or(0, |dead| dead.power.abs_diff(source))
+            }
+            AmountValue::DeathEventControlledAuras => {
+                match item.event_object.as_ref().map(|event| &event.facts) {
+                    Some(EventObjectFacts::DepartureAuras(counts)) => {
+                        u128::from(counts[item.controller.index()])
+                    }
+                    _ => 0,
+                }
             }
             AmountValue::DeathEventPower => item
                 .event_object

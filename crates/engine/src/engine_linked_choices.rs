@@ -46,6 +46,7 @@ pub(super) struct Piles {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum PilePartition {
     Hidden,
+    HiddenByOpponent,
     Revealed,
     RevealedByOpponent,
     Battlefield { target: Player },
@@ -59,7 +60,10 @@ enum PileStep {
 }
 impl Piles {
     fn splitter(&self) -> Player {
-        if self.partition == PilePartition::RevealedByOpponent {
+        if matches!(
+            self.partition,
+            PilePartition::HiddenByOpponent | PilePartition::RevealedByOpponent
+        ) {
             self.controller.other()
         } else {
             self.controller
@@ -75,7 +79,10 @@ impl Piles {
     }
 
     fn both_revealed(&self) -> bool {
-        self.partition != PilePartition::Hidden
+        !matches!(
+            self.partition,
+            PilePartition::Hidden | PilePartition::HiddenByOpponent
+        )
     }
 
     fn labels(&self) -> [LibraryPile; 2] {
@@ -161,6 +168,16 @@ pub(super) struct NullCastLink {
     pub exiled: ObjectRef,
     pub ability_origin: Option<u64>,
 }
+/// Public, noncopiable choices of one linked ability pair. Keep departed sources
+/// through this turn so an already stacked chapter can still use the choice.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct LinkedCardName {
+    pub source: ObjectRef,
+    pub definition: Card,
+    pub ability_origin: Option<u64>,
+    pub name: crate::CardName,
+}
 /// The player whose ability exiled this exact collection card.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -190,6 +207,7 @@ pub(super) struct ChoiceState {
     // Some(None) means tracking this instruction but no successful own sacrifice.
     sacrifice: Option<Option<ObjectRef>>,
     pub links: Vec<LinkedExileView>,
+    pub card_names: Vec<LinkedCardName>,
     pub entry_emblems: Vec<EntryEmblemLink>,
     /// Cost exiles use the same public link view and a separate ability identity.
     pub evidence_links: Vec<evidence::LinkedEvidenceExile>,
@@ -239,6 +257,7 @@ impl ChoiceState {
             + self.hidden.len() * std::mem::size_of::<(ObjectRef, HiddenExile)>()
             + (self.links.len() + self.craft_links.len()) * std::mem::size_of::<LinkedExileView>()
             + std::mem::size_of_val(self.entry_emblems.as_slice())
+            + std::mem::size_of_val(self.card_names.as_slice())
             + self.evidence_links.len() * std::mem::size_of::<evidence::LinkedEvidenceExile>()
             + self.free_cast_uses.len() * std::mem::size_of::<LinkedFreeCastUseView>()
             + self.free_cast_approvals.len() * std::mem::size_of::<LinkedFreeCastApprovalView>()
@@ -303,10 +322,15 @@ impl Game {
         partition: PilePartition,
     ) -> bool {
         let cards = exile::top_library_cards(self, player, maximum);
+        if cards.is_empty()
+            && matches!(
+                partition,
+                PilePartition::HiddenByOpponent | PilePartition::RevealedByOpponent
+            )
+        {
+            return false;
+        }
         if partition == PilePartition::RevealedByOpponent {
-            if cards.is_empty() {
-                return false;
-            }
             for &id in &cards {
                 self.record_zone_reveal(
                     self.state.objects[id as usize].card,
@@ -453,7 +477,10 @@ impl Game {
         {
             self.forget_library_top(piles.controller);
         }
-        let both_revealed = piles.both_revealed();
+        // In a two-player game the opponent who privately made both piles
+        // already knows the cards now entering the controller's hand.
+        let both_known =
+            piles.both_revealed() || piles.partition == PilePartition::HiddenByOpponent;
         let moves = piles
             .separated
             .into_iter()
@@ -466,7 +493,7 @@ impl Game {
                     Zone::Graveyard
                 };
                 let mut movement = self.entry_move(object.card, destination, false);
-                movement.reveal_hand = both_revealed
+                movement.reveal_hand = both_known
                     || (side == LibraryPile::FaceUp.index() && destination == Zone::Hand);
                 movement
             })
@@ -484,7 +511,7 @@ impl Game {
             return None;
         }
         let both_revealed = p.both_revealed();
-        let sees_all = both_revealed || self.shares_information(viewer, p.controller);
+        let sees_all = both_revealed || self.shares_information(viewer, p.splitter());
         // A split with a hidden pile is private until both piles have been made.
         if !sees_all && p.step == PileStep::Partition {
             return None;
@@ -982,6 +1009,36 @@ impl Game {
             .collect();
         self.stage_simultaneous_copy_creation(&players, recipe);
     }
+    pub(super) fn link_chosen_card_name(&mut self, item: &SpellView, name: crate::CardName) {
+        let row = LinkedCardName {
+            source: item.source.expect("name choice source").object,
+            definition: item.trigger_definition(),
+            ability_origin: item.source_ability_origin,
+            name,
+        };
+        let names = &mut self.state.linked_choices.get_or_insert_default().card_names;
+        if !names.contains(&row) {
+            names.push(row);
+        }
+    }
+
+    pub(super) fn linked_card_names(&self, item: &SpellView) -> Vec<crate::CardName> {
+        let Some(source) = item.source else {
+            return Vec::new();
+        };
+        self.state
+            .linked_choices
+            .iter()
+            .flat_map(|state| state.card_names.iter())
+            .filter(|link| {
+                link.source == source.object
+                    && link.definition == item.trigger_definition()
+                    && link.ability_origin == item.source_ability_origin
+            })
+            .map(|link| link.name)
+            .collect()
+    }
+
     pub(super) fn remember_linked_exile(&mut self, selected: &[CardId]) {
         let Some(item) = self.state.resolving.as_ref().map(|r| &r.item) else {
             return;
@@ -1038,6 +1095,7 @@ impl Game {
         item: &SpellView,
         destination: Zone,
         remember_count: bool,
+        controller: Option<Player>,
     ) {
         // A new copy effect acquires a new pair of linked abilities. The queued
         // packet retains its own acquisition identity after source departure.
@@ -1053,7 +1111,7 @@ impl Game {
                     return None;
                 }
                 let mut movement = self.entry_move(object.card, destination, false);
-                movement.controller = card.owner;
+                movement.controller = controller.unwrap_or(card.owner);
                 Some(movement)
             })
             .collect();

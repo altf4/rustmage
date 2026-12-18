@@ -1,0 +1,55 @@
+{
+  "name": "Flicker of Fate",
+  "catalogue_id": 10105,
+  "oracle_id": "d5b9d250-92f5-40d8-b962-4ae4adb466c8",
+  "facts_sha256": "64aad710758ad4adc356c319c3802109eb1797526c5b6d3af865beb6b371ae83",
+  "physical_metadata_sha256": "5b3b618a5d8a2c2f6dff0a62876bf0c3fef7fcf622b39088c018373e5df45151",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FlickerOfFate.java",
+  "java_sha256": "f965fb6b08b241a5036313ab3d961497cb29b6bd4cb0e020eba778225f4f876f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileThenReturnTargetEffect.java",
+      "sha256": "4217e01de7184be471a8a30f82298a81946260b08b239d049ab3b6700d034418"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/a_grave.rs",
+  "scryfall_reference": {
+    "scryfall_id": "59e19bac-176c-4e37-bfc8-27c00de7c37f",
+    "set": "thb",
+    "collector_number": "16",
+    "uri": "https://scryfall.com/card/thb/16/flicker-of-fate?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/59e19bac-176c-4e37-bfc8-27c00de7c37f",
+    "type_line": "Instant",
+    "oracle_text_sha256": "ef100c874b5e4b09508164acca0a3c9fcc88757eb3d2ea23e02c4a212bcdb696",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

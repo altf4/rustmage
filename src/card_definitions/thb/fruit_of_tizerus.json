@@ -1,0 +1,55 @@
+{
+  "name": "Fruit of Tizerus",
+  "catalogue_id": 10185,
+  "oracle_id": "8d6ad0a0-3b71-4fab-8874-470285c39299",
+  "facts_sha256": "bd549df0324a4ce1bc20d2f0cbfb230fb1f699bdb750c08b8959d954414c9f52",
+  "physical_metadata_sha256": "af5ba7676e8fe59546d9a65199813843004d7ccbcca7e012766a7dd5fcd243d3",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FruitOfTizerus.java",
+  "java_sha256": "84b83a8e28eb6cab4e98be26806cd9c0cc96401898c482448287e355090cf8b4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetEffect.java",
+      "sha256": "cb540577a835c69b5b4bd5182c58715215e03ee165d349a7d19d388c03224e37"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EscapeAbility.java",
+      "sha256": "df9759bbf3be50ac87452e89939cb178374db31e6dfc534d08166604bde2f878"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPlayer.java",
+      "sha256": "36179d4a02c9e6216c0844db52d312bde0be07181238041064691b98d92a6eba"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/b_breach.rs",
+  "scryfall_reference": {
+    "scryfall_id": "66e577a0-e5d7-4e6a-919c-d85c2ae819ce",
+    "set": "thb",
+    "collector_number": "96",
+    "uri": "https://scryfall.com/card/thb/96/fruit-of-tizerus?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/66e577a0-e5d7-4e6a-919c-d85c2ae819ce",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "df01dbeca9e21a1e69ae97b74c631464884b8e0a52148875b49ca167eae426b9",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

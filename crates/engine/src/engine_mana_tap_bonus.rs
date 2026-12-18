@@ -153,7 +153,13 @@ impl ManaTapBonus {
                 };
                 let (production, amount, colorless) = match *fragment {
                     StaticAbilityFragment::ControlledBasicLandManaMultiplier(factor)
-                        if provider.controller == actor && land_kind == Some(LandAtTap::Basic) =>
+                    | StaticAbilityFragment::ControlledTapManaMultiplier(factor)
+                        if provider.controller == actor
+                            && (land_kind == Some(LandAtTap::Basic)
+                                || matches!(
+                                    fragment,
+                                    StaticAbilityFragment::ControlledTapManaMultiplier(_)
+                                )) =>
                     {
                         if available() {
                             // Each replacement applies once. A saturated factor is

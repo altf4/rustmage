@@ -218,6 +218,13 @@ impl Game {
         let kinds = self.spell_face_kinds_for(actor, object, definition);
         let graveyard_or_exile = matches!(self.spell_origin(card), Zone::Graveyard | Zone::Exile);
         let mut total = self.turn_spell_generic_cost_increase(actor);
+        if kinds & 1 == 0
+            && let Some(roles) = &self.state.roles
+        {
+            total = total.saturating_add(
+                roles.opposing_noncreature_tax_until_next_turn[actor.other().index()],
+            );
+        }
         if self.state.active != actor {
             total = total.saturating_add(u64::from(definition.off_turn_spell_surcharge()));
         }
@@ -482,6 +489,17 @@ impl Game {
             if a.item.cast.is_some_and(|cast| cast.method.is_mayhem()) {
                 return a.mayhem_cost_options().next().expect("Mayhem cost");
             }
+            if a.item
+                .cast
+                .is_some_and(|cast| matches!(cast.method, CastMethod::GrantedEscape(_)))
+            {
+                // An unrelated alternative may be stored alongside the printed cost.
+                // Only printed equivalents survive a grant, and a single equivalent
+                // needs no explicit mana-choice action.
+                return a
+                    .cast_base_cost_for_index(0)
+                    .expect("printed escape mana cost");
+            }
             if a.item.cast.is_some_and(|c| {
                 matches!(
                     c.method,
@@ -530,6 +548,7 @@ impl Game {
                     CastMethod::Airbend
                         | CastMethod::Blitz
                         | CastMethod::Cleave
+                        | CastMethod::Escape
                         | CastMethod::Mutate
                         | CastMethod::Foretell
                         | CastMethod::Disturb

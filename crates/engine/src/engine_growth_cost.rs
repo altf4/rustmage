@@ -470,13 +470,15 @@ impl Game {
             .enumerate()
             .filter(|(index, _)| giver.card.grants_activation(*index as u16))
             .map(|(index, _)| (giver.card, index as u16, None));
-        let acquired = returned_land_auras::row(self, card).map(|row| {
-            (
-                row.definition,
-                row.spec.activation,
-                Some(row.effect_timestamp(self)),
-            )
-        });
+        let acquired = returned_auras::row(self, card)
+            .filter(|row| matches!(row.spec, returned_auras::Spec::Land(_)))
+            .map(|row| {
+                (
+                    row.definition,
+                    row.spec.activation(),
+                    Some(row.effect_timestamp(self)),
+                )
+            });
         for (definition, slot, acquired_at) in granted.chain(acquired) {
             let index = usize::from(slot);
             let ability = definition.activation(slot);
@@ -540,11 +542,11 @@ impl Game {
         false
     }
     pub(super) fn announce_returned_aura_ability(&mut self, grantor: ObjectRef) {
-        let row = returned_land_auras::row(self, grantor.card).expect("active returned Aura");
+        let row = returned_auras::row(self, grantor.card).expect("active returned Aura");
         self.announce_attached_template(
             grantor,
             row.definition,
-            row.spec.activation,
+            row.spec.activation(),
             Some(row.effect_timestamp(self)),
         );
     }

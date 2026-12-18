@@ -1,0 +1,70 @@
+{
+  "name": "Dreamstalker Manticore",
+  "catalogue_id": 10220,
+  "oracle_id": "1ecb3349-ccb8-4b54-bd81-8d649d6f96f0",
+  "facts_sha256": "9cf3f81b7d93a858cdf91c79e3c51d0481a1d1d93ecae32b5c5e4addf520d8ab",
+  "physical_metadata_sha256": "9459f94a36653c128b1dc240bff3d0ada05ed08b7c5603d658434240d08c0188",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DreamstalkerManticore.java",
+  "java_sha256": "d7336f3c7f91ff4c29f31589d15d08cea05bf4b57662ea430ebe6a476e4d3f6d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/FirstSpellOpponentsTurnTriggeredAbility.java",
+      "sha256": "820ec04ac42bc163b0d4d1d246ee83c23b6a838e65b79e020d7e09456bce5577"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/b_triggers.rs",
+  "scryfall_reference": {
+    "scryfall_id": "ee10eaa0-dbe0-45ee-9a7d-395ec5d27e08",
+    "set": "thb",
+    "collector_number": "131",
+    "uri": "https://scryfall.com/card/thb/131/dreamstalker-manticore?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ee10eaa0-dbe0-45ee-9a7d-395ec5d27e08",
+    "type_line": "Enchantment Creature — Manticore",
+    "oracle_text_sha256": "50df4177c4913b41499f8f7378b4045dd6c236487c23d5bfdbe6b22b46946176",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

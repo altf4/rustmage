@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "catalogue_version": "cc8cdaf34e13a88d896f2a7bfed1ddb7d7cc748080f602295ee5bc4ca879cb73",
+  "catalogue_version": "2a3e1cf3d56f9a2900de6e9e3866a11bbe82de3596dbab9db9ec590893cab7de",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9134,
-  "token_definitions": 354,
+  "implemented_total": 9387,
+  "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
   "omen_definitions": 13,
@@ -73254,6 +73254,2030 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/iko/zilortha_strength_incarnate.rs",
       "set": "iko"
+    },
+    {
+      "name": "Alseid of Life's Bounty",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/alseid_of_life_s_bounty.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Archon of Falling Stars",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/archon_of_falling_stars.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Archon of Sun's Grace",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/archon_of_sun_s_grace.rs",
+      "set": "thb"
+    },
+    {
+      "name": "The Birth of Meletis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/the_birth_of_meletis.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Captivating Unicorn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/captivating_unicorn.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Commanding Presence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/commanding_presence.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Dawn Evangel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/dawn_evangel.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Daxos, Blessed by the Sun",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/daxos_blessed_by_the_sun.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Daybreak Chimera",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/daybreak_chimera.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Dreadful Apathy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/dreadful_apathy.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Eidolon of Obstruction",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/eidolon_of_obstruction.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Elspeth Conquers Death",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/elspeth_conquers_death.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Elspeth, Sun's Nemesis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/elspeth_sun_s_nemesis.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Favored of Iroas",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/favored_of_iroas.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Flicker of Fate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/flicker_of_fate.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Glory Bearers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/glory_bearers.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Heliod, Sun-Crowned",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/heliod_sun_crowned.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Heliod's Intervention",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/heliod_s_intervention.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Heliod's Pilgrim",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/heliod_s_pilgrim.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Heliod's Punishment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/heliod_s_punishment.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Hero of the Pride",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/hero_of_the_pride.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Hero of the Winds",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/hero_of_the_winds.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Idyllic Tutor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/idyllic_tutor.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Indomitable Will",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/indomitable_will.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Karametra's Blessing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/karametra_s_blessing.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Lagonna-Band Storyteller",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/lagonna_band_storyteller.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Leonin of the Lost Pride",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/leonin_of_the_lost_pride.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nyxborn Courser",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nyxborn_courser.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Omen of the Sun",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/omen_of_the_sun.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Phalanx Tactics",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/phalanx_tactics.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Pious Wayfarer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/pious_wayfarer.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Reverent Hoplite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/reverent_hoplite.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Revoke Existence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/revoke_existence.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Rumbling Sentry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/rumbling_sentry.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Sentinel's Eyes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/sentinel_s_eyes.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Shatter the Sky",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/shatter_the_sky.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Sunmane Pegasus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/sunmane_pegasus.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Taranika, Akroan Veteran",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/taranika_akroan_veteran.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Transcendent Envoy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/transcendent_envoy.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Triumphant Surge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/triumphant_surge.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Alirios, Enraptured",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/alirios_enraptured.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Ashiok's Erasure",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/ashiok_s_erasure.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Brine Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/brine_giant.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Callaphe, Beloved of the Sea",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/callaphe_beloved_of_the_sea.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Chain to Memory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/chain_to_memory.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Deny the Divine",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/deny_the_divine.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Eidolon of Philosophy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/eidolon_of_philosophy.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Elite Instructor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/elite_instructor.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Glimpse of Freedom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/glimpse_of_freedom.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Ichthyomorphosis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/ichthyomorphosis.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Kiora Bests the Sea God",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/kiora_bests_the_sea_god.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Medomai's Prophecy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/medomai_s_prophecy.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Memory Drain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/memory_drain.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nadir Kraken",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nadir_kraken.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Naiad of Hidden Coves",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/naiad_of_hidden_coves.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nyxborn Seaguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nyxborn_seaguard.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Omen of the Sea",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/omen_of_the_sea.rs",
+      "set": "thb"
+    },
+    {
+      "name": "One with the Stars",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/one_with_the_stars.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Protean Thaumaturge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/protean_thaumaturge.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Riptide Turtle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/riptide_turtle.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Sage of Mysteries",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/sage_of_mysteries.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Sea God's Scorn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/sea_god_s_scorn.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Shimmerwing Chimera",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/shimmerwing_chimera.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Shoal Kraken",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/shoal_kraken.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Sleep of the Dead",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/sleep_of_the_dead.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Starlit Mantle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/starlit_mantle.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Stern Dismissal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/stern_dismissal.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Stinging Lionfish",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/stinging_lionfish.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Sweet Oblivion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/sweet_oblivion.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Thassa, Deep-Dwelling",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/thassa_deep_dwelling.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Thassa's Intervention",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/thassa_s_intervention.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Thassa's Oracle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/thassa_s_oracle.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Thirst for Meaning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/thirst_for_meaning.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Threnody Singer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/threnody_singer.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Thryx, the Sudden Storm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/thryx_the_sudden_storm.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Towering-Wave Mystic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/towering_wave_mystic.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Triton Waverider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/triton_waverider.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Vexing Gull",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/vexing_gull.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Wavebreak Hippocamp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/wavebreak_hippocamp.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Whirlwind Denial",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/whirlwind_denial.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Witness of Tomorrows",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/witness_of_tomorrows.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Agonizing Remorse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/agonizing_remorse.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Aphemia, the Cacophony",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/aphemia_the_cacophony.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Aspect of Lamprey",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/aspect_of_lamprey.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Blight-Breath Catoblepas",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/blight_breath_catoblepas.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Cling to Dust",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/cling_to_dust.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Discordant Piper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/discordant_piper.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Drag to the Underworld",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/drag_to_the_underworld.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Eat to Extinction",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/eat_to_extinction.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Elspeth's Nightmare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/elspeth_s_nightmare.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Enemy of Enlightenment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/enemy_of_enlightenment.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Erebos, Bleak-Hearted",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/erebos_bleak_hearted.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Erebos's Intervention",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/erebos_s_intervention.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Final Death",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/final_death.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Fruit of Tizerus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/fruit_of_tizerus.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Funeral Rites",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/funeral_rites.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Gravebreaker Lamia",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/gravebreaker_lamia.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Gray Merchant of Asphodel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/gray_merchant_of_asphodel.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Grim Physician",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/grim_physician.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Hateful Eidolon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/hateful_eidolon.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Inevitable End",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/inevitable_end.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Lampad of Death's Vigil",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/lampad_of_death_s_vigil.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Minion's Return",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/minion_s_return.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Mire Triton",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/mire_triton.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Mire's Grasp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/mire_s_grasp.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Mogis's Favor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/mogis_s_favor.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nightmare Shepherd",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nightmare_shepherd.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nyxborn Marauder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nyxborn_marauder.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Omen of the Dead",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/omen_of_the_dead.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Pharika's Libation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/pharika_s_libation.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Pharika's Spawn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/pharika_s_spawn.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Rage-Scarred Berserker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/rage_scarred_berserker.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Scavenging Harpy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/scavenging_harpy.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Soulreaper of Mogis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/soulreaper_of_mogis.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Temple Thief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/temple_thief.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Treacherous Blessing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/treacherous_blessing.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Tymaret Calls the Dead",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/tymaret_calls_the_dead.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Tymaret, Chosen from Death",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/tymaret_chosen_from_death.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Underworld Charger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/underworld_charger.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Underworld Dreams",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/underworld_dreams.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Venomous Hierophant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/venomous_hierophant.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Woe Strider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/woe_strider.rs",
+      "set": "thb"
+    },
+    {
+      "name": "The Akroan War",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/the_akroan_war.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Anax, Hardened in the Forge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/anax_hardened_in_the_forge.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Arena Trickster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/arena_trickster.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Aspect of Manticore",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/aspect_of_manticore.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Blood Aspirant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/blood_aspirant.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Careless Celebrant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/careless_celebrant.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Dreamshaper Shaman",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/dreamshaper_shaman.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Dreamstalker Manticore",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/dreamstalker_manticore.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Escape Velocity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/escape_velocity.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Fateful End",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/fateful_end.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Final Flare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/final_flare.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Flummoxed Cyclops",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/flummoxed_cyclops.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Hero of the Games",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/hero_of_the_games.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Heroes of the Revel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/heroes_of_the_revel.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Impending Doom",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/impending_doom.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Incendiary Oracle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/incendiary_oracle.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Infuriate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/infuriate.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Iroas's Blessing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/iroas_s_blessing.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Irreverent Revelers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/irreverent_revelers.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nyxborn Brute",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nyxborn_brute.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Omen of the Forge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/omen_of_the_forge.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Oread of Mountain's Blaze",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/oread_of_mountain_s_blaze.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Ox of Agonas",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/ox_of_agonas.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Phoenix of Ash",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/phoenix_of_ash.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Portent of Betrayal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/portent_of_betrayal.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Purphoros, Bronze-Blooded",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/purphoros_bronze_blooded.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Purphoros's Intervention",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/purphoros_s_intervention.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Satyr's Cunning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/satyr_s_cunning.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Skophos Maze-Warden",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/skophos_maze_warden.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Skophos Warleader",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/skophos_warleader.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Stampede Rider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/stampede_rider.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Storm Herald",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/storm_herald.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Storm's Wrath",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/storm_s_wrath.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Tectonic Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/tectonic_giant.rs",
+      "set": "thb"
+    },
+    {
+      "name": "The Triumph of Anax",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/the_triumph_of_anax.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Underworld Breach",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/underworld_breach.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Underworld Fires",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/underworld_fires.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Underworld Rage-Hound",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/underworld_rage_hound.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Wrap in Flames",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/wrap_in_flames.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Arasta of the Endless Web",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/arasta_of_the_endless_web.rs",
+      "set": "thb"
+    },
+    {
+      "name": "The Binding of the Titans",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/the_binding_of_the_titans.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Chainweb Aracnir",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/chainweb_aracnir.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Destiny Spinner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/destiny_spinner.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Dryad of the Ilysian Grove",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/dryad_of_the_ilysian_grove.rs",
+      "set": "thb"
+    },
+    {
+      "name": "The First Iroan Games",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/the_first_iroan_games.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Gift of Strength",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/gift_of_strength.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Hydra's Growth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/hydra_s_growth.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Hyrax Tower Scout",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/hyrax_tower_scout.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Ilysian Caryatid",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/ilysian_caryatid.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Inspire Awe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/inspire_awe.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Klothys's Design",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/klothys_s_design.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Loathsome Chimera",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/loathsome_chimera.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Mantle of the Wolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/mantle_of_the_wolf.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Moss Viper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/moss_viper.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Mystic Repeal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/mystic_repeal.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nessian Boar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nessian_boar.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nessian Wanderer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nessian_wanderer.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nexus Wardens",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nexus_wardens.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nylea, Keen-Eyed",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nylea_keen_eyed.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nylea's Forerunner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nylea_s_forerunner.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nylea's Huntmaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nylea_s_huntmaster.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nylea's Intervention",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nylea_s_intervention.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nyx Herald",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nyx_herald.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nyxbloom Ancient",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nyxbloom_ancient.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nyxborn Colossus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nyxborn_colossus.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Omen of the Hunt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/omen_of_the_hunt.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Pheres-Band Brawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/pheres_band_brawler.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Relentless Pursuit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/relentless_pursuit.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Renata, Called to the Hunt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/renata_called_to_the_hunt.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Setessan Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/setessan_champion.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Setessan Petitioner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/setessan_petitioner.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Setessan Skirmisher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/setessan_skirmisher.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Skola Grovedancer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/skola_grovedancer.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Voracious Typhon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/voracious_typhon.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Warbriar Blessing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/warbriar_blessing.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Wolfwillow Haven",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/wolfwillow_haven.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Acolyte of Affliction",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/acolyte_of_affliction.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Allure of the Unknown",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/allure_of_the_unknown.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Ashiok, Nightmare Muse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/ashiok_nightmare_muse.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Atris, Oracle of Half-Truths",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/atris_oracle_of_half_truths.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Bronzehide Lion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/bronzehide_lion.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Calix, Destiny's Hand",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/calix_destiny_s_hand.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Dalakos, Crafter of Wonders",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/dalakos_crafter_of_wonders.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Devourer of Memory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/devourer_of_memory.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Dream Trawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/dream_trawler.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Enigmatic Incarnation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/enigmatic_incarnation.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Eutropia the Twice-Favored",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/eutropia_the_twice_favored.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Gallia of the Endless Dance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/gallia_of_the_endless_dance.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Haktos the Unscarred",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/haktos_the_unscarred.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Hero of the Nyxborn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/hero_of_the_nyxborn.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Klothys, God of Destiny",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/klothys_god_of_destiny.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Kroxa, Titan of Death's Hunger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/kroxa_titan_of_death_s_hunger.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Kunoros, Hound of Athreos",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/kunoros_hound_of_athreos.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Mischievous Chimera",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/mischievous_chimera.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Polukranos, Unchained",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/polukranos_unchained.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Rise to Glory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/rise_to_glory.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Siona, Captain of the Pyleas",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/siona_captain_of_the_pyleas.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Slaughter-Priest of Mogis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/slaughter_priest_of_mogis.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Staggering Insight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/staggering_insight.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Uro, Titan of Nature's Wrath",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/uro_titan_of_nature_s_wrath.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Warden of the Chained",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/warden_of_the_chained.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Altar of the Pantheon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/altar_of_the_pantheon.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Bronze Sword",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/bronze_sword.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Entrancing Lyre",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/entrancing_lyre.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Mirror Shield",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/mirror_shield.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Nyx Lotus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/nyx_lotus.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Shadowspear",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/shadowspear.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Thaumaturge's Familiar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/thaumaturge_s_familiar.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Thundering Chariot",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/thundering_chariot.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Traveler's Amulet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/traveler_s_amulet.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Wings of Hubris",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/wings_of_hubris.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Labyrinth of Skophos",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/labyrinth_of_skophos.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Unknown Shores",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/unknown_shores.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Athreos, Shroud-Veiled",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/athreos_shroud_veiled.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Elspeth, Undaunted Hero",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/elspeth_undaunted_hero.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Eidolon of Inspiration",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/eidolon_of_inspiration.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Elspeth's Devotee",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/elspeth_s_devotee.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Sunlit Hoplite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/sunlit_hoplite.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Ashiok, Sculptor of Fears",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/ashiok_sculptor_of_fears.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Swimmer in Nightmares",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/swimmer_in_nightmares.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Mindwrack Harpy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/mindwrack_harpy.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Ashiok's Forerunner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/ashiok_s_forerunner.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Grasping Giant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/grasping_giant.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Victory's Envoy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/victory_s_envoy.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Sphinx Mindbreaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/sphinx_mindbreaker.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Serpent of Yawning Depths",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/serpent_of_yawning_depths.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Demon of Loathing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/demon_of_loathing.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Underworld Sentinel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/underworld_sentinel.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Deathbellow War Cry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/deathbellow_war_cry.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Ironscale Hydra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/ironscale_hydra.rs",
+      "set": "thb"
+    },
+    {
+      "name": "Treeshaker Chimera",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/thb/treeshaker_chimera.rs",
+      "set": "thb"
     }
   ]
 }

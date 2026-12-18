@@ -2257,6 +2257,24 @@ impl Game {
         if !self.shares_information(viewer, a.item.controller) {
             return None;
         }
+        if let Some(amount) = a.paying_escape() {
+            let mut candidates = Vec::new();
+            self.visit_escape_exiles(&mut |action| {
+                if let Action::ChooseAdditionalCost { object } = action {
+                    candidates.push(object);
+                }
+                false
+            });
+            return Some(AdditionalCostView {
+                kind: escape::exile_cost(amount).kind,
+                selected: None,
+                candidates,
+                paid: false,
+                selected_group: a.cast_costs.as_ref().unwrap().escape_exiles.clone(),
+                creature_counter_payments: Vec::new(),
+                can_finish_group: None,
+            });
+        }
         if let Some(clause) = a.ordered_origin_object_cost() {
             let (spec, selected) = clause.origin_object_payment()?;
             let mut candidates = Vec::new();

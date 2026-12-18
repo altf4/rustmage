@@ -21,7 +21,9 @@ pub use rustmage_core::engine::FaceDownCause;
 pub use rustmage_core::engine::FaceDownExileCountersView;
 pub use rustmage_core::engine::IncarnationTriggerUse;
 pub use rustmage_core::engine::InheritedAbilityView;
+pub use rustmage_core::engine::LinkedCardName;
 pub use rustmage_core::engine::NongenericPaymentConstraint;
+pub use rustmage_core::engine::StackPaymentView;
 pub use rustmage_core::engine::combat_allocations::{
     BlockerPowerLimitView, PlayerCombatDamageView,
 };

@@ -128,6 +128,18 @@ pub(super) fn replacement_amounts<W: CharacteristicWorld + ?Sized>(
     let Some(effects) = replacements(world, player) else {
         return vec![0];
     };
+    remaining_amounts(base, effects)
+}
+
+impl LifeGainReplacementChoice {
+    pub(super) fn amounts_after(&self, index: usize) -> Vec<i128> {
+        let mut remaining = self.effects.clone();
+        let next = remaining.remove(index).replacement.apply(self.amount);
+        remaining_amounts(next, remaining)
+    }
+}
+
+fn remaining_amounts(base: i128, effects: Vec<LifeGainReplacementEffect>) -> Vec<i128> {
     let doubles = effects
         .iter()
         .filter(|effect| effect.replacement == LifeGainReplacement::Double)

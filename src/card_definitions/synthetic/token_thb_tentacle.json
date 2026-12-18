@@ -1,0 +1,46 @@
+{
+  "name": "@token/thb-tentacle",
+  "catalogue_id": 10348,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "fb58acf69e54543ec25455c4ba25a7a4a97361267b0668365bb0c5c9c6f3163e",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/TentacleToken.java",
+  "java_sha256": "e7923435939a74c636a59f7f0ba00b6de2144dc4364f080b19f615a8fecde732",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/d_factories.rs",
+  "scryfall_reference": {
+    "scryfall_id": "7b9f04f7-587e-4774-8aaa-09e8520efacb",
+    "set": "tthb",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/tthb/6/tentacle?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7b9f04f7-587e-4774-8aaa-09e8520efacb",
+    "type_line": "Token Creature — Tentacle",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "b51f50b96aad5d3e269c85f2eb0d16d9d48d9a0aa32745a1b0d27ced5fb1f168"
+  },
+  "has_rules_abilities": false
+}

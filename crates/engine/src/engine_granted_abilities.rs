@@ -229,6 +229,7 @@ impl Game {
                             | TriggerCondition::LandCardsEnterYourGraveyard
                             | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary
                             | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
+                            | TriggerCondition::CardsEnterYourGraveyardFromLibrary
                             | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                             | TriggerCondition::CardsPutIntoExile
                             | TriggerCondition::SpellCast { .. }

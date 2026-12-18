@@ -65,6 +65,11 @@ pub(super) enum ManaDamageStep {
     },
     ExcessControllers(u8),
     RemoveShield(ObjectRef),
+    RemoveCounters {
+        recipient: ObjectRef,
+        kind: CounterKind,
+        amount: u64,
+    },
     ConsumePrevention {
         id: u64,
         event: DamageEvent,
@@ -102,6 +107,8 @@ pub(super) struct ManaEvent {
     pub entries: Vec<entries::EntryBatch>,
     pub life_payments: Vec<LifePaymentReceipt>,
     pub life_gains: Vec<LifeGainReceipt>,
+    /// The actual post-production gain, before applying the recorded replacements.
+    pub gain_followup: u8,
     pub moves: Vec<FrozenZoneMove>,
     pub allocations: Vec<(CardId, u64)>,
     pub triggers: Vec<SpellView>,
@@ -562,6 +569,18 @@ impl Game {
                 }
                 self.remove_shield(r.card);
             }
+            ManaDamageStep::RemoveCounters {
+                recipient,
+                kind,
+                amount,
+            } => {
+                if !self.retained_damage_recipient_exists(*recipient)
+                    || self.counter_count(recipient.card, *kind) < *amount
+                {
+                    return false;
+                }
+                self.pay_counters(recipient.card, &Counters::of(*kind, *amount));
+            }
             ManaDamageStep::ConsumePrevention { id, event } => {
                 if !self
                     .chosen_source_shields()
@@ -840,6 +859,10 @@ impl Game {
             .is_some_and(|source| !self.remove_mana_time_counter(source))
         {
             return false;
+        }
+        if event.gain_followup != 0 {
+            // Retaining a mana ability retains its original condition and replacement order.
+            self.gain_life(event.actor, i128::from(event.gain_followup));
         }
         if let Some(steps) = &event.damage {
             for step in steps.iter() {

@@ -60,12 +60,14 @@ impl Game {
         targets_source: impl Fn(ObjectRef) -> bool,
     ) -> (i64, u64, u64) {
         use crate::cards::StaticAbilityFragment::{
-            ControlledSpellsTargetingCreatureReduction, OpponentSpellsTargetingSourceGenericCost,
-            OpposingSpellTaxPerControlledKeywordCreature, SpellCostPerTarget,
+            ControlledPermanentTargetTax, ControlledSpellsTargetingCreatureReduction,
+            OpponentSpellsTargetingSourceGenericCost, OpposingSpellTaxPerControlledKeywordCreature,
+            SpellCostPerTarget,
         };
         let mut per_target = 0i64;
         let mut creature_discount = 0u64;
         let mut source_increase = 0u64;
+        let mut counted_grants = false;
         let mut query = None;
         for &id in &self.state.static_sources {
             let object = &self.state.objects[id as usize];
@@ -87,6 +89,27 @@ impl Game {
                                 && targets_source(self.object_ref(id)) =>
                         {
                             (0, 0, u64::from(amount))
+                        }
+                        ControlledPermanentTargetTax { .. }
+                            if !counted_grants
+                                && object.controller != actor
+                                && object.zone == Zone::Battlefield =>
+                        {
+                            // The layer-six result includes every surviving grant. Visit
+                            // each exact target once, even across distinct target groups.
+                            counted_grants = true;
+                            let query = query.get_or_insert_with(|| self.characteristic_query());
+                            for (target, recipient) in self.state.objects.iter().enumerate() {
+                                let target = target as CardId;
+                                if recipient.zone == Zone::Battlefield
+                                    && recipient.controller != actor
+                                    && targets_source(self.object_ref(target))
+                                {
+                                    source_increase = source_increase
+                                        .saturating_add(query.granted_target_tax(target));
+                                }
+                            }
+                            continue;
                         }
                         OpposingSpellTaxPerControlledKeywordCreature { keyword, generic }
                             if object.controller != actor && object.zone == Zone::Battlefield =>
@@ -303,18 +326,16 @@ impl Game {
         let threshold_division = threshold_cuts.peek().is_some();
         cuts.extend(threshold_cuts);
         let card = a.item.source.expect("spell cost source").card;
+        let target_factor = program.first().and_then(Instruction::x_target_factor);
         let group = self
             .exact_x_target_group(&a.item)
             .map(|(group, _)| group)
             .or_else(|| {
                 (card.targets_up_to_x()
                     || a.item.chosen_x_division_amount().is_some()
+                    || target_factor.is_some()
                     || program.iter().any(|instruction| {
-                        matches!(
-                            instruction,
-                            Instruction::UpToTargets(AmountValue::ChosenX)
-                                | Instruction::DistributeCountersX { .. }
-                        )
+                        matches!(instruction, Instruction::DistributeCountersX { .. })
                     }))
                 .then_some(0)
             });
@@ -329,11 +350,10 @@ impl Game {
                 false
             });
         }
-        if let Some((spec, base)) = plan.chosen_x_mana_ceiling() {
-            let strict = u64::from(matches!(spec.rule, TargetRule::ManaValueLessThanX { .. }));
+        if let Some((spec, base)) = plan.chosen_x_target_ceiling() {
             self.visit_item_targets(&a.item, *base, |target| {
                 if let Target::Card(id) = target {
-                    cuts.push(self.object_mana_value(id).saturating_add(strict));
+                    cuts.push(Self::target_x_bound(self, spec.rule, id));
                 }
                 false
             });
@@ -344,7 +364,7 @@ impl Game {
         let rule = match spec.rule {
             TargetRule::Grouped { base, .. } => *base,
             _ => plan
-                .chosen_x_mana_ceiling()
+                .chosen_x_target_ceiling()
                 .map_or(spec.rule, |(_, base)| *base),
         };
         let mut count = 0u64;
@@ -354,11 +374,13 @@ impl Game {
         });
         let (per_target, creature_discount, source_increase) =
             self.target_mana_rates(a.item.controller, |_| true);
+        let factor = u64::from(target_factor.unwrap_or(1));
         let only_count = allow_count_only
+            && factor == 1
             && !threshold_division
             && matches!(plan, TargetPlan::Single(_))
             && spec.rule.group_constraint().is_none()
-            && plan.chosen_x_mana_ceiling().is_none()
+            && plan.chosen_x_target_ceiling().is_none()
             && per_target < 0
             && creature_discount == 0
             && source_increase == 0
@@ -373,7 +395,7 @@ impl Game {
         } else {
             // Independent target groups and target-specific payments can make different
             // sizes affordable. Only actual candidates can create new cardinalities.
-            cuts.extend(1..=count + 1);
+            cuts.extend(1..=count.div_ceil(factor) + 1);
         }
         only_count
     }

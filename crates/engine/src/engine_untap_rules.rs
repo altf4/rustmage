@@ -44,7 +44,11 @@ impl Game {
     }
 
     pub(super) fn prevent_next_controller_untap(&mut self, item: &SpellView, subject: Subject) {
-        for id in self.keyword_subjects(item, subject) {
+        self.prevent_next_controller_untaps(self.keyword_subjects(item, subject));
+    }
+
+    pub(super) fn prevent_next_controller_untaps(&mut self, recipients: Vec<CardId>) {
+        for id in recipients {
             if !self.on_battlefield(id) {
                 continue;
             }
@@ -93,8 +97,7 @@ impl Game {
                         row.kind,
                         SourceLinkedEffectKind::PreventActivationsUntilUntapped
                             | SourceLinkedEffectKind::PreventUntap
-                            | SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
-                    )
+                    ) || row.kind.while_source_tapped()
                 })
                 || state
                     .animations
@@ -162,7 +165,9 @@ impl Game {
                         && world.kinds(id) & state.next_untap_kind_locks[player.index()] != 0)
                 || state.source_linked_effects.iter().any(|row| {
                 row.recipient == recipient
-                    && row.kind == SourceLinkedEffectKind::PreventUntap
+                    && (row.kind == SourceLinkedEffectKind::PreventUntap
+                        || (row.kind == SourceLinkedEffectKind::PreventControllerUntapWhileSourceTapped
+                            && matches!(cause, UntapCause::ControllerStep(player) if player == world.object(id).controller)))
                     && source_linked_effects::active(world, row)
             })
         }) {
@@ -170,32 +175,35 @@ impl Game {
         }
         let query = CharacteristicQuery::in_world(world);
         let object = world.object(id);
-        for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-            if !query.continuous_group_available(recipient, index, group) {
-                continue;
+        let prohibits = |restriction: UntapRestriction, source: ObjectRef| {
+            if matches!(restriction, UntapRestriction::All) {
+                return true;
             }
-            for fragment in group.fragments {
-                if matches!(
-                    fragment,
-                    StaticAbilityFragment::SelfUntap(UntapRestriction::All)
-                ) || matches!(
-                    fragment,
-                    StaticAbilityFragment::SelfUntap(UntapRestriction::ControllerStep)
-                ) && matches!(cause, UntapCause::ControllerStep(player) if player == object.controller)
-                {
-                    return false;
-                }
-                if let StaticAbilityFragment::SelfUntap(UntapRestriction::ControllerStepUnless(
+            if !matches!(cause, UntapCause::ControllerStep(player) if player == object.controller) {
+                return false;
+            }
+            let active = |value| {
+                world.game().stat_value_in_world(
+                    world,
                     value,
-                )) = *fragment
-                    && matches!(cause, UntapCause::ControllerStep(player) if player == object.controller)
-                    && world
-                        .game()
-                        .stat_value_in_world(world, value, recipient, object.controller)
-                        == 0
-                {
-                    return false;
-                }
+                    source,
+                    world.object(source.card).controller,
+                ) != 0
+            };
+            match restriction {
+                UntapRestriction::ControllerStepUnless(value) => !active(value),
+                UntapRestriction::ControllerStepIf(value) => active(value),
+                UntapRestriction::ControllerStep | UntapRestriction::All => true,
+            }
+        };
+        for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+            if query.continuous_group_available(recipient, index, group)
+                && group.fragments.iter().any(|fragment| {
+                    matches!(*fragment,
+                    StaticAbilityFragment::SelfUntap(rule) if prohibits(rule,recipient))
+                })
+            {
+                return false;
             }
         }
         for &source in world.attachment_sources() {
@@ -204,35 +212,11 @@ impl Game {
                 continue;
             }
             for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-                if !query.continuous_group_available(world.reference(source), index, group) {
-                    continue;
-                }
-                for fragment in group.fragments {
-                    match fragment {
-                        StaticAbilityFragment::AttachedUntap(UntapRestriction::All) => {
-                            return false;
-                        }
-                        StaticAbilityFragment::AttachedUntap(UntapRestriction::ControllerStep)
-                            if matches!(cause, UntapCause::ControllerStep(player)
-                                if player == world.object(id).controller) =>
-                        {
-                            return false;
-                        }
-                        StaticAbilityFragment::AttachedUntap(
-                            UntapRestriction::ControllerStepUnless(value),
-                        ) if matches!(cause, UntapCause::ControllerStep(player)
-                                if player == world.object(id).controller)
-                            && world.game().stat_value_in_world(
-                                world,
-                                *value,
-                                world.reference(source),
-                                object.controller,
-                            ) == 0 =>
-                        {
-                            return false;
-                        }
-                        _ => (),
-                    }
+                if query.continuous_group_available(world.reference(source), index, group)
+                    && group.fragments.iter().any(|fragment| matches!(*fragment,
+                        StaticAbilityFragment::AttachedUntap(rule) if prohibits(rule,world.reference(source))))
+                {
+                    return false;
                 }
             }
         }

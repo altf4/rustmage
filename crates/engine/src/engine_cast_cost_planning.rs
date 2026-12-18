@@ -3,6 +3,12 @@ use super::*;
 use crate::cards::ZoneReplacementRule;
 use ability_world::CharacteristicWorld;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    /// Count complete graveyard groups projected while looking for a later cost.
+    pub static TEST_GRAVEYARD_GROUP_PROJECTIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 /// One exact bearer/kind can pay a range of quantities. The selected prefix
 /// is immutable; only the additional quantity varies between distributions.
 #[derive(Clone, Copy)]
@@ -63,6 +69,7 @@ pub(super) struct CostContext {
     forage: Option<ForageRoute>,
     origin_forage: Option<forage::ForageSelection>,
     paid_evidence: Vec<ObjectRef>,
+    escape_exiles: Vec<ObjectRef>,
     selected: Vec<ObjectRef>,
     exact: bool,
     counters: Vec<(ObjectRef, CounterKind)>,
@@ -97,6 +104,14 @@ impl CostContext {
             .any(|row| !row.paid && matches!(row.clause, CastCostClause::WebSlingingReturn(_)))
     }
 
+    fn unpaid(&self) -> Vec<usize> {
+        self.clauses
+            .iter()
+            .enumerate()
+            .filter(|(_, r)| !r.paid)
+            .map(|(i, _)| i)
+            .collect()
+    }
     fn from_announcement(a: &Announcement) -> Option<Box<Self>> {
         let c = a.cast_costs.as_ref()?;
         let mut selected = Vec::new();
@@ -182,6 +197,7 @@ impl CostContext {
             forage: a.forage.as_ref().and_then(|v| v.route),
             origin_forage: c.origin_forage.as_deref().cloned(),
             paid_evidence: c.paid_evidence.clone(),
+            escape_exiles: c.escape_exiles.clone(),
             selected,
             exact,
             // The announcement retains the printed payment as an observation receipt.
@@ -241,6 +257,7 @@ impl FundingState<'_> {
                     .filter(|row| !row.paid)
                     .all(|row| match row.clause {
                         CastCostClause::Mana
+                        | CastCostClause::Escape(_)
                         | CastCostClause::Behold(_)
                         | CastCostClause::RevealHandSubtype(_)
                         | CastCostClause::CraftSource
@@ -313,6 +330,82 @@ impl FundingState<'_> {
                 })
         })
     }
+    /// If only mana and escape are unpaid, pure tap abilities cannot add
+    /// another card to exile. Count every other card, including selections
+    /// still in the graveyard, before exploring subsets of lands to tap.
+    pub(super) fn fixed_escape_card_deficit(&self) -> bool {
+        let Some(c) = &self.cast_costs else {
+            return false;
+        };
+        let mut required = 0;
+        for row in c.clauses.iter().filter(|row| !row.paid) {
+            match row.clause {
+                CastCostClause::Escape(n) => required = required.max(n),
+                CastCostClause::Mana => (),
+                // A discard or sacrifice can provide the final card.
+                _ => return false,
+            }
+        }
+        if required == 0 || self.actor != c.actor || !self.payment_departures.is_empty() {
+            return false;
+        }
+        let other_cards = self.resources.iter().filter(|r| {
+            r.object.zone == Zone::Graveyard
+                && r.object.owner == c.actor
+                && r.object.is_card()
+                && (r.id != c.source.card || r.object.generation != c.source.generation)
+        });
+        other_cards.take(usize::from(required)).count() < usize::from(required)
+            && !self.mismatched_bound_source()
+            && !self.tap_surcharge_can_be_replaced()
+            && self.fixed_payment_inventory(|ability| {
+                // Gaining life can change which producers are usable, but
+                // cannot put a card in the graveyard. Triggered abilities
+                // wait until casting finishes. Keep damage, counter changes,
+                // sacrifices and other effects on the exact search path.
+                Self::only_tap_mana(ability)
+                    || (Self::tap_mana_cost(ability)
+                        && matches!(
+                            ability.mana_followup(),
+                            Some(ManaFollowup::GainLifeIfControlsAny { .. })
+                        ))
+            })
+    }
+
+    /// The broad life-replacement flag includes cards in hidden zones. A
+    /// tap-only payment can encounter a life replacement only if the payer
+    /// has both a surcharge and a replacement on the battlefield. Include
+    /// suppressed abilities since tapping can change their availability.
+    fn tap_surcharge_can_be_replaced(&self) -> bool {
+        if !self.life_replacement_possible {
+            return false;
+        }
+        let mut surcharge = false;
+        let mut replacement = false;
+        for &id in self.static_sources() {
+            let object = self.object(id);
+            if object.zone != Zone::Battlefield || object.controller != self.actor {
+                continue;
+            }
+            for fragment in self
+                .definition(id)
+                .static_ability_groups()
+                .iter()
+                .flat_map(|g| g.fragments)
+            {
+                match fragment {
+                    StaticAbilityFragment::SourceManaActivationAdditionalLife(_) => {
+                        surcharge = true
+                    }
+                    StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
+                    | StaticAbilityFragment::TransformOnLethalLifeLoss { .. } => replacement = true,
+                    _ => {}
+                }
+            }
+        }
+        surcharge && replacement
+    }
+
     /// Intrinsic land mana cannot repair a counter shortfall. Avoid enumerating
     /// equivalent land subsets while retaining the complete search for costs or
     /// mana abilities that can introduce counters, objects, or new abilities.
@@ -407,6 +500,7 @@ impl FundingState<'_> {
                 | CastCostClause::OriginDiscard(_)
                 | CastCostClause::OriginSacrificeCreature(_)
                 | CastCostClause::OriginGraveyardExile { .. }
+                | CastCostClause::Escape(_)
                 | CastCostClause::Additional
                 | CastCostClause::CraftSource
                 | CastCostClause::Mana
@@ -660,6 +754,7 @@ impl FundingState<'_> {
                                 | DynamicStats(..)
                                 | BaseStatSetter(..)
                                 | CostReduction(..)
+                                | GrantGraveyardEscape(_)
                                 | TargetCostReduction(..)
                                 | OpponentNoncreatureSpellTax(_)
                                 | OpponentNoncreatureSpellTaxAtManaValue { .. }
@@ -673,6 +768,7 @@ impl FundingState<'_> {
                                 | SpellCostPerTarget { .. }
                                 | OpponentSpellsTargetingSourceGenericCost(_)
                                 | OpposingSpellTaxPerControlledKeywordCreature { .. }
+                                | ControlledPermanentTargetTax { .. }
                                 | OpponentNonhandCastProhibited
                                 | ControlledKeywordSpellsUncounterable(_)
                                 | ControlledSpellsTargetingCreatureReduction(_)
@@ -681,6 +777,7 @@ impl FundingState<'_> {
                                 | AttachedChosenColor
                                 | BasicLandTapManaBonus(_)
                                 | ControlledBasicLandManaMultiplier(_)
+                                | ControlledTapManaMultiplier(_)
                                 | ControlledLandTapManaBonus(_)
                                 | ControlledCreatureTapManaBonus(_)
                                 | ControlledLandColorlessTapManaBonus
@@ -1086,7 +1183,7 @@ impl FundingState<'_> {
                 }) || (o.zone == Zone::Battlefield
                     && (self.counter_count(r.card, CounterKind::Finality) > 0
                         || self.game.opponent_death_exile_applies(o.controller, kinds)
-                        || (kinds & 1 != 0 && self.controller_damage_exile(*r))
+                        || (kinds & 1 != 0 && self.live_damage_exile(*r))
                         || self
                             .game
                             .state
@@ -1244,7 +1341,7 @@ impl FundingState<'_> {
             world.refresh_control_projection();
             world.prune_source_linked_projection();
             world.refresh_enduring_projection();
-            world.visit_death_exile_gains(gains, &mut |next| next.visit_linked_returns(emit))
+            world.visit_projected_life_gains(gains, &mut |next| next.visit_linked_returns(emit))
         })
     }
     pub(super) fn project_nonbattlefield_move(
@@ -1376,9 +1473,7 @@ impl FundingState<'_> {
         object.loyalty_usage = LoyaltyUsage::UNUSED;
         object.flashback = false;
         object.entered_from_cast_spell = false;
-        object.cast_for_warp = false;
-        object.cast_for_blitz = false;
-        object.cast_for_impending = false;
+        object.cast_marker = None;
         object.class_level = 1;
         resource.attacking = false;
         let after = ObjectRef {
@@ -1413,7 +1508,7 @@ impl FundingState<'_> {
         }
         after
     }
-    fn visit_death_exile_gains(
+    pub(super) fn visit_projected_life_gains(
         &self,
         gains: &[(Player, u8)],
         emit: &mut dyn FnMut(&Self) -> bool,
@@ -1440,7 +1535,7 @@ impl FundingState<'_> {
                         .capacity("life gained this turn representation exhausted");
                     next.power_sensitive = true;
                 }
-                next.visit_death_exile_gains(later, emit)
+                next.visit_projected_life_gains(later, emit)
             })
     }
     pub(super) fn set_cost_counter_prefix(&mut self, selected: &[(ObjectRef, CounterKind)]) {
@@ -1452,14 +1547,7 @@ impl FundingState<'_> {
         let Some(context) = &self.cast_costs else {
             return true;
         };
-        let unpaid = context
-            .clauses
-            .iter()
-            .enumerate()
-            .filter(|(_, r)| !r.paid)
-            .map(|(i, _)| i)
-            .collect::<Vec<_>>();
-        self.complete_cost_rows(context, &unpaid)
+        self.complete_cost_rows(context, &context.unpaid())
     }
     fn conspire_candidate(&self, actor: Player, colors: u8, index: usize) -> bool {
         let resource = &self.resources[index];
@@ -1558,12 +1646,268 @@ impl FundingState<'_> {
         available < u128::from(printed) + u128::from(alternative)
     }
 
+    /// At this funding node the mana window is closed. Further mana moves
+    /// are explored by the caller, each with a fresh pool and payment world.
+    /// Graveyard exile cannot itself produce mana or release a battlefield
+    /// source's linked cards. Keep the exact search for uncertain contributors.
+    fn escape_mana_bound(&self, c: &CostContext, reserve: Option<u16>) -> Option<bool> {
+        let cost = c.mana?;
+        // Ordinary, untagged mana remains spendable regardless of which cards
+        // leave the graveyard or which other spending permissions are lost.
+        if !c.delve_selected
+            && !self.purpose.treasure_only()
+            && convoke::payable(
+                mana_lots::ordinary(self.mana, &self.lots),
+                cost.colored,
+                cost.generic,
+                &[0; 32],
+            )
+        {
+            return Some(true);
+        }
+        let mana_lots::Purpose::Spell(spell) = self.purpose else {
+            return None;
+        };
+        // Copy expiry and face changes can introduce providers not present
+        // on the current face. Allow every substitution in that case.
+        let uncertain = self.mismatched_bound_source()
+            || self.temporary_copy_rows_state().is_some()
+            || self.entry_projection.is_some();
+        if self.escape_contribution_deficit(c.actor, spell, cost, reserve, uncertain) {
+            return Some(false);
+        }
+        if uncertain {
+            return None;
+        }
+        // With only this graveyard payment left alongside Mana, exiling
+        // cards does not change printed battlefield providers, their control,
+        // spell types or eligible lots in this world. Check actual providers
+        // (including the controller), not potential grants to another player.
+        if let Some(reserve) = reserve
+            && spell.color_payment_source.is_none()
+            && spell.linked_mana_source.is_none()
+            && self.controls().is_none()
+            && self.game.state.temporary_controls.is_none()
+            && self.fixed_escape_payment_layers()
+        {
+            return Some(self.mana_clause_with_reserve(c, reserve));
+        }
+        None
+    }
+
+    /// With controller, copy and face changes excluded, the type and color
+    /// layers read battlefield identities, attachments, counters, choices and
+    /// timestamps. Neither graveyard exile nor tapping for mana changes those
+    /// inputs. The same holds for ability removal by an attachment, loyalty
+    /// counters, land types or a resolved effect on an exact permanent.
+    ///
+    /// Live removal can depend on a subtype earned from the graveyard or
+    /// from tapping. An animation can also depend on a helper's tap state.
+    /// In either case retain the ordered search. Changes to power, toughness
+    /// or keywords alone do not affect the matching of contributors or lots.
+    fn fixed_escape_payment_layers(&self) -> bool {
+        let Some(roles) = self.roles() else {
+            return true;
+        };
+        if roles
+            .animations
+            .iter()
+            .any(|row| row.while_source_tapped.is_some())
+        {
+            return false;
+        }
+        let provides = |source: ObjectRef, predicate: fn(&StaticAbilityFragment) -> bool| {
+            self.object(source.card).zone == Zone::Battlefield
+                && self.reference(source.card) == source
+                && self
+                    .definition(source.card)
+                    .static_ability_groups()
+                    .iter()
+                    .flat_map(|group| group.fragments)
+                    .any(predicate)
+        };
+        let live_removal = roles.ability_removal_sources.iter().any(|&source| {
+            provides(source, |fragment| {
+                matches!(fragment, StaticAbilityFragment::RemoveLiveAbilities(_))
+            })
+        });
+        !live_removal
+            || !roles.ability_timestamps.iter().any(|row| {
+                provides(row.source, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::SourceGraveyardAllTypes { .. }
+                            | StaticAbilityFragment::SourceTappedCreatureTypes(_)
+                    )
+                })
+            })
+    }
+
+    fn escape_contribution_deficit(
+        &self,
+        actor: Player,
+        spell: mana_lots::Source,
+        cost: ManaCost,
+        reserve: Option<u16>,
+        uncertain: bool,
+    ) -> bool {
+        // Allow every applicable printed grant, including suppressed ones,
+        // and both controllers whenever control can change. No ability needs
+        // to be active now to contribute to this upper bound.
+        let changing_control =
+            uncertain || self.controls().is_some() || self.game.state.temporary_controls.is_some();
+        let potential = |object: &Object| {
+            object.zone == Zone::Battlefield && (changing_control || object.controller == actor)
+        };
+        let mut convoke = uncertain || spell.card.has_convoke();
+        let mut improvise = spell.card.has_improvise() || self.activation_tap_payment.is_some();
+        let mut delve = uncertain;
+        let mut flexible = uncertain
+            || spell.spend_any_mana
+            || spell.spend_any_color
+            || spell.foreign_stash
+            || spell.opposing_ice_exile
+            || spell.color_payment_source.is_some()
+            || spell.linked_mana_source.is_some();
+        for &id in self.static_sources() {
+            let source = self.object(id);
+            if !potential(source) {
+                continue;
+            }
+            convoke |=
+                convoke::provides_convoke(self.definition(id), spell.card, spell.cast_from_exile);
+            for fragment in source
+                .card
+                .static_ability_groups()
+                .iter()
+                .flat_map(|g| g.fragments)
+            {
+                match fragment {
+                    StaticAbilityFragment::SpellDelve(_) => delve = true,
+                    StaticAbilityFragment::SpellImprovise(_) => improvise = true,
+                    StaticAbilityFragment::SpendManaAsAnyColor
+                    | StaticAbilityFragment::SpendAnyManaForCreatures
+                    | StaticAbilityFragment::SpendAnyColorForSpellSubtype(_) => flexible = true,
+                    _ => {}
+                }
+            }
+        }
+        // Each untapped permanent can contribute at most one symbol.
+        // Ignore its type and colors. Other costs can untap it or discard
+        // new delve cards, so relax those two limits when they remain.
+        let taps = if convoke || improvise {
+            self.resources
+                .iter()
+                .filter(|r| {
+                    potential(&r.object) && (!r.object.tapped || reserve.is_none() || uncertain)
+                })
+                .count() as u128
+        } else {
+            0
+        };
+        let delvers = if !delve {
+            0
+        } else if let Some(reserve) = reserve {
+            let cards = self
+                .resources
+                .iter()
+                .filter(|r| {
+                    r.object.zone == Zone::Graveyard
+                        && r.object.owner == actor
+                        && r.object.is_card()
+                })
+                .count();
+            cards.saturating_sub(usize::from(reserve)) as u128
+        } else {
+            u128::from(cost.generic)
+        };
+        // Count even restricted lots. Only convoke can help a color deficit.
+        let pool = self.mana.into_iter().fold(0u128, u128::saturating_add);
+        let colored = cost.colored.into_iter().map(u128::from).sum::<u128>();
+        let deficit = if flexible {
+            colored.saturating_sub(pool)
+        } else {
+            cost.colored
+                .into_iter()
+                .zip(self.mana)
+                .map(|(need, have)| u128::from(need).saturating_sub(have))
+                .sum()
+        };
+        let colored_helpers = if convoke { taps } else { 0 };
+        pool.saturating_add(taps + delvers) < colored + u128::from(cost.generic)
+            || deficit > colored_helpers
+    }
+
+    /// When mana and the escape group are independent, every legal prefix
+    /// extends iff enough distinct cards remain. No subsets need projection.
+    fn independent_escape_completion(&self, c: &CostContext, remaining: &[usize]) -> Option<bool> {
+        let mut amount = None;
+        let mut mana = false;
+        let mut competing = false;
+        for &i in remaining {
+            match c.clauses[i].clause {
+                CastCostClause::Escape(n) => amount = Some(n),
+                CastCostClause::Mana => mana = true,
+                _ => competing = true,
+            }
+        }
+        let amount = amount?;
+        // Other costs can create new fuel (e.g. by discarding), and a
+        // battlefield departure can reveal a previously absent contributor.
+        // Use only the negative mana bound, and only if no linked return,
+        // copy expiry or face change can add definitions to the inventory.
+        if competing
+            && (!mana
+                || !self.game.state.exile_links.is_empty()
+                || self.game.state.bound_sources.is_some()
+                || self.entry_projection.is_some()
+                || self.copy_recipes.is_some()
+                || self.temporary_copy_rows_state().is_some())
+        {
+            return None;
+        }
+        if mana && !self.escape_mana_bound(c, (!competing).then_some(amount))? {
+            return Some(false);
+        }
+        if competing {
+            return None;
+        }
+        let selected = &c.escape_exiles;
+        if selected.len() > usize::from(amount) || self.graveyard_exiles_prohibited() {
+            return Some(false);
+        }
+        let mut available = 0;
+        let mut prefix = 0;
+        for resource in &self.resources {
+            let o = &resource.object;
+            if o.zone != Zone::Graveyard || o.owner != c.actor || !o.is_card() {
+                continue;
+            }
+            let object = ObjectRef {
+                card: resource.id,
+                generation: o.generation,
+            };
+            if object == c.source {
+                continue;
+            }
+            available += 1;
+            prefix += usize::from(selected.contains(&object));
+            if available >= usize::from(amount) && prefix == selected.len() {
+                return Some(true);
+            }
+        }
+        Some(false)
+    }
+
     fn complete_cost_rows(&self, c: &CostContext, remaining: &[usize]) -> bool {
         if remaining.is_empty() {
             return true;
         }
         if self.combined_evidence_deficit(c, remaining) {
             return false;
+        }
+        if let Some(completes) = self.independent_escape_completion(c, remaining) {
+            return completes;
         }
         // With only Teamwork and Mana left, these inner costs merely tap
         // contributors. They cannot add mana or restore/change a type, color,
@@ -1789,6 +2133,15 @@ impl FundingState<'_> {
                 }
                 CastCostClause::OriginForage => {
                     if self.complete_origin_forage(c, &later, &rest) {
+                        return true;
+                    }
+                }
+                CastCostClause::Escape(amount) => {
+                    let mut payment = c.clone();
+                    payment.additional = Some(escape::exile_cost(amount));
+                    payment.selected.clone_from(&c.escape_exiles);
+                    payment.exact = payment.selected.len() == usize::from(amount);
+                    if self.complete_additional(&payment, &later, &rest) {
                         return true;
                     }
                 }
@@ -2037,6 +2390,9 @@ impl FundingState<'_> {
         true
     }
     pub(super) fn only_tap_mana(a: &ActivatedAbility) -> bool {
+        Self::tap_mana_cost(a) && matches!(a.program, [Instruction::AddMana(_)])
+    }
+    fn tap_mana_cost(a: &ActivatedAbility) -> bool {
         let c = a.cost;
         a.origin == ActivationOrigin::Battlefield
             && c.tap
@@ -2049,9 +2405,11 @@ impl FundingState<'_> {
             && c.additional.is_none()
             && !a.exhaust
             && !a.once_per_turn
-            && matches!(a.program, [Instruction::AddMana(_)])
     }
     fn mana_clause_payable(&self, c: &CostContext) -> bool {
+        self.mana_clause_with_reserve(c, 0)
+    }
+    fn mana_clause_with_reserve(&self, c: &CostContext, reserve: u16) -> bool {
         if c.delve_selected && !self.delve_available() {
             return false;
         }
@@ -2059,6 +2417,13 @@ impl FundingState<'_> {
             return false;
         };
         let purpose = self.live_mana_purpose();
+        let mut masks = self.contribution_masks(c.tap_payment_used);
+        // Delve draws on exactly the same pool of other cards as escape.
+        // Reserve the entire group, including any selected prefix. A short
+        // graveyard fails the independent count check as well.
+        if reserve > 0 && self.delve_available() {
+            masks[0] = masks[0].saturating_sub(u64::from(reserve));
+        }
         convoke::payable_in(
             self,
             c.actor,
@@ -2067,7 +2432,7 @@ impl FundingState<'_> {
             &self.lots,
             cost.colored,
             cost.generic,
-            &self.contribution_masks(c.tap_payment_used),
+            &masks,
         )
     }
     fn complete_convoke_clause(
@@ -2525,6 +2890,10 @@ impl FundingState<'_> {
                 (self.cost_object(spec, r, c.source)
                     && (!any_graveyard
                         || r != c.source && !self.graveyard_exile_prohibited(r.card))
+                    && (!matches!(
+                        spec.kind.payment_kind(),
+                        EffectChoiceKind::ExileGraveyardCards(_)
+                    ) || !self.graveyard_exile_prohibited(r.card))
                     && (!collecting_evidence || !c.paid_evidence.contains(&r))
                     && !(c.source_tap_reserved
                         && r == c.source
@@ -2557,7 +2926,9 @@ impl FundingState<'_> {
         let counted_group = spec.kind.discard_group_size().is_some()
             || matches!(
                 spec.kind.payment_kind(),
-                EffectChoiceKind::TapPermanents(_) | EffectChoiceKind::SacrificePermanents(_)
+                EffectChoiceKind::TapPermanents(_)
+                    | EffectChoiceKind::SacrificePermanents(_)
+                    | EffectChoiceKind::ExileGraveyardCards(_)
             );
         if counted_group && candidates.len() < amount {
             return false;
@@ -2628,6 +2999,13 @@ impl FundingState<'_> {
         if enough {
             if remaining.is_empty() {
                 return true;
+            }
+            #[cfg(feature = "test-support")]
+            if matches!(
+                spec.kind.payment_kind(),
+                EffectChoiceKind::ExileGraveyardCards(_)
+            ) {
+                TEST_GRAVEYARD_GROUP_PROJECTIONS.with(|n| n.set(n.get() + 1));
             }
             let success = if matches!(
                 spec.kind.payment_kind(),
@@ -2865,6 +3243,7 @@ impl Game {
             forage: None,
             origin_forage: None,
             paid_evidence: Vec::new(),
+            escape_exiles: Vec::new(),
             selected: Vec::new(),
             exact: false,
             counters: Vec::new(),
@@ -2971,6 +3350,44 @@ impl Game {
         }
         false
     }
+    pub(in crate::engine) fn visit_escape_exiles(
+        &self,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        let a = self.state.announcing.as_ref().unwrap();
+        let mut world = self.cast_cost_world(a);
+        let costs = world.cast_costs.as_ref().unwrap();
+        let independent = world.independent_escape_completion(costs, &costs.unpaid());
+        if independent == Some(false) || self.graveyard_exiles_prohibited() {
+            return false;
+        }
+        for (id, card) in self.state.objects.iter().enumerate() {
+            if card.zone != Zone::Graveyard || card.owner != a.item.controller || !card.is_card() {
+                continue;
+            }
+            let object = self.object_ref(id as CardId);
+            let costs = world.cast_costs.as_mut().unwrap();
+            if object == costs.source || costs.escape_exiles.contains(&object) {
+                continue;
+            }
+            let completes = independent.unwrap_or_else(|| {
+                world
+                    .cast_costs
+                    .as_mut()
+                    .unwrap()
+                    .escape_exiles
+                    .push(object);
+                let completes = world.cost_completion();
+                world.cast_costs.as_mut().unwrap().escape_exiles.pop();
+                completes
+            });
+            if completes && emit(Action::ChooseAdditionalCost { object }) {
+                return true;
+            }
+        }
+        false
+    }
+
     pub(in crate::engine) fn visit_origin_object_cost(
         &self,
         clause: CastCostClause,
@@ -3272,6 +3689,7 @@ impl Game {
                 forage: None,
                 origin_forage: None,
                 paid_evidence: Vec::new(),
+                escape_exiles: Vec::new(),
                 selected: Vec::new(),
                 exact: false,
                 counters: Vec::new(),
@@ -3520,6 +3938,7 @@ impl Game {
                     forage: chosen_route,
                     origin_forage: None,
                     paid_evidence: Vec::new(),
+                    escape_exiles: Vec::new(),
                     selected: selected.to_vec(),
                     exact,
                     counters: counters.to_vec(),
@@ -3588,6 +4007,7 @@ impl Game {
             forage: None,
             origin_forage: None,
             paid_evidence: Vec::new(),
+            escape_exiles: Vec::new(),
             selected: selected.to_vec(),
             exact: false,
             counters: Vec::new(),

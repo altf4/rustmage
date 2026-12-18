@@ -13,6 +13,11 @@ pub(super) struct ChoiceRow {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) type Rows = Option<SharedVec<ChoiceRow>>;
 
+pub(super) fn sample_entry_number(rng: &mut Rng, minimum: u16, maximum: u16) -> EntryChoiceValue {
+    let offset = rng.below(u64::from(maximum - minimum) + 1);
+    EntryChoiceValue::Number(minimum + offset as u16)
+}
+
 impl entries::EntryMove {
     pub(super) fn set_entry_choice(&mut self, value: EntryChoiceValue) {
         self.choice = Some(value);
@@ -144,6 +149,17 @@ impl Game {
             self.state.entry_values = None;
         }
     }
+    pub(super) fn apply_random_entry_value(&mut self, index: usize) -> bool {
+        let Some(EntryChoiceKind::RandomNumberRange { minimum, maximum }) =
+            self.state.entry_batch.as_ref().unwrap().moves[index].intrinsic_entry_choice()
+        else {
+            return false;
+        };
+        let value = sample_entry_number(&mut self.state.rng, minimum, maximum);
+        self.choose_entry_value(value);
+        true
+    }
+
     pub(super) fn visit_entry_values(
         &self,
         mut emit: impl FnMut(EntryChoiceValue) -> bool,
@@ -165,6 +181,7 @@ impl Game {
                     u16::try_from(index).expect("bounded entry modes"),
                 ))
             }),
+            EntryChoiceKind::RandomNumberRange { .. } => unreachable!("automatic entry choice"),
             EntryChoiceKind::NumberRange { minimum, maximum } => {
                 (minimum..=maximum).any(|number| emit(EntryChoiceValue::Number(number)))
             }

@@ -2,7 +2,7 @@
 use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    /// CR714.3c/714.4 require a live Saga with at least one chapter ability.
+    /// CR 715.3c and 715.4 require a live Saga with at least one chapter ability.
     /// The admitted chapter set is its immutable definition, subject to live removal.
     fn live_saga_final_chapter(&self, id: CardId) -> Option<u16> {
         let object = &self.state.objects[id as usize];
@@ -69,8 +69,13 @@ impl Game {
         self.stage_counter_placements(placements, replacements::ResumeMode::Pending);
     }
     fn is_chapter_packet(item: &SpellView, source: ObjectRef) -> bool {
-        item.source
-            .is_some_and(|identity| identity.object == source)
+        // A copy shares the original's source but went straight onto the
+        // stack. Only a chapter that actually triggered delays sacrifice
+        // (CR 704.5s, 707.10).
+        !item.is_copy
+            && item
+                .source
+                .is_some_and(|identity| identity.object == source)
             && match item.kind {
                 StackKind::TriggeredAbility { ability } => item
                     .trigger_definition()

@@ -1,0 +1,25 @@
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::AtStep {
+            step: TriggerStep::Upkeep,
+            relation: CastRelation::You,
+            guard: StepGuard::Always,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::PutCreatureCounters {
+            filter: CreatureFilter {
+                relation: 0,
+                other: true,
+                subtype: None,
+                keyword: Keywords::NONE,
+                attacking: false,
+                tokens: None,
+                artifact: false,
+            },
+            kind: CounterKind::PlusOne,
+            amount: 1,
+        }],
+    }],
+    ..CardRules::EMPTY
+};

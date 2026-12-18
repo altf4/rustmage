@@ -1,0 +1,55 @@
+{
+  "name": "Funeral Rites",
+  "catalogue_id": 10186,
+  "oracle_id": "771210f7-0f00-4438-a886-a1f716e3d80e",
+  "facts_sha256": "2c3e520ab648e4e1c7a161f6c0ff38b63d6e7c7a03b9ea534161c7de5f40781c",
+  "physical_metadata_sha256": "0c9af859cdbaa77c6735d481781c9c75f829069d661a8a7ffcb831d15e9deb19",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FuneralRites.java",
+  "java_sha256": "6613e82e7a04661fbb75c859c560e4f2a92f0748d1962b22c740c071c78e3ba8",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeSourceControllerEffect.java",
+      "sha256": "d384378167b3ab4285c39d5bfba2281fa4481005d6a5e11f6ba81aa2c49c07be"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MillCardsControllerEffect.java",
+      "sha256": "bdd3021a353e7fd6e0f5c2b829c2d9483ee6b2fa684d7e74f5b18d457c9abc9c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/b_black_spells.rs",
+  "scryfall_reference": {
+    "scryfall_id": "30aa6796-0cb6-426b-9e3f-4d7e4959a6a4",
+    "set": "thb",
+    "collector_number": "97",
+    "uri": "https://scryfall.com/card/thb/97/funeral-rites?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/30aa6796-0cb6-426b-9e3f-4d7e4959a6a4",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "cf683c047e6099d6c85fe23dfa629bff25e85286babae6943819712e73e619a5",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

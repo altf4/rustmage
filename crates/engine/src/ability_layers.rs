@@ -185,6 +185,8 @@ pub enum StaticAbilityFragment {
     SourceMaxSpeedActivation(u16),
     /// Generic increase for activations whose actual source has this chosen name.
     NamedActivationGenericIncrease(u32),
+    /// Increase loyalty activation costs on opposing planeswalkers.
+    OpponentPlaneswalkerLoyaltyActivationTax(u32),
     /// Each mana ability of the source costs this much additional life.
     SourceManaActivationAdditionalLife(u16),
     /// Generic increase for nonmana activations of sources with the chosen name.
@@ -228,6 +230,8 @@ pub enum StaticAbilityFragment {
     BasicLandTapManaBonus(u16),
     /// Multiply the original output when the controller taps a basic land for mana.
     ControlledBasicLandManaMultiplier(u16),
+    /// Multiply base mana from a tap ability without multiplying triggered additions.
+    ControlledTapManaMultiplier(u16),
     /// Controlled instant and sorcery spells have split second.
     ControlledInstantSorcerySplitSecond,
     /// Grant keywords to controlled instant and sorcery spells on the stack.
@@ -267,6 +271,10 @@ pub enum StaticAbilityFragment {
     GraveyardCardsCannotBeTargeted,
     /// Permanent cards cannot move directly from any graveyard to the battlefield.
     GraveyardPermanentEntryProhibited,
+    /// Creature cards cannot move directly from graveyards to the battlefield.
+    GraveyardCreatureEntryProhibited,
+    /// Prohibit casts from graveyards, including noncreature spells.
+    CastFromGraveyardProhibited,
     /// Nonland permanent cards from a graveyard or library cannot enter directly.
     NonlandEntryFromGraveyardOrLibraryProhibited,
     /// Exile an entering nontoken creature unless this exact object was cast.
@@ -377,6 +385,8 @@ pub enum StaticAbilityFragment {
     NoncreatureSpellTax(u32),
     /// Generic increase for opposing spells with the source's chosen name.
     OpponentNamedSpellTax(u32),
+    /// An opponent cannot cast a spell sharing a name with a linked exiled card.
+    OpponentCannotCastLinkedNames,
     EnchantedPlayerNamedSpellTax(u32),
     /// Optional payment of 2 life to subtract one strictly colored mana.
     OptionalLifeForColoredPermanent(crate::cards::ChoiceColor),
@@ -397,6 +407,12 @@ pub enum StaticAbilityFragment {
     /// once to an opposing spell that targets it, even across target groups.
     OpposingSpellTaxPerControlledKeywordCreature {
         keyword: Keywords,
+        generic: u32,
+    },
+    /// Grant each controlled permanent of any indicated type an opposing
+    /// spell cost increase for targeting that individual permanent.
+    ControlledPermanentTargetTax {
+        kinds: u16,
         generic: u32,
     },
     /// Reduce a controlled spell's generic cost once if any target is a creature permanent.
@@ -508,6 +524,9 @@ pub enum StaticAbilityFragment {
     GrantManaCostMayhem,
     /// Matching instant and sorcery faces in your graveyard have jump-start.
     GrantGraveyardJumpStartForColorCount(u8),
+    /// Nonland cards in your graveyard gain escape for their mana cost plus
+    /// exile this many other cards in your graveyard.
+    GrantGraveyardEscape(u16),
     /// Cast a matching spell from your graveyard with an additional life cost.
     /// The permanent enters with the specified counter if cast this way.
     CastFromGraveyardWithLife {
@@ -566,6 +585,13 @@ pub enum StaticAbilityFragment {
     ControlledForeignOwnedCreatureSubtype(&'static str),
     /// This source adds artifact and creature during another player’s turn.
     SourceOffTurnCreature,
+    /// Remove the creature type in layer four below the indicated WUBRG threshold.
+    SourceNoncreatureBelowDevotion {
+        colors: u8,
+        minimum: u16,
+    },
+    /// Apply once per color or combination after copy and control changes (CR 700.5a).
+    DevotionIncrease(u16),
     /// This land is the chosen basic land type (CR305.7).
     ChosenBasicLandType,
     /// Add the chosen basic land type without removing existing subtypes or abilities.
@@ -629,6 +655,8 @@ pub enum StaticAbilityFragment {
     EntryChosenPermanentKeywords(Keywords),
     /// Layer-six protection determined by this ability's own as-entry choice.
     ProtectionFromChosenManaValueParity,
+    /// Protection from each mana value except the one chosen for this ability.
+    ProtectionExceptChosenManaValue,
     /// Grant keywords to creatures of the source's chosen creature type.
     ChosenTypeKeywords(Keywords),
     /// Sample an earlier-layer quantity for each controlled creature's modifier.
@@ -800,6 +828,8 @@ pub enum StaticAbilityFragment {
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
     OpposingCreatureHexproofAndWardDisabled,
     ControlledSpellsUncounterable(u16),
+    /// Check the original caster and declared X. Copying a stack spell is not casting it.
+    SpellsCastByControllerUncounterableAtLeast(u64),
     /// Reevaluate the actual spell on the stack at the counter event.
     ControlledKeywordSpellsUncounterable(Keywords),
     /// A rule restriction on explicit counters, independent of stack target legality.
@@ -1307,6 +1337,8 @@ pub enum StaticAbilityFragment {
     /// Source attacks every combat when independently able to attack.
     AttacksEachCombat,
     BlocksEachCombat,
+    /// Each creature able to block this source has a separate requirement to do so.
+    MustBeBlockedByAll,
     ControlledSubtypeAttacksEachCombat(&'static str),
     /// Creatures controlled by this permanent's controller attack each combat if able.
     ControlledCreaturesAttackEachCombat,
@@ -1322,6 +1354,8 @@ pub enum StaticAbilityFragment {
         subtype: &'static str,
         blocker_keyword: Keywords,
     },
+    /// An attacker with any listed subtype may be blocked only by a member of this group.
+    ControlledSubtypesBlockedOnlyByGroup(&'static [&'static str]),
     ControlledSubtypeCannotBeBlockedBySubtype {
         attacker: &'static str,
         blocker: &'static str,
@@ -1337,6 +1371,7 @@ pub enum StaticAbilityFragment {
     CannotBeBlockedIfSourcePowerAtMost(i128),
     CannotBeBlockedByCreaturesWithLessPower,
     CannotBeBlockedByNamelessCreatures,
+    CannotBeBlockedByEnchantedOrEnchantmentCreatures,
     CannotBeBlockedByCreaturesWithPowerAtLeast(i128),
     /// Block restriction supplied by this attachment; the bearer need not retain abilities.
     AttachedCannotBeBlockedByPowerAtLeast(i128),
@@ -1438,6 +1473,7 @@ pub enum UntapRestriction {
     All,
     ControllerStep,
     ControllerStepUnless(StatValue),
+    ControllerStepIf(StatValue),
 }
 
 /// One printed Aura effect, shared across its earlier characteristic layers.
@@ -1451,6 +1487,8 @@ pub enum PermanentForm {
     PreserveWithColors,
     Creature,
     Land,
+    /// Set enchantment as the only card type, preserving its existing subtypes and colors.
+    Enchantment,
     /// Replace card types with artifact and add Food, keeping artifact subtypes.
     FoodArtifact,
     /// Become an artifact with only the Treasure subtype; retain existing colors.

@@ -24,6 +24,9 @@ impl Game {
                         active()
                             && ability_world::CharacteristicWorld::name(self, blocker).is_empty()
                     }
+                    StaticAbilityFragment::CannotBeBlockedByEnchantedOrEnchantmentCreatures => {
+                        active() && self.is_enchanted_or_enchantment(blocker)
+                    }
                     StaticAbilityFragment::CannotBeBlockedByArtifactCreatures => {
                         active() && self.current_kinds(blocker) & 16 != 0
                     }
@@ -61,6 +64,10 @@ impl Game {
                     }
                     StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { subtype, blocker_keyword } => {
                         self.has_subtype(attacker, subtype) && self.keywords(blocker).contains(blocker_keyword)
+                    }
+                    StaticAbilityFragment::ControlledSubtypesBlockedOnlyByGroup(types) => {
+                        let member = |id| types.iter().any(|subtype| self.has_subtype(id, subtype));
+                        member(attacker) && !member(blocker)
                     }
                     StaticAbilityFragment::ControlledSubtypeCannotBeBlockedBySubtype {
                         attacker: attacker_type,
@@ -100,7 +107,12 @@ impl Game {
             let rules = self.state.combat_rules.as_ref();
             b.zone == Zone::Battlefield
                 && b.controller == self.state.active.other()
-                && !rules.is_some_and(|rules| rules.cannot_block_this_turn[b.controller.index()])
+                && !rules.is_some_and(|rules| {
+                    rules.cannot_block_this_turn[b.controller.index()]
+                        || rules
+                            .cannot_block_this_combat
+                            .contains(&self.object_ref(id))
+                })
                 && self.is_creature(id)
                 && self.current_kinds(id) & crate::cards::BATTLE_KIND == 0
                 && !b.tapped
@@ -165,6 +177,8 @@ impl Game {
                 a.controller != b.controller,
                 || self.object_mana_value(blocker) % 2 == 1,
             )
+            || ability_world::CharacteristicWorld::protection_exception(self, attacker)
+                .is_some_and(|allowed| allowed != self.object_mana_value(blocker))
             || ability_world::CharacteristicWorld::protected_from_source_subtype(
                 self,
                 attacker,

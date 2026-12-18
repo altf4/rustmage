@@ -164,7 +164,7 @@ pub mod zone_replacements;
 pub use emblems::EntryEmblemLink;
 pub use linked_choices::{
     BattlefieldPile, BattlefieldPilesView, KeepTypesView, LibraryPile, LibraryPilesView,
-    LinkedExileView,
+    LinkedCardName, LinkedExileView,
 };
 pub use zone_replacements::{
     ZoneReplacementChoiceView, ZoneReplacementKind, ZoneReplacementPickView, ZoneRevealView,
@@ -473,8 +473,8 @@ pub use library_selection::{EntryTransformChoiceView, LibrarySelectionView};
 #[path = "engine_return_attachment.rs"]
 pub mod return_attachment;
 #[doc(hidden)]
-#[path = "engine_returned_land_auras.rs"]
-mod returned_land_auras;
+#[path = "engine_returned_auras.rs"]
+mod returned_auras;
 pub use return_attachment::EquipmentAttachmentView;
 
 #[doc(hidden)]
@@ -1091,6 +1091,8 @@ define_actions! {
     AnnounceGraveyardPaid { object: ObjectRef, permission: u64, face: CastFace, method: CastMethod, flash_surcharge: bool },
     PlayGrantedGraveyardLand { object: ObjectRef, permission: u64, face: CastFace },
     AnnounceJumpStart { object: ObjectRef, face: CastFace, method: CastMethod, flash_surcharge: bool },
+    // None selects the printed escape cost, Some(n) a grant using this face's mana cost.
+    AnnounceEscape { object: ObjectRef, face: CastFace, granted: Option<u16>, flash_surcharge: bool },
     AnnounceGraveyardWithLife {
         object: ObjectRef,
         face: CastFace,
@@ -1170,6 +1172,8 @@ define_actions! {
         payment: Mana,
     },
     DeclineResolutionMana,
+    SelectStackPayment { id: u64 },
+    ConfirmStackPayments,
     // Required private reveal selection, revealed discard, or optional exile.
     ChooseHandCard { object: Option<ObjectRef> },
     ChooseRevealedDiscard { object: ObjectRef },
@@ -1656,6 +1660,17 @@ enum CopyKind {
     Physical,
 }
 
+/// The alternative cost an exact object remembers. CR 601.2b permits
+/// at most one such cost for a spell, even if several are available.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum CastMarker {
+    Warp,
+    Blitz,
+    Escape,
+    Impending,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Object {
@@ -1675,9 +1690,7 @@ struct Object {
     // The exact stack incarnation is exiled if it would move anywhere else.
     flashback: bool,
     entered_from_cast_spell: bool,
-    cast_for_warp: bool,
-    cast_for_blitz: bool,
-    cast_for_impending: bool,
+    cast_marker: Option<CastMarker>,
     damage: i128,
     damaged_this_turn: bool,
     dealt_damage_this_turn: bool,
@@ -1913,6 +1926,8 @@ pub enum CastMethod {
     LinkedExileCounterCost,
     /// The card's own graveyard permission with independent added nonmana costs.
     GraveyardAdditionalCosts,
+    Escape,
+    GrantedEscape(u16),
     Free,
     ExileLife,
     Airbend,
@@ -2335,11 +2350,20 @@ pub(crate) struct TargetTypeLki {
     creature_types: subtypes::CreatureTypeSet,
 }
 
+/// A source that changed name or mana value after the ability was created.
+/// Keep the pair together so both use the same last-known characteristics.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct SourceDetailsLki {
+    name: &'static str,
+    mana_value: u64,
+}
+
 /// Rare targeting facts that survive the referenced objects leaving.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct TargetingLki {
-    source_name: Option<&'static str>,
+    source_details: Option<SourceDetailsLki>,
     target_types: Vec<(ObjectRef, TargetTypeLki)>,
 }
 
@@ -2349,7 +2373,6 @@ pub(crate) struct TargetingLki {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct SourceTargetLki {
     controller: Player,
-    odd_mana_value: bool,
     kinds: u16,
     colors: u8,
 }
@@ -2414,7 +2437,7 @@ pub struct SpellView {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[allow(clippy::box_collection)]
     pub target_controller_lki: Option<Box<Vec<(ObjectRef, Player)>>>,
-    /// Exact departure facts for a changed source name or relational target constraint.
+    /// Exact departure facts for changed source details or relational target constraints.
     #[serde(skip)]
     pub(crate) targeting_lki: Option<Box<TargetingLki>>,
     /// Public card-type or color slots retained through copying and retargeting.
@@ -2611,15 +2634,21 @@ impl SpellView {
         {
             source.target_lki = Some(SourceTargetLki {
                 controller: before.controller,
-                odd_mana_value: before.odd_mana_value,
                 kinds: before.kinds,
                 colors: before.colors,
             });
-            // Keep the event-time name available without allocating for an unchanged name.
-            if before.name != source.facts.name {
-                self.targeting_lki.get_or_insert_default().source_name = Some(before.name);
+            // Most sources leave with their original name and mana value.
+            // Avoid adding a full-width value to every spell and ability.
+            if before.name != source.facts.name
+                || before.source_mana_value != source.facts.source_mana_value
+            {
+                self.targeting_lki.get_or_insert_default().source_details =
+                    Some(SourceDetailsLki {
+                        name: before.name,
+                        mana_value: before.source_mana_value,
+                    });
             } else if let Some(facts) = &mut self.targeting_lki {
-                facts.source_name = None;
+                facts.source_details = None;
                 if facts.target_types.is_empty() {
                     self.targeting_lki = None;
                 }
@@ -2746,12 +2775,12 @@ impl SpellView {
     fn needs_target_controller_lki(&self) -> bool {
         self.needs_target_relation_lki(TargetGroupConstraint::DifferentControllers)
     }
-    pub(super) fn source_name_lki(&self) -> Option<&'static str> {
-        self.targeting_lki.as_ref()?.source_name
+    pub(super) fn source_details_lki(&self) -> Option<SourceDetailsLki> {
+        self.targeting_lki.as_ref()?.source_details
     }
     pub(super) fn clear_target_type_lki(&mut self) {
         if let Some(facts) = &mut self.targeting_lki {
-            if facts.source_name.is_some() {
+            if facts.source_details.is_some() {
                 facts.target_types = Vec::new();
             } else {
                 self.targeting_lki = None;
@@ -3420,6 +3449,8 @@ pub struct DamageFacts {
     /// Includes X for a stack spell and survives the source changing zones.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub odd_mana_value: bool,
+    #[serde(skip)]
+    pub(crate) source_mana_value: u64,
     /// Effective rules name at the event, retained when its source pays a
     /// sacrifice cost before committed activation observers run.
     pub name: &'static str,
@@ -3462,7 +3493,8 @@ impl DamageFacts {
     }
     fn from_view(view: &ObjectView) -> Self {
         Self {
-            odd_mana_value: view.odd_mana_value,
+            odd_mana_value: ManaValueParity::Odd.matches(view.source_mana_value),
+            source_mana_value: view.source_mana_value,
             name: view.name,
             controller: view.controller,
             kinds: view.kinds,
@@ -4311,9 +4343,9 @@ pub struct EndureChoiceView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ObjectView {
-    /// Internal parity witness for effective and last-known source mana values.
+    /// Effective value, including declared X on the stack, retained on departure.
     #[serde(skip)]
-    pub(crate) odd_mana_value: bool,
+    pub(crate) source_mana_value: u64,
     /// Trigger-time witness for conditional printed abilities, qualified by
     /// this exact ability acquisition rather than a dormant raw copy choice.
     #[serde(skip)]
@@ -4367,6 +4399,9 @@ pub struct ObjectView {
     pub summoning_sick: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub entered_from_cast_spell: bool,
+    /// This spell was cast with escape, or this is the permanent it became.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub escaped: bool,
     pub cast_for_warp: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cast_for_impending: bool,
@@ -5149,6 +5184,8 @@ pub struct Observation {
     pub keep_types: Option<KeepTypesView>,
     pub linked_exile: Vec<LinkedExileView>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub linked_card_names: Vec<LinkedCardName>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub entry_emblems: Vec<EntryEmblemLink>,
     /// Public counter markers on face-down exiled cards, without their card identities.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -5221,6 +5258,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub must_attack_this_combat: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub cannot_block_this_combat: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub must_attack_next_combat: Vec<ObjectRef>,
     /// Resolving-controller counts, expiring at each controller's next turn.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -5242,6 +5281,8 @@ pub struct Observation {
     pub noncreature_casting_prohibited: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prohibit_opponent_nonhand_casts: Option<[bool; 2]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub opposing_noncreature_tax_until_next_turn: Option<[u64; 2]>,
     /// Values disallowed for opponents, indexed by the player whose next turn expires them.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prohibited_opponent_cast_values: Option<Box<[Vec<u64>; 2]>>,
@@ -5870,9 +5911,7 @@ impl Game {
                     summoning_sick: false,
                     flashback: false,
                     entered_from_cast_spell: false,
-                    cast_for_warp: false,
-                    cast_for_blitz: false,
-                    cast_for_impending: false,
+                    cast_marker: None,
                     damage: 0,
                     damaged_this_turn: false,
                     dealt_damage_this_turn: false,
@@ -7155,10 +7194,8 @@ impl Game {
                         return true;
                     }
                 }
-                for (id, _) in s.objects.iter().enumerate() {
-                    let object = self.object_ref(id as CardId);
-                    if self.entry_candidate(object) && emit(Action::ChooseAuraAttachment { object })
-                    {
+                for object in self.aura_entry_candidates() {
+                    if emit(Action::ChooseAuraAttachment { object }) {
                         return true;
                     }
                 }
@@ -7624,6 +7661,9 @@ impl Game {
                 }
             }
             Pending::AdditionalCost { .. } => {
+                if s.announcing.as_ref().unwrap().paying_escape().is_some() {
+                    return self.visit_escape_exiles(&mut emit);
+                }
                 if let Some(clause) = s.announcing.as_ref().unwrap().ordered_origin_object_cost() {
                     return self.visit_origin_object_cost(clause, &mut emit);
                 }
@@ -7854,6 +7894,7 @@ impl Game {
                     });
                 let mut exile_zero = None;
                 let mut jump_start = None;
+                let mut escape_grants = None;
                 let cast_alternatives = if casting_prohibited {
                     Vec::new()
                 } else {
@@ -7996,6 +8037,19 @@ impl Game {
                         && obj.owner == actor
                         && sorcery
                         && self.visit_granted_graveyard_lands(actor, card, &mut emit)
+                    {
+                        return true;
+                    }
+                    if obj.zone == Zone::Graveyard
+                        && !nonhand_casting_prohibited
+                        && obj.owner == actor
+                        && self.visit_escape_casts(
+                            actor,
+                            card,
+                            sorcery,
+                            escape_grants.get_or_insert_with(|| self.escape_grants(actor)),
+                            &mut emit,
+                        )
                     {
                         return true;
                     }
@@ -9854,6 +9908,8 @@ impl Game {
                 self.choose_conniver(object);
                 self.run_program();
             }
+            Action::SelectStackPayment { id } => self.select_stack_payment(Some(id)),
+            Action::ConfirmStackPayments => self.select_stack_payment(None),
             Action::PayResolutionMana { payment } => self.finish_resolution_payment(Some(payment)),
             Action::DeclineResolutionMana
                 if matches!(self.state.pending, Pending::ResolutionX { .. }) =>
@@ -9965,7 +10021,9 @@ impl Game {
                 self.choose_resolution_cost_object(object)
             }
             Action::ChooseAdditionalCost { object } => {
-                if let Some(clause) = self
+                if let Some(amount) = self.state.announcing.as_ref().unwrap().paying_escape() {
+                    self.choose_escape_exile(object, amount);
+                } else if let Some(clause) = self
                     .state
                     .announcing
                     .as_ref()
@@ -10856,6 +10914,12 @@ impl Game {
                     flash_surcharge,
                 );
             }
+            Action::AnnounceEscape {
+                object,
+                face,
+                granted,
+                flash_surcharge,
+            } => self.start_escape(actor, object, face, granted, flash_surcharge),
             Action::AnnounceJumpStart {
                 object,
                 face,
@@ -14229,9 +14293,7 @@ impl Game {
         };
         obj.flashback = false;
         obj.entered_from_cast_spell = false;
-        obj.cast_for_warp = false;
-        obj.cast_for_blitz = false;
-        obj.cast_for_impending = false;
+        obj.cast_marker = None;
         obj.generation = generation;
         obj.tapped = tapped;
         obj.summoning_sick = destination == Zone::Battlefield;
@@ -14635,6 +14697,7 @@ impl Game {
         self.expire_spell_copies();
         if let Some(roles) = &mut self.state.roles {
             roles.prohibit_opponent_nonhand_casts[self.state.active.index()] = false;
+            roles.opposing_noncreature_tax_until_next_turn[self.state.active.index()] = 0;
             if let Some(values) = &mut roles.prohibited_opponent_cast_values {
                 values[self.state.active.index()].clear();
                 if values.iter().all(Vec::is_empty) {
@@ -14682,6 +14745,11 @@ impl Game {
         self.expire_temporary_copies(false);
         self.reset_copy_turn_uses();
         if let Some(data) = &mut self.state.linked_choices {
+            data.card_names.retain(|link| {
+                let o = &self.state.objects[link.source.card as usize];
+                matches!(o.zone, Zone::Battlefield | Zone::PhasedOut)
+                    && o.generation == link.source.generation
+            });
             data.free_cast_uses.clear();
             data.free_cast_approvals.clear();
             data.exile_zero_uses = None;
@@ -14908,6 +14976,7 @@ impl Game {
                 self.end_player_control_combat();
                 if let Some(rules) = &mut self.state.combat_rules {
                     rules.must_attack_this_combat.clear();
+                    rules.cannot_block_this_combat.clear();
                     rules.creature_requirements.retain(|row| {
                         row.duration == crate::cards::CombatRequirementDuration::ThisTurn
                     });
@@ -14971,6 +15040,7 @@ impl Game {
             rules.blocker_color_prohibitions.clear();
             rules.blocker_subtype_prohibitions.clear();
             rules.must_attack_this_combat.clear();
+            rules.cannot_block_this_combat.clear();
             rules.clear_phase_schedule();
             rules.attack_without_defender.clear();
             rules.player_attack_prohibitions = [0; 2];
@@ -15225,6 +15295,8 @@ impl Game {
                 self.state.objects[id as usize].controller != event.source.controller,
                 || event.source.facts.odd_mana_value,
             )
+            || ability_world::CharacteristicWorld::protection_exception(self, id)
+                .is_some_and(|allowed| allowed != event.source.facts.source_mana_value)
             || ability_world::CharacteristicWorld::protected_from_source_subtype(
                 self,
                 id,
@@ -15920,6 +15992,10 @@ impl Game {
                 .linked_choices
                 .as_ref()
                 .map_or_else(Vec::new, |c| c.entry_emblems.clone()),
+            linked_card_names: s
+                .linked_choices
+                .as_ref()
+                .map_or_else(Vec::new, |c| c.card_names.clone()),
             linked_exile: s.linked_choices.as_ref().map_or_else(Vec::new, |c| {
                 c.links
                     .iter()
@@ -15956,6 +16032,11 @@ impl Game {
                 .as_ref()
                 .and_then(|roles| roles.prohibited_opponent_cast_names.as_ref())
                 .map_or_else(Vec::new, |names| names.to_vec()),
+            opposing_noncreature_tax_until_next_turn: s
+                .roles
+                .as_ref()
+                .map(|roles| roles.opposing_noncreature_tax_until_next_turn)
+                .filter(|tax| *tax != [0; 2]),
             prohibit_opponent_nonhand_casts: s.roles.as_ref().and_then(|roles| {
                 roles
                     .prohibit_opponent_nonhand_casts
@@ -16265,6 +16346,14 @@ impl Game {
             must_attack_this_combat: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
                 rules
                     .must_attack_this_combat
+                    .iter()
+                    .copied()
+                    .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)
+                    .collect()
+            }),
+            cannot_block_this_combat: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
+                rules
+                    .cannot_block_this_combat
                     .iter()
                     .copied()
                     .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)
@@ -17985,7 +18074,7 @@ pub use entries::{
 };
 pub use entry_tap::{EntryTapEffect, EntryTapKind, EntryTapView};
 
-pub use resolution_mana::{ResolutionCostView, ResolutionPaymentView};
+pub use resolution_mana::{ResolutionCostView, ResolutionPaymentView, StackPaymentView};
 
 pub use discard_events::{CyclingHistoryView, DiscardTriggerView};
 
@@ -18195,3 +18284,6 @@ pub mod mayhem;
 #[doc(hidden)]
 #[path = "engine_jump_start.rs"]
 mod jump_start;
+
+#[path = "engine_escape.rs"]
+mod escape;

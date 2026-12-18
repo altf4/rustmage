@@ -1,0 +1,65 @@
+{
+  "name": "Underworld Charger",
+  "catalogue_id": 10209,
+  "oracle_id": "39694a3f-536e-41e0-adf6-d49de721aabd",
+  "facts_sha256": "caee0147a622872ea29e94d23fcba2d3db33a96e14bb49bdf22b5a771857f525",
+  "physical_metadata_sha256": "86649009846190100936f8c8f2e3139c59edcc45e3339ab1927939923fffc2c8",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnderworldCharger.java",
+  "java_sha256": "85861b5327c82ba46773c56d65c4f9a278dd7c524ba25f6aa831ded076eb0cbf",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/CantBlockAbility.java",
+      "sha256": "e78337c6f4e0c6d913ed6085d1a91b4663b27f6985deb409d78303a0f565dda1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EscapesWithAbility.java",
+      "sha256": "e152507dc36233f9e774840ee5e270fbf56ecd2f0753430434353c11bfcb5932"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EscapeAbility.java",
+      "sha256": "df9759bbf3be50ac87452e89939cb178374db31e6dfc534d08166604bde2f878"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/b_escape_creatures.rs",
+  "scryfall_reference": {
+    "scryfall_id": "f2dd847f-0db2-4f6a-bdfb-5c88ce7802f9",
+    "set": "thb",
+    "collector_number": "120",
+    "uri": "https://scryfall.com/card/thb/120/underworld-charger?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f2dd847f-0db2-4f6a-bdfb-5c88ce7802f9",
+    "type_line": "Creature — Nightmare Horse",
+    "oracle_text_sha256": "051cd4588468c60a1b1b7575c30ed1a50f21e77db28be467f5993cf284592d8e",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

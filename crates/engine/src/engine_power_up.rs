@@ -273,12 +273,12 @@ impl Game {
             discounts: self
                 .activation_generic_discount_for_actor(actor, source, definition, ability)
                 .with_ordinary(5 * u64::from(definition.activation_target_color_discount(ability))),
-            generic_increase:
-                ability_world::CharacteristicWorld::named_activation_generic_increase_for(
-                    self,
-                    source,
-                    definition.activation(ability).mana_production().is_some(),
-                ),
+            generic_increase: ability_world::CharacteristicWorld::activation_generic_increase_for(
+                self,
+                source,
+                definition.activation(ability).mana_production().is_some(),
+                definition.activation(ability).cost.loyalty.is_some(),
+            ),
             x: u64::from(x.max(definition.activation(ability).minimum_x()))
                 * u64::from(definition.activation_x_symbols(ability)),
             snow: definition.activation_snow_cost(ability),

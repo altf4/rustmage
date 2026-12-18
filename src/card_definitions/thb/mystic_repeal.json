@@ -1,0 +1,50 @@
+{
+  "name": "Mystic Repeal",
+  "catalogue_id": 10267,
+  "oracle_id": "3f453aca-e14f-4460-9334-f0c3f4256a0e",
+  "facts_sha256": "1f77fbcd45a455cb574f3e174280ff59e3a22d7ab8a4bcda38e006bdb994f0c5",
+  "physical_metadata_sha256": "1e90a015ae56e1386894175a7a26756bde30706061acebeb1ef0b51d9a3f21b5",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MysticRepeal.java",
+  "java_sha256": "6be7508175ea564e2c99e69aaf24cca70e9d54639d92ff2a03d7aa3759b0b812",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PutOnLibraryTargetEffect.java",
+      "sha256": "951bc60cfe514018c30547444de577c478547e2baba34025f149064a25c04a7f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetEnchantmentPermanent.java",
+      "sha256": "25825f6881ec923b5ecf330ff5d0c79a60e8e305cd5f6d7e08920f16924dbbae"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/c_entries.rs",
+  "scryfall_reference": {
+    "scryfall_id": "6797195a-508f-45b1-964d-da842dc46ca8",
+    "set": "thb",
+    "collector_number": "180",
+    "uri": "https://scryfall.com/card/thb/180/mystic-repeal?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6797195a-508f-45b1-964d-da842dc46ca8",
+    "type_line": "Instant",
+    "oracle_text_sha256": "a26a0e8899e2fc5c67d659619e7eff13a8c027297df45d57e39cc7dc406a6556",
+    "response_sha256": "b8545d282e888ba863f85c781215ac545f094d852cc3b97d067c72488d8c50d4"
+  }
+}

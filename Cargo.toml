@@ -66,6 +66,7 @@ rustmage-cards-stx = { path = "crates/cards/stx", version = "=0.1.0" }
 rustmage-cards-synthetic = { path = "crates/cards/synthetic", version = "=0.1.0" }
 rustmage-cards-tdc = { path = "crates/cards/tdc", version = "=0.1.0" }
 rustmage-cards-tdm = { path = "crates/cards/tdm", version = "=0.1.0" }
+rustmage-cards-thb = { path = "crates/cards/thb", version = "=0.1.0" }
 rustmage-cards-tla = { path = "crates/cards/tla", version = "=0.1.0" }
 rustmage-cards-tle = { path = "crates/cards/tle", version = "=0.1.0" }
 rustmage-cards-tmc = { path = "crates/cards/tmc", version = "=0.1.0" }
@@ -435,6 +436,18 @@ path = "tests/stx_complete_games.rs"
 [[test]]
 name = "stx_rules_scenarios"
 path = "tests/stx_rules_scenarios/main.rs"
+
+[[test]]
+name = "thb_rules_scenarios"
+path = "tests/thb_rules_scenarios/main.rs"
+
+[[test]]
+name = "thb_card_scenarios"
+path = "tests/thb_card_scenarios/main.rs"
+
+[[test]]
+name = "thb_complete_games"
+path = "tests/thb_complete_games.rs"
 
 [[test]]
 name = "tdm_card_scenarios"

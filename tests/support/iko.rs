@@ -1,4 +1,4 @@
-//! Action parity checks shared by Ikoria's card and rules tests.
+//! Raw and indexed action parity checks shared by the Ikoria and Theros suites.
 use crate::support::*;
 use rustmage_core::engine::*;
 

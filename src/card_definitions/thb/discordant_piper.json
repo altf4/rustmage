@@ -1,0 +1,65 @@
+{
+  "name": "Discordant Piper",
+  "catalogue_id": 10177,
+  "oracle_id": "bb0107f4-723a-4f2c-8e4b-237d5f668e3c",
+  "facts_sha256": "325cd9d0625ac93fb09e323501299c51bb66bce50f62886e86c5f4e240b52d6f",
+  "physical_metadata_sha256": "f7215a4d007af60aacaf7637424c5081540870cb5e89bdf7ef3e56e859c7a817",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DiscordantPiper.java",
+  "java_sha256": "2d68067c20bf20ba6e470a95d877efb8846fa070a707ada51b541690791c4b9f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DiesSourceTriggeredAbility.java",
+      "sha256": "39eaaa8297dfd231ee21184c008414483807b12756f6f2503b1a2a65b37b9e52"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/GoatToken.java",
+      "sha256": "674e3addbcb5d0094590de6585c98d7dcc62b4ec29a0783a27136890f1004ae0"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/b_escape_creatures.rs",
+  "scryfall_reference": {
+    "scryfall_id": "a8cce294-f6ee-4b18-8b65-7d01d0317b00",
+    "set": "thb",
+    "collector_number": "88",
+    "uri": "https://scryfall.com/card/thb/88/discordant-piper?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a8cce294-f6ee-4b18-8b65-7d01d0317b00",
+    "type_line": "Creature — Zombie Satyr",
+    "oracle_text_sha256": "26651c7c7df6e8a397afc1448fcc8b6581790a64dcd1d273fcdee724f72c5ec4",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

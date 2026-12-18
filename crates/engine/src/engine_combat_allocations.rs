@@ -57,6 +57,7 @@ pub(super) struct CombatRulesState {
     pub blocker_subtype_prohibitions: Vec<BlockerSubtypeProhibitionView>,
     pub sneak_entries: Option<SharedVec<ObjectRef>>,
     pub must_attack_this_combat: Vec<ObjectRef>,
+    pub cannot_block_this_combat: Vec<ObjectRef>,
     pub must_attack_next_combat: Vec<ObjectRef>,
     pub require_all_attack_until_next_turn: [usize; 2],
     pub require_opposing_attack_until_next_turn: [usize; 2],
@@ -126,7 +127,11 @@ impl CombatRulesState {
             + self
                 .turn_callbacks
                 .iter()
-                .map(|row| std::mem::size_of::<TurnCallbackView>() + row.item.owned_bytes())
+                .map(|row| {
+                    std::mem::size_of::<TurnCallbackView>()
+                        + row.item.owned_bytes()
+                        + std::mem::size_of_val(row.names.as_slice())
+                })
                 .sum::<usize>()
             + self.begin_combat_this_turn.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<SpellView>>()
@@ -148,6 +153,7 @@ impl CombatRulesState {
             + (self.must_be_blocked.len()
                 + self.all_blockers_required.len()
                 + self.must_attack_this_combat.len()
+                + self.cannot_block_this_combat.len()
                 + self.must_attack_next_combat.len())
                 * std::mem::size_of::<ObjectRef>()
             + self.creature_requirements.len() * std::mem::size_of::<CombatRequirementRow>()
@@ -679,6 +685,37 @@ impl Game {
             .collect();
         self.add_block_requirements(recipients);
     }
+    fn in_combat_phase(&self) -> bool {
+        matches!(
+            self.state.step,
+            Step::BeginCombat
+                | Step::Attackers
+                | Step::Blockers
+                | Step::FirstStrikeDamage
+                | Step::CombatDamage
+                | Step::EndCombat
+        )
+    }
+    pub(super) fn prohibit_subject_blocks_this_combat(
+        &mut self,
+        item: &SpellView,
+        subject: Subject,
+    ) {
+        if !self.in_combat_phase() {
+            return;
+        }
+        for id in self.keyword_subjects(item, subject) {
+            let reference = self.object_ref(id);
+            let prohibited = &mut self
+                .state
+                .combat_rules
+                .get_or_insert_with(Default::default)
+                .cannot_block_this_combat;
+            if !prohibited.contains(&reference) {
+                prohibited.push(reference);
+            }
+        }
+    }
     pub(super) fn require_subject_combat(
         &mut self,
         item: &SpellView,
@@ -686,17 +723,7 @@ impl Game {
         requirement: CombatRequirement,
         duration: CombatRequirementDuration,
     ) {
-        if duration == CombatRequirementDuration::ThisCombat
-            && !matches!(
-                self.state.step,
-                Step::BeginCombat
-                    | Step::Attackers
-                    | Step::Blockers
-                    | Step::FirstStrikeDamage
-                    | Step::CombatDamage
-                    | Step::EndCombat
-            )
-        {
+        if duration == CombatRequirementDuration::ThisCombat && !self.in_combat_phase() {
             return;
         }
         let attacker = if requirement == CombatRequirement::BlockEventAttacker {

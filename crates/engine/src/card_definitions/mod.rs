@@ -707,6 +707,8 @@ pub struct CardExtras {
     pub counter_keyword_grants: &'static [(CounterKind, Keywords)],
     pub offspring_cost: Option<ManaCost>,
     pub offspring_copy: Option<Card>,
+    /// Mana and number of other graveyard cards exiled by the printed escape ability.
+    pub escape_cost: Option<(ManaCost, u16)>,
     pub flashback_cost: Option<ManaCost>,
     /// A self-granted flashback cost active only in its owner's graveyard.
     pub flashback_condition: Option<StatValue>,
@@ -908,6 +910,7 @@ impl CardExtras {
         counter_keyword_grants: &[],
         offspring_cost: None,
         offspring_copy: None,
+        escape_cost: None,
         flashback_cost: None,
         flashback_condition: None,
         flashback_cost_alternatives: &[],

@@ -47,7 +47,7 @@ impl ActivatedAbility {
         self.nonmana_x()
             || self.loyalty_target_value_base().is_some()
             || self.x_symbols() != 0
-                && (self.targets.chosen_x_mana_ceiling().is_some()
+                && (self.targets.chosen_x_target_ceiling().is_some()
                     || self.targets.single().is_some_and(|spec| {
                         matches!(spec.rule, TargetRule::ManaValueExactly { amount, .. }
                             if affine_x(amount).is_some_and(|(factor, _)| factor != 0))
@@ -211,7 +211,7 @@ impl Game {
             return self.sacrifice_value_x_intervals(a);
         }
         if definition.counted_object_x_cost()
-            || definition.targets.chosen_x_mana_ceiling().is_some()
+            || definition.targets.chosen_x_target_ceiling().is_some()
         {
             return self.activation_x_intervals(a);
         }

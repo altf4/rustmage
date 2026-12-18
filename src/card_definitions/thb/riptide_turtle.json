@@ -1,0 +1,60 @@
+{
+  "name": "Riptide Turtle",
+  "catalogue_id": 10150,
+  "oracle_id": "cb7e076c-a695-4c79-9f20-498370c81380",
+  "facts_sha256": "a1e5c1578a18dec31b6eeb6f115298967fdbadb1dd68253615252c01d6eb8bba",
+  "physical_metadata_sha256": "e61d68cc49514c6c77525e1b5844a84b982879c45b43c1100c638401aef7025d",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RiptideTurtle.java",
+  "java_sha256": "7e40f83a3ea1cb5b17b7568ec7ded2757a1bae5040f971214bcd36cbe444ea77",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DefenderAbility.java",
+      "sha256": "ad5269c8613d7ef2e18e64fb3ea53099a4649870fae2cc0a54ad80a50ca0755e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlashAbility.java",
+      "sha256": "f5bbe5b3d23af9bc03709718cf2fc47ca00dd9413b5d19a68adbd0fe48a53549"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/a_creatures.rs",
+  "scryfall_reference": {
+    "scryfall_id": "cc4ba296-950c-4e39-ab5e-06be07e4a190",
+    "set": "thb",
+    "collector_number": "61",
+    "uri": "https://scryfall.com/card/thb/61/riptide-turtle?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cc4ba296-950c-4e39-ab5e-06be07e4a190",
+    "type_line": "Creature — Turtle",
+    "oracle_text_sha256": "95ce351841dfab36bcc909339ecf0d181da84635e85d71ed16c3cd4e591d6440",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

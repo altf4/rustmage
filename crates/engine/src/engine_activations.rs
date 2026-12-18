@@ -93,18 +93,20 @@ pub(super) fn pure_loyalty_placement_prohibited<W: ability_world::Characteristic
     source: ObjectRef,
     ability: &ActivatedAbility,
 ) -> bool {
-    !ability.cost.mana_component && simple_loyalty_placement_prohibited(world, source, ability)
+    !ability.cost.mana_component
+        && simple_loyalty_placement_prohibited(world, source, ability)
+        && world.activation_generic_increase_for(source.card, false, true) == 0
 }
 
-/// Whether this simple mana-bearing loyalty cost cannot currently place its
-/// counters. Funding must re-evaluate this in each projected payment world.
+/// At payment time use the live prohibition regardless of whether the mana
+/// cost was printed or added. A tax provider can have left during payment.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn mana_loyalty_placement_prohibited<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     source: ObjectRef,
     ability: &ActivatedAbility,
 ) -> bool {
-    ability.cost.mana_component && simple_loyalty_placement_prohibited(world, source, ability)
+    simple_loyalty_placement_prohibited(world, source, ability)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

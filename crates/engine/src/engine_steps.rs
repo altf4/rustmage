@@ -1076,7 +1076,7 @@ impl Game {
                 let object = world.object(source.card);
                 return object.zone == Zone::Battlefield
                     && world.reference(source.card) == source
-                    && object.cast_for_impending
+                    && object.cast_marker == Some(CastMarker::Impending)
                     && world.counter_count(source.card, CounterKind::Time) != 0;
             }
             StepGuard::SourceTapped | StepGuard::SourceUntapped => {

@@ -1,0 +1,51 @@
+{
+  "name": "Nyxborn Colossus",
+  "catalogue_id": 10277,
+  "oracle_id": "4a74cccb-5d75-4362-9c9e-2622096544fe",
+  "facts_sha256": "a3f225dd9706b01f389bfa1f0d9784b4114e1058df50eb74afcb0d867a5c09e7",
+  "physical_metadata_sha256": "89c37b1906df0cc69451a1517a3ae768040ffd73f4caffa1493254a153ee488b",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NyxbornColossus.java",
+  "java_sha256": "6ad1d90daf6ea403c4ad8fc3f2752c6dc441339863c369979133c700abf07090",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/c_combat.rs",
+  "scryfall_reference": {
+    "scryfall_id": "8b4f003c-1e99-4e53-ad6d-81ff3c592b2c",
+    "set": "thb",
+    "collector_number": "191",
+    "uri": "https://scryfall.com/card/thb/191/nyxborn-colossus?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8b4f003c-1e99-4e53-ad6d-81ff3c592b2c",
+    "type_line": "Enchantment Creature — Giant",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "b8545d282e888ba863f85c781215ac545f094d852cc3b97d067c72488d8c50d4"
+  },
+  "has_rules_abilities": false
+}

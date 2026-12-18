@@ -71,6 +71,7 @@ impl Card {
                         | StaticAbilityFragment::CastOpponentsIceExileWithSnowMana
                         | StaticAbilityFragment::GrantManaCostMayhem
                         | StaticAbilityFragment::GrantGraveyardJumpStartForColorCount(_)
+                        | StaticAbilityFragment::GrantGraveyardEscape(_)
                         | StaticAbilityFragment::CastFromGraveyardWithLife { .. }
                         | StaticAbilityFragment::CastFromGraveyardWithLifeDuringOwnTurn { .. }
                         | StaticAbilityFragment::SpendAnyManaForCreatures
@@ -1799,11 +1800,24 @@ impl Game {
             .casts_remaining = None;
     }
 
+    pub(super) fn opponent_face_up_exiles(&self, player: Player) -> Vec<ObjectRef> {
+        self.resolution_owned_cards(player.other(), |zone| zone == Zone::Exile)
+            .into_iter()
+            .filter(|&r| !self.exiled_face_down(r))
+            .collect()
+    }
+
     pub(super) fn resolution_cast_candidates<'a>(
         &self,
         offer: &'a ResolutionFreeCasts,
     ) -> std::borrow::Cow<'a, [ObjectRef]> {
-        if offer.origin == Zone::Hand
+        if matches!(
+            self.resolution_cast_instruction(),
+            Some(Instruction::CastOpponentFaceUpExileFree(_))
+        ) {
+            // Paying one spell's additional costs can change the set of exiled cards.
+            std::borrow::Cow::Owned(self.opponent_face_up_exiles(offer.player))
+        } else if offer.origin == Zone::Hand
             && (offer.additional_origin.is_some()
                 || self.resolution_cast_instruction()
                     == Some(Instruction::CastAnyNumberFromHandFree))

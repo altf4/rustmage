@@ -125,7 +125,11 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
         if own == beneficial { 70 } else { -10 }
     };
     let aura_score = |card: crate::Card, target: Target| {
-        let aura = card.aura().unwrap();
+        // A permanent returning as an Aura can lack printed Aura effects.
+        // Every offered attachment is legal. Give those hosts equal weight.
+        let Some(aura) = card.aura() else {
+            return 0;
+        };
         let beneficial = !card.controls_attached()
             && aura.bonus.stats.power >= 0
             && aura.bonus.stats.toughness >= 0
@@ -351,6 +355,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::ChooseForageRoute { .. } | Action::ChooseForage { .. } => 60,
             Action::DeclineForage => -10,
             Action::ChooseConniver { .. } => 60,
+            Action::SelectStackPayment { .. } => 110,
+            Action::ConfirmStackPayments => 100,
             Action::PayResolutionMana { .. } | Action::PayResolutionLife => 100,
             Action::DeclineResolutionMana | Action::DeclineResolutionLife => -1,
             Action::ChooseAuraPlayerAttachment { player } => {
@@ -447,6 +453,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             | Action::AnnounceSelfGraveyardWithCounter { .. }
             | Action::AnnounceGraveyardPaid { .. }
             | Action::AnnounceJumpStart { .. }
+            | Action::AnnounceEscape { .. }
             | Action::AnnounceCast { .. }
             | Action::AnnounceFlashSurcharge { .. }
             | Action::AnnounceGraveyardFlashSurcharge { .. }
@@ -576,14 +583,14 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 }
             }
             Action::FinishSearch => {
-                // This single-result search leaves other candidates available as replacements.
+                // These single-result searches leave other candidates available
+                // as replacements. Finish before considering a different copy.
                 if observation
                     .hand_library_search
                     .as_ref()
                     .is_some_and(|search| search.selected.is_some())
                     || observation.zone_search.as_ref().is_some_and(|search| {
-                        search.outside_open.is_some()
-                            && (search.selected.is_some() || search.selected_outside.is_some())
+                        search.selected.is_some() || search.selected_outside.is_some()
                     })
                 {
                     70

@@ -1,0 +1,65 @@
+{
+  "name": "Arena Trickster",
+  "catalogue_id": 10215,
+  "oracle_id": "69c27223-d676-4916-899b-297dc4ed2d59",
+  "facts_sha256": "ca25ecb9c55466a1aa3dafb35c5e46d484ba74469767bc0a2e7d25fef094b6f2",
+  "physical_metadata_sha256": "656a1421cee62e65da5ac817038c026a93c8e9d31bf168239209e9e02ad61db5",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/ArenaTrickster.java",
+  "java_sha256": "7384dbc3842682256f53b1c121f0396c8ae44c026cce2f92271d0d5483d4a707",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/FirstSpellOpponentsTurnTriggeredAbility.java",
+      "sha256": "820ec04ac42bc163b0d4d1d246ee83c23b6a838e65b79e020d7e09456bce5577"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/AddCountersSourceEffect.java",
+      "sha256": "8424f9f855d38b7fa402b6c7ebd681ef7a95d867fc2d2126bfc7c450bd44dc53"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/counters/CounterType.java",
+      "sha256": "4fbb9e86cbb05606d932a4e961c1bd25ef4b1e92fb7ba9271d2ce53c3311bcd4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/b_triggers.rs",
+  "scryfall_reference": {
+    "scryfall_id": "e096049d-9f02-4abb-bb5a-97b14fd17099",
+    "set": "thb",
+    "collector_number": "126",
+    "uri": "https://scryfall.com/card/thb/126/arena-trickster?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e096049d-9f02-4abb-bb5a-97b14fd17099",
+    "type_line": "Creature — Human Shaman",
+    "oracle_text_sha256": "21ceed098d69808102d11ee50442a1a61c1be6460a5a772ebfac9140f24563a3",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

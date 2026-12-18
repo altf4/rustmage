@@ -158,6 +158,7 @@ impl Announcement {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone)]
 pub(super) struct EntryProjection {
+    pub rng: Rng,
     /// Opt-in restoration origins; these are copy changes, never entry history.
     pub copy_origins: Vec<(ObjectRef, Option<u64>)>,
     pub provided_origins: Vec<(ObjectRef, Option<u64>)>,
@@ -197,6 +198,7 @@ impl EntryProjection {
             .linked
             .retain(|row| row.active(w.object(row.source.card)));
         Self {
+            rng: w.game.state.rng,
             copy_origins: Vec::new(),
             provided_origins: Vec::new(),
             temporary_copies: w.temporary_copy_rows_state().clone(),
@@ -523,6 +525,7 @@ impl FundingState<'_> {
             return None;
         }
         let mut seed = self.clone();
+        seed.prospective_entrant = Some(movement.before.id);
         if !seed.resources.iter().any(|r| r.id == movement.before.id) {
             seed.resources.push(Resource {
                 id: movement.before.id,
@@ -968,6 +971,13 @@ impl FundingState<'_> {
                     .map_or(0, |objects| objects.len() as u64)
                     .checked_mul(u64::from(n))
                     .capacity("entry counter amount exhausted"),
+                EntryCounterAmount::IfEscaped { escaped, otherwise } => {
+                    u64::from(if m.cast_event.as_ref().is_some_and(|cast| cast.escaped) {
+                        escaped
+                    } else {
+                        otherwise
+                    })
+                }
                 EntryCounterAmount::IfNotCastOrZero(n) => {
                     if m.cast_payment.is_none_or(|p| p == [0; 6]) {
                         u64::from(n)
@@ -1435,6 +1445,16 @@ impl FundingState<'_> {
                 }
                 false
             }
+            ObservableEntryEffect::Value(EntryChoiceKind::RandomNumberRange {
+                minimum,
+                maximum,
+            }) => {
+                let mut world = self.clone();
+                let mut next = moves;
+                next[index].choice = Some(world.sample_projected_entry(minimum, maximum));
+                next[index].early_entry_choice = Some(EarlyEntryChoice::ValueFinished);
+                world.visit_entry_moves(next, true, actual, emit)
+            }
             ObservableEntryEffect::Value(kind) => {
                 // A hand look changes information, not the funding world.
                 self.projected_entry_value_choices(kind, movement)
@@ -1469,6 +1489,15 @@ impl FundingState<'_> {
         }
     }
 
+    fn sample_projected_entry(&mut self, minimum: u16, maximum: u16) -> EntryChoiceValue {
+        self.prepare_entry_projection();
+        entry_choices::sample_entry_number(
+            &mut self.entry_projection.as_mut().unwrap().rng,
+            minimum,
+            maximum,
+        )
+    }
+
     fn visit_entry_taps(
         &self,
         moves: Vec<entries::EntryMove>,
@@ -1478,7 +1507,28 @@ impl FundingState<'_> {
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         let Some(event) = taps.get(at) else {
-            return self.visit_entry_values(moves, 0, actual, emit);
+            // The live entry queue is APNAP even if the zone-change batch is
+            // stored in a different order. Keep its order for the final commit.
+            let mut projected = None;
+            let mut moves = moves;
+            for player in [self.active, self.active.other()] {
+                for movement in &mut moves {
+                    if movement.controller == player
+                        && !movement.skipped
+                        && movement.destination == Zone::Battlefield
+                        && movement.choice.is_none()
+                        && let Some(EntryChoiceKind::RandomNumberRange { minimum, maximum }) =
+                            movement.intrinsic_entry_choice()
+                    {
+                        let world = projected.get_or_insert_with(|| self.clone());
+                        movement.set_entry_choice(world.sample_projected_entry(minimum, maximum));
+                    }
+                }
+            }
+            return projected
+                .as_ref()
+                .unwrap_or(self)
+                .visit_entry_values(moves, 0, actual, emit);
         };
         if moves[event.index].choice.is_none()
             && moves[event.index].intrinsic_entry_choice() == Some(EntryChoiceKind::BasicLandType)
@@ -1653,11 +1703,6 @@ impl FundingState<'_> {
             self.other_life -= amount
         }
     }
-    fn aura_candidate(&self, m: &entries::EntryMove, target: ObjectRef) -> bool {
-        m.can_enter_attached_to(self, target, || {
-            self.preview_entry_view(&m.replacement_preview())
-        })
-    }
     fn projected_entry_card_names(&self, kind: EntryChoiceKind) -> Vec<EntryChoiceValue> {
         // Names absent from this world are equivalent for cost completion.
         let mut unmatched = false;
@@ -1685,6 +1730,7 @@ impl FundingState<'_> {
                     EntryChoiceValue::NamedMode(u16::try_from(index).expect("bounded entry modes"))
                 }))
             }
+            EntryChoiceKind::RandomNumberRange { .. } => unreachable!("automatic entry choice"),
             crate::cards::EntryChoiceKind::NumberRange { minimum, maximum } => {
                 choices.extend((minimum..=maximum).map(EntryChoiceValue::Number));
             }
@@ -1824,7 +1870,7 @@ impl FundingState<'_> {
         }
         if m.needs_aura_attachment() {
             let mut any = false;
-            if m.land_aura.is_none() && m.before.card.enchants_player() {
+            if m.returned_aura.is_none() && m.before.card.enchants_player() {
                 for player in [Player::P0, Player::P1] {
                     if ability_world::player_aura_can_enchant(
                         self,
@@ -1842,9 +1888,11 @@ impl FundingState<'_> {
                     }
                 }
             } else {
+                let preview =
+                    std::cell::LazyCell::new(|| self.preview_entry_view(&m.replacement_preview()));
                 for r in &self.resources {
                     let target = self.reference(r.id);
-                    if self.aura_candidate(m, target) {
+                    if m.can_enter_attached_to(self, target, || preview.as_ref()) {
                         any = true;
                         let mut next = moves.clone();
                         next[at].attachment = Some(target);
@@ -2328,11 +2376,7 @@ impl FundingState<'_> {
             o.flashback = false;
             o.entered_from_cast_spell =
                 m.destination == Zone::Battlefield && m.cast_origin.is_some();
-            o.cast_for_warp = m.destination == Zone::Battlefield
-                && m.warp_controller.is_some()
-                && m.cast_origin.is_some();
-            o.cast_for_blitz = m.destination == Zone::Battlefield && m.blitz_paid;
-            o.cast_for_impending = m.destination == Zone::Battlefield && m.cast_for_impending;
+            o.cast_marker = m.cast_marker();
             o.gained_keywords = Keywords::NONE;
             o.growth = Stats::default();
             o.counters = m.counters.hot();
@@ -2517,8 +2561,8 @@ impl FundingState<'_> {
                     .push(characteristic_layers::enchantment_noncreature_form(
                         source, timestamp,
                     ));
-                if let Some((definition, spec)) = m.land_aura {
-                    returned_land_auras::install(
+                if let Some((definition, spec)) = m.returned_aura {
+                    returned_auras::install(
                         &mut p.roles,
                         &mut p.attachment_sources,
                         source,
@@ -3436,7 +3480,7 @@ impl<'g> FundingState<'g> {
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         if step.output.as_ref().and_then(|o| o.deferred_cost).is_some() {
-            return self.visit_deferred(step, emit);
+            return self.visit_deferred(step, goal, emit);
         }
         let definition = step.ability.map(|index| {
             let definition = step.frozen.as_deref().map_or_else(
@@ -3538,7 +3582,7 @@ impl<'g> FundingState<'g> {
                 }
             }
             && self.game.state.death_exile_replacements.is_none()
-            && !self.controller_damage_exile(self.reference(self.resources[step.resource].id))
+            && !self.live_damage_exile(self.reference(self.resources[step.resource].id))
             && !self.game.state.players[self.actor.other().index()].exile_opposing_creature_deaths
             && self.counter_count(self.resources[step.resource].id, CounterKind::Finality) == 0
         {
@@ -3884,6 +3928,83 @@ impl<'g> FundingState<'g> {
                 })
             });
     }
+    // Each pending activation has to leave the original spell payable.
+    // Charge every locked output, but allow an unresolved color choice
+    // to supply any missing symbol.
+    pub(super) fn pending_filter_deficit(&self, proposed: Option<(&FundingGoal, Mana)>) -> bool {
+        let Some(chain) = self.continuation.as_deref() else {
+            return false;
+        };
+        let Some((first, parents)) = chain.outer.split_first() else {
+            return false;
+        };
+        let spell = &first.announcement;
+        if spell.item.kind != StackKind::Spell
+            || spell.item.controller != self.actor
+            || spell.cast_costs.is_some()
+            || spell.additional_cost().is_some()
+            || spell.convoke.is_some()
+            || spell.tap_payment().is_some()
+            || self.cast_costs.is_some()
+            || self.has_contributions()
+        {
+            return false;
+        }
+        let filter = |goal: &FundingGoal| {
+            let (source, slot, _, definition, None, ActivationCostRoute::Printed) =
+                goal.source.as_ref()?
+            else {
+                return None;
+            };
+            let object = self.object(source.card);
+            (goal.actor == self.actor
+                && goal.requires_mana()
+                && goal.reserve.is_none()
+                && self.reference(source.card) == *source
+                && object.zone == Zone::Battlefield
+                && object.controller == self.actor
+                && !object.tapped
+                && object.card == *definition
+                && self.unit_filter(source.card, *slot))
+            .then_some((*source, *slot))
+        };
+        let mut committed = Vec::new();
+        for a in std::iter::once(chain.head).chain(parents.iter().map(|p| &p.announcement)) {
+            let Some(output) = a.production else {
+                return false;
+            };
+            if !matches!(a.item.kind, StackKind::ActivatedAbility { .. })
+                || a.item.self_granted_activation.is_some()
+                || a.item.attachment_trigger.is_some()
+                || a.tap_payment().is_some()
+            {
+                return false;
+            }
+            let Some((source, slot)) = filter(&self.game.funding_goal(a)) else {
+                return false;
+            };
+            if output != [0; 6] {
+                committed.push((source, slot, output));
+            }
+        }
+        if let Some((goal, output)) = proposed {
+            let Some((source, slot)) = filter(goal) else {
+                return false;
+            };
+            if output != [0; 6] {
+                committed.push((source, slot, output));
+            }
+        }
+        // Retain the projected taps and mana pool, including mana already
+        // spent on inner abilities. Only the payment context changes.
+        let mut outer = self.clone();
+        outer.continuation = None;
+        outer.set_purpose(self.game.purpose_for_item(&spell.item));
+        outer.set_payment_context(spell);
+        let goal = self.game.funding_goal(spell);
+        !outer.mana_inventory_can_change(&goal) && outer.fixed_taps_cannot_pay(&goal, &committed)
+    }
+
     pub(super) fn complete_funding_continuation(&self, goal: &FundingGoal) -> bool {
         self.complete_funding_continuation_for(goal, None)
     }

@@ -238,7 +238,7 @@ fn grants_convoke(fragment: &StaticAbilityFragment, spell: Card, from_exile: boo
     }
 }
 
-fn provides_convoke(provider: Card, spell: Card, from_exile: bool) -> bool {
+pub(super) fn provides_convoke(provider: Card, spell: Card, from_exile: bool) -> bool {
     provider
         .static_ability_groups()
         .iter()

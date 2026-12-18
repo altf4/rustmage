@@ -85,6 +85,33 @@ impl Game {
         card: CardId,
         definition: Card,
     ) -> bool {
+        let proposed_name = || {
+            self.copy_recipe(self.object_ref(card))
+                .and_then(|recipe| recipe.overrides?.name)
+                .unwrap_or_else(|| definition.name())
+        };
+        if self.state.linked_choices.as_ref().is_some_and(|state| {
+            state.links.iter().any(|link| {
+                let source = link.source;
+                self.state.objects[source.card as usize].controller != actor
+                    && link.acquired_link_cohort.is_none()
+                    && self.object_ref(source.card) == source
+                    && self.is_exact_face_up_exile_card(link.exiled)
+                    && crate::card_names::same_name(
+                        proposed_name(),
+                        self.object_name(link.exiled.card),
+                    )
+                    && self.copy_ability_origin(source) == link.ability_origin
+                    && self.active_rule_fragment(source.card, |fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::OpponentCannotCastLinkedNames
+                        )
+                    })
+            })
+        }) {
+            return true;
+        }
         if let Some(names) = self
             .state
             .roles
@@ -92,10 +119,7 @@ impl Game {
             .and_then(|roles| roles.prohibited_opponent_cast_names.as_ref())
             && !definition.name().is_empty()
         {
-            let proposed = self
-                .copy_recipe(self.object_ref(card))
-                .and_then(|recipe| recipe.overrides?.name)
-                .unwrap_or_else(|| definition.name());
+            let proposed = proposed_name();
             if names
                 .iter()
                 .any(|(controller, name)| *controller != actor && name.matches(proposed))
@@ -136,7 +160,8 @@ impl Game {
                     matches!(
                         fragment,
                         StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited
-                    )
+                    ) || origin == Zone::Graveyard
+                        && matches!(fragment, StaticAbilityFragment::CastFromGraveyardProhibited)
                 })
             })
         {
@@ -1063,7 +1088,11 @@ impl Game {
         {
             return false;
         }
-        if method == CastMethod::GrantedFlashback && definition.info().mana_cost.is_empty() {
+        if matches!(
+            method,
+            CastMethod::GrantedFlashback | CastMethod::GrantedEscape(_)
+        ) && definition.info().mana_cost.is_empty()
+        {
             return false;
         }
         if matches!(method, CastMethod::BeamMeUpGranted(_))
@@ -1215,6 +1244,7 @@ impl Game {
                     | CastMethod::Plot
                     | CastMethod::Disturb
                     | CastMethod::Flashback
+                    | CastMethod::Escape
                     | CastMethod::GrantedZeroFlashback
                     | CastMethod::GrantedFixedFlashback(_)
                     | CastMethod::Harmonize
@@ -1249,6 +1279,7 @@ impl Game {
                             | CastMethod::Foretell
                             | CastMethod::Disturb
                             | CastMethod::Flashback
+                            | CastMethod::Escape
                             | CastMethod::GrantedZeroFlashback
                             | CastMethod::GrantedFixedFlashback(_)
                             | CastMethod::Harmonize
@@ -1316,7 +1347,7 @@ impl Game {
             if chooses_scalar_x {
                 plan
             } else {
-                plan.bind_chosen_x_mana_value(fixed_x)
+                plan.bind_chosen_x_target_value(fixed_x)
             }
         };
         let teamwork = definition.teamwork().is_some();
@@ -1328,7 +1359,7 @@ impl Game {
                     self.item_mode_eligible(&item, index) && available(mode_plan(mode.targets))
                 }),
                 Effect::Spell(plan, _) | Effect::Aura(plan)
-                    if chooses_scalar_x && plan.has_chosen_x_mana_value() =>
+                    if chooses_scalar_x && plan.has_chosen_x_target_value() =>
                 {
                     available(plan)
                 }
@@ -1359,6 +1390,7 @@ impl Game {
             return false;
         }
         if scalar_x
+            && !method.is_escape()
             && method != CastMethod::Foretell
             && !flashback_counter_x
             && cleave.is_none()
@@ -1435,6 +1467,9 @@ impl Game {
             a.set_paid_graveyard_cast_permission(permission);
         }
         a.plan = self.target_spec(&a.item);
+        if method.is_escape() {
+            a.add_escape_cost();
+        }
         if origin_discard {
             a.add_origin_discard_cost();
         }
@@ -1454,6 +1489,8 @@ impl Game {
         if matches!(
             method,
             CastMethod::GraveyardAdditionalCosts
+                | CastMethod::Escape
+                | CastMethod::GrantedEscape(_)
                 | CastMethod::LinkedExileCounterCost
                 | CastMethod::WebSlinging
                 | CastMethod::BeamMeUp

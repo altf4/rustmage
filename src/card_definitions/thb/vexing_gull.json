@@ -1,0 +1,60 @@
+{
+  "name": "Vexing Gull",
+  "catalogue_id": 10168,
+  "oracle_id": "1a36d2a8-6117-4828-bbe2-bc63212d29d8",
+  "facts_sha256": "d5594545519bc7313651df22f3d9733d8c9c1428ea3a26f619cb7d2275a38763",
+  "physical_metadata_sha256": "f67f8e1b71de0f558bdf4f8979bd106306abeb464f5c0bc3d0f931ddaf625974",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VexingGull.java",
+  "java_sha256": "846cdec6855d84d56878d6bbf8152c8970f0b3c1d71b91b2be46e84e3cbb9ac2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlashAbility.java",
+      "sha256": "f5bbe5b3d23af9bc03709718cf2fc47ca00dd9413b5d19a68adbd0fe48a53549"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/a_creatures.rs",
+  "scryfall_reference": {
+    "scryfall_id": "869fee23-df75-448d-9fca-6ba6713d459f",
+    "set": "thb",
+    "collector_number": "79",
+    "uri": "https://scryfall.com/card/thb/79/vexing-gull?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/869fee23-df75-448d-9fca-6ba6713d459f",
+    "type_line": "Creature — Bird",
+    "oracle_text_sha256": "2a3ca3dc6414df3a3c9d8209a1d327d7aa9301264cea4671cf82653aa59169a3",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

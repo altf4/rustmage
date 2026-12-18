@@ -1,0 +1,60 @@
+{
+  "name": "Idyllic Tutor",
+  "catalogue_id": 10113,
+  "oracle_id": "57c9ff89-dd30-467b-bb3e-499eeea8cb94",
+  "facts_sha256": "26cf15e7af8b233612cf29f7dbc0d2bac7c304572f690b58791ca6c7eaf6f28b",
+  "physical_metadata_sha256": "33f293f268b20f76651e4f4d150b24db2ac2ec0dc0e35cf210833f6948057530",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IdyllicTutor.java",
+  "java_sha256": "be475f623cdef1a83de1ed5ad9d5d892c298f22b0ba87d5e75b25d115ab83293",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/search/SearchLibraryPutInHandEffect.java",
+      "sha256": "d627ed22804c7861e4c4eba4a79711c429ab9a5ca2a975c26a0e174eca75a97a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterEnchantmentCard.java",
+      "sha256": "07e15aa8e48ba8750ab8ebb5d2a07b775bf93814bdb5a5a9e18b025ea0c5326f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInLibrary.java",
+      "sha256": "aa232149829b5411c2a88ce033c7317b0043920accd12409aea42a1e3d5d71c4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/a_grave.rs",
+  "scryfall_reference": {
+    "scryfall_id": "f06edd53-f3ac-44b0-a087-5670ba8f0fa5",
+    "set": "thb",
+    "collector_number": "24",
+    "uri": "https://scryfall.com/card/thb/24/idyllic-tutor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f06edd53-f3ac-44b0-a087-5670ba8f0fa5",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "292ddc5052d9ed5d4e0b83508e71d56274baf77cd807caf28d07b94f8c19240f",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

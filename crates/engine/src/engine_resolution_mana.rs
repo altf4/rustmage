@@ -168,6 +168,16 @@ pub(super) struct ResolutionPayment {
     pub unpaid_pc: usize,
     pub choices: Option<ResolutionCostChoices>,
     pub waterbend: Option<ResolutionWaterbend>,
+    pub stack_payment: Option<StackPaymentView>,
+}
+
+/// Public exact stack items protected together by a single mana payment.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct StackPaymentView {
+    pub generic_each: u32,
+    pub selected: Vec<u64>,
+    pub confirmed: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -230,6 +240,7 @@ impl ResolutionPayment {
             alternatives: self.alternatives.to_vec(),
             life: self.life,
             discard_only: self.discard_only,
+            stack_payment: self.stack_payment.clone(),
             victim: self.victim,
             exile: self.exile,
             costs: self
@@ -252,6 +263,9 @@ impl ResolutionPayment {
                 .as_ref()
                 .and_then(|cost| cost.selected.as_ref())
                 .map_or(0, |selection| std::mem::size_of_val(selection.as_slice()))
+            + self.stack_payment.as_ref().map_or(0, |selection| {
+                std::mem::size_of_val(selection.selected.as_slice())
+            })
             + self.choices.as_ref().map_or(0, |choices| {
                 std::mem::size_of_val(choices.options.as_slice())
                     + std::mem::size_of_val(choices.objects.as_slice())
@@ -276,6 +290,8 @@ pub struct ResolutionPaymentView {
     pub selected_cost: Option<u16>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub selected_objects: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stack_payment: Option<StackPaymentView>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn is_false(value: &bool) -> bool {
@@ -313,17 +329,62 @@ impl Game {
                     .as_deref()
                     .is_some_and(|ids| ids.contains(&victim.id))
                     && !source.card.cannot_be_countered()
-                    && !self.controlled_spells_uncounterable(victim.controller, source.card)
+                    && !self.controlled_spells_uncounterable(victim, source.id)
             })
     }
+    pub(super) fn start_stack_payment(&mut self, payer: Player, generic_each: u32) -> bool {
+        if !self.state.stack.iter().any(|item| item.controller == payer) {
+            return false;
+        }
+        self.start_optional_resolution_payment(payer, ManaCost::ZERO, 0);
+        let request = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .mana_payment
+            .as_mut()
+            .unwrap();
+        request.stack_payment = Some(StackPaymentView {
+            generic_each,
+            selected: Vec::new(),
+            confirmed: false,
+        });
+        true
+    }
+
+    pub(super) fn select_stack_payment(&mut self, id: Option<u64>) {
+        let request = self
+            .state
+            .resolving
+            .as_mut()
+            .unwrap()
+            .mana_payment
+            .as_mut()
+            .unwrap();
+        let payment = request.stack_payment.as_mut().unwrap();
+        if let Some(id) = id {
+            payment.selected.push(id);
+            request.cost.generic = request
+                .cost
+                .generic
+                .checked_add(payment.generic_each)
+                .capacity("stack payment exhausted");
+        } else {
+            payment.confirmed = true;
+        }
+    }
+
     /// One simultaneous counter event; copies and abilities each count once.
-    pub(super) fn counter_opponents_counted(&mut self, controller: Player) {
+    pub(super) fn counter_opponents_counted(&mut self, controller: Player, protected: &[u64]) {
         let victims: Vec<_> = self
             .state
             .stack
             .iter()
             .filter(|victim| {
-                victim.controller != controller && self.stack_item_is_counterable(victim)
+                victim.controller != controller
+                    && !protected.contains(&victim.id)
+                    && self.stack_item_is_counterable(victim)
             })
             .cloned()
             .collect();
@@ -742,6 +803,7 @@ impl Game {
             unpaid_pc,
             choices: None,
             waterbend: None,
+            stack_payment: None,
         }));
         self.state.pending = Pending::ResolutionMana {
             player: victim.controller,
@@ -769,6 +831,7 @@ impl Game {
             unpaid_pc,
             choices: None,
             waterbend: None,
+            stack_payment: None,
         }));
         self.state.pending = Pending::ResolutionMana { player: payer };
     }
@@ -1212,6 +1275,14 @@ impl Game {
             }
         } else {
             self.decline_resolution_payment(&request);
+        }
+        if let Some(group) = request.stack_payment {
+            let protected = if payment.is_some() {
+                group.selected.as_slice()
+            } else {
+                &[]
+            };
+            self.counter_opponents_counted(request.payer.other(), protected);
         }
         self.run_program();
     }

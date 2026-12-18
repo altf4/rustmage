@@ -4,9 +4,16 @@ use crate::cards::TransformationFilter;
 use ability_world::CharacteristicWorld;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum HandEntryFollowUp {
+    None,
+    Sacrifice,
+    HasteAndSacrifice,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct FilteredHandEntry {
     filter: crate::SearchFilter,
-    haste_and_sacrifice: bool,
+    follow_up: HandEntryFollowUp,
 }
 /// The chosen quantity and exact recipients survive interruptible draws.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -977,7 +984,9 @@ impl Game {
                 })
                 && !selected.contains(&object)
                 && selected.len() < maximum as usize
-                && o.card.fixed_mana_value() <= total_mana_value.saturating_sub(spent);
+                && o.card.fixed_mana_value() <= total_mana_value.saturating_sub(spent)
+                && (self.graveyard_aura_return_delay().is_none()
+                    || self.can_offer_aura_for_controlled_creature(object.card, player));
         }
         if let EffectChoiceKind::ReturnDiscardedByManaValue {
             kinds,
@@ -1631,7 +1640,7 @@ impl Game {
         filter: crate::SearchFilter,
         maximum: u64,
         skip: usize,
-        haste_and_sacrifice: bool,
+        follow_up: HandEntryFollowUp,
     ) -> bool {
         // HandPermanent always retains its private optional phase even when empty.
         // Eligibility never changes the public phase or mandatory choice quota.
@@ -1650,10 +1659,7 @@ impl Game {
         );
         let resolution = self.state.resolving.as_mut().unwrap();
         let choice = resolution.choice.as_mut().expect("private hand phase");
-        choice.hand_entry_filter = Some(FilteredHandEntry {
-            filter,
-            haste_and_sacrifice,
-        });
+        choice.hand_entry_filter = Some(FilteredHandEntry { filter, follow_up });
         choice.skip_to = Some(resolution.pc.checked_add(skip).expect("program offset"));
         assert!(choice.skip_to.unwrap() <= resolution.program.len());
         pending
@@ -1855,6 +1861,20 @@ impl Game {
             false,
             None,
         )
+    }
+    fn graveyard_aura_return_delay(&self) -> Option<u16> {
+        let resolution = self.state.resolving.as_ref()?;
+        match resolution.program.get(resolution.pc.saturating_sub(1))? {
+            Instruction::ReturnGraveyardAurasToControlledCreatures { end_step_ability } => {
+                Some(*end_step_ability)
+            }
+            _ => None,
+        }
+    }
+    pub(super) fn start_graveyard_aura_return(&mut self, item: &SpellView) -> bool {
+        let mut filter = evidence::cost(0).filter;
+        filter.subtype = Some("Aura");
+        self.start_graveyard_return_with_filter(item, 32, u32::MAX, u64::MAX, true, filter)
     }
     pub(super) fn start_graveyard_return_selection(
         &mut self,
@@ -2158,6 +2178,7 @@ impl Game {
             return;
         }
         let either_owner = self.graveyard_return_allows_either_owner();
+        let aura_delay = self.graveyard_aura_return_delay();
         let movements = choice.selected[player.index()]
             .iter()
             .filter(|r| {
@@ -2188,12 +2209,27 @@ impl Game {
                 let mut movement = self.entry_move(r.card, Zone::Battlefield, tapped);
                 movement.controller = player;
                 movement.effect_counter = entry_counter;
+                if aura_delay.is_some() {
+                    movement.attach_to_controlled_creature = true;
+                    movement.exile_on_exit = true;
+                }
                 movement
             })
             .collect::<Vec<_>>();
         if !movements.is_empty() {
-            if let Some(Instruction::ChooseGraveyardReturnFromEitherWithDeathTrigger { ability }) =
-                instruction
+            if let Some(ability) = aura_delay {
+                let item = item.clone();
+                self.stage_entries_with_cleanup(
+                    movements,
+                    &item,
+                    entries::EntryCleanup::NextEndStep {
+                        relation: CastRelation::You,
+                        ability,
+                    },
+                );
+            } else if let Some(Instruction::ChooseGraveyardReturnFromEitherWithDeathTrigger {
+                ability,
+            }) = instruction
             {
                 let (item, ability) = (item.clone(), *ability);
                 self.stage_entries_with_cleanup(
@@ -2946,7 +2982,11 @@ impl Game {
             {
                 return false;
             }
-            if available == 0 && (any_number || kind == EffectChoiceKind::PowerDifferenceBoost) {
+            if available == 0
+                && (any_number
+                    || kind == EffectChoiceKind::PowerDifferenceBoost
+                    || self.graveyard_aura_return_delay().is_some())
+            {
                 return false;
             }
             if any_number {
@@ -3768,19 +3808,25 @@ impl Game {
             movement.life_bonus = choice
                 .entry_life_bonus
                 .map(|(subtype, life)| (player, subtype, life));
-            if matches!(
+            let follow_up = if matches!(
                 choice.kind.payment_kind(),
                 EffectChoiceKind::HandCreatureHasteSacrifice { .. }
-            ) || choice
-                .hand_entry_filter
-                .is_some_and(|entry| entry.haste_and_sacrifice)
-            {
-                let item = self.state.resolving.as_ref().unwrap().item.clone();
-                movement.keywords_after = Some((choice.source, Keywords::HASTE));
-                movement.keywords_after_permanent = true;
-                self.stage_entries_with_delayed_sacrifice(vec![movement], &item);
+            ) {
+                HandEntryFollowUp::HasteAndSacrifice
             } else {
+                choice
+                    .hand_entry_filter
+                    .map_or(HandEntryFollowUp::None, |entry| entry.follow_up)
+            };
+            if follow_up == HandEntryFollowUp::None {
                 self.stage_entries(vec![movement], None);
+            } else {
+                if follow_up == HandEntryFollowUp::HasteAndSacrifice {
+                    movement.keywords_after = Some((choice.source, Keywords::HASTE));
+                    movement.keywords_after_permanent = true;
+                }
+                let item = self.state.resolving.as_ref().unwrap().item.clone();
+                self.stage_entries_with_delayed_sacrifice(vec![movement], &item);
             }
             return false;
         }

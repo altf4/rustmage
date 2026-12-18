@@ -23,13 +23,11 @@ impl Game {
     /// CR303.4b: attachment, irrespective of Aura controller or pending SBA,
     /// defines enchanted. Equipment and stale recipient incarnations do not.
     pub(super) fn is_enchanted(&self, id: CardId) -> bool {
-        self.on_battlefield(id)
-            && self.state.attachment_sources.iter().any(|&aura| {
-                let object = &self.state.objects[aura as usize];
-                object.zone == Zone::Battlefield
-                    && ability_world::CharacteristicWorld::is_aura(self, aura)
-                    && object.attached_to == Some(self.object_ref(id))
-            })
+        ability_world::CharacteristicWorld::enchanted(self, id)
+    }
+
+    pub(super) fn is_enchanted_or_enchantment(&self, id: CardId) -> bool {
+        ability_world::CharacteristicWorld::enchanted_or_enchantment(self, id)
     }
 
     pub(super) fn live_attachments_with<'a>(
@@ -445,8 +443,11 @@ impl Game {
                 object.zone == Zone::Battlefield
                     && object.controller == aura.controller
                     && self.has_trigger(*id as CardId, |ability| {
-                        ability.condition.event()
-                            == TriggerCondition::ControlledAuraAttachesToOpponentNonland
+                        matches!(
+                            ability.condition.event(),
+                            TriggerCondition::ControlledAuraAttachesToOpponentNonland
+                                | TriggerCondition::ControlledAuraAttachesToControlledCreature
+                        )
                     })
             })
             .map(|(id, _)| self.object_view(id as CardId))
@@ -676,6 +677,9 @@ fn can_attach_with_target_kinds<W: ability_world::CharacteristicWorld + ?Sized>(
                 controller != world.object(target.card).controller,
                 || world.mana_value(source.card) % 2 == 1,
             )
+        && world
+            .protection_exception(target.card)
+            .is_none_or(|allowed| allowed == world.mana_value(source.card))
         && !world.protected_from_source_subtype(
             target.card,
             || world.kinds(source.card) & 1 != 0,

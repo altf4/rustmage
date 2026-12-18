@@ -112,18 +112,18 @@ impl Game {
             .source
             .expect("cost announcement has object source")
             .card;
-        let x_limits_targets = mode.targets.has_chosen_x_mana_value();
+        let x_limits_targets = mode.targets.has_chosen_x_target_value();
         let x_changes_target_payment = a.item.kind == StackKind::Spell
             && a.pay_window
             && a.payment_x_symbols() > 0
             && self.announcement_requires_target_payment(a);
         if a.item.kind == StackKind::Spell
             && a.item.x.is_none()
-            && (x_limits_targets || x_changes_target_payment)
+            && (x_limits_targets || x_changes_target_payment || self.protection_depends_on_x(card))
         {
             if !a.pay_window || !a.has_x_cost() {
                 return self
-                    .item_targets_available(&a.item, mode.targets.bind_chosen_x_mana_value(0));
+                    .item_targets_available(&a.item, mode.targets.bind_chosen_x_target_value(0));
             }
             let mut proposal = a.clone();
             proposal.item.mode = Some(u16::try_from(index).expect("mode index"));

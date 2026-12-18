@@ -69,6 +69,10 @@ impl FundingGoal {
         self.generic != 0 || self.required.iter().any(|&amount| amount != 0)
     }
 
+    fn mana_total(&self) -> u128 {
+        u128::from(self.generic) + self.required.into_iter().map(u128::from).sum::<u128>()
+    }
+
     fn activation_life_cost_kind(&self) -> life_loss::CostKind {
         self.source.as_ref().map_or(
             life_loss::CostKind::Other,
@@ -167,6 +171,7 @@ fn activation_counter_placement_payable<W: CharacteristicWorld + ?Sized>(
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone)]
 pub(super) struct FundingState<'g> {
+    prospective_entrant: Option<CardId>,
     game: &'g Game,
     actor: Player,
     life_gained: [u128; 2],
@@ -232,6 +237,9 @@ pub(super) struct FundingState<'g> {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ability_world::CharacteristicWorld for FundingState<'_> {
+    fn prospective_entrant(&self) -> Option<CardId> {
+        self.prospective_entrant
+    }
     fn library_top_hidden_by_payment(&self, owner: Player) -> bool {
         self.hidden_library_tops & (1 << owner.index()) != 0
     }
@@ -637,6 +645,7 @@ struct ResourceKey {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Hash, PartialEq, Eq)]
 struct EntryFundingKey {
+    rng: u64,
     next_enchantment_creature_entry_counters: [u64; 2],
     remaining_damage_shields: Vec<u64>,
     copy_origins: Vec<(ObjectRef, Option<u64>)>,
@@ -1247,6 +1256,16 @@ impl<'g> FundingState<'g> {
                     amount: u32::MAX,
                 }
             }
+            ManaProduction::Devotion => ManaProduction::any_color(u32::MAX),
+            ManaProduction::TapChoiceAtCreaturePowerThreshold {
+                colors,
+                below,
+                at_least,
+                ..
+            } => ManaProduction::Choice {
+                mask: colors,
+                amount: u32::from(below.max(at_least)),
+            },
             ManaProduction::TapManaAtCreaturePowerThreshold {
                 color,
                 below,
@@ -1560,8 +1579,13 @@ impl<'g> FundingState<'g> {
                                 | ManaProduction::TapLegendaryPermanentColor
                                 | ManaProduction::MonocoloredPermanentColors
                                 | ManaProduction::ChoiceStat { .. }
+                                | ManaProduction::Devotion
                                 | ManaProduction::AnyColorChangingSource(_)
-                        ) || matches!(ability.guard, ActivationGuard::ControlColorsAtLeast(_));
+                        ) || matches!(ability.guard, ActivationGuard::ControlColorsAtLeast(_))
+                            || matches!(
+                                ability.mana_followup(),
+                                Some(ManaFollowup::GainLifeIfControlsAny { .. })
+                            );
                     loyalty_threshold_sensitive |= matches!(
                         ability.guard,
                         ActivationGuard::ControlledPlaneswalkerSubtypeLoyaltyAtLeast { .. }
@@ -1573,6 +1597,7 @@ impl<'g> FundingState<'g> {
                             | ManaProduction::TapSourcePowerChoice { .. }
                             | ManaProduction::TapGreatestControlledCreaturePower { .. }
                             | ManaProduction::TapManaAtCreaturePowerThreshold { .. }
+                            | ManaProduction::TapChoiceAtCreaturePowerThreshold { .. }
                             | ManaProduction::DistinctCreaturePowers
                     );
                     sacrifice_mana_cost |= ability.cost.additional.is_some_and(|cost| {
@@ -1698,7 +1723,7 @@ impl<'g> FundingState<'g> {
                                 row.object.card == *id as CardId && row.object == game.object_ref(*id as CardId)))
                             || object.card.has_cast_origin_abilities() || object.card.borrows_activations() || object.card.has_activation_mana_flexibility()
                             || object.card.is_attachment_source()
-                            || characteristic_layers::has_equipment_form(game, *id as CardId) || returned_land_auras::row(game, *id as CardId).is_some()
+                            || characteristic_layers::has_equipment_form(game, *id as CardId) || returned_auras::row(game, *id as CardId).is_some()
                             || game.state.attachment_sources.iter().any(|&provider| game.state.objects[provider as usize].attached_to == Some(game.object_ref(*id as CardId)))
                             || !object.card.keyword_grants().is_empty()
                             || !object.card.counter_keyword_grants().is_empty()
@@ -1716,11 +1741,15 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::EntryChosenPermanentBonus(_)
                                         | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                                         | StaticAbilityFragment::ProtectionFromChosenManaValueParity
+                                        | StaticAbilityFragment::ProtectionExceptChosenManaValue
+                                        | StaticAbilityFragment::SourceNoncreatureBelowDevotion { .. }
+                                        | StaticAbilityFragment::DevotionIncrease(_)
                                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
-                        | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+                                        | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                                         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                                         | StaticAbilityFragment::ControlledNonlandTapManaBonus
                                         | StaticAbilityFragment::ControlledBasicLandManaMultiplier(_)
+                                        | StaticAbilityFragment::ControlledTapManaMultiplier(_)
                                         | StaticAbilityFragment::ControlledLandsAllBasicTypes
                                         | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
                                         | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
@@ -1775,6 +1804,7 @@ impl<'g> FundingState<'g> {
             })
             .collect();
         let mut result = Self {
+            prospective_entrant: None,
             enduring_story: game.state.players.each_ref().map(|p| p.enduring_story),
             artifact_activated: [Player::P0, Player::P1].map(|player| {
                 game.artifact_activated_this_turn(player)
@@ -1913,9 +1943,7 @@ impl<'g> FundingState<'g> {
             day_night: game.state.day_night,
             mana: game.state.players[goal.actor.index()].mana.map(u128::from),
             lots: game.mana_lots(goal.actor).to_vec(),
-            spell_lot_demand: Some(
-                goal.required.into_iter().map(u128::from).sum::<u128>() + u128::from(goal.generic),
-            ),
+            spell_lot_demand: Some(goal.mana_total()),
             purpose: game.funding_purpose(goal),
             payment_source: goal.source.as_ref().map(|(source, ..)| *source),
             payment_mana_life_increase: game.mana_activation_life_increase_for_goal(goal),
@@ -3880,6 +3908,13 @@ impl<'g> FundingState<'g> {
             Some((source, ManaFollowup::DamageController(amount), last_known)) => {
                 self.visit_mana_damage(source, last_known, amount, emit)
             }
+            Some((_, ManaFollowup::GainLifeIfControlsAny { filters, amount }, _)) => {
+                if self.controls_any_permanent_matching(self.actor, filters) {
+                    self.visit_projected_life_gains(&[(self.actor, amount)], emit)
+                } else {
+                    emit(&self)
+                }
+            }
             Some((source, ManaFollowup::RemoveTime, _)) => {
                 self.project_mana_time_removal(source);
                 emit(&self)
@@ -4332,6 +4367,7 @@ impl<'g> FundingState<'g> {
             controlled_creature_deaths: self.controlled_creatures_died,
             non_zombie_creature_died: self.non_zombie_creature_died,
             entries: self.entry_projection.as_ref().map(|p| EntryFundingKey {
+                rng: p.rng.0,
                 next_enchantment_creature_entry_counters: p
                     .roles
                     .next_enchantment_creature_entry_counters,
@@ -4453,6 +4489,7 @@ impl<'g> FundingState<'g> {
             {
                 match *fragment {
                     ControlledBasicLandManaMultiplier(factor)
+                    | ControlledTapManaMultiplier(factor)
                         if !fixed_control || self.object(id).controller == self.actor =>
                     {
                         multiplier = multiplier.saturating_mul(u128::from(factor.max(1)));
@@ -4822,12 +4859,41 @@ impl<'g> FundingState<'g> {
                 })
             })
     }
-    /// In a fixed world without a mana converter, only final-purpose-eligible
-    /// production can fund this payment. Bound each source's alternative tap
-    /// outputs once for quantity, and independently for each required color.
+    /// Bound each source's alternative taps once for quantity and independently
+    /// for each color. A one-mana filter pays for its input out of that quantity.
     /// Dynamic sources, entries and characteristic changes fall back to
     /// exact search. These bounds never remove mana lots or payment choices.
     fn fixed_mana_cannot_pay(&self, goal: &FundingGoal) -> bool {
+        self.fixed_taps_cannot_pay(goal, &[])
+    }
+
+    // Only count a filter input when every route to its one mana costs at
+    // least one. The fixed-world checks below exclude external reducers.
+    fn unit_filter(&self, id: CardId, index: u16) -> bool {
+        let card = self.object(id).card;
+        let ability = card.activation(index);
+        let cost = ability.cost;
+        Self::only_tap_mana(ability)
+            && cost.mana_component
+            && cost.generic > 0
+            && cost.alternatives.is_empty()
+            && matches!(
+                ability.mana_production(),
+                Some(ManaProduction::Choice { amount: 1, .. })
+            )
+            && card.activation_generic_reductions(index).next().is_none()
+            && card.activation_counter_discount(index).is_none()
+            && card.activation_subtype_discount(index).is_none()
+            && !card.power_up_abilities().contains(&index)
+            && self.activation_generic_discount_for_actor(self.actor, id, card, index)
+                == power_up::ActivationDiscounts::default()
+    }
+
+    fn fixed_taps_cannot_pay(
+        &self,
+        goal: &FundingGoal,
+        committed: &[(ObjectRef, u16, Mana)],
+    ) -> bool {
         use crate::cards::{ReplacementSpec, StaticAbilityFragment};
         let purpose = self.payment_purpose(goal);
         let convoke = self.convoke_available();
@@ -4939,6 +5005,12 @@ impl<'g> FundingState<'g> {
         let mut group_quantity = 0u128;
         let mut tap_contributors = 0u64;
         let mut tap_contributors_without_mana = 0u64;
+        let mut filters = false;
+        let mut filter_taps = 0u128;
+        // Treasure-only spells can exclude even untagged floating mana.
+        // A filter may spend that mana, so compare the actual pools.
+        let mut excluded_mana = upper != self.mana;
+        let mut committed_inputs = 0u128;
         for (id, _) in self.game.state.objects.iter().enumerate() {
             let id = id as CardId;
             let object = self.object(id);
@@ -5013,6 +5085,7 @@ impl<'g> FundingState<'g> {
             }
             let mut tap_colors = [0u128; 6];
             let mut tap_quantity = 0;
+            let mut can_filter = false;
             if object.controller == goal.actor && !object.tapped {
                 if let Some(color) =
                     ability_world::CharacteristicWorld::intrinsic_mana_color(self, id)
@@ -5065,11 +5138,33 @@ impl<'g> FundingState<'g> {
                     || cost.additional.is_some_and(|spec| {
                         !matches!(spec.kind.payment_kind(), EffectChoiceKind::TapPermanents(_))
                     })
-                    || cost.mana_options().any(|mana| {
-                        mana.generic != 0 || mana.colored.into_iter().any(|amount| amount != 0)
-                    })
                 {
                     return false;
+                }
+                if cost.mana_options().any(|mana| {
+                    mana.generic != 0 || mana.colored.into_iter().any(|amount| amount != 0)
+                }) {
+                    if !self.unit_filter(id, index as u16) {
+                        return false;
+                    }
+                    filters = true;
+                    if object.controller == goal.actor && !object.tapped {
+                        // Count the gross output, but credit a specific color
+                        // only when charging for that selected activation.
+                        can_filter = true;
+                        tap_quantity = tap_quantity.max(1);
+                        if let Some(&(_, slot, output)) = committed
+                            .iter()
+                            .find(|(source, ..)| *source == self.reference(id))
+                            && usize::from(slot) == index
+                        {
+                            committed_inputs += 1;
+                            for (bound, amount) in tap_colors.iter_mut().zip(output) {
+                                *bound = (*bound).max(u128::from(amount));
+                            }
+                        }
+                    }
+                    continue;
                 }
                 // Neither a tap nor a reveal changes the colors or
                 // membership of controlled permanents in this fixed world.
@@ -5077,7 +5172,8 @@ impl<'g> FundingState<'g> {
                 let fixed = match recipe {
                     ManaProduction::ColorsAmongControlledPermanents
                     | ManaProduction::TapLegendaryPermanentColor => recipe.in_world(self, id),
-                    ManaProduction::TapManaAtCreaturePowerThreshold { .. } => {
+                    ManaProduction::TapChoiceAtCreaturePowerThreshold { .. }
+                    | ManaProduction::TapManaAtCreaturePowerThreshold { .. } => {
                         self.production_upper(recipe)
                     }
                     _ => recipe,
@@ -5102,6 +5198,7 @@ impl<'g> FundingState<'g> {
                 if let ManaProduction::Tagged { quality, .. } = production
                     && !mana_lots::Quality::capture(self, id, *quality).eligible(purpose)
                 {
+                    excluded_mana = true;
                     continue;
                 }
                 if let Some(group_taps) = group_taps {
@@ -5135,7 +5232,33 @@ impl<'g> FundingState<'g> {
             for (bound, amount) in upper.iter_mut().zip(tap_colors) {
                 *bound = bound.saturating_add(amount);
             }
+            // Several filtering abilities on one permanent still share its tap.
+            filter_taps += u128::from(can_filter);
             quantity = quantity.saturating_add(tap_quantity);
+        }
+        if filters || !committed.is_empty() {
+            // An otherwise unusable lot may still pay for a conversion. Keep
+            // those worlds, changing sources and contributions on exact search.
+            if !filters
+                || excluded_mana
+                || !matches!(purpose, mana_lots::Purpose::Spell(spell) if !spell.opposing_ice_exile)
+                || self.cast_costs.is_some()
+                || self.has_contributions()
+                || !self.fixed_payment_inventory(Self::only_tap_mana)
+            {
+                return false;
+            }
+            // Each symbol missing from the free upper bounds needs a distinct
+            // one-mana conversion. Its input is spent in addition to the spell.
+            // Overlapping free colors and any extra inputs only loosen the bound.
+            let missing = cast_origins::payment_goal(self, goal, purpose)
+                .required
+                .into_iter()
+                .zip(upper)
+                .map(|(need, free)| u128::from(need).saturating_sub(free))
+                .sum::<u128>();
+            let conversions = committed_inputs + missing;
+            return conversions > filter_taps || quantity < goal.mana_total() + conversions;
         }
         // These fixed routes can tap only noncreatures, and the pending
         // return cannot itself make its missing creature tapped.
@@ -5370,6 +5493,10 @@ impl<'g> FundingState<'g> {
     }
 
     fn optimistic(&self, goal: &FundingGoal) -> bool {
+        self.optimistic_with_tap_input(goal, None)
+    }
+
+    fn mana_inventory_can_change(&self, goal: &FundingGoal) -> bool {
         // A payment can change which activated abilities a creature inherits,
         // so a bound built from the current inventory can miss a continuation.
         if self.inheritance_possible {
@@ -5412,6 +5539,7 @@ impl<'g> FundingState<'g> {
                                     Some(
                                         ManaFollowup::Place { amount: 1.., .. }
                                             | ManaFollowup::DamageController(_)
+                                            | ManaFollowup::GainLifeIfControlsAny { .. }
                                     )
                                 ))
                     })
@@ -5430,9 +5558,33 @@ impl<'g> FundingState<'g> {
             // mana. Exact moves/visited states still determine reachability.
             return true;
         }
-        if self.fixed_mana_cannot_pay(goal) {
-            return false;
+        false
+    }
+
+    fn optimistic_with_tap_input(
+        &self,
+        goal: &FundingGoal,
+        tap: Option<(&FundingGoal, Mana)>,
+    ) -> bool {
+        if self.mana_inventory_can_change(goal) {
+            return true;
         }
+        let input = if let Some((child, output)) = tap {
+            // A zero vector can leave color selection until after payment.
+            // Never treat that as a commitment to produce no colored mana.
+            if output != [0; 6]
+                && let Some((source, index, ..)) = &child.source
+                && self.fixed_taps_cannot_pay(goal, &[(*source, *index, output)])
+            {
+                return false;
+            }
+            child.mana_total()
+        } else {
+            if self.fixed_mana_cannot_pay(goal) {
+                return false;
+            }
+            0
+        };
         // A departure may reveal off-battlefield abilities on either front or
         // meet a zone-count guard. The current inventory cannot bound them.
         if self.active_melds().next().is_some() || self.active_merges().next().is_some() {
@@ -5486,7 +5638,7 @@ impl<'g> FundingState<'g> {
         {
             return true;
         }
-        if !self.joint_colors_possible(goal) {
+        if input == 0 && !self.joint_colors_possible(goal) {
             return false;
         }
         // Linked returns and external activation grants can change the mana
@@ -5496,10 +5648,14 @@ impl<'g> FundingState<'g> {
         {
             return true;
         }
-        let required =
-            u128::from(goal.generic) + goal.required.into_iter().map(u128::from).sum::<u128>();
-        if self.total_mana_upper() < required {
+        // The bound already includes the full output of each possible tap.
+        // A committed input consumes mana in addition to the parent payment.
+        // Compare quantities only: activation-only mana may fund that input.
+        if self.total_mana_upper() < goal.mana_total() + input {
             return false;
+        }
+        if input != 0 {
+            return true;
         }
         // Substitution may be lost or restored by virtual sacrifices. Keep the
         // color bound conservative; the exact leaf uses the overlay.
@@ -5826,7 +5982,11 @@ impl<'g> FundingState<'g> {
         if !self.obligations(goal) {
             return false;
         }
-        if self.additional_cost_deficit() || self.fixed_origin_counter_deficit() {
+        if self.additional_cost_deficit()
+            || self.fixed_origin_counter_deficit()
+            || self.fixed_escape_card_deficit()
+            || self.pending_filter_deficit(None)
+        {
             return false;
         }
         if self.pure_tap_teamwork_deficit(goal) {
@@ -6005,7 +6165,34 @@ impl<'g> FundingState<'g> {
         self.active_mana_keys = parent.active_mana_keys.clone();
         self.watched_sources = parent.watched_sources.clone();
     }
-    fn visit_deferred(&self, step: &FundingMove, emit: &mut dyn FnMut(&Self) -> bool) -> bool {
+    // In a fixed tap-only window the spell and its proposed mana ability
+    // must both be paid from one inventory. Keep the exact search for
+    // ordered costs, nonmana contributions and changing sources.
+    fn tap_input_deficit(&self, spell: &FundingGoal, child: &FundingGoal, output: Mana) -> bool {
+        matches!(self.purpose, mana_lots::Purpose::Spell(_))
+            && spell.actor == child.actor
+            && self.cast_costs.is_none()
+            && !self.has_contributions()
+            && child.requires_mana()
+            && child
+                .source
+                .as_ref()
+                .is_some_and(|(source, index, _, definition, slot, route)| {
+                    slot.is_none()
+                        && *route == ActivationCostRoute::Printed
+                        && self.object(source.card).card == *definition
+                        && Self::only_tap_mana(definition.activation(*index))
+                })
+            && !self.optimistic_with_tap_input(spell, Some((child, output)))
+            && self.fixed_payment_inventory(Self::only_tap_mana)
+    }
+
+    fn visit_deferred(
+        &self,
+        step: &FundingMove,
+        parent: Option<&FundingGoal>,
+        emit: &mut dyn FnMut(&Self) -> bool,
+    ) -> bool {
         let output = step.output.as_ref().expect("deferred output");
         let cost = output.deferred_cost.expect("deferred cost");
         let key = output.instance;
@@ -6039,6 +6226,12 @@ impl<'g> FundingState<'g> {
                 ActivationCostRoute::Printed,
             )),
         };
+        if parent.is_some_and(|spell| {
+            self.tap_input_deficit(spell, &goal, step.production)
+                || self.pending_filter_deficit(Some((&goal, step.production)))
+        }) {
+            return false;
+        }
         let mut child = self.clone();
         if let Some(source) = self.payment_source {
             child.watched_sources.push(source);
@@ -8043,6 +8236,27 @@ impl Game {
         {
             return false;
         }
+        // The indexed fallback can propose the same activation without a
+        // FundingMove. Test its selected, locked cost against the same spell.
+        if let [parent] = parents
+            && parent.announcement.item.kind == StackKind::Spell
+            && parent.announcement.cast_costs.is_none()
+            // Spell tap payments (including waterbend) live on the
+            // announcement, not the activation source in FundingGoal.
+            && parent.announcement.tap_payment().is_none()
+            && candidate.activation_cost_route == ActivationCostRoute::Printed
+            && goal.requires_mana()
+        {
+            let spell = self.funding_goal(&parent.announcement);
+            let state = FundingState::from_game_with_convoke(
+                self,
+                &spell,
+                self.item_convoke(&parent.announcement.item),
+            );
+            if state.tap_input_deficit(&spell, &goal, candidate.production.unwrap_or_default()) {
+                return false;
+            }
+        }
         let mut world = FundingState::from_game(self, &goal);
         world.set_purpose(self.purpose_for_item(&candidate.item));
         world.set_payment_context(candidate);
@@ -8516,7 +8730,41 @@ impl Game {
                 }
             }
         }
-        if emit(Action::DeclineResolutionMana) {
+        if let Some(group) = &request.stack_payment {
+            if !group.confirmed {
+                let finish = if group.selected.is_empty() {
+                    Action::DeclineResolutionMana
+                } else {
+                    Action::ConfirmStackPayments
+                };
+                if emit(finish) {
+                    return true;
+                }
+                let Some(generic) = request.cost.generic.checked_add(group.generic_each) else {
+                    return false;
+                };
+                let goal = FundingGoal {
+                    actor: request.payer,
+                    required: [0; 6],
+                    generic,
+                    reserve: None,
+                    source: None,
+                };
+                // All choices at this step have the same aggregate cost. One
+                // funding query suffices regardless of the number of spells.
+                let mut candidates = self
+                    .state
+                    .stack
+                    .iter()
+                    .filter(|item| {
+                        item.controller == request.payer && !group.selected.contains(&item.id)
+                    })
+                    .peekable();
+                return candidates.peek().is_some()
+                    && self.can_fund_for(goal, mana_lots::Purpose::Other)
+                    && candidates.any(|item| emit(Action::SelectStackPayment { id: item.id }));
+            }
+        } else if emit(Action::DeclineResolutionMana) {
             return true;
         }
         if request.discard_only {
@@ -8629,7 +8877,17 @@ impl Game {
                 .as_ref()
                 .map(|payment| waterbend::TapPayment::waterbend(u64::from(payment.amount))),
         );
-        state.visit_distinct_actions(&goal, |_| true, emit)
+        state.visit_distinct_actions(
+            &goal,
+            |step| {
+                // Once the protected set is locked, spending mana is mandatory.
+                request.stack_payment.is_none()
+                    || state.visit_applied_for(step, Some(&goal), &mut |next| {
+                        next.reachable(&goal, &mut HashSet::new())
+                    })
+            },
+            emit,
+        )
     }
 }
 
@@ -8986,10 +9244,14 @@ impl FundingState<'_> {
                     || quantity > self.counter_amounts(reference.card).get(kind)
             },
         );
-        (upper < u128::from(amount) || invalid_selection) && self.fixed_counter_cost_inventory()
+        (upper < u128::from(amount) || invalid_selection)
+            && self.fixed_payment_inventory(Self::only_tap_mana)
     }
 
-    fn fixed_counter_cost_inventory(&self) -> bool {
+    /// Check dormant abilities as well as live ones. Each caller specifies
+    /// which taps preserve its resource bound. A life surcharge can still
+    /// exile library cards, but that does not add counters or graveyard cards.
+    fn fixed_payment_inventory(&self, preserves: fn(&ActivatedAbility) -> bool) -> bool {
         let state = &self.game.state;
         if self.continuation.is_some()
             || self.entry_projection.is_some()
@@ -9028,6 +9290,7 @@ impl FundingState<'_> {
                                 matches!(
                                     fragment,
                                     StaticAbilityFragment::AttachmentSacrificeMana(_)
+                                        | StaticAbilityFragment::AttachmentManaActivation(_)
                                 )
                             })
                         }))
@@ -9047,7 +9310,7 @@ impl FundingState<'_> {
                     .any(|(index, ability)| {
                         ability.source_zone() == object.zone
                             && ability.mana_production().is_some()
-                            && (!Self::only_tap_mana(ability)
+                            && (!preserves(ability)
                                 || card.activation_put_counter(index as u16).is_some())
                     })
             {
@@ -9146,7 +9409,9 @@ impl Game {
             return false;
         }
         let goal = self.funding_goal(announcement);
-        goal.requires_mana() && !FundingState::from_game(self, &goal).fixed_counter_cost_inventory()
+        goal.requires_mana()
+            && !FundingState::from_game(self, &goal)
+                .fixed_payment_inventory(FundingState::only_tap_mana)
     }
 
     pub(super) fn counter_cost_fundable(
@@ -9491,6 +9756,14 @@ impl FundingState<'_> {
 impl Game {
     pub(super) fn guided_mana_goal(&self, pending: &Pending) -> Option<FundingGoal> {
         let (actor, required, generic) = match pending {
+            Pending::ResolutionMana { player } => {
+                let request = self.state.resolving.as_ref()?.mana_payment.as_ref()?;
+                if request.payer != *player || !request.stack_payment.as_ref()?.confirmed {
+                    return None;
+                }
+                let cost = request.remaining_mana();
+                (request.payer, cost.colored, cost.generic)
+            }
             Pending::CompanionPayment { player } => return Some(companions::goal(*player)),
             Pending::PlotPayment { .. } => return Some(self.plot_payment()?.goal()),
             Pending::RoomUnlockPayment { .. } => {

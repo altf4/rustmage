@@ -337,9 +337,9 @@ impl Announcement {
             CastMethod::Foretell if self.foretold_face.is_some() => {
                 card.mana_additional_alternative()
             }
-            CastMethod::GrantedFlashback | CastMethod::GrantedHarmonize => {
-                card.mana_additional_alternative()
-            }
+            CastMethod::GrantedFlashback
+            | CastMethod::GrantedHarmonize
+            | CastMethod::GrantedEscape(_) => card.mana_additional_alternative(),
             _ => card.explicit_additional_mana(),
         }
     }
@@ -361,6 +361,7 @@ impl Announcement {
                 None => self.item.source?.card.foretell_cost(),
             },
             CastMethod::GrantedFixedFlashback(cost) => Some(cost),
+            CastMethod::Escape => Some(self.item.source?.card.escape_cost()?.0),
             CastMethod::WebSlinging | CastMethod::Mutate => self.origin_alternative_cost,
             CastMethod::BeamMeUp | CastMethod::BeamMeUpGranted(_) => self.origin_alternative_cost,
             CastMethod::LinkedExileWaterbend => self.origin_alternative_cost,
@@ -755,6 +756,7 @@ impl Announcement {
             CastMethod::Foretell if self.foretold_face.is_some() => {}
             CastMethod::Normal
             | CastMethod::GrantedFlashback
+            | CastMethod::GrantedEscape(_)
             | CastMethod::GraveyardCounterCost
             | CastMethod::GraveyardAdditionalCosts
             | CastMethod::LinkedExileCounterCost => {}
@@ -817,6 +819,7 @@ impl Announcement {
                     matches!(
                         cast.method,
                         CastMethod::WebSlinging
+                            | CastMethod::Escape
                             | CastMethod::Blitz
                             | CastMethod::Cleave
                             | CastMethod::Mutate
@@ -932,6 +935,17 @@ impl Announcement {
         let mayhem = self.item.cast.is_some_and(|cast| cast.method.is_mayhem());
         let options = if mayhem {
             self.mayhem_cost_options()
+        } else if self
+            .item
+            .cast
+            .is_some_and(|cast| matches!(cast.method, CastMethod::GrantedEscape(_)))
+            && let Some(cost) = crate::cards::mana_symbols::printed_cost(
+                self.item.source.expect("escape face").card.info().mana_cost,
+            )
+        {
+            // A card may also have unrelated alternative costs such as evoke.
+            // The grant replaces only the chosen face's actual mana cost.
+            crate::cards::mana_symbols::ManaOptions::Printed(cost.options.into_iter())
         } else if let Some(face) = &self.foretold_face {
             crate::cards::mana_symbols::ManaOptions::Printed(
                 face.mana_options(self.item.x)
@@ -1134,10 +1148,12 @@ impl Announcement {
             })
             .filter(|(cost, _, _, alternative)| {
                 matches!(alternative, SpellAlternative::Phyrexian(_))
-                    || self
-                        .item
-                        .cast
-                        .is_none_or(|cast| cast.method != CastMethod::GrantedFlashback)
+                    || self.item.cast.is_none_or(|cast| {
+                        !matches!(
+                            cast.method,
+                            CastMethod::GrantedFlashback | CastMethod::GrantedEscape(_)
+                        )
+                    })
                     || (self
                         .item
                         .source
@@ -1486,12 +1502,12 @@ struct TargetSourceCharacteristics<'a> {
     reference: ObjectRef,
     snapshot: Option<&'a DamageFacts>,
     target_lki: Option<SourceTargetLki>,
-    source_name_lki: Option<&'static str>,
+    source_details_lki: Option<SourceDetailsLki>,
     attachment: Option<ObjectRef>,
     attachment_event_recipient: Option<ObjectRef>,
     spell: Option<Card>,
     choosing_cast_targets: bool,
-    spell_odd: Option<bool>,
+    spell_mana_value: Option<u64>,
     source_quantities: Option<&'a SourceQuantityView>,
     source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
@@ -1508,15 +1524,12 @@ impl<'a> TargetSourceCharacteristics<'a> {
             reference,
             snapshot: None,
             target_lki: None,
-            source_name_lki: None,
+            source_details_lki: None,
             attachment: None,
             attachment_event_recipient: None,
             spell: Some(definition),
             choosing_cast_targets: true,
-            spell_odd: definition
-                .x_symbols()
-                .is_multiple_of(2)
-                .then(|| definition.fixed_mana_value() % 2 == 1),
+            spell_mana_value: (definition.x_symbols() == 0).then(|| definition.fixed_mana_value()),
             source_quantities: None,
             source_counters: None,
             event_object: None,
@@ -1543,14 +1556,14 @@ impl<'a> TargetSourceCharacteristics<'a> {
             reference: source.object,
             snapshot: Some(&source.facts),
             target_lki: source.target_lki,
-            source_name_lki: item.source_name_lki(),
+            source_details_lki: item.source_details_lki(),
             attachment: item.source_attachment,
             attachment_event_recipient: item
                 .attachment_trigger
                 .as_ref()
                 .map(|event| event.recipient),
             spell: (item.kind == StackKind::Spell).then_some(source.card),
-            spell_odd: (item.kind == StackKind::Spell).then(|| item.mana_value() % 2 == 1),
+            spell_mana_value: (item.kind == StackKind::Spell).then(|| item.mana_value()),
             choosing_cast_targets: false,
             source_quantities: item.source_quantity_lki.as_deref(),
             source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
@@ -1674,9 +1687,12 @@ impl Game {
             return TargetPlan::Single(spec);
         }
         if let TargetPlan::Single(spec) = plan
-            && matches!(spec.rule, TargetRule::ManaValueLessThanX { .. })
+            && matches!(
+                spec.rule,
+                TargetRule::ManaValueLessThanX { .. } | TargetRule::PowerAtMostX { .. }
+            )
         {
-            return plan.bind_chosen_x_mana_ceiling(item.x.unwrap_or(0));
+            return plan.bind_chosen_x_target_ceiling(item.x.unwrap_or(0));
         }
         if let TargetPlan::Single(mut spec) = plan
             && let TargetRule::ManaValueAtMost { base, amount, .. } = spec.rule
@@ -1709,26 +1725,27 @@ impl Game {
         }
     }
 
-    /// Rebind target counts and mana-value limits after choosing X in both the real and projected announcement.
+    /// Rebind target counts and numeric limits after choosing X in both the real and projected announcement.
     pub(super) fn chosen_x_target_plan(&self, a: &Announcement, x: u32) -> TargetPlan {
         let item = &a.item;
         let dynamic = item.program().is_some_and(|(plan, program)| {
-            matches!(
-                program.first(),
-                Some(Instruction::UpToTargets(AmountValue::ChosenX))
-            ) || matches!(
-                plan.single(),
-                Some(TargetSpec {
-                    rule: TargetRule::Grouped {
-                        constraint: TargetGroupConstraint::TotalManaValueAtMostX,
+            program
+                .first()
+                .and_then(Instruction::x_target_factor)
+                .is_some()
+                || matches!(
+                    plan.single(),
+                    Some(TargetSpec {
+                        rule: TargetRule::Grouped {
+                            constraint: TargetGroupConstraint::TotalManaValueAtMostX,
+                            ..
+                        } | TargetRule::ManaValueExactly {
+                            amount: AmountValue::ChosenX,
+                            ..
+                        },
                         ..
-                    } | TargetRule::ManaValueExactly {
-                        amount: AmountValue::ChosenX,
-                        ..
-                    },
-                    ..
-                })
-            )
+                    })
+                )
         });
         let plan = if dynamic
             || item.chosen_x_division_amount().is_some()
@@ -1740,7 +1757,7 @@ impl Game {
         } else {
             a.plan
         };
-        plan.bind_chosen_x_mana_ceiling(x)
+        plan.bind_chosen_x_target_ceiling(x)
     }
 
     pub(super) fn exact_x_target_group(&self, item: &SpellView) -> Option<(u16, usize)> {
@@ -1920,9 +1937,10 @@ impl Game {
                     maximum: None,
                     ..
                 } | TargetRule::ManaValueLessThanX { x: None, .. }
+                    | TargetRule::PowerAtMostX { x: None, .. }
             )
         }) {
-            plan.bind_chosen_x_mana_ceiling(u32::MAX)
+            plan.bind_chosen_x_target_ceiling(u32::MAX)
         } else if let Some((spec, base)) = plan.chosen_x_exact_mana_value()
             && matches!(spec.rule, TargetRule::ManaValueExactly { value: None, .. })
         {
@@ -1953,12 +1971,10 @@ impl Game {
         definition: Card,
         x: u32,
     ) -> bool {
-        let plan = plan.bind_chosen_x_mana_value(x);
+        let plan = plan.bind_chosen_x_target_value(x);
         let mut context = TargetSourceCharacteristics::for_spell(source, definition);
-        context.spell_odd = Some(
-            (definition.fixed_mana_value() + u64::from(definition.x_symbols()) * u64::from(x)) % 2
-                == 1,
-        );
+        context.spell_mana_value =
+            Some(definition.fixed_mana_value() + u64::from(definition.x_symbols()) * u64::from(x));
         if let Some(world) = self.cast_departure(source, actor) {
             self.target_specs_available_in_world(&world, plan, actor, source, Some(context), true)
         } else {
@@ -1973,39 +1989,52 @@ impl Game {
         source: ObjectRef,
         definition: Card,
     ) -> Option<u32> {
-        let Some((spec, base)) = plan.chosen_x_mana_ceiling() else {
+        let Some((spec, base)) = plan.chosen_x_target_ceiling() else {
             return Some(0);
         };
         if spec.min == 0 {
             return Some(0);
         }
-        let minimum = usize::from(spec.min);
         let qualification = TargetSourceCharacteristics::for_spell(source, definition);
-        let minimum_value = if let Some(world) = self.cast_departure(source, actor) {
-            self.minimum_target_x_in_world(&world, *base, minimum, actor, source, qualification)
+        if let Some(world) = self.cast_departure(source, actor) {
+            self.minimum_target_x_in_world(&world, *base, spec, actor, source, qualification)
         } else {
-            self.minimum_target_x_in_world(self, *base, minimum, actor, source, qualification)
-        }?;
-        minimum_value.checked_add(u32::from(matches!(
-            spec.rule,
-            TargetRule::ManaValueLessThanX { .. }
-        )))
+            self.minimum_target_x_in_world(self, *base, spec, actor, source, qualification)
+        }
+    }
+
+    // A new legal target can change the funding frontier. Share the exact
+    // breakpoints between the spell, activation and target-cost paths.
+    pub(super) fn target_x_bound<W: CharacteristicWorld>(
+        world: &W,
+        ceiling: TargetRule,
+        id: CardId,
+    ) -> u64 {
+        match ceiling {
+            TargetRule::PowerAtMostX { .. } => {
+                u64::try_from(world.power(id).max(0)).unwrap_or(u64::MAX)
+            }
+            TargetRule::ManaValueLessThanX { .. } => world.mana_value(id).saturating_add(1),
+            TargetRule::ManaValueAtMost { .. } => world.mana_value(id),
+            _ => unreachable!("an X-dependent target ceiling"),
+        }
     }
 
     fn minimum_target_x_in_world<W: CharacteristicWorld>(
         &self,
         world: &W,
         rule: TargetRule,
-        minimum: usize,
+        spec: TargetSpec,
         actor: Player,
         source: ObjectRef,
         qualification: TargetSourceCharacteristics<'_>,
     ) -> Option<u32> {
+        let minimum = usize::from(spec.min);
         let mut values = Vec::new();
         self.visit_targets_in_world(world, rule, actor, source, Some(qualification), |target| {
             if let Target::Card(id) = target
                 && id != source.card
-                && let Ok(value) = u32::try_from(world.mana_value(id))
+                && let Ok(value) = u32::try_from(Self::target_x_bound(world, spec.rule, id))
             {
                 values.push(value);
             }
@@ -2883,10 +2912,10 @@ impl Game {
         // A triggered ability has no such declaration; an absent X is zero.
         if item.kind == StackKind::Spell
             && item.x.is_none()
-            && (mode.targets.has_chosen_x_mana_value()
+            && (mode.targets.has_chosen_x_target_value()
                 || item
                     .source
-                    .is_some_and(|s| self.parity_depends_on_x(s.card)))
+                    .is_some_and(|s| self.protection_depends_on_x(s.card)))
         {
             let source = item.source.expect("modal spell source");
             return self.cast_definition_targets_available(
@@ -2911,6 +2940,7 @@ impl Game {
                     } | TargetRule::ManaValueAtMost { maximum: None, .. }
                         | TargetRule::ManaValueExactly { value: None, .. }
                         | TargetRule::ManaValueLessThanX { x: None, .. }
+                        | TargetRule::PowerAtMostX { x: None, .. }
                 )
         });
         if !needs_bound_rule && Self::exact_x_group_in(mode.program).is_none() {
@@ -3397,29 +3427,29 @@ impl Game {
         }
     }
 
-    fn target_source_odd<W: CharacteristicWorld + ?Sized>(
+    fn target_source_value<W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
         source: ObjectRef,
         qualification: Option<TargetSourceCharacteristics<'_>>,
-    ) -> Option<bool> {
+    ) -> Option<u64> {
         let qualification = self.target_source_context(source, qualification);
         if let Some(q) = qualification
             && q.spell.is_some()
         {
-            return q.spell_odd;
+            return q.spell_mana_value;
         }
         let source = qualification.map_or(source, |q| q.reference);
         if self.state.objects.get(source.card as usize).is_some()
             && world.reference(source.card) == source
             && world.object(source.card).zone != Zone::PhasedOut
         {
-            Some(world.odd_source_mana_value(source.card))
+            Some(world.source_mana_value(source.card))
         } else {
             qualification.and_then(|q| {
-                q.target_lki
-                    .map(|last| last.odd_mana_value)
-                    .or_else(|| q.snapshot.map(|facts| facts.odd_mana_value))
+                q.source_details_lki
+                    .map(|last| last.mana_value)
+                    .or_else(|| q.snapshot.map(|facts| facts.source_mana_value))
             })
         }
     }
@@ -3487,7 +3517,8 @@ impl Game {
         } else {
             qualification
                 .and_then(|q| {
-                    q.source_name_lki
+                    q.source_details_lki
+                        .map(|last| last.name)
                         .or_else(|| q.snapshot.map(|snapshot| snapshot.name))
                 })
                 .unwrap_or_default()
@@ -3590,6 +3621,10 @@ impl Game {
             }
             TargetRule::ManaValueExactly { base, value, .. } => {
                 return value.is_some_and(|value| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) == value)))
+                    && self.target_matches_in_world(world, *base, controller, source, target, qualification);
+            }
+            TargetRule::PowerAtMostX { base, x } => {
+                return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.power(id) <= i128::from(x))))
                     && self.target_matches_in_world(world, *base, controller, source, target, qualification);
             }
             TargetRule::ManaValueLessThanX { base, x, .. } => {
@@ -3922,16 +3957,8 @@ impl Game {
                                     && world.object(bearer.card).controller == controller
                             })
                     }
-                    TargetPredicate::Enchanted => {
-                        let recipient = world.reference(id);
-                        object.zone == Zone::Battlefield
-                            && world.attachment_sources().iter().any(|&aura| {
-                                let source = world.object(aura);
-                                source.zone == Zone::Battlefield
-                                    && source.attached_to == Some(recipient)
-                                    && world.is_aura(aura)
-                            })
-                    }
+                    TargetPredicate::Enchanted => world.enchanted(id),
+                    TargetPredicate::EnchantedOrEnchantment => world.enchanted_or_enchantment(id),
                     TargetPredicate::NoOtherControlledSameName { tokens_only } => {
                         let name = world.name(id);
                         name.is_empty()
@@ -4083,7 +4110,18 @@ impl Game {
                         || (obj.controller != controller
                             && keywords.contains(Keywords::PROTECTION_OPPONENTS))
                         || keywords.protects_from_parity(|| {
-                            self.target_source_odd(world, source, qualification)
+                            self.target_source_value(world, source, qualification)
+                                .or_else(|| {
+                                    qualification?
+                                        .spell
+                                        .filter(|card| card.x_symbols().is_multiple_of(2))
+                                        .map(Card::fixed_mana_value)
+                                })
+                                .map(|value| value % 2 == 1)
+                        })
+                        || world.protection_exception(id).is_some_and(|allowed| {
+                            self.target_source_value(world, source, qualification)
+                                .is_some_and(|value| value != allowed)
                         })
                         || keywords.has_qualified_protection()
                             && self
@@ -4694,14 +4732,7 @@ impl Game {
             exhaust_reuse_authorized: self.item_exhaust_reuse_available(&item),
             activation_cost_route: ActivationCostRoute::Printed,
             activation_discount,
-            activation_generic_increase: item
-                .source
-                .filter(|_| matches!(item.kind, StackKind::ActivatedAbility { .. }))
-                .map_or(0, |s| {
-                    ability_world::CharacteristicWorld::named_activation_generic_increase_for(
-                        self, s.id, false,
-                    )
-                }),
+            activation_generic_increase: self.item_activation_generic_increase(&item, false),
             activation_choice: None,
             mana_output: None,
             activation_reductions,
@@ -4845,8 +4876,8 @@ impl Game {
                 && (matches!(item.kind, StackKind::ActivatedAbility { ability } if source.card.activation(ability).declares_target_value_x())
                     || item.kind == StackKind::Spell
                         && source.card.x_symbols() != 0
-                        && (plan.has_chosen_x_mana_value()
-                            || self.parity_depends_on_x(source.card)))
+                        && (plan.has_chosen_x_target_value()
+                            || self.protection_depends_on_x(source.card)))
                 || self.item_targets_available(&item, plan)
                 || source.card.gift().is_some_and(|gift| {
                     self.item_targets_available(&item, gift.promised_targets)
@@ -4940,16 +4971,8 @@ impl Game {
             exhaust_reuse_authorized: self.item_exhaust_reuse_available(&item),
             activation_cost_route: ActivationCostRoute::Printed,
             activation_discount,
-            activation_generic_increase: item
-                .source
-                .filter(|_| matches!(item.kind, StackKind::ActivatedAbility { .. }))
-                .map_or(0, |s| {
-                    ability_world::CharacteristicWorld::named_activation_generic_increase_for(
-                        self,
-                        s.id,
-                        production.is_some(),
-                    )
-                }),
+            activation_generic_increase: self
+                .item_activation_generic_increase(&item, production.is_some()),
             activation_choice: None,
             mana_output,
             activation_reductions,
@@ -5459,13 +5482,11 @@ impl Game {
         }
     }
 
-    pub(super) fn move_target_batch(&mut self, targets: &[BoundTarget], destination: Zone) {
-        let sources = if destination == Zone::Graveyard {
-            self.death_trigger_sources()
-        } else {
-            Vec::new()
-        };
-        let ids: Vec<_> = targets
+    pub(super) fn target_batch_cards<'a>(
+        &'a self,
+        targets: &'a [BoundTarget],
+    ) -> impl Iterator<Item = CardId> + 'a {
+        targets
             .iter()
             .copied()
             .filter(|&bound| self.same_target_object(bound))
@@ -5473,7 +5494,15 @@ impl Game {
                 Target::Card(id) | Target::Spell(id) => Some(id),
                 _ => None,
             })
-            .collect();
+    }
+
+    pub(super) fn move_target_batch(&mut self, targets: &[BoundTarget], destination: Zone) {
+        let sources = if destination == Zone::Graveyard {
+            self.death_trigger_sources()
+        } else {
+            Vec::new()
+        };
+        let ids: Vec<_> = self.target_batch_cards(targets).collect();
         if destination == Zone::Battlefield {
             let moves = ids
                 .iter()
@@ -5507,6 +5536,15 @@ impl Game {
         if object.zone == Zone::Library
             && self.top_library_card(object.owner) == Some(id)
             && self.can_plot_library_top(object.owner)
+        {
+            return true;
+        }
+        // Escape is an ability even when casting is prohibited or the cost
+        // is unaffordable. Only the owner's nonland cards receive the grant.
+        if object.zone == Zone::Graveyard
+            && object.is_card()
+            && !object.card.is_land()
+            && !self.escape_grants(object.owner).is_empty()
         {
             return true;
         }

@@ -33,6 +33,7 @@ pub(super) enum GrantedAbilityKind {
     EquippedCreatureBonus,
     UntappedSelfKeywords(Keywords),
     LookAtLibraryTop,
+    TargetTax(u32),
     ProtectionFromSubtype(SubtypeProtection),
 }
 

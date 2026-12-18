@@ -627,17 +627,19 @@ impl Game {
         {
             let mut dealer = self.damage_source(source.id);
             if item.kind == StackKind::Spell {
+                dealer.facts.source_mana_value = item.mana_value();
                 dealer.facts.odd_mana_value = ManaValueParity::Odd.matches(item.mana_value());
             }
             return dealer;
         }
         if let Some(last) = source.target_lki {
             facts.colors = last.colors;
-            facts.odd_mana_value = last.odd_mana_value;
             facts.controller = last.controller;
         }
-        if let Some(name) = item.source_name_lki() {
-            facts.name = name;
+        if let Some(last) = item.source_details_lki() {
+            facts.name = last.name;
+            facts.source_mana_value = last.mana_value;
+            facts.odd_mana_value = ManaValueParity::Odd.matches(last.mana_value);
         }
         DamageSource {
             facts,
@@ -891,12 +893,16 @@ impl Game {
     }
 
     /// Freeze the complete recipients before the simultaneous damage event.
-    fn damage_permanents_matching(
+    pub(super) fn damage_permanents_matching(
         &mut self,
         item: &SpellView,
-        amount: i32,
+        amount: impl Into<i128>,
         matches: impl Fn(&Self, CardId, &Object) -> bool,
     ) {
+        let amount = amount.into();
+        if amount <= 0 {
+            return;
+        }
         let source = self.program_damage_source(item);
         let events: Vec<_> = self
             .state
@@ -908,7 +914,7 @@ impl Game {
                     DamageEvent {
                         source,
                         target: Target::Card(id as CardId),
-                        amount: i128::from(amount),
+                        amount,
                         combat: false,
                         preventable: true,
                     },

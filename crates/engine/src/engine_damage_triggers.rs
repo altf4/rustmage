@@ -44,8 +44,10 @@ impl Game {
         let (enchanted_or_equipped, modifying_attachment) =
             ability_world::CharacteristicWorld::attachment_status(self, self.object_ref(id));
         let counter = self.counter_amounts(id).has_any();
+        let source_mana_value = ability_world::CharacteristicWorld::source_mana_value(self, id);
         DamageFacts {
-            odd_mana_value: ability_world::CharacteristicWorld::odd_source_mana_value(self, id),
+            odd_mana_value: ManaValueParity::Odd.matches(source_mana_value),
+            source_mana_value,
             name: self.object_name(id),
             token: object.is_token(),
             controller: object.controller,

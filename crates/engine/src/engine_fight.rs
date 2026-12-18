@@ -170,6 +170,20 @@ impl Game {
         };
         self.apply_damage_batch(&events);
     }
+    pub(super) fn permanents_deal_power_damage_to_themselves(
+        &mut self,
+        item: &SpellView,
+        filters: &[BattlefieldFilter],
+    ) {
+        let events: Vec<_> = self
+            .battlefield_group(item, filters)
+            .into_iter()
+            .map(|id| power_damage_event(self.damage_source(id), Target::Card(id)))
+            .filter(|event| event.amount > 0)
+            .collect();
+        self.apply_damage_batch(&events);
+    }
+
     pub(super) fn permanents_deal_damage(
         &mut self,
         item: &SpellView,
@@ -247,6 +261,23 @@ impl Game {
             combat: false,
             preventable: true,
         }]);
+    }
+    pub(super) fn source_and_event_fighters(&self, item: &SpellView) -> Option<(CardId, CardId)> {
+        let source = item.source?.object;
+        let other = item.event_object.as_ref()?.object;
+        [source, other]
+            .into_iter()
+            .all(|object| {
+                self.on_battlefield(object.card)
+                    && self.object_ref(object.card) == object
+                    && self.is_creature(object.card)
+            })
+            .then_some((source.card, other.card))
+    }
+    pub(super) fn fight_event_creature(&mut self, item: &SpellView) {
+        if let Some((source, other)) = self.source_and_event_fighters(item) {
+            self.creatures_deal_power_damage(source, other, true, 1);
+        }
     }
     pub(super) fn source_fight(&mut self, item: &SpellView) {
         let Some(source) = item.source else {

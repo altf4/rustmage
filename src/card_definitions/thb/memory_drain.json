@@ -1,0 +1,55 @@
+{
+  "name": "Memory Drain",
+  "catalogue_id": 10143,
+  "oracle_id": "1a61929e-14bd-4f21-b173-00818d49743d",
+  "facts_sha256": "65768d6237f9c6585be4c413e271cdcf1553e805d9df2d7601c284f9c0a29563",
+  "physical_metadata_sha256": "606ff6a061529e6b663561eb112daf7b5fce486770f98d8a97e3c1a4631489ab",
+  "complete": true,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MemoryDrain.java",
+  "java_sha256": "5d72324b679043ee2d143d5d243314c9b9924a9f3a7c9ade971170ca1464e945",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CounterTargetEffect.java",
+      "sha256": "49282767e8f8d631bb38ae1d35bc91a29ab2ae8173030e3a89d3da495c1cf233"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetSpell.java",
+      "sha256": "349d67f29235bc2e3ad846c3b177f18dc1097e87e80327a77c852667289f94cc"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/a_spells.rs",
+  "scryfall_reference": {
+    "scryfall_id": "aadc1809-d6bb-455c-b6ce-dd11521808b6",
+    "set": "thb",
+    "collector_number": "54",
+    "uri": "https://scryfall.com/card/thb/54/memory-drain?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/aadc1809-d6bb-455c-b6ce-dd11521808b6",
+    "type_line": "Instant",
+    "oracle_text_sha256": "45e294c81b203090851472db389f59b0d1e801341f7aed04f05aad49b923d504",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

@@ -116,6 +116,7 @@ impl Card {
                             | StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed { .. }
                             | StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
                             | StaticAbilityFragment::SourceOffTurnCreature
+                            | StaticAbilityFragment::SourceNoncreatureBelowDevotion { .. }
                             | StaticAbilityFragment::ControlledCreatureSubtype { .. }
                             | StaticAbilityFragment::ControlledCreatureWithCounterSubtype { .. }
                             | StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones
@@ -132,6 +133,7 @@ impl Card {
                             | StaticAbilityFragment::ChosenTypeKeywords(..)
                             | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                             | StaticAbilityFragment::ProtectionFromChosenManaValueParity
+                            | StaticAbilityFragment::ProtectionExceptChosenManaValue
                             | StaticAbilityFragment::ChosenBasicLandType
                             | StaticAbilityFragment::ChosenBasicLandTypeInAddition
                             | StaticAbilityFragment::ControlledLandsAllBasicTypes
@@ -169,7 +171,8 @@ impl Card {
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
                             | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
-                            | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
+                            | StaticAbilityFragment::ControlledPermanentTargetTax { .. }
+                        | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
                             | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
@@ -560,7 +563,9 @@ impl Game {
                         .into_iter()
                         .collect()
                 } else {
-                    self.attached_subject(item).into_iter().collect()
+                    // "Enchanted creature" still identifies the last exact permanent
+                    // if it ceased to be a creature and the Aura fell off.
+                    self.attached_permanent(item).into_iter().collect()
                 }
             }
             Subject::Source => item
