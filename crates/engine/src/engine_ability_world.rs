@@ -1744,17 +1744,20 @@ pub(super) trait CharacteristicWorld {
         let Some(EntryChoiceValue::Number(number)) = self.entry_value(object) else {
             return None;
         };
-        let protected =
-            self.definition(target)
-                .static_ability_groups()
-                .iter()
-                .enumerate()
-                .any(|(index, group)| {
-                    group.fragments.contains(
-                        &crate::cards::StaticAbilityFragment::ProtectionExceptChosenManaValue,
-                    ) && characteristic_query::CharacteristicQuery::in_world(self)
-                        .continuous_group_available(object, index, group)
-                });
+        let protected = self
+            .definition(target)
+            .static_ability_groups()
+            .iter()
+            .enumerate()
+            .any(|(index, group)| {
+                group.fragments.iter().any(|fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::ProtectionExceptChosenManaValue
+                    )
+                }) && characteristic_query::CharacteristicQuery::in_world(self)
+                    .continuous_group_available(object, index, group)
+            });
         protected.then_some(u64::from(number))
     }
 
