@@ -4,7 +4,7 @@
   "oracle_id": null,
   "facts_sha256": null,
   "physical_metadata_sha256": "5c6d3884d6294a3c329fee079cd76b34da1fa6700016642ff3e046b7b816ff0a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/Pegasus22Token.java",
   "java_sha256": "0066acaada9991af63a252a4f619a80fe3d7f1d2172a6735c98484f1e502e267",
@@ -36,7 +36,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_factories.rs",
   "scryfall_reference": {
     "scryfall_id": "dee1c2ee-d92e-409a-995a-b4c91620c918",
     "set": "tthb",
