@@ -4,7 +4,7 @@
   "oracle_id": "9c44e556-4c7a-48bf-a108-c584f69c2cfa",
   "facts_sha256": "ad8e32eeaaf96c5232fa25b5ce02b191d503343c4f4ce640cd53d688cc7b2fec",
   "physical_metadata_sha256": "aa8da6954dd8f18e6c64830748cd64fc881a6bfccf23176c02f6433cbbb807e9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClingToDust.java",
   "java_sha256": "8e41a21ed6070d2e65fdb0a798b5bff9d9545276183524e2dafbe7ee629aed8b",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_breach.rs",
   "scryfall_reference": {
     "scryfall_id": "52c2de5f-e486-4cfe-9fb6-be0078ce5f93",
     "set": "thb",
