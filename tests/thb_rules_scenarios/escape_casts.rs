@@ -786,3 +786,45 @@ fn escape_spending_permissions_require_a_controlled_provider() {
         assert_eq!(GROUPS.get(), 0);
     }
 }
+
+#[test]
+fn escape_bounds_contributors_even_with_ability_removal() {
+    use rustmage_core::engine::funding::cast_cost_planning::TEST_GRAVEYARD_GROUP_PROJECTIONS as GROUPS;
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &DOUBLE_RED)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    let spell = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+    for _ in 0..10 {
+        put(&mut g, p, "Forest", Zone::Graveyard);
+    }
+    let escape = route(&g, spell, None);
+    let no_groups = |game: &Game| {
+        GROUPS.set(0);
+        assert!(!game.legal_actions().contains(&escape));
+        assert_eq!(GROUPS.get(), 0);
+    };
+    let god = put(
+        &mut g,
+        p.other(),
+        "Eirdu, Carrier of Dawn",
+        Zone::Battlefield,
+    );
+    let aura = put(&mut g, p.other(), "Witness Protection", Zone::Battlefield);
+    g.state.objects[aura as usize].attached_to = Some(g.object_ref(god));
+    no_groups(&g);
+    // Even a potential grant to the caster has only one untapped helper.
+    let mut own = g.clone();
+    put(&mut own, p, "Eirdu, Carrier of Dawn", Zone::Battlefield);
+    no_groups(&own);
+    // An opposing spending permission and opposing convoke provider cannot
+    // use the caster's creatures or change how the caster spends green.
+    put(&mut g, p.other(), "Chromatic Orrery", Zone::Battlefield);
+    for _ in 0..2 {
+        put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    }
+    g.state.players[p.index()].mana = [0, 0, 0, 0, 2, 0];
+    no_groups(&g);
+    put(&mut g, p, "Eirdu, Carrier of Dawn", Zone::Battlefield);
+    assert!(g.legal_actions().contains(&escape));
+}
