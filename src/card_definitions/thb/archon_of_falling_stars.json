@@ -4,7 +4,7 @@
   "oracle_id": "38e0a1d0-2a4c-4510-9610-abea7fa1de7c",
   "facts_sha256": "0ed01f09ff1a5b403716eb7811811328bf61b9cbd9160b018038886823fa9cd7",
   "physical_metadata_sha256": "5fe896906a8baca4251000612f6a9a39850431e7515cb47c87435abd71a03193",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArchonOfFallingStars.java",
   "java_sha256": "62066ebba0ffefc8a5b6917ecff7e0cd00ef42481af4e87086afc621ccb7e3ab",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_grave.rs",
   "scryfall_reference": {
     "scryfall_id": "d0dd1e40-a514-42df-8cc1-364998c7700c",
     "set": "thb",

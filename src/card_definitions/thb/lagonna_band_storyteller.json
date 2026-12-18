@@ -4,7 +4,7 @@
   "oracle_id": "0d208c1e-c273-437f-9aea-136400e450e1",
   "facts_sha256": "b5a1c6dbe9d52a2010a836229716bf70f72551e3f551e6e4d659d2c0132ac203",
   "physical_metadata_sha256": "e12eeac30ec450a25703653f2c755f11265edc23d7fc5bc451e31b063310fef9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LagonnaBandStoryteller.java",
   "java_sha256": "f0dca96b83a3c736ca596ef55dbc2b6d9fe103f308e7d0a20fc5bfe98ac0034b",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_grave.rs",
   "scryfall_reference": {
     "scryfall_id": "c3a87498-2c2c-411a-aa71-d594b2c6cb26",
     "set": "thb",

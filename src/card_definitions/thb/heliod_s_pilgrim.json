@@ -4,7 +4,7 @@
   "oracle_id": "0fe01c7d-f435-44c1-82f1-0ec2c47d4704",
   "facts_sha256": "8611571ece4be4744231b7c03ba90f01833511cddc5c11815b240cfbc91ae40c",
   "physical_metadata_sha256": "795f3df646eec23f50e990a950456f7481a3a06359a619067d416f32744f682f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeliodsPilgrim.java",
   "java_sha256": "5a1e9465dc107614a31461aae88227c917db620dc4b66ce958172b7ad3713a9a",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_grave.rs",
   "scryfall_reference": {
     "scryfall_id": "cafce2f5-f4f4-465b-96dc-bcdd29d4e4bb",
     "set": "thb",

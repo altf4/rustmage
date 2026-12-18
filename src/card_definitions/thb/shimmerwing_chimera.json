@@ -4,7 +4,7 @@
   "oracle_id": "21c768fa-4f1a-4a1a-abb9-e69e17426233",
   "facts_sha256": "c6e468b5f5a53d127a186bb04839429893bb963f5384baa7a11e153af74921aa",
   "physical_metadata_sha256": "fb96b68ae105a49c47f743bac8ec8d9a350e69efe4049f673dece000e9870f05",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShimmerwingChimera.java",
   "java_sha256": "50444e83fecc75e01fb5be80107d623d06ac9c0900f3eb77d2d9778ff1150390",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_grave.rs",
   "scryfall_reference": {
     "scryfall_id": "f3b54bea-f2c5-4000-9cbd-04c03a1d2ea2",
     "set": "thb",
