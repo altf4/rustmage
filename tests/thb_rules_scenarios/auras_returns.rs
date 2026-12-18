@@ -128,7 +128,9 @@ fn a_stolen_creature_returns_blank_with_a_new_activation_on_the_aura_itself() {
             grantor: aura.reference,
         },
     );
-    let acquired=g.legal_actions().into_iter().find(|action|matches!(action,Action::AnnounceSelfGrantedAbility{source,..} if *source==aura.reference)).unwrap();
+    let acquired = g.legal_actions().into_iter().find(|action| {
+        matches!(action, Action::AnnounceSelfGrantedAbility { source, .. } if *source == aura.reference)
+    }).unwrap();
     let mut copy = g.clone();
     let spell = spawn(&mut copy, p, Card::Divination, Zone::Hand);
     cast(&mut copy, spell, Some(Target::Card(id)));
@@ -186,7 +188,7 @@ fn no_legal_creature_means_no_return_and_losing_the_enchant_ability_ends_the_aur
     settle(&mut legal);
     let source = legal.object_ref(id);
     legal.remove_abilities_exact(&[source], source, p, AnimationDuration::Permanent);
-    legal.give_priority();
+    legal.state_based_actions();
     settle(&mut legal);
     assert_eq!(legal.object_view(id).zone, Zone::Graveyard);
     assert!(legal.object_view(id).has_subtype("Bear"));
@@ -229,6 +231,7 @@ fn temporary_aura_batch_rejects_invalid_hosts_and_marks_only_actual_entrants() {
     let other = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
     let land = put(&mut g, p, "Forest", Zone::Battlefield);
     let wrong = put(&mut g, p, "Glittering Frost", Zone::Graveyard);
+    let player_aura = put(&mut g, p, "Grievous Wound", Zone::Graveyard);
     let foreign = put(&mut g, p.other(), "Pacifism", Zone::Graveyard);
     let [a, b, c] = [0, 1, 2].map(|_| put(&mut g, p, "Pacifism", Zone::Graveyard));
     let effect = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
@@ -245,7 +248,7 @@ fn temporary_aura_batch_rejects_invalid_hosts_and_marks_only_actual_entrants() {
     let pick = |g: &Game, id| Action::SelectGraveyardReturn {
         object: g.object_ref(id),
     };
-    for id in [foreign, wrong, effect] {
+    for id in [foreign, wrong, player_aura, effect] {
         let action = pick(&g, id);
         reject(&mut g, action);
     }
@@ -280,7 +283,7 @@ fn temporary_aura_batch_rejects_invalid_hosts_and_marks_only_actual_entrants() {
     assert!(!g.object_view(c).exile_on_exit);
     let mut death = g.clone();
     death.move_object(host, Zone::Graveyard);
-    death.give_priority();
+    death.state_based_actions();
     settle(&mut death);
     for id in [a, b] {
         assert_eq!(death.object_view(id).zone, Zone::Exile);
