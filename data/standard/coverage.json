@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "a3fffb408c63c389325a6cd6f12eb32b6fba0cf6d0ed4ed7130067dfb699ba5b",
+  "catalogue_version": "6f30ceb207b25f5905e6fb5a6324ab79942508c570274446686331b6f3e9a3e0",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9332,
+  "implemented_total": 9339,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -74066,8 +74066,8 @@
     {
       "name": "Lampad of Death's Vigil",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/lampad_of_death_s_vigil.rs",
       "set": "thb"
     },
@@ -74106,8 +74106,8 @@
     {
       "name": "Nightmare Shepherd",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nightmare_shepherd.rs",
       "set": "thb"
     },
@@ -74162,8 +74162,8 @@
     {
       "name": "Soulreaper of Mogis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/soulreaper_of_mogis.rs",
       "set": "thb"
     },
@@ -74266,8 +74266,8 @@
     {
       "name": "Blood Aspirant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/blood_aspirant.rs",
       "set": "thb"
     },
@@ -74282,8 +74282,8 @@
     {
       "name": "Dreamshaper Shaman",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/dreamshaper_shaman.rs",
       "set": "thb"
     },
@@ -74402,8 +74402,8 @@
     {
       "name": "Oread of Mountain's Blaze",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/oread_of_mountain_s_blaze.rs",
       "set": "thb"
     },
@@ -74466,8 +74466,8 @@
     {
       "name": "Skophos Warleader",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/skophos_warleader.rs",
       "set": "thb"
     },
