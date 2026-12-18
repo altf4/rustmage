@@ -49,7 +49,8 @@ fn furious_rise_rechecks_four_power_then_replaces_the_previous_play_permission()
     start_step(&mut g, Step::Main1);
     reject(&mut g, Action::PlayLand { card: land });
     g.state.players[P.index()].mana = [0, 0, 0, 0, 1, 1];
-    cast(&mut g, newest, None);
+    branch(&mut g, Action::AnnounceExile { card: newest });
+    pay(&mut g);
     assert_eq!(g.state.players[P.index()].mana, [0; 6]);
     settle(&mut g);
     assert_eq!(g.object_view(newest).zone, Zone::Battlefield);
