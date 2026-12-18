@@ -105,7 +105,7 @@ fn every_other_value_prevents_damage_targeting_attachment_and_blocks() {
     let target = g.object_ref(id);
     let boots = put(&mut g, p, "Swiftfoot Boots", Zone::Battlefield);
     let two = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
-    let three = put(&mut g, p.other(), "Centaur Courser", Zone::Battlefield);
+    let three = put(&mut g, p.other(), "Llanowar Visionary", Zone::Battlefield);
     let four = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
     let token =
         g.create_token_batch_capture(p.other(), Card::DrakeToken, 1, false, None, true)[0].card;
@@ -150,8 +150,8 @@ fn every_other_value_prevents_damage_targeting_attachment_and_blocks() {
         }
     }
     g.set_entry_value(target, EntryChoiceValue::Number(4));
-    let blank = put(&mut g, p, "Dress Down", Zone::Hand);
-    cast(&mut g, blank, None);
+    let blank = put(&mut g, p, "Stop Cold", Zone::Hand);
+    cast(&mut g, blank, Some(Target::Card(id)));
     settle(&mut g);
     assert_eq!(g.protection_exception(id), None);
     assert!(g.equipment_can_attach(g.object_ref(boots), target));
