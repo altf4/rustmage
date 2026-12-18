@@ -5,6 +5,7 @@ mod support;
 mod thb;
 
 mod auras_events;
+mod auras_layers;
 mod choices_casts;
 mod choices_events;
 mod choices_piles;
