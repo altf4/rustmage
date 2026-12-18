@@ -6,8 +6,11 @@ mod support;
 #[path = "../support/thb.rs"]
 mod thb;
 
+mod a_auras;
 mod a_constellation;
 mod a_creatures;
+mod b_auras;
+mod b_black_spells;
 mod b_breach;
 mod b_escape_creatures;
 mod c_combat;
