@@ -1995,28 +1995,11 @@ impl Game {
         if spec.min == 0 {
             return Some(0);
         }
-        let minimum = usize::from(spec.min);
         let qualification = TargetSourceCharacteristics::for_spell(source, definition);
         if let Some(world) = self.cast_departure(source, actor) {
-            self.minimum_target_x_in_world(
-                &world,
-                *base,
-                spec.rule,
-                minimum,
-                actor,
-                source,
-                qualification,
-            )
+            self.minimum_target_x_in_world(&world, *base, spec, actor, source, qualification)
         } else {
-            self.minimum_target_x_in_world(
-                self,
-                *base,
-                spec.rule,
-                minimum,
-                actor,
-                source,
-                qualification,
-            )
+            self.minimum_target_x_in_world(self, *base, spec, actor, source, qualification)
         }
     }
 
@@ -2041,17 +2024,17 @@ impl Game {
         &self,
         world: &W,
         rule: TargetRule,
-        ceiling: TargetRule,
-        minimum: usize,
+        spec: TargetSpec,
         actor: Player,
         source: ObjectRef,
         qualification: TargetSourceCharacteristics<'_>,
     ) -> Option<u32> {
+        let minimum = usize::from(spec.min);
         let mut values = Vec::new();
         self.visit_targets_in_world(world, rule, actor, source, Some(qualification), |target| {
             if let Target::Card(id) = target
                 && id != source.card
-                && let Ok(value) = u32::try_from(Self::target_x_bound(world, ceiling, id))
+                && let Ok(value) = u32::try_from(Self::target_x_bound(world, spec.rule, id))
             {
                 values.push(value);
             }

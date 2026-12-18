@@ -4744,12 +4744,15 @@ impl Game {
                 .iter()
                 .copied()
                 .filter(|&id| {
-                    self.on_battlefield(id)
-                        && self.has_trigger(id, |ability| {
-                            ability.condition.is_granted()
-                                && matches!(ability.condition.event(),
-                    TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(_))
-                        })
+                    self.on_battlefield(id) && self.has_trigger(id, |ability| {
+                        ability.condition.is_granted()
+                            && matches!(
+                                ability.condition.event(),
+                                TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(
+                                    _
+                                )
+                            )
+                    })
                 })
                 .collect();
         let grants = self.indexed_trigger_sources(&providers);
