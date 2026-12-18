@@ -6810,6 +6810,11 @@ impl Game {
                         Some(TurnCallbackExpiry::EndOfNextTurn),
                     );
                 }
+                Instruction::LinkChosenCardName => {
+                    if let Some(name) = resolution.chosen_card_name {
+                        self.link_chosen_card_name(&item, name);
+                    }
+                }
                 Instruction::ScheduleNamedCombatDamageTrigger { ability } => {
                     if let Some(name) = resolution.chosen_card_name {
                         self.schedule_turn_callback(

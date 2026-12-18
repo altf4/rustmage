@@ -3730,6 +3730,8 @@ pub enum TurnCallbackEvent {
     AnyCreatureBlocks,
     SpellCast,
     SpellCastManaValueAtLeast(u64),
+    /// The first cast this turn matching any name remembered by the linked ability.
+    FirstCastWithLinkedName,
     NoncreatureCast,
     CreatureEntry,
     /// Each permanent of any listed kind entering under this delayed ability’s controller.
@@ -4452,6 +4454,8 @@ pub enum Instruction {
     ScheduleCastTriggerUntilEndOfNextTurn {
         ability: u16,
     },
+    /// Retain the resolution's chosen name for this exact source and ability origin.
+    LinkChosenCardName,
     ScheduleNamedCombatDamageTrigger {
         ability: u16,
     },

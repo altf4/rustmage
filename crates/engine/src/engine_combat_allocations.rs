@@ -126,7 +126,11 @@ impl CombatRulesState {
             + self
                 .turn_callbacks
                 .iter()
-                .map(|row| std::mem::size_of::<TurnCallbackView>() + row.item.owned_bytes())
+                .map(|row| {
+                    std::mem::size_of::<TurnCallbackView>()
+                        + row.item.owned_bytes()
+                        + std::mem::size_of_val(row.names.as_slice())
+                })
                 .sum::<usize>()
             + self.begin_combat_this_turn.as_ref().map_or(0, |rows| {
                 std::mem::size_of::<Vec<SpellView>>()

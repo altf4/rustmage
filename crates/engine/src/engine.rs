@@ -164,7 +164,7 @@ pub mod zone_replacements;
 pub use emblems::EntryEmblemLink;
 pub use linked_choices::{
     BattlefieldPile, BattlefieldPilesView, KeepTypesView, LibraryPile, LibraryPilesView,
-    LinkedExileView,
+    LinkedCardName, LinkedExileView,
 };
 pub use zone_replacements::{
     ZoneReplacementChoiceView, ZoneReplacementKind, ZoneReplacementPickView, ZoneRevealView,
@@ -5158,6 +5158,8 @@ pub struct Observation {
     pub hand_deployment: Option<HandDeploymentView>,
     pub keep_types: Option<KeepTypesView>,
     pub linked_exile: Vec<LinkedExileView>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub linked_card_names: Vec<LinkedCardName>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub entry_emblems: Vec<EntryEmblemLink>,
     /// Public counter markers on face-down exiled cards, without their card identities.
@@ -14724,6 +14726,11 @@ impl Game {
         self.expire_temporary_copies(false);
         self.reset_copy_turn_uses();
         if let Some(data) = &mut self.state.linked_choices {
+            data.card_names.retain(|link| {
+                let o = &self.state.objects[link.source.card as usize];
+                matches!(o.zone, Zone::Battlefield | Zone::PhasedOut)
+                    && o.generation == link.source.generation
+            });
             data.free_cast_uses.clear();
             data.free_cast_approvals.clear();
             data.exile_zero_uses = None;
@@ -15962,6 +15969,10 @@ impl Game {
                 .linked_choices
                 .as_ref()
                 .map_or_else(Vec::new, |c| c.entry_emblems.clone()),
+            linked_card_names: s
+                .linked_choices
+                .as_ref()
+                .map_or_else(Vec::new, |c| c.card_names.clone()),
             linked_exile: s.linked_choices.as_ref().map_or_else(Vec::new, |c| {
                 c.links
                     .iter()

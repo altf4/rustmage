@@ -7,6 +7,9 @@ use crate::cards::TurnCallbackEvent;
 pub struct TurnCallbackView {
     pub event: TurnCallbackEvent,
     pub once: bool,
+    /// Snapshot the linked choices now, before future chapters or control changes.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub names: Vec<crate::CardName>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expiry: Option<TurnCallbackExpiry>,
     pub item: SpellView,
@@ -242,6 +245,24 @@ impl Game {
         expiry: Option<TurnCallbackExpiry>,
         reference: Option<ObjectRef>,
     ) {
+        let mut names = Vec::new();
+        if event == TurnCallbackEvent::FirstCastWithLinkedName {
+            names = self.linked_card_names(item);
+            if names.is_empty()
+                || self
+                    .state
+                    .turn_event_history
+                    .as_ref()
+                    .is_some_and(|history| {
+                        history.cast_names.iter().any(|&(caster, spell)| {
+                            caster == item.controller
+                                && names.iter().any(|name| name.matches(spell))
+                        })
+                    })
+            {
+                return;
+            }
+        }
         let mut packet = item.clone();
         packet.id = self.next_stack_id();
         packet.kind = StackKind::TriggeredAbility { ability };
@@ -263,6 +284,7 @@ impl Game {
             .push(TurnCallbackView {
                 event,
                 once,
+                names,
                 expiry,
                 item: packet,
             });
@@ -282,10 +304,25 @@ impl Game {
         cast: Option<&CastPaymentEvent>,
         noncreature: bool,
     ) {
+        let spell_name = cast
+            .filter(|event| !self.is_face_down(event.object))
+            .map(|event| {
+                self.copy_recipe(event.object)
+                    .and_then(|recipe| recipe.overrides?.name)
+                    .unwrap_or_else(|| event.card.name())
+            });
+        if let Some(name) = spell_name.filter(|name| !name.is_empty()) {
+            let names = &mut self.turn_event_history_mut().cast_names;
+            if !names.contains(&(caster, name)) {
+                names.push((caster, name));
+            }
+        }
         self.queue_matching_turn_callbacks(cast.map(|event| event.object), None, |row| {
             row.item.controller == caster
                 && match row.event {
                     TurnCallbackEvent::SpellCast => cast.is_some(),
+                    TurnCallbackEvent::FirstCastWithLinkedName => spell_name
+                        .is_some_and(|spell| row.names.iter().any(|name| name.matches(spell))),
                     TurnCallbackEvent::SpellCastManaValueAtLeast(minimum) => {
                         cast.is_some_and(|event| event.mana_value >= minimum)
                     }

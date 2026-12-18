@@ -168,6 +168,16 @@ pub(super) struct NullCastLink {
     pub exiled: ObjectRef,
     pub ability_origin: Option<u64>,
 }
+/// Public, noncopiable choices of one linked ability pair. Keep departed sources
+/// through this turn so an already stacked chapter can still use the choice.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct LinkedCardName {
+    pub source: ObjectRef,
+    pub definition: Card,
+    pub ability_origin: Option<u64>,
+    pub name: crate::CardName,
+}
 /// The player whose ability exiled this exact collection card.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -197,6 +207,7 @@ pub(super) struct ChoiceState {
     // Some(None) means tracking this instruction but no successful own sacrifice.
     sacrifice: Option<Option<ObjectRef>>,
     pub links: Vec<LinkedExileView>,
+    pub card_names: Vec<LinkedCardName>,
     pub entry_emblems: Vec<EntryEmblemLink>,
     /// Cost exiles use the same public link view and a separate ability identity.
     pub evidence_links: Vec<evidence::LinkedEvidenceExile>,
@@ -246,6 +257,7 @@ impl ChoiceState {
             + self.hidden.len() * std::mem::size_of::<(ObjectRef, HiddenExile)>()
             + (self.links.len() + self.craft_links.len()) * std::mem::size_of::<LinkedExileView>()
             + std::mem::size_of_val(self.entry_emblems.as_slice())
+            + std::mem::size_of_val(self.card_names.as_slice())
             + self.evidence_links.len() * std::mem::size_of::<evidence::LinkedEvidenceExile>()
             + self.free_cast_uses.len() * std::mem::size_of::<LinkedFreeCastUseView>()
             + self.free_cast_approvals.len() * std::mem::size_of::<LinkedFreeCastApprovalView>()
@@ -997,6 +1009,36 @@ impl Game {
             .collect();
         self.stage_simultaneous_copy_creation(&players, recipe);
     }
+    pub(super) fn link_chosen_card_name(&mut self, item: &SpellView, name: crate::CardName) {
+        let row = LinkedCardName {
+            source: item.source.expect("name choice source").object,
+            definition: item.trigger_definition(),
+            ability_origin: item.source_ability_origin,
+            name,
+        };
+        let names = &mut self.state.linked_choices.get_or_insert_default().card_names;
+        if !names.contains(&row) {
+            names.push(row);
+        }
+    }
+
+    pub(super) fn linked_card_names(&self, item: &SpellView) -> Vec<crate::CardName> {
+        let Some(source) = item.source else {
+            return Vec::new();
+        };
+        self.state
+            .linked_choices
+            .iter()
+            .flat_map(|state| state.card_names.iter())
+            .filter(|link| {
+                link.source == source.object
+                    && link.definition == item.trigger_definition()
+                    && link.ability_origin == item.source_ability_origin
+            })
+            .map(|link| link.name)
+            .collect()
+    }
+
     pub(super) fn remember_linked_exile(&mut self, selected: &[CardId]) {
         let Some(item) = self.state.resolving.as_ref().map(|r| &r.item) else {
             return;
