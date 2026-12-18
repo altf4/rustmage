@@ -136,7 +136,7 @@ fn nightmare_exiles_two_opposing_cards_on_either_declaration_even_if_it_leaves()
         settle(&mut g);
         let (rest, exiled) = opposing.split_at(opposing.len() - 2);
         assert_eq!(g.state.players[P.index()].library, own);
-        assert_eq!(g.state.players[Q.index()].library, rest);
+        assert_eq!(&g.state.players[Q.index()].library[..], rest);
         for &card in exiled {
             assert_eq!(g.object_view(card).zone, Zone::Exile);
         }
