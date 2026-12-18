@@ -2,6 +2,19 @@
 use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn item_activation_generic_increase(&self, item: &SpellView, mana: bool) -> u32 {
+        let StackKind::ActivatedAbility { ability } = item.kind else {
+            return 0;
+        };
+        let source = item.source.expect("activation source");
+        ability_world::CharacteristicWorld::activation_generic_increase_for(
+            self,
+            source.id,
+            mana,
+            source.card.activation(ability).cost.loyalty.is_some(),
+        )
+    }
+
     fn equip_hand_life_cost(&self, a: &Announcement) -> u32 {
         if !a.activation_cost_route.replaces_printed_cost() && a.equip_pays_life_for_hand() {
             u32::try_from(self.hand_count(a.item.controller)).capacity("equip life cost exhausted")
@@ -46,9 +59,7 @@ impl Game {
         }
         let a = self.state.announcing.as_ref().unwrap();
         let source = a.item.source.expect("activation source");
-        let increase = ability_world::CharacteristicWorld::named_activation_generic_increase_for(
-            self, source.id, false,
-        );
+        let increase = self.item_activation_generic_increase(&a.item, false);
         let discount = self.item_activation_discount(&a.item);
         let target_discount = if source.card.activation_target_color_discount(ability) != 0 {
             let target = a
@@ -126,9 +137,7 @@ impl Game {
         a.activation_totals(
             a.raw_activation_choice(),
             discount,
-            ability_world::CharacteristicWorld::named_activation_generic_increase_for(
-                self, source.id, false,
-            ),
+            self.item_activation_generic_increase(&a.item, false),
         )
     }
 
@@ -540,9 +549,7 @@ impl Game {
             unreachable!("equipment activation");
         };
         let source = a.item.source.expect("equipment activation source");
-        let increase = ability_world::CharacteristicWorld::named_activation_generic_increase_for(
-            self, source.id, false,
-        );
+        let increase = self.item_activation_generic_increase(&a.item, false);
         let base_discounts = self.item_activation_discount(&a.item);
         let fund = |choice: &Announcement| {
             let target_discount = if source.card.activation_target_color_discount(ability) != 0 {

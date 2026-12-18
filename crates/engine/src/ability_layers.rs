@@ -185,6 +185,8 @@ pub enum StaticAbilityFragment {
     SourceMaxSpeedActivation(u16),
     /// Generic increase for activations whose actual source has this chosen name.
     NamedActivationGenericIncrease(u32),
+    /// Increase loyalty activation costs on opposing planeswalkers.
+    OpponentPlaneswalkerLoyaltyActivationTax(u32),
     /// Each mana ability of the source costs this much additional life.
     SourceManaActivationAdditionalLife(u16),
     /// Generic increase for nonmana activations of sources with the chosen name.

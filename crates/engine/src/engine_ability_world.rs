@@ -681,20 +681,30 @@ pub(super) trait CharacteristicWorld {
     }
 
     fn named_activation_generic_increase(&self, id: CardId) -> u32 {
-        self.named_activation_generic_increase_for(id, true)
+        self.activation_generic_increase_for(id, true, false)
     }
 
-    fn named_activation_generic_increase_for(&self, id: CardId, mana_ability: bool) -> u32 {
+    fn activation_generic_increase_for(
+        &self,
+        id: CardId,
+        mana_ability: bool,
+        loyalty: bool,
+    ) -> u32 {
+        let walker =
+            loyalty && self.object(id).zone == Zone::Battlefield && self.kinds(id) & 64 != 0;
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         self.static_sources()
             .iter()
             .copied()
             .fold(0u32, |total, source| {
                 let provider = self.object(source);
-                if provider.zone != Zone::Battlefield
-                    || !matches!(self.entry_value(self.reference(source)),
-                    Some(EntryChoiceValue::CardName(chosen)) if self.rules_name_matches(id, chosen))
-                {
+                if provider.zone != Zone::Battlefield {
+                    return total;
+                }
+                let named = matches!(self.entry_value(self.reference(source)),
+                    Some(EntryChoiceValue::CardName(chosen)) if self.rules_name_matches(id, chosen));
+                let opposing_walker = walker && self.object(id).controller != provider.controller;
+                if !named && !opposing_walker {
                     return total;
                 }
                 provider
@@ -705,8 +715,9 @@ pub(super) trait CharacteristicWorld {
                     .fold(total, |total, fragment| {
                         use crate::cards::StaticAbilityFragment::*;
                         let amount = match *fragment {
-                            NamedActivationGenericIncrease(amount) => amount,
-                            NamedNonmanaActivationGenericIncrease(amount) if !mana_ability => {
+                            OpponentPlaneswalkerLoyaltyActivationTax(amount) if opposing_walker => amount,
+                            NamedActivationGenericIncrease(amount) if named => amount,
+                            NamedNonmanaActivationGenericIncrease(amount) if named && !mana_ability => {
                                 amount
                             }
                             _ => return total,
