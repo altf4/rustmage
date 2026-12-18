@@ -6146,6 +6146,8 @@ pub enum Instruction {
     GainControlUntilEndOfNextTurn,
     /// Lock control through your next turn when a controlled Villain has greater mana value.
     GainControlConditionalVillainManaValue,
+    /// Take a fixed cohort of the targeted player's creatures indefinitely.
+    GainControlOfTargetPlayersCreatures,
     /// A fixed controller for this exact permanent, with no expiry or source dependence.
     GainControl {
         subject: Subject,
@@ -6726,6 +6728,8 @@ pub enum Instruction {
     LookTargetHandMayExileUntilSourceLeaves,
     /// The targeted player chooses and exiles one card from their own hand.
     TargetPlayerExilesHandCard,
+    /// Return a permanent, then have its owner choose a card to exile from hand.
+    ReturnToHandThenOwnerExilesCard,
     /// Optionally reveal one card of this subtype from the controller's hand.
     /// Declining skips the following instructions.
     MayRevealHandSubtype {
@@ -7605,6 +7609,12 @@ pub enum Instruction {
     CastRememberedExileFree,
     /// Offer each exact surviving exile for a free cast during this resolution.
     CastRememberedExilesFree,
+    /// Reveal the top cards. The opponent exiles one nonland card and the rest
+    /// go to hand. Save the exact exile for the following cast offer.
+    OpponentExilesNonlandFromTop(u16),
+    OpponentCastsRememberedExileFree,
+    /// Cast at most this many spells from face-up cards the opponent owns in exile.
+    CastOpponentFaceUpExileFree(u16),
     /// Offer each exact card exiled by this resolving effect, with a live mana-value ceiling.
     CastRememberedExileFreeUpTo(StatValue),
     /// Optionally cast one of the exact exiles free after at least this many actual exiles.
@@ -8900,6 +8910,10 @@ pub enum Instruction {
     DiscardRandom(PlayerSet, u16),
     /// Remember the known card types of the cards actually discarded.
     DiscardRandomRememberKinds(PlayerSet, u16),
+    /// Single-card discard. Skip when a card known to be nonland was discarded.
+    UnlessDiscardedNonland {
+        skip: usize,
+    },
     IfDiscardedKinds {
         kinds: u16,
         skip: usize,
@@ -11794,6 +11808,8 @@ pub enum TriggerCondition {
     CreatureDiesOrCreatureCardEntersGraveyardFromLibrary,
     /// One occurrence for a simultaneous batch of land cards from your library.
     LandCardsEnterYourGraveyardFromLibrary,
+    /// One trigger per simultaneous library-to-graveyard event, regardless of type.
+    CardsEnterYourGraveyardFromLibrary,
     LandCardsEnterYourGraveyard,
     /// One trigger for a batch exiling controlled creatures or cards from your graveyard.
     ControlledCreaturesOrGraveyardCardsExiled,

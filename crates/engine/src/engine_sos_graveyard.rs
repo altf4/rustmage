@@ -277,6 +277,9 @@ impl Game {
                     }
                     TriggerCondition::LandCardsEnterYourGraveyard => (2, None, false, owner),
                     TriggerCondition::LandCardEntersYourGraveyard => (2, None, true, owner),
+                    TriggerCondition::CardsEnterYourGraveyardFromLibrary => {
+                        (u16::MAX, Some(Zone::Library), false, owner)
+                    }
                     TriggerCondition::LandCardsEnterYourGraveyardFromLibrary => {
                         (2, Some(Zone::Library), false, owner)
                     }

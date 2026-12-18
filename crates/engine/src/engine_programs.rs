@@ -1507,6 +1507,7 @@ impl Game {
                     | TriggerCondition::LandCardsEnterYourGraveyard
                     | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary
                     | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
+                    | TriggerCondition::CardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
                     | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
                     | TriggerCondition::SelfExiledWhileCrafting
@@ -9553,6 +9554,24 @@ impl Game {
                 Instruction::GainControlUntilEndOfNextTurn => {
                     self.gain_control_for_turns(&item, zone_effects::ControlTurnDuration::Next)
                 }
+                Instruction::GainControlOfTargetPlayersCreatures => {
+                    let victim = self.program_players(PlayerSet::Targeted, &item).next();
+                    if let Some(victim) = victim {
+                        let cohort = self
+                            .state
+                            .objects
+                            .iter()
+                            .enumerate()
+                            .filter(|(id, o)| {
+                                o.zone == Zone::Battlefield
+                                    && o.controller == victim
+                                    && self.is_creature(*id as CardId)
+                            })
+                            .map(|(id, _)| (self.object_ref(id as CardId), item.controller))
+                            .collect::<Vec<_>>();
+                        self.record_fixed_control_batch(cohort);
+                    }
+                }
                 Instruction::GainControlConditionalVillainManaValue => self.gain_control_for_turns(
                     &item,
                     zone_effects::ControlTurnDuration::NextWithGreaterVillain,
@@ -11050,8 +11069,26 @@ impl Game {
                     }
                 }
                 Instruction::TargetPlayerExilesHandCard => {
-                    if self.start_target_player_exiles_hand_card(&item) {
+                    let victim = self.program_players(PlayerSet::Targeted, &item).next();
+                    if victim
+                        .is_some_and(|victim| self.start_player_exiles_hand_card(&item, victim))
+                    {
                         return;
+                    }
+                }
+                Instruction::ReturnToHandThenOwnerExilesCard => {
+                    // The owner still makes the choice if this was a token or
+                    // a replacement changed the destination of the permanent.
+                    if let Some(id) = self
+                        .keyword_subjects(&item, Subject::Targets)
+                        .first()
+                        .copied()
+                    {
+                        let owner = self.state.objects[id as usize].owner;
+                        self.move_target_batch(&item.targets, Zone::Hand);
+                        if self.start_player_exiles_hand_card(&item, owner) {
+                            return;
+                        }
                     }
                 }
                 Instruction::MayRevealHandSubtype { subtype, .. } => {
@@ -15525,6 +15562,22 @@ impl Game {
                         return;
                     }
                 }
+                Instruction::OpponentExilesNonlandFromTop(look) => {
+                    if self.start_opponent_nonland_exile(&item, look) {
+                        return;
+                    }
+                }
+                Instruction::CastOpponentFaceUpExileFree(maximum) => {
+                    if maximum > 0 && !self.opponent_face_up_exiles(item.controller).is_empty() {
+                        self.offer_bounded_exact_free_casts(
+                            item.controller,
+                            Vec::new(),
+                            Zone::Exile,
+                            maximum,
+                        );
+                        return;
+                    }
+                }
                 Instruction::SelectLibraryToExileRemember(effect) => {
                     if self.start_library_selection_completion(
                         &item,
@@ -15537,6 +15590,7 @@ impl Game {
                 // A single exiled permanent may have become multiple cards.
                 // Ordinary single-card selections yield one exact offer.
                 Instruction::CastRememberedExileFree
+                | Instruction::OpponentCastsRememberedExileFree
                 | Instruction::CastRememberedExilesFree
                 | Instruction::CastRememberedExileFreeUpTo(_) => {
                     let exiled = std::mem::take(&mut self.state.resolving.as_mut().unwrap().milled)
@@ -15547,7 +15601,13 @@ impl Game {
                         })
                         .collect::<Vec<_>>();
                     if !exiled.is_empty() {
-                        self.offer_repeated_exact_free_casts(item.controller, exiled, Zone::Exile);
+                        let caster = if instruction == Instruction::OpponentCastsRememberedExileFree
+                        {
+                            item.controller.other()
+                        } else {
+                            item.controller
+                        };
+                        self.offer_repeated_exact_free_casts(caster, exiled, Zone::Exile);
                         return;
                     }
                 }
@@ -17061,6 +17121,12 @@ impl Game {
                         matches!(instruction, Instruction::DiscardRandomRememberKinds(..))
                             .then_some(discard_events::DiscardAfter::RememberKinds);
                     self.discard_batch_with_after(&selected, None, Some(item.controller), remember);
+                }
+                Instruction::UnlessDiscardedNonland { skip } => {
+                    let resolution = self.state.resolving.as_mut().unwrap();
+                    if resolution.discarded_kinds != 0 && resolution.discarded_kinds & 2 == 0 {
+                        resolution.pc += skip;
+                    }
                 }
                 Instruction::IfDiscardedKinds { kinds, skip } => {
                     let resolution = self.state.resolving.as_mut().unwrap();

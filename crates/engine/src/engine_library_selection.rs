@@ -38,6 +38,7 @@ pub(super) enum LibrarySelectionCompletion {
     MayTransform,
     ReflexiveEquipment(u16),
     RememberExile,
+    OpponentRememberExile,
     SacrificeEnteredAtNextOwnEndStep,
     BattlefieldFallbackToHand {
         keywords: Keywords,
@@ -411,6 +412,27 @@ impl Game {
         self.start_library_selection_for_owner(item, item.controller, effect, completion)
     }
 
+    pub(super) fn start_opponent_nonland_exile(&mut self, item: &SpellView, look: u16) -> bool {
+        self.start_library_selection_completion(
+            item,
+            LibrarySelectionEffect {
+                spec: LibrarySelectionSpec {
+                    look,
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::ExcludingKinds(2),
+                    optional: false,
+                    reveal: true,
+                    remainder: LibraryRemainder::Hand,
+                },
+                look: LibraryLook::Fixed(look),
+                destination: LibraryPickDestination::Exile,
+                public: true,
+                maximum_mana_value: None,
+            },
+            LibrarySelectionCompletion::OpponentRememberExile,
+        )
+    }
+
     pub(super) fn start_each_library_hand_reveal(
         &mut self,
         item: &SpellView,
@@ -597,7 +619,8 @@ impl Game {
                 ));
                 self.state.resolving.as_mut().unwrap().moved_count = Some(0);
             }
-            LibrarySelectionCompletion::RememberExile => {
+            LibrarySelectionCompletion::OpponentRememberExile
+            | LibrarySelectionCompletion::RememberExile => {
                 assert_eq!(effect.destination, LibraryPickDestination::Exile);
                 self.state.resolving.as_mut().unwrap().milled.clear();
             }
@@ -614,10 +637,10 @@ impl Game {
             completion != LibrarySelectionCompletion::MayTransform
                 || effect.spec.count == LibrarySelectionCount::Fixed(1)
         );
-        let chooser = if completion == LibrarySelectionCompletion::RevealHandsInTurnOrder {
-            owner
-        } else {
-            item.controller
+        let chooser = match completion {
+            LibrarySelectionCompletion::RevealHandsInTurnOrder => owner,
+            LibrarySelectionCompletion::OpponentRememberExile => item.controller.other(),
+            _ => item.controller,
         };
         let mut spec = effect.spec;
         if spec.count == LibrarySelectionCount::DistinctNoncreatureSpellTypesThisTurn {
@@ -737,6 +760,15 @@ impl Game {
                 self.shuffle_library_cards(owner);
             }
             return false;
+        }
+        if completion == LibrarySelectionCompletion::OpponentRememberExile {
+            for r in &remaining {
+                self.record_zone_reveal(
+                    self.state.objects[r.card as usize].card,
+                    owner,
+                    Zone::Library,
+                );
+            }
         }
         let private_look = (!effect.public
             && (remembers_hand || spec.remainder == LibraryRemainder::HandWithBattlefieldEntries))
@@ -1860,7 +1892,11 @@ impl Game {
             self.stage_entries(moves, None);
             return;
         }
-        if f.completion == LibrarySelectionCompletion::RememberExile {
+        if matches!(
+            f.completion,
+            LibrarySelectionCompletion::RememberExile
+                | LibrarySelectionCompletion::OpponentRememberExile
+        ) {
             self.state.resolving.as_mut().unwrap().milled = events
                 .iter()
                 .filter(|event| event.moved && event.destination == Zone::Exile)
@@ -1985,6 +2021,16 @@ impl Game {
             LibraryRemainder::Hand => {
                 let ids: Vec<_> = f.remaining.iter().map(|r| r.card).collect();
                 let events = self.move_objects_raw(&ids, Zone::Hand);
+                if f.public {
+                    for event in &events {
+                        if event.moved
+                            && event.destination == Zone::Hand
+                            && !self.state.known_hand.contains(&event.after)
+                        {
+                            self.state.known_hand.push(event.after);
+                        }
+                    }
+                }
                 self.finish_zone_events(&events, &[]);
             }
             LibraryRemainder::BottomAny
@@ -2220,7 +2266,14 @@ impl Game {
             } else {
                 (
                     current,
-                    self.shares_information(viewer, resolution.item.controller),
+                    self.shares_information(
+                        viewer,
+                        if current.completion == LibrarySelectionCompletion::OpponentRememberExile {
+                            resolution.item.controller.other()
+                        } else {
+                            resolution.item.controller
+                        },
+                    ),
                 )
             };
         let can_look = chooser || f.public;

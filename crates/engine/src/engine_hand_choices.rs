@@ -347,10 +347,11 @@ impl Game {
         true
     }
 
-    pub(super) fn start_target_player_exiles_hand_card(&mut self, item: &SpellView) -> bool {
-        let Some(victim) = self.program_players(PlayerSet::Targeted, item).next() else {
-            return false;
-        };
+    pub(super) fn start_player_exiles_hand_card(
+        &mut self,
+        item: &SpellView,
+        victim: Player,
+    ) -> bool {
         let candidates = self.exact_hand(victim);
         if candidates.is_empty() {
             return false;
