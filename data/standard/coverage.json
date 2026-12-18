@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "1cd0571617fa6d89678b6b84925a1a0209d69eede80e82356c7b537a205b253c",
+  "catalogue_version": "ebeb7bb10aff1cbcdb477f3ef20edada07f86ef27c0121733a33afd7d79f2269",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9292,
+  "implemented_total": 9310,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -73378,8 +73378,8 @@
     {
       "name": "Glory Bearers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/glory_bearers.rs",
       "set": "thb"
     },
@@ -73418,16 +73418,16 @@
     {
       "name": "Hero of the Pride",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/hero_of_the_pride.rs",
       "set": "thb"
     },
     {
       "name": "Hero of the Winds",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/hero_of_the_winds.rs",
       "set": "thb"
     },
@@ -73490,8 +73490,8 @@
     {
       "name": "Phalanx Tactics",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/phalanx_tactics.rs",
       "set": "thb"
     },
@@ -73538,8 +73538,8 @@
     {
       "name": "Shatter the Sky",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/shatter_the_sky.rs",
       "set": "thb"
     },
@@ -73554,8 +73554,8 @@
     {
       "name": "Taranika, Akroan Veteran",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/taranika_akroan_veteran.rs",
       "set": "thb"
     },
@@ -73570,16 +73570,16 @@
     {
       "name": "Triumphant Surge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/triumphant_surge.rs",
       "set": "thb"
     },
     {
       "name": "Alirios, Enraptured",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/alirios_enraptured.rs",
       "set": "thb"
     },
@@ -73682,8 +73682,8 @@
     {
       "name": "Nadir Kraken",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nadir_kraken.rs",
       "set": "thb"
     },
@@ -73914,8 +73914,8 @@
     {
       "name": "Aphemia, the Cacophony",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/aphemia_the_cacophony.rs",
       "set": "thb"
     },
@@ -73970,8 +73970,8 @@
     {
       "name": "Elspeth's Nightmare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/elspeth_s_nightmare.rs",
       "set": "thb"
     },
@@ -74186,8 +74186,8 @@
     {
       "name": "Tymaret Calls the Dead",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/tymaret_calls_the_dead.rs",
       "set": "thb"
     },
@@ -74546,8 +74546,8 @@
     {
       "name": "Arasta of the Endless Web",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/arasta_of_the_endless_web.rs",
       "set": "thb"
     },
@@ -74810,8 +74810,8 @@
     {
       "name": "Skola Grovedancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/skola_grovedancer.rs",
       "set": "thb"
     },
@@ -74850,16 +74850,16 @@
     {
       "name": "Allure of the Unknown",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/allure_of_the_unknown.rs",
       "set": "thb"
     },
     {
       "name": "Ashiok, Nightmare Muse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/ashiok_nightmare_muse.rs",
       "set": "thb"
     },
@@ -75058,8 +75058,8 @@
     {
       "name": "Entrancing Lyre",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/entrancing_lyre.rs",
       "set": "thb"
     },
@@ -75098,8 +75098,8 @@
     {
       "name": "Thundering Chariot",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/thundering_chariot.rs",
       "set": "thb"
     },
