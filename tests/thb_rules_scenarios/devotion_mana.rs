@@ -537,3 +537,203 @@ fn a_paid_filter_cannot_spend_the_last_tap_reserved_for_the_spell() {
         assert_eq!(g.snapshot(), before);
     }
 }
+
+#[test]
+fn filters_cannot_supply_two_missing_colors_with_one_spare_mana() {
+    use rustmage_core::engine::funding::{FundingGoal, FundingState};
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0; 6];
+        for _ in 0..4 {
+            put(&mut g, p, "Unknown Shores", Zone::Battlefield);
+        }
+        for land in ["Forest", "Swamp", "Swamp"] {
+            put(&mut g, p, land, Zone::Battlefield);
+        }
+        let card = put(&mut g, p, "Nyxborn Colossus", Zone::Hand);
+        let definition = g.state.objects[card as usize].card;
+        let (required, generic) = definition.cost();
+        let goal = FundingGoal {
+            actor: p,
+            required,
+            generic,
+            reserve: None,
+            source: None,
+        };
+        let mut world = FundingState::from_game(&g, &goal);
+        world.set_purpose(g.spell_mana_purpose_for_card(p, card, definition));
+        // Seven lands, but converting twice leaves only five mana for {3}{G}{G}{G}.
+        assert!(
+            !world.optimistic(&goal),
+            "do not enumerate orders of the seven taps"
+        );
+        let mut visited = std::collections::HashSet::new();
+        assert!(!world.reachable(&goal, &mut visited));
+        assert!(visited.is_empty());
+        let cast = Action::AnnounceCast { card };
+        assert!(!g.legal_actions().contains(&cast));
+        reject(&mut g, cast.clone());
+        // A second Forest makes the same cast payable with a single conversion.
+        put(&mut g, p, "Forest", Zone::Battlefield);
+        assert!(g.legal_actions().contains(&cast));
+    }
+}
+
+#[test]
+fn filter_output_can_be_fixed_or_deferred_when_one_conversion_is_left() {
+    use rustmage_core::engine::funding::FundingState;
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0; 6];
+        let shore = put(&mut g, p, "Unknown Shores", Zone::Battlefield);
+        let other = put(&mut g, p, "Unknown Shores", Zone::Battlefield);
+        let a = put(&mut g, p, "Swamp", Zone::Battlefield);
+        let b = put(&mut g, p, "Swamp", Zone::Battlefield);
+        let card = put(&mut g, p, "Nyx Herald", Zone::Hand);
+        act(&mut g, Action::AnnounceCast { card });
+        let filter = |production| Action::AnnounceMana {
+            card: shore,
+            ability: 1,
+            counter_payment: Counters::default(),
+            production,
+        };
+        let wrong = filter([0, 1, 0, 0, 0, 0]);
+        let before = g.snapshot();
+        let goal = g.funding_goal(g.state.announcing.as_ref().unwrap());
+        let world = FundingState::from_game(&g, &goal);
+        let step = world
+            .action_moves(&goal)
+            .into_iter()
+            .find(|step| world.action(step) == wrong)
+            .unwrap();
+        // Locking blue leaves one more conversion necessary. The second
+        // Shores cannot also consume one of the three remaining mana.
+        let mut explored = 0;
+        world.visit_applied_for(&step, Some(&goal), &mut |_| {
+            explored += 1;
+            true
+        });
+        assert_eq!(explored, 0, "failed before enumerating a child payment");
+        assert_eq!(g.snapshot(), before);
+        let legal = g.legal_actions();
+        assert!(!legal.contains(&wrong));
+        assert!(legal.contains(&filter([0; 6])));
+        assert!(legal.contains(&filter(GREEN)));
+        reject(&mut g, wrong);
+        for output in [GREEN, [0; 6]] {
+            let mut child = g.clone();
+            branch(&mut child, filter(output));
+            act(&mut child, Action::TapMana { card: a });
+            pay(&mut child);
+            if output == [0; 6] {
+                reject(
+                    &mut child,
+                    Action::ChooseMana {
+                        production: [0, 1, 0, 0, 0, 0],
+                    },
+                );
+                branch(&mut child, Action::ChooseMana { production: GREEN });
+            }
+            act(&mut child, Action::TapMana { card: b });
+            act(&mut child, tap(other, [0, 0, 0, 0, 0, 1]));
+            pay(&mut child);
+            settle(&mut child);
+            assert!(child.on_battlefield(card));
+            assert_eq!(child.state.players[p.index()].mana, [0; 6]);
+        }
+        assert_eq!(g.snapshot(), before);
+    }
+}
+
+#[test]
+fn filters_can_use_discounts_and_mana_that_cannot_pay_the_spell() {
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0; 6];
+        let shore = put(&mut g, p, "Unknown Shores", Zone::Battlefield);
+        let lands = [(); 2].map(|_| put(&mut g, p, "Swamp", Zone::Battlefield));
+        let card = put(&mut g, p, "Nyx Herald", Zone::Hand);
+        let cast = Action::AnnounceCast { card };
+        reject(&mut g, cast.clone());
+        for discount in [false, true] {
+            let mut child = g.clone();
+            if discount {
+                put(&mut child, p, "Blossoming Tortoise", Zone::Battlefield);
+            } else {
+                let hawker = put(&mut child, p, "Omen Hawker", Zone::Battlefield);
+                act(&mut child, tap(hawker, [0, 1, 0, 0, 0, 1]));
+            }
+            branch(&mut child, cast.clone());
+            if discount {
+                branch(
+                    &mut child,
+                    Action::ActivateMana {
+                        card: shore,
+                        ability: 1,
+                        payment: [0; 6],
+                        counter_payment: Counters::default(),
+                        production: GREEN,
+                    },
+                );
+            } else {
+                branch(
+                    &mut child,
+                    Action::AnnounceMana {
+                        card: shore,
+                        ability: 1,
+                        counter_payment: Counters::default(),
+                        production: GREEN,
+                    },
+                );
+                act(
+                    &mut child,
+                    Action::PayCosts {
+                        payment: [0, 0, 0, 0, 0, 1],
+                    },
+                );
+            }
+            for land in lands {
+                act(&mut child, Action::TapMana { card: land });
+            }
+            pay(&mut child);
+            settle(&mut child);
+            assert!(child.on_battlefield(card));
+            let blue = u32::from(!discount);
+            assert_eq!(child.state.players[p.index()].mana, [0, blue, 0, 0, 0, 0]);
+        }
+    }
+}
+
+#[test]
+fn filters_with_just_enough_taps_keep_only_green_or_an_open_color_choice() {
+    for (p, forests, swamps) in [(Player::P0, 2, 2), (Player::P1, 1, 4)] {
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0; 6];
+        for _ in 0..forests {
+            put(&mut g, p, "Forest", Zone::Battlefield);
+        }
+        for _ in 0..swamps {
+            put(&mut g, p, "Swamp", Zone::Battlefield);
+        }
+        let shores = [(); 3].map(|_| put(&mut g, p, "Unknown Shores", Zone::Battlefield));
+        let card = put(&mut g, p, "Nyxborn Colossus", Zone::Hand);
+        act(&mut g, Action::AnnounceCast { card });
+        let legal = g.legal_actions();
+        for shore in shores {
+            let options: Vec<_> = legal
+                .iter()
+                .filter_map(|a| match a {
+                    Action::AnnounceMana {
+                        card,
+                        ability: 1,
+                        production,
+                        ..
+                    } if *card == shore => Some(*production),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(options, [GREEN, [0; 6]]);
+            assert!(legal.contains(&tap(shore, [0, 0, 0, 0, 0, 1])));
+        }
+    }
+}

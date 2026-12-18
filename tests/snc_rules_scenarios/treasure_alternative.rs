@@ -158,3 +158,81 @@ fn the_same_restriction_applies_to_a_tax_on_an_independent_exile_cast() {
     settle(&mut game);
     assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
 }
+
+#[test]
+fn ordinary_mana_can_pay_to_filter_through_a_treasure() {
+    // A tap filter in place of the usual sacrifice ability isolates the
+    // distinction between mana eligible for a spell and for its activations.
+    const FILTER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility {
+            origin: ActivationOrigin::Battlefield,
+            guard: ActivationGuard::Always,
+            cost: ActivationCost {
+                tap: true,
+                generic: 1,
+                mana_component: true,
+                ..ActivationCost::ZERO
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
+            sorcery: false,
+            once_per_turn: false,
+            exhaust: false,
+            cycling: false,
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(TREASURE, &FILTER)]);
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        let card = put(&mut g, p, "Security Rhox", Zone::Hand);
+        let a = spawn(&mut g, p, TREASURE, Zone::Battlefield);
+        let b = spawn(&mut g, p, TREASURE, Zone::Battlefield);
+        let cast = alternative(&g, card);
+        g.state.players[p.index()].mana = WHITE;
+        reject(&mut g, cast.clone());
+        g.state.players[p.index()].mana = [2, 0, 0, 0, 0, 0];
+        assert!(g.legal_actions().contains(&cast));
+        act(&mut g, cast);
+        // Neither white mana can pay the spell. Both can pay for the
+        // activated abilities, including when the input is paid separately.
+        let first = Action::AnnounceMana {
+            card: a,
+            ability: 0,
+            counter_payment: Counters::default(),
+            production: RED,
+        };
+        let legal = g.legal_actions();
+        assert!(
+            legal.contains(&first),
+            "a separate filter announcement remains legal"
+        );
+        let goal = g.funding_goal(g.state.announcing.as_ref().unwrap());
+        let world = rustmage_core::engine::funding::FundingState::from_game(&g, &goal);
+        assert!(world.optimistic(&goal));
+        act(&mut g, first);
+        act(&mut g, Action::PayCosts { payment: WHITE });
+        act(
+            &mut g,
+            Action::ActivateMana {
+                card: b,
+                ability: 0,
+                payment: WHITE,
+                production: GREEN,
+                counter_payment: Counters::default(),
+            },
+        );
+        act(
+            &mut g,
+            Action::PayCosts {
+                payment: ALTERNATIVE.colored,
+            },
+        );
+        let receipt = g.state.stack.last().unwrap().cast.unwrap();
+        assert!(receipt.treasure_mana_only && receipt.treasure_mana_spent);
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+        settle(&mut g);
+        assert!(g.on_battlefield(card));
+    }
+}
