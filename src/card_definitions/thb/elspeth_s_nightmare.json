@@ -4,7 +4,7 @@
   "oracle_id": "ff768016-67f8-409e-8359-9ed05bcb46d2",
   "facts_sha256": "36d14c12af65d633196c2b9939e948a76b4b74694eb1f32238bfe7bcf88d0940",
   "physical_metadata_sha256": "5b532b729091a403143b9d3b3b502df9de3fb3ebb9cf5994610ceed2bfa0c96a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElspethsNightmare.java",
   "java_sha256": "44c5c6f4a4b4c7e9881946b06b33e0af16c42bf5b90892324a85ef809cfb1fe5",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_grave_sagas.rs",
   "scryfall_reference": {
     "scryfall_id": "37ccd974-d2bc-4fcf-94a7-0a868a04cb98",
     "set": "thb",

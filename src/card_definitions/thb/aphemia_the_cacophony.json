@@ -4,7 +4,7 @@
   "oracle_id": "820dab0f-3b6b-437c-ba4b-2311437709c3",
   "facts_sha256": "c2d22ce60ef1d0b1b343943a9aa644283726a0c92ce49baabf7fa1150ec6f50f",
   "physical_metadata_sha256": "0e4d78e23c5b680ded578e030515eac1c11fc88b2ba92bedd89b26608189d188",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AphemiaTheCacophony.java",
   "java_sha256": "d4a1f7fa2567858a6f781ddcb69e18fe72d62a083e8979e82f506953cf6a2ae2",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_grave_sagas.rs",
   "scryfall_reference": {
     "scryfall_id": "5b359607-d699-4ba9-a438-48f0dd8f1bf5",
     "set": "thb",
