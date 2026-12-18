@@ -1577,7 +1577,7 @@ impl FundingState<'_> {
     /// are explored by the caller, each with a fresh pool and payment world.
     /// Graveyard exile cannot itself produce mana or release a battlefield
     /// source's linked cards. Keep the exact search for uncertain contributors.
-    fn escape_mana_bound(&self, c: &CostContext) -> Option<bool> {
+    fn escape_mana_bound(&self, c: &CostContext, reserve: Option<u16>) -> Option<bool> {
         let cost = c.mana?;
         // Ordinary, untagged mana remains spendable regardless of which cards
         // leave the graveyard or which other spending permissions are lost.
@@ -1595,30 +1595,54 @@ impl FundingState<'_> {
         let mana_lots::Purpose::Spell(spell) = self.purpose else {
             return None;
         };
-        if self.mismatched_bound_source()
-            || convoke::potential(self, spell.card, spell.cast_from_exile)
-        {
+        if self.mismatched_bound_source() {
             return None;
         }
+        let convoke_possible = convoke::potential(self, spell.card, spell.cast_from_exile);
         // Delve, improvise and tap substitutions can cover only generic mana.
         // Count all lots, including restricted mana, and ignore color first.
         let pool = self.mana.into_iter().fold(0u128, u128::saturating_add);
         let colored = cost.colored.into_iter().map(u128::from).sum::<u128>();
-        if pool < colored
-            || pool < colored + u128::from(cost.generic)
-                && self.activation_tap_payment.is_none()
-                && !delve::potential(self)
-                && !improvise::potential(self, spell.card)
+        if !convoke_possible
+            && (pool < colored
+                || pool < colored + u128::from(cost.generic)
+                    && self.activation_tap_payment.is_none()
+                    && !delve::potential(self)
+                    && !improvise::potential(self, spell.card))
         {
             return Some(false);
         }
+        // With only this graveyard payment left alongside Mana, exiling
+        // cards does not change printed battlefield providers, their control,
+        // spell types or eligible lots in this world. Check actual providers
+        // (including the controller), not potential grants to another player.
+        if let Some(reserve) = reserve
+            && spell.color_payment_source.is_none()
+            && spell.linked_mana_source.is_none()
+            && self.controls().is_none()
+            && self.game.state.temporary_controls.is_none()
+            && self.temporary_copy_rows_state().is_none()
+            && !CharacteristicWorld::has_ability_removal(self)
+            && self.roles().is_none_or(|roles| {
+                roles.source_linked_effects.is_empty()
+                    && roles.ability_removal_sources.is_empty()
+                    && roles.resolved_ability_modifications.is_empty()
+                    && roles.basic_land_types.is_empty()
+                    && roles.characteristic_sources.is_empty()
+                    && roles.animations.is_empty()
+                    && roles.live_static.is_empty()
+            })
+        {
+            return Some(self.mana_clause_with_reserve(c, reserve));
+        }
         // Even suppressed spending permissions must be included. Unrelated
         // statics, exile links and mana abilities do not provide substitutions.
-        if cost
-            .colored
-            .into_iter()
-            .zip(self.mana)
-            .any(|(need, have)| u128::from(need) > have)
+        if !convoke_possible
+            && cost
+                .colored
+                .into_iter()
+                .zip(self.mana)
+                .any(|(need, have)| u128::from(need) > have)
             && !spell.spend_any_mana
             && !spell.spend_any_color
             && !spell.foreign_stash
@@ -1676,7 +1700,7 @@ impl FundingState<'_> {
         {
             return None;
         }
-        if mana && !self.escape_mana_bound(c)? {
+        if mana && !self.escape_mana_bound(c, (!competing).then_some(amount))? {
             return Some(false);
         }
         if competing {
@@ -2215,6 +2239,9 @@ impl FundingState<'_> {
             && matches!(a.program, [Instruction::AddMana(_)])
     }
     fn mana_clause_payable(&self, c: &CostContext) -> bool {
+        self.mana_clause_with_reserve(c, 0)
+    }
+    fn mana_clause_with_reserve(&self, c: &CostContext, reserve: u16) -> bool {
         if c.delve_selected && !self.delve_available() {
             return false;
         }
@@ -2222,6 +2249,13 @@ impl FundingState<'_> {
             return false;
         };
         let purpose = self.live_mana_purpose();
+        let mut masks = self.contribution_masks(c.tap_payment_used);
+        // Delve draws on exactly the same pool of other cards as escape.
+        // Reserve the entire group, including any selected prefix. A short
+        // graveyard fails the independent count check as well.
+        if reserve > 0 && self.delve_available() {
+            masks[0] = masks[0].saturating_sub(u64::from(reserve));
+        }
         convoke::payable_in(
             self,
             c.actor,
@@ -2230,7 +2264,7 @@ impl FundingState<'_> {
             &self.lots,
             cost.colored,
             cost.generic,
-            &self.contribution_masks(c.tap_payment_used),
+            &masks,
         )
     }
     fn complete_convoke_clause(
