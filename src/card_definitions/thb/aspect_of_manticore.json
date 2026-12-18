@@ -4,7 +4,7 @@
   "oracle_id": "899f3758-bb06-4f9c-81eb-7a9002f03245",
   "facts_sha256": "0580544be0f71982e92d0184fdb3fb1f565108fea61c8a182e0e810ac280a5c7",
   "physical_metadata_sha256": "49abc8e9831b35eb664be300b7c85d2c4ddf6772c84dad9d771416d87f82f8f7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AspectOfManticore.java",
   "java_sha256": "8f7934b1922a9f37bf06bcc35c8bfce4ab141a7ef0c0b5eaf426d1dbfc18ab0b",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "f67d0091-1925-44a5-89f3-21c2afd5665c",
     "set": "thb",

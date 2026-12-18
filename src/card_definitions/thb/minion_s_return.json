@@ -4,7 +4,7 @@
   "oracle_id": "6cbe76c6-2b64-4389-b5f9-0b221cd92312",
   "facts_sha256": "b4d3925cef69217f8ce584508acf5b9ab251906ba0c906a94a411f38d75a0d8f",
   "physical_metadata_sha256": "45650ddd0d1aea1372270871be8207b5ba1cedba28b8c24045f3ae7fb97379bb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MinionsReturn.java",
   "java_sha256": "676eaea28a1e6a613187e5d7b9e0521f56ceaacee862dfd63a1df6b693fa314f",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "ce763778-0a35-41d2-9286-fdf2302554f5",
     "set": "thb",

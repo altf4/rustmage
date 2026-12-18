@@ -4,7 +4,7 @@
   "oracle_id": "7d3c25bb-5175-4fb1-992f-62a44722f535",
   "facts_sha256": "124621e1d044967cb8fa0229e22e725b9c3b9ece8c892fbae9bb8d500aa9a9f8",
   "physical_metadata_sha256": "debf4e9b0c002e86f9f65f7880c5ef49c3ab7e4ee4af8cd786a5a833881dbda6",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AspectOfLamprey.java",
   "java_sha256": "71c35ea5a19ef9eb17cf92287feee8e8b649516d94d5d6883f21fe42c1f7c5d2",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "27157f01-8aed-4485-9f0f-9e7486492e6e",
     "set": "thb",

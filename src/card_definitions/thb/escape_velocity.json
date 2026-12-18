@@ -4,7 +4,7 @@
   "oracle_id": "2db4c197-982b-4c23-88e7-6ddf17378bb4",
   "facts_sha256": "d86ccb8764429eff75adfa93cd1a17e727673c001ebaf32bedaed7df73e2f3b5",
   "physical_metadata_sha256": "e9c6cd9f5d9624ebbd68c58ef3671c94bd91573e6ed61f3fc5843f7537b11055",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EscapeVelocity.java",
   "java_sha256": "b78d58e5873609f339fe26696e2e864ef1ac4d3c6e6a032c358b5f79db2f98b3",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "90c2a3da-2458-4921-8574-9eb9d5925ae8",
     "set": "thb",

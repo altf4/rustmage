@@ -4,7 +4,7 @@
   "oracle_id": "493ecd11-e980-42da-a79e-cddd9a94cc7a",
   "facts_sha256": "ff09113f7c20462fc201de3c002e243efba5a0b29b96e662a85e7e7fdd15e6d4",
   "physical_metadata_sha256": "9c968090454c2d03905d0aa36f8c485587d34c0ac3a925715fce9d75472a5c4e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TempleThief.java",
   "java_sha256": "559d10af44877aed2f638eca4e42dbf05af2e697065d55a459928d532eb46006",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "fc4a61aa-75d2-46bc-b13f-b863f5f49d32",
     "set": "thb",
