@@ -92,6 +92,41 @@ fn lion_protects_itself_then_returns_as_an_aura_with_only_the_bearer_ability() {
 }
 
 #[test]
+fn lion_keeps_its_death_trigger_when_the_stars_remove_its_creature_type() {
+    let mut g = scenario(P);
+    let host = put(&mut g, P, "Nyxborn Brute", Zone::Battlefield);
+    let lion = play(&mut g, "Bronzehide Lion", None);
+    settle(&mut g);
+    let stars = play(&mut g, "One with the Stars", Some(Target::Card(lion)));
+    settle(&mut g);
+    assert_eq!(g.object_view(stars).attached_to, Some(g.object_ref(lion)));
+    assert_eq!(g.object_view(lion).kinds, 32);
+
+    let destroy = |g: &mut Game| {
+        let spell = put(g, P, "Return to Nature", Zone::Hand);
+        act(g, Action::AnnounceCast { card: spell });
+        act(g, Action::ChooseMode { mode: 1 });
+        crate::thb::aim(g, Target::Card(lion));
+        pay(g);
+        passes(g);
+        assert_eq!(g.object_view(lion).zone, Zone::Graveyard);
+    };
+    destroy(&mut g);
+    assert_eq!(g.object_view(stars).zone, Zone::Graveyard);
+    assert_eq!(g.state.stack.len(), 1, "the Lion died as an enchantment");
+    passes(&mut g);
+    attach(&mut g, host);
+    settle(&mut g);
+    let aura = g.object_view(lion);
+    assert!(aura.has_subtype("Aura") && !aura.is_creature());
+    assert_eq!(aura.attached_to, Some(g.object_ref(host)));
+
+    // The new Aura has lost the original death ability.
+    destroy(&mut g);
+    assert!(g.state.stack.is_empty());
+}
+
+#[test]
 fn calix_and_siona_privately_look_then_reveal_only_a_chosen_enchantment_or_aura() {
     for (is_calix, n) in [(true, 4usize), (false, 7)] {
         let (mut g, walker) = walker(CALIX, 4);
