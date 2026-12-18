@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "994609e7cd08779a09f0d19034d5ad553606aa5e428c50dbfb64a3375830ab70",
+  "catalogue_version": "1cd0571617fa6d89678b6b84925a1a0209d69eede80e82356c7b537a205b253c",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9280,
+  "implemented_total": 9292,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -74306,16 +74306,16 @@
     {
       "name": "Fateful End",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/fateful_end.rs",
       "set": "thb"
     },
     {
       "name": "Final Flare",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/final_flare.rs",
       "set": "thb"
     },
@@ -74362,8 +74362,8 @@
     {
       "name": "Infuriate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/infuriate.rs",
       "set": "thb"
     },
@@ -74426,8 +74426,8 @@
     {
       "name": "Portent of Betrayal",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/portent_of_betrayal.rs",
       "set": "thb"
     },
@@ -74442,8 +74442,8 @@
     {
       "name": "Purphoros's Intervention",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/purphoros_s_intervention.rs",
       "set": "thb"
     },
@@ -74490,8 +74490,8 @@
     {
       "name": "Storm's Wrath",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/storm_s_wrath.rs",
       "set": "thb"
     },
@@ -74522,8 +74522,8 @@
     {
       "name": "Underworld Fires",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/underworld_fires.rs",
       "set": "thb"
     },
@@ -74538,8 +74538,8 @@
     {
       "name": "Wrap in Flames",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/wrap_in_flames.rs",
       "set": "thb"
     },
@@ -75050,8 +75050,8 @@
     {
       "name": "Bronze Sword",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/bronze_sword.rs",
       "set": "thb"
     },
@@ -75066,8 +75066,8 @@
     {
       "name": "Mirror Shield",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/mirror_shield.rs",
       "set": "thb"
     },
@@ -75082,8 +75082,8 @@
     {
       "name": "Shadowspear",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/shadowspear.rs",
       "set": "thb"
     },
@@ -75114,8 +75114,8 @@
     {
       "name": "Wings of Hubris",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/wings_of_hubris.rs",
       "set": "thb"
     },
