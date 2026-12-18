@@ -16523,13 +16523,26 @@ impl Game {
                         return;
                     }
                 }
-                Instruction::PutHandPermanentHasteSacrifice(filter) => {
-                    if self.start_filtered_hand_entry(&item, filter, u64::MAX, 0, true) {
+                Instruction::PutHandPermanentHasteSacrifice(filter)
+                | Instruction::PutHandPermanentSacrifice(filter) => {
+                    let follow_up =
+                        if matches!(instruction, Instruction::PutHandPermanentHasteSacrifice(_)) {
+                            effect_choices::HandEntryFollowUp::HasteAndSacrifice
+                        } else {
+                            effect_choices::HandEntryFollowUp::Sacrifice
+                        };
+                    if self.start_filtered_hand_entry(&item, filter, u64::MAX, 0, follow_up) {
                         return;
                     }
                 }
                 Instruction::PutHandAndAttachEquipment { filter } => {
-                    if self.start_filtered_hand_entry(&item, filter, u64::MAX, 0, false) {
+                    if self.start_filtered_hand_entry(
+                        &item,
+                        filter,
+                        u64::MAX,
+                        0,
+                        effect_choices::HandEntryFollowUp::None,
+                    ) {
                         self.state
                             .resolving
                             .as_mut()
@@ -16546,14 +16559,26 @@ impl Game {
                     }
                 }
                 Instruction::PutHandFiltered { filter, skip } => {
-                    if self.start_filtered_hand_entry(&item, filter, u64::MAX, skip, false) {
+                    if self.start_filtered_hand_entry(
+                        &item,
+                        filter,
+                        u64::MAX,
+                        skip,
+                        effect_choices::HandEntryFollowUp::None,
+                    ) {
                         return;
                     }
                 }
                 Instruction::PutHandFilteredUpTo { filter, maximum } => {
                     let maximum =
                         u64::try_from(self.item_amount(maximum, &item)).unwrap_or(u64::MAX);
-                    if self.start_filtered_hand_entry(&item, filter, maximum, 0, false) {
+                    if self.start_filtered_hand_entry(
+                        &item,
+                        filter,
+                        maximum,
+                        0,
+                        effect_choices::HandEntryFollowUp::None,
+                    ) {
                         return;
                     }
                 }

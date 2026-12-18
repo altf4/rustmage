@@ -4,9 +4,16 @@ use crate::cards::TransformationFilter;
 use ability_world::CharacteristicWorld;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum HandEntryFollowUp {
+    None,
+    Sacrifice,
+    HasteAndSacrifice,
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct FilteredHandEntry {
     filter: crate::SearchFilter,
-    haste_and_sacrifice: bool,
+    follow_up: HandEntryFollowUp,
 }
 /// The chosen quantity and exact recipients survive interruptible draws.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1631,7 +1638,7 @@ impl Game {
         filter: crate::SearchFilter,
         maximum: u64,
         skip: usize,
-        haste_and_sacrifice: bool,
+        follow_up: HandEntryFollowUp,
     ) -> bool {
         // HandPermanent always retains its private optional phase even when empty.
         // Eligibility never changes the public phase or mandatory choice quota.
@@ -1650,10 +1657,7 @@ impl Game {
         );
         let resolution = self.state.resolving.as_mut().unwrap();
         let choice = resolution.choice.as_mut().expect("private hand phase");
-        choice.hand_entry_filter = Some(FilteredHandEntry {
-            filter,
-            haste_and_sacrifice,
-        });
+        choice.hand_entry_filter = Some(FilteredHandEntry { filter, follow_up });
         choice.skip_to = Some(resolution.pc.checked_add(skip).expect("program offset"));
         assert!(choice.skip_to.unwrap() <= resolution.program.len());
         pending
@@ -3768,19 +3772,25 @@ impl Game {
             movement.life_bonus = choice
                 .entry_life_bonus
                 .map(|(subtype, life)| (player, subtype, life));
-            if matches!(
+            let follow_up = if matches!(
                 choice.kind.payment_kind(),
                 EffectChoiceKind::HandCreatureHasteSacrifice { .. }
-            ) || choice
-                .hand_entry_filter
-                .is_some_and(|entry| entry.haste_and_sacrifice)
-            {
-                let item = self.state.resolving.as_ref().unwrap().item.clone();
-                movement.keywords_after = Some((choice.source, Keywords::HASTE));
-                movement.keywords_after_permanent = true;
-                self.stage_entries_with_delayed_sacrifice(vec![movement], &item);
+            ) {
+                HandEntryFollowUp::HasteAndSacrifice
             } else {
+                choice
+                    .hand_entry_filter
+                    .map_or(HandEntryFollowUp::None, |entry| entry.follow_up)
+            };
+            if follow_up == HandEntryFollowUp::None {
                 self.stage_entries(vec![movement], None);
+            } else {
+                if follow_up == HandEntryFollowUp::HasteAndSacrifice {
+                    movement.keywords_after = Some((choice.source, Keywords::HASTE));
+                    movement.keywords_after_permanent = true;
+                }
+                let item = self.state.resolving.as_ref().unwrap().item.clone();
+                self.stage_entries_with_delayed_sacrifice(vec![movement], &item);
             }
             return false;
         }
