@@ -1670,6 +1670,16 @@ impl Game {
                         .map_or(0, |objects| objects.len() as u64)
                         .checked_mul(u64::from(n))
                         .capacity("entry counter amount exhausted"),
+                    EntryCounterAmount::IfEscaped { escaped, otherwise } => u64::from(
+                        if movement
+                            .and_then(|m| m.cast_event.as_ref())
+                            .is_some_and(|cast| cast.escaped)
+                        {
+                            escaped
+                        } else {
+                            otherwise
+                        },
+                    ),
                     EntryCounterAmount::IfNotCastOrZero(n) => {
                         if payment.is_none_or(|p| p == [0; 6]) {
                             u64::from(n)
@@ -2074,8 +2084,9 @@ impl Game {
             event.was_cast = movement.cast_origin.is_some();
             event.cast_origin = movement.cast_origin;
             if event.moved && event.destination == Zone::Battlefield {
-                self.state.objects[event.after.card as usize].entered_from_cast_spell =
-                    event.was_cast;
+                let object = &mut self.state.objects[event.after.card as usize];
+                object.entered_from_cast_spell = event.was_cast;
+                object.escaped = event.cast_event.as_ref().is_some_and(|cast| cast.escaped);
             }
             event.evoked = movement.evoked;
             if event.moved

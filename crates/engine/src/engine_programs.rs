@@ -1340,6 +1340,9 @@ impl Game {
                         unreachable!("unwrapped event")
                     }
                     TriggerCondition::SelfEntersIfCast => same && event.was_cast,
+                    TriggerCondition::SelfEntersEscaped => {
+                        same && event.cast_event.as_ref().is_some_and(|cast| cast.escaped)
+                    }
                     TriggerCondition::SelfEntersIfCastByController => {
                         same && event.was_cast
                             && event
@@ -3188,6 +3191,10 @@ impl Game {
             cast.first_spell_cast_this_game = first;
             cast.cast_during_casters_main_phase =
                 self.state.active == caster && matches!(self.state.step, Step::Main1 | Step::Main2);
+            if cast.method.is_escape() && cast.origin == Zone::Graveyard {
+                let source = self.state.stack[index].source.expect("escape spell");
+                self.state.objects[source.id as usize].escaped = true;
+            }
         }
         // Every committed path classifies the selected spell face, including
         // manual direct-payment insertion. The physical front may differ.
@@ -5462,6 +5469,8 @@ impl Game {
                                         | CastMethod::Sneak
                                         | CastMethod::Disguise
                                         | CastMethod::Blitz
+                                        | CastMethod::Escape
+                                        | CastMethod::GrantedEscape(_)
                                 )
                                 || source.card.entry_counter_rules().iter().any(|r| {
                                     matches!(
@@ -5472,6 +5481,7 @@ impl Game {
                                             | EntryCounterAmount::ManaSpent
                                             | EntryCounterAmount::PerConvokingCreature(_)
                                             | EntryCounterAmount::IfNotCastOrZero(_)
+                                            | EntryCounterAmount::IfEscaped { .. }
                                             | EntryCounterAmount::WebSlingingReturnedManaValue
                                     )
                                 })
@@ -12972,6 +12982,14 @@ impl Game {
                     }
                 }
                 Instruction::SacrificeSource => self.sacrifice_exact_source(&item),
+                Instruction::SacrificeSourceUnlessEscaped => {
+                    if item
+                        .source
+                        .is_some_and(|source| !self.state.objects[source.id as usize].escaped)
+                    {
+                        self.sacrifice_exact_source(&item);
+                    }
+                }
                 Instruction::SacrificeEntryChosenPermanent => {
                     if let Some(event) = item.event_object.as_ref()
                         && matches!(event.facts, EventObjectFacts::EntryChosenPermanent)

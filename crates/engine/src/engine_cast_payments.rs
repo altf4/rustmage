@@ -273,6 +273,8 @@ pub struct CastPaymentEvent {
     pub cast_ordinal: u64,
     #[serde(skip)]
     pub cast_from_own_hand: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub escaped: bool,
     pub payment: Mana,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub treasure_mana_spent: bool,
@@ -352,6 +354,7 @@ impl SpellView {
                 controller: cast.caster,
                 cast_ordinal: cast.cast_ordinal,
                 cast_from_own_hand: cast.cast_from_own_hand,
+                escaped: cast.method.is_escape() && cast.origin == Zone::Graveyard,
                 payment: cast.payment,
                 treasure_mana_spent: cast.treasure_mana_spent,
                 treasure_mana_units: cast.treasure_mana_units,

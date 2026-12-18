@@ -1384,6 +1384,7 @@ impl FundingState<'_> {
         object.entered_from_cast_spell = false;
         object.cast_for_warp = false;
         object.cast_for_blitz = false;
+        object.escaped = false;
         object.cast_for_impending = false;
         object.class_level = 1;
         resource.attacking = false;

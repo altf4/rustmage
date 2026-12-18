@@ -1,6 +1,6 @@
 //! Graveyard casting, alternative-cost selection and atomic card groups.
 use crate::support::*;
-use crate::thb::branch;
+use crate::thb::{aim, branch};
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
@@ -245,4 +245,150 @@ fn granted_escape_binds_x_and_normal_mana_value_with_the_exile_cost() {
     assert_eq!(g.state.stack.last().unwrap().mana_value(), 3);
     settle(&mut g);
     assert_eq!(stats(&g, spell), (2, 2));
+}
+
+const ESCAPES_WITH: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEntersEscaped,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    }],
+    extras: &CardExtras {
+        entry_counter_rules: &[EntryCounterRule {
+            guard: StepGuard::Always,
+            amount: EntryCounterAmount::IfEscaped {
+                escaped: 12,
+                otherwise: 6,
+            },
+        }],
+        ..*PRINTED.extras
+    },
+    ..CardRules::EMPTY
+};
+
+const TITAN: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfEnters,
+        targets: TargetPlan::NONE,
+        program: &[Instruction::SacrificeSourceUnlessEscaped],
+    }],
+    extras: PRINTED.extras,
+    ..CardRules::EMPTY
+};
+
+const PREVENT: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CounterProhibition(1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+fn blink(g: &mut Game, p: Player, creature: CardId) {
+    let old = g.object_ref(creature);
+    let card = put(g, p, "Against All Odds", Zone::Hand);
+    act(g, Action::AnnounceCast { card });
+    act(g, Action::ChooseMode { mode: 0 });
+    aim(g, Target::Card(creature));
+    pay(g);
+    settle(g);
+    assert_ne!(g.object_ref(creature), old);
+}
+
+fn escape_bear(g: &mut Game, p: Player, granted: bool) -> CardId {
+    let bear = put(g, p, "Grizzly Bears", Zone::Graveyard);
+    let count = if granted { 3 } else { 2 };
+    let cards: Vec<_> = (0..count)
+        .map(|_| put(g, p, "Island", Zone::Graveyard))
+        .collect();
+    let action = route(g, bear, granted.then_some(count));
+    branch(g, action);
+    branch(g, Action::BeginOrderedCosts);
+    clause(g, CastCostClause::Mana);
+    pay(g);
+    clause(g, CastCostClause::Escape(count));
+    for id in cards {
+        choose_card(g, id);
+    }
+    assert!(g.object_view(bear).escaped);
+    bear
+}
+
+#[test]
+fn an_escape_receipt_survives_only_the_spell_to_permanent_transition() {
+    let _scope = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &ESCAPES_WITH),
+        (Card::HillGiant, &GRANT),
+    ]);
+    let p = Player::P0;
+    for granted in [false, true] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let bear = escape_bear(&mut g, p, granted);
+        let spell = g.state.stack.last().unwrap().clone();
+        let mut counter = g.clone();
+        assert!(counter.counter_stack_item(spell.id, false));
+        assert_eq!(counter.object_view(bear).zone, Zone::Graveyard);
+        assert!(!counter.object_view(bear).escaped);
+        let copy = g.allocate_spell_copy(&spell, p);
+        let token = copy.source.unwrap().id;
+        g.state.stack.push(copy);
+        settle(&mut g);
+        assert!(g.object_view(bear).escaped);
+        assert!(!g.object_view(token).escaped);
+        assert_eq!(g.counter_count(bear, CounterKind::PlusOne), 12);
+        assert_eq!(g.counter_count(token, CounterKind::PlusOne), 6);
+        assert_eq!(g.hand_count(p), 1);
+        blink(&mut g, p, bear);
+        assert!(!g.object_view(bear).escaped);
+        assert_eq!(g.counter_count(bear, CounterKind::PlusOne), 6);
+        assert_eq!(g.hand_count(p), 1);
+    }
+}
+
+#[test]
+fn escape_entry_counters_use_one_replaced_amount_and_trigger_independently() {
+    let _scope = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &ESCAPES_WITH),
+        (Card::HillGiant, &PREVENT),
+    ]);
+    let p = Player::P0;
+    for (provider, expected) in [("Doubling Season", 24), ("Hill Giant", 0)] {
+        let mut g = scenario(p);
+        put(&mut g, p, provider, Zone::Battlefield);
+        let bear = escape_bear(&mut g, p, false);
+        settle(&mut g);
+        assert!(g.object_view(bear).escaped);
+        assert_eq!(g.counter_count(bear, CounterKind::PlusOne), expected);
+        assert_eq!(g.hand_count(p), 1);
+    }
+}
+
+#[test]
+fn sacrifice_unless_escaped_is_a_real_trigger_even_after_escape() {
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &TITAN)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let ordinary = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+    g.grant_graveyard_permission(p, g.object_ref(ordinary), GraveyardCastKind::Cast);
+    cast(&mut g, ordinary, None);
+    settle(&mut g);
+    assert_eq!(g.object_view(ordinary).zone, Zone::Graveyard);
+    let escaped = escape_bear(&mut g, p, false);
+    branch(&mut g, Action::Pass);
+    branch(&mut g, Action::Pass);
+    assert_eq!(g.object_view(escaped).zone, Zone::Battlefield);
+    assert_eq!(g.state.stack.len(), 1);
+    assert!(matches!(
+        g.state.stack[0].kind,
+        StackKind::TriggeredAbility { .. }
+    ));
+    settle(&mut g);
+    assert_eq!(g.object_view(escaped).zone, Zone::Battlefield);
+    blink(&mut g, p, escaped);
+    assert_eq!(g.object_view(escaped).zone, Zone::Graveyard);
 }

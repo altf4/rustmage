@@ -1885,6 +1885,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             tapped: obj.tapped,
             summoning_sick: obj.summoning_sick,
             entered_from_cast_spell: obj.entered_from_cast_spell,
+            escaped: obj.escaped,
             cast_for_warp: obj.cast_for_warp,
             cast_for_impending: obj.cast_for_impending,
             exile_on_exit: self

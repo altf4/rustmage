@@ -5502,6 +5502,8 @@ pub enum Instruction {
     /// Create a source-independent delayed ability for this exact source.
     SacrificeSourceAtEndCombat,
     SacrificeSource,
+    /// The trigger always goes on the stack, even when the source escaped.
+    SacrificeSourceUnlessEscaped,
     /// Sacrifice the exact source under its current controller (evoke).
     SacrificeSourceByController,
     SacrificeSourceIfNoPlaneswalker,
@@ -10120,6 +10122,11 @@ pub enum EntryCounterAmount {
     /// Number of +1/+1 counters per creature that convoked the entrant.
     PerConvokingCreature(u16),
     IfNotCastOrZero(u16),
+    /// Choose a single entry amount, before applying counter replacements.
+    IfEscaped {
+        escaped: u16,
+        otherwise: u16,
+    },
     Fixed(u16),
     /// A mixed set of fixed counters placed as one entry event.
     FixedCounters(&'static [(CounterKind, u64)]),
@@ -11941,6 +11948,8 @@ pub enum TriggerCondition {
     /// You give the paid gift as a spell or its Gift entry trigger resolves.
     GiftGiven,
     SelfEntersIfCast,
+    /// Linked to an "escapes with" entry replacement (CR 702.138c).
+    SelfEntersEscaped,
     /// This entrant was actually cast by the trigger's controller.
     SelfEntersIfCastByController,
     SelfEntersIfCastFromOwnHand,

@@ -969,6 +969,13 @@ impl FundingState<'_> {
                     .map_or(0, |objects| objects.len() as u64)
                     .checked_mul(u64::from(n))
                     .capacity("entry counter amount exhausted"),
+                EntryCounterAmount::IfEscaped { escaped, otherwise } => {
+                    u64::from(if m.cast_event.as_ref().is_some_and(|cast| cast.escaped) {
+                        escaped
+                    } else {
+                        otherwise
+                    })
+                }
                 EntryCounterAmount::IfNotCastOrZero(n) => {
                     if m.cast_payment.is_none_or(|p| p == [0; 6]) {
                         u64::from(n)
@@ -2333,6 +2340,8 @@ impl FundingState<'_> {
                 && m.warp_controller.is_some()
                 && m.cast_origin.is_some();
             o.cast_for_blitz = m.destination == Zone::Battlefield && m.blitz_paid;
+            o.escaped = m.destination == Zone::Battlefield
+                && m.cast_event.as_ref().is_some_and(|cast| cast.escaped);
             o.cast_for_impending = m.destination == Zone::Battlefield && m.cast_for_impending;
             o.gained_keywords = Keywords::NONE;
             o.growth = Stats::default();

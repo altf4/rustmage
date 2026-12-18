@@ -274,6 +274,7 @@ impl Game {
                     entered_from_cast_spell: false,
                     cast_for_warp: false,
                     cast_for_blitz: false,
+                    escaped: false,
                     cast_for_impending: false,
                     damage: 0,
                     damaged_this_turn: false,

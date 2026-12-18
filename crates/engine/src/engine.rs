@@ -1679,6 +1679,7 @@ struct Object {
     entered_from_cast_spell: bool,
     cast_for_warp: bool,
     cast_for_blitz: bool,
+    escaped: bool,
     cast_for_impending: bool,
     damage: i128,
     damaged_this_turn: bool,
@@ -4371,6 +4372,9 @@ pub struct ObjectView {
     pub summoning_sick: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub entered_from_cast_spell: bool,
+    /// This spell was cast with escape, or this is the permanent it became.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub escaped: bool,
     pub cast_for_warp: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub cast_for_impending: bool,
@@ -5876,6 +5880,7 @@ impl Game {
                     entered_from_cast_spell: false,
                     cast_for_warp: false,
                     cast_for_blitz: false,
+                    escaped: false,
                     cast_for_impending: false,
                     damage: 0,
                     damaged_this_turn: false,
@@ -14260,6 +14265,7 @@ impl Game {
         obj.entered_from_cast_spell = false;
         obj.cast_for_warp = false;
         obj.cast_for_blitz = false;
+        obj.escaped = false;
         obj.cast_for_impending = false;
         obj.generation = generation;
         obj.tapped = tapped;
