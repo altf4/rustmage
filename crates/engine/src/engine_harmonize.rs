@@ -54,6 +54,7 @@ impl Announcement {
             }
             Some(
                 CastMethod::Sneak
+                | CastMethod::Escape
                 | CastMethod::Blitz
                 | CastMethod::LinkedExileWaterbend
                 | CastMethod::Mayhem

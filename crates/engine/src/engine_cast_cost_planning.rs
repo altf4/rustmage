@@ -63,6 +63,7 @@ pub(super) struct CostContext {
     forage: Option<ForageRoute>,
     origin_forage: Option<forage::ForageSelection>,
     paid_evidence: Vec<ObjectRef>,
+    escape_exiles: Vec<ObjectRef>,
     selected: Vec<ObjectRef>,
     exact: bool,
     counters: Vec<(ObjectRef, CounterKind)>,
@@ -182,6 +183,7 @@ impl CostContext {
             forage: a.forage.as_ref().and_then(|v| v.route),
             origin_forage: c.origin_forage.as_deref().cloned(),
             paid_evidence: c.paid_evidence.clone(),
+            escape_exiles: c.escape_exiles.clone(),
             selected,
             exact,
             // The announcement retains the printed payment as an observation receipt.
@@ -241,6 +243,7 @@ impl FundingState<'_> {
                     .filter(|row| !row.paid)
                     .all(|row| match row.clause {
                         CastCostClause::Mana
+                        | CastCostClause::Escape(_)
                         | CastCostClause::Behold(_)
                         | CastCostClause::RevealHandSubtype(_)
                         | CastCostClause::CraftSource
@@ -407,6 +410,7 @@ impl FundingState<'_> {
                 | CastCostClause::OriginDiscard(_)
                 | CastCostClause::OriginSacrificeCreature(_)
                 | CastCostClause::OriginGraveyardExile { .. }
+                | CastCostClause::Escape(_)
                 | CastCostClause::Additional
                 | CastCostClause::CraftSource
                 | CastCostClause::Mana
@@ -660,6 +664,7 @@ impl FundingState<'_> {
                                 | DynamicStats(..)
                                 | BaseStatSetter(..)
                                 | CostReduction(..)
+                                | GrantGraveyardEscape(_)
                                 | TargetCostReduction(..)
                                 | OpponentNoncreatureSpellTax(_)
                                 | OpponentNoncreatureSpellTaxAtManaValue { .. }
@@ -1566,6 +1571,22 @@ impl FundingState<'_> {
         if self.combined_evidence_deficit(c, remaining) {
             return false;
         }
+        // Exiling otherwise inert graveyard cards cannot improve a locked
+        // mana payment. Avoid walking e.g. every eight-card subset after
+        // an insufficient mana payment. Keep exact search for contributors,
+        // links, dynamic ability providers and competing object costs.
+        if remaining.len() == 2
+            && remaining
+                .iter()
+                .any(|&i| matches!(c.clauses[i].clause, CastCostClause::Escape(_)))
+            && remaining
+                .iter()
+                .any(|&i| c.clauses[i].clause == CastCostClause::Mana)
+            && !self.mana_clause_payable(c)
+            && self.cost_witnesses_stable(c)
+        {
+            return false;
+        }
         // With only Teamwork and Mana left, these inner costs merely tap
         // contributors. They cannot add mana or restore/change a type, color,
         // provider or mana-type permission. The current Hall test is therefore
@@ -1790,6 +1811,15 @@ impl FundingState<'_> {
                 }
                 CastCostClause::OriginForage => {
                     if self.complete_origin_forage(c, &later, &rest) {
+                        return true;
+                    }
+                }
+                CastCostClause::Escape(amount) => {
+                    let mut payment = c.clone();
+                    payment.additional = Some(escape::exile_cost(amount));
+                    payment.selected.clone_from(&c.escape_exiles);
+                    payment.exact = payment.selected.len() == usize::from(amount);
+                    if self.complete_additional(&payment, &later, &rest) {
                         return true;
                     }
                 }
@@ -2526,6 +2556,10 @@ impl FundingState<'_> {
                 (self.cost_object(spec, r, c.source)
                     && (!any_graveyard
                         || r != c.source && !self.graveyard_exile_prohibited(r.card))
+                    && (!matches!(
+                        spec.kind.payment_kind(),
+                        EffectChoiceKind::ExileGraveyardCards(_)
+                    ) || !self.graveyard_exile_prohibited(r.card))
                     && (!collecting_evidence || !c.paid_evidence.contains(&r))
                     && !(c.source_tap_reserved
                         && r == c.source
@@ -2558,7 +2592,9 @@ impl FundingState<'_> {
         let counted_group = spec.kind.discard_group_size().is_some()
             || matches!(
                 spec.kind.payment_kind(),
-                EffectChoiceKind::TapPermanents(_) | EffectChoiceKind::SacrificePermanents(_)
+                EffectChoiceKind::TapPermanents(_)
+                    | EffectChoiceKind::SacrificePermanents(_)
+                    | EffectChoiceKind::ExileGraveyardCards(_)
             );
         if counted_group && candidates.len() < amount {
             return false;
@@ -2866,6 +2902,7 @@ impl Game {
             forage: None,
             origin_forage: None,
             paid_evidence: Vec::new(),
+            escape_exiles: Vec::new(),
             selected: Vec::new(),
             exact: false,
             counters: Vec::new(),
@@ -2972,6 +3009,43 @@ impl Game {
         }
         false
     }
+    pub(in crate::engine) fn visit_escape_exiles(
+        &self,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        let a = self.state.announcing.as_ref().unwrap();
+        let mut world = self.cast_cost_world(a);
+        for id in 0..self.state.objects.len() {
+            let object = self.object_ref(id as CardId);
+            if !additional_costs::graveyard_exile_card_matches(
+                self,
+                a.item.controller,
+                object,
+                None,
+            ) || world
+                .cast_costs
+                .as_ref()
+                .unwrap()
+                .escape_exiles
+                .contains(&object)
+            {
+                continue;
+            }
+            world
+                .cast_costs
+                .as_mut()
+                .unwrap()
+                .escape_exiles
+                .push(object);
+            let completes = world.cost_completion();
+            world.cast_costs.as_mut().unwrap().escape_exiles.pop();
+            if completes && emit(Action::ChooseAdditionalCost { object }) {
+                return true;
+            }
+        }
+        false
+    }
+
     pub(in crate::engine) fn visit_origin_object_cost(
         &self,
         clause: CastCostClause,
@@ -3273,6 +3347,7 @@ impl Game {
                 forage: None,
                 origin_forage: None,
                 paid_evidence: Vec::new(),
+                escape_exiles: Vec::new(),
                 selected: Vec::new(),
                 exact: false,
                 counters: Vec::new(),
@@ -3521,6 +3596,7 @@ impl Game {
                     forage: chosen_route,
                     origin_forage: None,
                     paid_evidence: Vec::new(),
+                    escape_exiles: Vec::new(),
                     selected: selected.to_vec(),
                     exact,
                     counters: counters.to_vec(),
@@ -3589,6 +3665,7 @@ impl Game {
             forage: None,
             origin_forage: None,
             paid_evidence: Vec::new(),
+            escape_exiles: Vec::new(),
             selected: selected.to_vec(),
             exact: false,
             counters: Vec::new(),

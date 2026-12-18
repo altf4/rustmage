@@ -1088,7 +1088,11 @@ impl Game {
         {
             return false;
         }
-        if method == CastMethod::GrantedFlashback && definition.info().mana_cost.is_empty() {
+        if matches!(
+            method,
+            CastMethod::GrantedFlashback | CastMethod::GrantedEscape(_)
+        ) && definition.info().mana_cost.is_empty()
+        {
             return false;
         }
         if matches!(method, CastMethod::BeamMeUpGranted(_))
@@ -1240,6 +1244,7 @@ impl Game {
                     | CastMethod::Plot
                     | CastMethod::Disturb
                     | CastMethod::Flashback
+                    | CastMethod::Escape
                     | CastMethod::GrantedZeroFlashback
                     | CastMethod::GrantedFixedFlashback(_)
                     | CastMethod::Harmonize
@@ -1274,6 +1279,7 @@ impl Game {
                             | CastMethod::Foretell
                             | CastMethod::Disturb
                             | CastMethod::Flashback
+                            | CastMethod::Escape
                             | CastMethod::GrantedZeroFlashback
                             | CastMethod::GrantedFixedFlashback(_)
                             | CastMethod::Harmonize
@@ -1384,6 +1390,7 @@ impl Game {
             return false;
         }
         if scalar_x
+            && !method.is_escape()
             && method != CastMethod::Foretell
             && !flashback_counter_x
             && cleave.is_none()
@@ -1460,6 +1467,9 @@ impl Game {
             a.set_paid_graveyard_cast_permission(permission);
         }
         a.plan = self.target_spec(&a.item);
+        if method.is_escape() {
+            a.add_escape_cost();
+        }
         if origin_discard {
             a.add_origin_discard_cost();
         }
@@ -1479,6 +1489,8 @@ impl Game {
         if matches!(
             method,
             CastMethod::GraveyardAdditionalCosts
+                | CastMethod::Escape
+                | CastMethod::GrantedEscape(_)
                 | CastMethod::LinkedExileCounterCost
                 | CastMethod::WebSlinging
                 | CastMethod::BeamMeUp

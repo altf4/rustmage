@@ -71,6 +71,7 @@ impl Card {
                         | StaticAbilityFragment::CastOpponentsIceExileWithSnowMana
                         | StaticAbilityFragment::GrantManaCostMayhem
                         | StaticAbilityFragment::GrantGraveyardJumpStartForColorCount(_)
+                        | StaticAbilityFragment::GrantGraveyardEscape(_)
                         | StaticAbilityFragment::CastFromGraveyardWithLife { .. }
                         | StaticAbilityFragment::CastFromGraveyardWithLifeDuringOwnTurn { .. }
                         | StaticAbilityFragment::SpendAnyManaForCreatures

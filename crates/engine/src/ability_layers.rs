@@ -516,6 +516,9 @@ pub enum StaticAbilityFragment {
     GrantManaCostMayhem,
     /// Matching instant and sorcery faces in your graveyard have jump-start.
     GrantGraveyardJumpStartForColorCount(u8),
+    /// Nonland cards in your graveyard gain escape for their mana cost plus
+    /// exile this many other cards in your graveyard.
+    GrantGraveyardEscape(u16),
     /// Cast a matching spell from your graveyard with an additional life cost.
     /// The permanent enters with the specified counter if cast this way.
     CastFromGraveyardWithLife {

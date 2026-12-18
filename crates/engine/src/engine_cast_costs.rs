@@ -14,6 +14,8 @@ pub enum CastCostClause {
     OriginCounters(u16),
     OriginForage,
     OriginEvidence(u64),
+    /// One simultaneous group, distinct from the spell's printed additional cost.
+    Escape(u16),
     OriginDiscard(Option<ObjectRef>),
     OriginGraveyardExile {
         kinds: u8,
@@ -97,6 +99,8 @@ pub struct CastCostTransaction {
     pub(crate) sacrifice_discount_count: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) exile_discount_count: Option<u32>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub escape_exiles: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) tap_discount_count: Option<u32>,
     pub mana_closed: bool,
@@ -112,7 +116,8 @@ impl CastCostTransaction {
     pub(super) fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
             + self.clauses.len() * std::mem::size_of::<CastCostRow>()
-            + (self.teammates.len() + self.paid_evidence.len()) * std::mem::size_of::<ObjectRef>()
+            + (self.teammates.len() + self.paid_evidence.len() + self.escape_exiles.len())
+                * std::mem::size_of::<ObjectRef>()
             + self
                 .origin_forage
                 .as_ref()
@@ -135,7 +140,9 @@ impl Announcement {
             costs.clauses.iter().any(|row| {
                 matches!(
                     row.clause,
-                    CastCostClause::OriginForage | CastCostClause::OriginEvidence(_)
+                    CastCostClause::OriginForage
+                        | CastCostClause::OriginEvidence(_)
+                        | CastCostClause::Escape(_)
                 ) || row.clause.origin_object_payment().is_some()
             })
         })
@@ -687,7 +694,8 @@ impl Game {
                     self.state.announcing = Some(a);
                 }
             }
-            CastCostClause::OriginDiscard(_)
+            CastCostClause::Escape(_)
+            | CastCostClause::OriginDiscard(_)
             | CastCostClause::OriginSacrificeCreature(_)
             | CastCostClause::OriginGraveyardExile { .. } => {
                 self.state.pending = Pending::AdditionalCost {

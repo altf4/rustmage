@@ -1091,6 +1091,8 @@ define_actions! {
     AnnounceGraveyardPaid { object: ObjectRef, permission: u64, face: CastFace, method: CastMethod, flash_surcharge: bool },
     PlayGrantedGraveyardLand { object: ObjectRef, permission: u64, face: CastFace },
     AnnounceJumpStart { object: ObjectRef, face: CastFace, method: CastMethod, flash_surcharge: bool },
+    // None selects the printed escape cost, Some(n) a grant using this face's mana cost.
+    AnnounceEscape { object: ObjectRef, face: CastFace, granted: Option<u16>, flash_surcharge: bool },
     AnnounceGraveyardWithLife {
         object: ObjectRef,
         face: CastFace,
@@ -1913,6 +1915,8 @@ pub enum CastMethod {
     LinkedExileCounterCost,
     /// The card's own graveyard permission with independent added nonmana costs.
     GraveyardAdditionalCosts,
+    Escape,
+    GrantedEscape(u16),
     Free,
     ExileLife,
     Airbend,
@@ -7624,6 +7628,9 @@ impl Game {
                 }
             }
             Pending::AdditionalCost { .. } => {
+                if s.announcing.as_ref().unwrap().paying_escape().is_some() {
+                    return self.visit_escape_exiles(&mut emit);
+                }
                 if let Some(clause) = s.announcing.as_ref().unwrap().ordered_origin_object_cost() {
                     return self.visit_origin_object_cost(clause, &mut emit);
                 }
@@ -7854,6 +7861,7 @@ impl Game {
                     });
                 let mut exile_zero = None;
                 let mut jump_start = None;
+                let mut escape_grants = None;
                 let cast_alternatives = if casting_prohibited {
                     Vec::new()
                 } else {
@@ -7996,6 +8004,19 @@ impl Game {
                         && obj.owner == actor
                         && sorcery
                         && self.visit_granted_graveyard_lands(actor, card, &mut emit)
+                    {
+                        return true;
+                    }
+                    if obj.zone == Zone::Graveyard
+                        && !nonhand_casting_prohibited
+                        && obj.owner == actor
+                        && self.visit_escape_casts(
+                            actor,
+                            card,
+                            sorcery,
+                            escape_grants.get_or_insert_with(|| self.escape_grants(actor)),
+                            &mut emit,
+                        )
                     {
                         return true;
                     }
@@ -9965,7 +9986,9 @@ impl Game {
                 self.choose_resolution_cost_object(object)
             }
             Action::ChooseAdditionalCost { object } => {
-                if let Some(clause) = self
+                if let Some(amount) = self.state.announcing.as_ref().unwrap().paying_escape() {
+                    self.choose_escape_exile(object, amount);
+                } else if let Some(clause) = self
                     .state
                     .announcing
                     .as_ref()
@@ -10856,6 +10879,12 @@ impl Game {
                     flash_surcharge,
                 );
             }
+            Action::AnnounceEscape {
+                object,
+                face,
+                granted,
+                flash_surcharge,
+            } => self.start_escape(actor, object, face, granted, flash_surcharge),
             Action::AnnounceJumpStart {
                 object,
                 face,
@@ -18195,3 +18224,6 @@ pub mod mayhem;
 #[doc(hidden)]
 #[path = "engine_jump_start.rs"]
 mod jump_start;
+
+#[path = "engine_escape.rs"]
+mod escape;

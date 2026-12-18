@@ -337,9 +337,9 @@ impl Announcement {
             CastMethod::Foretell if self.foretold_face.is_some() => {
                 card.mana_additional_alternative()
             }
-            CastMethod::GrantedFlashback | CastMethod::GrantedHarmonize => {
-                card.mana_additional_alternative()
-            }
+            CastMethod::GrantedFlashback
+            | CastMethod::GrantedHarmonize
+            | CastMethod::GrantedEscape(_) => card.mana_additional_alternative(),
             _ => card.explicit_additional_mana(),
         }
     }
@@ -361,6 +361,7 @@ impl Announcement {
                 None => self.item.source?.card.foretell_cost(),
             },
             CastMethod::GrantedFixedFlashback(cost) => Some(cost),
+            CastMethod::Escape => Some(self.item.source?.card.escape_cost()?.0),
             CastMethod::WebSlinging | CastMethod::Mutate => self.origin_alternative_cost,
             CastMethod::BeamMeUp | CastMethod::BeamMeUpGranted(_) => self.origin_alternative_cost,
             CastMethod::LinkedExileWaterbend => self.origin_alternative_cost,
@@ -755,6 +756,7 @@ impl Announcement {
             CastMethod::Foretell if self.foretold_face.is_some() => {}
             CastMethod::Normal
             | CastMethod::GrantedFlashback
+            | CastMethod::GrantedEscape(_)
             | CastMethod::GraveyardCounterCost
             | CastMethod::GraveyardAdditionalCosts
             | CastMethod::LinkedExileCounterCost => {}
@@ -817,6 +819,7 @@ impl Announcement {
                     matches!(
                         cast.method,
                         CastMethod::WebSlinging
+                            | CastMethod::Escape
                             | CastMethod::Blitz
                             | CastMethod::Cleave
                             | CastMethod::Mutate
@@ -932,6 +935,17 @@ impl Announcement {
         let mayhem = self.item.cast.is_some_and(|cast| cast.method.is_mayhem());
         let options = if mayhem {
             self.mayhem_cost_options()
+        } else if self
+            .item
+            .cast
+            .is_some_and(|cast| matches!(cast.method, CastMethod::GrantedEscape(_)))
+            && let Some(cost) = crate::cards::mana_symbols::printed_cost(
+                self.item.source.expect("escape face").card.info().mana_cost,
+            )
+        {
+            // A card may also have unrelated alternative costs such as evoke.
+            // The grant replaces only the chosen face's actual mana cost.
+            crate::cards::mana_symbols::ManaOptions::Printed(cost.options.into_iter())
         } else if let Some(face) = &self.foretold_face {
             crate::cards::mana_symbols::ManaOptions::Printed(
                 face.mana_options(self.item.x)
@@ -1134,10 +1148,12 @@ impl Announcement {
             })
             .filter(|(cost, _, _, alternative)| {
                 matches!(alternative, SpellAlternative::Phyrexian(_))
-                    || self
-                        .item
-                        .cast
-                        .is_none_or(|cast| cast.method != CastMethod::GrantedFlashback)
+                    || self.item.cast.is_none_or(|cast| {
+                        !matches!(
+                            cast.method,
+                            CastMethod::GrantedFlashback | CastMethod::GrantedEscape(_)
+                        )
+                    })
                     || (self
                         .item
                         .source
