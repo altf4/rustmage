@@ -50,6 +50,7 @@ mod c_sagas;
 mod d_auras;
 mod d_casts;
 mod d_combat;
+mod d_costs;
 mod d_divine;
 mod d_factories;
 mod d_heroic;
