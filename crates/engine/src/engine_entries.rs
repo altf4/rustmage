@@ -102,7 +102,7 @@ pub(super) struct EntryMove {
     pub animation: Option<&'static AnimationSpec>,
     /// Source-independent enchantment-only form as it enters.
     pub enchantment_return: bool,
-    pub land_aura: Option<(Card, &'static crate::cards::LandAuraSpec)>,
+    pub returned_aura: Option<(Card, returned_auras::Spec)>,
     pub attacking: Option<CombatDefender>,
     pub sneak_paid: bool,
     pub choose_attacking_defender: bool,
@@ -377,7 +377,7 @@ impl EntryMove {
         }
     }
     pub(super) fn needs_aura_attachment(&self) -> bool {
-        if self.land_aura.is_some() {
+        if self.returned_aura.is_some() {
             return self.attachment.is_none() && self.specified_attachment.is_none();
         }
         !self.artifact_return
@@ -648,7 +648,7 @@ impl EntryMove {
             artifact_return: false,
             animation: None,
             enchantment_return: false,
-            land_aura: None,
+            returned_aura: None,
             attacking: None,
             sneak_paid: false,
             choose_attacking_defender: false,
@@ -895,8 +895,8 @@ impl Game {
     }
     pub(super) fn battlefield_aura_can_enchant(&self, aura: CardId, target: ObjectRef) -> bool {
         let object = &self.state.objects[aura as usize];
-        if let Some(row) = returned_land_auras::row(self, aura) {
-            return returned_land_auras::can_enchant(
+        if let Some(row) = returned_auras::row(self, aura) {
+            return returned_auras::can_enchant(
                 self,
                 object.card,
                 object.controller,
@@ -2068,7 +2068,7 @@ impl Game {
             }
             if event.moved && event.destination == Zone::Battlefield && movement.enchantment_return
             {
-                enchantment_results.push((event.after, movement.land_aura));
+                enchantment_results.push((event.after, movement.returned_aura));
             }
             if event.moved
                 && event.destination == Zone::Battlefield
@@ -2338,7 +2338,7 @@ impl Game {
                 characteristic_layers::artifact_noncreature_form(recipient, timestamp),
             );
         }
-        for (recipient, land_aura) in enchantment_results {
+        for (recipient, returned_aura) in enchantment_results {
             let timestamp = self.next_role_timestamp();
             let roles = self.state.roles.get_or_insert_default();
             roles
@@ -2346,8 +2346,8 @@ impl Game {
                 .push(characteristic_layers::enchantment_noncreature_form(
                     recipient, timestamp,
                 ));
-            if let Some((definition, spec)) = land_aura {
-                returned_land_auras::install(
+            if let Some((definition, spec)) = returned_aura {
+                returned_auras::install(
                     roles,
                     &mut self.state.attachment_sources,
                     recipient,
@@ -2355,6 +2355,17 @@ impl Game {
                     definition,
                     spec,
                 );
+                if let returned_auras::Spec::ControlledCreature { activation } = spec {
+                    self.grant_recipient_ability(
+                        recipient,
+                        definition,
+                        SelfGrantedAbilityKind::Activated {
+                            ability: activation,
+                        },
+                        timestamp,
+                        None,
+                    );
+                }
             }
         }
         // Riot haste exists on arrival and has its own timestamp and exact recipient.
@@ -2748,7 +2759,7 @@ impl Game {
                     continue;
                 }
                 let eligible =
-                    if movement.land_aura.is_none() && movement.before.card.enchants_player() {
+                    if movement.returned_aura.is_none() && movement.before.card.enchants_player() {
                         [Player::P0, Player::P1]
                             .into_iter()
                             .any(|player| self.entry_player_candidate(player))
@@ -2973,7 +2984,7 @@ impl Game {
     pub(super) fn entry_player_candidate(&self, player: Player) -> bool {
         let batch = self.state.entry_batch.as_ref().unwrap();
         let movement = &batch.moves[batch.choices[batch.next]];
-        movement.land_aura.is_none()
+        movement.returned_aura.is_none()
             && ability_world::player_aura_can_enchant(
                 self,
                 movement.before.card,

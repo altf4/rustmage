@@ -1838,7 +1838,7 @@ impl FundingState<'_> {
         }
         if m.needs_aura_attachment() {
             let mut any = false;
-            if m.land_aura.is_none() && m.before.card.enchants_player() {
+            if m.returned_aura.is_none() && m.before.card.enchants_player() {
                 for player in [Player::P0, Player::P1] {
                     if ability_world::player_aura_can_enchant(
                         self,
@@ -2533,8 +2533,8 @@ impl FundingState<'_> {
                     .push(characteristic_layers::enchantment_noncreature_form(
                         source, timestamp,
                     ));
-                if let Some((definition, spec)) = m.land_aura {
-                    returned_land_auras::install(
+                if let Some((definition, spec)) = m.returned_aura {
+                    returned_auras::install(
                         &mut p.roles,
                         &mut p.attachment_sources,
                         source,

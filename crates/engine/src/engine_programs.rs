@@ -9448,6 +9448,7 @@ impl Game {
                 }
                 Instruction::ReturnSourceAsEnchantment
                 | Instruction::ReturnSourceAsLandAura(_)
+                | Instruction::ReturnSourceAsCreatureAura { .. }
                 | Instruction::ReturnSourceAsArtifact => {
                     let controller = (instruction != Instruction::ReturnSourceAsEnchantment)
                         .then_some(item.controller);
@@ -9458,9 +9459,19 @@ impl Game {
                                 entry.artifact_return = true;
                             } else {
                                 entry.enchantment_return = true;
-                                if let Instruction::ReturnSourceAsLandAura(spec) = instruction {
-                                    entry.land_aura = Some((item.trigger_definition(), spec));
-                                }
+                                entry.returned_aura = match instruction {
+                                    Instruction::ReturnSourceAsLandAura(spec) => Some((
+                                        item.trigger_definition(),
+                                        returned_auras::Spec::Land(spec),
+                                    )),
+                                    Instruction::ReturnSourceAsCreatureAura { activation } => {
+                                        Some((
+                                            item.trigger_definition(),
+                                            returned_auras::Spec::ControlledCreature { activation },
+                                        ))
+                                    }
+                                    _ => None,
+                                };
                             }
                             entry
                         })

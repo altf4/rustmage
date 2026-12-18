@@ -473,8 +473,8 @@ pub use library_selection::{EntryTransformChoiceView, LibrarySelectionView};
 #[path = "engine_return_attachment.rs"]
 pub mod return_attachment;
 #[doc(hidden)]
-#[path = "engine_returned_land_auras.rs"]
-mod returned_land_auras;
+#[path = "engine_returned_auras.rs"]
+mod returned_auras;
 pub use return_attachment::EquipmentAttachmentView;
 
 #[doc(hidden)]

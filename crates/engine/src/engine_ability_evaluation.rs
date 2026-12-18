@@ -1098,7 +1098,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
 pub(super) fn evaluate_if_needed<W: CharacteristicWorld + ?Sized>(
     world: &W,
 ) -> Option<AbilityEvaluation> {
-    (world.has_ability_removal() || returned_land_auras::has_rows(world)
+    (world.has_ability_removal() || returned_auras::has_rows(world)
         || world.game().state.linked_choices.as_ref().is_some_and(|state| {
             state.links.iter().any(|link| {
                 let id = link.source.card;
@@ -1929,7 +1929,7 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
             }
         }
     }
-    returned_land_auras::append_effects(world, &mut effects);
+    returned_auras::append_effects(world, &mut effects);
     let mut evaluation = AbilityEvaluation {
         result: apply_layer_six(world, objects, &effects),
         groups,

@@ -6576,6 +6576,11 @@ pub enum Instruction {
     ReturnSourceAsEnchantment,
     /// Return the exact card from its death event as a noncopiable land Aura.
     ReturnSourceAsLandAura(&'static LandAuraSpec),
+    /// Return as a blank Aura enchanting a creature you control. The new
+    /// activated ability belongs to the Aura and follows the exact attachment.
+    ReturnSourceAsCreatureAura {
+        activation: u16,
+    },
     /// Return the exact graveyard source and legal targets together, tapped.
     ReturnSourceAndTargetsTapped,
     /// Return this card from your graveyard with the effects of CR 702.84a.

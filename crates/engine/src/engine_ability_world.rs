@@ -2334,7 +2334,7 @@ pub(super) trait CharacteristicWorld {
         // Animation grants only keywords. It cannot remove a provider's printed
         // ability or change a mana grant, so only removal needs layer-six order.
         if self.has_ability_removal()
-            || returned_land_auras::has_rows(self)
+            || returned_auras::has_rows(self)
             || self.roles().is_some_and(|roles| {
                 roles.source_linked_effects.iter().any(|row| {
                     (row.kind.land_tap_production().is_some()
@@ -2515,8 +2515,8 @@ pub(super) trait CharacteristicWorld {
         self.attachment_link(source, self.reference(recipient))
             && self.kinds(source.card) & 1 == 0
             && ((self.is_aura(source.card)
-                && if let Some(row) = returned_land_auras::row(self, source.card) {
-                    returned_land_auras::matches_land(
+                && if let Some(row) = returned_auras::row(self, source.card) {
+                    returned_auras::matches_recipient(
                         self,
                         row.spec,
                         self.object(source.card).controller,

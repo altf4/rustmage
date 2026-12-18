@@ -1302,7 +1302,7 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
     {
         changes.push((timestamp, SubtypeChange::RemoveCreatureTypes));
     }
-    if let Some(row) = returned_land_auras::row(world, id) {
+    if let Some(row) = returned_auras::row(world, id) {
         changes.push((row.timestamp, SubtypeChange::AuraOnly));
     }
     changes.extend(source_type_forms(world, id).map(|(row, _, change)| (row.timestamp, change)));
@@ -1920,10 +1920,10 @@ impl Game {
     }
     pub(super) fn forget_animations(&mut self, object: ObjectRef) {
         if let Some(state) = &mut self.state.roles {
-            if let Some(rows) = &mut state.returned_land_auras {
+            if let Some(rows) = &mut state.returned_auras {
                 rows.retain(|row| row.object != object);
                 if rows.is_empty() {
-                    state.returned_land_auras = None;
+                    state.returned_auras = None;
                 }
             }
             state.animations.retain(|row| {

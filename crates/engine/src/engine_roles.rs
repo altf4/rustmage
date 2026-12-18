@@ -76,7 +76,7 @@ pub(super) struct RoleState {
     pub creature_types: Vec<subtypes::CreatureTypesEffectView>,
     pub basic_land_types: Vec<subtypes::BasicLandTypesEffectView>,
     pub animations: Vec<AnimationView>,
-    pub returned_land_auras: Option<SharedVec<returned_land_auras::Row>>,
+    pub returned_auras: Option<SharedVec<returned_auras::Row>>,
     pub keyword_effects: Vec<KeywordEffectView>,
     pub source_linked_effects: Vec<SourceLinkedEffectView>,
     pub phase_in_holds: Option<SharedVec<phasing::PhaseInHold>>,
@@ -169,9 +169,9 @@ impl RoleState {
             + self.basic_land_types.len()
                 * std::mem::size_of::<subtypes::BasicLandTypesEffectView>()
             + self.animations.len() * std::mem::size_of::<AnimationView>()
-            + self.returned_land_auras.as_ref().map_or(0, |rows| {
-                std::mem::size_of::<Vec<returned_land_auras::Row>>()
-                    + rows.len() * std::mem::size_of::<returned_land_auras::Row>()
+            + self.returned_auras.as_ref().map_or(0, |rows| {
+                std::mem::size_of::<Vec<returned_auras::Row>>()
+                    + rows.len() * std::mem::size_of::<returned_auras::Row>()
             })
             + self.keyword_effects.len() * std::mem::size_of::<KeywordEffectView>()
             + self.source_linked_effects.len() * std::mem::size_of::<SourceLinkedEffectView>()

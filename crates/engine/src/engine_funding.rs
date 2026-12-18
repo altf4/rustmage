@@ -1718,7 +1718,7 @@ impl<'g> FundingState<'g> {
                                 row.object.card == *id as CardId && row.object == game.object_ref(*id as CardId)))
                             || object.card.has_cast_origin_abilities() || object.card.borrows_activations() || object.card.has_activation_mana_flexibility()
                             || object.card.is_attachment_source()
-                            || characteristic_layers::has_equipment_form(game, *id as CardId) || returned_land_auras::row(game, *id as CardId).is_some()
+                            || characteristic_layers::has_equipment_form(game, *id as CardId) || returned_auras::row(game, *id as CardId).is_some()
                             || game.state.attachment_sources.iter().any(|&provider| game.state.objects[provider as usize].attached_to == Some(game.object_ref(*id as CardId)))
                             || !object.card.keyword_grants().is_empty()
                             || !object.card.counter_keyword_grants().is_empty()
