@@ -4,7 +4,7 @@
   "oracle_id": "48a99dce-0aa9-4aac-81df-cec5f94c639d",
   "facts_sha256": "4ab87266e000986b74faee44176ba16110feabeb3c3bab6516c4367dc648ceee",
   "physical_metadata_sha256": "10510aa10895cddbe3cefe7a8169f42323743d9fc3f9d3613b786d69f4a68ee5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArchonOfSunsGrace.java",
   "java_sha256": "167eaa7fbf04bf87b16b86e036326a3ed4669e250b48abcc5732c38ec1223742",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_constellation.rs",
   "scryfall_reference": {
     "scryfall_id": "235e5999-e8e5-4093-adff-9d47aec70d10",
     "set": "thb",

@@ -4,7 +4,7 @@
   "oracle_id": "8790c7be-c14a-4293-bc4a-3d0efe42ed79",
   "facts_sha256": "ae828899715cb5f363b7b2c0f6f0c6ec18cdf1b8d64471e688c2b7bee4f3564f",
   "physical_metadata_sha256": "9c31fb3009fa159bec92ca60d47107bd4df9ea0a14b91b16841cc0f127e62382",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PiousWayfarer.java",
   "java_sha256": "e56491f7ceeac2a579b8104fc941d8b6f3dfa41963a234b61f00743ee8c46aaf",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_constellation.rs",
   "scryfall_reference": {
     "scryfall_id": "10b1a2b5-5be2-43a2-bc35-95df6eb0984f",
     "set": "thb",

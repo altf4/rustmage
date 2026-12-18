@@ -4,7 +4,7 @@
   "oracle_id": "22005b01-84b1-4d4b-9193-3c561bd422ce",
   "facts_sha256": "f59ecd324b102c327a115f0d286b217a48c630f302b1f09352a1c2c85363f27d",
   "physical_metadata_sha256": "e7012fffd705f2274e54ea18b8571294db49a77b1279287cd2e0fe61726779cb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CaptivatingUnicorn.java",
   "java_sha256": "41209ccf1d524d3831b726bc7ce9ff1c60490203d7c9cafd8816fd68db6a5f4a",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_constellation.rs",
   "scryfall_reference": {
     "scryfall_id": "13893599-0b87-4fc0-863d-f3e0ae51cc31",
     "set": "thb",

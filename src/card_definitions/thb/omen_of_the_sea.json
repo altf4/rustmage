@@ -4,7 +4,7 @@
   "oracle_id": "41960d32-ddb5-42be-94b2-3a2e77ca148d",
   "facts_sha256": "21e35626a2d32e339cd7de9774478d2d8306aa6aa393cbef5864557047fa3b15",
   "physical_metadata_sha256": "c1c54490b48fb6d8930369bf3c1ad599b2b11d84d9b50a12927c86d6e3c60540",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OmenOfTheSea.java",
   "java_sha256": "53aaca926936174ef8bd5896adaaf7307e090826ff5419c9697c091236052b30",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_constellation.rs",
   "scryfall_reference": {
     "scryfall_id": "a5f30ecd-d009-4d44-aef4-c926ed55a521",
     "set": "thb",
