@@ -631,6 +631,7 @@ fn escape_cost_search_bounds_inert_groups_before_and_during_payment() {
         .collect();
     put(&mut g, p.other(), "Angel of Vitality", Zone::Battlefield);
     let escape = route(&g, spell, None);
+    g.state.players[p.index()].mana = [0; 6];
     // Count work directly. Even ten cards would previously project 45 groups.
     let no_groups = |game: &Game| {
         GROUPS.set(0);
