@@ -45,6 +45,15 @@ fn devotee_and_forerunner_can_decline_or_reveal_only_their_own_exact_planeswalke
             }
             if let Some(card) = pick {
                 branch(&mut child, Action::ChooseSearch { card });
+                if library && graveyard {
+                    // Replacing a valid selection is still legal. The policy must be
+                    // able to finish even with another matching copy available.
+                    let view = child.observe(P);
+                    assert!(view.actions.contains(&Action::ChooseSearch { card: top }));
+                    let selected =
+                        rustmage::policy::smoke_index_from_observation(&view, &view.actions);
+                    assert_eq!(view.actions[selected], Action::FinishSearch);
+                }
             }
             branch(&mut child, Action::FinishSearch);
             settle(&mut child);

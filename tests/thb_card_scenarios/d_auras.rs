@@ -49,6 +49,14 @@ fn lion_protects_itself_then_returns_as_an_aura_with_only_the_bearer_ability() {
     passes(&mut g);
     let object = g.object_ref(enemy);
     reject(&mut g, Action::ChooseAuraAttachment { object });
+    let view = g.observe(P);
+    let selected = rustmage::policy::smoke_index_from_observation(&view, &view.actions);
+    assert_eq!(
+        view.actions[selected],
+        Action::ChooseAuraAttachment {
+            object: g.object_ref(host)
+        }
+    );
     attach(&mut g, host);
     settle(&mut g);
     let aura = g.object_view(id);
