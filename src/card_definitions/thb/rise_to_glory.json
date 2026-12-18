@@ -4,7 +4,7 @@
   "oracle_id": "a41297c4-5c2d-475d-b1f5-439df30fbad7",
   "facts_sha256": "24cc94e3b58ccf9ee50a2e9502e44e2e87f2183516b786bf7521d1ced835085b",
   "physical_metadata_sha256": "b6f7779d0796e71db376121dabd4f913359d80ac1dc10d29ee62261ed420da62",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RiseToGlory.java",
   "java_sha256": "dc44dbbe51db63a63c242bda423248abd176a786bb7de2a9c8338671118d3bf2",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "cf6c11c8-64a1-46a4-979c-56a6d5b873d3",
     "set": "thb",

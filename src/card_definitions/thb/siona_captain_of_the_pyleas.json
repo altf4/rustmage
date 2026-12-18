@@ -4,7 +4,7 @@
   "oracle_id": "89e17ccf-cde7-428d-bd64-47e2f79b40d7",
   "facts_sha256": "1695edf322bdc9d19aca01de41ee4ec1982782a4ecb3f5e0b5b06fbbc3de6f35",
   "physical_metadata_sha256": "65b998132d13ee2b07d2ca4134a73d8c5bdf149ebfcc749bb869fcb01c54302b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SionaCaptainOfThePyleas.java",
   "java_sha256": "63196b934a8f7d2523261a93f186777e23ff582758652c32756a5825a0cf76b4",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "2b1d890f-7ef8-47b9-9ec8-f3884a1d09db",
     "set": "thb",

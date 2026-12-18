@@ -4,7 +4,7 @@
   "oracle_id": "d9f01177-2237-475e-ad91-114bfae077ce",
   "facts_sha256": "fe7438ab0b34fa56a5c9f7ebbd8d9c2dcc2b4cba65c1b7c685652dbfd5969c88",
   "physical_metadata_sha256": "620a607c4bba17a55337abc0089a707be951ad00b0ca94e01c9d51ccaf9135b7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CalixDestinysHand.java",
   "java_sha256": "2b7d8fceabcf5978163652839c38734babc679a49d7f934c1dac113acd85a336",
@@ -181,7 +181,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "86458929-ea21-4de8-84d8-a07398ed3bc0",
     "set": "thb",

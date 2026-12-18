@@ -4,7 +4,7 @@
   "oracle_id": "0db3b29e-e21c-4240-8e5e-959ba6bcf706",
   "facts_sha256": "43c6f5d4bd6a3f298e17f7b9c82c93b908ad062669d73d867eb3d1ea6fc64000",
   "physical_metadata_sha256": "84bda2b3a4baba30bafaef438bbf2632a9be98c8c73383a4faa45f7330d8a161",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BronzehideLion.java",
   "java_sha256": "f81eb44b89dec5abadcc0ed876b8d550411b2bca9dc0f8e11a9e7ad8acc2696c",
@@ -161,7 +161,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "8fdafadb-fa04-4282-b576-b85e79c242c9",
     "set": "thb",
