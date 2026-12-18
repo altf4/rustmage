@@ -945,3 +945,53 @@ fn escape_keeps_exact_prefixes_when_graveyard_types_protect_a_spending_permissio
     pay(&mut g);
     assert_eq!(g.state.players[p.index()].mana, [0; 6]);
 }
+
+#[test]
+fn granted_escape_counts_as_an_ability_even_when_it_cannot_be_used() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &GRANT)]);
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        let vanilla = put(&mut g, p, "Swab Goblin", Zone::Graveyard);
+        let other = put(&mut g, p.other(), "Swab Goblin", Zone::Graveyard);
+        let card = put(&mut g, p, "Rise from the Wreck", Zone::Hand);
+        let target = Action::ChooseTarget {
+            target: Target::Card(vanilla),
+        };
+        let last_group = |g: &mut Game| {
+            act(g, Action::AnnounceCast { card });
+            // Skip creature, Mount and Vehicle. Only a creature card with
+            // no abilities can be chosen in the last target group.
+            for _ in 0..3 {
+                act(g, Action::FinishTargets);
+            }
+        };
+        assert!(!g.object_has_rules_abilities(vanilla));
+        let mut response = g.clone();
+        last_group(&mut response);
+        branch(&mut response, target.clone());
+        pay(&mut response);
+        let provider = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let escape = route(&g, vanilla, Some(3));
+        reject(&mut g, escape);
+        assert!(!g.object_has_rules_abilities(other));
+        let mut locked = g.clone();
+        put(
+            &mut locked,
+            p.other(),
+            "Weathered Runestone",
+            Zone::Battlefield,
+        );
+        last_group(&mut locked);
+        reject(&mut locked, target.clone());
+        assert!(g.object_has_rules_abilities(vanilla));
+        put(&mut response, p, "Hill Giant", Zone::Battlefield);
+        settle(&mut response);
+        assert_eq!(response.object_view(vanilla).zone, Zone::Graveyard);
+        g.move_object(provider, Zone::Exile);
+        last_group(&mut g);
+        branch(&mut g, target);
+        pay(&mut g);
+        settle(&mut g);
+        assert_eq!(g.object_view(vanilla).zone, Zone::Hand);
+    }
+}

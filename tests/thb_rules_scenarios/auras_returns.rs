@@ -516,3 +516,61 @@ fn returning_as_a_blank_aura_skips_printed_entry_choices_tapping_and_counters() 
     assert!(!g.object_view(body).tapped);
     assert_eq!(g.counter_count(body, CounterKind::Charge), 0);
 }
+
+#[test]
+fn temporary_auras_check_protection_with_their_battlefield_colors() {
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &TEMPORARY_AURAS)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let leyline = put(&mut g, p, "Leyline of the Guildpact", Zone::Battlefield);
+    let protected = put(&mut g, p, "Spectrum Sentinel", Zone::Battlefield);
+    let aura = put(&mut g, p, "Pacifism", Zone::Graveyard);
+    let source = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+    cast(&mut g, source, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    g.move_object(source, Zone::Graveyard);
+    let select = Action::SelectGraveyardReturn {
+        object: g.object_ref(aura),
+    };
+    let attach = Action::ChooseAuraAttachment {
+        object: g.object_ref(protected),
+    };
+    let mut only = g.clone();
+    act(&mut only, Action::Pass);
+    act(&mut only, Action::Pass);
+    reject(&mut only, select.clone());
+    settle(&mut only);
+    assert_eq!(only.object_view(aura).zone, Zone::Graveyard);
+
+    let mut allowed = g.clone();
+    allowed.move_object(leyline, Zone::Exile);
+    act(&mut allowed, Action::Pass);
+    act(&mut allowed, Action::Pass);
+    branch(&mut allowed, select.clone());
+    if allowed
+        .legal_actions()
+        .contains(&Action::FinishGraveyardReturn)
+    {
+        act(&mut allowed, Action::FinishGraveyardReturn);
+    }
+    branch(&mut allowed, attach.clone());
+    settle(&mut allowed);
+    assert_eq!(
+        allowed.object_view(aura).attached_to,
+        Some(allowed.object_ref(protected))
+    );
+
+    let legal = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    branch(&mut g, select);
+    if g.legal_actions().contains(&Action::FinishGraveyardReturn) {
+        act(&mut g, Action::FinishGraveyardReturn);
+    }
+    reject(&mut g, attach);
+    let object = g.object_ref(legal);
+    branch(&mut g, Action::ChooseAuraAttachment { object });
+    settle(&mut g);
+    assert_eq!(g.object_view(aura).attached_to, Some(object));
+}
