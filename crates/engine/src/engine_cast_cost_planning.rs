@@ -104,6 +104,14 @@ impl CostContext {
             .any(|row| !row.paid && matches!(row.clause, CastCostClause::WebSlingingReturn(_)))
     }
 
+    fn unpaid(&self) -> Vec<usize> {
+        self.clauses
+            .iter()
+            .enumerate()
+            .filter(|(_, r)| !r.paid)
+            .map(|(i, _)| i)
+            .collect()
+    }
     fn from_announcement(a: &Announcement) -> Option<Box<Self>> {
         let c = a.cast_costs.as_ref()?;
         let mut selected = Vec::new();
@@ -1466,14 +1474,7 @@ impl FundingState<'_> {
         let Some(context) = &self.cast_costs else {
             return true;
         };
-        let unpaid = context
-            .clauses
-            .iter()
-            .enumerate()
-            .filter(|(_, r)| !r.paid)
-            .map(|(i, _)| i)
-            .collect::<Vec<_>>();
-        self.complete_cost_rows(context, &unpaid)
+        self.complete_cost_rows(context, &context.unpaid())
     }
     fn conspire_candidate(&self, actor: Player, colors: u8, index: usize) -> bool {
         let resource = &self.resources[index];
@@ -1572,6 +1573,130 @@ impl FundingState<'_> {
         available < u128::from(printed) + u128::from(alternative)
     }
 
+    /// At this funding node the mana window is closed. Further mana moves
+    /// are explored by the caller, each with a fresh pool and payment world.
+    /// Graveyard exile cannot itself produce mana or release a battlefield
+    /// source's linked cards. Keep the exact search for uncertain contributors.
+    fn escape_mana_bound(&self, c: &CostContext) -> Option<bool> {
+        let cost = c.mana?;
+        // Ordinary, untagged mana remains spendable regardless of which cards
+        // leave the graveyard or which other spending permissions are lost.
+        if !c.delve_selected
+            && !self.purpose.treasure_only()
+            && convoke::payable(
+                mana_lots::ordinary(self.mana, &self.lots),
+                cost.colored,
+                cost.generic,
+                &[0; 32],
+            )
+        {
+            return Some(true);
+        }
+        let mana_lots::Purpose::Spell(spell) = self.purpose else {
+            return None;
+        };
+        if self.mismatched_bound_source()
+            || convoke::potential(self, spell.card, spell.cast_from_exile)
+        {
+            return None;
+        }
+        // Delve, improvise and tap substitutions can cover only generic mana.
+        // Count all lots, including restricted mana, and ignore color first.
+        let pool = self.mana.into_iter().fold(0u128, u128::saturating_add);
+        let colored = cost.colored.into_iter().map(u128::from).sum::<u128>();
+        if pool < colored
+            || pool < colored + u128::from(cost.generic)
+                && self.activation_tap_payment.is_none()
+                && !delve::potential(self)
+                && !improvise::potential(self, spell.card)
+        {
+            return Some(false);
+        }
+        // Even suppressed spending permissions must be included. Unrelated
+        // statics, exile links and mana abilities do not provide substitutions.
+        if cost
+            .colored
+            .into_iter()
+            .zip(self.mana)
+            .any(|(need, have)| u128::from(need) > have)
+            && !spell.spend_any_mana
+            && !spell.spend_any_color
+            && !spell.foreign_stash
+            && !spell.opposing_ice_exile
+            && spell.color_payment_source.is_none()
+            && spell.linked_mana_source.is_none()
+            && !self.static_sources().iter().any(|&id| {
+                let object = self.object(id);
+                object.zone == Zone::Battlefield
+                    && object
+                        .card
+                        .static_ability_groups()
+                        .iter()
+                        .flat_map(|g| g.fragments)
+                        .any(|fragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::SpendManaAsAnyColor
+                                    | StaticAbilityFragment::SpendAnyManaForCreatures
+                                    | StaticAbilityFragment::SpendAnyColorForSpellSubtype(_)
+                            )
+                        })
+            })
+        {
+            return Some(false);
+        }
+        None
+    }
+
+    /// When mana and the escape group are independent, every legal prefix
+    /// extends iff enough distinct cards remain. No subsets need projection.
+    fn independent_escape_completion(&self, c: &CostContext, remaining: &[usize]) -> Option<bool> {
+        let amount = match *remaining {
+            [i] => {
+                let CastCostClause::Escape(amount) = c.clauses[i].clause else {
+                    return None;
+                };
+                amount
+            }
+            [i, j] => match (c.clauses[i].clause, c.clauses[j].clause) {
+                (CastCostClause::Mana, CastCostClause::Escape(amount))
+                | (CastCostClause::Escape(amount), CastCostClause::Mana) => {
+                    if !self.escape_mana_bound(c)? {
+                        return Some(false);
+                    }
+                    amount
+                }
+                _ => return None,
+            },
+            _ => return None,
+        };
+        let selected = &c.escape_exiles;
+        if selected.len() > usize::from(amount) || self.graveyard_exiles_prohibited() {
+            return Some(false);
+        }
+        let mut available = 0;
+        let mut prefix = 0;
+        for resource in &self.resources {
+            let o = &resource.object;
+            if o.zone != Zone::Graveyard || o.owner != c.actor || !o.is_card() {
+                continue;
+            }
+            let object = ObjectRef {
+                card: resource.id,
+                generation: o.generation,
+            };
+            if object == c.source {
+                continue;
+            }
+            available += 1;
+            prefix += usize::from(selected.contains(&object));
+            if available >= usize::from(amount) && prefix == selected.len() {
+                return Some(true);
+            }
+        }
+        Some(false)
+    }
+
     fn complete_cost_rows(&self, c: &CostContext, remaining: &[usize]) -> bool {
         if remaining.is_empty() {
             return true;
@@ -1579,21 +1704,8 @@ impl FundingState<'_> {
         if self.combined_evidence_deficit(c, remaining) {
             return false;
         }
-        // Exiling otherwise inert graveyard cards cannot improve a locked
-        // mana payment. Avoid walking e.g. every eight-card subset after
-        // an insufficient mana payment. Keep exact search for contributors,
-        // links, dynamic ability providers and competing object costs.
-        if remaining.len() == 2
-            && remaining
-                .iter()
-                .any(|&i| matches!(c.clauses[i].clause, CastCostClause::Escape(_)))
-            && remaining
-                .iter()
-                .any(|&i| c.clauses[i].clause == CastCostClause::Mana)
-            && !self.mana_clause_payable(c)
-            && self.cost_witnesses_stable(c)
-        {
-            return false;
+        if let Some(completes) = self.independent_escape_completion(c, remaining) {
+            return completes;
         }
         // With only Teamwork and Mana left, these inner costs merely tap
         // contributors. They cannot add mana or restore/change a type, color,
@@ -3030,30 +3142,31 @@ impl Game {
     ) -> bool {
         let a = self.state.announcing.as_ref().unwrap();
         let mut world = self.cast_cost_world(a);
-        for id in 0..self.state.objects.len() {
-            let object = self.object_ref(id as CardId);
-            if !additional_costs::graveyard_exile_card_matches(
-                self,
-                a.item.controller,
-                object,
-                None,
-            ) || world
-                .cast_costs
-                .as_ref()
-                .unwrap()
-                .escape_exiles
-                .contains(&object)
-            {
+        let costs = world.cast_costs.as_ref().unwrap();
+        let independent = world.independent_escape_completion(costs, &costs.unpaid());
+        if independent == Some(false) || self.graveyard_exiles_prohibited() {
+            return false;
+        }
+        for (id, card) in self.state.objects.iter().enumerate() {
+            if card.zone != Zone::Graveyard || card.owner != a.item.controller || !card.is_card() {
                 continue;
             }
-            world
-                .cast_costs
-                .as_mut()
-                .unwrap()
-                .escape_exiles
-                .push(object);
-            let completes = world.cost_completion();
-            world.cast_costs.as_mut().unwrap().escape_exiles.pop();
+            let object = self.object_ref(id as CardId);
+            let costs = world.cast_costs.as_mut().unwrap();
+            if object == costs.source || costs.escape_exiles.contains(&object) {
+                continue;
+            }
+            let completes = independent.unwrap_or_else(|| {
+                world
+                    .cast_costs
+                    .as_mut()
+                    .unwrap()
+                    .escape_exiles
+                    .push(object);
+                let completes = world.cost_completion();
+                world.cast_costs.as_mut().unwrap().escape_exiles.pop();
+                completes
+            });
             if completes && emit(Action::ChooseAdditionalCost { object }) {
                 return true;
             }

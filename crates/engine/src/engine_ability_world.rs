@@ -1347,9 +1347,12 @@ pub(super) trait CharacteristicWorld {
     }
     /// A true prohibition is distinct from a replacement or prevention.
     fn graveyard_exile_prohibited(&self, id: CardId) -> bool {
-        if self.object(id).zone != Zone::Graveyard || !self.object(id).is_card() {
-            return false;
-        }
+        self.object(id).zone == Zone::Graveyard
+            && self.object(id).is_card()
+            && self.graveyard_exiles_prohibited()
+    }
+    /// The current prohibition covers every graveyard card in this world.
+    fn graveyard_exiles_prohibited(&self) -> bool {
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         (0..self.game().state.objects.len()).any(|index| {
             let source = index as CardId;
