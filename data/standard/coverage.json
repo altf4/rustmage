@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "876e164831dc4adbbf82ea2a15326a9e1419b1d2ea2a5829fe0d8f3b5a1a06d8",
+  "catalogue_version": "97a4dfaa65d9b832d89504772e2f98694aa5a99bc2a374963d25074b4584343f",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9139,
+  "implemented_total": 9152,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -73474,8 +73474,8 @@
     {
       "name": "Nyxborn Courser",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nyxborn_courser.rs",
       "set": "thb"
     },
@@ -73522,8 +73522,8 @@
     {
       "name": "Rumbling Sentry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/rumbling_sentry.rs",
       "set": "thb"
     },
@@ -73546,8 +73546,8 @@
     {
       "name": "Sunmane Pegasus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/sunmane_pegasus.rs",
       "set": "thb"
     },
@@ -73626,8 +73626,8 @@
     {
       "name": "Eidolon of Philosophy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/eidolon_of_philosophy.rs",
       "set": "thb"
     },
@@ -73698,8 +73698,8 @@
     {
       "name": "Nyxborn Seaguard",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nyxborn_seaguard.rs",
       "set": "thb"
     },
@@ -73730,8 +73730,8 @@
     {
       "name": "Riptide Turtle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/riptide_turtle.rs",
       "set": "thb"
     },
@@ -73874,8 +73874,8 @@
     {
       "name": "Vexing Gull",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/vexing_gull.rs",
       "set": "thb"
     },
@@ -73898,8 +73898,8 @@
     {
       "name": "Witness of Tomorrows",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/witness_of_tomorrows.rs",
       "set": "thb"
     },
@@ -73938,8 +73938,8 @@
     {
       "name": "Cling to Dust",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/cling_to_dust.rs",
       "set": "thb"
     },
@@ -74010,8 +74010,8 @@
     {
       "name": "Fruit of Tizerus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/fruit_of_tizerus.rs",
       "set": "thb"
     },
@@ -74114,8 +74114,8 @@
     {
       "name": "Nyxborn Marauder",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nyxborn_marauder.rs",
       "set": "thb"
     },
@@ -74386,8 +74386,8 @@
     {
       "name": "Nyxborn Brute",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nyxborn_brute.rs",
       "set": "thb"
     },
@@ -74514,8 +74514,8 @@
     {
       "name": "Underworld Breach",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/underworld_breach.rs",
       "set": "thb"
     },
