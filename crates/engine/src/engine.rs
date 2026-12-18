@@ -1172,6 +1172,8 @@ define_actions! {
         payment: Mana,
     },
     DeclineResolutionMana,
+    SelectStackPayment { id: u64 },
+    ConfirmStackPayments,
     // Required private reveal selection, revealed discard, or optional exile.
     ChooseHandCard { object: Option<ObjectRef> },
     ChooseRevealedDiscard { object: ObjectRef },
@@ -9880,6 +9882,8 @@ impl Game {
                 self.choose_conniver(object);
                 self.run_program();
             }
+            Action::SelectStackPayment { id } => self.select_stack_payment(Some(id)),
+            Action::ConfirmStackPayments => self.select_stack_payment(None),
             Action::PayResolutionMana { payment } => self.finish_resolution_payment(Some(payment)),
             Action::DeclineResolutionMana
                 if matches!(self.state.pending, Pending::ResolutionX { .. }) =>
@@ -18020,7 +18024,7 @@ pub use entries::{
 };
 pub use entry_tap::{EntryTapEffect, EntryTapKind, EntryTapView};
 
-pub use resolution_mana::{ResolutionCostView, ResolutionPaymentView};
+pub use resolution_mana::{ResolutionCostView, ResolutionPaymentView, StackPaymentView};
 
 pub use discard_events::{CyclingHistoryView, DiscardTriggerView};
 

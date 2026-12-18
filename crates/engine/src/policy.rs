@@ -351,6 +351,8 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::ChooseForageRoute { .. } | Action::ChooseForage { .. } => 60,
             Action::DeclineForage => -10,
             Action::ChooseConniver { .. } => 60,
+            Action::SelectStackPayment { .. } => 110,
+            Action::ConfirmStackPayments => 100,
             Action::PayResolutionMana { .. } | Action::PayResolutionLife => 100,
             Action::DeclineResolutionMana | Action::DeclineResolutionLife => -1,
             Action::ChooseAuraPlayerAttachment { player } => {

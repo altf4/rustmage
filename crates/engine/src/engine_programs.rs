@@ -7266,7 +7266,12 @@ impl Game {
                     }
                 }
                 Instruction::CounterOpponentsCounted => {
-                    self.counter_opponents_counted(item.controller)
+                    self.counter_opponents_counted(item.controller, &[])
+                }
+                Instruction::CounterOpponentsUnlessPayEach(generic) => {
+                    if self.start_stack_payment(item.controller.other(), generic) {
+                        return;
+                    }
                 }
                 Instruction::CounterAndDrawForController { amount } => {
                     for bound in &item.targets {

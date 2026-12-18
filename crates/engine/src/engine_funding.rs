@@ -8548,7 +8548,41 @@ impl Game {
                 }
             }
         }
-        if emit(Action::DeclineResolutionMana) {
+        if let Some(group) = &request.stack_payment {
+            if !group.confirmed {
+                let finish = if group.selected.is_empty() {
+                    Action::DeclineResolutionMana
+                } else {
+                    Action::ConfirmStackPayments
+                };
+                if emit(finish) {
+                    return true;
+                }
+                let Some(generic) = request.cost.generic.checked_add(group.generic_each) else {
+                    return false;
+                };
+                let goal = FundingGoal {
+                    actor: request.payer,
+                    required: [0; 6],
+                    generic,
+                    reserve: None,
+                    source: None,
+                };
+                // All choices at this step have the same aggregate cost. One
+                // funding query suffices regardless of the number of spells.
+                let mut candidates = self
+                    .state
+                    .stack
+                    .iter()
+                    .filter(|item| {
+                        item.controller == request.payer && !group.selected.contains(&item.id)
+                    })
+                    .peekable();
+                return candidates.peek().is_some()
+                    && self.can_fund_for(goal, mana_lots::Purpose::Other)
+                    && candidates.any(|item| emit(Action::SelectStackPayment { id: item.id }));
+            }
+        } else if emit(Action::DeclineResolutionMana) {
             return true;
         }
         if request.discard_only {
@@ -8661,7 +8695,17 @@ impl Game {
                 .as_ref()
                 .map(|payment| waterbend::TapPayment::waterbend(u64::from(payment.amount))),
         );
-        state.visit_distinct_actions(&goal, |_| true, emit)
+        state.visit_distinct_actions(
+            &goal,
+            |step| {
+                // Once the protected set is locked, spending mana is mandatory.
+                request.stack_payment.is_none()
+                    || state.visit_applied_for(step, Some(&goal), &mut |next| {
+                        next.reachable(&goal, &mut HashSet::new())
+                    })
+            },
+            emit,
+        )
     }
 }
 

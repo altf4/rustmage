@@ -3807,6 +3807,9 @@ pub enum Instruction {
     /// Repeat the most recent roll instruction in this resolution if its controller chooses.
     MayRollAgain,
     CounterOpponentsCounted,
+    /// The opponent first selects stack items, then pays the total cost.
+    /// Counter the unpaid spells and abilities as a single event.
+    CounterOpponentsUnlessPayEach(u32),
     CounterAndDrawForController {
         amount: u16,
     },
