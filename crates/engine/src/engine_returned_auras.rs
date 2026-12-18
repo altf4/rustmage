@@ -166,11 +166,11 @@ pub(super) fn enchant_ability_available(game: &Game, id: CardId) -> bool {
     }
 }
 impl entries::EntryMove {
-    pub(super) fn can_enter_attached_to<W: CharacteristicWorld + ?Sized>(
+    pub(super) fn can_enter_attached_to<'a, W: CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
         target: ObjectRef,
-        preview: impl FnOnce() -> Option<ObjectView>,
+        preview: impl FnOnce() -> Option<&'a ObjectView>,
     ) -> bool {
         let recipient = world.object(target.card);
         if recipient.zone != Zone::Battlefield

@@ -1703,11 +1703,6 @@ impl FundingState<'_> {
             self.other_life -= amount
         }
     }
-    fn aura_candidate(&self, m: &entries::EntryMove, target: ObjectRef) -> bool {
-        m.can_enter_attached_to(self, target, || {
-            self.preview_entry_view(&m.replacement_preview())
-        })
-    }
     fn projected_entry_card_names(&self, kind: EntryChoiceKind) -> Vec<EntryChoiceValue> {
         // Names absent from this world are equivalent for cost completion.
         let mut unmatched = false;
@@ -1893,9 +1888,11 @@ impl FundingState<'_> {
                     }
                 }
             } else {
+                let preview =
+                    std::cell::LazyCell::new(|| self.preview_entry_view(&m.replacement_preview()));
                 for r in &self.resources {
                     let target = self.reference(r.id);
-                    if self.aura_candidate(m, target) {
+                    if m.can_enter_attached_to(self, target, || preview.as_ref()) {
                         any = true;
                         let mut next = moves.clone();
                         next[at].attachment = Some(target);

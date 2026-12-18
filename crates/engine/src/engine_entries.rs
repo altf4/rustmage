@@ -2788,11 +2788,7 @@ impl Game {
                             .into_iter()
                             .any(|player| self.entry_player_candidate(player))
                     } else {
-                        self.state
-                            .objects
-                            .iter()
-                            .enumerate()
-                            .any(|(id, _)| self.entry_candidate(self.object_ref(id as CardId)))
+                        self.aura_entry_candidates().next().is_some()
                     };
                 if eligible {
                     self.state.pending = Pending::AuraEntry { player: owner };
@@ -2964,17 +2960,24 @@ impl Game {
         }
         false
     }
-    pub(super) fn entry_candidate(&self, target: ObjectRef) -> bool {
+    // One immutable traversal represents one prospective entrant. Its
+    // characteristics are independent of the host being considered. Do not
+    // project the battlefield until a potential recipient makes it necessary.
+    fn aura_hosts<'a>(&'a self, movement: &'a EntryMove) -> impl Iterator<Item = ObjectRef> + 'a {
+        let preview = std::cell::LazyCell::new(move || {
+            self.ghost_entry_preview(&movement.replacement_preview())
+        });
+        (0..self.state.objects.len())
+            .map(|id| self.object_ref(id as CardId))
+            .filter(move |&target| {
+                movement.can_enter_attached_to(self, target, || preview.as_ref())
+            })
+    }
+    pub(super) fn aura_entry_candidates(&self) -> impl Iterator<Item = ObjectRef> + '_ {
         let batch = self.state.entry_batch.as_ref().unwrap();
         let movement = &batch.moves[batch.choices[batch.next]];
-        self.aura_entry_can_enchant(movement, target)
-            && batch.moves.iter().all(|m| m.before.id != target.card)
-    }
-
-    fn aura_entry_can_enchant(&self, movement: &EntryMove, target: ObjectRef) -> bool {
-        movement.can_enter_attached_to(self, target, || {
-            self.ghost_entry_preview(&movement.replacement_preview())
-        })
+        self.aura_hosts(movement)
+            .filter(|target| batch.moves.iter().all(|m| m.before.id != target.card))
     }
 
     pub(super) fn can_offer_aura_for_controlled_creature(
@@ -2991,8 +2994,7 @@ impl Game {
         let mut movement = self.entry_move(id, Zone::Battlefield, false);
         movement.controller = controller;
         movement.attach_to_controlled_creature = true;
-        (0..self.state.objects.len())
-            .any(|id| self.aura_entry_can_enchant(&movement, self.object_ref(id as CardId)))
+        self.aura_hosts(&movement).next().is_some()
     }
     /// A resolving optional return cannot choose an impossible entry. Include
     /// the prospective controller when checking an Aura's enchant restriction.
@@ -3018,8 +3020,7 @@ impl Game {
                 )
             })
         } else {
-            (0..self.state.objects.len())
-                .any(|id| self.aura_entry_can_enchant(&movement, self.object_ref(id as CardId)))
+            self.aura_hosts(&movement).next().is_some()
         }
     }
     pub(super) fn entry_player_candidate(&self, player: Player) -> bool {
@@ -3181,14 +3182,7 @@ impl Game {
         Some(AuraEntryView {
             aura: movement.before.reference,
             card: movement.before.card,
-            candidates: self
-                .state
-                .objects
-                .iter()
-                .enumerate()
-                .map(|(i, _)| self.object_ref(i as CardId))
-                .filter(|&r| self.entry_candidate(r))
-                .collect(),
+            candidates: self.aura_entry_candidates().collect(),
             player_candidates: [Player::P0, Player::P1]
                 .into_iter()
                 .filter(|&player| self.entry_player_candidate(player))

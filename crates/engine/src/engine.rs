@@ -7194,10 +7194,8 @@ impl Game {
                         return true;
                     }
                 }
-                for (id, _) in s.objects.iter().enumerate() {
-                    let object = self.object_ref(id as CardId);
-                    if self.entry_candidate(object) && emit(Action::ChooseAuraAttachment { object })
-                    {
+                for object in self.aura_entry_candidates() {
+                    if emit(Action::ChooseAuraAttachment { object }) {
                         return true;
                     }
                 }
