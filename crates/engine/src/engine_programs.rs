@@ -17051,7 +17051,15 @@ impl Game {
                             .and_then(|bound| bound.object)
                     };
                     if let (Some(exiled), Some(anchor)) = (target(0), target(1)) {
-                        self.exile_objects_until_source_leaves(anchor, &[exiled]);
+                        // CR 610.3, 607.2a. The second target determines only
+                        // when to return the card. Give this effect its own origin
+                        // so the anchor's printed and copied abilities cannot use it.
+                        let origin = self.state.roles.get_or_insert_default().next_acquisition();
+                        self.exile_objects_until_source_leaves_origin(
+                            anchor,
+                            &[exiled],
+                            Some(origin),
+                        );
                     }
                 }
                 Instruction::ExileEventPermanentUntilSourceLeaves => {
