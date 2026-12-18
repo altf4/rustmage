@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "63d34725a26a730114874dc8fcf54f9abe5a4f32d9b7a64dc6f3835c1abb006b",
+  "catalogue_version": "026608e4a11d10f9e0e3755dc258e5b7be2572af7627cbb26b9e0e1bbee0f410",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9379,
+  "implemented_total": 9383,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -74234,8 +74234,8 @@
     {
       "name": "The Akroan War",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/the_akroan_war.rs",
       "set": "thb"
     },
@@ -74482,8 +74482,8 @@
     {
       "name": "Storm Herald",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/storm_herald.rs",
       "set": "thb"
     },
@@ -74498,16 +74498,16 @@
     {
       "name": "Tectonic Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/tectonic_giant.rs",
       "set": "thb"
     },
     {
       "name": "The Triumph of Anax",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/the_triumph_of_anax.rs",
       "set": "thb"
     },
