@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "bbed0651840ca5ae4250a761d7a14529fc5a5b515ea382183b62e1452a961b8b",
+  "catalogue_version": "a4577a5c1c7388f5ff523a0e02c6c4da61849f492f2b29428eec56453fcd8a7f",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9188,
+  "implemented_total": 9192,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -74562,8 +74562,8 @@
     {
       "name": "Chainweb Aracnir",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/chainweb_aracnir.rs",
       "set": "thb"
     },
@@ -74642,8 +74642,8 @@
     {
       "name": "Loathsome Chimera",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/loathsome_chimera.rs",
       "set": "thb"
     },
@@ -74778,8 +74778,8 @@
     {
       "name": "Renata, Called to the Hunt",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/renata_called_to_the_hunt.rs",
       "set": "thb"
     },
@@ -74818,8 +74818,8 @@
     {
       "name": "Voracious Typhon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/voracious_typhon.rs",
       "set": "thb"
     },
