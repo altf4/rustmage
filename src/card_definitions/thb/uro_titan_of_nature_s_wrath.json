@@ -4,7 +4,7 @@
   "oracle_id": "ee302659-59ed-4eef-babe-451b9ccf7f14",
   "facts_sha256": "8558e0f09f555afb381ec1173a88706c51524bbf0149292001849f665afa6e39",
   "physical_metadata_sha256": "9fd34b146fab002068f20128a3e8b3a5fc6efb71428c41b95b8ba0d3eb40edef",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UroTitanOfNaturesWrath.java",
   "java_sha256": "5a611bfef196724fc4b58f939ea7500a32688c751cc829c21102650123a21bce",
@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_titans.rs",
   "scryfall_reference": {
     "scryfall_id": "a0b6a71e-56cb-4d25-8f2b-7a4f1b60900d",
     "set": "thb",

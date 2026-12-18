@@ -4,7 +4,7 @@
   "oracle_id": "d297ce39-da98-4351-be9d-24f4d09bee7f",
   "facts_sha256": "66cfff0a7cbbdd7714e8fed844ad4d1cd7fadce7aa08edcce1ce8762ff9ec9a3",
   "physical_metadata_sha256": "90b237984d2aac7b4388a5f0f1f745f010bbca7430207ee96a3c346e1d0421bf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KunorosHoundOfAthreos.java",
   "java_sha256": "0bd3881f1054493dd217e9bceafd77b93256a1efc4e5e99c61e9abdd1e23a90b",
@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_titans.rs",
   "scryfall_reference": {
     "scryfall_id": "dbc0d2c3-8060-4155-b10e-d641648a4e6b",
     "set": "thb",

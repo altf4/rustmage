@@ -4,7 +4,7 @@
   "oracle_id": "2cb1c213-b3f2-4433-8f89-6a3b4c3d2795",
   "facts_sha256": "7baf1600c3e198b42882dd8ef080dea9b8d329128cb0f6ad32f99c2dacfd3ee0",
   "physical_metadata_sha256": "3d5463342d6f09c42336cddf87b34588dd424ae429e4108f6f6ed4a7c2b81d5d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KroxaTitanOfDeathsHunger.java",
   "java_sha256": "5e2352ef39d0be1187caf750c4c986d26abd10e756bcffbf0154f14673dc79f0",
@@ -121,7 +121,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_titans.rs",
   "scryfall_reference": {
     "scryfall_id": "cee0459b-9aac-4d2f-abe4-4d5fedde7eb8",
     "set": "thb",

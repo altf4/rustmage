@@ -4,7 +4,7 @@
   "oracle_id": "649e7237-b38b-43e9-83f4-763751fb1bea",
   "facts_sha256": "86a1c0b5429724585eb06fc8ec71648ca24476fd93963398c87a39ba29bc56b8",
   "physical_metadata_sha256": "2b3904efb8a5ec25eaa3e7d29e4a19141f169b85ae6598623cb9baa01d462ab0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PolukranosUnchained.java",
   "java_sha256": "5f203a0359f3b4cb0a1c3ded2307cbf2b90a6baaed20fbe1c9e1645c8a73d6d1",
@@ -146,7 +146,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_titans.rs",
   "scryfall_reference": {
     "scryfall_id": "87858278-632c-4d82-b3a3-adfc6f2f4fc6",
     "set": "thb",
