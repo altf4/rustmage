@@ -1615,20 +1615,58 @@ impl FundingState<'_> {
             && spell.linked_mana_source.is_none()
             && self.controls().is_none()
             && self.game.state.temporary_controls.is_none()
-            && !CharacteristicWorld::has_ability_removal(self)
+            && !self.land_type_removes_abilities()
             && self.roles().is_none_or(|roles| {
                 roles.source_linked_effects.is_empty()
-                    && roles.ability_removal_sources.is_empty()
                     && roles.resolved_ability_modifications.is_empty()
                     && roles.basic_land_types.is_empty()
-                    && roles.characteristic_sources.is_empty()
                     && roles.animations.is_empty()
                     && roles.live_static.is_empty()
+                    && roles
+                        .ability_removal_sources
+                        .iter()
+                        .chain(&roles.characteristic_sources)
+                        .all(|&source| self.fixed_escape_attachment(source))
             })
         {
             return Some(self.mana_clause_with_reserve(c, reserve));
         }
         None
+    }
+
+    /// These layers depend only on the attachment's fixed values and its
+    /// exact battlefield link. Exiling graveyard cards or tapping helpers
+    /// cannot change either, even when the enchanted permanent grants convoke.
+    /// A live recipient filter or an unknown characteristic provider still
+    /// requires the projected payment search.
+    fn fixed_escape_attachment(&self, source: ObjectRef) -> bool {
+        use StaticAbilityFragment::*;
+        let object = self.object(source.card);
+        if object.zone != Zone::Battlefield || self.reference(source.card) != source {
+            return true;
+        }
+        object
+            .attached_to
+            .is_some_and(|host| self.attachment_link(source, host))
+            && self.definition(source.card) == object.card
+            && object
+                .card
+                .static_ability_groups()
+                .iter()
+                .flat_map(|g| g.fragments)
+                .all(|fragment| {
+                    matches!(
+                        fragment,
+                        AttachedCharacteristics(_)
+                            | AttachedCreatureBase(..)
+                            | AttachedChosenColor
+                            | RemoveAttachedAbilities
+                            | RemoveAttachedKeywords(_)
+                            | AttachmentStats(_)
+                            | AttachmentKeywords(_)
+                            | IntrinsicKeywords(_)
+                    )
+                })
     }
 
     fn escape_contribution_deficit(

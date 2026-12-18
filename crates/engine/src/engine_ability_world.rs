@@ -1688,7 +1688,7 @@ pub(super) trait CharacteristicWorld {
             )
     }
 
-    fn has_ability_removal(&self) -> bool {
+    fn land_type_removes_abilities(&self) -> bool {
         subtypes::nonbasic_land_type_setters(self).next().is_some()
             || self.static_sources().iter().any(|&id| {
                 self.object(id).zone == Zone::Battlefield
@@ -1710,6 +1710,9 @@ pub(super) trait CharacteristicWorld {
                         Some(EntryChoiceValue::BasicLandType(_))
                     )
             })
+    }
+    fn has_ability_removal(&self) -> bool {
+        self.land_type_removes_abilities()
             || self.roles().is_some_and(|state| {
                 state
                     .resolved_ability_modifications
