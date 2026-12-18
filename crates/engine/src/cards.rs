@@ -4555,6 +4555,8 @@ pub enum Instruction {
     PreventCombatDamageToControlledSubtypeThisTurn(&'static str),
     /// Prevent combat damage dealt by creatures at or below this power until cleanup.
     PreventCombatDamageFromPowerAtMostThisTurn(i128),
+    /// Exempt enchanted creatures and enchantment creatures at combat damage time.
+    PreventCombatDamageExceptEnchantedOrEnchantmentCreaturesThisTurn,
     /// Prevent damage from sources of any listed color to currently controlled creatures.
     PreventControlledCreatureDamageFromColorsThisTurn(u8),
     /// Prevent creature damage to the controller and their current creatures this turn.

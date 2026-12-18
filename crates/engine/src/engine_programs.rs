@@ -9052,6 +9052,12 @@ impl Game {
                         &item,
                         CreatureDamageShieldScope::CombatSourcesWithPowerAtMost(maximum),
                     ),
+                Instruction::PreventCombatDamageExceptEnchantedOrEnchantmentCreaturesThisTurn => {
+                    self.prevent_creature_damage_this_turn(
+                        &item,
+                        CreatureDamageShieldScope::CombatExceptEnchantedOrEnchantmentCreatures,
+                    )
+                }
                 Instruction::PreventCombatDamageToControlledSubtypeThisTurn(subtype) => self
                     .prevent_creature_damage_this_turn(
                         &item,

@@ -177,6 +177,7 @@ pub enum CreatureDamageShieldScope {
     OpposingCreatureSources,
     ControlledCreaturesFromColors(u8),
     CombatSourcesWithPowerAtMost(i128),
+    CombatExceptEnchantedOrEnchantmentCreatures,
     CombatToControlledSubtype(&'static str),
 }
 impl CreatureDamageShieldScope {
@@ -2282,6 +2283,15 @@ impl Game {
                         ),
                         CreatureDamageShieldScope::CombatSourcesWithPowerAtMost(maximum) => (
                             event.combat && creature_source && event.source.facts.power <= maximum,
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::CombatExceptEnchantedOrEnchantmentCreatures => (
+                            event.combat
+                                && !(creature_source
+                                    && self.object_ref(event.source.reference.card)
+                                        == event.source.reference
+                                    && self
+                                        .is_enchanted_or_enchantment(event.source.reference.card)),
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
                         ),
                         CreatureDamageShieldScope::CombatToControlledSubtype(subtype) => (
