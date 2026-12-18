@@ -151,7 +151,7 @@ fn four_tasks_replace_the_bearers_abilities_until_it_destroys_the_punishment() {
     let p = Player::P1;
     let mut g = scenario(p);
     let bearer = put(&mut g, p.other(), "Sunmane Pegasus", Zone::Battlefield);
-    let attacker = put(&mut g, p, "Vexing Gull", Zone::Battlefield);
+    let attacker = put(&mut g, p, "Bear Cub", Zone::Battlefield);
     let aura = attach(&mut g, p, "Heliod's Punishment", bearer);
     check_prevented(&g, bearer, attacker);
     let granted = Action::AnnounceAttachedAbility {
@@ -168,6 +168,17 @@ fn four_tasks_replace_the_bearers_abilities_until_it_destroys_the_punishment() {
         pay(&mut g);
         assert!(g.object_view(bearer).tapped);
         assert_eq!(g.counter_count(aura, CounterKind::Task), before);
+        if before == 4 {
+            let mut empty = g.clone();
+            empty.pay_counters(aura, &Counters::of(CounterKind::Task, 4));
+            settle(&mut empty);
+            assert_eq!(empty.object_view(aura).zone, Zone::Graveyard);
+            let mut stale = g.clone();
+            stale.move_object(aura, Zone::Hand);
+            settle(&mut stale);
+            assert_eq!(stale.object_view(aura).zone, Zone::Hand);
+            assert!(stale.keywords(bearer).contains(Keywords::FLYING));
+        }
         settle(&mut g);
         assert_eq!(g.on_battlefield(aura), before > 1);
         g.untap_objects(&[bearer], untap_rules::UntapCause::Effect);
