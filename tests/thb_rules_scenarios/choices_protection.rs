@@ -276,3 +276,46 @@ fn mode_selection_requires_a_fundable_x_with_a_legal_target() {
         assert_eq!(child.object_view(id).damage, i128::from(generic == 3));
     }
 }
+
+#[test]
+fn a_departing_ability_source_preserves_changed_mana_value_for_targeting_and_damage() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &PROTECTED)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let (id, _) = enter(&mut g, p);
+    let target = g.object_ref(id);
+    g.set_entry_value(target, EntryChoiceValue::Number(4));
+    let archer = put(&mut g, p, "Skeleton Archer", Zone::Hand);
+    cast(&mut g, archer, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    aim(&mut g, Target::Card(id));
+    let old = g.object_ref(archer);
+    for changed in [false, true] {
+        let mut pending = g.clone();
+        if changed {
+            // Both values are even. Neither event-time parity nor the Archer's
+            // original characteristics suffice for the resolution checks.
+            pending.apply_temporary_copy(
+                old,
+                CopyRecipe::new(Card::from_name("Bear Cub").unwrap()),
+                CopyDeadline::EndOfTurn,
+            );
+        }
+        pending.move_object(archer, Zone::Hand);
+        assert_ne!(old, pending.object_ref(archer));
+        let item = pending.state.stack.last().unwrap();
+        assert_eq!(item.source.unwrap().facts.source_mana_value, 4);
+        assert_eq!(item.targeting_lki.is_some(), changed);
+        for value in [2, 4] {
+            let mut child = pending.clone();
+            child.set_entry_value(target, EntryChoiceValue::Number(value));
+            branch(&mut child, Action::Pass);
+            branch(&mut child, Action::Pass);
+            assert_eq!(
+                child.object_view(id).damage,
+                i128::from((value == 2) == changed)
+            );
+        }
+    }
+}
