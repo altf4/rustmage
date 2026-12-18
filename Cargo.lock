@@ -83,6 +83,7 @@ dependencies = [
  "rustmage-cards-synthetic",
  "rustmage-cards-tdc",
  "rustmage-cards-tdm",
+ "rustmage-cards-thb",
  "rustmage-cards-tla",
  "rustmage-cards-tle",
  "rustmage-cards-tmc",
@@ -421,6 +422,13 @@ dependencies = [
 
 [[package]]
 name = "rustmage-cards-tdm"
+version = "0.1.0"
+dependencies = [
+ "rustmage-core",
+]
+
+[[package]]
+name = "rustmage-cards-thb"
 version = "0.1.0"
 dependencies = [
  "rustmage-core",
