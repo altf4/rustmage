@@ -379,13 +379,25 @@ impl Theros {
 }
 
 impl Mechanics for Theros {
-    fn preferred_action(&self, _before: &Observation, actions: &[Action]) -> Option<usize> {
-        // Use the same visible choices as the acting player. Give an affordable
-        // escape priority before hand spells spend the same mana.
+    fn preferred_action(&self, before: &Observation, actions: &[Action]) -> Option<usize> {
+        let pass = actions.iter().position(|a| matches!(a, Action::Pass))?;
+        let mine = before.active == before.viewer;
+        let main = mine && matches!(before.step, Step::Main1 | Step::Main2);
+        // Leave mana available for the main phase instead of activating
+        // repeatable abilities on upkeep and again after drawing.
+        if mine
+            && (matches!(before.step, Step::Upkeep | Step::Draw)
+                || before
+                    .stack
+                    .last()
+                    .is_some_and(|s| s.controller == before.viewer))
+        {
+            return Some(pass);
+        }
         if actions.iter().any(|a| matches!(a, Action::PlayLand { .. })) {
             return None;
         }
-        actions
+        if let Some(index) = actions
             .iter()
             .position(|a| {
                 matches!(
@@ -401,6 +413,83 @@ impl Mechanics for Theros {
                     .iter()
                     .position(|a| matches!(a, Action::AnnounceEscape { .. }))
             })
+        {
+            return Some(index);
+        }
+
+        if !mine || !before.stack.is_empty() {
+            return None;
+        }
+        // Give higher-cost spells a chance before cheaper spells use the mana.
+        // A flash payoff in play makes it worth keeping flash spells for
+        // the opponent's turn. This only consults visible cards and actions.
+        let cast_card = |a: &Action| match a {
+            Action::AnnounceCast { card }
+            | Action::BeginCast { card, .. }
+            | Action::Cast { card, .. } => arrives(before, *card, Zone::Hand),
+            _ => None,
+        };
+        let wait = body(before).any(|o| {
+            o.controller == before.viewer
+                && matches!(o.name(), "Mischievous Chimera" | "Dreamstalker Manticore")
+        });
+        let mut hold = false;
+        let priority = actions
+            .iter()
+            .enumerate()
+            .filter_map(|(i, a)| {
+                let card = cast_card(a)?.card;
+                if wait && (card.is_instant() || card.keywords().contains(Keywords::FLASH)) {
+                    hold = true;
+                    return None;
+                }
+                // A temporary escape grant needs a spell plus three other cards.
+                if card.name() == "Underworld Breach"
+                    && (before
+                        .objects
+                        .iter()
+                        .filter(|o| o.zone == Zone::Graveyard && o.owner == before.viewer)
+                        .count()
+                        < 4
+                        || body(before)
+                            .filter(|o| o.controller == before.viewer && o.card.is_land())
+                            .count()
+                            < 3)
+                {
+                    hold = true;
+                    return None;
+                }
+                Some((
+                    i,
+                    (
+                        card.fixed_mana_value(),
+                        matches!(a, Action::AnnounceCast { .. }),
+                    ),
+                ))
+            })
+            .max_by_key(|(_, value)| *value);
+        if let Some((i, _)) = priority {
+            return Some(i);
+        }
+        if hold {
+            return Some(pass);
+        }
+        if main {
+            // The Equipment in these lists have equip as their last ability.
+            return actions
+                .iter()
+                .enumerate()
+                .filter_map(|(i, a)| {
+                    let Action::AnnounceActivate { card, ability, .. } = a else {
+                        return None;
+                    };
+                    let o = arrives(before, *card, Zone::Battlefield)?;
+                    (o.has_subtype("Equipment") && o.attached_to.is_none()).then_some((i, *ability))
+                })
+                .max_by_key(|&(_, ability)| ability)
+                .map(|(i, _)| i);
+        }
+        None
     }
 
     fn record(
