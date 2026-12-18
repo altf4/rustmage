@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "6f30ceb207b25f5905e6fb5a6324ab79942508c570274446686331b6f3e9a3e0",
+  "catalogue_version": "f801145266d088cc0c64ca49d6a80e6c4f53552eb5f62b787158d495b4c42318",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9339,
+  "implemented_total": 9345,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -73282,8 +73282,8 @@
     {
       "name": "The Birth of Meletis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/the_birth_of_meletis.rs",
       "set": "thb"
     },
@@ -73338,24 +73338,24 @@
     {
       "name": "Eidolon of Obstruction",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/eidolon_of_obstruction.rs",
       "set": "thb"
     },
     {
       "name": "Elspeth Conquers Death",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/elspeth_conquers_death.rs",
       "set": "thb"
     },
     {
       "name": "Elspeth, Sun's Nemesis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/elspeth_sun_s_nemesis.rs",
       "set": "thb"
     },
@@ -73658,16 +73658,16 @@
     {
       "name": "Kiora Bests the Sea God",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/kiora_bests_the_sea_god.rs",
       "set": "thb"
     },
     {
       "name": "Medomai's Prophecy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/medomai_s_prophecy.rs",
       "set": "thb"
     },
