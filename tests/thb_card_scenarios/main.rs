@@ -12,6 +12,7 @@ mod b_breach;
 mod b_escape_creatures;
 mod c_combat;
 mod c_entries;
+mod c_escape;
 mod c_mana;
 mod d_factories;
 mod d_library;
