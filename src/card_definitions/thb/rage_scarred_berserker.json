@@ -4,7 +4,7 @@
   "oracle_id": "658d54d4-e967-490c-b958-3743b3b1ef45",
   "facts_sha256": "a9c16c8d54c5b54c4b29dda8efe883e96cdb7d9efedd7a842e11ff392a046b37",
   "physical_metadata_sha256": "2ab6a26371392b00687c9cb20a9f36949c372cb407a8fd41fd26f3b42b1e7c0f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RageScarredBerserker.java",
   "java_sha256": "354d7438162acda9ef8d5f66ef665f681d6a42bcbb4d5f09460c778166dd1eec",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_entries.rs",
   "scryfall_reference": {
     "scryfall_id": "1f76d7c4-a5d6-4144-b5f3-e43b96b695b7",
     "set": "thb",

@@ -4,7 +4,7 @@
   "oracle_id": "05abc57a-839d-4376-986c-8e3855e34239",
   "facts_sha256": "60c32f0352eb31dfe2995407bfaa9c7623700cf0a9cc67c88c8519a3aefeb4b1",
   "physical_metadata_sha256": "e1c89aa67b6c85c8a527d7a1a6b2d4c25f359a40afdcedbb80f79f4b683e888e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IrreverentRevelers.java",
   "java_sha256": "091a401c879dbfcb42513faace335d85ac6faab93aed2c0085b4e9e825ba0e6b",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_entries.rs",
   "scryfall_reference": {
     "scryfall_id": "55405dca-3555-45ff-be1c-e276fe1a0c2e",
     "set": "thb",

@@ -4,7 +4,7 @@
   "oracle_id": "2c1d288a-22ea-482c-947e-f3ab04172da0",
   "facts_sha256": "763c6bccc099d7c3fc0a6adba35a99c006d00f1b5fe3b979c88ee9c4876bac29",
   "physical_metadata_sha256": "463b2198bca16ccf81d2a8d672301c1ffa8a57b7046a6225a689bc16e8297447",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GravebreakerLamia.java",
   "java_sha256": "40d0a9ecd61495295687a91648662d2351a62f24eee46998f86e4045c3e90745",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_entries.rs",
   "scryfall_reference": {
     "scryfall_id": "408a2073-d068-44bc-b596-5a3a3a446ee1",
     "set": "thb",

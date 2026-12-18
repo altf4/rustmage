@@ -4,7 +4,7 @@
   "oracle_id": "56afad48-c5e5-4fbe-8889-15bcab234c31",
   "facts_sha256": "2635c2073ae669402413feec6750bdd7ccff6f76e96d937ae966a541515ff975",
   "physical_metadata_sha256": "f9e9275e2f28b51605fb6a05df55b743463d5667c75ad7d322d8c38900555929",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CarelessCelebrant.java",
   "java_sha256": "85ffc232db620ec4105f19cd8bf1f9237fe5156fcfd2b06f21ab6e77748af541",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_entries.rs",
   "scryfall_reference": {
     "scryfall_id": "bac6bdd4-b25b-41f6-835d-7d1570cdb951",
     "set": "thb",

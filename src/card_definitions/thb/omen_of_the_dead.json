@@ -4,7 +4,7 @@
   "oracle_id": "0aa9ee99-69a8-452b-a0d5-001384bdff3c",
   "facts_sha256": "59947ef968ad70118aa5b50057cac5f063e7f26f80fa0325fc985224aebf3c15",
   "physical_metadata_sha256": "9dcb80ad72b8e49108005df9410c2e59aafed0c1cd29343d36a3eed282bf3c93",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OmenOfTheDead.java",
   "java_sha256": "60da7924909a637def7a9706aca4e270300f3ef0416b9733cdcaffda9e554588",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_entries.rs",
   "scryfall_reference": {
     "scryfall_id": "8023fc44-fb8e-420d-a68c-b45912c4e5bd",
     "set": "thb",
