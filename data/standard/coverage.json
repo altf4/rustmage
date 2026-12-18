@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "0ec109fae898e10c163ab1a2d6c470e60af2de7f80750503f094e680ff59059f",
+  "catalogue_version": "bede6adc6d258cff740bdb9fda15ffacf42e40582e0b08cd703018fc9803d7d3",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9219,
+  "implemented_total": 9252,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -73314,16 +73314,16 @@
     {
       "name": "Daxos, Blessed by the Sun",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/daxos_blessed_by_the_sun.rs",
       "set": "thb"
     },
     {
       "name": "Daybreak Chimera",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/daybreak_chimera.rs",
       "set": "thb"
     },
@@ -73386,8 +73386,8 @@
     {
       "name": "Heliod, Sun-Crowned",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/heliod_sun_crowned.rs",
       "set": "thb"
     },
@@ -73506,8 +73506,8 @@
     {
       "name": "Reverent Hoplite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/reverent_hoplite.rs",
       "set": "thb"
     },
@@ -73562,8 +73562,8 @@
     {
       "name": "Transcendent Envoy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/transcendent_envoy.rs",
       "set": "thb"
     },
@@ -73594,16 +73594,16 @@
     {
       "name": "Brine Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/brine_giant.rs",
       "set": "thb"
     },
     {
       "name": "Callaphe, Beloved of the Sea",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/callaphe_beloved_of_the_sea.rs",
       "set": "thb"
     },
@@ -73690,8 +73690,8 @@
     {
       "name": "Naiad of Hidden Coves",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/naiad_of_hidden_coves.rs",
       "set": "thb"
     },
@@ -73810,8 +73810,8 @@
     {
       "name": "Thassa, Deep-Dwelling",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/thassa_deep_dwelling.rs",
       "set": "thb"
     },
@@ -73826,8 +73826,8 @@
     {
       "name": "Thassa's Oracle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/thassa_s_oracle.rs",
       "set": "thb"
     },
@@ -73842,8 +73842,8 @@
     {
       "name": "Threnody Singer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/threnody_singer.rs",
       "set": "thb"
     },
@@ -73930,8 +73930,8 @@
     {
       "name": "Blight-Breath Catoblepas",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/blight_breath_catoblepas.rs",
       "set": "thb"
     },
@@ -73954,8 +73954,8 @@
     {
       "name": "Drag to the Underworld",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/drag_to_the_underworld.rs",
       "set": "thb"
     },
@@ -73986,8 +73986,8 @@
     {
       "name": "Erebos, Bleak-Hearted",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/erebos_bleak_hearted.rs",
       "set": "thb"
     },
@@ -74034,8 +74034,8 @@
     {
       "name": "Gray Merchant of Asphodel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/gray_merchant_of_asphodel.rs",
       "set": "thb"
     },
@@ -74194,8 +74194,8 @@
     {
       "name": "Tymaret, Chosen from Death",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/tymaret_chosen_from_death.rs",
       "set": "thb"
     },
@@ -74570,8 +74570,8 @@
     {
       "name": "Destiny Spinner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/destiny_spinner.rs",
       "set": "thb"
     },
@@ -74634,8 +74634,8 @@
     {
       "name": "Klothys's Design",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/klothys_s_design.rs",
       "set": "thb"
     },
@@ -74682,24 +74682,24 @@
     {
       "name": "Nessian Wanderer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nessian_wanderer.rs",
       "set": "thb"
     },
     {
       "name": "Nexus Wardens",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nexus_wardens.rs",
       "set": "thb"
     },
     {
       "name": "Nylea, Keen-Eyed",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nylea_keen_eyed.rs",
       "set": "thb"
     },
@@ -74714,8 +74714,8 @@
     {
       "name": "Nylea's Huntmaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nylea_s_huntmaster.rs",
       "set": "thb"
     },
@@ -74730,8 +74730,8 @@
     {
       "name": "Nyx Herald",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nyx_herald.rs",
       "set": "thb"
     },
@@ -74786,24 +74786,24 @@
     {
       "name": "Setessan Champion",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/setessan_champion.rs",
       "set": "thb"
     },
     {
       "name": "Setessan Petitioner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/setessan_petitioner.rs",
       "set": "thb"
     },
     {
       "name": "Setessan Skirmisher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/setessan_skirmisher.rs",
       "set": "thb"
     },
@@ -75034,8 +75034,8 @@
     {
       "name": "Warden of the Chained",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/warden_of_the_chained.rs",
       "set": "thb"
     },
@@ -75154,8 +75154,8 @@
     {
       "name": "Eidolon of Inspiration",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/eidolon_of_inspiration.rs",
       "set": "thb"
     },
@@ -75210,16 +75210,16 @@
     {
       "name": "Grasping Giant",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/grasping_giant.rs",
       "set": "thb"
     },
     {
       "name": "Victory's Envoy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/victory_s_envoy.rs",
       "set": "thb"
     },
@@ -75234,24 +75234,24 @@
     {
       "name": "Serpent of Yawning Depths",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/serpent_of_yawning_depths.rs",
       "set": "thb"
     },
     {
       "name": "Demon of Loathing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/demon_of_loathing.rs",
       "set": "thb"
     },
     {
       "name": "Underworld Sentinel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/underworld_sentinel.rs",
       "set": "thb"
     },
