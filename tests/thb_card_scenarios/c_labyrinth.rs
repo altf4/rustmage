@@ -2,7 +2,7 @@
 use crate::support::*;
 use crate::thb::{aim, branch};
 use rustmage as _;
-use rustmage_core::engine::*;
+use rustmage_core::{cards::Counters, engine::*};
 
 #[test]
 fn labyrinth_makes_colorless_or_taps_to_remove_either_combatant() {
