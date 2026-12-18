@@ -993,3 +993,51 @@ fn granted_escape_counts_as_an_ability_even_when_it_cannot_be_used() {
         assert_eq!(g.object_view(vanilla).zone, Zone::Hand);
     }
 }
+
+#[test]
+fn escape_shortfall_skips_inert_taps_but_accepts_a_mana_sacrifice_as_the_last_card() {
+    use rustmage_core::engine::funding::FundingState;
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &PRINTED)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let spell = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+    let fuel = put(&mut g, p, "Island", Zone::Graveyard);
+    put(&mut g, p.other(), "Island", Zone::Graveyard);
+    let escape = route(&g, spell, None);
+    g.state.players[p.index()].mana = [0; 6];
+    let mut lands = g.clone();
+    for _ in 0..7 {
+        put(&mut lands, p, "Mountain", Zone::Battlefield);
+    }
+    put(&mut lands, p, "Nyx Lotus", Zone::Battlefield);
+    reject(&mut lands, escape.clone());
+    let extra = put(&mut lands, p, "Swamp", Zone::Graveyard);
+    act(&mut lands, escape.clone());
+    // Examine the same funding problem one card short, after locking its cost.
+    // Count the explored mana states instead of setting a time limit.
+    lands.move_object(extra, Zone::Exile);
+    let goal = lands.funding_goal(lands.state.announcing.as_ref().unwrap());
+    let world = FundingState::from_game(&lands, &goal);
+    let mut visited = std::collections::HashSet::new();
+    assert!(!world.reachable(&goal, &mut visited));
+    assert!(visited.is_empty(), "explored {} tap states", visited.len());
+
+    let hound = put(&mut g, p, "Goldhound", Zone::Battlefield);
+    g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 3];
+    branch(&mut g, escape);
+    branch(
+        &mut g,
+        Action::ActivateMana {
+            card: hound,
+            ability: 0,
+            production: [0, 0, 0, 1, 0, 0],
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+        },
+    );
+    assert_eq!(g.object_view(hound).zone, Zone::Graveyard);
+    pay_escape(&mut g, &[fuel, hound]);
+    settle(&mut g);
+    assert!(g.object_view(spell).escaped && g.on_battlefield(spell));
+    assert_eq!(g.object_view(hound).zone, Zone::Exile);
+}
