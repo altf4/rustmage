@@ -604,3 +604,79 @@ fn granted_escape_never_combines_with_a_discounted_alternative() {
     assert_eq!(g.state.players[p.index()].mana, [0; 6]);
     assert_eq!(g.state.stack.last().unwrap().mana_value(), 5);
 }
+
+#[test]
+fn escape_cost_search_bounds_inert_groups_before_and_during_payment() {
+    use rustmage_core::engine::funding::cast_cost_planning::TEST_GRAVEYARD_GROUP_PROJECTIONS as GROUPS;
+    const LARGE: CardRules = CardRules {
+        extras: &CardExtras {
+            escape_cost: Some((
+                ManaCost {
+                    generic: 0,
+                    colored: [0, 0, 0, 2, 0, 0],
+                },
+                8,
+            )),
+            ..CardExtras::EMPTY
+        },
+        ..PRINTED
+    };
+    let _scope =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &LARGE), (Card::HillGiant, &GRANT)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let spell = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+    let cards: Vec<_> = (0..10)
+        .map(|_| put(&mut g, p, "Forest", Zone::Graveyard))
+        .collect();
+    put(&mut g, p.other(), "Angel of Vitality", Zone::Battlefield);
+    let escape = route(&g, spell, None);
+    // Count work directly. Even ten cards would previously project 45 groups.
+    let no_groups = |game: &Game| {
+        GROUPS.set(0);
+        let actions = game.legal_actions();
+        assert!(
+            !actions
+                .iter()
+                .any(|a| matches!(a, Action::AnnounceEscape { .. }))
+        );
+        assert_eq!(GROUPS.get(), 0);
+    };
+    no_groups(&g);
+    let mut granted = g.clone();
+    put(&mut granted, p, "Hill Giant", Zone::Battlefield);
+    for _ in 0..4 {
+        put(&mut granted, p, "Grizzly Bears", Zone::Graveyard);
+    }
+    no_groups(&granted);
+    // Even enough mana of the wrong color cannot pay RR.
+    g.state.players[p.index()].mana = [0, 0, 0, 0, 2, 0];
+    no_groups(&g);
+    g.state.players[p.index()].mana = [0, 0, 0, 2, 0, 0];
+    branch(&mut g, escape);
+    branch(&mut g, Action::BeginOrderedCosts);
+    clause(&mut g, CastCostClause::Escape(8));
+    for i in 0..8 {
+        GROUPS.set(0);
+        let listed: Vec<_> = g
+            .legal_actions()
+            .into_iter()
+            .filter_map(|action| match action {
+                Action::ChooseAdditionalCost { object } => Some(object.card),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(listed, cards[i..]);
+        assert!(GROUPS.get() <= 1, "projected {} groups", GROUPS.get());
+        choose_card(&mut g, cards[i]);
+    }
+    clause(&mut g, CastCostClause::Mana);
+    pay(&mut g);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    for (i, &id) in cards.iter().enumerate() {
+        assert_eq!(
+            g.object_view(id).zone,
+            if i < 8 { Zone::Exile } else { Zone::Graveyard }
+        );
+    }
+}

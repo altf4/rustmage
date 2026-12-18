@@ -3,6 +3,12 @@ use super::*;
 use crate::cards::ZoneReplacementRule;
 use ability_world::CharacteristicWorld;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    /// Count complete graveyard groups projected while looking for a later cost.
+    pub static TEST_GRAVEYARD_GROUP_PROJECTIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 /// One exact bearer/kind can pay a range of quantities. The selected prefix
 /// is immutable; only the additional quantity varies between distributions.
 #[derive(Clone, Copy)]
@@ -2667,6 +2673,13 @@ impl FundingState<'_> {
         if enough {
             if remaining.is_empty() {
                 return true;
+            }
+            #[cfg(feature = "test-support")]
+            if matches!(
+                spec.kind.payment_kind(),
+                EffectChoiceKind::ExileGraveyardCards(_)
+            ) {
+                TEST_GRAVEYARD_GROUP_PROJECTIONS.with(|n| n.set(n.get() + 1));
             }
             let success = if matches!(
                 spec.kind.payment_kind(),
