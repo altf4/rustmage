@@ -291,7 +291,7 @@ fn a_departing_ability_source_preserves_changed_mana_value_for_targeting_and_dam
     act(&mut g, Action::Pass);
     aim(&mut g, Target::Card(id));
     let old = g.object_ref(archer);
-    for changed in [false, true] {
+    for (changed, phased) in [(false, false), (true, false), (false, true), (true, true)] {
         let mut pending = g.clone();
         if changed {
             // Both values are even. Neither event-time parity nor the Archer's
@@ -302,10 +302,20 @@ fn a_departing_ability_source_preserves_changed_mana_value_for_targeting_and_dam
                 CopyDeadline::EndOfTurn,
             );
         }
-        pending.move_object(archer, Zone::Hand);
-        assert_ne!(old, pending.object_ref(archer));
+        if phased {
+            pending.phase_out_batch(&[archer]);
+            assert_eq!(old, pending.object_ref(archer));
+        } else {
+            pending.move_object(archer, Zone::Hand);
+            assert_ne!(old, pending.object_ref(archer));
+        }
         let item = pending.state.stack.last().unwrap();
-        assert_eq!(item.source.unwrap().facts.source_mana_value, 4);
+        // A zone change refreshes the packet's damage facts. Phasing
+        // preserves the event facts and consults the separate departure data.
+        assert_eq!(
+            item.source.unwrap().facts.source_mana_value,
+            if changed && !phased { 2 } else { 4 }
+        );
         assert_eq!(item.targeting_lki.is_some(), changed);
         for value in [2, 4] {
             let mut child = pending.clone();
