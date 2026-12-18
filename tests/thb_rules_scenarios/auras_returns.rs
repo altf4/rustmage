@@ -305,3 +305,145 @@ fn temporary_aura_batch_rejects_invalid_hosts_and_marks_only_actual_entrants() {
     assert_eq!(g.object_view(b).zone, Zone::Exile);
     assert_eq!(g.object_view(c).zone, Zone::Graveyard);
 }
+
+#[test]
+fn simultaneous_enchantment_return_cannot_enchant_another_entrant() {
+    const RETURN_ALL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::ReturnOwnedGraveyardPermanentsOfKinds(32)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope =
+        fixture_rules::activate(&[(Card::Divination, &RETURN_ALL), (Card::HillGiant, &HIDDEN)]);
+    let p = Player::P1;
+    for with_host in [false, true] {
+        let mut g = scenario(p);
+        let host = with_host.then(|| spawn(&mut g, p.other(), Card::HillGiant, Zone::Battlefield));
+        let aura = put(&mut g, p, "Pacifism", Zone::Graveyard);
+        let creature = put(&mut g, p, "Bamboo Grove Archer", Zone::Graveyard);
+        let opposing = put(&mut g, p.other(), "Bamboo Grove Archer", Zone::Graveyard);
+        let nonenchantment = put(&mut g, p, "Bear Cub", Zone::Graveyard);
+        let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
+        cast(&mut g, spell, None);
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::Pass);
+        order_timestamps(&mut g);
+        if let Some(host) = host {
+            assert_eq!(g.object_view(creature).zone, Zone::Graveyard);
+            let object = g.object_ref(creature);
+            reject(&mut g, Action::ChooseAuraAttachment { object });
+            let object = g.object_ref(host);
+            branch(&mut g, Action::ChooseAuraAttachment { object });
+        }
+        order_timestamps(&mut g);
+        settle(&mut g);
+        assert_eq!(g.object_view(creature).zone, Zone::Battlefield);
+        assert_eq!(
+            g.object_view(aura).attached_to,
+            host.map(|id| g.object_ref(id))
+        );
+        assert_eq!(
+            g.object_view(aura).zone,
+            if with_host {
+                Zone::Battlefield
+            } else {
+                Zone::Graveyard
+            }
+        );
+        assert_eq!(g.object_view(opposing).zone, Zone::Graveyard);
+        assert_eq!(g.object_view(nonenchantment).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn sequential_return_modes_can_enchant_the_earlier_creature_or_retain_one_legal_group() {
+    const OWN: TargetRule = TargetRule::Object {
+        zone: TargetZone::Graveyard,
+        kinds: 1,
+        relation: 0,
+        other: false,
+        nonland: false,
+        tapped: false,
+        min_mana: 0,
+        max_mana: u32::MAX,
+    };
+    const AURA: TargetSpec = TargetSpec::one(TargetRule::Filtered {
+        base: &TargetRule::Object {
+            zone: TargetZone::Graveyard,
+            kinds: 32,
+            relation: 0,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        },
+        predicate: &TargetPredicate::Subtype("Aura"),
+    });
+    const RETURN: Instruction = Instruction::ReturnToBattlefield;
+    const MODES: CardRules = CardRules {
+        effect: Effect::Modal(&[
+            SpellMode {
+                text: "Creature",
+                targets: one(OWN),
+                program: &[RETURN],
+            },
+            SpellMode {
+                text: "Aura",
+                targets: TargetPlan::Single(AURA),
+                program: &[RETURN],
+            },
+            SpellMode {
+                text: "Both",
+                targets: TargetPlan::Groups(&[TargetSpec::one(OWN), AURA]),
+                program: &[RETURN, Instruction::SelectGroup(1), RETURN],
+            },
+        ]),
+        mode_counts: Some(&[1, 1, 2]),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::Divination, &MODES)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let aura = put(&mut g, p, "Pacifism", Zone::Graveyard);
+    let creature = put(&mut g, p, "Bear Cub", Zone::Graveyard);
+    let other = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
+    branch(&mut g, Action::AnnounceCast { card: spell });
+    branch(&mut g, Action::ChooseMode { mode: 2 });
+    for target in [creature, aura] {
+        branch(
+            &mut g,
+            Action::ChooseTarget {
+                target: Target::Card(target),
+            },
+        );
+    }
+    pay(&mut g);
+    for gone in [Some(creature), Some(aura), None] {
+        let mut child = g.clone();
+        if let Some(id) = gone {
+            child.move_object(id, Zone::Hand);
+            child.move_object(id, Zone::Graveyard);
+        }
+        act(&mut child, Action::Pass);
+        branch(&mut child, Action::Pass);
+        let host = if gone == Some(creature) {
+            other
+        } else {
+            creature
+        };
+        assert_eq!(child.object_view(host).zone, Zone::Battlefield);
+        if gone != Some(aura) {
+            let object = child.object_ref(host);
+            branch(&mut child, Action::ChooseAuraAttachment { object });
+            assert_eq!(child.object_view(aura).attached_to, Some(object));
+        }
+        settle(&mut child);
+        if let Some(id) = gone {
+            assert_eq!(child.object_view(id).zone, Zone::Graveyard);
+        }
+    }
+}
