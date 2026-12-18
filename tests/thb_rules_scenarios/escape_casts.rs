@@ -399,3 +399,189 @@ fn sacrifice_unless_escaped_is_a_real_trigger_even_after_escape() {
     blink(&mut g, p, escaped);
     assert_eq!(g.object_view(escaped).zone, Zone::Graveyard);
 }
+
+fn granted_game(p: Player, name: &str) -> (Game, CardId, [CardId; 3]) {
+    let mut g = scenario(p);
+    put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut g, p, name, Zone::Graveyard);
+    let fuel = [(); 3].map(|_| put(&mut g, p, "Forest", Zone::Graveyard));
+    (g, spell, fuel)
+}
+
+fn granted_payment(g: &mut Game, fuel: [CardId; 3]) {
+    branch(g, Action::BeginOrderedCosts);
+    clause(g, CastCostClause::Escape(3));
+    for id in fuel {
+        choose_card(g, id);
+    }
+    clause(g, CastCostClause::Mana);
+    pay(g);
+}
+
+#[test]
+fn granted_escape_casts_one_face_for_its_own_cost_and_resolves_adventure_normally() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &GRANT)]);
+    let p = Player::P0;
+    let (mut g, spell, fuel) = granted_game(p, "Imodane's Recruiter");
+    g.state.players[p.index()].mana = [1, 0, 0, 0, 0, 4];
+    let normal = route(&g, spell, Some(3));
+    reject(&mut g, normal);
+    let adventure = Action::AnnounceEscape {
+        object: g.object_ref(spell),
+        face: CastFace::Adventure,
+        granted: Some(3),
+        flash_surcharge: false,
+    };
+    branch(&mut g, adventure);
+    granted_payment(&mut g, fuel);
+    let face = g.spell_characteristics().pop().unwrap();
+    assert_eq!((face.name, face.mana_value), ("Train Troops", 5));
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    settle(&mut g);
+    assert_eq!(g.object_view(spell).zone, Zone::Exile);
+    assert_eq!(g.controlled_token_ids(p).count(), 2);
+    g.state.players[p.index()].mana = [0, 0, 0, 1, 0, 2];
+    branch(&mut g, Action::AnnounceExile { card: spell });
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
+    assert!(!g.object_view(spell).escaped);
+
+    let (mut split, card, fuel) = granted_game(p, "Flotsam // Jetsam");
+    let object = split.object_ref(card);
+    let action = |face| Action::AnnounceEscape {
+        object,
+        face,
+        granted: Some(3),
+        flash_surcharge: false,
+    };
+    split.state.players[p.index()].mana = [0, 1, 0, 0, 0, 1];
+    reject(&mut split, action(CastFace::Normal));
+    reject(&mut split, action(CastFace::SplitRight));
+    branch(&mut split, action(CastFace::SplitLeft));
+    choose(&mut split, |action| {
+        matches!(action, Action::ChooseSpellCost { .. })
+    });
+    granted_payment(&mut split, fuel);
+    let face = split.spell_characteristics().pop().unwrap();
+    assert_eq!((face.name, face.mana_value), ("Flotsam", 2));
+    settle(&mut split);
+    assert_eq!(split.object_view(card).zone, Zone::Graveyard);
+    assert_eq!(split.controlled_token_ids(p).count(), 1);
+}
+
+#[test]
+fn zero_and_phyrexian_costs_are_still_payable_through_granted_escape() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &GRANT)]);
+    let p = Player::P1;
+    let (mut g, spell, fuel) = granted_game(p, "Tormod's Crypt");
+    g.state.players[p.index()].mana = [0; 6];
+    let escape = route(&g, spell, Some(3));
+    branch(&mut g, escape);
+    granted_payment(&mut g, fuel);
+    settle(&mut g);
+    assert!(g.object_view(spell).escaped);
+    assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
+
+    let (mut g, spell, fuel) = granted_game(p, "Jace, the Perfected Mind");
+    g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 2];
+    let escape = route(&g, spell, Some(3));
+    branch(&mut g, escape);
+    let cost = g
+        .observe(p)
+        .cost_choices
+        .iter()
+        .find(|option| option.phyrexian_life == Some(2))
+        .unwrap()
+        .index;
+    branch(&mut g, Action::ChooseSpellCost { cost });
+    branch(&mut g, Action::BeginOrderedCosts);
+    clause(&mut g, CastCostClause::Life(2));
+    clause(&mut g, CastCostClause::Escape(3));
+    for id in fuel {
+        choose_card(&mut g, id);
+    }
+    clause(&mut g, CastCostClause::Mana);
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].life, 18);
+    assert_eq!(g.counter_count(spell, CounterKind::Loyalty), 3);
+}
+
+#[test]
+fn granted_escape_and_delve_cannot_reuse_the_same_graveyard_cards() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &GRANT)]);
+    let p = Player::P0;
+    let (mut g, spell, fuel) = granted_game(p, "Quick Study");
+    put(&mut g, p, "Teval, Arbiter of Virtue", Zone::Battlefield);
+    g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+    let first = put(&mut g, p, "Island", Zone::Graveyard);
+    let escape = route(&g, spell, Some(3));
+    reject(&mut g, escape.clone());
+    let second = put(&mut g, p, "Island", Zone::Graveyard);
+    branch(&mut g, escape);
+    branch(&mut g, Action::BeginDelve);
+    clause(&mut g, CastCostClause::Mana);
+    let delvers = [first, second].map(|id| g.object_ref(id));
+    for object in delvers {
+        branch(&mut g, Action::ChooseDelver { object });
+    }
+    pay(&mut g);
+    clause(&mut g, CastCostClause::Escape(3));
+    for object in delvers {
+        reject(&mut g, Action::ChooseAdditionalCost { object });
+    }
+    for id in fuel {
+        choose_card(&mut g, id);
+    }
+    settle(&mut g);
+    assert_eq!(g.hand_count(p), 2);
+    assert_eq!(g.state.players[p.index()].life, 17);
+    assert_eq!(g.object_view(spell).zone, Zone::Graveyard);
+}
+
+const GRAVE_TARGET: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+            zone: TargetZone::Graveyard,
+            kinds: 0,
+            relation: -1,
+            other: false,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        })),
+        &[
+            Instruction::ExileGraveTargets,
+            Instruction::Draw(PlayerSet::Controller, 1),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn the_graveyard_target_may_pay_escape_but_then_becomes_illegal() {
+    let _scope =
+        fixture_rules::activate(&[(Card::HillGiant, &GRANT), (Card::Shock, &GRAVE_TARGET)]);
+    let p = Player::P1;
+    let (mut g, spell, fuel) = granted_game(p, "Shock");
+    let opposing = put(&mut g, p.other(), "Forest", Zone::Graveyard);
+    let escape = route(&g, spell, Some(3));
+    branch(&mut g, escape);
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(spell),
+        },
+    );
+    for target in [fuel[0], opposing] {
+        let mut child = g.clone();
+        aim(&mut child, Target::Card(target));
+        granted_payment(&mut child, fuel);
+        settle(&mut child);
+        assert_eq!(child.object_view(spell).zone, Zone::Graveyard);
+        assert_eq!(child.hand_count(p), usize::from(target == opposing));
+        assert_eq!(child.object_view(target).zone, Zone::Exile);
+    }
+}
