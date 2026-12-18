@@ -4,7 +4,7 @@
   "oracle_id": "ce79bbd2-edf0-4d5e-9aaf-717ec3960c48",
   "facts_sha256": "61a0a36aada52090efafe7fed54d46542a59207784eb1924c13c6d481775b0a6",
   "physical_metadata_sha256": "b77d0160cf8a77092ee3ccb3638e80e851e570a0ba5ed7bcae2cc59af9d7798e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AshiokSculptorOfFears.java",
   "java_sha256": "5076b1ddea898f50d3a1ad49a314375e43f5418c408f980c6fe937b6b612d94e",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_walkers.rs",
   "scryfall_reference": {
     "scryfall_id": "36a5fc37-e7bd-41a9-88ac-74a3f14fea8b",
     "set": "thb",

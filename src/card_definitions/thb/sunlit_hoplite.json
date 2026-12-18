@@ -4,7 +4,7 @@
   "oracle_id": "e99c58bd-b405-4474-bd32-1a993c9f2979",
   "facts_sha256": "b20ac9161f212f183106455a74d7400a598d5f6b1c46732ef45779527582d424",
   "physical_metadata_sha256": "46a2d5581dd59b1c03fd158c9a9c1b4a02e6b535bd4009f3166ac86c584c87ac",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SunlitHoplite.java",
   "java_sha256": "f694c7548f4e8f75c9a48c4930fa623f62039ea186c5839bcc281da3494ee290",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_walkers.rs",
   "scryfall_reference": {
     "scryfall_id": "2f89cf0f-f682-44f8-879c-ed1e22f849b0",
     "set": "thb",

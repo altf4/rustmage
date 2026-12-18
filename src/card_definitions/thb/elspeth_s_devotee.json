@@ -4,7 +4,7 @@
   "oracle_id": "cacbdbcf-b5d2-40b3-bd8a-93636a248d3c",
   "facts_sha256": "ee6fafeff7263cd71c988f6ae12edf085686f586ac4c8bb2ca655617bb1e14f6",
   "physical_metadata_sha256": "3257ea40f5536d9c7f19f75e1a98bb95308bc5405e522ae95c6cedf6a943de90",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElspethsDevotee.java",
   "java_sha256": "29e3862da28b1a2236443d643c5ae30e0e9a164ddfcdaf95c12f3c98ebdc04aa",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_walkers.rs",
   "scryfall_reference": {
     "scryfall_id": "0f82064c-b335-454c-9be6-9fbcb21aa8e5",
     "set": "thb",

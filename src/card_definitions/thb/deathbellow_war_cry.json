@@ -4,7 +4,7 @@
   "oracle_id": "947835a2-a72f-44e2-a183-99dcb019d6ff",
   "facts_sha256": "d0e1db2c8550d7f25bab076488ca3ca0be7c51661f7977564149868244039e63",
   "physical_metadata_sha256": "7d459297b7f37adacc7d97e8729c187f31570653f9eb935256fe260224477054",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DeathbellowWarCry.java",
   "java_sha256": "7205c85adb659da8930547f5e11ebc4a1d5cb4504c65aa6e3a02e43c81956523",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_walkers.rs",
   "scryfall_reference": {
     "scryfall_id": "cf0f58ac-88ef-445c-a12b-0bb1cf482298",
     "set": "thb",
