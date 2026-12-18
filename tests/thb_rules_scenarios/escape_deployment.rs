@@ -9,25 +9,11 @@ const DEPLOYER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(
-            0,
-            KeywordGrant {
-                condition: None,
-                requires_life_gain: false,
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: true,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                source_only: false,
-                own_turn: false,
-                keywords: Keywords::HASTE,
-            },
-        )],
+        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
+            kinds: 1,
+            other: true,
+            keywords: Keywords::HASTE,
+        }],
     }],
     activated: &[ActivatedAbility {
         guard: ActivationGuard::Always,
