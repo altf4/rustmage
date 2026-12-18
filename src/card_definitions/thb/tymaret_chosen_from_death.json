@@ -4,7 +4,7 @@
   "oracle_id": "64b4e91f-83a4-4b3f-87d4-8c48907e628d",
   "facts_sha256": "36eb3aba5861570d88c370c50838d5af4240e20dc72375fa67e432174e7e7db5",
   "physical_metadata_sha256": "29cc9487c4c047f051b629706eb8a255737d6e99ca81b4a25472e67ce48bddb2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TymaretChosenFromDeath.java",
   "java_sha256": "ef03b5ba4fab221fab8a4cca822a92f52142c80793a5f8d8b7be13f7516f73df",
@@ -126,7 +126,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_black_devotion.rs",
   "scryfall_reference": {
     "scryfall_id": "14b28eae-e8ed-4b99-b6ec-86d0716ec473",
     "set": "thb",

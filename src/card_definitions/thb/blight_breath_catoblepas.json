@@ -4,7 +4,7 @@
   "oracle_id": "4098ab29-bf90-4ec9-b547-05d304fc7798",
   "facts_sha256": "e0df613f6631b0f975a9ae5c5f0eb137572932ab9db4e6947306b46659300648",
   "physical_metadata_sha256": "da2d586ef81b8b3cfa63c1f065209ae358f8b0d800fb82c5bafe6204c8769af8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlightBreathCatoblepas.java",
   "java_sha256": "789c47071f7453a622aa61337514f440431ebda806de10d9d825f4c4ce34ca8c",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_black_devotion.rs",
   "scryfall_reference": {
     "scryfall_id": "7865c079-1d91-48d4-852d-d104b6e0c157",
     "set": "thb",

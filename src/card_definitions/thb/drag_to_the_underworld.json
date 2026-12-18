@@ -4,7 +4,7 @@
   "oracle_id": "746dc1d8-f245-47be-abd5-50ca6ac0d1af",
   "facts_sha256": "bf5dde2684c1baa7b378862a049ccc641eff476fade9edf68a61ae7b9c5c8129",
   "physical_metadata_sha256": "d6b907393352222f84fe36220285ecf5d88fd52203d9e0a5b9fd7db5173b7cd7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DragToTheUnderworld.java",
   "java_sha256": "a1962eb1d083d215f0dba8c1dc570b9dd82930798c569392c7d482dcf872e13f",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_black_devotion.rs",
   "scryfall_reference": {
     "scryfall_id": "91852444-9361-4588-a44f-fb90ba1b30e5",
     "set": "thb",
