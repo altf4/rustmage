@@ -22,62 +22,9 @@ pub(super) const BEAM_RETURN_COST: AdditionalCost = AdditionalCost {
     filter: RETURN_COST.filter,
 };
 
-/// Exact permission when a casting route has an independent cost or consequence.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum PaidCastOrigin {
-    Ordinary,
-    GraveyardMutate,
-    GrantedOutsidePlay,
-    BeamMeUp,
-    BeamMeUpGranted(ObjectRef),
-    LibraryTop {
-        permission: LibraryTopCastPermission,
-    },
-    GraveyardType {
-        permission: ObjectRef,
-        permanent_type: PermanentType,
-    },
-    GraveyardFinality,
-    SourcePlay {
-        source: ObjectRef,
-        kind: SourcePlayKind,
-        outside: bool,
-    },
-    GraveyardAdditional,
-    GraveyardCounters,
-    JumpStart,
-    GraveyardLife {
-        life: u32,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        entry_counter: Option<CounterKind>,
-    },
-    SelfGraveyardWithCounter {
-        object: ObjectRef,
-    },
-    LinkedExileCounters {
-        source: ObjectRef,
-    },
-    LinkedExilePaid {
-        object: ObjectRef,
-        source: ObjectRef,
-    },
-    ExileAllowance {
-        object: ObjectRef,
-        allowance: u64,
-    },
-    GraveyardPaid {
-        object: ObjectRef,
-        permission: u64,
-    },
-    TaxedExile {
-        surcharge: std::num::NonZeroU32,
-    },
-    PaidResolution,
-}
+pub use rustmage_actions::PaidCastOrigin;
 
-/// The existing Web-slinging action uses the same independent paid origins.
-pub type WebSlingingOrigin = PaidCastOrigin;
+pub use rustmage_actions::WebSlingingOrigin;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, PartialEq, Eq)]

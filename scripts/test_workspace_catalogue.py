@@ -30,6 +30,8 @@ class WorkspaceCatalogueTests(unittest.TestCase):
         self.assertTrue(any(c['name'] == card['name'] and c['implemented'] for c in report['cards']))
         self.assertIn(f'Card::from_catalogue_id({index}),', after[root/'src/generated/catalogue.rs'])
         self.assertIn(root/'crates/cards/cache_probe/Cargo.toml', after)
+        self.assertIn('rustmage-cards-cache-probe = ', after[root/'crates/catalogue/Cargo.toml'])
+        self.assertEqual(before[root/'src/catalogue.rs'], after[root/'src/catalogue.rs'])
 
     def test_prototype_inset_keeps_the_physical_name_and_one_deck_identity(self):
         metadata, records, _ = link_catalogue.load()

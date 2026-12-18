@@ -3,13 +3,6 @@ use super::*;
 use crate::cards::StaticAbilityFragment;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl CastMethod {
-    pub(super) fn is_mayhem(self) -> bool {
-        matches!(self, Self::Mayhem | Self::GrantedMayhem)
-    }
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn record_mayhem_discards(&mut self, events: &[ZoneChange]) {
         for event in events {

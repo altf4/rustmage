@@ -3,18 +3,17 @@ use super::outside_choices::Selection;
 use super::*;
 use crate::cards::{PERMANENT_KINDS, StaticAbilityFragment};
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum SourcePlayKind {
-    GraveyardArtifactCreatureFinality,
-    GraveyardOrOutsidePermanent,
-    GraveyardAuraOrEquipment,
-    FilteredGraveyardPlay,
-    GraveyardCastSacrificeCreature,
-    CollectedExile,
-}
+pub use rustmage_actions::SourcePlayKind;
 
-impl SourcePlayKind {
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) trait SourcePlayRules: Sized {
+    fn matches(self, fragment: &StaticAbilityFragment) -> bool;
+    fn consumed_on_cast_commit(self) -> bool;
+    fn accepts(self, definition: Card) -> bool;
+    fn accepts_kinds(self, definition: Card, kinds: u16) -> bool;
+    fn player_scope(self, player: Player) -> Option<Player>;
+}
+impl SourcePlayRules for SourcePlayKind {
     fn matches(self, fragment: &StaticAbilityFragment) -> bool {
         matches!(
             (self, fragment),
@@ -40,7 +39,7 @@ impl SourcePlayKind {
         )
     }
 
-    pub(super) fn consumed_on_cast_commit(self) -> bool {
+    fn consumed_on_cast_commit(self) -> bool {
         matches!(
             self,
             Self::FilteredGraveyardPlay
@@ -49,11 +48,11 @@ impl SourcePlayKind {
         )
     }
 
-    pub(super) fn accepts(self, definition: Card) -> bool {
+    fn accepts(self, definition: Card) -> bool {
         self.accepts_kinds(definition, definition.kind_mask())
     }
 
-    pub(super) fn accepts_kinds(self, definition: Card, kinds: u16) -> bool {
+    fn accepts_kinds(self, definition: Card, kinds: u16) -> bool {
         match self {
             Self::GraveyardArtifactCreatureFinality => kinds & (1 | 16) == (1 | 16),
             Self::GraveyardOrOutsidePermanent => kinds & PERMANENT_KINDS != 0,

@@ -4,6 +4,38 @@ use crate::thb::branch;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
+#[test]
+fn damage_assignment_preserves_wide_amounts_in_actions_and_requests() {
+    use rustmage::protocol::Request;
+
+    for amount in [i128::MIN, -1, 0, 1, i128::MAX] {
+        let action = Action::AssignDamage {
+            target: Target::Player(Player::P1),
+            amount,
+        };
+        let wire = serde_json::to_string(&action).unwrap();
+        assert_eq!(
+            serde_json::from_str::<rustmage::Action>(&wire).unwrap(),
+            action
+        );
+        let value = serde_json::to_value(&action).unwrap();
+        assert_eq!(value["kind"], "AssignDamage");
+        assert_eq!(value["amount"].as_number().unwrap().as_i128(), Some(amount));
+        assert_eq!(serde_json::from_value::<Action>(value).unwrap(), action);
+        let request =
+            format!(r#"{{"op":"act","actor":"P0","revision":0,"action":{wire},"viewer":"P0"}}"#);
+        let Request::Act {
+            action: received, ..
+        } = serde_json::from_str(&request).unwrap()
+        else {
+            panic!("expected a raw action");
+        };
+        assert_eq!(received, action);
+    }
+    let invalid = r#"{"kind":"AssignDamage","target":{"Player":"P1"},"amount":170141183460469231731687303715884105728}"#;
+    assert!(serde_json::from_str::<Action>(invalid).is_err());
+}
+
 const BATCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,

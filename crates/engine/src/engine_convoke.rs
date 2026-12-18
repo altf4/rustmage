@@ -2,43 +2,7 @@
 use super::*;
 use crate::cards::StaticAbilityFragment;
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum ConvokeContribution {
-    Generic,
-    White,
-    Blue,
-    Black,
-    Red,
-    Green,
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl ConvokeContribution {
-    fn color(self) -> Option<usize> {
-        match self {
-            Self::Generic => None,
-            Self::White => Some(0),
-            Self::Blue => Some(1),
-            Self::Black => Some(2),
-            Self::Red => Some(3),
-            Self::Green => Some(4),
-        }
-    }
-    pub(super) fn apply(self, colors: u8, cost: &mut ManaCost) -> bool {
-        if let Some(i) = self.color() {
-            if colors & (1 << i) == 0 || cost.colored[i] == 0 {
-                return false;
-            }
-            cost.colored[i] -= 1;
-        } else {
-            if cost.generic == 0 {
-                return false;
-            }
-            cost.generic -= 1;
-        }
-        true
-    }
-}
+pub use rustmage_actions::ConvokeContribution;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn contributions() -> [ConvokeContribution; 6] {
     [

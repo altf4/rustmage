@@ -30,12 +30,7 @@ pub(super) fn start_provider_trace() {
 pub(super) fn take_provider_trace() -> Vec<(ObjectRef, u16)> {
     TEST_PROVIDER_TRACE.with(|trace| trace.borrow_mut().take().unwrap())
 }
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Selection {
-    Pool(u16),
-    Basic(Card),
-}
+pub use rustmage_actions::Selection;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ChoiceKind {

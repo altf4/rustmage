@@ -185,32 +185,7 @@ impl CreatureDamageShieldScope {
         *self == Self::ControlledCreatures
     }
 }
-/// Damage prevention effects tracked separately from printed replacement slots.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum DamagePreventionKind {
-    ShieldCounter,
-    CombatBySource,
-    CombatToRecipient,
-    ProtectionEverything,
-    ProtectionInstantSorcery,
-    ProtectionOpponents,
-    ProtectionColor(crate::cards::ChoiceColor),
-    ProtectionSubtype,
-    SourceLinkedDamage,
-    ChosenSource(u64),
-    CombatSourceForTokens(u64),
-    UntilNextTurn,
-    ThisTurn,
-    ControlledCreaturesThisTurn(u64),
-    CreatureSourcesThisTurn(u64),
-    ProtectionColorless,
-    ProtectionMulticolored,
-    ProtectionPlaneswalkers,
-    ProtectionManaValueParity,
-    ProtectionManaValue,
-    ProtectionCardName(crate::CardName),
-}
+pub use rustmage_actions::DamagePreventionKind;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct DamagePreventionView {

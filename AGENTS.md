@@ -59,6 +59,11 @@ Catalogue entries or partial card implementations do not satisfy it.
   Its [crate root](crates/engine/card-types/src/lib.rs) owns the existing
   `crates/engine/src/cards.rs` source. Keep gameplay, state-dependent methods
   and the planner interface in `rustmage-core` so runtime edits leave sets fresh.
+- Keep the action vocabulary and its JSON decoder in `crates/engine/actions/`.
+  Keep action generation, validation and state-dependent helpers in core.
+  `rustmage-catalogue` compiles the generated tables in `src/generated/catalogue.rs`
+  independently of core. Regenerate the catalogue crate's dependencies and
+  assembly links with `python3 scripts/link_catalogue.py`.
 - Keep mana search and payment algorithms in `crates/engine/funding/`.
   The planner depends on core's borrowed queries. Only the top-level library
   links the implementation, so edits to the planner leave core and sets fresh.

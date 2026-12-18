@@ -36,17 +36,28 @@ class AssuranceRunnerTests(unittest.TestCase):
                  for p in metadata['packages']}
         sets = {name for name in graph if name.startswith('rustmage-cards-')}
         self.assertTrue(sets)
+        self.assertIn('rustmage-actions', graph['rustmage-core'])
         self.assertIn('rustmage-card-types', graph['rustmage-core'])
+        self.assertIn('rustmage-card-types', graph['rustmage-actions'])
+        self.assertIn('rustmage-catalogue', graph['rustmage'])
+        self.assertEqual(graph['rustmage-catalogue'], sets | {'rustmage-card-types'})
         for name in sets:
             self.assertIn('rustmage-card-types', graph[name], name)
-        seen = set()
-        pending = list(sets)
-        while pending:
-            name = pending.pop()
-            if name not in seen:
-                seen.add(name)
-                pending.extend(graph[name])
-        self.assertTrue(seen.isdisjoint({'rustmage', 'rustmage-core', 'rustmage-funding'}), seen)
+
+        def dependencies(name):
+            seen = set()
+            pending = list(graph[name])
+            while pending:
+                dependency = pending.pop()
+                if dependency not in seen:
+                    seen.add(dependency)
+                    pending.extend(graph[dependency])
+            return seen
+
+        runtime = {'rustmage', 'rustmage-core', 'rustmage-funding'}
+        self.assertTrue(dependencies('rustmage-catalogue').isdisjoint(runtime | {'rustmage-actions'}))
+        self.assertTrue(dependencies('rustmage-actions').isdisjoint(runtime | sets | {'rustmage-catalogue'}))
+        self.assertTrue(dependencies('rustmage-core').isdisjoint(sets | {'rustmage-catalogue'}))
 
     def test_only_the_assembly_depends_on_the_mana_planner(self):
         metadata = json.loads(subprocess.check_output(

@@ -27,8 +27,8 @@ being placed in the core engine, with cards merely picking from sets of common
 abilities. However, there are many mechanically unique effects that keep this
 from being universal. 
 
-The Cargo workspace builds card types, the engine, the mana planner, per-set
-definitions and integration tests separately. Applications use one `rustmage` dependency.
+The Cargo workspace compiles gameplay, actions, the mana planner, card types,
+set definitions and catalogue tables separately. Applications use one `rustmage` dependency.
 See the repository's [authoring and validation instructions](AGENTS.md).
 
 For a bug fix or feature, follow the [focused development workflow](AGENTS.md#everyday-bug-fixes-and-features).
@@ -47,7 +47,7 @@ mana payment regression with
 python3 scripts/resource_guard.py -- cargo test --profile focus --test thb_rules_scenarios devotion_mana::filters_cannot_use_one_land_for_two_missing_symbols -- --exact
 ```
 
-The profile disables optimization for the engine, card types and planner. Its initial build
+The profile disables optimization for the engine, actions, card types and planner. Its initial build
 uses a separate target subdirectory. Keep the same profile for both sides of a
 fix. Use the normal test profile for complete games and the release profile for
 speed measurements.
@@ -57,15 +57,20 @@ speed measurements.
 The runtime and each set depend independently on
 [`rustmage-card-types`](crates/engine/card-types/src/lib.rs). It owns the
 shared vocabulary in [cards.rs](crates/engine/src/cards.rs), including
-`Card`, `Instruction` and typed costs. The top-level library links the
-immutable catalogue and the planner separately.
+`Card`, `Instruction` and typed costs. [`rustmage-actions`](crates/engine/actions/src/lib.rs)
+owns the action enum, payload types and JSON decoder. The engine generates and
+validates legal actions. [`rustmage-catalogue`](crates/catalogue/src/lib.rs)
+compiles the generated tables from the set crates. The top-level library
+links the immutable catalogue and the planner separately.
 
 | Changed source | Expected rebuild with a warm target |
 | --- | --- |
-| Gameplay in `rustmage-core` | Core, planner and downstream targets. All sets stay fresh. |
+| Gameplay in `rustmage-core` | Core, planner and downstream targets. Actions, catalogue and all sets stay fresh. |
+| Action definitions or decoder | Actions, core, planner and downstream targets. Catalogue and all sets stay fresh. |
 | Mana planner only | Planner and downstream targets. Core and all sets stay fresh. |
-| One authored card | Its set and downstream targets, assuming the shared vocabulary is unchanged. |
-| Shared card types | Core, planner, all sets and downstream targets. |
+| One authored card | Its set, catalogue and downstream targets, assuming the shared vocabulary is unchanged. |
+| Generated catalogue tables only | Catalogue and downstream targets. Core and all sets stay fresh. |
+| Shared card types | Actions, core, planner, all sets, catalogue and downstream targets. |
 
 The [mana planner](crates/engine/funding/src/lib.rs) owns the search order,
 payment enumeration and numeric bounds. The engine owns projected state, move

@@ -1,12 +1,6 @@
 //! A single owned forage operation, shared by costs and resolving programs.
 use super::*;
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum ForageRoute {
-    ExileThree,
-    Food,
-    Black,
-}
+pub use rustmage_actions::ForageRoute;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct ForageSelection {
@@ -102,10 +96,15 @@ pub(super) fn food_cost() -> AdditionalCost {
         },
     }
 }
-impl ForageRoute {
-    pub(super) const MANA_COST_ROUTES: [Self; 2] = [Self::ExileThree, Self::Food];
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) trait ForageCost: Sized {
+    const MANA_COST_ROUTES: [Self; 2];
+    fn mana_cost(self) -> Option<(AdditionalCost, usize)>;
+}
+impl ForageCost for ForageRoute {
+    const MANA_COST_ROUTES: [Self; 2] = [Self::ExileThree, Self::Food];
 
-    pub(super) fn mana_cost(self) -> Option<(AdditionalCost, usize)> {
+    fn mana_cost(self) -> Option<(AdditionalCost, usize)> {
         match self {
             Self::ExileThree => Some((
                 AdditionalCost {

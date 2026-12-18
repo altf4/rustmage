@@ -13,13 +13,6 @@ impl EscapeCard for Card {
     }
 }
 
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl CastMethod {
-    pub(super) fn is_escape(self) -> bool {
-        matches!(self, Self::Escape | Self::GrantedEscape(_))
-    }
-}
-
 pub(super) fn exile_cost(amount: u16) -> AdditionalCost {
     AdditionalCost {
         kind: EffectChoiceKind::ExileGraveyardCards(u32::from(amount)),

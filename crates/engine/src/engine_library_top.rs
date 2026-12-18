@@ -2,19 +2,14 @@
 use super::*;
 use crate::cards::{CastFilter, LibrarySelectionFilter, StaticAbilityFragment};
 
-/// One exact static ability supplying an independent library-top cast.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct LibraryTopCastPermission {
-    pub source: ObjectRef,
-    pub definition: Card,
-    pub ability: u16,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub copy_origin: Option<u64>,
-}
+pub use rustmage_actions::LibraryTopCastPermission;
 
-impl LibraryTopCastPermission {
-    pub(super) fn counter_cost(self) -> Option<u16> {
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) trait LibraryTopCost: Sized {
+    fn counter_cost(self) -> Option<u16>;
+}
+impl LibraryTopCost for LibraryTopCastPermission {
+    fn counter_cost(self) -> Option<u16> {
         self.definition
             .static_ability_groups()
             .get(usize::from(self.ability))?
