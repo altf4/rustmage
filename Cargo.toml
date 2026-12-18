@@ -437,6 +437,10 @@ name = "stx_rules_scenarios"
 path = "tests/stx_rules_scenarios/main.rs"
 
 [[test]]
+name = "thb_rules_scenarios"
+path = "tests/thb_rules_scenarios/main.rs"
+
+[[test]]
 name = "tdm_card_scenarios"
 path = "tests/suite_tdm_card_scenarios.rs"
 
