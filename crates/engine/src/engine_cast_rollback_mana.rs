@@ -65,6 +65,11 @@ pub(super) enum ManaDamageStep {
     },
     ExcessControllers(u8),
     RemoveShield(ObjectRef),
+    RemoveCounters {
+        recipient: ObjectRef,
+        kind: CounterKind,
+        amount: u64,
+    },
     ConsumePrevention {
         id: u64,
         event: DamageEvent,
@@ -563,6 +568,18 @@ impl Game {
                     return false;
                 }
                 self.remove_shield(r.card);
+            }
+            ManaDamageStep::RemoveCounters {
+                recipient,
+                kind,
+                amount,
+            } => {
+                if !self.retained_damage_recipient_exists(*recipient)
+                    || self.counter_count(recipient.card, *kind) < *amount
+                {
+                    return false;
+                }
+                self.pay_counters(recipient.card, &Counters::of(*kind, *amount));
             }
             ManaDamageStep::ConsumePrevention { id, event } => {
                 if !self

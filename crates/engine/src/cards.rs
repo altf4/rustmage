@@ -10314,6 +10314,11 @@ pub enum ReplacementSpec {
         kind: CounterKind,
         ability: u16,
     },
+    /// As long as a counter remains, prevent the full simultaneous damage and
+    /// remove that many counters. This instance has no reflexive trigger.
+    PreventSelfDamageAndRemoveCounters(CounterKind),
+    /// Prevent combat damage from creatures and put one counter here per creature.
+    PreventSelfCreatureCombatDamageWithCounterPerSource(CounterKind),
     /// Prevent incoming damage and put that many +1/+1 counters on the recipient.
     PreventSelfDamageWithCounters,
     /// One +1/+1 counter per point actually prevented from noncombat damage.
