@@ -72,6 +72,18 @@ fn declared_x_unlocks_discount_and_protection_until_the_provider_leaves() {
         );
         let mut other = g.clone();
         assert_eq!(other.counter_stack_item(id, false), x < 3);
+        // "Spells you cast" follows the caster even if control changes.
+        let mut stolen = g.clone();
+        stolen.change_controller(g.object_ref(spell), P.other());
+        assert_eq!(stolen.counter_stack_item(id, false), x < 3);
+        let original = g.state.stack.last().unwrap().clone();
+        let copy = g.allocate_spell_copy(&original, P);
+        let copy_id = copy.id;
+        g.state.stack.push(copy);
+        assert!(
+            g.counter_stack_item(copy_id, false),
+            "a spell copy wasn't cast"
+        );
         g.move_object(provider, Zone::Exile);
         assert!(g.counter_stack_item(id, false));
     }
@@ -146,6 +158,15 @@ fn spell_kinds_and_colored_land_remain_live_while_size_is_fixed_at_resolution() 
     cast(&mut protected, creature, None);
     let id = protected.state.stack.last().unwrap().id;
     assert!(!protected.counter_stack_item(id, false));
+    // "Spells you control" protects copies but no longer protects stolen spells.
+    let mut changed = protected.clone();
+    let original = changed.state.stack.last().unwrap().clone();
+    let copy = changed.allocate_spell_copy(&original, P);
+    let copy_id = copy.id;
+    changed.state.stack.push(copy);
+    assert!(!changed.counter_stack_item(copy_id, false));
+    changed.change_controller(protected.object_ref(creature), P.other());
+    assert!(changed.counter_stack_item(id, false));
     protected.move_object(first, Zone::Graveyard);
     assert!(protected.counter_stack_item(id, false));
     let land = put(&mut game, P, "Forest", Zone::Battlefield);
