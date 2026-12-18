@@ -1595,22 +1595,16 @@ impl FundingState<'_> {
         let mana_lots::Purpose::Spell(spell) = self.purpose else {
             return None;
         };
-        if self.mismatched_bound_source() {
-            return None;
-        }
-        let convoke_possible = convoke::potential(self, spell.card, spell.cast_from_exile);
-        // Delve, improvise and tap substitutions can cover only generic mana.
-        // Count all lots, including restricted mana, and ignore color first.
-        let pool = self.mana.into_iter().fold(0u128, u128::saturating_add);
-        let colored = cost.colored.into_iter().map(u128::from).sum::<u128>();
-        if !convoke_possible
-            && (pool < colored
-                || pool < colored + u128::from(cost.generic)
-                    && self.activation_tap_payment.is_none()
-                    && !delve::potential(self)
-                    && !improvise::potential(self, spell.card))
-        {
+        // Copy expiry and face changes can introduce providers not present
+        // on the current face. Allow every substitution in that case.
+        let uncertain = self.mismatched_bound_source()
+            || self.temporary_copy_rows_state().is_some()
+            || self.entry_projection.is_some();
+        if self.escape_contribution_deficit(c.actor, spell, cost, reserve, uncertain) {
             return Some(false);
+        }
+        if uncertain {
+            return None;
         }
         // With only this graveyard payment left alongside Mana, exiling
         // cards does not change printed battlefield providers, their control,
@@ -1621,7 +1615,6 @@ impl FundingState<'_> {
             && spell.linked_mana_source.is_none()
             && self.controls().is_none()
             && self.game.state.temporary_controls.is_none()
-            && self.temporary_copy_rows_state().is_none()
             && !CharacteristicWorld::has_ability_removal(self)
             && self.roles().is_none_or(|roles| {
                 roles.source_linked_effects.is_empty()
@@ -1635,41 +1628,102 @@ impl FundingState<'_> {
         {
             return Some(self.mana_clause_with_reserve(c, reserve));
         }
-        // Even suppressed spending permissions must be included. Unrelated
-        // statics, exile links and mana abilities do not provide substitutions.
-        if !convoke_possible
-            && cost
-                .colored
+        None
+    }
+
+    fn escape_contribution_deficit(
+        &self,
+        actor: Player,
+        spell: mana_lots::Source,
+        cost: ManaCost,
+        reserve: Option<u16>,
+        uncertain: bool,
+    ) -> bool {
+        // Allow every applicable printed grant, including suppressed ones,
+        // and both controllers whenever control can change. No ability needs
+        // to be active now to contribute to this upper bound.
+        let changing_control =
+            uncertain || self.controls().is_some() || self.game.state.temporary_controls.is_some();
+        let potential = |object: &Object| {
+            object.zone == Zone::Battlefield && (changing_control || object.controller == actor)
+        };
+        let mut convoke = uncertain || spell.card.has_convoke();
+        let mut improvise = spell.card.has_improvise() || self.activation_tap_payment.is_some();
+        let mut delve = uncertain;
+        let mut flexible = uncertain
+            || spell.spend_any_mana
+            || spell.spend_any_color
+            || spell.foreign_stash
+            || spell.opposing_ice_exile
+            || spell.color_payment_source.is_some()
+            || spell.linked_mana_source.is_some();
+        for &id in self.static_sources() {
+            let source = self.object(id);
+            if !potential(source) {
+                continue;
+            }
+            convoke |=
+                convoke::provides_convoke(self.definition(id), spell.card, spell.cast_from_exile);
+            for fragment in source
+                .card
+                .static_ability_groups()
+                .iter()
+                .flat_map(|g| g.fragments)
+            {
+                match fragment {
+                    StaticAbilityFragment::SpellDelve(_) => delve = true,
+                    StaticAbilityFragment::SpellImprovise(_) => improvise = true,
+                    StaticAbilityFragment::SpendManaAsAnyColor
+                    | StaticAbilityFragment::SpendAnyManaForCreatures
+                    | StaticAbilityFragment::SpendAnyColorForSpellSubtype(_) => flexible = true,
+                    _ => {}
+                }
+            }
+        }
+        // Each untapped permanent can contribute at most one symbol.
+        // Ignore its type and colors. Other costs can untap it or discard
+        // new delve cards, so relax those two limits when they remain.
+        let taps = if convoke || improvise {
+            self.resources
+                .iter()
+                .filter(|r| {
+                    potential(&r.object) && (!r.object.tapped || reserve.is_none() || uncertain)
+                })
+                .count() as u128
+        } else {
+            0
+        };
+        let delvers = if !delve {
+            0
+        } else if let Some(reserve) = reserve {
+            let cards = self
+                .resources
+                .iter()
+                .filter(|r| {
+                    r.object.zone == Zone::Graveyard
+                        && r.object.owner == actor
+                        && r.object.is_card()
+                })
+                .count();
+            cards.saturating_sub(usize::from(reserve)) as u128
+        } else {
+            u128::from(cost.generic)
+        };
+        // Count even restricted lots. Only convoke can help a color deficit.
+        let pool = self.mana.into_iter().fold(0u128, u128::saturating_add);
+        let colored = cost.colored.into_iter().map(u128::from).sum::<u128>();
+        let deficit = if flexible {
+            colored.saturating_sub(pool)
+        } else {
+            cost.colored
                 .into_iter()
                 .zip(self.mana)
-                .any(|(need, have)| u128::from(need) > have)
-            && !spell.spend_any_mana
-            && !spell.spend_any_color
-            && !spell.foreign_stash
-            && !spell.opposing_ice_exile
-            && spell.color_payment_source.is_none()
-            && spell.linked_mana_source.is_none()
-            && !self.static_sources().iter().any(|&id| {
-                let object = self.object(id);
-                object.zone == Zone::Battlefield
-                    && object
-                        .card
-                        .static_ability_groups()
-                        .iter()
-                        .flat_map(|g| g.fragments)
-                        .any(|fragment| {
-                            matches!(
-                                fragment,
-                                StaticAbilityFragment::SpendManaAsAnyColor
-                                    | StaticAbilityFragment::SpendAnyManaForCreatures
-                                    | StaticAbilityFragment::SpendAnyColorForSpellSubtype(_)
-                            )
-                        })
-            })
-        {
-            return Some(false);
-        }
-        None
+                .map(|(need, have)| u128::from(need).saturating_sub(have))
+                .sum()
+        };
+        let colored_helpers = if convoke { taps } else { 0 };
+        pool.saturating_add(taps + delvers) < colored + u128::from(cost.generic)
+            || deficit > colored_helpers
     }
 
     /// When mana and the escape group are independent, every legal prefix
