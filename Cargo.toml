@@ -446,6 +446,10 @@ name = "thb_card_scenarios"
 path = "tests/thb_card_scenarios/main.rs"
 
 [[test]]
+name = "thb_complete_games"
+path = "tests/thb_complete_games.rs"
+
+[[test]]
 name = "tdm_card_scenarios"
 path = "tests/suite_tdm_card_scenarios.rs"
 
