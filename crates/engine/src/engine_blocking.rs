@@ -103,7 +103,12 @@ impl Game {
             let rules = self.state.combat_rules.as_ref();
             b.zone == Zone::Battlefield
                 && b.controller == self.state.active.other()
-                && !rules.is_some_and(|rules| rules.cannot_block_this_turn[b.controller.index()])
+                && !rules.is_some_and(|rules| {
+                    rules.cannot_block_this_turn[b.controller.index()]
+                        || rules
+                            .cannot_block_this_combat
+                            .contains(&self.object_ref(id))
+                })
                 && self.is_creature(id)
                 && self.current_kinds(id) & crate::cards::BATTLE_KIND == 0
                 && !b.tapped

@@ -4577,7 +4577,9 @@ impl Game {
                         self.queue_attack_trigger(&source, index);
                     }
                     TriggerCondition::PlayerAttacksWithAtLeast(minimum)
-                        if declared.len() >= usize::from(minimum)
+                        if (!ability.condition.requires_opponents_turn()
+                            || source.controller != actor)
+                            && declared.len() >= usize::from(minimum)
                             && self.queue_attack_trigger(&source, index) =>
                     {
                         let cohort: Vec<_> = declared
@@ -13562,6 +13564,9 @@ impl Game {
                 Instruction::ProhibitAttacksThisTurn(players) => {
                     self.prohibit_attacks_this_turn(&item, players);
                 }
+                Instruction::ProhibitBlocksThisCombat(subject) => {
+                    self.prohibit_subject_blocks_this_combat(&item, subject);
+                }
                 Instruction::ProhibitBlocksThisTurn(players) => {
                     self.prohibit_blocks_this_turn(&item, players);
                 }
@@ -13886,6 +13891,9 @@ impl Game {
                     filters,
                     exclude_source,
                 } => self.permanents_deal_damage(&item, filters, exclude_source, None, None, None),
+                Instruction::PermanentsDealPowerDamageToThemselves(filters) => {
+                    self.permanents_deal_power_damage_to_themselves(&item, filters);
+                }
                 Instruction::PermanentsDealPowerDamageToPlayers { filters, players } => {
                     self.permanents_deal_damage(&item, filters, false, None, None, Some(players))
                 }

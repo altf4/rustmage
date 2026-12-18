@@ -5233,6 +5233,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub must_attack_this_combat: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub cannot_block_this_combat: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub must_attack_next_combat: Vec<ObjectRef>,
     /// Resolving-controller counts, expiring at each controller's next turn.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -14957,6 +14959,7 @@ impl Game {
                 self.end_player_control_combat();
                 if let Some(rules) = &mut self.state.combat_rules {
                     rules.must_attack_this_combat.clear();
+                    rules.cannot_block_this_combat.clear();
                     rules.creature_requirements.retain(|row| {
                         row.duration == crate::cards::CombatRequirementDuration::ThisTurn
                     });
@@ -15020,6 +15023,7 @@ impl Game {
             rules.blocker_color_prohibitions.clear();
             rules.blocker_subtype_prohibitions.clear();
             rules.must_attack_this_combat.clear();
+            rules.cannot_block_this_combat.clear();
             rules.clear_phase_schedule();
             rules.attack_without_defender.clear();
             rules.player_attack_prohibitions = [0; 2];
@@ -16323,6 +16327,14 @@ impl Game {
             must_attack_this_combat: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
                 rules
                     .must_attack_this_combat
+                    .iter()
+                    .copied()
+                    .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)
+                    .collect()
+            }),
+            cannot_block_this_combat: s.combat_rules.as_ref().map_or_else(Vec::new, |rules| {
+                rules
+                    .cannot_block_this_combat
                     .iter()
                     .copied()
                     .filter(|r| self.on_battlefield(r.card) && self.object_ref(r.card) == *r)

@@ -170,6 +170,20 @@ impl Game {
         };
         self.apply_damage_batch(&events);
     }
+    pub(super) fn permanents_deal_power_damage_to_themselves(
+        &mut self,
+        item: &SpellView,
+        filters: &[BattlefieldFilter],
+    ) {
+        let events: Vec<_> = self
+            .battlefield_group(item, filters)
+            .into_iter()
+            .map(|id| power_damage_event(self.damage_source(id), Target::Card(id)))
+            .filter(|event| event.amount > 0)
+            .collect();
+        self.apply_damage_batch(&events);
+    }
+
     pub(super) fn permanents_deal_damage(
         &mut self,
         item: &SpellView,

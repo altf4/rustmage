@@ -7194,6 +7194,8 @@ pub enum Instruction {
         filters: &'static [BattlefieldFilter],
         exclude_source: bool,
     },
+    /// Each matching permanent deals damage equal to its power to itself simultaneously.
+    PermanentsDealPowerDamageToThemselves(&'static [BattlefieldFilter]),
     /// Each matching permanent deals its own power to the indicated players without targeting.
     PermanentsDealPowerDamageToPlayers {
         filters: &'static [BattlefieldFilter],
@@ -8889,6 +8891,8 @@ pub enum Instruction {
     ProhibitAttacksThisTurn(PlayerSet),
     /// Creatures controlled by these players can't block until cleanup.
     ProhibitBlocksThisTurn(PlayerSet),
+    /// Exact resolved subjects cannot be declared as blockers for the rest of this combat.
+    ProhibitBlocksThisCombat(Subject),
     /// Creatures without flying cannot block until cleanup.
     ProhibitNonflyingBlocksThisTurn,
     /// Create the replacement-aware group, then register one departure clause
