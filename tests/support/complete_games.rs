@@ -169,6 +169,10 @@ fn private_cast_price(view: &Observation, actor_view: &Observation) -> bool {
 fn has_private_choice(view: &Observation) -> bool {
     view.library_choice.is_some()
         || view
+            .library_piles
+            .as_ref()
+            .is_some_and(|piles| piles.face_down.is_some() || piles.concealed_piles.is_some())
+        || view
             .library_cast_look
             .as_ref()
             .is_some_and(|look| !look.public)
@@ -207,6 +211,28 @@ fn check_privacy(view: &Observation, actor_view: &Observation) {
         "nonactor saw a private choice during {}",
         view.decision
     );
+    if let Some(piles) = &actor_view.library_piles
+        && piles.revealed_piles.is_none()
+        && piles.concealed_pile_sizes.is_none()
+    {
+        if piles.choosing {
+            // The chooser knows only the face-up cards and the other pile's
+            // size. The player who made the partition still knows both piles.
+            assert!(piles.remaining.is_empty() && piles.face_down.is_none());
+            let split = view.library_piles.as_ref().expect("splitter lost access");
+            assert_eq!(
+                split.face_down.as_ref().map(Vec::len),
+                Some(piles.face_down_count)
+            );
+            assert_eq!(split.face_up, piles.face_up);
+        } else {
+            assert!(piles.face_down.is_some());
+            assert!(
+                view.library_piles.is_none(),
+                "incomplete partition was public"
+            );
+        }
+    }
     if let Some(choice) = &view.library_selection
         && !choice.public
     {
