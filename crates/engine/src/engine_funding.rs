@@ -5863,7 +5863,10 @@ impl<'g> FundingState<'g> {
         if !self.obligations(goal) {
             return false;
         }
-        if self.additional_cost_deficit() || self.fixed_origin_counter_deficit() {
+        if self.additional_cost_deficit()
+            || self.fixed_origin_counter_deficit()
+            || self.fixed_escape_card_deficit()
+        {
             return false;
         }
         if self.pure_tap_teamwork_deficit(goal) {
@@ -9067,10 +9070,12 @@ impl FundingState<'_> {
                     || quantity > self.counter_amounts(reference.card).get(kind)
             },
         );
-        (upper < u128::from(amount) || invalid_selection) && self.fixed_counter_cost_inventory()
+        (upper < u128::from(amount) || invalid_selection) && self.tap_only_mana_inventory()
     }
 
-    fn fixed_counter_cost_inventory(&self) -> bool {
+    /// A conservative proof that the payer's mana window can only tap
+    /// sources and produce mana. It cannot replenish counters or move cards.
+    fn tap_only_mana_inventory(&self) -> bool {
         let state = &self.game.state;
         if self.continuation.is_some()
             || self.entry_projection.is_some()
@@ -9109,6 +9114,7 @@ impl FundingState<'_> {
                                 matches!(
                                     fragment,
                                     StaticAbilityFragment::AttachmentSacrificeMana(_)
+                                        | StaticAbilityFragment::AttachmentManaActivation(_)
                                 )
                             })
                         }))
@@ -9227,7 +9233,7 @@ impl Game {
             return false;
         }
         let goal = self.funding_goal(announcement);
-        goal.requires_mana() && !FundingState::from_game(self, &goal).fixed_counter_cost_inventory()
+        goal.requires_mana() && !FundingState::from_game(self, &goal).tap_only_mana_inventory()
     }
 
     pub(super) fn counter_cost_fundable(

@@ -330,6 +330,36 @@ impl FundingState<'_> {
                 })
         })
     }
+    /// If only mana and escape are unpaid, pure tap abilities cannot add
+    /// another card to exile. Count every other card, including selections
+    /// still in the graveyard, before exploring subsets of lands to tap.
+    pub(super) fn fixed_escape_card_deficit(&self) -> bool {
+        let Some(c) = &self.cast_costs else {
+            return false;
+        };
+        let mut required = 0;
+        for row in c.clauses.iter().filter(|row| !row.paid) {
+            match row.clause {
+                CastCostClause::Escape(n) => required = required.max(n),
+                CastCostClause::Mana => (),
+                // A discard or sacrifice can provide the final card.
+                _ => return false,
+            }
+        }
+        if required == 0 || self.actor != c.actor || !self.payment_departures.is_empty() {
+            return false;
+        }
+        let other_cards = self.resources.iter().filter(|r| {
+            r.object.zone == Zone::Graveyard
+                && r.object.owner == c.actor
+                && r.object.is_card()
+                && (r.id != c.source.card || r.object.generation != c.source.generation)
+        });
+        other_cards.take(usize::from(required)).count() < usize::from(required)
+            && !self.mismatched_bound_source()
+            && self.tap_only_mana_inventory()
+    }
+
     /// Intrinsic land mana cannot repair a counter shortfall. Avoid enumerating
     /// equivalent land subsets while retaining the complete search for costs or
     /// mana abilities that can introduce counters, objects, or new abilities.
