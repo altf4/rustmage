@@ -218,6 +218,13 @@ impl Game {
         let kinds = self.spell_face_kinds_for(actor, object, definition);
         let graveyard_or_exile = matches!(self.spell_origin(card), Zone::Graveyard | Zone::Exile);
         let mut total = self.turn_spell_generic_cost_increase(actor);
+        if kinds & 1 == 0
+            && let Some(roles) = &self.state.roles
+        {
+            total = total.saturating_add(
+                roles.opposing_noncreature_tax_until_next_turn[actor.other().index()],
+            );
+        }
         if self.state.active != actor {
             total = total.saturating_add(u64::from(definition.off_turn_spell_surcharge()));
         }

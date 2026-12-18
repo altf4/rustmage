@@ -208,3 +208,127 @@ fn added_mana_window_permits_sacrificing_the_loyalty_counter_prohibition() {
     assert_eq!(g.object_view(b).zone, Zone::Graveyard);
     assert_eq!(g.counter_count(a, CounterKind::Loyalty), 5);
 }
+
+#[test]
+fn opposing_noncreature_tax_survives_cleanup_and_expires_at_the_resolving_players_turn() {
+    const TAX: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::IncreaseOpposingNoncreatureSpellCostUntilNextTurn(2)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::Divination, &TAX)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut g = scenario(p);
+    for _ in 0..2 {
+        let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
+        cast(&mut g, spell, None);
+        settle(&mut g);
+        assert_eq!(g.object_view(spell).zone, Zone::Graveyard);
+    }
+    let ours = spawn(&mut g, p, Card::Shock, Zone::Hand);
+    let theirs = spawn(&mut g, q, Card::Shock, Zone::Hand);
+    let creature = spawn(&mut g, q, Card::GrizzlyBears, Zone::Hand);
+    assert_eq!(g.spell_generic_tax(p, ours, Card::Shock), 0);
+    assert_eq!(g.spell_generic_tax(q, theirs, Card::Shock), 4);
+    assert_eq!(g.spell_generic_tax(q, creature, Card::GrizzlyBears), 0);
+    let end = |g: &mut Game| {
+        g.state.step = Step::End;
+        g.give_priority();
+        act(g, Action::Pass);
+        branch(g, Action::Pass);
+    };
+    end(&mut g);
+    assert_eq!(g.state.active, q);
+    assert_eq!(
+        g.observe(q).opposing_noncreature_tax_until_next_turn,
+        Some([4, 0])
+    );
+    g.state.players[q.index()].mana = [0, 0, 0, 1, 0, 3];
+    reject(&mut g, Action::AnnounceCast { card: theirs });
+    g.state.players[q.index()].mana[5] = 4;
+    let mut paid = g.clone();
+    cast(&mut paid, theirs, Some(Target::Player(p)));
+    assert_eq!(paid.state.players[q.index()].mana, [0; 6]);
+    end(&mut g);
+    assert_eq!(g.state.active, p);
+    assert_eq!(g.observe(q).opposing_noncreature_tax_until_next_turn, None);
+    assert_eq!(g.spell_generic_tax(q, theirs, Card::Shock), 0);
+}
+
+#[test]
+fn returned_permanents_allow_either_counter_after_successful_entry_only() {
+    const BRING_BACK: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
+                zone: TargetZone::Graveyard,
+                kinds: 1 | 64,
+                relation: 0,
+                other: false,
+                nonland: false,
+                tapped: false,
+                min_mana: 0,
+                max_mana: u32::MAX,
+            })),
+            &[
+                Instruction::CaptureEntryResult,
+                Instruction::ReturnToBattlefield,
+                Instruction::ChooseCounterKindForEntryResult(&[
+                    CounterKind::PlusOne,
+                    CounterKind::Loyalty,
+                ]),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::Divination, &BRING_BACK)]);
+    let p = Player::P1;
+    for card in [
+        Card::GrizzlyBears,
+        Card::from_name("Ajani, Caller of the Pride").unwrap(),
+    ] {
+        let mut g = scenario(p);
+        let target = spawn(&mut g, p, card, Zone::Graveyard);
+        let old = g.object_ref(target);
+        let spell = spawn(&mut g, p, Card::Divination, Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(target)));
+        let mut stale = g.clone();
+        stale.move_object(target, Zone::Hand);
+        stale.move_object(target, Zone::Graveyard);
+        settle(&mut stale);
+        assert_eq!(stale.object_view(target).zone, Zone::Graveyard);
+        act(&mut g, Action::Pass);
+        branch(&mut g, Action::Pass);
+        assert_eq!(g.object_view(target).zone, Zone::Battlefield);
+        let object = g.object_ref(target);
+        assert_ne!(object, old);
+        reject(
+            &mut g,
+            Action::ChooseEntrantCounterKind {
+                object: old,
+                counter: CounterKind::Loyalty,
+            },
+        );
+        reject(
+            &mut g,
+            Action::ChooseEntrantCounterKind {
+                object,
+                counter: CounterKind::Task,
+            },
+        );
+        for counter in [CounterKind::Loyalty, CounterKind::PlusOne] {
+            let mut child = g.clone();
+            branch(
+                &mut child,
+                Action::ChooseEntrantCounterKind { object, counter },
+            );
+            settle(&mut child);
+            assert_eq!(
+                child.counter_count(target, counter),
+                g.counter_count(target, counter) + 1
+            );
+        }
+    }
+}

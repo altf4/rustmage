@@ -4188,6 +4188,8 @@ pub enum Instruction {
     ChooseCounterKindForEachRememberedEntrant(&'static [CounterKind]),
     /// Resolve a single mandatory placement on one actual entrant from the captured batch.
     ChooseEntryResultCounter(CounterKind),
+    /// Choose one counter kind to put on the exact successful entrant.
+    ChooseCounterKindForEntryResult(&'static [CounterKind]),
     /// Choose one kind already on an exact surviving permanent target, then add one.
     ChooseTargetExistingCounterKindToPut,
     /// Choose separately for each kind already on the target whether to add or remove one.
@@ -6476,6 +6478,8 @@ pub enum Instruction {
     GrantNextNoncreatureArtifactAffinity,
     /// Add to these players' generic spell costs until cleanup.
     IncreaseSpellGenericCostThisTurn(PlayerSet, u32),
+    /// Affects opposing noncreature spell proposals until your next turn begins.
+    IncreaseOpposingNoncreatureSpellCostUntilNextTurn(u32),
     LoseGainedLife(PlayerSet),
     Connive {
         subject: Subject,

@@ -59,6 +59,8 @@ pub(super) struct RoleState {
     pub creature_flash_and_entry_counters: [u64; 2],
     /// Each controller's rule lasts until that controller's next turn begins.
     pub prohibit_opponent_nonhand_casts: [bool; 2],
+    /// Generic increases indexed by the controller whose turn ends them.
+    pub opposing_noncreature_tax_until_next_turn: [u64; 2],
     /// Indexed by the controller whose next turn ends the prohibitions.
     pub prohibited_opponent_cast_values: Option<Box<[Vec<u64>; 2]>>,
     /// Each named spell restriction expires with its resolving controller's next turn.

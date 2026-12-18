@@ -5252,6 +5252,8 @@ pub struct Observation {
     pub noncreature_casting_prohibited: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prohibit_opponent_nonhand_casts: Option<[bool; 2]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub opposing_noncreature_tax_until_next_turn: Option<[u64; 2]>,
     /// Values disallowed for opponents, indexed by the player whose next turn expires them.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prohibited_opponent_cast_values: Option<Box<[Vec<u64>; 2]>>,
@@ -14674,6 +14676,7 @@ impl Game {
         self.expire_spell_copies();
         if let Some(roles) = &mut self.state.roles {
             roles.prohibit_opponent_nonhand_casts[self.state.active.index()] = false;
+            roles.opposing_noncreature_tax_until_next_turn[self.state.active.index()] = 0;
             if let Some(values) = &mut roles.prohibited_opponent_cast_values {
                 values[self.state.active.index()].clear();
                 if values.iter().all(Vec::is_empty) {
@@ -15995,6 +15998,11 @@ impl Game {
                 .as_ref()
                 .and_then(|roles| roles.prohibited_opponent_cast_names.as_ref())
                 .map_or_else(Vec::new, |names| names.to_vec()),
+            opposing_noncreature_tax_until_next_turn: s
+                .roles
+                .as_ref()
+                .map(|roles| roles.opposing_noncreature_tax_until_next_turn)
+                .filter(|tax| *tax != [0; 2]),
             prohibit_opponent_nonhand_casts: s.roles.as_ref().and_then(|roles| {
                 roles
                     .prohibit_opponent_nonhand_casts

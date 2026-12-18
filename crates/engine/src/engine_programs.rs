@@ -14938,6 +14938,13 @@ impl Game {
                             ..search::SearchResult::default()
                         }));
                 }
+                Instruction::ChooseCounterKindForEntryResult(kinds) => {
+                    if let Some(entrant) = self.captured_entry_result() {
+                        self.state.resolving.as_mut().unwrap().remembered_objects =
+                            Some(vec![entrant].into());
+                        self.choose_counter_kinds_for_entrants(kinds);
+                    }
+                }
                 Instruction::ChooseEntryResultCounter(kind) => {
                     self.choose_entry_result_counter(kind);
                 }
@@ -17501,6 +17508,16 @@ impl Game {
                 Instruction::CreateEmblem(factory) => self.create_emblem(item.controller, factory),
                 Instruction::GrantRememberedExilesToEntryEmblem => {
                     self.grant_remembered_exiles_to_entry_emblem(&item)
+                }
+                Instruction::IncreaseOpposingNoncreatureSpellCostUntilNextTurn(amount) => {
+                    let tax = &mut self
+                        .state
+                        .roles
+                        .get_or_insert_default()
+                        .opposing_noncreature_tax_until_next_turn[item.controller.index()];
+                    *tax = tax
+                        .checked_add(u64::from(amount))
+                        .capacity("spell tax exhausted");
                 }
                 Instruction::IncreaseSpellGenericCostThisTurn(players, amount) => {
                     for player in self.program_players(players, &item) {
