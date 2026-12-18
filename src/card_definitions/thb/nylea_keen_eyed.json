@@ -4,7 +4,7 @@
   "oracle_id": "642bbdf6-9a8c-4158-83c8-d59feb49101b",
   "facts_sha256": "63eda7b78de5257aebdc0256c146a8fd7967736f26f72d0d64caf265862a045a",
   "physical_metadata_sha256": "0d7e98288fe1564e941da326799931c4a6c242d7cc2d31c2eaed39e91676c60e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NyleaKeenEyed.java",
   "java_sha256": "6447232eb6eacb54161ed3aff241326986a61b0df2b239369a61db03dbe0d41f",
@@ -126,7 +126,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_devotion.rs",
   "scryfall_reference": {
     "scryfall_id": "bdf894d4-1a06-4952-a481-22786ab87a73",
     "set": "thb",

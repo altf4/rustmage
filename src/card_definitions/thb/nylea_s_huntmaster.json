@@ -4,7 +4,7 @@
   "oracle_id": "5ce273f2-a865-4934-afd4-cf6d5c4f1a4f",
   "facts_sha256": "dd9cd177bacea4f960025cb5149f8369aba9535d02e140ad398320a47d8365bb",
   "physical_metadata_sha256": "ed466bca0ccaf1028147934577fc261bceb8efc64d2f95d226c67bb4f094f6c0",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NyleasHuntmaster.java",
   "java_sha256": "ec7e7c3d29f8b7e8f85990f58b60904f1b8dc16b3f49d74cfab7bc050f2c5538",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_devotion.rs",
   "scryfall_reference": {
     "scryfall_id": "2a4fe89a-0d2b-493f-883e-a1e0b0918340",
     "set": "thb",
