@@ -37,6 +37,27 @@ fn archon_chooses_a_grave_enchantment_before_deciding_whether_to_return_it() {
         reject(&mut g, target(id));
     }
     reject(&mut g, Action::FinishTargets);
+    for card in [aura, body] {
+        let mut blocked = g.clone();
+        aim(&mut blocked, Target::Card(card));
+        // Both targets remain legal. Only the optional return becomes impossible.
+        if card == aura {
+            for id in [bearer, own] {
+                blocked.move_object(id, Zone::Hand);
+            }
+        } else {
+            put(
+                &mut blocked,
+                p.other(),
+                "Kunoros, Hound of Athreos",
+                Zone::Battlefield,
+            );
+        }
+        passes(&mut blocked);
+        reject(&mut blocked, Action::ChooseOptional { accept: true });
+        assert_eq!(blocked.state.pending, Pending::Priority);
+        assert_eq!(blocked.object_view(card).zone, Zone::Graveyard);
+    }
     let mut creature = g.clone();
     aim(&mut creature, Target::Card(body));
     passes(&mut creature);

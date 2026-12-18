@@ -265,6 +265,18 @@ fn thaumaturge_keeps_constellation_through_a_second_copy_and_can_decline() {
         constellation(&mut g, p);
         reject(&mut g, target(source));
         aim(&mut g, Target::Card(model));
+        for blink in [false, true] {
+            let mut gone = g.clone();
+            gone.move_object(source, Zone::Exile);
+            if blink {
+                gone.move_object(source, Zone::Battlefield);
+                assert_ne!(gone.object_ref(source), exact);
+            }
+            passes(&mut gone);
+            reject(&mut gone, Action::ChooseOptional { accept: true });
+            assert_eq!(gone.state.pending, Pending::Priority);
+            assert_eq!(gone.object_view(source).name, "Protean Thaumaturge");
+        }
         passes(&mut g);
         let before = g.object_view(source).card;
         let mut no = g.clone();
