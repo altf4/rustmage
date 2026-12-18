@@ -585,3 +585,22 @@ fn the_graveyard_target_may_pay_escape_but_then_becomes_illegal() {
         assert_eq!(child.object_view(target).zone, Zone::Exile);
     }
 }
+
+#[test]
+fn granted_escape_never_combines_with_a_discounted_alternative() {
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &GRANT)]);
+    let p = Player::P0;
+    let (mut g, spell, fuel) = granted_game(p, "Blasphemous Edict");
+    // Thirteen creatures make the one-black alternative available to ordinary casts.
+    for _ in 0..12 {
+        put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    }
+    let escape = route(&g, spell, Some(3));
+    g.state.players[p.index()].mana = [0, 0, 1, 0, 0, 0];
+    reject(&mut g, escape.clone());
+    g.state.players[p.index()].mana = [0, 0, 2, 0, 0, 3];
+    branch(&mut g, escape);
+    granted_payment(&mut g, fuel);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+    assert_eq!(g.state.stack.last().unwrap().mana_value(), 5);
+}
