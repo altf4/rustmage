@@ -4,4 +4,10 @@ mod support;
 #[path = "../support/iko.rs"]
 mod thb;
 
+mod auras_events;
+mod choices_casts;
+mod choices_events;
 mod choices_piles;
+mod devotion_layers;
+mod devotion_spells;
+mod escape_barriers;
