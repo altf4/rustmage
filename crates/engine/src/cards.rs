@@ -4314,14 +4314,16 @@ pub enum Instruction {
     ReturnLinkedExileToGraveyardRememberCount,
     /// Return the linked cards and record actual hand arrivals for the following instruction.
     ReturnLinkedExileToHandRememberCount,
-    /// Return every exact still-exiled permanent card under its owner's control.
     /// Return the exact other cards exiled as this activation's cost, tapped to their owners.
     ReturnPaidExiledPermanentsTapped,
     /// Create one delayed trigger watching the first departure among all remembered entrants.
     DelayRememberedEntrantsLeaving {
         ability: u16,
     },
+    /// Return every exact still-exiled permanent card under its owner's control.
     ReturnLinkedExileToBattlefield,
+    /// Return the same cohort under the resolving ability's controller.
+    ReturnLinkedExileUnderControl,
     /// Skip the following instructions unless all exact cards still exiled
     /// with this source share at least one current card type. An empty set passes.
     IfLinkedExileSharesCardType {
@@ -8259,6 +8261,10 @@ pub enum Instruction {
     /// surcharge only for spells cast using this permission.
     ExileTargetsPlayForOwnersWithOpponentSurcharge(std::num::NonZeroU32),
     ExileUntilSourceLeaves,
+    /// Exile the creature identified by this event without targeting it.
+    ExileEventPermanentUntilSourceLeaves,
+    /// Exile the object in target group zero until the object in group one leaves.
+    ExileTargetUntilSecondTargetLeaves,
     /// Link qualifying creature cards from your graveyard to this exact source.
     ExileGraveyardCreaturesUntilSourceLeaves {
         maximum_mana_value: u64,

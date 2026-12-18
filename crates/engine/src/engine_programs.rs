@@ -6196,6 +6196,7 @@ impl Game {
             if !matches!(
                 instruction,
                 Instruction::Fight { .. }
+                    | Instruction::ExileTargetUntilSecondTargetLeaves
                     | Instruction::IfTargetEnteredThisTurn { .. }
                     | Instruction::IfTargetCardKinds { .. }
                     | Instruction::FightForExcess { .. }
@@ -6484,6 +6485,7 @@ impl Game {
                     &item,
                     Zone::Hand,
                     instruction == Instruction::ReturnLinkedExileToHandRememberCount,
+                    None,
                 ),
                 Instruction::ReturnPaidExiledPermanentsTapped => {
                     self.return_paid_exiled_permanents(&item)
@@ -6497,9 +6499,13 @@ impl Game {
                         &item,
                         Zone::Graveyard,
                         instruction == Instruction::ReturnLinkedExileToGraveyardRememberCount,
+                        None,
                     ),
-                Instruction::ReturnLinkedExileToBattlefield => {
-                    self.return_linked_exile(&item, Zone::Battlefield, false);
+                Instruction::ReturnLinkedExileToBattlefield
+                | Instruction::ReturnLinkedExileUnderControl => {
+                    let controller = (instruction == Instruction::ReturnLinkedExileUnderControl)
+                        .then_some(item.controller);
+                    self.return_linked_exile(&item, Zone::Battlefield, false, controller);
                 }
                 Instruction::IfLinkedExileSharesCardType { skip } => {
                     if !self.linked_exiles_share_card_type(&item) {
@@ -9075,7 +9081,7 @@ impl Game {
                 }
                 Instruction::BottomDepartedSourceAndReturnLinkedExile => {
                     if self.put_departed_source_on_library_bottom(&item) {
-                        self.return_linked_exile(&item, Zone::Hand, false);
+                        self.return_linked_exile(&item, Zone::Hand, false, None);
                     }
                 }
                 Instruction::ReturnEventCardToBattlefieldTapped
@@ -16831,6 +16837,26 @@ impl Game {
                 Instruction::ExileDepartedSourceReflexive { ability } => {
                     if self.exile_departed_source(&item, false) {
                         self.queue_reflexive(&item, ability, None);
+                    }
+                }
+                Instruction::ExileTargetUntilSecondTargetLeaves => {
+                    let target = |group| {
+                        item.targets
+                            .iter()
+                            .find(|bound| bound.group == group && self.same_target_object(**bound))
+                            .and_then(|bound| bound.object)
+                    };
+                    if let (Some(exiled), Some(anchor)) = (target(0), target(1)) {
+                        self.exile_objects_until_source_leaves(anchor, &[exiled]);
+                    }
+                }
+                Instruction::ExileEventPermanentUntilSourceLeaves => {
+                    if let (Some(source), Some(id)) = (item.source, self.entering_subject(&item)) {
+                        self.exile_objects_until_source_leaves_origin(
+                            source.object,
+                            &[self.object_ref(id)],
+                            item.source_ability_origin,
+                        );
                     }
                 }
                 Instruction::ExileUntilSourceLeaves

@@ -85,6 +85,33 @@ impl Game {
         card: CardId,
         definition: Card,
     ) -> bool {
+        let proposed_name = || {
+            self.copy_recipe(self.object_ref(card))
+                .and_then(|recipe| recipe.overrides?.name)
+                .unwrap_or_else(|| definition.name())
+        };
+        if self.state.linked_choices.as_ref().is_some_and(|state| {
+            state.links.iter().any(|link| {
+                let source = link.source;
+                self.state.objects[source.card as usize].controller != actor
+                    && link.acquired_link_cohort.is_none()
+                    && self.object_ref(source.card) == source
+                    && self.is_exact_face_up_exile_card(link.exiled)
+                    && crate::card_names::same_name(
+                        proposed_name(),
+                        self.object_name(link.exiled.card),
+                    )
+                    && self.copy_ability_origin(source) == link.ability_origin
+                    && self.active_rule_fragment(source.card, |fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::OpponentCannotCastLinkedNames
+                        )
+                    })
+            })
+        }) {
+            return true;
+        }
         if let Some(names) = self
             .state
             .roles
@@ -92,10 +119,7 @@ impl Game {
             .and_then(|roles| roles.prohibited_opponent_cast_names.as_ref())
             && !definition.name().is_empty()
         {
-            let proposed = self
-                .copy_recipe(self.object_ref(card))
-                .and_then(|recipe| recipe.overrides?.name)
-                .unwrap_or_else(|| definition.name());
+            let proposed = proposed_name();
             if names
                 .iter()
                 .any(|(controller, name)| *controller != actor && name.matches(proposed))

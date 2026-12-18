@@ -567,6 +567,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTaxAtManaValue { .. }
                             | crate::cards::StaticAbilityFragment::OpponentSpellTaxDuringOwnTurn(_)
                             | crate::cards::StaticAbilityFragment::NoncreatureSpellTax(_)
+                            | crate::cards::StaticAbilityFragment::OpponentCannotCastLinkedNames
                             | crate::cards::StaticAbilityFragment::OpponentNamedSpellTax(_)
                             | crate::cards::StaticAbilityFragment::EnchantedPlayerNamedSpellTax(_)
                             | crate::cards::StaticAbilityFragment::OptionalLifeForColoredPermanent(_)

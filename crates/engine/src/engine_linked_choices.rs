@@ -1053,6 +1053,7 @@ impl Game {
         item: &SpellView,
         destination: Zone,
         remember_count: bool,
+        controller: Option<Player>,
     ) {
         // A new copy effect acquires a new pair of linked abilities. The queued
         // packet retains its own acquisition identity after source departure.
@@ -1068,7 +1069,7 @@ impl Game {
                     return None;
                 }
                 let mut movement = self.entry_move(object.card, destination, false);
-                movement.controller = card.owner;
+                movement.controller = controller.unwrap_or(card.owner);
                 Some(movement)
             })
             .collect();
