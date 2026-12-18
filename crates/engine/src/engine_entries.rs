@@ -342,9 +342,19 @@ impl EntryMove {
             (kind == ReturnKind::SkeletonWithoutAbilities).then_some(source)
         })
     }
+    fn returns_as_blank_aura(&self) -> bool {
+        matches!(
+            self.returned_aura,
+            Some((_, returned_auras::Spec::ControlledCreature { .. }))
+        )
+    }
     pub(super) fn intrinsic_entry_card(&self) -> Option<Card> {
-        (!self.loses_printed_land_abilities && self.as_entry_skeleton_source().is_none())
-            .then_some(self.before.card)
+        // CR 614.12 sees this ability loss before choosing any of the physical
+        // card's as-entry replacements. A land Aura retains those abilities.
+        (!self.loses_printed_land_abilities
+            && self.as_entry_skeleton_source().is_none()
+            && !self.returns_as_blank_aura())
+        .then_some(self.before.card)
     }
 
     pub(super) fn intrinsic_entry_phyrexian_life(&self) -> u16 {
@@ -525,6 +535,7 @@ impl EntryMove {
             || self.ghost_vacuum_after.is_some()
             || self.animation.is_some()
             || self.as_entry_skeleton_source().is_some()
+            || self.returns_as_blank_aura()
             || self.as_entry_treasure_source().is_some()
             || self.before.copy_recipe.is_some()
             || characteristic_layers::fast_entry_kinds(
@@ -1491,11 +1502,7 @@ impl Game {
             self.ghost_entry_preview(entry)
                 .is_none_or(|view| view.printed_abilities_available())
         });
-        preview.counters = self.pre_entry_counters_with_payment(
-            &preview.before,
-            Zone::Battlefield,
-            Some(&preview),
-        );
+        self.initialize_entry_counters(&mut preview);
         entry_choices::reapply_early_value_counters(self, &mut preview);
         entry_tap::ObservableEntryEffect::apply_completed_reveal(&mut preview);
         self.ghost_entry_preview(&preview)
@@ -3073,7 +3080,7 @@ impl Game {
         if let Some(event) = batch.tap_events.get(batch.tap_next) {
             let movement = &batch.moves[event.index];
             if movement.choice.is_none()
-                && movement.before.card.entry_choice() == Some(EntryChoiceKind::BasicLandType)
+                && movement.intrinsic_entry_choice() == Some(EntryChoiceKind::BasicLandType)
             {
                 return Some(event.index);
             }

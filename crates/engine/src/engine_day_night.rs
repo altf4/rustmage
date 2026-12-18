@@ -144,7 +144,7 @@ impl entries::EntryMove {
             || movement.destination != Zone::Battlefield
             || movement.skipped
             || movement.face_down.is_some()
-            || movement.before.card.bound_face() != Some(DayNight::Day)
+            || movement.intrinsic_entry_card().and_then(Card::bound_face) != Some(DayNight::Day)
         {
             return;
         }
