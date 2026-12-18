@@ -3928,6 +3928,83 @@ impl<'g> FundingState<'g> {
                 })
             });
     }
+    // Each pending activation has to leave the original spell payable.
+    // Charge every locked output, but allow an unresolved color choice
+    // to supply any missing symbol.
+    pub(super) fn pending_filter_deficit(&self, proposed: Option<(&FundingGoal, Mana)>) -> bool {
+        let Some(chain) = self.continuation.as_deref() else {
+            return false;
+        };
+        let Some((first, parents)) = chain.outer.split_first() else {
+            return false;
+        };
+        let spell = &first.announcement;
+        if spell.item.kind != StackKind::Spell
+            || spell.item.controller != self.actor
+            || spell.cast_costs.is_some()
+            || spell.additional_cost().is_some()
+            || spell.convoke.is_some()
+            || spell.tap_payment().is_some()
+            || self.cast_costs.is_some()
+            || self.has_contributions()
+        {
+            return false;
+        }
+        let filter = |goal: &FundingGoal| {
+            let (source, slot, _, definition, None, ActivationCostRoute::Printed) =
+                goal.source.as_ref()?
+            else {
+                return None;
+            };
+            let object = self.object(source.card);
+            (goal.actor == self.actor
+                && goal.requires_mana()
+                && goal.reserve.is_none()
+                && self.reference(source.card) == *source
+                && object.zone == Zone::Battlefield
+                && object.controller == self.actor
+                && !object.tapped
+                && object.card == *definition
+                && self.unit_filter(source.card, *slot))
+            .then_some((*source, *slot))
+        };
+        let mut committed = Vec::new();
+        for a in std::iter::once(chain.head).chain(parents.iter().map(|p| &p.announcement)) {
+            let Some(output) = a.production else {
+                return false;
+            };
+            if !matches!(a.item.kind, StackKind::ActivatedAbility { .. })
+                || a.item.self_granted_activation.is_some()
+                || a.item.attachment_trigger.is_some()
+                || a.tap_payment().is_some()
+            {
+                return false;
+            }
+            let Some((source, slot)) = filter(&self.game.funding_goal(a)) else {
+                return false;
+            };
+            if output != [0; 6] {
+                committed.push((source, slot, output));
+            }
+        }
+        if let Some((goal, output)) = proposed {
+            let Some((source, slot)) = filter(goal) else {
+                return false;
+            };
+            if output != [0; 6] {
+                committed.push((source, slot, output));
+            }
+        }
+        // Retain the projected taps and mana pool, including mana already
+        // spent on inner abilities. Only the payment context changes.
+        let mut outer = self.clone();
+        outer.continuation = None;
+        outer.set_purpose(self.game.purpose_for_item(&spell.item));
+        outer.set_payment_context(spell);
+        let goal = self.game.funding_goal(spell);
+        !outer.mana_inventory_can_change(&goal) && outer.fixed_taps_cannot_pay(&goal, &committed)
+    }
+
     pub(super) fn complete_funding_continuation(&self, goal: &FundingGoal) -> bool {
         self.complete_funding_continuation_for(goal, None)
     }

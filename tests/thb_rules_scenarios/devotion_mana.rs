@@ -579,9 +579,25 @@ fn filters_cannot_supply_two_missing_colors_with_one_spare_mana() {
     }
 }
 
+fn assert_filter_stops_before_payment(g: &Game, action: &Action) {
+    use rustmage_core::engine::funding::FundingState;
+    let goal = g.funding_goal(g.state.announcing.as_ref().unwrap());
+    let world = FundingState::from_game(g, &goal);
+    let step = world
+        .action_moves(&goal)
+        .into_iter()
+        .find(|step| world.action(step) == *action)
+        .unwrap();
+    let mut explored = 0;
+    world.visit_applied_for(&step, Some(&goal), &mut |_| {
+        explored += 1;
+        true
+    });
+    assert_eq!(explored, 0, "unfundable color choice for {action:?}");
+}
+
 #[test]
 fn filter_output_can_be_fixed_or_deferred_when_one_conversion_is_left() {
-    use rustmage_core::engine::funding::FundingState;
     for p in [Player::P0, Player::P1] {
         let mut g = scenario(p);
         g.state.players[p.index()].mana = [0; 6];
@@ -599,21 +615,9 @@ fn filter_output_can_be_fixed_or_deferred_when_one_conversion_is_left() {
         };
         let wrong = filter([0, 1, 0, 0, 0, 0]);
         let before = g.snapshot();
-        let goal = g.funding_goal(g.state.announcing.as_ref().unwrap());
-        let world = FundingState::from_game(&g, &goal);
-        let step = world
-            .action_moves(&goal)
-            .into_iter()
-            .find(|step| world.action(step) == wrong)
-            .unwrap();
-        // Locking blue leaves one more conversion necessary. The second
-        // Shores cannot also consume one of the three remaining mana.
-        let mut explored = 0;
-        world.visit_applied_for(&step, Some(&goal), &mut |_| {
-            explored += 1;
-            true
-        });
-        assert_eq!(explored, 0, "failed before enumerating a child payment");
+        // The second Shores cannot convert the last three mana and
+        // still leave three for Nyx Herald.
+        assert_filter_stops_before_payment(&g, &wrong);
         assert_eq!(g.snapshot(), before);
         let legal = g.legal_actions();
         assert!(!legal.contains(&wrong));
@@ -740,7 +744,6 @@ fn filters_with_just_enough_taps_keep_only_green_or_an_open_color_choice() {
 
 #[test]
 fn filters_cannot_use_one_land_for_two_missing_symbols() {
-    use rustmage_core::engine::funding::FundingState;
     for (p, spare) in [(Player::P0, false), (Player::P1, true)] {
         let mut g = scenario(p);
         g.state.players[p.index()].mana = [0; 6];
@@ -763,19 +766,7 @@ fn filters_cannot_use_one_land_for_two_missing_symbols() {
         if !spare {
             // There is enough total mana for four conversions. The three
             // Shores must all make green, even with a Swamp left over.
-            let goal = g.funding_goal(g.state.announcing.as_ref().unwrap());
-            let world = FundingState::from_game(&g, &goal);
-            let step = world
-                .action_moves(&goal)
-                .into_iter()
-                .find(|step| world.action(step) == filter(shores[0], blue))
-                .unwrap();
-            let mut explored = 0;
-            world.visit_applied_for(&step, Some(&goal), &mut |_| {
-                explored += 1;
-                true
-            });
-            assert_eq!(explored, 0, "a fourth conversion needs a fourth source");
+            assert_filter_stops_before_payment(&g, &filter(shores[0], blue));
         }
         let legal = g.legal_actions();
         for shore in shores {
@@ -783,6 +774,75 @@ fn filters_cannot_use_one_land_for_two_missing_symbols() {
             assert!(legal.contains(&filter(shore, [0; 6])));
             assert_eq!(legal.contains(&filter(shore, blue)), spare);
             assert_eq!(legal.contains(&tap(shore, [0, 0, 0, 0, 0, 1])), spare);
+        }
+        if spare {
+            // Once one source is committed to blue, the other three
+            // must make green, even before the first activation resolves.
+            act(&mut g, filter(shores[0], blue));
+            let wrong = filter(shores[1], blue);
+            assert_filter_stops_before_payment(&g, &wrong);
+            let legal = g.legal_actions();
+            assert!(!legal.contains(&wrong));
+            assert!(legal.contains(&filter(shores[1], GREEN)));
+            assert!(legal.contains(&filter(shores[1], [0; 6])));
+            reject(&mut g, wrong);
+        }
+    }
+}
+
+#[test]
+fn filters_keep_the_spell_in_view_during_another_activation() {
+    let white = [1, 0, 0, 0, 0, 0];
+    let blue = [0, 1, 0, 0, 0, 0];
+    for (p, output) in [(Player::P0, white), (Player::P1, [0; 6])] {
+        let mut g = scenario(p);
+        g.state.players[p.index()].mana = [0; 6];
+        let [first, second] = [(); 2].map(|_| put(&mut g, p, "Unknown Shores", Zone::Battlefield));
+        let [a, b, c] = [(); 3].map(|_| put(&mut g, p, "Swamp", Zone::Battlefield));
+        let card = put(&mut g, p, "Nyxborn Courser", Zone::Hand);
+        let filter = |card, production| Action::AnnounceMana {
+            card,
+            ability: 1,
+            counter_payment: Counters::default(),
+            production,
+        };
+        for extra in [false, true] {
+            let mut child = g.clone();
+            let plains = extra.then(|| put(&mut child, p, "Plains", Zone::Battlefield));
+            act(&mut child, Action::AnnounceCast { card });
+            branch(&mut child, filter(first, output));
+            // Blue can pay for the first filter. Without a Plains, the
+            // Courser still needs white from both of these lands.
+            let nested = filter(second, blue);
+            if !extra {
+                assert_filter_stops_before_payment(&child, &nested);
+                reject(&mut child, nested.clone());
+            }
+            let legal = child.legal_actions();
+            assert_eq!(legal.contains(&nested), extra);
+            assert!(legal.contains(&filter(second, white)));
+            assert!(legal.contains(&filter(second, [0; 6])));
+            branch(&mut child, filter(second, if extra { blue } else { white }));
+            act(&mut child, Action::TapMana { card: a });
+            pay(&mut child);
+            if extra {
+                act(&mut child, Action::PayCosts { payment: blue });
+            } else {
+                act(&mut child, Action::TapMana { card: b });
+                pay(&mut child);
+            }
+            if output == [0; 6] {
+                reject(&mut child, Action::ChooseMana { production: blue });
+                branch(&mut child, Action::ChooseMana { production: white });
+            }
+            if let Some(card) = plains {
+                act(&mut child, Action::TapMana { card });
+            }
+            act(&mut child, Action::TapMana { card: c });
+            pay(&mut child);
+            settle(&mut child);
+            assert!(child.on_battlefield(card));
+            assert_eq!(child.state.players[p.index()].mana, [0; 6]);
         }
     }
 }
