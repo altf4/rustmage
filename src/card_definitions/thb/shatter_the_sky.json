@@ -4,7 +4,7 @@
   "oracle_id": "2ffc7509-c7ce-44c4-a8cf-90ed161b5d10",
   "facts_sha256": "a97d71a308b6d40c966d7a91c538c73b94b5e2aab9c70aba906e1da15b8750ac",
   "physical_metadata_sha256": "ec1f70732b6f41658cf8de22038ac54f93c734bd396e0d27939ad272b80fcfcc",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShatterTheSky.java",
   "java_sha256": "5ba42077b286083a74d39a3e62a1ee24ffeee50ef70ea74075e04f2ec0159d55",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_heroes.rs",
   "scryfall_reference": {
     "scryfall_id": "b706977b-db8e-4810-882d-ed3745404489",
     "set": "thb",

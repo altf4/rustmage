@@ -4,7 +4,7 @@
   "oracle_id": "f3a2d80c-de6f-4b0e-aeb1-78639d55a6e6",
   "facts_sha256": "8b032ca35a1d489983e3f205c95c47b4ea355a3ef146625bcd4e81efe4a76b33",
   "physical_metadata_sha256": "545fa7c59035ee63064c7dc9f2b33ac2ea48377f7cb49c7425791e7dac271172",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeroOfThePride.java",
   "java_sha256": "fe0c50348f02e077cdb9121974ec568d0812f50432ce610f04f0be5af6e00bf7",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_heroes.rs",
   "scryfall_reference": {
     "scryfall_id": "81b56863-a52a-4559-a662-f6d9145d5804",
     "set": "thb",

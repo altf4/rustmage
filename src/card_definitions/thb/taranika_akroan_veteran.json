@@ -4,7 +4,7 @@
   "oracle_id": "1e3c1920-7bf5-44f9-b1ff-b17d6420e69b",
   "facts_sha256": "446ba32199e0f610a851e079702b71ed69fc2d06347c23c6168d825389c29f00",
   "physical_metadata_sha256": "8373b9d8763f0babb6b781e724b2e275f58e421a2368b069ae78a55e447d10d5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TaranikaAkroanVeteran.java",
   "java_sha256": "e3118ed28f0e78bd2c9b1e544caad0654da20e3c2eefb70fbd9c523d7e0d172c",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_heroes.rs",
   "scryfall_reference": {
     "scryfall_id": "a8edd707-5ba3-4978-9a0b-efd0cda367c1",
     "set": "thb",

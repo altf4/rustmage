@@ -4,7 +4,7 @@
   "oracle_id": "8f446660-f72a-454f-bc96-3b6dd8633228",
   "facts_sha256": "083f0dc7ab79d4229dfa0ad977795b8a47965033e1c88f2059661318431cfb57",
   "physical_metadata_sha256": "95afa427a82825431197545da66317235f77824117ad54ac06a122f45f596799",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GloryBearers.java",
   "java_sha256": "9a3dad04999b01cc4354d0b8b8e62ae6e9bffb35a6ea94b556290de6f5729dc8",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_heroes.rs",
   "scryfall_reference": {
     "scryfall_id": "8a70e1be-f04a-43c1-8fca-205a24e3db38",
     "set": "thb",

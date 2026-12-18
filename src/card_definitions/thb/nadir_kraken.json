@@ -4,7 +4,7 @@
   "oracle_id": "5a73d439-bd78-42e1-90ae-eedd30536881",
   "facts_sha256": "242d6900e7736a079cdb99d0c1efe7d69d53f338a3c81109eaee5dbc8954ce05",
   "physical_metadata_sha256": "22fee3059c8d8f489d03b72797a733ae2e02d707960ca3bf15009a3a83fd232b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NadirKraken.java",
   "java_sha256": "03d1b7c8c0ac0fa523c70a3b912f4ef1801322b199bea962d3f94d969d786e55",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_heroes.rs",
   "scryfall_reference": {
     "scryfall_id": "7817e039-e509-4b6f-b5a3-deb3769bbdc8",
     "set": "thb",

@@ -4,7 +4,7 @@
   "oracle_id": "711893a5-2f4c-4957-90f5-2b1d6492b175",
   "facts_sha256": "52a6ebc26faed407620919407f5e5f8d739133be6f90f2f54de525528686c105",
   "physical_metadata_sha256": "87748a16ecb50b34b27ee66996884a6fe90460dbef8cc6bfe7f7ba79dff1047e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeroOfTheWinds.java",
   "java_sha256": "c709564726a9e3ed03a86ad8d9e6eefa5379def6a4ca30986a14c006dad712b3",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_heroes.rs",
   "scryfall_reference": {
     "scryfall_id": "7da95097-dbe7-416a-8571-6ab6d88a531a",
     "set": "thb",

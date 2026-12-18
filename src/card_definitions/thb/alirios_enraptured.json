@@ -4,7 +4,7 @@
   "oracle_id": "7dbf9e96-e61f-43db-8767-63a351cf4ef8",
   "facts_sha256": "9be8f587dc3196dc987504b0abade30fca8df980462c5816554304ecf93c225e",
   "physical_metadata_sha256": "cc781e8a6fc46ba8464de421b5149460cf2b629fbafd224b85202c8c87761f7a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AliriosEnraptured.java",
   "java_sha256": "82b5cb98ab47c86c0a815c7b7b8d10e7768715fbc1a87b86b9189ad9a26a9b75",
@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_heroes.rs",
   "scryfall_reference": {
     "scryfall_id": "26f9ebbe-3791-4d19-88d2-d5de95faff48",
     "set": "thb",
