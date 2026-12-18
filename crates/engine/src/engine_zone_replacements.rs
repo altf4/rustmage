@@ -619,9 +619,61 @@ impl Game {
         let Request::LifeGain(request) = &choice.request else {
             return None;
         };
-        self.shares_information(viewer, request.player)
-            .then(|| request.clone())
+        self.shares_information(viewer, request.player).then(|| {
+            let mut visible = request.clone();
+            visible.effects = request
+                .effects
+                .iter()
+                .copied()
+                .enumerate()
+                .filter_map(|(index, effect)| {
+                    self.life_gain_order_fundable(&choice.base, request, index)
+                        .then_some(effect)
+                })
+                .collect();
+            visible
+        })
     }
+
+    // The producer has already added its mana. Test the possible settled gains
+    // before selecting a replacement that would strand the payer's next step.
+    fn life_gain_order_fundable(
+        &self,
+        base: &Base,
+        request: &LifeGainReplacementChoice,
+        index: usize,
+    ) -> bool {
+        if request.player != base.actor || self.foreign_cast_choice_pending() {
+            return true;
+        }
+        let resume = base
+            .state
+            .announcing
+            .as_ref()
+            .and_then(|a| a.mana_output.as_ref()?.resume.as_deref())
+            .unwrap_or(&base.state.pending);
+        let goal = self.guided_mana_goal(resume);
+        if self.state.announcing.is_none()
+            && self.state.mana_announcement_stack.is_none()
+            && goal.is_none()
+        {
+            return true;
+        }
+        request.amounts_after(index).into_iter().any(|amount| {
+            let mut branch = self.clone();
+            branch.commit_life_gain(request.player, amount);
+            if branch.state.announcing.is_none() {
+                branch.restore_mana_announcement();
+            }
+            if branch.state.announcing.is_some() {
+                return branch.current_cast_costs_fundable();
+            }
+            goal.as_ref().is_none_or(|goal| {
+                branch.can_fund_for(goal.clone(), branch.guided_payment_mana_purpose(resume))
+            })
+        })
+    }
+
     pub(super) fn life_loss_choice_view(&self, viewer: Player) -> Option<LifeLossChoice> {
         if !matches!(self.state.pending, Pending::LifeLossReplacement { .. }) {
             return None;
@@ -688,12 +740,15 @@ impl Game {
                     ability: effect.ability,
                 })
             }),
-            Request::LifeGain(request) => request.effects.iter().any(|effect| {
-                emit(Action::ChooseReplacement {
-                    source: effect.source,
-                    ability: effect.ability,
+            Request::LifeGain(request) => {
+                request.effects.iter().enumerate().any(|(index, effect)| {
+                    self.life_gain_order_fundable(&choice.base, request, index)
+                        && emit(Action::ChooseReplacement {
+                            source: effect.source,
+                            ability: effect.ability,
+                        })
                 })
-            }),
+            }
         }
     }
     /// Explore ordered replacement choices for a cold funding projection.

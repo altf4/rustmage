@@ -410,6 +410,9 @@ fn only_replacement_orders_which_fund_a_locked_payment_are_available() {
         branch(&mut g, tap(first, GREEN));
         assert!(g.observe(P.other()).life_gain_replacement_choice.is_none());
         reject(&mut g, bad);
+        let eligible = g.observe(P).life_gain_replacement_choice.unwrap().effects;
+        assert_eq!(eligible.len(), 1);
+        assert_eq!(eligible[0].source, g.object_ref(add));
         branch(&mut g, good);
         assert_eq!(g.state.players[P.index()].life, 24);
         branch(&mut g, tap(second, GREEN));

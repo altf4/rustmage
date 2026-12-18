@@ -9570,6 +9570,14 @@ impl FundingState<'_> {
 impl Game {
     pub(super) fn guided_mana_goal(&self, pending: &Pending) -> Option<FundingGoal> {
         let (actor, required, generic) = match pending {
+            Pending::ResolutionMana { player } => {
+                let request = self.state.resolving.as_ref()?.mana_payment.as_ref()?;
+                if request.payer != *player || !request.stack_payment.as_ref()?.confirmed {
+                    return None;
+                }
+                let cost = request.remaining_mana();
+                (request.payer, cost.colored, cost.generic)
+            }
             Pending::CompanionPayment { player } => return Some(companions::goal(*player)),
             Pending::PlotPayment { .. } => return Some(self.plot_payment()?.goal()),
             Pending::RoomUnlockPayment { .. } => {
