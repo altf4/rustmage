@@ -4,7 +4,7 @@
   "oracle_id": "43f135b5-d33e-4873-bc5a-8c939582d624",
   "facts_sha256": "d0a798964b3ef51bedff21ba922a333400f8a53c980237e5aea462c620753238",
   "physical_metadata_sha256": "04c074f454c1492c0fdaaf0057b211c880adfbfc722eb67e7687141af314c664",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GalliaOfTheEndlessDance.java",
   "java_sha256": "b3736eb8591922cdeeea526b8c64817988c503ec144f7613d066387b64e87aee",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_costs.rs",
   "scryfall_reference": {
     "scryfall_id": "0744f08e-a588-4efe-ad56-5e9ed91dda40",
     "set": "thb",

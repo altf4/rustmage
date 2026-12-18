@@ -4,7 +4,7 @@
   "oracle_id": "0a8c1002-e237-42d8-b152-aefecab283d0",
   "facts_sha256": "d822e5169d1faedc9309fa38a836769130df9cd0d473f649d6d447bb329b24e8",
   "physical_metadata_sha256": "b71b399b7c48d6d4482dc957b3c54d52a9910a6c0216e5fbd92d5038ddd01d9f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SlaughterPriestOfMogis.java",
   "java_sha256": "405be8c8268ed28f683eda9cb3f0c602c3bb79f32e5c7e9d4702b2cef892d3ba",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_costs.rs",
   "scryfall_reference": {
     "scryfall_id": "a2b441c0-261e-4094-b694-5e11ea3c14ab",
     "set": "thb",

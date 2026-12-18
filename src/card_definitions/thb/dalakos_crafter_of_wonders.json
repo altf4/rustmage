@@ -4,7 +4,7 @@
   "oracle_id": "211814a5-195d-41c6-b96c-4c26b2cbb33c",
   "facts_sha256": "bca2e2c946135922494a0eb79f37708421924d64b9be0248959e390b06f2cb38",
   "physical_metadata_sha256": "47032c4b70cc75ba5bbda45e27d27aeae444a6bba12f850148ed8326836cb227",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DalakosCrafterOfWonders.java",
   "java_sha256": "b90e177826654c98bf3ff89bbb7839efd686c44cae9743ee57ed129539dcfc0e",
@@ -126,7 +126,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_costs.rs",
   "scryfall_reference": {
     "scryfall_id": "57ea0ba2-3ccf-4313-ad1d-161272c48851",
     "set": "thb",
