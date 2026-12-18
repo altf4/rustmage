@@ -4,7 +4,7 @@
   "oracle_id": "32c84176-cf11-4010-b1cc-ed570a8c3e54",
   "facts_sha256": "cde386a992e3bd810388167b48123c9f9ecb6599098f7e9f353377b1c8319770",
   "physical_metadata_sha256": "25e35abf9c721a49488a422300786dfc9c73e1165cb8035ea50c78ae99012f65",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PharikasLibation.java",
   "java_sha256": "0f9230ca484781e9314ec3ee74553cca404d92194c9509dfa91dd506e230991f",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_black_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "0307bb5c-0a46-4f6b-b6d5-58cf31987bb5",
     "set": "thb",

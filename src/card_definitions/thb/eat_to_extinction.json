@@ -4,7 +4,7 @@
   "oracle_id": "bf5f348e-d748-48e2-b483-740109e71176",
   "facts_sha256": "949ebe7af32e5db3baeeb82d0c5bac788a838ed73ac1ca6e9dc1563d22d7117c",
   "physical_metadata_sha256": "69ca1c0701e1610e7aee514ad8c655db0753abc3faa4759eb11480f5e06b1722",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EatToExtinction.java",
   "java_sha256": "296544c99b36f08abd1376d2469cd37d2f2623ea35cc067d5f3d343bbc9479fd",
@@ -41,7 +41,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_black_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "a0fae55a-6edd-42ea-b909-ccc39a64a0ed",
     "set": "thb",

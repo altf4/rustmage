@@ -4,7 +4,7 @@
   "oracle_id": "1267dfda-eb1a-4963-9fe3-fa619d924d7a",
   "facts_sha256": "9053490557693a2ad39904ecc8a427095172d5e85985dc68252b6af7dd628a9f",
   "physical_metadata_sha256": "57200b194bdb8118c9686597f0b98094a5d9ed2052f10a5483cec693a3b26370",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AgonizingRemorse.java",
   "java_sha256": "e73ebe744c1c800717efbd001f800cd14b315bd1146b05eddbb01c40d3f12a2f",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_black_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "09270c65-546e-4737-a6b7-402cbb87917a",
     "set": "thb",
