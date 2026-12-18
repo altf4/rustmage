@@ -11,7 +11,7 @@ use complete_games::*;
 const SET: &str = include_str!("../data/sets/thb.json");
 const DECKS: &str = include_str!("../data/decks/thb-set-only.json");
 
-const ESCAPE: &str = "A spell escaped at its printed price";
+const ESCAPE: &str = "A spell used its own escape ability";
 const GRANT: &str = "Underworld Breach granted an escape cast";
 const FUEL: &str = "Escape exiled a group of other cards from the graveyard";
 const BIGGER: &str = "An escaped creature entered with counters";
