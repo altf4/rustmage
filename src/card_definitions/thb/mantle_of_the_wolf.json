@@ -4,7 +4,7 @@
   "oracle_id": "cd69b2c7-2be7-4915-9d17-4fd400ace6b8",
   "facts_sha256": "f7dee02bac589336799628f65e91f4bc748a7e285441554a40b2b9abb806678c",
   "physical_metadata_sha256": "a70e8ed71878546bd1d5bced16741d9a644d3cbff403c41f69698fb85469029c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MantleOfTheWolf.java",
   "java_sha256": "4f04e33968c43275a9b94f87c38a571d5be1d55edf291ea328d0794603617fad",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "83a786fa-4b86-40f7-ac58-1a05fb38fcdb",
     "set": "thb",

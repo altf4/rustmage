@@ -4,7 +4,7 @@
   "oracle_id": "4a58954a-1d20-48b8-847c-3615de67e122",
   "facts_sha256": "6e0fadba9e5b04377d15e8d367a5e563f061ecb6cfe158412f6566da7d9bc889",
   "physical_metadata_sha256": "4dd1ebeb521a32b252d6433c86486f78f09292e5e86209458d6d11bd0c1e2529",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WarbriarBlessing.java",
   "java_sha256": "00ab8202408ad7681e2230ed2a6e5f5b81006822d60afabe1866ef5686a7bc1f",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "11d64cab-2ed1-46d9-8034-0c2ba3f2e1ed",
     "set": "thb",
