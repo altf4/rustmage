@@ -7440,6 +7440,11 @@ impl Game {
                     }
                 }
                 Instruction::SacrificeDelayedTokens => self.sacrifice_delayed_tokens(&item),
+                Instruction::SacrificeAttachedAtNextEndStep => {
+                    if let Some(object) = item.attachment_reference(&self.state.objects) {
+                        self.register_delayed_sacrifice(&item, vec![object]);
+                    }
+                }
                 Instruction::SacrificeTargetsAtNextEndStep => {
                     let mut recipients = Vec::new();
                     for object in item.targets.iter().filter_map(|bound| bound.object) {
@@ -18907,7 +18912,13 @@ impl Game {
                     }
                 }
                 Instruction::GrantKeywords { subject, keywords } => {
-                    let ids = self.keyword_subjects(&item, subject);
+                    // A departed attachment's last recipient can temporarily
+                    // cease to be a creature without changing incarnation.
+                    let ids = if subject == Subject::Attached && item.attachment_trigger.is_none() {
+                        self.attached_permanent(&item).into_iter().collect()
+                    } else {
+                        self.keyword_subjects(&item, subject)
+                    };
                     self.grant_keyword_effects(
                         &ids,
                         item.source

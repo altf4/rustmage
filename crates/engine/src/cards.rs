@@ -5514,6 +5514,8 @@ pub enum Instruction {
     SacrificeDelayedTokens,
     /// At the next end step sacrifice the same targets the resolving player still controls.
     SacrificeTargetsAtNextEndStep,
+    /// Follow the current or last attachment, including an Equipment sacrificed as a cost.
+    SacrificeAttachedAtNextEndStep,
     /// Create a source-independent delayed ability for this exact source.
     SacrificeSourceAtEndCombat,
     SacrificeSource,
