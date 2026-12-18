@@ -138,10 +138,12 @@ fn repeated_choices_form_one_trigger_and_do_not_cross_a_zone_change() {
     let mut blink = g.clone();
     blink.move_object(saga, Zone::Exile);
     blink.move_object(saga, Zone::Battlefield);
-    // Skip the choice on the new object.
-    blink.add_counter(saga, CounterKind::Lore, 2);
-    assert!(blink.queue_trigger(&blink.object_view(saga), 2));
+    // Resolve the fresh chapter I before simulating a skipped chapter II.
     blink.prepare_triggers();
+    settle(&mut blink);
+    let lore = blink.counter_count(saga, CounterKind::Lore);
+    blink.add_counter(saga, CounterKind::Lore, 2 - lore);
+    next_chapter(&mut blink);
     settle(&mut blink);
     shock(&mut blink, p);
     assert_eq!(blink.state.players[p.index()].cards_drawn_this_turn, 0);
