@@ -4,7 +4,7 @@
   "oracle_id": "14691783-1246-45ed-a439-c86d7b5eef62",
   "facts_sha256": "8b43e50d787703f4fcf0d9486c0a97851d084a83dece249b7c91d23de5662e41",
   "physical_metadata_sha256": "112fcdf11863fbc1bcf812caf7173fc6346cb856f6f1c6325bd0bf752c59d932",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BronzeSword.java",
   "java_sha256": "2ccc8688da2dd43263b17197b4ed2ebd106d2057c4b4f8eb69bf27dae71dd57f",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_equipment.rs",
   "scryfall_reference": {
     "scryfall_id": "0b33162d-8d8f-4312-b31e-04ce86e3b914",
     "set": "thb",

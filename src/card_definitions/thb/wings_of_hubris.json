@@ -4,7 +4,7 @@
   "oracle_id": "8b56efee-bdc8-4516-9c0d-b28ca1b0a918",
   "facts_sha256": "dd3b51a9d933ad562393ada2226d95ef59dccbc51483e0f55e1258e9f76c4e84",
   "physical_metadata_sha256": "5dc6953291b3fc25c77f0081cb21d029647656e4eb73cee0d6d2acb9993af665",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WingsOfHubris.java",
   "java_sha256": "71a6bbad2176d4b8a51f34b290c2de3864b41ef3275269a57dbc99933d0ca520",
@@ -151,7 +151,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_equipment.rs",
   "scryfall_reference": {
     "scryfall_id": "e3ef8f96-3e3c-4b1b-8180-3b38c7deaaff",
     "set": "thb",
