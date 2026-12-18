@@ -1297,9 +1297,8 @@ impl Game {
         self.state.resolving.as_mut().unwrap().milled =
             if exiled_creature { prior } else { Vec::new() };
     }
-    /// A non-target hand choice and an ordinary bound target share the same exact
-    /// movement/link transaction. Only an actual arrival in exile creates a link.
-    #[cfg(feature = "test-support")]
+    /// The duration anchor can be a second target, distinct from the
+    /// source of the resolving ability. Use its own current copy origin.
     pub(super) fn exile_objects_until_source_leaves(
         &mut self,
         source: ObjectRef,
