@@ -4,7 +4,7 @@
   "oracle_id": "b8ee0dfc-f588-43b6-ab96-f3a3c58a8a3d",
   "facts_sha256": "849eee5c1a2ce3648c532b36a82b3afb0b135f48cd77e041f1246df8e587cb64",
   "physical_metadata_sha256": "b220bfdf01a886ef5a9135fed1617c846e70c6123c2fa7c714a681d34295fdaf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NightmareShepherd.java",
   "java_sha256": "e4e98cd7f28f1557a71826fbfec9480463d4507a7053c1e6b931e37eecc69094",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_sacrifice.rs",
   "scryfall_reference": {
     "scryfall_id": "4a46eec7-bb79-441c-959f-eea599e5c341",
     "set": "thb",

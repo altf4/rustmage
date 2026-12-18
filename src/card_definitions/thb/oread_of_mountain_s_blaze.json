@@ -4,7 +4,7 @@
   "oracle_id": "ebbcbaa4-9dc2-4098-b6a2-393375d86f16",
   "facts_sha256": "92cc3ca09c10695d76c316b8d2de0c56dba5106a99488bba550eaff8d272b7eb",
   "physical_metadata_sha256": "317f4a47e6efcb56ad9aee35aea74ed66c1a59ed07e379466d1e60ba74e21e85",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OreadOfMountainsBlaze.java",
   "java_sha256": "6d016627920844b61248fe60964edd1e3bde0910233f92271718d9b4f007bca1",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_sacrifice.rs",
   "scryfall_reference": {
     "scryfall_id": "0f9bb73a-5b4e-4c9b-b0a6-8e531dc27394",
     "set": "thb",

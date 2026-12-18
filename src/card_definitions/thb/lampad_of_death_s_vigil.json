@@ -4,7 +4,7 @@
   "oracle_id": "e0f23e7e-2858-4f5e-9dd5-8a0ba934a048",
   "facts_sha256": "a00a276abad19bea5282d3d84887236c4cfe5b99af93a54d55f37c7df07cf31c",
   "physical_metadata_sha256": "e76cdf0e80c48e77ea41b0d1bea079f6042043950af968388257969ce3ecf79a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LampadOfDeathsVigil.java",
   "java_sha256": "6c56ae4260e5643f1b094b4d24ba4b7033f87713a3c25741e0cf2cde9886c568",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_sacrifice.rs",
   "scryfall_reference": {
     "scryfall_id": "e8c9ada9-ea25-4a96-a4be-e4cf8f7a014f",
     "set": "thb",

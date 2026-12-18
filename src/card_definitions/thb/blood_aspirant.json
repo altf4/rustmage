@@ -4,7 +4,7 @@
   "oracle_id": "6db51087-6995-4ed4-978a-3d17d60019af",
   "facts_sha256": "2c00ea9d24a986b2aa3a22ed92c94d0e7daf5209ed5a9a7562ec3485f89404f8",
   "physical_metadata_sha256": "a8c535df07e1345c5f736c237b622abd0c3442a1ad610f0f7c714254d643c261",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodAspirant.java",
   "java_sha256": "5535df5f18d950173afcd5137a8fb03f8ccd8cceeac17c7ddafbdf3907e5cfb5",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_sacrifice.rs",
   "scryfall_reference": {
     "scryfall_id": "8d4f3fa3-ba1f-48dc-a56b-738936f1bf86",
     "set": "thb",

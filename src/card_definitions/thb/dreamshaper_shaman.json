@@ -4,7 +4,7 @@
   "oracle_id": "d06ef178-f02a-45a4-8193-140dee52c99d",
   "facts_sha256": "cf74f8593a08eba77f50a6f6eff3076b6c846052a3935a97dbaf60c549e9994c",
   "physical_metadata_sha256": "76db902ade5e747a28c046b58da8d46f10f0197ff5f6128a5130a7b05eee3072",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DreamshaperShaman.java",
   "java_sha256": "7a33809432b8680b208caacdb23ef28ce86446ebdc7fcc0fe95150591ebb80bf",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_sacrifice.rs",
   "scryfall_reference": {
     "scryfall_id": "f6b04ec8-68c9-468c-b137-707db994af68",
     "set": "thb",
