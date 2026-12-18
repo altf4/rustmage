@@ -2334,7 +2334,14 @@ fn hexing_squelcher_grant_and_ability_removal_follow_layer_six_timestamps() {
             Some(Target::Card(recipient)),
         );
         assert_eq!(hexing_finish(&mut g, true), 0);
-        assert!(!g.controlled_spells_uncounterable(p, Card::from_name("Shock").unwrap()));
+        // Witness Protection also turns off the separate spell protection.
+        let life = g.state.players[p.other().index()].life;
+        let spell = hexing_open(&mut g, p, "Shock", Some(Target::Player(p.other())));
+        checked(&mut g, Action::Pass);
+        hexing_open(&mut g, p.other(), "Negate", Some(Target::Spell(spell)));
+        assert_eq!(hexing_finish(&mut g, true), 0);
+        assert_eq!(g.state.objects[spell as usize].zone, Zone::Graveyard);
+        assert_eq!(g.state.players[p.other().index()].life, life);
     }
 }
 #[test]
