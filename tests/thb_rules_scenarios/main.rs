@@ -30,3 +30,4 @@ mod escape_choices;
 mod escape_combat;
 mod escape_deaths;
 mod escape_deployment;
+mod escape_land_targets;
