@@ -6972,6 +6972,8 @@ pub enum Instruction {
     /// Untap the exact current enchanted/equipped permanent, using source LKI after departure.
     UntapAttached,
     PutGrantorCounter(CounterKind),
+    /// Remove one counter from the exact granting permanent, then destroy it if none remain.
+    RemoveGrantorCounterThenDestroyIfEmpty(CounterKind),
     PutCombatDealerCounters,
     RemoveSourceCounterIfAny {
         kind: CounterKind,
@@ -10480,11 +10482,12 @@ pub enum CounterKind {
     Incarnation,
     Foreshadow,
     Bounty,
+    Task,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 91] = [
+    pub const ALL: [Self; 92] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -10576,6 +10579,7 @@ impl CounterKind {
         Self::Incarnation,
         Self::Foreshadow,
         Self::Bounty,
+        Self::Task,
     ];
     pub(crate) const fn history_bit(self) -> u128 {
         1u128 << (self as u32)
@@ -10670,6 +10674,7 @@ impl CounterKind {
                 | Self::Incarnation
                 | Self::Foreshadow
                 | Self::Bounty
+                | Self::Task
         )
     }
 }

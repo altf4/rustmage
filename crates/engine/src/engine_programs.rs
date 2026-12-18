@@ -16063,6 +16063,20 @@ impl Game {
                         );
                     }
                 }
+                Instruction::RemoveGrantorCounterThenDestroyIfEmpty(kind) => {
+                    if let Some(grant) = &item.attachment_trigger
+                        && self.on_battlefield(grant.grantor.card)
+                        && self.object_ref(grant.grantor.card) == grant.grantor
+                    {
+                        let id = grant.grantor.card;
+                        if self.counter_count(id, kind) != 0 {
+                            self.pay_counters(id, &Counters::of(kind, 1));
+                        }
+                        if self.counter_count(id, kind) == 0 {
+                            self.destroy_objects_outcome([grant.grantor]);
+                        }
+                    }
+                }
                 Instruction::PutGrantorCounter(kind) => {
                     if let Some(grant) = &item.attachment_trigger
                         && self.on_battlefield(grant.grantor.card)
