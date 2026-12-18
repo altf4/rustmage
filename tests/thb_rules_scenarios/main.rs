@@ -6,10 +6,14 @@ mod thb;
 
 mod auras_events;
 mod auras_layers;
+mod auras_timing;
 mod choices_casts;
 mod choices_departures;
 mod choices_events;
+mod choices_links;
 mod choices_piles;
 mod devotion_layers;
+mod devotion_mana;
 mod devotion_spells;
 mod escape_barriers;
+mod escape_casts;
