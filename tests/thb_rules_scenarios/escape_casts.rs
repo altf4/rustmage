@@ -20,6 +20,20 @@ const PRINTED: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const DOUBLE_RED: CardRules = CardRules {
+    extras: &CardExtras {
+        escape_cost: Some((
+            ManaCost {
+                generic: 0,
+                colored: [0, 0, 0, 2, 0, 0],
+            },
+            8,
+        )),
+        ..CardExtras::EMPTY
+    },
+    ..PRINTED
+};
+
 const GRANT: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: &[StaticAbilityGroup {
@@ -608,21 +622,8 @@ fn granted_escape_never_combines_with_a_discounted_alternative() {
 #[test]
 fn escape_cost_search_bounds_inert_groups_before_and_during_payment() {
     use rustmage_core::engine::funding::cast_cost_planning::TEST_GRAVEYARD_GROUP_PROJECTIONS as GROUPS;
-    const LARGE: CardRules = CardRules {
-        extras: &CardExtras {
-            escape_cost: Some((
-                ManaCost {
-                    generic: 0,
-                    colored: [0, 0, 0, 2, 0, 0],
-                },
-                8,
-            )),
-            ..CardExtras::EMPTY
-        },
-        ..PRINTED
-    };
     let _scope =
-        fixture_rules::activate(&[(Card::GrizzlyBears, &LARGE), (Card::HillGiant, &GRANT)]);
+        fixture_rules::activate(&[(Card::GrizzlyBears, &DOUBLE_RED), (Card::HillGiant, &GRANT)]);
     let p = Player::P0;
     let mut g = scenario(p);
     let spell = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
@@ -762,5 +763,26 @@ fn escape_planning_distinguishes_live_helpers_and_restricted_mana() {
         } else {
             assert!(g.legal_actions().contains(&escape));
         }
+    }
+}
+
+#[test]
+fn escape_spending_permissions_require_a_controlled_provider() {
+    use rustmage_core::engine::funding::cast_cost_planning::TEST_GRAVEYARD_GROUP_PROJECTIONS as GROUPS;
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &DOUBLE_RED)]);
+    let p = Player::P1;
+    for controller in [p.other(), p] {
+        let mut g = scenario(p);
+        let spell = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+        for _ in 0..10 {
+            put(&mut g, p, "Forest", Zone::Graveyard);
+        }
+        let orrery = put(&mut g, controller, "Chromatic Orrery", Zone::Battlefield);
+        g.state.objects[orrery as usize].tapped = true;
+        g.state.players[p.index()].mana = [0, 0, 0, 0, 2, 0];
+        let escape = route(&g, spell, None);
+        GROUPS.set(0);
+        assert_eq!(g.legal_actions().contains(&escape), controller == p);
+        assert_eq!(GROUPS.get(), 0);
     }
 }
