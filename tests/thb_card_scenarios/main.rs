@@ -4,4 +4,5 @@ mod support;
 #[path = "../support/thb.rs"]
 mod thb;
 
+mod c_combat;
 mod d_factories;
