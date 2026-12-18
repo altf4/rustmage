@@ -4,7 +4,7 @@
   "oracle_id": "7d6f6ee4-77c2-4986-91c7-7dee962fc1a7",
   "facts_sha256": "b373613f90e976bf2347700c9efae40220f5f26f3c463fb15c886aee3350be7d",
   "physical_metadata_sha256": "1792a11a5e956f52d90ae4fd7af65e8770d74b9926cf6208a6781af2beb5088e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MossViper.java",
   "java_sha256": "aa600b26558f5e1903b5fc4c87a91da673ed46de7dd2f016b9ddf7eefc847c92",
@@ -41,7 +41,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_combat.rs",
   "scryfall_reference": {
     "scryfall_id": "a4d35ec4-0e0d-4611-8ad9-39d2c8a2ad6e",
     "set": "thb",
