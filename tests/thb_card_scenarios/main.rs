@@ -1,3 +1,5 @@
+#[path = "../support/otj_e_l.rs"]
+mod flows;
 #[path = "../support/mod.rs"]
 mod support;
 #[allow(dead_code)]
@@ -7,6 +9,8 @@ mod thb;
 mod a_constellation;
 mod a_creatures;
 mod b_breach;
+mod b_escape_creatures;
 mod c_combat;
 mod c_entries;
+mod c_mana;
 mod d_factories;
