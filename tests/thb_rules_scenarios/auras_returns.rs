@@ -476,7 +476,7 @@ fn returning_as_a_blank_aura_suppresses_the_physical_cards_entry_copy() {
     act(&mut g, Action::Pass);
     act(&mut g, Action::Pass);
     let attach = Action::ChooseAuraAttachment { object };
-    assert_eq!(g.legal_actions(), vec![attach.clone()]);
+    assert_eq!(g.legal_actions(), vec![Action::Concede, attach.clone()]);
     branch(&mut g, attach);
     settle(&mut g);
     let aura = g.object_view(mimic);
@@ -487,4 +487,32 @@ fn returning_as_a_blank_aura_suppresses_the_physical_cards_entry_copy() {
     assert!(g.legal_actions().iter().any(|action| {
         matches!(action, Action::AnnounceSelfGrantedAbility { source, .. } if *source == aura.reference)
     }));
+}
+
+#[test]
+fn returning_as_a_blank_aura_skips_printed_entry_choices_tapping_and_counters() {
+    const MODIFIED: CardRules = CardRules {
+        entry: EntryTapped::Always,
+        extras: &CardExtras {
+            entry_choice: Some(EntryChoiceKind::CreatureType),
+            fixed_entry_counters: &[(CounterKind::Charge, 2)],
+            self_granted_activation_templates: &[1],
+            ..CardExtras::EMPTY
+        },
+        ..RETURN_AS_AURA
+    };
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &MODIFIED)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let host = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+    let body = spawn(&mut g, p, Card::GrizzlyBears, Zone::Battlefield);
+    murder(&mut g, p, body);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    let object = g.object_ref(host);
+    branch(&mut g, Action::ChooseAuraAttachment { object });
+    settle(&mut g);
+    assert_eq!(g.object_view(body).attached_to, Some(object));
+    assert!(!g.object_view(body).tapped);
+    assert_eq!(g.counter_count(body, CounterKind::Charge), 0);
 }
