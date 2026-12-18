@@ -19029,13 +19029,7 @@ impl Game {
                     }
                 }
                 Instruction::GrantKeywords { subject, keywords } => {
-                    // A departed attachment's last recipient can temporarily
-                    // cease to be a creature without changing incarnation.
-                    let ids = if subject == Subject::Attached && item.attachment_trigger.is_none() {
-                        self.attached_permanent(&item).into_iter().collect()
-                    } else {
-                        self.keyword_subjects(&item, subject)
-                    };
+                    let ids = self.keyword_subjects(&item, subject);
                     self.grant_keyword_effects(
                         &ids,
                         item.source
@@ -20105,49 +20099,10 @@ impl Game {
                         }
                         _ => unreachable!(),
                     };
-                    let ids: Vec<_> = match subject {
-                        Subject::Entering => self.entering_subject(&item).into_iter().collect(),
-                        Subject::Attached => self.attached_subject(&item).into_iter().collect(),
-                        Subject::Source => {
-                            if self.on_battlefield(
-                                item.source
-                                    .expect("instruction requires an object source")
-                                    .id,
-                            ) && self.object_ref(
-                                item.source
-                                    .expect("instruction requires an object source")
-                                    .id,
-                            ) == item
-                                .source
-                                .expect("instruction requires an object source")
-                                .object
-                            {
-                                vec![
-                                    item.source
-                                        .expect("instruction requires an object source")
-                                        .id,
-                                ]
-                            } else {
-                                Vec::new()
-                            }
-                        }
-                        Subject::Targets => item
-                            .targets
-                            .iter()
-                            .filter_map(|b| {
-                                if self.same_target_object(*b) {
-                                    if let Target::Card(id) = b.target {
-                                        Some(id)
-                                    } else {
-                                        None
-                                    }
-                                } else {
-                                    None
-                                }
-                            })
-                            .collect(),
-                    };
-                    let changes = ids
+                    // Use the same exact recipients as DoubleCounterKind. An
+                    // untargeted bearer can change type before resolution.
+                    let changes = self
+                        .keyword_subjects(&item, subject)
                         .into_iter()
                         .map(|id| (self.object_ref(id), counters.clone()))
                         .collect();
