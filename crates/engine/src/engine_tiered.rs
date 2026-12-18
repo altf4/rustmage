@@ -119,7 +119,7 @@ impl Game {
             && self.announcement_requires_target_payment(a);
         if a.item.kind == StackKind::Spell
             && a.item.x.is_none()
-            && (x_limits_targets || x_changes_target_payment)
+            && (x_limits_targets || x_changes_target_payment || self.protection_depends_on_x(card))
         {
             if !a.pay_window || !a.has_x_cost() {
                 return self

@@ -641,6 +641,7 @@ struct ResourceKey {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Hash, PartialEq, Eq)]
 struct EntryFundingKey {
+    rng: u64,
     next_enchantment_creature_entry_counters: [u64; 2],
     remaining_damage_shields: Vec<u64>,
     copy_origins: Vec<(ObjectRef, Option<u64>)>,
@@ -4362,6 +4363,7 @@ impl<'g> FundingState<'g> {
             controlled_creature_deaths: self.controlled_creatures_died,
             non_zombie_creature_died: self.non_zombie_creature_died,
             entries: self.entry_projection.as_ref().map(|p| EntryFundingKey {
+                rng: p.rng.0,
                 next_enchantment_creature_entry_counters: p
                     .roles
                     .next_enchantment_creature_entry_counters,

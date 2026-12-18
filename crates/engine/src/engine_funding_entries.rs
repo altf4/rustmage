@@ -158,6 +158,7 @@ impl Announcement {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone)]
 pub(super) struct EntryProjection {
+    pub rng: Rng,
     /// Opt-in restoration origins; these are copy changes, never entry history.
     pub copy_origins: Vec<(ObjectRef, Option<u64>)>,
     pub provided_origins: Vec<(ObjectRef, Option<u64>)>,
@@ -197,6 +198,7 @@ impl EntryProjection {
             .linked
             .retain(|row| row.active(w.object(row.source.card)));
         Self {
+            rng: w.game.state.rng,
             copy_origins: Vec::new(),
             provided_origins: Vec::new(),
             temporary_copies: w.temporary_copy_rows_state().clone(),
@@ -1443,6 +1445,16 @@ impl FundingState<'_> {
                 }
                 false
             }
+            ObservableEntryEffect::Value(EntryChoiceKind::RandomNumberRange {
+                minimum,
+                maximum,
+            }) => {
+                let mut world = self.clone();
+                let mut next = moves;
+                next[index].choice = Some(world.sample_projected_entry(minimum, maximum));
+                next[index].early_entry_choice = Some(EarlyEntryChoice::ValueFinished);
+                world.visit_entry_moves(next, true, actual, emit)
+            }
             ObservableEntryEffect::Value(kind) => {
                 // A hand look changes information, not the funding world.
                 self.projected_entry_value_choices(kind, movement)
@@ -1477,6 +1489,15 @@ impl FundingState<'_> {
         }
     }
 
+    fn sample_projected_entry(&mut self, minimum: u16, maximum: u16) -> EntryChoiceValue {
+        self.prepare_entry_projection();
+        entry_choices::sample_entry_number(
+            &mut self.entry_projection.as_mut().unwrap().rng,
+            minimum,
+            maximum,
+        )
+    }
+
     fn visit_entry_taps(
         &self,
         moves: Vec<entries::EntryMove>,
@@ -1486,7 +1507,28 @@ impl FundingState<'_> {
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         let Some(event) = taps.get(at) else {
-            return self.visit_entry_values(moves, 0, actual, emit);
+            // The live entry queue is APNAP even if the zone-change batch is
+            // stored in a different order. Keep its order for the final commit.
+            let mut projected = None;
+            let mut moves = moves;
+            for player in [self.active, self.active.other()] {
+                for movement in &mut moves {
+                    if movement.controller == player
+                        && !movement.skipped
+                        && movement.destination == Zone::Battlefield
+                        && movement.choice.is_none()
+                        && let Some(EntryChoiceKind::RandomNumberRange { minimum, maximum }) =
+                            movement.intrinsic_entry_choice()
+                    {
+                        let world = projected.get_or_insert_with(|| self.clone());
+                        movement.set_entry_choice(world.sample_projected_entry(minimum, maximum));
+                    }
+                }
+            }
+            return projected
+                .as_ref()
+                .unwrap_or(self)
+                .visit_entry_values(moves, 0, actual, emit);
         };
         if moves[event.index].choice.is_none()
             && moves[event.index].intrinsic_entry_choice() == Some(EntryChoiceKind::BasicLandType)
@@ -1693,12 +1735,7 @@ impl FundingState<'_> {
                     EntryChoiceValue::NamedMode(u16::try_from(index).expect("bounded entry modes"))
                 }))
             }
-            crate::cards::EntryChoiceKind::RandomNumberRange { minimum, maximum } => {
-                let mut rng = self.game.state.rng;
-                choices.push(entry_choices::sample_entry_number(
-                    &mut rng, minimum, maximum,
-                ));
-            }
+            EntryChoiceKind::RandomNumberRange { .. } => unreachable!("automatic entry choice"),
             crate::cards::EntryChoiceKind::NumberRange { minimum, maximum } => {
                 choices.extend((minimum..=maximum).map(EntryChoiceValue::Number));
             }
