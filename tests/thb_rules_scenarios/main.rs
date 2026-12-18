@@ -14,6 +14,7 @@ mod choices_events;
 mod choices_links;
 mod choices_piles;
 mod choices_stack;
+mod devotion_attachments;
 mod devotion_blocks;
 mod devotion_freeze;
 mod devotion_layers;
