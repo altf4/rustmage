@@ -225,3 +225,54 @@ fn a_simultaneous_entry_projects_distinct_rolls_in_active_player_order() {
     );
     assert_eq!(projected, [expected]);
 }
+
+#[test]
+fn mode_selection_requires_a_fundable_x_with_a_legal_target() {
+    const MODAL: CardRules = CardRules {
+        effect: Effect::Modal(&[
+            SpellMode {
+                text: "Gain 1 life.",
+                targets: TargetPlan::NONE,
+                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            },
+            SpellMode {
+                text: "Deal 1 damage to target creature.",
+                targets: one(TargetRule::Creature),
+                program: &[Instruction::Damage(1)],
+            },
+        ]),
+        ..VARIABLE
+    };
+    let _rules =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &PROTECTED), (Card::Shock, &MODAL)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let (id, _) = enter(&mut g, p);
+    g.set_entry_value(g.object_ref(id), EntryChoiceValue::Number(4));
+    let spell = put(&mut g, p, "Shock", Zone::Hand);
+    for generic in [0, 2, 3] {
+        let mut child = g.clone();
+        child.state.players[0].mana = [0, 0, 0, 1, 0, generic];
+        branch(&mut child, Action::AnnounceCast { card: spell });
+        let damage = Action::ChooseMode { mode: 1 };
+        if generic < 3 {
+            reject(&mut child, damage);
+            branch(&mut child, Action::ChooseMode { mode: 0 });
+            branch(&mut child, Action::ChooseX { value: 0 });
+        } else {
+            branch(&mut child, damage);
+            assert_eq!(
+                child.x_choice().unwrap().intervals,
+                [XInterval {
+                    minimum: 3,
+                    maximum: 3
+                }]
+            );
+            branch(&mut child, Action::ChooseX { value: 3 });
+            aim(&mut child, Target::Card(id));
+        }
+        pay(&mut child);
+        settle(&mut child);
+        assert_eq!(child.object_view(id).damage, i128::from(generic == 3));
+    }
+}
