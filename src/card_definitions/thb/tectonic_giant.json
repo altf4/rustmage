@@ -4,7 +4,7 @@
   "oracle_id": "0e5e46e3-f9af-47cc-a740-bf808d5cb4b1",
   "facts_sha256": "f42111aa0ed4c8c766514998b296e08c9bf2e4a10b919734a97bfbf041ae4d40",
   "physical_metadata_sha256": "c1faee0392374496cd6758c3dec7c4e91d259900cc32e3c70569238040520cd7",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TectonicGiant.java",
   "java_sha256": "f5a49403e02f2dfc371256c77525e8a25a3371353ebfe23d2b982e0105f9d80c",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_sagas_and_exile.rs",
   "scryfall_reference": {
     "scryfall_id": "6f226550-fc9f-4964-ac62-74f84d0ac3f3",
     "set": "thb",

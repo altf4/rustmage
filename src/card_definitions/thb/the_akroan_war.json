@@ -4,7 +4,7 @@
   "oracle_id": "8c0b9596-c44f-44fb-89c9-056da0db33d3",
   "facts_sha256": "dc33e6ad864976bf01d1f4cf72fb5fa86bc0ae5e4d0e169f2e167cc84d46cbff",
   "physical_metadata_sha256": "4d651d31b224ef1699ff18a55dfd0321286cec89351dcda41606aad5aedb975c",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheAkroanWar.java",
   "java_sha256": "2e11e174ecdce07299081db7add087a71014348ac2e2a7b111a1dd769b169382",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_sagas_and_exile.rs",
   "scryfall_reference": {
     "scryfall_id": "28ea046b-1bbc-4430-a859-321602c9e928",
     "set": "thb",

@@ -4,7 +4,7 @@
   "oracle_id": "eea6ba94-8755-45c0-94ea-cde68e4a1e7c",
   "facts_sha256": "7330b1f7749e942ab9f7cdb813bea156446b828a3d85db15f7df6baaef6a3d6b",
   "physical_metadata_sha256": "3765a8454098ebfd615178fdd43bfc4d8b39e84b37ede4e2604e21e5fa89b5c9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TheTriumphOfAnax.java",
   "java_sha256": "6e8dd0510a41590b43a14447258bb397be175c1ecbd79d4d7b4fd7d8c5f93c69",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_sagas_and_exile.rs",
   "scryfall_reference": {
     "scryfall_id": "49b5b348-1415-4062-a2a7-017694424c05",
     "set": "thb",
