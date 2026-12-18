@@ -4,7 +4,7 @@
   "oracle_id": "789a94be-020e-4f65-8f0d-0a170d4cd2f5",
   "facts_sha256": "3b2ae0cfabe38690cbc76ffc92bbb4ef996973b403860e25ebc39cf1d65e3249",
   "physical_metadata_sha256": "948d8364d7c595989f37c672d9907ec202ab1c1a14cd681e04bf770f810fdf3b",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlummoxedCyclops.java",
   "java_sha256": "c746e0e06965e13d88ec68da66110c6daccc78d8bb93aae71bb9d8170d8fae75",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_combat.rs",
   "scryfall_reference": {
     "scryfall_id": "1f70bcef-7ab6-4547-aca4-dd3ba68fd26b",
     "set": "thb",

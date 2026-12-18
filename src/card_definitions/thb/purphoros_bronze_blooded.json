@@ -4,7 +4,7 @@
   "oracle_id": "6728b9d0-d3ab-4ba3-af13-63cb83e0ed99",
   "facts_sha256": "9174e30fb684811d6aed3c369265274a2d6a628e07ec4f7724cfd436a2bdc7b2",
   "physical_metadata_sha256": "3bf86c179cbb8ef37b694e91baa9f9ae1b54020ff774852da765aa5f978ffd69",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PurphorosBronzeBlooded.java",
   "java_sha256": "e561ef2d3a8b883c86b2eb564360930808a129efec77efbd9da35bcf4b1a888b",
@@ -181,7 +181,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_combat.rs",
   "scryfall_reference": {
     "scryfall_id": "af3af5c4-0960-44a2-976e-abdf7803c436",
     "set": "thb",

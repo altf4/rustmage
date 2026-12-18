@@ -4,7 +4,7 @@
   "oracle_id": "580112bd-6804-4981-97ad-0f5e43627b22",
   "facts_sha256": "bad66bfa5348006f81f202843ca9785543b0412f9e3b8f4ece2686a5291ddd5e",
   "physical_metadata_sha256": "b47ed127d616c7a41f574db00d5da09899dca5f95cdfd6a99dc28cebf692df9a",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StampedeRider.java",
   "java_sha256": "1d4de681f18d09e048e0a6a32c87ba3b8e948a2f57f7b87a549bba629326bfee",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_combat.rs",
   "scryfall_reference": {
     "scryfall_id": "c32c6192-2f8d-4656-af8b-c488e27a75e1",
     "set": "thb",

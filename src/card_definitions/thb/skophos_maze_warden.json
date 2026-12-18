@@ -4,7 +4,7 @@
   "oracle_id": "7d9b7fca-9514-4aea-be51-b6c8debb3de4",
   "facts_sha256": "2bc9f3f2d38ae644fe54b774ae7f4ecb68151687dfa078aa5fecf63e33ba4a73",
   "physical_metadata_sha256": "46180700082d70971a47748a18a86b121223dff41563eaa59728876964684377",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SkophosMazeWarden.java",
   "java_sha256": "7720c8cddeba33fa7183485c48b73403187d19eda0d983c5e759636051a59530",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_combat.rs",
   "scryfall_reference": {
     "scryfall_id": "0f470a7b-63ef-4efa-855e-f8a3ce1ab534",
     "set": "thb",
