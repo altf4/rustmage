@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "7438de3baa8b70ebf0aa986414492fc2759f6097e351e0ee39421cb24f1b33b3",
+  "catalogue_version": "4a5117310d197c81846d1841ff766dd81d615b11a7f93c1dfce7b068086a82a8",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9169,
+  "implemented_total": 9183,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -73946,8 +73946,8 @@
     {
       "name": "Discordant Piper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/discordant_piper.rs",
       "set": "thb"
     },
@@ -74138,8 +74138,8 @@
     {
       "name": "Pharika's Spawn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/pharika_s_spawn.rs",
       "set": "thb"
     },
@@ -74202,8 +74202,8 @@
     {
       "name": "Underworld Charger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/underworld_charger.rs",
       "set": "thb"
     },
@@ -74226,8 +74226,8 @@
     {
       "name": "Woe Strider",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/woe_strider.rs",
       "set": "thb"
     },
@@ -74410,16 +74410,16 @@
     {
       "name": "Ox of Agonas",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/ox_of_agonas.rs",
       "set": "thb"
     },
     {
       "name": "Phoenix of Ash",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/phoenix_of_ash.rs",
       "set": "thb"
     },
@@ -74450,8 +74450,8 @@
     {
       "name": "Satyr's Cunning",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/satyr_s_cunning.rs",
       "set": "thb"
     },
@@ -74530,8 +74530,8 @@
     {
       "name": "Underworld Rage-Hound",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/underworld_rage_hound.rs",
       "set": "thb"
     },
@@ -74578,8 +74578,8 @@
     {
       "name": "Dryad of the Ilysian Grove",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/dryad_of_the_ilysian_grove.rs",
       "set": "thb"
     },
@@ -74618,8 +74618,8 @@
     {
       "name": "Ilysian Caryatid",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/ilysian_caryatid.rs",
       "set": "thb"
     },
@@ -74738,8 +74738,8 @@
     {
       "name": "Nyxbloom Ancient",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nyxbloom_ancient.rs",
       "set": "thb"
     },
@@ -75042,8 +75042,8 @@
     {
       "name": "Altar of the Pantheon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/altar_of_the_pantheon.rs",
       "set": "thb"
     },
@@ -75074,8 +75074,8 @@
     {
       "name": "Nyx Lotus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nyx_lotus.rs",
       "set": "thb"
     },
@@ -75130,8 +75130,8 @@
     {
       "name": "Unknown Shores",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/unknown_shores.rs",
       "set": "thb"
     },
