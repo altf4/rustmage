@@ -4,7 +4,7 @@
   "oracle_id": "252d9b25-45a1-40ca-b563-4cdefc791a44",
   "facts_sha256": "212a69145222b6b78500eba93ac2b9f09042810630a905ecb7451145d2a5527d",
   "physical_metadata_sha256": "ed797d62222e0f1f5684c2dcb59dca5f98ef538c9abe5c28542c97f840fb7ed4",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AllureOfTheUnknown.java",
   "java_sha256": "b3d917228e4714028882f4af3b514623db1324809046babbe28977fe5f72a288",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_casts.rs",
   "scryfall_reference": {
     "scryfall_id": "f77e09c3-917c-4bbb-bb94-60f4e9417832",
     "set": "thb",

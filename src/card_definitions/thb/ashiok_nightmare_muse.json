@@ -4,7 +4,7 @@
   "oracle_id": "ebc9ff52-c914-4c48-9d35-0e4cd07741cb",
   "facts_sha256": "11f15e56bd8e168f6e0bc8ca3e0393ac351250f9aeb276bf83ba0320ed428ff9",
   "physical_metadata_sha256": "9334ca28f1610c44422a7dbb165e137ad54f590f62d3307e899905b54af33347",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AshiokNightmareMuse.java",
   "java_sha256": "4b528d4d904f0304b651dc893f1adff6111396792e8468c5bd83e1defecc972b",
@@ -136,7 +136,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_casts.rs",
   "scryfall_reference": {
     "scryfall_id": "112eb5ce-4fe5-45b3-b810-79fef74b07f9",
     "set": "thb",
