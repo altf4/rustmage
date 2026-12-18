@@ -239,3 +239,45 @@ fn a_duration_anchor_cannot_claim_another_abilitys_exile() {
     }
     assert!(g.state.exile_links.is_empty());
 }
+
+#[test]
+fn a_copied_enchantment_cannot_claim_exiles_bound_only_to_its_duration() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &UNTIL_TARGET)]);
+    let p = Player::P1;
+    let q = p.other();
+    let mut g = scenario(p);
+    let victim = put(&mut g, q, "Vampire Nighthawk", Zone::Battlefield);
+    let anchor = put(&mut g, p, "Glorious Anthem", Zone::Battlefield);
+    let reference = g.object_ref(anchor);
+    g.apply_temporary_copy(
+        reference,
+        CopyRecipe::new(Card::from_name("Circle of Confinement").unwrap()),
+        CopyDeadline::EndOfTurn,
+    );
+    assert!(g.copy_ability_origin(reference).is_some());
+    let spell = put(&mut g, p, "Divination", Zone::Hand);
+    announce(&mut g, spell, &[Target::Card(victim), Target::Card(anchor)]);
+    settle(&mut g);
+    assert_eq!(g.object_view(victim).zone, Zone::Exile);
+    g.state.active = q;
+    g.state.priority = q;
+    let next = put(&mut g, q, "Vampire Nighthawk", Zone::Hand);
+    cast(&mut g, next, None);
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].life, 20);
+
+    // Neither changing the copied abilities nor phasing is a zone change.
+    g.apply_temporary_copy(
+        reference,
+        CopyRecipe::new(Card::from_name("Glorious Anthem").unwrap()),
+        CopyDeadline::EndOfTurn,
+    );
+    g.phase_out_batch(&[anchor]);
+    assert_eq!(g.object_view(victim).zone, Zone::Exile);
+    g.phase_in_for_untap(p);
+    assert_eq!(g.object_ref(anchor), reference);
+    assert_eq!(g.object_view(victim).zone, Zone::Exile);
+    g.move_object(anchor, Zone::Hand);
+    settle(&mut g);
+    assert_eq!(g.object_view(victim).zone, Zone::Battlefield);
+}
