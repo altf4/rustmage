@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "026608e4a11d10f9e0e3755dc258e5b7be2572af7627cbb26b9e0e1bbee0f410",
+  "catalogue_version": "46d28ad28c941be3a5a4951659eda56e22b77ad7b65db323004a9d47de9e3943",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9383,
+  "implemented_total": 9387,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -74890,8 +74890,8 @@
     {
       "name": "Dalakos, Crafter of Wonders",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/dalakos_crafter_of_wonders.rs",
       "set": "thb"
     },
@@ -74914,8 +74914,8 @@
     {
       "name": "Enigmatic Incarnation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/enigmatic_incarnation.rs",
       "set": "thb"
     },
@@ -74930,8 +74930,8 @@
     {
       "name": "Gallia of the Endless Dance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/gallia_of_the_endless_dance.rs",
       "set": "thb"
     },
@@ -75010,8 +75010,8 @@
     {
       "name": "Slaughter-Priest of Mogis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/slaughter_priest_of_mogis.rs",
       "set": "thb"
     },
