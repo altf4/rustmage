@@ -1693,6 +1693,12 @@ impl FundingState<'_> {
                     EntryChoiceValue::NamedMode(u16::try_from(index).expect("bounded entry modes"))
                 }))
             }
+            crate::cards::EntryChoiceKind::RandomNumberRange { minimum, maximum } => {
+                let mut rng = self.game.state.rng;
+                choices.push(entry_choices::sample_entry_number(
+                    &mut rng, minimum, maximum,
+                ));
+            }
             crate::cards::EntryChoiceKind::NumberRange { minimum, maximum } => {
                 choices.extend((minimum..=maximum).map(EntryChoiceValue::Number));
             }

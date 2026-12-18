@@ -902,7 +902,7 @@ impl Game {
                 object.controller,
                 ability_world::CharacteristicWorld::colors(self, aura),
                 self.current_kinds(aura),
-                || self.object_mana_value(aura) % 2 == 1,
+                || self.object_mana_value(aura),
                 self.granted_subtypes(aura),
                 row.spec,
                 target,
@@ -914,7 +914,7 @@ impl Game {
             object.controller,
             ability_world::CharacteristicWorld::colors(self, aura),
             self.current_kinds(aura),
-            || self.object_mana_value(aura) % 2 == 1,
+            || self.object_mana_value(aura),
             || self.granted_subtypes(aura),
             target,
         )
@@ -1162,7 +1162,7 @@ impl Game {
                         movement.controller,
                         entrant.colors,
                         entrant.kinds,
-                        || entrant.odd_mana_value,
+                        || entrant.source_mana_value,
                         || entrant.granted_subtypes,
                         target,
                     ) =>
@@ -2726,6 +2726,9 @@ impl Game {
                         _ => true,
                     }
                 {
+                    if self.apply_random_entry_value(index) {
+                        continue;
+                    }
                     self.state.pending = Pending::EntryValue { player: owner };
                     return true;
                 }

@@ -627,13 +627,15 @@ impl Game {
         {
             let mut dealer = self.damage_source(source.id);
             if item.kind == StackKind::Spell {
+                dealer.facts.source_mana_value = item.mana_value();
                 dealer.facts.odd_mana_value = ManaValueParity::Odd.matches(item.mana_value());
             }
             return dealer;
         }
         if let Some(last) = source.target_lki {
             facts.colors = last.colors;
-            facts.odd_mana_value = last.odd_mana_value;
+            facts.source_mana_value = last.source_mana_value;
+            facts.odd_mana_value = ManaValueParity::Odd.matches(last.source_mana_value);
             facts.controller = last.controller;
         }
         if let Some(name) = item.source_name_lki() {

@@ -1736,6 +1736,7 @@ impl<'g> FundingState<'g> {
                                         | StaticAbilityFragment::EntryChosenPermanentBonus(_)
                                         | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                                         | StaticAbilityFragment::ProtectionFromChosenManaValueParity
+                            | StaticAbilityFragment::ProtectionExceptChosenManaValue
                                         | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                                         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }

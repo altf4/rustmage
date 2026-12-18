@@ -115,7 +115,7 @@ impl Game {
         if before.zone == Zone::Stack && before.reference == source.object {
             before.card = source.card;
             before.name = source.card.name();
-            before.odd_mana_value = ManaValueParity::Odd.matches(item.mana_value());
+            before.source_mana_value = item.mana_value();
             before.kinds = characteristic_layers::add_nonland_permanent_artifact(
                 self,
                 item.controller,

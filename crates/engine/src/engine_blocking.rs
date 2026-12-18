@@ -173,6 +173,8 @@ impl Game {
                 a.controller != b.controller,
                 || self.object_mana_value(blocker) % 2 == 1,
             )
+            || ability_world::CharacteristicWorld::protection_exception(self, attacker)
+                .is_some_and(|allowed| allowed != self.object_mana_value(blocker))
             || ability_world::CharacteristicWorld::protected_from_source_subtype(
                 self,
                 attacker,

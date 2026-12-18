@@ -200,6 +200,27 @@ impl Game {
             )
     }
 
+    pub(super) fn protection_depends_on_x(&self, card: Card) -> bool {
+        self.parity_depends_on_x(card)
+            || (card.x_symbols() != 0 && self.value_protection_exceptions().next().is_some())
+    }
+
+    fn value_protection_exceptions(&self) -> impl Iterator<Item = u64> + '_ {
+        self.state
+            .entry_values
+            .iter()
+            .flat_map(|rows| rows.iter())
+            .filter_map(|row| {
+                if matches!(row.value, EntryChoiceValue::Number(_))
+                    && self.on_battlefield(row.object.card)
+                {
+                    ability_world::CharacteristicWorld::protection_exception(self, row.object.card)
+                } else {
+                    None
+                }
+            })
+    }
+
     pub(super) fn scalar_x_intervals_with_announcement(
         &self,
         actor: Player,
@@ -354,11 +375,25 @@ impl Game {
         // Parity can alternate at every X. Search each progression separately
         // without enumerating X, and only when a parity choice is present.
         let parity = self.parity_depends_on_x(card);
+        // Exact-value protection may admit just one X, even when the
+        // adjacent lower and higher costs have no legal target.
+        let mut check_protection = parity;
+        if symbols != 0 {
+            for value in self.value_protection_exceptions() {
+                check_protection = true;
+                if let Some(delta) = value.checked_sub(card.fixed_mana_value())
+                    && delta.is_multiple_of(symbols)
+                {
+                    let x = delta / symbols;
+                    cuts.extend([x, x.saturating_add(1)]);
+                }
+            }
+        }
         let modes = match card.effect() {
             Effect::Modal(modes) if current.is_none_or(|a| a.item.mode.is_none()) => Some(modes),
             _ => None,
         };
-        if parity
+        if check_protection
             && (plan.has_chosen_x_target_value()
                 || modes.is_some_and(|modes| {
                     modes
@@ -380,7 +415,7 @@ impl Game {
         cuts.sort_unstable();
         cuts.dedup();
         let fundable = |x| {
-            if parity {
+            if check_protection {
                 if let Some(modes) = modes {
                     if !modes.iter().enumerate().any(|(index, mode)| {
                         self.spell_mode_eligible(actor, source, card, index)
@@ -397,7 +432,7 @@ impl Game {
                 let mut candidate = a.clone();
                 candidate.item.x = Some(x);
                 candidate.plan = self.chosen_x_target_plan(&candidate, x);
-                if parity
+                if check_protection
                     && modes.is_none()
                     && !self.item_targets_available(&candidate.item, candidate.plan)
                 {

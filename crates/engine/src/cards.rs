@@ -1302,6 +1302,11 @@ pub enum EntryChoiceKind {
         minimum: u16,
         maximum: u16,
     },
+    /// A single public seeded sample made as this object enters, with no player decision.
+    RandomNumberRange {
+        minimum: u16,
+        maximum: u16,
+    },
     CardName,
     NonlandCardName,
     NonbasicCardName,
@@ -1346,7 +1351,9 @@ impl EntryChoiceKind {
         if let Self::NamedModes(names) = self {
             return matches!(value, EntryChoiceValue::NamedMode(index) if usize::from(index) < names.len());
         }
-        if let Self::NumberRange { minimum, maximum } = self {
+        if let Self::NumberRange { minimum, maximum }
+        | Self::RandomNumberRange { minimum, maximum } = self
+        {
             return matches!(value, EntryChoiceValue::Number(number) if (minimum..=maximum).contains(&number));
         }
         if let Self::CreatureTypes(names) = self {

@@ -2356,7 +2356,7 @@ pub(crate) struct TargetingLki {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct SourceTargetLki {
     controller: Player,
-    odd_mana_value: bool,
+    source_mana_value: u64,
     kinds: u16,
     colors: u8,
 }
@@ -2618,7 +2618,7 @@ impl SpellView {
         {
             source.target_lki = Some(SourceTargetLki {
                 controller: before.controller,
-                odd_mana_value: before.odd_mana_value,
+                source_mana_value: before.source_mana_value,
                 kinds: before.kinds,
                 colors: before.colors,
             });
@@ -3427,6 +3427,8 @@ pub struct DamageFacts {
     /// Includes X for a stack spell and survives the source changing zones.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub odd_mana_value: bool,
+    #[serde(skip)]
+    pub(crate) source_mana_value: u64,
     /// Effective rules name at the event, retained when its source pays a
     /// sacrifice cost before committed activation observers run.
     pub name: &'static str,
@@ -3469,7 +3471,8 @@ impl DamageFacts {
     }
     fn from_view(view: &ObjectView) -> Self {
         Self {
-            odd_mana_value: view.odd_mana_value,
+            odd_mana_value: ManaValueParity::Odd.matches(view.source_mana_value),
+            source_mana_value: view.source_mana_value,
             name: view.name,
             controller: view.controller,
             kinds: view.kinds,
@@ -4318,9 +4321,9 @@ pub struct EndureChoiceView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ObjectView {
-    /// Internal parity witness for effective and last-known source mana values.
+    /// Effective value, including declared X on the stack, retained on departure.
     #[serde(skip)]
-    pub(crate) odd_mana_value: bool,
+    pub(crate) source_mana_value: u64,
     /// Trigger-time witness for conditional printed abilities, qualified by
     /// this exact ability acquisition rather than a dormant raw copy choice.
     #[serde(skip)]
@@ -15278,6 +15281,8 @@ impl Game {
                 self.state.objects[id as usize].controller != event.source.controller,
                 || event.source.facts.odd_mana_value,
             )
+            || ability_world::CharacteristicWorld::protection_exception(self, id)
+                .is_some_and(|allowed| allowed != event.source.facts.source_mana_value)
             || ability_world::CharacteristicWorld::protected_from_source_subtype(
                 self,
                 id,

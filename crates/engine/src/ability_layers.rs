@@ -655,6 +655,8 @@ pub enum StaticAbilityFragment {
     EntryChosenPermanentKeywords(Keywords),
     /// Layer-six protection determined by this ability's own as-entry choice.
     ProtectionFromChosenManaValueParity,
+    /// Protection from each mana value except the one chosen for this ability.
+    ProtectionExceptChosenManaValue,
     /// Grant keywords to creatures of the source's chosen creature type.
     ChosenTypeKeywords(Keywords),
     /// Sample an earlier-layer quantity for each controlled creature's modifier.

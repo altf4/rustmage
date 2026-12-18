@@ -796,16 +796,16 @@ pub(super) trait CharacteristicWorld {
         self.kinds(id) & 16 != 0 && self.subtypes(id).has(self.definition(id), "Equipment")
     }
     /// Frozen in damage and targeting facts, including the declared X of a stack spell.
-    fn odd_source_mana_value(&self, id: CardId) -> bool {
+    fn source_mana_value(&self, id: CardId) -> u64 {
         if self.object(id).zone == Zone::Stack
             && let Some(item) = self.game().effective_spell_packet(id)
             && item
                 .source
                 .is_some_and(|source| source.object == self.reference(id))
         {
-            ManaValueParity::Odd.matches(item.mana_value())
+            item.mana_value()
         } else {
-            ManaValueParity::Odd.matches(self.mana_value(id))
+            self.mana_value(id)
         }
     }
     fn mana_value(&self, id: CardId) -> u64 {
@@ -1732,6 +1732,30 @@ pub(super) trait CharacteristicWorld {
         source_has_subtype: impl FnMut(&str) -> bool,
     ) -> bool {
         self.protected_from_source_subtype(target, || false, source_has_subtype)
+    }
+
+    /// Absence of a choice (for example, copying the ability after entry)
+    /// grants no protection. The number belongs to this ability acquisition.
+    fn protection_exception(&self, target: CardId) -> Option<u64> {
+        if self.entry_values().is_empty() {
+            return None;
+        }
+        let object = self.reference(target);
+        let Some(EntryChoiceValue::Number(number)) = self.entry_value(object) else {
+            return None;
+        };
+        let protected =
+            self.definition(target)
+                .static_ability_groups()
+                .iter()
+                .enumerate()
+                .any(|(index, group)| {
+                    group.fragments.contains(
+                        &crate::cards::StaticAbilityFragment::ProtectionExceptChosenManaValue,
+                    ) && characteristic_query::CharacteristicQuery::in_world(self)
+                        .continuous_group_available(object, index, group)
+                });
+        protected.then_some(u64::from(number))
     }
 
     fn protected_from_source_subtype(
@@ -2787,7 +2811,7 @@ pub(super) fn aura_can_enchant<W: CharacteristicWorld + ?Sized>(
         controller,
         colors,
         kinds,
-        || aura.fixed_mana_value() % 2 == 1,
+        || aura.fixed_mana_value(),
         subtypes,
         target,
     )
@@ -2804,7 +2828,7 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
     controller: Player,
     colors: u8,
     kinds: u16,
-    source_odd: impl FnOnce() -> bool,
+    source_value: impl Fn() -> u64,
     subtypes: impl Fn() -> GrantedSubtypes,
     target: ObjectRef,
 ) -> bool {
@@ -2819,7 +2843,10 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
         && world.reference(recipient) == target
         && !characteristic_query::CharacteristicQuery::in_world(world)
             .keywords(recipient)
-            .protects_from_controller(colors, kinds, !same_controller, source_odd)
+            .protects_from_controller(colors, kinds, !same_controller, || source_value() % 2 == 1)
+        && world
+            .protection_exception(recipient)
+            .is_none_or(|allowed| allowed == source_value())
         && !world.protected_from_source_subtype(
             recipient,
             || kinds & 1 != 0,

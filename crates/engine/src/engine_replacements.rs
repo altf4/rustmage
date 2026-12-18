@@ -208,6 +208,7 @@ pub enum DamagePreventionKind {
     ProtectionMulticolored,
     ProtectionPlaneswalkers,
     ProtectionManaValueParity,
+    ProtectionManaValue,
     ProtectionCardName(crate::CardName),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2408,6 +2409,11 @@ impl Game {
             }
             if keywords.protects_from_parity(|| Some(event.source.facts.odd_mana_value)) {
                 add(DamagePreventionKind::ProtectionManaValueParity);
+            }
+            if ability_world::CharacteristicWorld::protection_exception(self, id)
+                .is_some_and(|allowed| allowed != event.source.facts.source_mana_value)
+            {
+                add(DamagePreventionKind::ProtectionManaValue);
             }
             if keywords.contains(Keywords::PROTECTION_COLORLESS) && event.source.facts.colors == 0 {
                 add(DamagePreventionKind::ProtectionColorless);
