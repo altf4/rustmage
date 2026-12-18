@@ -888,3 +888,60 @@ fn escape_matches_controller_specific_color_and_type_layers_without_group_search
         check(&tagged, controller == p);
     }
 }
+
+#[test]
+fn escape_keeps_exact_prefixes_when_graveyard_types_protect_a_spending_permission() {
+    const PROVIDER: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        static_groups: &[
+            StaticAbilityGroup {
+                line: 0,
+                first_layer: AbilityLayer::Type,
+                fragments: &[StaticAbilityFragment::SourceGraveyardAllTypes {
+                    kind: 1,
+                    minimum: 2,
+                }],
+            },
+            StaticAbilityGroup {
+                line: 1,
+                first_layer: AbilityLayer::Rule,
+                fragments: &[StaticAbilityFragment::SpendManaAsAnyColor],
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let _scope =
+        fixture_rules::activate(&[(Card::GrizzlyBears, &PRINTED), (Card::HillGiant, &PROVIDER)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let spell = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+    let provider = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let creatures = [(); 2].map(|_| put(&mut g, p, "Bear Cub", Zone::Graveyard));
+    let lands = [(); 2].map(|_| put(&mut g, p, "Forest", Zone::Graveyard));
+    put(&mut g, p.other(), "Sludge Monster", Zone::Battlefield);
+    g.add_counter(provider, CounterKind::Slime, 1);
+    g.state.players[p.index()].mana = [0, 0, 0, 0, 4, 0];
+    let escape = route(&g, spell, None);
+    branch(&mut g, escape);
+    branch(&mut g, Action::BeginOrderedCosts);
+    let mut mana_first = g.clone();
+    clause(&mut mana_first, CastCostClause::Mana);
+    pay(&mut mana_first);
+    clause(&mut mana_first, CastCostClause::Escape(2));
+    for id in creatures {
+        choose_card(&mut mana_first, id);
+    }
+    // Losing either creature first makes the provider a non-Horror. The
+    // slime counter then removes the permission to spend green for red.
+    clause(&mut g, CastCostClause::Escape(2));
+    assert_eq!(
+        g.observe(p).additional_cost.unwrap().candidates,
+        lands.map(|id| g.object_ref(id))
+    );
+    for id in lands {
+        choose_card(&mut g, id);
+    }
+    clause(&mut g, CastCostClause::Mana);
+    pay(&mut g);
+    assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+}
