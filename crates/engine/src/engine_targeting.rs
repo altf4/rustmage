@@ -5482,13 +5482,11 @@ impl Game {
         }
     }
 
-    pub(super) fn move_target_batch(&mut self, targets: &[BoundTarget], destination: Zone) {
-        let sources = if destination == Zone::Graveyard {
-            self.death_trigger_sources()
-        } else {
-            Vec::new()
-        };
-        let ids: Vec<_> = targets
+    pub(super) fn target_batch_cards<'a>(
+        &'a self,
+        targets: &'a [BoundTarget],
+    ) -> impl Iterator<Item = CardId> + 'a {
+        targets
             .iter()
             .copied()
             .filter(|&bound| self.same_target_object(bound))
@@ -5496,7 +5494,15 @@ impl Game {
                 Target::Card(id) | Target::Spell(id) => Some(id),
                 _ => None,
             })
-            .collect();
+    }
+
+    pub(super) fn move_target_batch(&mut self, targets: &[BoundTarget], destination: Zone) {
+        let sources = if destination == Zone::Graveyard {
+            self.death_trigger_sources()
+        } else {
+            Vec::new()
+        };
+        let ids: Vec<_> = self.target_batch_cards(targets).collect();
         if destination == Zone::Battlefield {
             let moves = ids
                 .iter()

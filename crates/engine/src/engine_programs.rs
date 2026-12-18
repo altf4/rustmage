@@ -16896,6 +16896,19 @@ impl Game {
                     let skip_to = resolution.pc.checked_add(skip).expect("program offset");
                     assert!(skip_to <= resolution.program.len());
                     let available = match instruction {
+                        // CR 608.2d: the targets can still be legal when no card
+                        // can enter. Only gate a standalone optional return here.
+                        Instruction::May { skip: 1 }
+                            if resolution.program[resolution.pc]
+                                == Instruction::ReturnToBattlefield =>
+                        {
+                            self.target_batch_cards(&item.targets).any(|id| {
+                                self.can_offer_permanent_entry(
+                                    id,
+                                    self.state.objects[id as usize].controller,
+                                )
+                            })
+                        }
                         Instruction::MayIfLibraryNotEmpty { .. } => {
                             self.top_library_card(item.controller).is_some()
                         }
