@@ -1023,21 +1023,32 @@ fn escape_shortfall_skips_inert_taps_but_accepts_a_mana_sacrifice_as_the_last_ca
                 Zone::Battlefield,
             );
         }
-        reject(&mut lands, escape.clone());
-        let extra = put(&mut lands, p, "Swamp", Zone::Graveyard);
-        act(&mut lands, escape.clone());
-        // Examine the same funding problem one card short, after locking its cost.
-        // Count the explored mana states instead of setting a time limit.
-        lands.move_object(extra, Zone::Exile);
-        let goal = lands.funding_goal(lands.state.announcing.as_ref().unwrap());
-        let world = FundingState::from_game(&lands, &goal);
-        let mut visited = std::collections::HashSet::new();
-        assert!(!world.reachable(&goal, &mut visited));
-        assert!(
-            visited.is_empty(),
-            "{source}, demigod {with_demigod}, explored {} tap states",
-            visited.len()
-        );
+        let mut public_actions = None;
+        for hidden in ["Forest", "Ashiok, Wicked Manipulator"] {
+            let mut lands = lands.clone();
+            let secret = put(&mut lands, p.other(), hidden, Zone::Hand);
+            let view = lands.observe(p);
+            assert!(view.objects.iter().all(|o| o.id != secret));
+            assert!(!view.actions.contains(&escape));
+            if let Some(previous) = public_actions.replace(view.actions) {
+                assert_eq!(lands.legal_actions(), previous);
+            }
+            reject(&mut lands, escape.clone());
+            let extra = put(&mut lands, p, "Swamp", Zone::Graveyard);
+            act(&mut lands, escape.clone());
+            // Examine the same funding problem one card short, after locking its cost.
+            // Count the explored mana states instead of setting a time limit.
+            lands.move_object(extra, Zone::Exile);
+            let goal = lands.funding_goal(lands.state.announcing.as_ref().unwrap());
+            let world = FundingState::from_game(&lands, &goal);
+            let mut visited = std::collections::HashSet::new();
+            assert!(!world.reachable(&goal, &mut visited));
+            assert!(
+                visited.is_empty(),
+                "{source}, demigod {with_demigod}, hidden {hidden}, explored {} tap states",
+                visited.len()
+            );
+        }
     }
 
     let hound = put(&mut g, p, "Goldhound", Zone::Battlefield);
