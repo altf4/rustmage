@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "24c45b84d0c8269afc189787e63e5a76825ea23bc76caa88788dacf196f40b26",
+  "catalogue_version": "994609e7cd08779a09f0d19034d5ad553606aa5e428c50dbfb64a3375830ab70",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9267,
+  "implemented_total": 9280,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -73266,8 +73266,8 @@
     {
       "name": "Archon of Falling Stars",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/archon_of_falling_stars.rs",
       "set": "thb"
     },
@@ -73306,8 +73306,8 @@
     {
       "name": "Dawn Evangel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/dawn_evangel.rs",
       "set": "thb"
     },
@@ -73370,8 +73370,8 @@
     {
       "name": "Flicker of Fate",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/flicker_of_fate.rs",
       "set": "thb"
     },
@@ -73402,8 +73402,8 @@
     {
       "name": "Heliod's Pilgrim",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/heliod_s_pilgrim.rs",
       "set": "thb"
     },
@@ -73434,8 +73434,8 @@
     {
       "name": "Idyllic Tutor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/idyllic_tutor.rs",
       "set": "thb"
     },
@@ -73458,16 +73458,16 @@
     {
       "name": "Lagonna-Band Storyteller",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/lagonna_band_storyteller.rs",
       "set": "thb"
     },
     {
       "name": "Leonin of the Lost Pride",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/leonin_of_the_lost_pride.rs",
       "set": "thb"
     },
@@ -73754,8 +73754,8 @@
     {
       "name": "Shimmerwing Chimera",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/shimmerwing_chimera.rs",
       "set": "thb"
     },
@@ -74962,16 +74962,16 @@
     {
       "name": "Kroxa, Titan of Death's Hunger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/kroxa_titan_of_death_s_hunger.rs",
       "set": "thb"
     },
     {
       "name": "Kunoros, Hound of Athreos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/kunoros_hound_of_athreos.rs",
       "set": "thb"
     },
@@ -74986,8 +74986,8 @@
     {
       "name": "Polukranos, Unchained",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/polukranos_unchained.rs",
       "set": "thb"
     },
@@ -75026,8 +75026,8 @@
     {
       "name": "Uro, Titan of Nature's Wrath",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/uro_titan_of_nature_s_wrath.rs",
       "set": "thb"
     },
@@ -75122,8 +75122,8 @@
     {
       "name": "Labyrinth of Skophos",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/labyrinth_of_skophos.rs",
       "set": "thb"
     },
