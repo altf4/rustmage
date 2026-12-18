@@ -5533,6 +5533,15 @@ impl Game {
         {
             return true;
         }
+        // Escape is an ability even when casting is prohibited or the cost
+        // is unaffordable. Only the owner's nonland cards receive the grant.
+        if object.zone == Zone::Graveyard
+            && object.is_card()
+            && !object.card.is_land()
+            && !self.escape_grants(object.owner).is_empty()
+        {
+            return true;
+        }
         // Existing graveyard cast rows grant flashback-like abilities, rather than
         // merely allowing an out-of-zone cast. They count even while unusable.
         object.zone == Zone::Graveyard

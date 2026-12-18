@@ -172,52 +172,46 @@ impl entries::EntryMove {
         target: ObjectRef,
         preview: impl FnOnce() -> Option<ObjectView>,
     ) -> bool {
-        if self.attach_to_controlled_creature
-            && (world.object(target.card).zone != Zone::Battlefield
-                || world.object(target.card).controller != self.controller
-                || world.kinds(target.card) & 1 == 0)
+        let recipient = world.object(target.card);
+        if recipient.zone != Zone::Battlefield
+            || world.reference(target.card) != target
+            || self.attach_to_controlled_creature
+                && (recipient.controller != self.controller || world.kinds(target.card) & 1 == 0)
+            || self.returned_aura.is_some_and(|(_, spec)| {
+                !matches_recipient(world, spec, self.controller, target.card)
+            })
         {
             return false;
         }
+        // CR 303.4f and 611.3c. Protection sees the incoming Aura's
+        // battlefield qualities, including color changes and copy effects.
+        let Some(aura) = preview() else {
+            return false;
+        };
+        if aura.kinds & (1 | crate::cards::BATTLE_KIND) != 0 || !aura.has_subtype("Aura") {
+            return false;
+        }
         if let Some((_, spec)) = self.returned_aura {
-            if world.object(target.card).zone != Zone::Battlefield
-                || world.reference(target.card) != target
-                || !matches_recipient(world, spec, self.controller, target.card)
-            {
-                return false;
-            }
-            // Protection sees the incoming physical card's prospective qualities,
-            // including battlefield color/type effects and copy replacements.
-            let Some(aura) = preview() else {
-                return false;
-            };
-            aura.kinds & (1 | crate::cards::BATTLE_KIND) == 0
-                && aura.has_subtype("Aura")
-                && can_enchant(
-                    world,
-                    aura.card,
-                    self.controller,
-                    aura.colors,
-                    aura.kinds,
-                    || aura.source_mana_value,
-                    aura.granted_subtypes,
-                    spec,
-                    target,
-                )
-        } else {
-            let kinds = characteristic_layers::add_nonland_permanent_artifact(
+            can_enchant(
                 world,
+                aura.card,
                 self.controller,
-                self.entry_kinds(),
-            );
+                aura.colors,
+                aura.kinds,
+                || aura.source_mana_value,
+                aura.granted_subtypes,
+                spec,
+                target,
+            )
+        } else {
             ability_world::aura_can_enchant_with_kinds(
                 world,
-                self.before.card,
+                aura.card,
                 self.controller,
-                self.before.colors,
-                kinds,
-                || self.before.source_mana_value,
-                || Game::entry_choice_subtypes(self),
+                aura.colors,
+                aura.kinds,
+                || aura.source_mana_value,
+                || aura.granted_subtypes,
                 target,
             )
         }
