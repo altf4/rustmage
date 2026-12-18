@@ -4,7 +4,7 @@
   "oracle_id": "69c27223-d676-4916-899b-297dc4ed2d59",
   "facts_sha256": "ca25ecb9c55466a1aa3dafb35c5e46d484ba74469767bc0a2e7d25fef094b6f2",
   "physical_metadata_sha256": "656a1421cee62e65da5ac817038c026a93c8e9d31bf168239209e9e02ad61db5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/ArenaTrickster.java",
   "java_sha256": "7384dbc3842682256f53b1c121f0396c8ae44c026cce2f92271d0d5483d4a707",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_triggers.rs",
   "scryfall_reference": {
     "scryfall_id": "e096049d-9f02-4abb-bb5a-97b14fd17099",
     "set": "thb",

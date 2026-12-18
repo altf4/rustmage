@@ -4,7 +4,7 @@
   "oracle_id": "d4f72eac-2161-4fe8-8590-436e241c3b22",
   "facts_sha256": "48c6239c01f99cd3395dc824fc37da8d333371dc2e446dfd1889f31d7e6e6d10",
   "physical_metadata_sha256": "eabb98917520f79e1b1f899172eff607e82db069450f43822f68cc7022541612",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeroesOfTheRevel.java",
   "java_sha256": "45b7dd920b3df4bd163095fd882a93efac14441ea842b901d225284cfa3ab9d0",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_triggers.rs",
   "scryfall_reference": {
     "scryfall_id": "dfdfb481-3446-42f4-a1c3-a88b69f2189a",
     "set": "thb",

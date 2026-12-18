@@ -4,7 +4,7 @@
   "oracle_id": "783f059f-90d0-4148-898b-9e694b22ac0a",
   "facts_sha256": "c0964a8c1de7486514c215cb80b6ca77862adb6fd8dd75db52f05a42ca2a32e5",
   "physical_metadata_sha256": "17c33bf85c65af1ffe84c8fb832674174b945c53c887ec543077bbabd49b3895",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EnemyOfEnlightenment.java",
   "java_sha256": "6d1c0db3964fec7017d2f87d439785ebb8b4d67c463d14a203289def487564a2",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_triggers.rs",
   "scryfall_reference": {
     "scryfall_id": "28bf15e0-f61b-43b9-9113-39bd341a0163",
     "set": "thb",

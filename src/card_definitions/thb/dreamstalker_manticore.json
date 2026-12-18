@@ -4,7 +4,7 @@
   "oracle_id": "1ecb3349-ccb8-4b54-bd81-8d649d6f96f0",
   "facts_sha256": "9cf3f81b7d93a858cdf91c79e3c51d0481a1d1d93ecae32b5c5e4addf520d8ab",
   "physical_metadata_sha256": "9459f94a36653c128b1dc240bff3d0ada05ed08b7c5603d658434240d08c0188",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DreamstalkerManticore.java",
   "java_sha256": "d7336f3c7f91ff4c29f31589d15d08cea05bf4b57662ea430ebe6a476e4d3f6d",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_triggers.rs",
   "scryfall_reference": {
     "scryfall_id": "ee10eaa0-dbe0-45ee-9a7d-395ec5d27e08",
     "set": "thb",
