@@ -242,3 +242,41 @@ fn gallia_discards_randomly_once_then_draws_twice_and_declining_consumes_no_rand
     settle(&mut g);
     assert_eq!(g.snapshot(), after);
 }
+
+#[test]
+fn nyxbloom_preserves_dalakos_restriction_on_all_six_mana() {
+    let mut g = scenario(P);
+    put(&mut g, P, "Nyxbloom Ancient", Zone::Battlefield);
+    let id = put(&mut g, P, "Dalakos, Crafter of Wonders", Zone::Battlefield);
+    let priest = put(&mut g, P, PRIEST, Zone::Battlefield);
+    let shields = [0; 3].map(|_| put(&mut g, P, "Mirror Shield", Zone::Hand));
+    g.state.players[P.index()].mana = [0; 6];
+    branch(
+        &mut g,
+        Action::ActivateMana {
+            card: id,
+            ability: 0,
+            production: [0, 0, 0, 0, 0, 2],
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+        },
+    );
+    for (remaining, card) in [6, 4, 2].into_iter().zip(shields) {
+        let funds = [0, 0, 0, 0, 0, remaining];
+        assert_eq!(g.state.players[P.index()].mana, funds);
+        let view = g.observe(P);
+        assert_eq!(view.mana_lots.len(), 1);
+        assert_eq!(view.mana_lots[0].amounts, funds);
+        assert_eq!(
+            view.mana_lots[0].restriction,
+            mana_lots::ManaRestrictionView::ArtifactSpellOrBattlefieldArtifactActivation
+        );
+        reject(&mut g, activate(priest));
+        branch(&mut g, Action::AnnounceCast { card });
+        pay(&mut g);
+        settle(&mut g);
+        assert!(g.on_battlefield(card));
+    }
+    assert_eq!(g.state.players[P.index()].mana, [0; 6]);
+    assert!(g.observe(P).mana_lots.is_empty());
+}

@@ -235,3 +235,38 @@ fn polukranos_fights_another_creature_and_spends_counters_instead_of_taking_dama
     assert_eq!(g.object_view(hydra).damage, 3);
     assert_eq!(g.counter_count(hydra, CounterKind::PlusOne), 9);
 }
+
+#[test]
+fn breach_grants_both_titans_a_three_card_escape_that_keeps_them_in_play() {
+    for (name, price) in [(KROXA, [0, 0, 1, 1, 0, 0]), (URO, [0, 1, 0, 0, 1, 1])] {
+        let mut g = scenario(P);
+        let breach = put(&mut g, P, "Underworld Breach", Zone::Battlefield);
+        let titan = put(&mut g, P, name, Zone::Graveyard);
+        let fuel = [0; 3].map(|_| put(&mut g, P, "Island", Zone::Graveyard));
+        let native = escape_action(&g, titan, None);
+        reject(&mut g, native);
+        g.state.players[P.index()].mana = price;
+        let grant = escape_action(&g, titan, Some(3));
+        branch(&mut g, grant);
+        pay_escape(&mut g, &fuel);
+        assert_eq!(g.state.players[P.index()].mana, [0; 6]);
+        assert!(fuel.iter().all(|&id| g.object_view(id).zone == Zone::Exile));
+        let cast = g.state.stack.last().unwrap().cast.as_ref().unwrap();
+        assert_eq!(cast.method, CastMethod::GrantedEscape(3));
+        assert_eq!(cast.payment, price);
+        // Losing Breach before resolution must not erase how the Titan was cast.
+        g.move_object(breach, Zone::Graveyard);
+        order_titan_triggers(&mut g);
+        let entry = g.object_ref(titan);
+        if name == URO {
+            let top = g.top_library_card(P).unwrap();
+            land_decision(&mut g, top, 23, false);
+        } else {
+            flows::resolve(&mut g);
+            assert_eq!(g.state.players[Q.index()].life, 17);
+        }
+        assert_eq!(g.object_ref(titan), entry);
+        assert!(g.on_battlefield(titan) && g.object_view(titan).escaped);
+        assert_eq!(stats(&g, titan), (6, 6));
+    }
+}
