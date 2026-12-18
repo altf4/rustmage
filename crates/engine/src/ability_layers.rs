@@ -811,6 +811,8 @@ pub enum StaticAbilityFragment {
     /// Opponents' creatures can be targeted through hexproof and their ward doesn't trigger.
     OpposingCreatureHexproofAndWardDisabled,
     ControlledSpellsUncounterable(u16),
+    /// Include the spell's declared X when testing its mana value at the counter event.
+    ControlledSpellsUncounterableAtLeast(u64),
     /// Reevaluate the actual spell on the stack at the counter event.
     ControlledKeywordSpellsUncounterable(Keywords),
     /// A rule restriction on explicit counters, independent of stack target legality.

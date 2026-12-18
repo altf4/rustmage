@@ -1892,7 +1892,7 @@ impl Game {
         &mut self,
         item: &SpellView,
         creature_types: AnimationCreatureTypes,
-        colors: u8,
+        colors: Option<u8>,
         size: AmountValue,
         keywords: Keywords,
         type_mode: AnimationTypeMode,
@@ -1911,7 +1911,7 @@ impl Game {
                 self.object_ref(id),
                 spec,
                 type_mode,
-                Some(colors),
+                colors,
                 AnimationLimit::AsSpecified,
             );
         }

@@ -440,6 +440,7 @@ impl SpellView {
         self.program().is_some_and(|(_, program)| {
             program.iter().any(|instruction| match instruction {
                 Instruction::DamageScaled(amount)
+                | Instruction::DamageCreaturesWithKeyword { amount, .. }
                 | Instruction::DamageBattlefieldScaled { amount, .. } => {
                     amount.any_leaf(|leaf| leaf == AmountValue::ChosenCostCreaturePower)
                 }

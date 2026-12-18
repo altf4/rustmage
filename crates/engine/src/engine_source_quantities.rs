@@ -170,6 +170,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value)
             | Instruction::ChooseGraveyardPermanentReturnAtMost { amount: value, .. }
             | Instruction::DamageBattlefieldScaled { amount: value, .. }
+            | Instruction::DamageCreaturesWithKeyword { amount: value, .. }
             | Instruction::DestroyManaValueExactly { amount: value, .. }
             | Instruction::DiscardScaled(_, value)
             | Instruction::AddCastEntryCounters { amount: value, .. }
@@ -180,6 +181,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::SetCreatureForm { base: value, .. }
             | Instruction::ScryScaled(value)
             | Instruction::AnimateTargetsScaled { size: value, .. }
+            | Instruction::AnimateTargetsScaledKeepingColors { size: value, .. }
             | Instruction::MoveCountersFromSource { amount: value, .. }
             | Instruction::RevealTargetHandSubsetDiscard(value)
             | Instruction::DrawScaled(_, value)

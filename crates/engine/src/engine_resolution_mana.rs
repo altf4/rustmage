@@ -313,7 +313,7 @@ impl Game {
                     .as_deref()
                     .is_some_and(|ids| ids.contains(&victim.id))
                     && !source.card.cannot_be_countered()
-                    && !self.controlled_spells_uncounterable(victim.controller, source.card)
+                    && !self.controlled_spells_uncounterable(victim, source.id)
             })
     }
     /// One simultaneous counter event; copies and abilities each count once.

@@ -116,6 +116,7 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value)
             | Instruction::ChooseGraveyardPermanentReturnAtMost { amount: value, .. }
             | Instruction::DamageBattlefieldScaled { amount: value, .. }
+            | Instruction::DamageCreaturesWithKeyword { amount: value, .. }
             | Instruction::DestroyManaValueExactly { amount: value, .. }
             | Instruction::DestroyNonlandsAtMostManaValue(value)
             | Instruction::ExileSourceAndMatchingBattlefieldAndGraveyards {
@@ -129,6 +130,7 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
             | Instruction::SetCreatureForm { base: value, .. }
             | Instruction::ScryScaled(value)
             | Instruction::AnimateTargetsScaled { size: value, .. }
+            | Instruction::AnimateTargetsScaledKeepingColors { size: value, .. }
             | Instruction::MoveCountersFromSource { amount: value, .. }
             | Instruction::RevealTargetHandSubsetDiscard(value)
             | Instruction::DrawScaled(_, value)

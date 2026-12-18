@@ -9977,6 +9977,13 @@ impl Game {
                     None,
                     None,
                 ),
+                Instruction::DamageCreaturesWithKeyword { keyword, amount } => {
+                    let amount = i128::try_from(self.item_amount(amount, &item))
+                        .capacity("damage amount exhausted");
+                    self.damage_permanents_matching(&item, amount, |game, id, _| {
+                        game.is_creature(id) && game.keywords(id).contains(keyword)
+                    });
+                }
                 Instruction::DamageBattlefieldScaled { filters, amount } => {
                     let amount = i128::try_from(self.item_amount(amount, &item))
                         .capacity("damage amount exhausted");
@@ -14186,7 +14193,7 @@ impl Game {
                 } => self.change_target_forms_scaled(
                     &item,
                     crate::cards::AnimationCreatureTypes::Named(types),
-                    colors,
+                    Some(colors),
                     base,
                     Keywords::NONE,
                     characteristic_layers::AnimationTypeMode::PreserveCardTypes,
@@ -14199,7 +14206,19 @@ impl Game {
                 } => self.change_target_forms_scaled(
                     &item,
                     creature_types,
-                    colors,
+                    Some(colors),
+                    size,
+                    keywords,
+                    characteristic_layers::AnimationTypeMode::AddCreature,
+                ),
+                Instruction::AnimateTargetsScaledKeepingColors {
+                    creature_types,
+                    size,
+                    keywords,
+                } => self.change_target_forms_scaled(
+                    &item,
+                    creature_types,
+                    None,
                     size,
                     keywords,
                     characteristic_layers::AnimationTypeMode::AddCreature,

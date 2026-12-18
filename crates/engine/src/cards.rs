@@ -6349,6 +6349,11 @@ pub enum Instruction {
         filters: &'static [BattlefieldFilter],
         amount: AmountValue,
     },
+    /// Simultaneous untargeted damage to all creatures with this live keyword.
+    DamageCreaturesWithKeyword {
+        keyword: Keywords,
+        amount: AmountValue,
+    },
     /// Deal damage to the selected targets and a battlefield group in one event.
     DamageBattlefieldAndTargets {
         filters: &'static [BattlefieldFilter],
@@ -7277,6 +7282,12 @@ pub enum Instruction {
     AnimateTargetsUntilNextTurn {
         creature_types: AnimationCreatureTypes,
         base: (i128, i128),
+        keywords: Keywords,
+    },
+    /// Animate without changing existing color effects, sampling size once at resolution.
+    AnimateTargetsScaledKeepingColors {
+        creature_types: AnimationCreatureTypes,
+        size: AmountValue,
         keywords: Keywords,
     },
     /// Add creature type and set colors, keywords and a size captured at resolution.

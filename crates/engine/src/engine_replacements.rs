@@ -1749,12 +1749,24 @@ impl Game {
                     })
             })
     }
-    pub(super) fn controlled_spells_uncounterable(&self, player: Player, spell: Card) -> bool {
+    pub(super) fn controlled_spells_uncounterable(
+        &self,
+        spell: &SpellView,
+        source: CardId,
+    ) -> bool {
+        use crate::cards::StaticAbilityFragment;
         self.state.static_sources.iter().any(|&id| {
-            self.state.objects[id as usize].controller == player
-                && self.active_rule_fragment(id, |fragment| match fragment {
-                    crate::cards::StaticAbilityFragment::ControlledSpellsUncounterable(kinds) => spell.kind_mask() & kinds != 0,
-                    crate::cards::StaticAbilityFragment::ControlledNoncreatureSpellsCannotBeCountered => !spell.is_creature(),
+            self.state.objects[id as usize].controller == spell.controller
+                && self.active_rule_fragment(id, |fragment| match *fragment {
+                    StaticAbilityFragment::ControlledSpellsUncounterable(kinds) => {
+                        self.current_kinds(source) & kinds != 0
+                    }
+                    StaticAbilityFragment::ControlledSpellsUncounterableAtLeast(minimum) => {
+                        spell.mana_value() >= minimum
+                    }
+                    StaticAbilityFragment::ControlledNoncreatureSpellsCannotBeCountered => {
+                        self.current_kinds(source) & 1 == 0
+                    }
                     _ => false,
                 })
         })

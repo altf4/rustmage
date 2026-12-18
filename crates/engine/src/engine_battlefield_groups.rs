@@ -891,12 +891,16 @@ impl Game {
     }
 
     /// Freeze the complete recipients before the simultaneous damage event.
-    fn damage_permanents_matching(
+    pub(super) fn damage_permanents_matching(
         &mut self,
         item: &SpellView,
-        amount: i32,
+        amount: impl Into<i128>,
         matches: impl Fn(&Self, CardId, &Object) -> bool,
     ) {
+        let amount = amount.into();
+        if amount <= 0 {
+            return;
+        }
         let source = self.program_damage_source(item);
         let events: Vec<_> = self
             .state
@@ -908,7 +912,7 @@ impl Game {
                     DamageEvent {
                         source,
                         target: Target::Card(id as CardId),
-                        amount: i128::from(amount),
+                        amount,
                         combat: false,
                         preventable: true,
                     },
