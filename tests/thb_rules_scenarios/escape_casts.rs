@@ -832,3 +832,59 @@ fn escape_keeps_fixed_convoke_colors_and_attached_ability_removal() {
     g.state.objects[aura as usize].attached_to = Some(g.object_ref(god));
     check(&g, false);
 }
+
+#[test]
+fn escape_matches_controller_specific_color_and_type_layers_without_group_search() {
+    use rustmage_core::engine::funding::cast_cost_planning::TEST_GRAVEYARD_GROUP_PROJECTIONS as GROUPS;
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &DOUBLE_RED)]);
+    let p = Player::P0;
+    let mut base = scenario(p);
+    base.state.players[p.index()].mana = [0; 6];
+    let spell = put(&mut base, p, "Grizzly Bears", Zone::Graveyard);
+    for _ in 0..10 {
+        put(&mut base, p, "Forest", Zone::Graveyard);
+    }
+    let escape = route(&base, spell, None);
+    let check = |game: &Game, legal| {
+        GROUPS.set(0);
+        assert_eq!(game.legal_actions().contains(&escape), legal);
+        assert_eq!(GROUPS.get(), 0);
+    };
+    for controller in [p.other(), p] {
+        let mut colored = base.clone();
+        put(&mut colored, p, "Eirdu, Carrier of Dawn", Zone::Battlefield);
+        put(&mut colored, p, "Bear Cub", Zone::Battlefield);
+        put(
+            &mut colored,
+            controller,
+            "Leyline of the Guildpact",
+            Zone::Battlefield,
+        );
+        check(&colored, controller == p);
+        put(
+            &mut colored,
+            p.other(),
+            "Ygra, Eater of All",
+            Zone::Battlefield,
+        );
+        check(&colored, controller == p);
+        let mut tagged = base.clone();
+        put(
+            &mut tagged,
+            controller,
+            "Encroaching Mycosynth",
+            Zone::Battlefield,
+        );
+        let mana = [0, 0, 0, 2, 0, 0];
+        tagged.state.players[p.index()].mana = mana;
+        tagged.add_produced_mana_lot(
+            p,
+            mana,
+            mana_lots::Quality {
+                restriction: ManaRestrictionView::ArtifactSpell,
+                ..mana_lots::Quality::ORDINARY
+            },
+        );
+        check(&tagged, controller == p);
+    }
+}
