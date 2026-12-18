@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "4a5117310d197c81846d1841ff766dd81d615b11a7f93c1dfce7b068086a82a8",
+  "catalogue_version": "bbed0651840ca5ae4250a761d7a14529fc5a5b515ea382183b62e1452a961b8b",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9183,
+  "implemented_total": 9188,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -74842,8 +74842,8 @@
     {
       "name": "Acolyte of Affliction",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/acolyte_of_affliction.rs",
       "set": "thb"
     },
@@ -74866,8 +74866,8 @@
     {
       "name": "Atris, Oracle of Half-Truths",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/atris_oracle_of_half_truths.rs",
       "set": "thb"
     },
@@ -74898,8 +74898,8 @@
     {
       "name": "Devourer of Memory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/devourer_of_memory.rs",
       "set": "thb"
     },
@@ -75194,8 +75194,8 @@
     {
       "name": "Mindwrack Harpy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/mindwrack_harpy.rs",
       "set": "thb"
     },
@@ -75226,8 +75226,8 @@
     {
       "name": "Sphinx Mindbreaker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/sphinx_mindbreaker.rs",
       "set": "thb"
     },
