@@ -4,7 +4,7 @@
   "oracle_id": "fe971240-268a-47d4-a14e-3d6352656091",
   "facts_sha256": "2fb80022149ac45c4f6197daadf001fdb57b6260615a63f5b65e98867bfe682f",
   "physical_metadata_sha256": "747ca690a943afd255649a1c4485f0f3fc51c0789fedec0f8d9a9bc5ba208dd9",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GiftOfStrength.java",
   "java_sha256": "19a9473ec3a64121c782ab02a28ff5a4fab0feabdc0e6e688915937d3952ff33",
@@ -56,7 +56,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_entries.rs",
   "scryfall_reference": {
     "scryfall_id": "75f5e144-4dd6-441f-b3e2-433aa82bdf7b",
     "set": "thb",

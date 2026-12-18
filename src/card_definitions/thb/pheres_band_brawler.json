@@ -4,7 +4,7 @@
   "oracle_id": "01499544-6850-49f0-a66e-113df19c4340",
   "facts_sha256": "57e4c1d944f39e31a285dcc27ccb0c2cf3ec72cf4633dfd6ab0b300458f4d320",
   "physical_metadata_sha256": "afe015f7a50e53ffff3af58604ef37ab0577bdb0948b96c7a59ae8f630108e2e",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PheresBandBrawler.java",
   "java_sha256": "a6b26ebb2df3d301d4fe37a39ad6ba858fee248ab88faf28e95881303c3614fd",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_entries.rs",
   "scryfall_reference": {
     "scryfall_id": "10ac20a9-6b10-4165-ad81-a47587b64d1e",
     "set": "thb",

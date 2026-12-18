@@ -4,7 +4,7 @@
   "oracle_id": "bf0948b7-f7af-4d99-a8aa-ea7e6a69232d",
   "facts_sha256": "86d9809c72051f342d1cb3c795a62c1a9130a5268da6e32eda5a3b4b20c16d3e",
   "physical_metadata_sha256": "488ea8e97cf59a7198917ffadf24847b47ffeac73b8cb282f955e22359b127e5",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NyleasForerunner.java",
   "java_sha256": "5f0d078d343deba51c472282f7ab0a2cbdd08b8e136d7344dab306bc78a0d3f0",
@@ -61,7 +61,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_entries.rs",
   "scryfall_reference": {
     "scryfall_id": "2cf2b6be-80a8-4464-a909-8cc658196a14",
     "set": "thb",
