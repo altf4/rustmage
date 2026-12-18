@@ -1354,6 +1354,8 @@ pub enum StaticAbilityFragment {
         subtype: &'static str,
         blocker_keyword: Keywords,
     },
+    /// An attacker with any listed subtype may be blocked only by a member of this group.
+    ControlledSubtypesBlockedOnlyByGroup(&'static [&'static str]),
     ControlledSubtypeCannotBeBlockedBySubtype {
         attacker: &'static str,
         blocker: &'static str,

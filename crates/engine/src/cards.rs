@@ -9027,6 +9027,8 @@ pub enum Instruction {
     DiscardRandom(PlayerSet, u16),
     /// Remember the known card types of the cards actually discarded.
     DiscardRandomRememberKinds(PlayerSet, u16),
+    /// Record successful random discards regardless of replacement destination.
+    DiscardRandomRememberCount(PlayerSet, u16),
     /// Single-card discard. Skip when a card known to be nonland was discarded.
     UnlessDiscardedNonland {
         skip: usize,

@@ -17374,15 +17374,22 @@ impl Game {
                     );
                 }
                 Instruction::DiscardRandom(set, amount)
+                | Instruction::DiscardRandomRememberCount(set, amount)
                 | Instruction::DiscardRandomRememberKinds(set, amount) => {
                     let players: Vec<_> = self.program_players(set, &item).collect();
                     let mut selected = Vec::new();
                     for player in players {
                         self.select_random_hand_cards(player, amount, &mut selected);
                     }
-                    let remember =
-                        matches!(instruction, Instruction::DiscardRandomRememberKinds(..))
-                            .then_some(discard_events::DiscardAfter::RememberKinds);
+                    let remember = match instruction {
+                        Instruction::DiscardRandomRememberCount(..) => {
+                            Some(discard_events::DiscardAfter::RememberActual)
+                        }
+                        Instruction::DiscardRandomRememberKinds(..) => {
+                            Some(discard_events::DiscardAfter::RememberKinds)
+                        }
+                        _ => None,
+                    };
                     self.discard_batch_with_after(&selected, None, Some(item.controller), remember);
                 }
                 Instruction::UnlessDiscardedNonland { skip } => {

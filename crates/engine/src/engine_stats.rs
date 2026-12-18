@@ -675,6 +675,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AuraEnchantedCantAttackController
                             | crate::cards::StaticAbilityFragment::CannotBeBlockedBySubtype(_)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { .. }
+                            | crate::cards::StaticAbilityFragment::ControlledSubtypesBlockedOnlyByGroup(_)
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeCannotBeBlockedBySubtype { .. }
                             | crate::cards::StaticAbilityFragment::SubtypeCannotBeBlockedBySubtype { .. }
                             | crate::cards::StaticAbilityFragment::ControlledPermanentsIgnoreLegendRule

@@ -65,6 +65,10 @@ impl Game {
                     StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { subtype, blocker_keyword } => {
                         self.has_subtype(attacker, subtype) && self.keywords(blocker).contains(blocker_keyword)
                     }
+                    StaticAbilityFragment::ControlledSubtypesBlockedOnlyByGroup(types) => {
+                        let member = |id| types.iter().any(|subtype| self.has_subtype(id, subtype));
+                        member(attacker) && !member(blocker)
+                    }
                     StaticAbilityFragment::ControlledSubtypeCannotBeBlockedBySubtype {
                         attacker: attacker_type,
                         blocker: blocker_type,
