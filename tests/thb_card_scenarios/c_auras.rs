@@ -213,3 +213,37 @@ fn awe_scries_two_privately_then_spares_only_the_current_enchantments_and_enchan
         );
     }
 }
+
+#[test]
+fn growth_follows_its_last_bearer_through_type_loss_but_not_a_zone_change() {
+    let mut g = scenario(P);
+    let god = put(&mut g, P, "Heliod, Sun-Crowned", Zone::Battlefield);
+    let daxos = put(&mut g, P, "Daxos, Blessed by the Sun", Zone::Battlefield);
+    put(&mut g, P, "Nyxborn Courser", Zone::Battlefield);
+    let original = g.object_ref(god);
+    assert!(g.is_creature(god));
+    let growth = put(&mut g, P, "Hydra's Growth", Zone::Hand);
+    cast(&mut g, growth, Some(Target::Card(god)));
+    resolve(&mut g);
+    assert_eq!(g.object_view(growth).attached_to, Some(original));
+    assert_eq!(g.counter_count(god, CounterKind::PlusOne), 0);
+    act(&mut g, Action::Pass);
+    let bounce = put(&mut g, D, "Stern Dismissal", Zone::Hand);
+    cast(&mut g, bounce, Some(Target::Card(daxos)));
+    resolve(&mut g);
+    assert_eq!(g.object_view(daxos).zone, Zone::Hand);
+    assert_eq!(g.object_view(growth).zone, Zone::Graveyard);
+    assert_eq!(g.object_ref(god), original);
+    assert!(!g.is_creature(god));
+
+    let mut blink = g.clone();
+    blink.move_object(god, Zone::Exile);
+    blink.move_object(god, Zone::Battlefield);
+    settle(&mut blink);
+    assert_ne!(blink.object_ref(god), original);
+    assert_eq!(blink.counter_count(god, CounterKind::PlusOne), 0);
+
+    act(&mut g, Action::Pass);
+    branch(&mut g, Action::Pass);
+    assert_eq!(g.counter_count(god, CounterKind::PlusOne), 1);
+}
