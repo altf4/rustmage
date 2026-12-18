@@ -913,7 +913,7 @@ impl Game {
                 i128::from(
                     world.reference(source.card) == source
                         && object.zone == Zone::Battlefield
-                        && object.cast_for_blitz
+                        && object.cast_marker == Some(CastMarker::Blitz)
                         // A copy acquires a distinct Blitz instance (CR 702.152b),
                         // even if it copied its own original definition.
                         && world.ability_origin(source.card).is_none(),

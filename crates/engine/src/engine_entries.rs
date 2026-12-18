@@ -337,6 +337,23 @@ pub(super) struct EntryBatch {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EntryMove {
+    /// Use the same paid cost for hypothetical entries and the committed move.
+    pub(super) fn cast_marker(&self) -> Option<CastMarker> {
+        if self.destination != Zone::Battlefield {
+            None
+        } else if self.cast_for_impending {
+            Some(CastMarker::Impending)
+        } else if self.blitz_paid {
+            Some(CastMarker::Blitz)
+        } else if self.warp_controller.is_some() && self.cast_origin.is_some() {
+            Some(CastMarker::Warp)
+        } else if self.cast_event.as_ref().is_some_and(|cast| cast.escaped) {
+            Some(CastMarker::Escape)
+        } else {
+            None
+        }
+    }
+
     pub(super) fn as_entry_skeleton_source(&self) -> Option<ObjectRef> {
         self.return_modification.and_then(|(kind, source)| {
             (kind == ReturnKind::SkeletonWithoutAbilities).then_some(source)
@@ -1884,6 +1901,7 @@ impl Game {
         let mut copy_exile_results = Vec::new();
         let mut played_lands = Vec::new();
         for (movement, counters) in moves {
+            let cast_marker = movement.cast_marker();
             let chosen_riot_haste = movement.has_riot_haste();
             let equipment_attachment = movement.equipment_attachment();
             let entering_face = movement
@@ -1951,7 +1969,7 @@ impl Game {
             }
             if event.moved && event.destination == Zone::Battlefield {
                 let object = &mut self.state.objects[event.after.card as usize];
-                object.cast_for_impending = movement.cast_for_impending;
+                object.cast_marker = cast_marker;
                 object.attached_to_player = movement.player_attachment;
                 if movement
                     .copy_preparation
@@ -2097,7 +2115,6 @@ impl Game {
             if event.moved && event.destination == Zone::Battlefield {
                 let object = &mut self.state.objects[event.after.card as usize];
                 object.entered_from_cast_spell = event.was_cast;
-                object.escaped = event.cast_event.as_ref().is_some_and(|cast| cast.escaped);
             }
             event.evoked = movement.evoked;
             if event.moved
@@ -2208,14 +2225,10 @@ impl Game {
                     self.state.known_hand.push(event.after);
                 }
             }
-            if movement.blitz_paid && event.moved && event.destination == Zone::Battlefield {
-                self.state.objects[event.after.card as usize].cast_for_blitz = true;
-            }
             if let Some(controller) = movement.warp_controller
                 && event.moved
                 && event.destination == Zone::Battlefield
             {
-                self.state.objects[event.after.card as usize].cast_for_warp = event.was_cast;
                 self.register_warp_exile(&event, controller);
             }
             if let Some(player) = movement.exile_free_until_end

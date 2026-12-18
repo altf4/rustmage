@@ -2379,13 +2379,7 @@ impl FundingState<'_> {
             o.flashback = false;
             o.entered_from_cast_spell =
                 m.destination == Zone::Battlefield && m.cast_origin.is_some();
-            o.cast_for_warp = m.destination == Zone::Battlefield
-                && m.warp_controller.is_some()
-                && m.cast_origin.is_some();
-            o.cast_for_blitz = m.destination == Zone::Battlefield && m.blitz_paid;
-            o.escaped = m.destination == Zone::Battlefield
-                && m.cast_event.as_ref().is_some_and(|cast| cast.escaped);
-            o.cast_for_impending = m.destination == Zone::Battlefield && m.cast_for_impending;
+            o.cast_marker = m.cast_marker();
             o.gained_keywords = Keywords::NONE;
             o.growth = Stats::default();
             o.counters = m.counters.hot();

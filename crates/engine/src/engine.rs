@@ -1660,6 +1660,17 @@ enum CopyKind {
     Physical,
 }
 
+/// The alternative cost an exact object remembers. CR 601.2b permits
+/// at most one such cost for a spell, even if several are available.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum CastMarker {
+    Warp,
+    Blitz,
+    Escape,
+    Impending,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Object {
@@ -1679,10 +1690,7 @@ struct Object {
     // The exact stack incarnation is exiled if it would move anywhere else.
     flashback: bool,
     entered_from_cast_spell: bool,
-    cast_for_warp: bool,
-    cast_for_blitz: bool,
-    escaped: bool,
-    cast_for_impending: bool,
+    cast_marker: Option<CastMarker>,
     damage: i128,
     damaged_this_turn: bool,
     dealt_damage_this_turn: bool,
@@ -5889,10 +5897,7 @@ impl Game {
                     summoning_sick: false,
                     flashback: false,
                     entered_from_cast_spell: false,
-                    cast_for_warp: false,
-                    cast_for_blitz: false,
-                    escaped: false,
-                    cast_for_impending: false,
+                    cast_marker: None,
                     damage: 0,
                     damaged_this_turn: false,
                     dealt_damage_this_turn: false,
@@ -14276,10 +14281,7 @@ impl Game {
         };
         obj.flashback = false;
         obj.entered_from_cast_spell = false;
-        obj.cast_for_warp = false;
-        obj.cast_for_blitz = false;
-        obj.escaped = false;
-        obj.cast_for_impending = false;
+        obj.cast_marker = None;
         obj.generation = generation;
         obj.tapped = tapped;
         obj.summoning_sick = destination == Zone::Battlefield;

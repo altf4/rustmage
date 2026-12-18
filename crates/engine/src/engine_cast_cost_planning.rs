@@ -1397,10 +1397,7 @@ impl FundingState<'_> {
         object.loyalty_usage = LoyaltyUsage::UNUSED;
         object.flashback = false;
         object.entered_from_cast_spell = false;
-        object.cast_for_warp = false;
-        object.cast_for_blitz = false;
-        object.escaped = false;
-        object.cast_for_impending = false;
+        object.cast_marker = None;
         object.class_level = 1;
         resource.attacking = false;
         let after = ObjectRef {

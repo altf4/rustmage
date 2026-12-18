@@ -337,7 +337,7 @@ fn remove_creature_timestamp<W: CharacteristicWorld + ?Sized>(
     let roles = world.roles()?;
     let source = world.reference(id);
     // Layer-six ability loss cannot retroactively disable a layer-four effect.
-    let impending = object.cast_for_impending
+    let impending = object.cast_marker == Some(CastMarker::Impending)
         && object.card.impending_spec().is_some()
         && world.counter_count(id, CounterKind::Time) > 0;
     if !impending && !object.card.static_ability_groups().iter().any(|group| {

@@ -3197,7 +3197,7 @@ impl Game {
                 self.state.active == caster && matches!(self.state.step, Step::Main1 | Step::Main2);
             if cast.method.is_escape() && cast.origin == Zone::Graveyard {
                 let source = self.state.stack[index].source.expect("escape spell");
-                self.state.objects[source.id as usize].escaped = true;
+                self.state.objects[source.id as usize].cast_marker = Some(CastMarker::Escape);
             }
         }
         // Every committed path classifies the selected spell face, including
@@ -4738,13 +4738,14 @@ impl Game {
     ) {
         // An attachment grants the creature the trigger. Its controller, source
         // and multiplicity belong to that creature even if the grantor later leaves.
-        let providers: Vec<_> =
-            self.state
-                .attachment_sources
-                .iter()
-                .copied()
-                .filter(|&id| {
-                    self.on_battlefield(id) && self.has_trigger(id, |ability| {
+        let providers: Vec<_> = self
+            .state
+            .attachment_sources
+            .iter()
+            .copied()
+            .filter(|&id| {
+                self.on_battlefield(id)
+                    && self.has_trigger(id, |ability| {
                         ability.condition.is_granted()
                             && matches!(
                                 ability.condition.event(),
@@ -4753,8 +4754,8 @@ impl Game {
                                 )
                             )
                     })
-                })
-                .collect();
+            })
+            .collect();
         let grants = self.indexed_trigger_sources(&providers);
         for pair in first_new_block..self.state.blocks.len() {
             let (blocker, attacker) = self.state.blocks[pair];
@@ -13087,10 +13088,10 @@ impl Game {
                 }
                 Instruction::SacrificeSource => self.sacrifice_exact_source(&item),
                 Instruction::SacrificeSourceUnlessEscaped => {
-                    if item
-                        .source
-                        .is_some_and(|source| !self.state.objects[source.id as usize].escaped)
-                    {
+                    if item.source.is_some_and(|source| {
+                        self.state.objects[source.id as usize].cast_marker
+                            != Some(CastMarker::Escape)
+                    }) {
                         self.sacrifice_exact_source(&item);
                     }
                 }
@@ -18951,7 +18952,9 @@ impl Game {
                     let ids: Vec<_> = self
                         .keyword_subjects(&item, Subject::Targets)
                         .into_iter()
-                        .filter(|&id| self.state.objects[id as usize].cast_for_warp)
+                        .filter(|&id| {
+                            self.state.objects[id as usize].cast_marker == Some(CastMarker::Warp)
+                        })
                         .collect();
                     self.grant_keyword_effects(
                         &ids,
