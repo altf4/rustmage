@@ -280,6 +280,15 @@ fn thaumaturge_keeps_constellation_through_a_second_copy_and_can_decline() {
         cleanup(&mut g);
         assert_eq!(g.object_view(source).name, g.object_view(model).name);
         cleanup(&mut g);
+        // Constellation persists through cleanup, but the next enchantment
+        // creature must wait for our own main phase.
+        for _ in 0..3 {
+            if g.state.step == Step::Main1 {
+                break;
+            }
+            passes(&mut g);
+        }
+        assert_eq!((g.state.active, g.state.step), (p, Step::Main1));
         g.state.players[p.index()].mana = [8; 6];
     }
 }
