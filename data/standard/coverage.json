@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "f801145266d088cc0c64ca49d6a80e6c4f53552eb5f62b787158d495b4c42318",
+  "catalogue_version": "b9b20e333a92fabd9d7f58aad263523d22140a9566559d16757530a07e362a0f",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9345,
+  "implemented_total": 9359,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -73978,8 +73978,8 @@
     {
       "name": "Enemy of Enlightenment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/enemy_of_enlightenment.rs",
       "set": "thb"
     },
@@ -74178,8 +74178,8 @@
     {
       "name": "Treacherous Blessing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/treacherous_blessing.rs",
       "set": "thb"
     },
@@ -74210,8 +74210,8 @@
     {
       "name": "Underworld Dreams",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/underworld_dreams.rs",
       "set": "thb"
     },
@@ -74250,8 +74250,8 @@
     {
       "name": "Arena Trickster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/arena_trickster.rs",
       "set": "thb"
     },
@@ -74290,8 +74290,8 @@
     {
       "name": "Dreamstalker Manticore",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/dreamstalker_manticore.rs",
       "set": "thb"
     },
@@ -74330,16 +74330,16 @@
     {
       "name": "Hero of the Games",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/hero_of_the_games.rs",
       "set": "thb"
     },
     {
       "name": "Heroes of the Revel",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/heroes_of_the_revel.rs",
       "set": "thb"
     },
@@ -75146,8 +75146,8 @@
     {
       "name": "Elspeth, Undaunted Hero",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/elspeth_undaunted_hero.rs",
       "set": "thb"
     },
@@ -75162,32 +75162,32 @@
     {
       "name": "Elspeth's Devotee",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/elspeth_s_devotee.rs",
       "set": "thb"
     },
     {
       "name": "Sunlit Hoplite",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/sunlit_hoplite.rs",
       "set": "thb"
     },
     {
       "name": "Ashiok, Sculptor of Fears",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/ashiok_sculptor_of_fears.rs",
       "set": "thb"
     },
     {
       "name": "Swimmer in Nightmares",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/swimmer_in_nightmares.rs",
       "set": "thb"
     },
@@ -75202,8 +75202,8 @@
     {
       "name": "Ashiok's Forerunner",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/ashiok_s_forerunner.rs",
       "set": "thb"
     },
@@ -75258,8 +75258,8 @@
     {
       "name": "Deathbellow War Cry",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/deathbellow_war_cry.rs",
       "set": "thb"
     },
