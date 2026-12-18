@@ -2095,17 +2095,8 @@ impl Game {
             ability.condition.event() == TriggerCondition::CreatureCardLeavesYourGraveyard;
         if event.before.zone == Zone::Battlefield
             && matches!(event.destination, Zone::Graveyard | Zone::Exile)
-            && ability
-                .program
-                .contains(&Instruction::ReturnEventCardToHand)
         {
-            packet.return_link = Some(Box::new(ReturnLinkView::from_event(
-                event,
-                event.before.owner,
-                None,
-                false,
-                false,
-            )));
+            packet.capture_event_return(event, ability.program);
         }
         let death = event.before.zone == Zone::Battlefield && event.destination == Zone::Graveyard;
         if event.is_creature_death()

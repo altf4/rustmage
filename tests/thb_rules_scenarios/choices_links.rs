@@ -91,7 +91,7 @@ const UNTIL_TARGET: CardRules = CardRules {
             TargetSpec::one(TargetRule::Object {
                 zone: TargetZone::Battlefield,
                 kinds: 32,
-                relation: -1,
+                relation: 0,
                 other: false,
                 nonland: false,
                 tapped: false,
