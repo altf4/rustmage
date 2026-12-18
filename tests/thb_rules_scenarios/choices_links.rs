@@ -195,3 +195,47 @@ fn linked_returns_follow_the_death_trigger_controller_and_skip_stale_cards() {
     assert_eq!((card.zone, card.controller), (Zone::Battlefield, p));
     assert_eq!(g.object_view(stale).zone, Zone::Exile);
 }
+
+#[test]
+fn a_duration_anchor_cannot_claim_another_abilitys_exile() {
+    let _rules = fixture_rules::activate(&[(Card::Divination, &UNTIL_TARGET)]);
+    let p = Player::P0;
+    let q = p.other();
+    let mut g = scenario(p);
+    let own_exile = put(&mut g, q, "Vampire Interloper", Zone::Battlefield);
+    let other_exile = put(&mut g, q, "Vampire Nighthawk", Zone::Battlefield);
+    let anchor = put(&mut g, p, "Circle of Confinement", Zone::Hand);
+    cast(&mut g, anchor, None);
+    resolve(&mut g);
+    aim(&mut g, Target::Card(own_exile));
+    settle(&mut g);
+    assert_eq!(g.object_view(own_exile).zone, Zone::Exile);
+
+    let spell = put(&mut g, p, "Divination", Zone::Hand);
+    announce(
+        &mut g,
+        spell,
+        &[Target::Card(other_exile), Target::Card(anchor)],
+    );
+    act(&mut g, Action::Pass);
+    branch(&mut g, Action::Pass);
+    assert_eq!(g.object_view(other_exile).zone, Zone::Exile);
+    assert_eq!(g.state.exile_links.len(), 2);
+
+    g.state.active = q;
+    g.state.priority = q;
+    for (name, life) in [("Vampire Nighthawk", 20), ("Vampire Interloper", 22)] {
+        let next = put(&mut g, q, name, Zone::Hand);
+        cast(&mut g, next, None);
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].life, life, "{name}");
+    }
+    let remove = put(&mut g, q, "Disenchant", Zone::Hand);
+    cast(&mut g, remove, Some(Target::Card(anchor)));
+    settle(&mut g);
+    for id in [own_exile, other_exile] {
+        let returned = g.object_view(id);
+        assert_eq!((returned.zone, returned.controller), (Zone::Battlefield, q));
+    }
+    assert!(g.state.exile_links.is_empty());
+}
