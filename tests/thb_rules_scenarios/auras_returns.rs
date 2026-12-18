@@ -574,3 +574,58 @@ fn temporary_auras_check_protection_with_their_battlefield_colors() {
     settle(&mut g);
     assert_eq!(g.object_view(aura).attached_to, Some(object));
 }
+
+#[test]
+fn crowded_aura_return_preserves_candidate_order_and_rejects_protected_hosts() {
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &TEMPORARY_AURAS)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    put(&mut g, p, "Leyline of the Guildpact", Zone::Battlefield);
+    let mut hosts = Vec::new();
+    let mut protected = Vec::new();
+    for _ in 0..64 {
+        let id = put(&mut g, p, "Spectrum Sentinel", Zone::Battlefield);
+        protected.push(g.object_ref(id));
+        let id = put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        hosts.push(g.object_ref(id));
+    }
+    let aura = put(&mut g, p, "Pacifism", Zone::Graveyard);
+    let source = spawn(&mut g, p, Card::GrizzlyBears, Zone::Hand);
+    cast(&mut g, source, None);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    g.move_object(source, Zone::Graveyard);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    let object = g.object_ref(aura);
+    act(&mut g, Action::SelectGraveyardReturn { object });
+    if g.legal_actions().contains(&Action::FinishGraveyardReturn) {
+        act(&mut g, Action::FinishGraveyardReturn);
+    }
+
+    let started = std::time::Instant::now();
+    let legal = g.legal_actions();
+    eprintln!(
+        "Aura attachment enumeration with 128 creatures took {:?}",
+        started.elapsed()
+    );
+    let actual: Vec<_> = legal
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::ChooseAuraAttachment { object } => Some(object),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(actual, hosts);
+    assert_eq!(g.observe(p).aura_entry.unwrap().candidates, hosts);
+    reject(
+        &mut g,
+        Action::ChooseAuraAttachment {
+            object: protected[63],
+        },
+    );
+    let object = hosts[63];
+    branch(&mut g, Action::ChooseAuraAttachment { object });
+    settle(&mut g);
+    assert_eq!(g.object_view(aura).attached_to, Some(object));
+}
