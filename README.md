@@ -50,6 +50,15 @@ Each player can decline or reveal an eligible companion. The existing outside
 pool constructors skip declarations. The [Ikoria game tests](tests/iko_complete_games.rs)
 exercise all ten companions with [set-only decks](data/decks/iko-set-only.json).
 
+The [Theros Beyond Death games](tests/thb_complete_games.rs) use
+[16 constructed decks](data/decks/thb-set-only.json) to exercise escape,
+devotion, constellation and Saga chapters. Run all 32 games and their
+deterministic replays with
+
+```sh
+python scripts/resource_guard.py -- cargo test --test thb_complete_games
+```
+
 ## Build and run
 
 Install Rust through rustup (the repository pins 1.98.0) and Python 3.10 or
@@ -110,11 +119,11 @@ Frozen tabletop/MTGO snapshot as of **2026-11-14**.
 
 ## Pioneer tracker
 
-**35 / 68 sets complete · 51%**
+**36 / 68 sets complete · 53%**
 
-`██████████░░░░░░░░░░`
+`███████████░░░░░░░░░`
 
-**8,822 / 15,079 unique Pioneer-legal cards implemented · 59%**
+**9,073 / 15,079 unique Pioneer-legal cards implemented · 60%**
 
 `████████████░░░░░░░░`
 
@@ -122,11 +131,11 @@ Tabletop snapshot through **2026-10-15**.
 
 ## Modern tracker
 
-**35 / 113 sets complete · 31%**
+**36 / 113 sets complete · 32%**
 
 `██████░░░░░░░░░░░░░░`
 
-**8,829 / 22,711 unique Modern-legal cards implemented · 39%**
+**9,080 / 22,711 unique Modern-legal cards implemented · 40%**
 
 `████████░░░░░░░░░░░░`
 
