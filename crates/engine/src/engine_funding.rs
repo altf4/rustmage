@@ -4515,19 +4515,28 @@ impl<'g> FundingState<'g> {
             .filter_map(|row| row.kind.land_tap_production())
     }
 
+    #[cfg(feature = "test-support")]
+    fn total_mana_upper(&self) -> u128 {
+        self.mana_upper_until(u128::MAX, self.tap_mana_effects_upper(false))
+    }
+
     /// For closed funding paths, bound each source's alternative tap outputs once.
     /// Keep non-tap net gains and conservative grants additive before colors.
     /// Ignore guards, sickness, reservations and shared costs here, since those
     /// restrictions can only lower the amount attainable. Convoke is similarly
     /// overcounted alongside any mana the same creature might produce.
-    fn total_mana_upper(&self) -> u128 {
+    /// All contributions are additive, so a threshold query can stop early.
+    fn mana_upper_until(&self, needed: u128, effects: ([u128; 6], u128)) -> u128 {
         let mut total = self.mana.into_iter().fold(0u128, u128::saturating_add);
         // Bound each tap as though it could acquire basic-land characteristics
         // during funding. The exact event still checks the land and providers.
-        let (tap_bonus, tap_factor) = self.tap_mana_effects_upper(false);
+        let (tap_bonus, tap_factor) = effects;
         let tap_bonus = tap_bonus.into_iter().fold(0u128, u128::saturating_add);
         let scale_tap = |amount: u128| amount.saturating_mul(tap_factor);
         for resource in &self.resources {
+            if total >= needed {
+                break;
+            }
             let object = &resource.object;
             if object.zone != Zone::Battlefield || object.controller != self.actor {
                 continue;
@@ -4548,6 +4557,11 @@ impl<'g> FundingState<'g> {
                 total = total.saturating_add(tap_bonus);
                 tap_upper =
                     u128::from(object.card.mana_color().is_some() || self.kinds(resource) & 2 != 0);
+                // Other alternatives can only raise this source's maximum.
+                let with_land = total.saturating_add(scale_tap(tap_upper));
+                if with_land >= needed {
+                    return with_land;
+                }
                 // A chosen basic type can supply one mana even if ability removal
                 // currently hides it; later funding moves may restore the grant.
                 if object.card.static_ability_groups().iter().any(|group| {
@@ -5572,10 +5586,13 @@ impl<'g> FundingState<'g> {
         // The bound already includes the full output of each possible tap.
         // A committed input consumes mana in addition to the parent payment.
         // Compare quantities only: activation-only mana may fund that input.
-        if self.total_mana_upper() < goal.mana_total() + input {
+        let needed = goal.mana_total() + input;
+        let effects = self.tap_mana_effects_upper(false);
+        if self.mana_upper_until(needed, effects) < needed {
             return false;
         }
-        if input != 0 {
+        let covers_cost = |upper| payable(upper, goal.required, u64::from(goal.generic));
+        if input != 0 || covers_cost(self.mana) {
             return true;
         }
         // Substitution may be lost or restored by virtual sacrifices. Keep the
@@ -5630,7 +5647,7 @@ impl<'g> FundingState<'g> {
                 .all(|(available, required)| available >= u128::from(required));
         }
         let mut upper = self.mana;
-        let (tap_bonus, tap_factor) = self.tap_mana_effects_upper(false);
+        let (tap_bonus, tap_factor) = effects;
         for resource in &self.resources {
             let object = &resource.object;
             if object.zone != Zone::Battlefield || object.controller != goal.actor {
@@ -5661,6 +5678,12 @@ impl<'g> FundingState<'g> {
                     ability_world::CharacteristicWorld::intrinsic_mana_color(self, resource.id)
             {
                 upper[color] = upper[color].saturating_add(tap_factor);
+                // This bound can only grow. Once the pool and intrinsic taps
+                // suffice, further producers and contributions cannot make
+                // the bound reject. Exact search still checks the payment.
+                if covers_cost(upper) {
+                    return true;
+                }
             }
             for (index, ability, borrowed, self_grant, template) in
                 self.mana_activations(resource.id)
@@ -5761,16 +5784,7 @@ impl<'g> FundingState<'g> {
         if self.has_contributions() {
             return convoke::payable(upper, goal.required, goal.generic, &self.convoke_masks());
         }
-        if (0..6).any(|index| upper[index] < u128::from(goal.required[index])) {
-            return false;
-        }
-        upper
-            .iter()
-            .zip(goal.required)
-            .fold(0u128, |total, (&bound, required)| {
-                total.saturating_add(bound - u128::from(required))
-            })
-            >= u128::from(goal.generic)
+        covers_cost(upper)
     }
     fn convoke_masks(&self) -> [u64; 32] {
         let used = self

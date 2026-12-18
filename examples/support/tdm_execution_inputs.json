@@ -256,7 +256,7 @@
     "crates/engine/src/engine_faces.rs": "3eb2fc3fffa2053cd094506b5cdcdf59eed463f4815ee67c831e9b7121fce0c1",
     "crates/engine/src/engine_fight.rs": "f5b75eefba861df047356ca8d6b94ed415b4963d7b07a744c963a92503489b72",
     "crates/engine/src/engine_forage.rs": "37326249225dbad3d2e5a9352b82496ecad6cfef66e1cf140490776bb4e66a35",
-    "crates/engine/src/engine_funding.rs": "c5b18bbedeb0980e2c7c2185a0d01f14ff75700821812ec1ea1d15c8bff91f8a",
+    "crates/engine/src/engine_funding.rs": "fd1a05e6d7dfe7046f3557887c594609833973df904353c0420f1f4952978738",
     "crates/engine/src/engine_funding_damage.rs": "e0bb400c5a6042cd8fffdcfe0a84fa8966a41ea49e98267dd6ef9b020015b931",
     "crates/engine/src/engine_funding_entries.rs": "62b2daff44eadf46af6a91673ac64c439879f875583a386f035cec12290ad031",
     "crates/engine/src/engine_funding_entry_devour.rs": "7b7e4110954c755517fee67b9d0c13660eda4770c97fb29a0418b78980c4345d",
