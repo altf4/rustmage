@@ -7,6 +7,7 @@ mod thb;
 mod auras_events;
 mod auras_layers;
 mod choices_casts;
+mod choices_departures;
 mod choices_events;
 mod choices_piles;
 mod devotion_layers;
