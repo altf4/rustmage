@@ -4,7 +4,7 @@
   "oracle_id": "0ad557fc-6b7e-4f7e-b060-e3c8ec8acf6d",
   "facts_sha256": "5459c329132761c36be1ef9529d3ebca22c052ff60eb0b896247df90a727b632",
   "physical_metadata_sha256": "21ad03f66a2409098acb12e541c297341b0181ae80bbd77f594e6e329e9f4eeb",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PhoenixOfAsh.java",
   "java_sha256": "1da8f096564030fb096f48420ba59d20a1b38b32165e2e0ab9f657d50cd22ff2",
@@ -76,7 +76,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_escape_creatures.rs",
   "scryfall_reference": {
     "scryfall_id": "7010ce26-16de-44cb-ba7e-3d904175b429",
     "set": "thb",

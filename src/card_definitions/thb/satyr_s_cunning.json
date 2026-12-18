@@ -4,7 +4,7 @@
   "oracle_id": "46fd9b9e-ef8f-41d6-9f1d-040bb7fe74c1",
   "facts_sha256": "a82139946c43b639c1aac12313ce6d533d21f38036a02226d9a38884bdd6bf75",
   "physical_metadata_sha256": "1c45d78155ed3937f4ccd70934bc9795f306ebb1db13cb31e7f48312e1b57427",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SatyrsCunning.java",
   "java_sha256": "4b69fbbd7bb8c88cef77a6b0712c778bcfa8d9fc1c8009865fadf14297f2fe0c",
@@ -41,7 +41,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_escape_creatures.rs",
   "scryfall_reference": {
     "scryfall_id": "646d8201-be68-42fa-bcfd-42d81a2ad195",
     "set": "thb",

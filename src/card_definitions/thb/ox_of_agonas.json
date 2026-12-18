@@ -4,7 +4,7 @@
   "oracle_id": "22113051-c971-4108-953b-95356d21323a",
   "facts_sha256": "677e028d18b8c498809107bdb5b93e3385742cbfd6034f1c7b8267f18e6a70d9",
   "physical_metadata_sha256": "526c725a300b9eb1ffec57d6fa5effb965616662b87d9dc07a8e7d69cab9c985",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OxOfAgonas.java",
   "java_sha256": "2b88d5053e38e81470287024a652045d199ca1b14f9f7f715ae28da5f1e6164f",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_escape_creatures.rs",
   "scryfall_reference": {
     "scryfall_id": "75caefa7-94d5-472e-a540-daad3ee69899",
     "set": "thb",

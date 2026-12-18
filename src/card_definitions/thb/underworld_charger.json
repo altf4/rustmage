@@ -4,7 +4,7 @@
   "oracle_id": "39694a3f-536e-41e0-adf6-d49de721aabd",
   "facts_sha256": "caee0147a622872ea29e94d23fcba2d3db33a96e14bb49bdf22b5a771857f525",
   "physical_metadata_sha256": "86649009846190100936f8c8f2e3139c59edcc45e3339ab1927939923fffc2c8",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnderworldCharger.java",
   "java_sha256": "85861b5327c82ba46773c56d65c4f9a278dd7c524ba25f6aa831ded076eb0cbf",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_escape_creatures.rs",
   "scryfall_reference": {
     "scryfall_id": "f2dd847f-0db2-4f6a-bdfb-5c88ce7802f9",
     "set": "thb",
