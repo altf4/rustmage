@@ -27,6 +27,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class AssuranceRunnerTests(unittest.TestCase):
+    def test_only_the_assembly_depends_on_the_mana_planner(self):
+        metadata = json.loads(subprocess.check_output(
+            ['cargo', 'metadata', '--no-deps', '--format-version=1'], cwd=ROOT))
+        # A dependency from core, even through another workspace package,
+        # would invalidate every set on a planner-only edit.
+        consumers = {package['name'] for package in metadata['packages']
+                     if any(dep['name'] == 'rustmage-funding' for dep in package['dependencies'])}
+        self.assertEqual(consumers, {'rustmage'})
+
     def test_every_scenario_file_has_one_cargo_target(self):
         tests = ROOT/'tests'
         metadata = json.loads(subprocess.check_output(

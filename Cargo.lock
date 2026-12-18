@@ -94,6 +94,7 @@ dependencies = [
  "rustmage-cards-woe",
  "rustmage-cards-znr",
  "rustmage-core",
+ "rustmage-funding",
  "serde",
  "serde_json",
 ]
@@ -504,6 +505,13 @@ dependencies = [
  "rustmage-test-access",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "rustmage-funding"
+version = "0.1.0"
+dependencies = [
+ "rustmage-core",
 ]
 
 [[package]]

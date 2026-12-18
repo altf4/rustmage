@@ -27,9 +27,9 @@ being placed in the core engine, with cards merely picking from sets of common
 abilities. However, there are many mechanically unique effects that keep this
 from being universal. 
 
-The Cargo workspace keeps the shared engine, per-set definitions and integration
-tests in separate compilation units. Applications still use one `rustmage`
-dependency. See the repository's [authoring and validation instructions](AGENTS.md).
+The Cargo workspace builds the engine, mana planner, per-set definitions and
+integration tests separately. Applications still use one `rustmage` dependency.
+See the repository's [authoring and validation instructions](AGENTS.md).
 
 For a bug fix or feature, follow the [focused development workflow](AGENTS.md#everyday-bug-fixes-and-features).
 Card and rules scenarios keep their source paths under `tests/`. Declare each
@@ -37,6 +37,28 @@ new scenario module in its set or rules suite so Cargo links it with the other
 scenarios. The native test runner accepts individual scenario names via
 `--test-target`. For example, to run the Bloomburrow food-layer tests directly
 with Cargo, use `python3 scripts/resource_guard.py -- cargo test --test blb_scenarios blb_food_layers_engine::`.
+
+### Short engine regressions
+
+Use the `focus` profile for short edit/test cycles. For example, run a single
+mana payment regression with
+
+```sh
+python3 scripts/resource_guard.py -- cargo test --profile focus --test thb_rules_scenarios devotion_mana::filters_cannot_use_one_land_for_two_missing_symbols -- --exact
+```
+
+The profile disables optimization for the engine and planner. Its initial build
+uses a separate target subdirectory. Keep the same profile for both sides of a
+fix. Use the normal test profile for complete games and the release profile for
+speed measurements.
+
+The [mana planner](crates/engine/funding/src/lib.rs) owns the search order,
+payment enumeration and numeric bounds. The engine owns projected state, move
+generation and the checks that accept a payment. The top-level library links
+the planner through the [borrowed search interface](crates/engine/src/engine_funding_planner.rs).
+Changing only the planner rebuilds it and downstream targets. Changing the
+interface or engine still rebuilds dependent sets. Add `--timings` to the Cargo
+test command to inspect which packages were rebuilt.
 
 ## Examples and bindings
 

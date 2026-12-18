@@ -9,6 +9,24 @@ use rustmage_core::protocol::{Request, Session};
 use std::collections::HashSet;
 use support::*;
 
+#[test]
+fn projected_payments_keep_order_and_stop_at_the_first_witness() {
+    let mut seen = Vec::new();
+    // Reserve one white, then pay two generic. The speculative pool may
+    // exceed concrete storage, and must not be expanded unit by unit.
+    let accepted = funding::visit_funding_payments(
+        [u128::MAX, 1, 1, 0, 0, 0],
+        [1, 0, 0, 0, 0, 0],
+        2,
+        |paid| {
+            seen.push(paid);
+            paid[0] == 2
+        },
+    );
+    assert!(accepted);
+    assert_eq!(seen, [[1, 1, 1, 0, 0, 0], [2, 0, 1, 0, 0, 0]]);
+}
+
 fn replay(trace: &str) -> Observation {
     let mut rows = trace
         .lines()

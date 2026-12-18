@@ -27,6 +27,9 @@ Catalogue entries or partial card implementations do not satisfy it.
 
   A case filter alone can still build every integration target. Keep the same
   worktree, Cargo target directory, test profile and features for both runs.
+  For short engine regressions, use `cargo test --profile focus` through the
+  same guard on both runs. Use the ordinary test profile for complete games
+  and longer simulations. The focus profile trades runtime speed for build time.
   Let the focused test command build what it needs. A separate preliminary
   `cargo build` or `cargo check` adds another pass. After the fix, drop the case
   filter to run the rest of the already linked suite. For shared-engine changes,
@@ -52,6 +55,9 @@ Catalogue entries or partial card implementations do not satisfy it.
   file once in its suite and keep Cargo test autodiscovery disabled. Consumers declare only
   `rustmage`; ship one native library. Never add card definitions or mutable
   catalogue/name/admission data to the engine's compilation.
+- Keep mana search and payment algorithms in `crates/engine/funding/`.
+  The planner depends on core's borrowed queries. Only the top-level library
+  links the implementation, so edits to the planner leave core and sets fresh.
 - Extend the shared legal-action generator in `Game::visit_unfiltered_actions`.
   Keep its callback non-generic so listing, legality checks and indexed lookup
   share one compiled traversal. Preserve emission order and early exit.

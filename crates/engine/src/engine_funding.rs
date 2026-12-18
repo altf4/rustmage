@@ -6,6 +6,10 @@ use std::cell::RefCell;
 use std::collections::HashSet;
 use std::rc::Rc;
 #[doc(hidden)]
+#[path = "engine_funding_planner.rs"]
+pub mod planner;
+use planner::linked_planner;
+#[doc(hidden)]
 #[path = "engine_cast_cost_planning.rs"]
 pub mod cast_cost_planning;
 #[path = "engine_funding_damage.rs"]
@@ -580,7 +584,7 @@ impl ExternalManaCost {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone)]
-struct FundingMove {
+pub struct FundingMove {
     resource: usize,
     ability: Option<u16>,
     mana_activation_life_increase: u64,
@@ -711,7 +715,8 @@ struct ContinuationMemo {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn payable<N: Copy + Into<u128>>(pool: [N; 6], required: Mana, generic: u64) -> bool {
+#[inline]
+pub fn payable<N: Copy + Into<u128>>(pool: [N; 6], required: Mana, generic: u64) -> bool {
     let pool = pool.map(Into::into);
     if (0..6).any(|i| pool[i] < u128::from(required[i])) {
         return false;
@@ -829,50 +834,7 @@ fn visit_funding_payments(
     generic: u64,
     mut emit: impl FnMut([u64; 6]) -> bool,
 ) -> bool {
-    if (0..6).any(|i| pool[i] < u128::from(colored[i])) {
-        return false;
-    }
-    if generic == 0 {
-        return emit(colored.map(u64::from));
-    }
-    fn visit(
-        i: usize,
-        left: u64,
-        pool: [u128; 6],
-        later: [u128; 6],
-        mut paid: [u64; 6],
-        emit: &mut impl FnMut([u64; 6]) -> bool,
-    ) -> bool {
-        if i == 5 {
-            if pool[i] >= u128::from(left) {
-                paid[i] += left;
-                return emit(paid);
-            }
-            return false;
-        }
-        let first = u128::from(left).saturating_sub(later[i]) as u64;
-        for amount in first..=pool[i].min(u128::from(left)) as u64 {
-            paid[i] += amount;
-            if visit(i + 1, left - amount, pool, later, paid, emit) {
-                return true;
-            }
-            paid[i] -= amount;
-        }
-        false
-    }
-    let remaining = std::array::from_fn(|i| pool[i] - u128::from(colored[i]));
-    let mut later = [0u128; 6];
-    for i in (0..5).rev() {
-        later[i] = later[i + 1].saturating_add(remaining[i + 1]);
-    }
-    visit(
-        0,
-        generic,
-        remaining,
-        later,
-        colored.map(u64::from),
-        &mut emit,
-    )
+    (linked_planner().visit_payments)(pool, colored, generic, &mut emit)
 }
 /// Exact equivalents of one mana ability, with duplicate physical allocations removed.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -5248,69 +5210,48 @@ impl<'g> FundingState<'g> {
             {
                 return false;
             }
-            // Each symbol missing from the free upper bounds needs a distinct
-            // one-mana conversion. Its input is spent in addition to the spell.
-            // Overlapping free colors and any extra inputs only loosen the bound.
-            let missing = cast_origins::payment_goal(self, goal, purpose)
-                .required
-                .into_iter()
-                .zip(upper)
-                .map(|(need, free)| u128::from(need).saturating_sub(free))
-                .sum::<u128>();
-            let conversions = committed_inputs + missing;
-            return conversions > filter_taps || quantity < goal.mana_total() + conversions;
+            return (linked_planner().tap_deficit)(&planner::TapBounds::Filters {
+                quantity,
+                free: upper,
+                required: cast_origins::payment_goal(self, goal, purpose).required,
+                spell_total: goal.mana_total(),
+                filter_taps,
+                committed_inputs,
+            });
         }
         // These fixed routes can tap only noncreatures, and the pending
         // return cannot itself make its missing creature tapped.
         if needs_web_return {
             return true;
         }
-        let mut group_gain = group_quantity;
         let creatures = if convoke || group_minimum != usize::MAX {
             *creature_tap_upper.get_or_insert_with(count_untapped_creatures)
         } else {
             0
         };
-        let group_uses = (creatures / group_minimum) as u128;
-        let convoke_quantity = if convoke {
-            // Each grouped activation consumes creatures that could otherwise
-            // contribute one each. Only a gain above that can increase quantity.
-            group_gain = group_gain.saturating_sub(group_minimum as u128);
-            creatures as u128
-        } else {
-            0
-        };
-        quantity = quantity
-            .saturating_add(convoke_quantity)
-            .saturating_add(group_uses.saturating_mul(group_gain));
-        for (bound, amount) in upper.iter_mut().zip(group_colors) {
-            *bound = bound
-                .saturating_add(convoke_quantity)
-                .saturating_add(group_uses.saturating_mul(amount));
-        }
         let adjusted = cast_origins::payment_goal(self, goal, purpose);
-        let mut contribution_upper = 0;
-        if let Some(payment) = tap_payment {
+        let tap_cap = tap_payment.map_or(0, |payment| {
             let used = self
                 .cast_costs
                 .as_ref()
                 .map_or(0, |context| context.tap_payment_used);
-            let cap = payment.cap().saturating_sub(used as u64);
-            // A producer that can also contribute still has only one tap.
-            // The quantity bound counts it once. The color bound can
-            // overestimate its generic contribution independently.
-            quantity = quantity.saturating_add(u128::from(tap_contributors_without_mana.min(cap)));
-            contribution_upper = tap_contributors.min(cap);
-        }
-        let required = u128::from(adjusted.generic)
-            + adjusted.required.into_iter().map(u128::from).sum::<u128>();
-        quantity < required
-            || (!purpose.opposing_ice_exile()
-                && !payable(
-                    upper,
-                    adjusted.required,
-                    adjusted.generic.saturating_sub(contribution_upper),
-                ))
+            payment.cap().saturating_sub(used as u64)
+        });
+        (linked_planner().tap_deficit)(&planner::TapBounds::Ordinary {
+            quantity,
+            colors: upper,
+            required: adjusted.required,
+            generic: adjusted.generic,
+            ignore_colors: purpose.opposing_ice_exile(),
+            creatures,
+            convoke,
+            group_minimum,
+            group_quantity,
+            group_colors,
+            tap_cap,
+            contributors: tap_contributors,
+            nonproducers: tap_contributors_without_mana,
+        })
     }
     /// A flexible producer can contribute to several individual color bounds,
     /// but it cannot produce its full amount for all those colors at once.
@@ -5453,27 +5394,7 @@ impl<'g> FundingState<'g> {
                 }
             }
         }
-        let mut subset = required_mask;
-        while subset != 0 {
-            let mut demand = 0u128;
-            let mut capacity = 0u128;
-            for (color, &amount) in fixed.iter().enumerate() {
-                if subset & (1 << color) != 0 {
-                    demand += u128::from(goal.required[color]);
-                    capacity = capacity.saturating_add(amount);
-                }
-            }
-            for (mask, &amount) in flexible.iter().enumerate() {
-                if usize::from(subset) & mask != 0 {
-                    capacity = capacity.saturating_add(amount);
-                }
-            }
-            if capacity < demand {
-                return false;
-            }
-            subset = (subset - 1) & required_mask;
-        }
-        true
+        (linked_planner().joint_colors_possible)(goal.required, required_mask, fixed, &flexible)
     }
 
     fn mismatched_bound_source(&self) -> bool {
@@ -5972,180 +5893,13 @@ impl<'g> FundingState<'g> {
         visited: &mut HashSet<FundingKey>,
         completion: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
-        if self.required_face_up.is_some_and(|object| {
-            self.reference(object.card) != object
-                || self.object(object.card).zone != Zone::Battlefield
-                || self.object(object.card).controller != goal.actor
-        }) {
-            return false;
-        }
-        if !self.obligations(goal) {
-            return false;
-        }
-        if self.additional_cost_deficit()
-            || self.fixed_origin_counter_deficit()
-            || self.fixed_escape_card_deficit()
-            || self.pending_filter_deficit(None)
-        {
-            return false;
-        }
-        if self.pure_tap_teamwork_deficit(goal) {
-            return false;
-        }
-        let memoized = self.continuation_memo.is_some() && self.continuation_memo_safe();
-        if memoized {
-            let depth = self.continuation.as_ref().map_or(0, |c| c.outer.len());
-            let key = self.key(goal);
-            // Release the interior borrow before evaluating any continuation.
-            let fresh = self
-                .continuation_memo
-                .as_ref()
-                .unwrap()
-                .visited
-                .borrow_mut()
-                .insert((depth, key));
-            if !fresh {
-                return false;
-            }
-        }
-        let purpose = self.payment_purpose(goal);
-        let adjusted = cast_origins::payment_goal(self, goal, purpose);
-        let pool = mana_lots::available(self.mana, &self.lots, purpose);
-        if (if self.has_ordered_convoke() {
-            true
-        } else if self.has_contributions() {
-            convoke::payable_in(
-                self,
-                goal.actor,
-                purpose,
-                mana_lots::available(self.mana, &self.lots, purpose),
-                &self.lots,
-                goal.required,
-                goal.generic,
-                &self.convoke_masks(),
-            )
-        } else {
-            mana_requirements_payable(
-                self,
-                goal.actor,
-                purpose,
-                pool,
-                &self.lots,
-                adjusted,
-                (goal.required, goal.snow_cost()),
-            )
-        }) && evidence.is_none_or(|n| self.evidence_value() >= u128::from(n))
-            && snow_payable(
-                pool,
-                adjusted.required,
-                adjusted.generic,
-                goal.snow_cost(),
-                &self.lots,
-                purpose,
-            )
-            && goal.activation_life_payable(self)
-            && activation_counter_placement_payable(self, goal)
-            && source_exile_payable(self, goal)
-            && goal.reserve.is_none_or(|(reference, spec)| {
-                spec.kind.craft_materials().is_none()
-                    || !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
-                        self,
-                        reference.card,
-                    )
-            })
-            && self.reserved_costs_payable(goal)
-            && self.contributors.as_ref().is_none_or(|c| c.payable(self))
-            && self
-                .required_face_up
-                .is_none_or(|object| !manifest::face_up_prohibited(self, object))
-            && completion(self)
-        {
-            return true;
-        }
-        if evidence.is_some_and(|n| {
-            let upper = self.evidence_value()
-                + self
-                    .resources
-                    .iter()
-                    .filter(|r| {
-                        r.object.controller == self.actor
-                            && r.object.zone == Zone::Battlefield
-                            && !r.object.is_token()
-                            && self.mana_activations(r.id).any(|(_, a, _, _, _)| {
-                                a.cost.sacrifice
-                                    && (!a.cost.tap || !r.object.tapped)
-                                    && a.mana_production().is_some()
-                            })
-                    })
-                    .map(|r| u128::from(r.object.card.fixed_mana_value()))
-                    .sum::<u128>()
-                + self
-                    .active_melds()
-                    .flat_map(|row| row.entry.front_cards)
-                    .map(|card| u128::from(card.fixed_mana_value()))
-                    .chain(
-                        self.active_merges()
-                            .flat_map(|row| row.components.iter())
-                            .filter(|part| !part.token)
-                            .map(|part| u128::from(part.card.fixed_mana_value())),
-                    )
-                    .sum::<u128>();
-            upper < u128::from(n)
-        }) || !self.optimistic(goal)
-        {
-            return false;
-        }
-        if !memoized && !visited.insert(self.key(goal)) {
-            return false;
-        }
-        // First try completing mana abilities that are payable now. Only a
-        // failed ordinary branch needs to freeze another ability before funding
-        // its cost. The second pass retains those exact nested plans without
-        // starting their child searches ahead of available ordinary steps.
-        for deferred in [false, true] {
-            let mut moves = if deferred {
-                self.deferred_moves(goal)
-            } else {
-                self.moves(goal)
-            };
-            // Prefer mana eligible for the final payment and colors that close
-            // its requirements. Retain every move: an ineligible lot can still
-            // fund an intermediate ability or change the projected world. Stable
-            // sorting preserves the order of equally useful moves.
-            let adjusted = cast_origins::payment_goal(self, goal, purpose);
-            let available = mana_lots::available(self.mana, &self.lots, purpose);
-            moves.sort_by_key(|step| {
-                let ineligible = step
-                    .quality
-                    .is_some_and(|quality| !quality.eligible(purpose));
-                let mut after = available;
-                if !ineligible {
-                    for (amount, produced) in after.iter_mut().zip(step.production) {
-                        *amount = amount.saturating_add(u128::from(produced));
-                    }
-                }
-                let missing =
-                    after
-                        .iter()
-                        .zip(adjusted.required)
-                        .fold(0u128, |sum, (&amount, required)| {
-                            sum.saturating_add(u128::from(required).saturating_sub(amount))
-                        });
-                (
-                    ineligible,
-                    !payable(after, adjusted.required, adjusted.generic),
-                    missing,
-                )
-            });
-            for step in moves {
-                if self.visit_applied_for(&step, Some(goal), &mut |next| {
-                    next.reachable_with_completion(goal, evidence, visited, completion)
-                }) {
-                    return true;
-                }
-            }
-        }
-        false
+        (linked_planner().reachable)(planner::Search {
+            world: self,
+            goal,
+            evidence,
+            visited,
+            completion,
+        })
     }
     fn restore_payment_context(&mut self, parent: &Self) {
         self.purpose = parent.purpose;

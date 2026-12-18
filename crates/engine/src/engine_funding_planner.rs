@@ -1,0 +1,251 @@
+//! Private workspace interface for the independently compiled mana planner.
+//! A search borrows a single speculative world. The planner can try a move,
+//! but only the engine constructs its successor and checks the continuation.
+use super::*;
+
+pub(in crate::engine) fn linked_planner() -> &'static Planner {
+    &crate::cards::generated::catalogue().funding
+}
+
+pub type VisitPayments = fn([u128; 6], Mana, u64, &mut dyn FnMut([u64; 6]) -> bool) -> bool;
+
+/// Linked once by the top-level assembly, using the same exact-version
+/// Rust types on both sides. No per-game registration or mutable dispatch.
+pub struct Planner {
+    pub reachable: fn(Search<'_, '_>) -> bool,
+    pub visit_payments: VisitPayments,
+    pub convoke_payable: fn([u128; 6], Mana, u32, &[u64; 32]) -> bool,
+    pub joint_colors_possible: fn(Mana, u8, [u128; 6], &[u128; 64]) -> bool,
+    pub tap_deficit: fn(&TapBounds) -> bool,
+}
+
+pub struct Search<'a, 'g> {
+    pub(super) world: &'a FundingState<'g>,
+    pub(super) goal: &'a FundingGoal,
+    pub(super) evidence: Option<u64>,
+    pub(super) visited: &'a mut HashSet<FundingKey>,
+    pub(super) completion: &'a mut dyn FnMut(&FundingState<'g>) -> bool,
+}
+
+/// Purpose includes restrictions from the speculative world, never a
+/// reference to a live, mutable mana pool.
+pub struct Payment {
+    purpose: mana_lots::Purpose,
+    pub pool: [u128; 6],
+    pub required: Mana,
+    pub generic: u64,
+}
+
+impl Payment {
+    pub fn eligible_output(&self, step: &FundingMove) -> Option<Mana> {
+        step.quality
+            .is_none_or(|q| q.eligible(self.purpose))
+            .then_some(step.production)
+    }
+}
+
+impl<'g> Search<'_, 'g> {
+    pub fn obligations_met(&self) -> bool {
+        self.world.search_obligations(self.goal)
+    }
+
+    /// A scoped continuation memo replaces ordinary cycle detection where safe.
+    /// Return None if this node needs the ordinary visited set.
+    pub fn record_continuation(&self) -> Option<bool> {
+        let memo = self.world.continuation_memo.as_ref()?;
+        if !self.world.continuation_memo_safe() {
+            return None;
+        }
+        let depth = self
+            .world
+            .continuation
+            .as_ref()
+            .map_or(0, |c| c.outer.len());
+        let key = self.world.key(self.goal);
+        // End the interior borrow before the continuation can re-enter.
+        Some(memo.visited.borrow_mut().insert((depth, key)))
+    }
+
+    pub fn payment(&self) -> Payment {
+        let purpose = self.world.payment_purpose(self.goal);
+        let adjusted = cast_origins::payment_goal(self.world, self.goal, purpose);
+        let pool = mana_lots::available(self.world.mana, &self.world.lots, purpose);
+        Payment {
+            purpose,
+            pool,
+            required: adjusted.required,
+            generic: adjusted.generic,
+        }
+    }
+
+    pub fn try_complete(&mut self, payment: &Payment) -> bool {
+        self.world.can_finish(self.goal, self.evidence, payment) && (self.completion)(self.world)
+    }
+
+    pub fn can_expand(&self) -> bool {
+        self.world.may_reach(self.goal, self.evidence)
+    }
+
+    pub fn record_visit(&mut self) -> bool {
+        self.visited.insert(self.world.key(self.goal))
+    }
+
+    pub fn moves(&self, deferred: bool) -> Vec<FundingMove> {
+        if deferred {
+            self.world.deferred_moves(self.goal)
+        } else {
+            self.world.moves(self.goal)
+        }
+    }
+
+    pub fn visit(&mut self, step: &FundingMove, search: fn(Search<'_, 'g>) -> bool) -> bool {
+        self.world
+            .visit_applied_for(step, Some(self.goal), &mut |next| {
+                search(Search {
+                    world: next,
+                    goal: self.goal,
+                    evidence: self.evidence,
+                    visited: self.visited,
+                    completion: self.completion,
+                })
+            })
+    }
+}
+
+impl FundingState<'_> {
+    fn search_obligations(&self, goal: &FundingGoal) -> bool {
+        if self.required_face_up.is_some_and(|object| {
+            self.reference(object.card) != object
+                || self.object(object.card).zone != Zone::Battlefield
+                || self.object(object.card).controller != goal.actor
+        }) {
+            return false;
+        }
+        if !self.obligations(goal) {
+            return false;
+        }
+        if self.additional_cost_deficit()
+            || self.fixed_origin_counter_deficit()
+            || self.fixed_escape_card_deficit()
+            || self.pending_filter_deficit(None)
+        {
+            return false;
+        }
+        !self.pure_tap_teamwork_deficit(goal)
+    }
+    fn can_finish(&self, goal: &FundingGoal, evidence: Option<u64>, payment: &Payment) -> bool {
+        let purpose = payment.purpose;
+        let pool = payment.pool;
+        let adjusted = cast_origins::PaymentRequirements {
+            required: payment.required,
+            generic: payment.generic,
+        };
+        (if self.has_ordered_convoke() {
+            true
+        } else if self.has_contributions() {
+            convoke::payable_in(
+                self,
+                goal.actor,
+                purpose,
+                pool,
+                &self.lots,
+                goal.required,
+                goal.generic,
+                &self.convoke_masks(),
+            )
+        } else {
+            mana_requirements_payable(
+                self,
+                goal.actor,
+                purpose,
+                pool,
+                &self.lots,
+                adjusted,
+                (goal.required, goal.snow_cost()),
+            )
+        }) && evidence.is_none_or(|n| self.evidence_value() >= u128::from(n))
+            && snow_payable(
+                pool,
+                adjusted.required,
+                adjusted.generic,
+                goal.snow_cost(),
+                &self.lots,
+                purpose,
+            )
+            && goal.activation_life_payable(self)
+            && activation_counter_placement_payable(self, goal)
+            && source_exile_payable(self, goal)
+            && goal.reserve.is_none_or(|(reference, spec)| {
+                spec.kind.craft_materials().is_none()
+                    || !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
+                        self,
+                        reference.card,
+                    )
+            })
+            && self.reserved_costs_payable(goal)
+            && self.contributors.as_ref().is_none_or(|c| c.payable(self))
+            && self
+                .required_face_up
+                .is_none_or(|object| !manifest::face_up_prohibited(self, object))
+    }
+    fn may_reach(&self, goal: &FundingGoal, evidence: Option<u64>) -> bool {
+        evidence.is_none_or(|n| {
+            let upper = self.evidence_value()
+                + self
+                    .resources
+                    .iter()
+                    .filter(|r| {
+                        r.object.controller == self.actor
+                            && r.object.zone == Zone::Battlefield
+                            && !r.object.is_token()
+                            && self.mana_activations(r.id).any(|(_, a, _, _, _)| {
+                                a.cost.sacrifice
+                                    && (!a.cost.tap || !r.object.tapped)
+                                    && a.mana_production().is_some()
+                            })
+                    })
+                    .map(|r| u128::from(r.object.card.fixed_mana_value()))
+                    .sum::<u128>()
+                + self
+                    .active_melds()
+                    .flat_map(|row| row.entry.front_cards)
+                    .map(|card| u128::from(card.fixed_mana_value()))
+                    .chain(
+                        self.active_merges()
+                            .flat_map(|row| row.components.iter())
+                            .filter(|part| !part.token)
+                            .map(|part| u128::from(part.card.fixed_mana_value())),
+                    )
+                    .sum::<u128>();
+            upper >= u128::from(n)
+        }) && self.optimistic(goal)
+    }
+}
+
+/// Upper bounds after the engine has checked that the source inventory is
+/// fixed. A negative result from the planner still requires exact search.
+pub enum TapBounds {
+    Filters {
+        quantity: u128,
+        free: [u128; 6],
+        required: Mana,
+        spell_total: u128,
+        filter_taps: u128,
+        committed_inputs: u128,
+    },
+    Ordinary {
+        quantity: u128,
+        colors: [u128; 6],
+        required: Mana,
+        generic: u64,
+        ignore_colors: bool,
+        creatures: usize,
+        convoke: bool,
+        group_minimum: usize,
+        group_quantity: u128,
+        group_colors: [u128; 6],
+        tap_cap: u64,
+        contributors: u64,
+        nonproducers: u64,
+    },
+}
