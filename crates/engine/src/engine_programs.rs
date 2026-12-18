@@ -11364,12 +11364,16 @@ impl Game {
                 }
                 Instruction::RevealTargetHandExileNonland
                 | Instruction::ExileNonlandFromRevealedHandOrGraveyard
+                | Instruction::ExileRevealedNonlandOrAnyGraveyardCard
                 | Instruction::RevealTargetHandExileNonlandRemember
                 | Instruction::RevealTargetHandMayDiscardNonland { .. }
                 | Instruction::RevealDamagedPlayerHandExileNonland
                 | Instruction::RevealTargetHandExileNonlandCastIfGift
                 | Instruction::RevealTargetHandExileNonlandReward { .. } => {
                     let kind = match instruction {
+                        Instruction::ExileRevealedNonlandOrAnyGraveyardCard => {
+                            hand_choices::HandChoiceKind::ExileRevealedNonlandOrAnyGraveyardCard
+                        }
                         Instruction::ExileNonlandFromRevealedHandOrGraveyard => {
                             hand_choices::HandChoiceKind::ExileNonlandFromHandOrGraveyard
                         }

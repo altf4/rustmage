@@ -326,18 +326,16 @@ impl Game {
         let threshold_division = threshold_cuts.peek().is_some();
         cuts.extend(threshold_cuts);
         let card = a.item.source.expect("spell cost source").card;
+        let target_factor = program.first().and_then(Instruction::x_target_factor);
         let group = self
             .exact_x_target_group(&a.item)
             .map(|(group, _)| group)
             .or_else(|| {
                 (card.targets_up_to_x()
                     || a.item.chosen_x_division_amount().is_some()
+                    || target_factor.is_some()
                     || program.iter().any(|instruction| {
-                        matches!(
-                            instruction,
-                            Instruction::UpToTargets(AmountValue::ChosenX)
-                                | Instruction::DistributeCountersX { .. }
-                        )
+                        matches!(instruction, Instruction::DistributeCountersX { .. })
                     }))
                 .then_some(0)
             });
@@ -376,7 +374,9 @@ impl Game {
         });
         let (per_target, creature_discount, source_increase) =
             self.target_mana_rates(a.item.controller, |_| true);
+        let factor = u64::from(target_factor.unwrap_or(1));
         let only_count = allow_count_only
+            && factor == 1
             && !threshold_division
             && matches!(plan, TargetPlan::Single(_))
             && spec.rule.group_constraint().is_none()
@@ -395,7 +395,7 @@ impl Game {
         } else {
             // Independent target groups and target-specific payments can make different
             // sizes affordable. Only actual candidates can create new cardinalities.
-            cuts.extend(1..=count + 1);
+            cuts.extend(1..=count.div_ceil(factor) + 1);
         }
         only_count
     }

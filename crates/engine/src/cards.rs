@@ -6888,6 +6888,8 @@ pub enum Instruction {
     },
     /// Reveal the targeted player's hand, then exile a single nonland from either zone.
     ExileNonlandFromRevealedHandOrGraveyard,
+    /// Choose one nonland from the revealed hand or any card from the same player's graveyard.
+    ExileRevealedNonlandOrAnyGraveyardCard,
     /// Reveal the targeted player's whole hand, then choose one matching card if able.
     /// Kind bits form a positive union; exile is permanent and has no source link.
     RevealTargetHandChoose {
@@ -9115,6 +9117,18 @@ pub enum Instruction {
 }
 
 impl Instruction {
+    /// The number of additional legal targets each unit of X unlocks.
+    pub(crate) fn x_target_factor(&self) -> Option<u16> {
+        match *self {
+            Self::UpToTargets(AmountValue::ChosenX) => Some(1),
+            Self::UpToTargets(AmountValue::Multiple {
+                value: &AmountValue::ChosenX,
+                factor,
+            }) if factor != 0 => Some(factor),
+            _ => None,
+        }
+    }
+
     pub(crate) fn reads_sacrificed_toughness(&self) -> bool {
         matches!(self, Self::CreateTokenSizedFromSacrificedToughness { .. })
             || matches!(self, Self::GainLifeScaled(_, value) | Self::LoseLifeScaled(_, value)

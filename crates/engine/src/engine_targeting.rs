@@ -1732,22 +1732,23 @@ impl Game {
     pub(super) fn chosen_x_target_plan(&self, a: &Announcement, x: u32) -> TargetPlan {
         let item = &a.item;
         let dynamic = item.program().is_some_and(|(plan, program)| {
-            matches!(
-                program.first(),
-                Some(Instruction::UpToTargets(AmountValue::ChosenX))
-            ) || matches!(
-                plan.single(),
-                Some(TargetSpec {
-                    rule: TargetRule::Grouped {
-                        constraint: TargetGroupConstraint::TotalManaValueAtMostX,
+            program
+                .first()
+                .and_then(Instruction::x_target_factor)
+                .is_some()
+                || matches!(
+                    plan.single(),
+                    Some(TargetSpec {
+                        rule: TargetRule::Grouped {
+                            constraint: TargetGroupConstraint::TotalManaValueAtMostX,
+                            ..
+                        } | TargetRule::ManaValueExactly {
+                            amount: AmountValue::ChosenX,
+                            ..
+                        },
                         ..
-                    } | TargetRule::ManaValueExactly {
-                        amount: AmountValue::ChosenX,
-                        ..
-                    },
-                    ..
-                })
-            )
+                    })
+                )
         });
         let plan = if dynamic
             || item.chosen_x_division_amount().is_some()
