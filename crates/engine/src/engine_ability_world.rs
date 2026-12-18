@@ -1309,6 +1309,9 @@ pub(super) trait CharacteristicWorld {
             return false;
         }
         let prohibits = |fragment: &StaticAbilityFragment| match fragment {
+            StaticAbilityFragment::GraveyardCreatureEntryProhibited => {
+                card.zone == Zone::Graveyard && kinds & 1 != 0
+            }
             StaticAbilityFragment::GraveyardPermanentEntryProhibited => {
                 card.zone == Zone::Graveyard
             }

@@ -136,7 +136,8 @@ impl Game {
                     matches!(
                         fragment,
                         StaticAbilityFragment::CastFromGraveyardOrLibraryProhibited
-                    )
+                    ) || origin == Zone::Graveyard
+                        && matches!(fragment, StaticAbilityFragment::CastFromGraveyardProhibited)
                 })
             })
         {
