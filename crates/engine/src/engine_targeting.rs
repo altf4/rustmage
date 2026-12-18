@@ -1502,7 +1502,7 @@ struct TargetSourceCharacteristics<'a> {
     reference: ObjectRef,
     snapshot: Option<&'a DamageFacts>,
     target_lki: Option<SourceTargetLki>,
-    source_name_lki: Option<&'static str>,
+    source_details_lki: Option<SourceDetailsLki>,
     attachment: Option<ObjectRef>,
     attachment_event_recipient: Option<ObjectRef>,
     spell: Option<Card>,
@@ -1524,7 +1524,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             reference,
             snapshot: None,
             target_lki: None,
-            source_name_lki: None,
+            source_details_lki: None,
             attachment: None,
             attachment_event_recipient: None,
             spell: Some(definition),
@@ -1556,7 +1556,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             reference: source.object,
             snapshot: Some(&source.facts),
             target_lki: source.target_lki,
-            source_name_lki: item.source_name_lki(),
+            source_details_lki: item.source_details_lki(),
             attachment: item.source_attachment,
             attachment_event_recipient: item
                 .attachment_trigger
@@ -3447,8 +3447,8 @@ impl Game {
             Some(world.source_mana_value(source.card))
         } else {
             qualification.and_then(|q| {
-                q.target_lki
-                    .map(|last| last.source_mana_value)
+                q.source_details_lki
+                    .map(|last| last.mana_value)
                     .or_else(|| q.snapshot.map(|facts| facts.source_mana_value))
             })
         }
@@ -3517,7 +3517,8 @@ impl Game {
         } else {
             qualification
                 .and_then(|q| {
-                    q.source_name_lki
+                    q.source_details_lki
+                        .map(|last| last.name)
                         .or_else(|| q.snapshot.map(|snapshot| snapshot.name))
                 })
                 .unwrap_or_default()

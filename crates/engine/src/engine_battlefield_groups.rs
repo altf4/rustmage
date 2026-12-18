@@ -634,12 +634,12 @@ impl Game {
         }
         if let Some(last) = source.target_lki {
             facts.colors = last.colors;
-            facts.source_mana_value = last.source_mana_value;
-            facts.odd_mana_value = ManaValueParity::Odd.matches(last.source_mana_value);
             facts.controller = last.controller;
         }
-        if let Some(name) = item.source_name_lki() {
-            facts.name = name;
+        if let Some(last) = item.source_details_lki() {
+            facts.name = last.name;
+            facts.source_mana_value = last.mana_value;
+            facts.odd_mana_value = ManaValueParity::Odd.matches(last.mana_value);
         }
         DamageSource {
             facts,

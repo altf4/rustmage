@@ -2350,11 +2350,20 @@ pub(crate) struct TargetTypeLki {
     creature_types: subtypes::CreatureTypeSet,
 }
 
+/// A source that changed name or mana value after the ability was created.
+/// Keep the pair together so both use the same last-known characteristics.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct SourceDetailsLki {
+    name: &'static str,
+    mana_value: u64,
+}
+
 /// Rare targeting facts that survive the referenced objects leaving.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct TargetingLki {
-    source_name: Option<&'static str>,
+    source_details: Option<SourceDetailsLki>,
     target_types: Vec<(ObjectRef, TargetTypeLki)>,
 }
 
@@ -2364,7 +2373,6 @@ pub(crate) struct TargetingLki {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct SourceTargetLki {
     controller: Player,
-    source_mana_value: u64,
     kinds: u16,
     colors: u8,
 }
@@ -2429,7 +2437,7 @@ pub struct SpellView {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[allow(clippy::box_collection)]
     pub target_controller_lki: Option<Box<Vec<(ObjectRef, Player)>>>,
-    /// Exact departure facts for a changed source name or relational target constraint.
+    /// Exact departure facts for changed source details or relational target constraints.
     #[serde(skip)]
     pub(crate) targeting_lki: Option<Box<TargetingLki>>,
     /// Public card-type or color slots retained through copying and retargeting.
@@ -2626,15 +2634,21 @@ impl SpellView {
         {
             source.target_lki = Some(SourceTargetLki {
                 controller: before.controller,
-                source_mana_value: before.source_mana_value,
                 kinds: before.kinds,
                 colors: before.colors,
             });
-            // Keep the event-time name available without allocating for an unchanged name.
-            if before.name != source.facts.name {
-                self.targeting_lki.get_or_insert_default().source_name = Some(before.name);
+            // Most sources leave with their original name and mana value.
+            // Avoid adding a full-width value to every spell and ability.
+            if before.name != source.facts.name
+                || before.source_mana_value != source.facts.source_mana_value
+            {
+                self.targeting_lki.get_or_insert_default().source_details =
+                    Some(SourceDetailsLki {
+                        name: before.name,
+                        mana_value: before.source_mana_value,
+                    });
             } else if let Some(facts) = &mut self.targeting_lki {
-                facts.source_name = None;
+                facts.source_details = None;
                 if facts.target_types.is_empty() {
                     self.targeting_lki = None;
                 }
@@ -2761,12 +2775,12 @@ impl SpellView {
     fn needs_target_controller_lki(&self) -> bool {
         self.needs_target_relation_lki(TargetGroupConstraint::DifferentControllers)
     }
-    pub(super) fn source_name_lki(&self) -> Option<&'static str> {
-        self.targeting_lki.as_ref()?.source_name
+    pub(super) fn source_details_lki(&self) -> Option<SourceDetailsLki> {
+        self.targeting_lki.as_ref()?.source_details
     }
     pub(super) fn clear_target_type_lki(&mut self) {
         if let Some(facts) = &mut self.targeting_lki {
-            if facts.source_name.is_some() {
+            if facts.source_details.is_some() {
                 facts.target_types = Vec::new();
             } else {
                 self.targeting_lki = None;
