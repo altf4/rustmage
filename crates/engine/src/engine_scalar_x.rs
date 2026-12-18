@@ -1221,6 +1221,14 @@ impl Game {
                     .filter(|dead| dead.creature && dead.power > source)
                     .map_or(0, |dead| dead.power.abs_diff(source))
             }
+            AmountValue::DeathEventControlledAuras => {
+                match item.event_object.as_ref().map(|event| &event.facts) {
+                    Some(EventObjectFacts::DepartureAuras(counts)) => {
+                        u128::from(counts[item.controller.index()])
+                    }
+                    _ => 0,
+                }
+            }
             AmountValue::DeathEventPower => item
                 .event_object
                 .as_ref()

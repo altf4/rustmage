@@ -9337,6 +9337,8 @@ pub enum AmountValue {
     /// Toughness of the creature immediately before the triggering death.
     DeathEventToughness,
     DeathEventPower,
+    /// Auras you controlled attached to the creature immediately before it died.
+    DeathEventControlledAuras,
     /// Positive difference between the dying creature's signed LKI power and the source's current power.
     DeathPowerAboveSource,
     /// Last battlefield mana value of the permanent that was actually sacrificed.
@@ -11633,6 +11635,10 @@ pub enum DepartureSubject {
     Other,
     EnchantedOrEquipped {
         other: bool,
+    },
+    /// One trigger per departing object, regardless of how many Auras qualified.
+    Enchanted {
+        by_you: bool,
     },
     /// The exact permanent the observer was attached to immediately before the event.
     AttachedToSource,

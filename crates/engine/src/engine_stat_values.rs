@@ -1582,6 +1582,7 @@ impl Game {
             | AmountValue::ManaAbilityOutput
             | AmountValue::CreatureCombatDamageAmount
             | AmountValue::DepartureCounterCount(_)
+            | AmountValue::DeathEventControlledAuras
             | AmountValue::DeathEventPower
             | AmountValue::DeathPowerAboveSource
             | AmountValue::SacrificeEventManaValue

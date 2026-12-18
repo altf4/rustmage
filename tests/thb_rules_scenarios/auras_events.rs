@@ -207,3 +207,84 @@ fn aura_attachment_is_observed_on_entry_and_moves_by_the_controller_of_both_obje
         assert_eq!(g.state.players[p.other().index()].life, 20);
     }
 }
+const ANY_AURA_DEATH: CardRules = CardRules {
+    effect: Effect::Creature(1, 2),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            kinds: 1,
+            destinations: &[Zone::Graveyard],
+            subject: DepartureSubject::Enchanted { by_you: false },
+            ..DepartureRule::ANY
+        }),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::DrawScaled(
+            PlayerSet::Controller,
+            AmountValue::DeathEventControlledAuras,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+const OWN_AURA_DEATH: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            kinds: 1,
+            destinations: &[Zone::Graveyard],
+            subject: DepartureSubject::Enchanted { by_you: true },
+            ..DepartureRule::ANY
+        }),
+        targets: TargetPlan::NONE,
+        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn simultaneous_deaths_count_pre_event_auras_by_controller_once_per_enchanted_creature() {
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &ANY_AURA_DEATH),
+        (Card::GoblinPiker, &OWN_AURA_DEATH),
+    ]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let observer = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let other = put(&mut g, p, "Goblin Piker", Zone::Battlefield);
+    let victim = put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let a = research(&mut g, p, victim);
+    let b = research(&mut g, p, victim);
+    let c = research(&mut g, p, victim);
+    g.change_controller(g.object_ref(c), p.other());
+
+    let mut foreign = g.clone();
+    for id in [a, b] {
+        foreign.move_object(id, Zone::Exile);
+    }
+    foreign.move_object(victim, Zone::Graveyard);
+    assert_eq!(foreign.state.pending_triggers.len(), 1);
+    foreign.prepare_triggers();
+    settle(&mut foreign);
+    assert_eq!(foreign.state.players[p.index()].cards_drawn_this_turn, 0);
+    assert_eq!(foreign.state.players[p.index()].life, 20);
+
+    let mut prevented = g.clone();
+    prevented.add_counter(victim, CounterKind::Finality, 1);
+    prevented.move_object(victim, Zone::Graveyard);
+    assert_eq!(prevented.object_view(victim).zone, Zone::Exile);
+    assert!(prevented.state.pending_triggers.is_empty());
+
+    let before = g.death_trigger_sources();
+    let batch = g.move_objects_raw(&[a, b, c, observer, other, victim], Zone::Graveyard);
+    g.finish_zone_events(&batch, &before);
+    assert_eq!(g.state.pending_triggers.len(), 2);
+    g.prepare_triggers();
+    while let Some(action) = g
+        .legal_actions()
+        .into_iter()
+        .find(|a| matches!(a, Action::PutTrigger { .. }))
+    {
+        branch(&mut g, action);
+    }
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 2);
+    assert_eq!(g.state.players[p.index()].life, 21);
+}

@@ -45,6 +45,8 @@ pub struct DepartureQuantities {
 pub enum EventObjectFacts {
     /// Immutable pre-death multiset; never refreshed from a live/new incarnation.
     DeathCounters(Counters),
+    /// A copy may be controlled by the other player, so retain both pre-event counts.
+    DepartureAuras([u32; 2]),
     /// Signed sum of the triggering creatures' power as they last existed.
     DeathBatchPower(i128),
     /// Refresh at departure for a program that reads the exact permanent at resolution.
