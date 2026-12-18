@@ -357,7 +357,19 @@ impl FundingState<'_> {
         });
         other_cards.take(usize::from(required)).count() < usize::from(required)
             && !self.mismatched_bound_source()
-            && self.tap_only_mana_inventory()
+            && !self.life_replacement_possible
+            && self.fixed_payment_inventory(|ability| {
+                // Gaining life can change which producers are usable, but
+                // cannot put a card in the graveyard. Triggered abilities
+                // wait until casting finishes. Keep damage, counter changes,
+                // sacrifices and other effects on the exact search path.
+                Self::only_tap_mana(ability)
+                    || (Self::tap_mana_cost(ability)
+                        && matches!(
+                            ability.mana_followup(),
+                            Some(ManaFollowup::GainLifeIfControlsAny { .. })
+                        ))
+            })
     }
 
     /// Intrinsic land mana cannot repair a counter shortfall. Avoid enumerating
@@ -2344,6 +2356,9 @@ impl FundingState<'_> {
         true
     }
     pub(super) fn only_tap_mana(a: &ActivatedAbility) -> bool {
+        Self::tap_mana_cost(a) && matches!(a.program, [Instruction::AddMana(_)])
+    }
+    fn tap_mana_cost(a: &ActivatedAbility) -> bool {
         let c = a.cost;
         a.origin == ActivationOrigin::Battlefield
             && c.tap
@@ -2356,7 +2371,6 @@ impl FundingState<'_> {
             && c.additional.is_none()
             && !a.exhaust
             && !a.once_per_turn
-            && matches!(a.program, [Instruction::AddMana(_)])
     }
     fn mana_clause_payable(&self, c: &CostContext) -> bool {
         self.mana_clause_with_reserve(c, 0)

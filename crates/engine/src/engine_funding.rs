@@ -9070,12 +9070,14 @@ impl FundingState<'_> {
                     || quantity > self.counter_amounts(reference.card).get(kind)
             },
         );
-        (upper < u128::from(amount) || invalid_selection) && self.tap_only_mana_inventory()
+        (upper < u128::from(amount) || invalid_selection)
+            && self.fixed_payment_inventory(Self::only_tap_mana)
     }
 
-    /// A conservative proof that the payer's mana window can only tap
-    /// sources and produce mana. It cannot replenish counters or move cards.
-    fn tap_only_mana_inventory(&self) -> bool {
+    /// Check dormant abilities as well as live ones. Each caller specifies
+    /// which taps preserve its resource bound. A life surcharge can still
+    /// exile library cards, but that does not add counters or graveyard cards.
+    fn fixed_payment_inventory(&self, preserves: fn(&ActivatedAbility) -> bool) -> bool {
         let state = &self.game.state;
         if self.continuation.is_some()
             || self.entry_projection.is_some()
@@ -9134,7 +9136,7 @@ impl FundingState<'_> {
                     .any(|(index, ability)| {
                         ability.source_zone() == object.zone
                             && ability.mana_production().is_some()
-                            && (!Self::only_tap_mana(ability)
+                            && (!preserves(ability)
                                 || card.activation_put_counter(index as u16).is_some())
                     })
             {
@@ -9233,7 +9235,9 @@ impl Game {
             return false;
         }
         let goal = self.funding_goal(announcement);
-        goal.requires_mana() && !FundingState::from_game(self, &goal).tap_only_mana_inventory()
+        goal.requires_mana()
+            && !FundingState::from_game(self, &goal)
+                .fixed_payment_inventory(FundingState::only_tap_mana)
     }
 
     pub(super) fn counter_cost_fundable(
