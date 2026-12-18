@@ -4,7 +4,7 @@
   "oracle_id": "d57c246f-18e5-4523-898c-1509db738363",
   "facts_sha256": "1164450072ac57d15d7ee701be535c3ffb63b6515dd7f31bc07ec2fbd37cb6da",
   "physical_metadata_sha256": "ebf266506fff90f8ad581d56816112e9137c5eae3daaab1e113bac2edb2bec67",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AcolyteOfAffliction.java",
   "java_sha256": "a9856688611f6bc36136051ee6f8812ed26c37148efbcf2357023a700de49fbb",
@@ -71,7 +71,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_library.rs",
   "scryfall_reference": {
     "scryfall_id": "a14afed6-ca42-442d-ba86-621179e6957c",
     "set": "thb",

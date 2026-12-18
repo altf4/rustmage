@@ -4,7 +4,7 @@
   "oracle_id": "8b2b00ab-f1c5-4057-9957-d7daac95a847",
   "facts_sha256": "fd90aaabed43d00c283ebd7f21265bed4ff394464e72357839ef0b4197f492a5",
   "physical_metadata_sha256": "6c499d513c9c7d51c2830047444931d885b767300901649704a4f6a3cdee0f23",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AtrisOracleOfHalfTruths.java",
   "java_sha256": "37f85b4ee94f89de80218721e9dc00a7a581e6d83fcb6d837ec30856977965e3",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/d_library.rs",
   "scryfall_reference": {
     "scryfall_id": "db6c91ec-df14-460f-967c-f182562fe7d8",
     "set": "thb",
