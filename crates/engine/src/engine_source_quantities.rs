@@ -127,7 +127,9 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                 result.toughness = true;
             }
             Instruction::DestroyOthersIfSourcePowerTwenty => result.power = true,
-            Instruction::AnimateTargetsWhileSourceTapped { .. }
+            Instruction::PreventTargetControllerUntapWhileSourceTapped
+            | Instruction::DoubleTargetTriggersWhileSourceTapped
+            | Instruction::AnimateTargetsWhileSourceTapped { .. }
             | Instruction::AnimateArtifactTargetsWhileSourceTapped { .. } => {
                 result.source_tapped = true
             }

@@ -97,8 +97,7 @@ impl Game {
                         row.kind,
                         SourceLinkedEffectKind::PreventActivationsUntilUntapped
                             | SourceLinkedEffectKind::PreventUntap
-                            | SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
-                    )
+                    ) || row.kind.while_source_tapped()
                 })
                 || state
                     .animations
@@ -166,7 +165,9 @@ impl Game {
                         && world.kinds(id) & state.next_untap_kind_locks[player.index()] != 0)
                 || state.source_linked_effects.iter().any(|row| {
                 row.recipient == recipient
-                    && row.kind == SourceLinkedEffectKind::PreventUntap
+                    && (row.kind == SourceLinkedEffectKind::PreventUntap
+                        || (row.kind == SourceLinkedEffectKind::PreventControllerUntapWhileSourceTapped
+                            && matches!(cause, UntapCause::ControllerStep(player) if player == world.object(id).controller)))
                     && source_linked_effects::active(world, row)
             })
         }) {

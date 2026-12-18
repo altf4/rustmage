@@ -1347,7 +1347,7 @@ impl Game {
             if chooses_scalar_x {
                 plan
             } else {
-                plan.bind_chosen_x_mana_value(fixed_x)
+                plan.bind_chosen_x_target_value(fixed_x)
             }
         };
         let teamwork = definition.teamwork().is_some();
@@ -1359,7 +1359,7 @@ impl Game {
                     self.item_mode_eligible(&item, index) && available(mode_plan(mode.targets))
                 }),
                 Effect::Spell(plan, _) | Effect::Aura(plan)
-                    if chooses_scalar_x && plan.has_chosen_x_mana_value() =>
+                    if chooses_scalar_x && plan.has_chosen_x_target_value() =>
                 {
                     available(plan)
                 }

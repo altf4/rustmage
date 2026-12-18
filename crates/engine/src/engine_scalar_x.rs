@@ -239,7 +239,7 @@ impl Game {
             && let Effect::Modal(modes) = card.effect()
             && modes
                 .iter()
-                .any(|mode| mode.targets.chosen_x_mana_ceiling().is_some())
+                .any(|mode| mode.targets.chosen_x_target_ceiling().is_some())
         {
             modes
                 .iter()
@@ -359,11 +359,11 @@ impl Game {
             _ => None,
         };
         if parity
-            && (plan.has_chosen_x_mana_value()
+            && (plan.has_chosen_x_target_value()
                 || modes.is_some_and(|modes| {
                     modes
                         .iter()
-                        .any(|mode| mode.targets.has_chosen_x_mana_value())
+                        .any(|mode| mode.targets.has_chosen_x_target_value())
                 }))
         {
             // Only battlefield sources can add parity-dependent eligibility
@@ -519,7 +519,7 @@ impl Game {
         let definition = source.card.activation(ability);
         let minimum = definition.minimum_x();
         let counted_objects = definition.counted_object_x_cost();
-        let ceiling = definition.targets.chosen_x_mana_ceiling();
+        let ceiling = definition.targets.chosen_x_target_ceiling();
         let fundable = |value: u32| {
             let mut probe = a.clone();
             probe.item.x = Some(value);
@@ -547,11 +547,10 @@ impl Game {
         let mut boundaries = vec![u64::from(minimum), end];
         if let Some((spec, base)) = ceiling {
             // A newly legal target can change the achievable price, so funding is
-            // monotone only between mana values at which the target set changes.
-            let strict = u64::from(matches!(spec.rule, TargetRule::ManaValueLessThanX { .. }));
+            // monotone only between values at which the target set changes.
             self.visit_item_targets(&a.item, *base, |target| {
                 if let Target::Card(card) = target {
-                    let bound = self.object_mana_value(card).saturating_add(strict);
+                    let bound = Self::target_x_bound(self, spec.rule, card);
                     if u64::from(minimum) < bound && bound < end {
                         boundaries.push(bound);
                     }

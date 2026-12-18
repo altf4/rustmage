@@ -352,11 +352,10 @@ impl Game {
                 false
             });
         }
-        if let Some((spec, base)) = plan.chosen_x_mana_ceiling() {
-            let strict = u64::from(matches!(spec.rule, TargetRule::ManaValueLessThanX { .. }));
+        if let Some((spec, base)) = plan.chosen_x_target_ceiling() {
             self.visit_item_targets(&a.item, *base, |target| {
                 if let Target::Card(id) = target {
-                    cuts.push(self.object_mana_value(id).saturating_add(strict));
+                    cuts.push(Self::target_x_bound(self, spec.rule, id));
                 }
                 false
             });
@@ -367,7 +366,7 @@ impl Game {
         let rule = match spec.rule {
             TargetRule::Grouped { base, .. } => *base,
             _ => plan
-                .chosen_x_mana_ceiling()
+                .chosen_x_target_ceiling()
                 .map_or(spec.rule, |(_, base)| *base),
         };
         let mut count = 0u64;
@@ -381,7 +380,7 @@ impl Game {
             && !threshold_division
             && matches!(plan, TargetPlan::Single(_))
             && spec.rule.group_constraint().is_none()
-            && plan.chosen_x_mana_ceiling().is_none()
+            && plan.chosen_x_target_ceiling().is_none()
             && per_target < 0
             && creature_discount == 0
             && source_increase == 0

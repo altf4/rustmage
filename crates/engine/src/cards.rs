@@ -469,6 +469,11 @@ pub enum TargetRule {
         base: &'static TargetRule,
         x: Option<u32>,
     },
+    /// The target object's current signed power must not exceed the packet's X.
+    PowerAtMostX {
+        base: &'static TargetRule,
+        x: Option<u32>,
+    },
     Grouped {
         base: &'static TargetRule,
         constraint: TargetGroupConstraint,
@@ -596,6 +601,7 @@ impl TargetRule {
             | Self::OtherThanEventObject { base, .. }
             | Self::ManaValueExactly { base, .. }
             | Self::ManaValueAtMost { base, .. }
+            | Self::PowerAtMostX { base, .. }
             | Self::ManaValueLessThanX { base, .. } => base.group_constraint(),
             _ => None,
         }
@@ -913,6 +919,7 @@ impl TargetPlan {
                 | TargetRule::OtherThanEventObject { base, .. }
                 | TargetRule::ManaValueExactly { base, .. }
                 | TargetRule::ManaValueAtMost { base, .. }
+                | TargetRule::PowerAtMostX { base, .. }
                 | TargetRule::ManaValueLessThanX { base, .. } => reads(*base, visit),
                 TargetRule::Union(rules) => rules.iter().copied().any(|rule| reads(rule, visit)),
                 _ => false,
@@ -955,11 +962,11 @@ impl TargetPlan {
         }
     }
 
-    pub(crate) fn has_chosen_x_mana_value(self) -> bool {
-        self.chosen_x_mana_ceiling().is_some() || self.chosen_x_exact_mana_value().is_some()
+    pub(crate) fn has_chosen_x_target_value(self) -> bool {
+        self.chosen_x_target_ceiling().is_some() || self.chosen_x_exact_mana_value().is_some()
     }
 
-    pub(crate) fn bind_chosen_x_mana_value(self, x: u32) -> Self {
+    pub(crate) fn bind_chosen_x_target_value(self, x: u32) -> Self {
         if let Some((mut spec, base)) = self.chosen_x_exact_mana_value() {
             spec.rule = TargetRule::ManaValueExactly {
                 base,
@@ -968,11 +975,11 @@ impl TargetPlan {
             };
             Self::Single(spec)
         } else {
-            self.bind_chosen_x_mana_ceiling(x)
+            self.bind_chosen_x_target_ceiling(x)
         }
     }
 
-    pub(crate) fn chosen_x_mana_ceiling(self) -> Option<(TargetSpec, &'static TargetRule)> {
+    pub(crate) fn chosen_x_target_ceiling(self) -> Option<(TargetSpec, &'static TargetRule)> {
         let spec = self.single()?;
         match spec.rule {
             TargetRule::ManaValueAtMost {
@@ -980,16 +987,21 @@ impl TargetPlan {
                 amount: AmountValue::ChosenX,
                 ..
             }
+            | TargetRule::PowerAtMostX { base, .. }
             | TargetRule::ManaValueLessThanX { base, .. } => Some((spec, base)),
             _ => None,
         }
     }
 
-    pub(crate) fn bind_chosen_x_mana_ceiling(self, value: u32) -> Self {
-        let Some((mut spec, base)) = self.chosen_x_mana_ceiling() else {
+    pub(crate) fn bind_chosen_x_target_ceiling(self, value: u32) -> Self {
+        let Some((mut spec, base)) = self.chosen_x_target_ceiling() else {
             return self;
         };
         spec.rule = match spec.rule {
+            TargetRule::PowerAtMostX { .. } => TargetRule::PowerAtMostX {
+                base,
+                x: Some(value),
+            },
             TargetRule::ManaValueLessThanX { .. } => TargetRule::ManaValueLessThanX {
                 base,
                 x: Some(value),
@@ -8573,6 +8585,8 @@ pub enum Instruction {
     /// The target's triggered abilities trigger one more time until this exact
     /// source first untaps or leaves the battlefield.
     DoubleTargetTriggersWhileSourceTapped,
+    /// Suppress only ordinary controller-step untaps until this source first untaps.
+    PreventTargetControllerUntapWhileSourceTapped,
     TapOrUntap,
     Untap,
     /// Untap all legal chosen permanents you control together, then tap the rest together.

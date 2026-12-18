@@ -20144,6 +20144,12 @@ impl Game {
                 Instruction::PreventKindsUntapInTargetPlayersNextStep(kinds) => {
                     self.prevent_kinds_untap_in_target_players_next_step(&item, kinds);
                 }
+                Instruction::PreventTargetControllerUntapWhileSourceTapped => {
+                    self.resolve_source_linked_effect(
+                        &item,
+                        SourceLinkedEffectKind::PreventControllerUntapWhileSourceTapped,
+                    );
+                }
                 Instruction::DoubleTargetTriggersWhileSourceTapped => {
                     self.resolve_source_linked_effect(
                         &item,

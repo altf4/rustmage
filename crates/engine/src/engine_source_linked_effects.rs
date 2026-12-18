@@ -39,6 +39,7 @@ pub enum SourceLinkedEffectKind {
     /// One extra instance of each trigger of this exact creature while the
     /// original source remains tapped; an untap ends the duration permanently.
     DoubleRecipientTriggersWhileSourceTapped,
+    PreventControllerUntapWhileSourceTapped,
     Control,
     /// The fixed resolving controller retains the recipient only while controlling the source.
     ControlWhileSourceControlled,
@@ -56,6 +57,13 @@ pub enum SourceLinkedEffectKind {
     AttackPlayerUntilNextTurn,
 }
 impl SourceLinkedEffectKind {
+    pub(super) fn while_source_tapped(self) -> bool {
+        matches!(
+            self,
+            Self::DoubleRecipientTriggersWhileSourceTapped
+                | Self::PreventControllerUntapWhileSourceTapped
+        )
+    }
     pub(super) fn removes_abilities(self) -> bool {
         matches!(
             self,
@@ -182,8 +190,7 @@ pub(super) fn active<W: CharacteristicWorld + ?Sized>(
             || world.object(row.source.card).controller == row.controller)
         && (row.kind != SourceLinkedEffectKind::PreventActivationsUntilUntapped
             || world.object(row.recipient.card).tapped)
-        && (row.kind != SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
-            || world.object(row.source.card).tapped)
+        && (!row.kind.while_source_tapped() || world.object(row.source.card).tapped)
         && (row.kind != SourceLinkedEffectKind::BlankLandWhileBlighted
             || world.counter_count(row.recipient.card, CounterKind::Blight) != 0)
 }
@@ -235,8 +242,12 @@ impl Game {
                 || (kind.ends_on_source_control_loss()
                     && self.state.objects[source.object.card as usize].controller
                         != item.controller))
-            || (kind == SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
-                && !self.state.objects[source.object.card as usize].tapped)
+            || (kind.while_source_tapped()
+                && (!self.state.objects[source.object.card as usize].tapped
+                    || item
+                        .source_quantity_lki
+                        .as_ref()
+                        .is_some_and(|facts| facts.source_tap_duration_ended == Some(true))))
         {
             return;
         }
@@ -592,9 +603,7 @@ impl Game {
                 SourceLinkedEffectKind::PreventActivationsUntilUntapped => {
                     !untapped.contains(&row.recipient)
                 }
-                SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped => {
-                    !untapped.contains(&row.source)
-                }
+                kind if kind.while_source_tapped() => !untapped.contains(&row.source),
                 _ => true,
             });
             state.animations.retain(|row| {
@@ -606,13 +615,14 @@ impl Game {
     pub(super) fn forget_phased_source_effects(&mut self, phased: &[ObjectRef]) {
         if let Some(state) = &mut self.state.roles {
             state.source_linked_effects.retain(|row| {
-                !matches!(
-                    row.kind,
-                    SourceLinkedEffectKind::DoubleRecipientTriggersWhileSourceTapped
-                        | SourceLinkedEffectKind::PreventPhaseIn
-                        | SourceLinkedEffectKind::ControlWhileSourceControlled
-                        | SourceLinkedEffectKind::CombatLockWhileSourceControlled
-                ) || !phased.contains(&row.source)
+                !(row.kind.while_source_tapped()
+                    || matches!(
+                        row.kind,
+                        SourceLinkedEffectKind::PreventPhaseIn
+                            | SourceLinkedEffectKind::ControlWhileSourceControlled
+                            | SourceLinkedEffectKind::CombatLockWhileSourceControlled
+                    ))
+                    || !phased.contains(&row.source)
             });
         }
     }

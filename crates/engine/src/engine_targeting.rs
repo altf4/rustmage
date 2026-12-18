@@ -1690,9 +1690,12 @@ impl Game {
             return TargetPlan::Single(spec);
         }
         if let TargetPlan::Single(spec) = plan
-            && matches!(spec.rule, TargetRule::ManaValueLessThanX { .. })
+            && matches!(
+                spec.rule,
+                TargetRule::ManaValueLessThanX { .. } | TargetRule::PowerAtMostX { .. }
+            )
         {
-            return plan.bind_chosen_x_mana_ceiling(item.x.unwrap_or(0));
+            return plan.bind_chosen_x_target_ceiling(item.x.unwrap_or(0));
         }
         if let TargetPlan::Single(mut spec) = plan
             && let TargetRule::ManaValueAtMost { base, amount, .. } = spec.rule
@@ -1725,7 +1728,7 @@ impl Game {
         }
     }
 
-    /// Rebind target counts and mana-value limits after choosing X in both the real and projected announcement.
+    /// Rebind target counts and numeric limits after choosing X in both the real and projected announcement.
     pub(super) fn chosen_x_target_plan(&self, a: &Announcement, x: u32) -> TargetPlan {
         let item = &a.item;
         let dynamic = item.program().is_some_and(|(plan, program)| {
@@ -1756,7 +1759,7 @@ impl Game {
         } else {
             a.plan
         };
-        plan.bind_chosen_x_mana_ceiling(x)
+        plan.bind_chosen_x_target_ceiling(x)
     }
 
     pub(super) fn exact_x_target_group(&self, item: &SpellView) -> Option<(u16, usize)> {
@@ -1936,9 +1939,10 @@ impl Game {
                     maximum: None,
                     ..
                 } | TargetRule::ManaValueLessThanX { x: None, .. }
+                    | TargetRule::PowerAtMostX { x: None, .. }
             )
         }) {
-            plan.bind_chosen_x_mana_ceiling(u32::MAX)
+            plan.bind_chosen_x_target_ceiling(u32::MAX)
         } else if let Some((spec, base)) = plan.chosen_x_exact_mana_value()
             && matches!(spec.rule, TargetRule::ManaValueExactly { value: None, .. })
         {
@@ -1969,7 +1973,7 @@ impl Game {
         definition: Card,
         x: u32,
     ) -> bool {
-        let plan = plan.bind_chosen_x_mana_value(x);
+        let plan = plan.bind_chosen_x_target_value(x);
         let mut context = TargetSourceCharacteristics::for_spell(source, definition);
         context.spell_odd = Some(
             (definition.fixed_mana_value() + u64::from(definition.x_symbols()) * u64::from(x)) % 2
@@ -1989,7 +1993,7 @@ impl Game {
         source: ObjectRef,
         definition: Card,
     ) -> Option<u32> {
-        let Some((spec, base)) = plan.chosen_x_mana_ceiling() else {
+        let Some((spec, base)) = plan.chosen_x_target_ceiling() else {
             return Some(0);
         };
         if spec.min == 0 {
@@ -1997,21 +2001,51 @@ impl Game {
         }
         let minimum = usize::from(spec.min);
         let qualification = TargetSourceCharacteristics::for_spell(source, definition);
-        let minimum_value = if let Some(world) = self.cast_departure(source, actor) {
-            self.minimum_target_x_in_world(&world, *base, minimum, actor, source, qualification)
+        if let Some(world) = self.cast_departure(source, actor) {
+            self.minimum_target_x_in_world(
+                &world,
+                *base,
+                spec.rule,
+                minimum,
+                actor,
+                source,
+                qualification,
+            )
         } else {
-            self.minimum_target_x_in_world(self, *base, minimum, actor, source, qualification)
-        }?;
-        minimum_value.checked_add(u32::from(matches!(
-            spec.rule,
-            TargetRule::ManaValueLessThanX { .. }
-        )))
+            self.minimum_target_x_in_world(
+                self,
+                *base,
+                spec.rule,
+                minimum,
+                actor,
+                source,
+                qualification,
+            )
+        }
+    }
+
+    // A new legal target can change the funding frontier. Share the exact
+    // breakpoints between the spell, activation and target-cost paths.
+    pub(super) fn target_x_bound<W: CharacteristicWorld>(
+        world: &W,
+        ceiling: TargetRule,
+        id: CardId,
+    ) -> u64 {
+        match ceiling {
+            TargetRule::PowerAtMostX { .. } => {
+                u64::try_from(world.power(id).max(0)).unwrap_or(u64::MAX)
+            }
+            TargetRule::ManaValueLessThanX { .. } => world.mana_value(id).saturating_add(1),
+            TargetRule::ManaValueAtMost { .. } => world.mana_value(id),
+            _ => unreachable!("an X-dependent target ceiling"),
+        }
     }
 
     fn minimum_target_x_in_world<W: CharacteristicWorld>(
         &self,
         world: &W,
         rule: TargetRule,
+        ceiling: TargetRule,
         minimum: usize,
         actor: Player,
         source: ObjectRef,
@@ -2021,7 +2055,7 @@ impl Game {
         self.visit_targets_in_world(world, rule, actor, source, Some(qualification), |target| {
             if let Target::Card(id) = target
                 && id != source.card
-                && let Ok(value) = u32::try_from(world.mana_value(id))
+                && let Ok(value) = u32::try_from(Self::target_x_bound(world, ceiling, id))
             {
                 values.push(value);
             }
@@ -2899,7 +2933,7 @@ impl Game {
         // A triggered ability has no such declaration; an absent X is zero.
         if item.kind == StackKind::Spell
             && item.x.is_none()
-            && (mode.targets.has_chosen_x_mana_value()
+            && (mode.targets.has_chosen_x_target_value()
                 || item
                     .source
                     .is_some_and(|s| self.parity_depends_on_x(s.card)))
@@ -2927,6 +2961,7 @@ impl Game {
                     } | TargetRule::ManaValueAtMost { maximum: None, .. }
                         | TargetRule::ManaValueExactly { value: None, .. }
                         | TargetRule::ManaValueLessThanX { x: None, .. }
+                        | TargetRule::PowerAtMostX { x: None, .. }
                 )
         });
         if !needs_bound_rule && Self::exact_x_group_in(mode.program).is_none() {
@@ -3606,6 +3641,10 @@ impl Game {
             }
             TargetRule::ManaValueExactly { base, value, .. } => {
                 return value.is_some_and(|value| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_o| world.mana_value(id) == value)))
+                    && self.target_matches_in_world(world, *base, controller, source, target, qualification);
+            }
+            TargetRule::PowerAtMostX { base, x } => {
+                return x.is_some_and(|x| matches!(target, Target::Card(id) if lookup(id).is_some_and(|_| world.power(id) <= i128::from(x))))
                     && self.target_matches_in_world(world, *base, controller, source, target, qualification);
             }
             TargetRule::ManaValueLessThanX { base, x, .. } => {
@@ -4853,7 +4892,7 @@ impl Game {
                 && (matches!(item.kind, StackKind::ActivatedAbility { ability } if source.card.activation(ability).declares_target_value_x())
                     || item.kind == StackKind::Spell
                         && source.card.x_symbols() != 0
-                        && (plan.has_chosen_x_mana_value()
+                        && (plan.has_chosen_x_target_value()
                             || self.parity_depends_on_x(source.card)))
                 || self.item_targets_available(&item, plan)
                 || source.card.gift().is_some_and(|gift| {
