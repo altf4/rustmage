@@ -182,6 +182,11 @@ fn harpy_mills_both_libraries_once_and_devourer_only_observes_its_controllers_mo
     assert_eq!(stats(&g, source), (4, 3));
     g.finish_cleanup();
     assert_eq!(stats(&g, source), (2, 1));
+    assert!(!g.keywords(source).contains(Keywords::CANT_BE_BLOCKED));
+    // The blocker query requires its attacker to be on the active side.
+    assert_eq!(g.state.active, Q);
+    g.finish_cleanup();
+    assert_eq!(g.state.active, P);
     assert!(g.can_block_pair(body, source));
 }
 
