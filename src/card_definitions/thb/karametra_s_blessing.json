@@ -4,7 +4,7 @@
   "oracle_id": "d553ae4d-b2a9-47eb-8c2e-ffab8cc31b26",
   "facts_sha256": "d165fbd2d025ba1b7bbe2a9861935d36be306c4b38819b0fa37628688f59e85b",
   "physical_metadata_sha256": "90212c0a1af55cda624b88943dcc2be89ca140ed18bd05b2f47827563f168668",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KarametrasBlessing.java",
   "java_sha256": "e94ff154340a259af9f63065fa380bc81693f97ac973a0d3a7187756f49fb23f",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "88c8e4dc-5378-48d6-85b2-f5ea9ec7cf36",
     "set": "thb",

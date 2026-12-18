@@ -4,7 +4,7 @@
   "oracle_id": "d371031e-78be-4964-b521-b1eaa22a5480",
   "facts_sha256": "c14e2487479c1ff75671e3df9b3057338a3cff6c47a6f1d011ea3352d1dbf4d2",
   "physical_metadata_sha256": "ea3700057c80297bd756b3d2ce536fea9257adb63cc3f62b02efdbdb77d048c1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlseidOfLifesBounty.java",
   "java_sha256": "0dc50f94d5c24985cbafa0cf9c9e6e4f1f66fc688dcc1603f49d8922d1ffcdb5",
@@ -101,7 +101,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "36c8c075-9597-412e-9fc4-9d73b4405d12",
     "set": "thb",

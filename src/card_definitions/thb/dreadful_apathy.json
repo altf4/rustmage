@@ -4,7 +4,7 @@
   "oracle_id": "9c41b4ad-a73f-4274-9b71-9c9834910e05",
   "facts_sha256": "b45f66a51df6de0ded084bcbded47b33756cbaaff65db307a5365eaea1426b68",
   "physical_metadata_sha256": "d56cb1e4ddb985d6c9a4644217ee3528a6a9a3c6d9ade38d554ae42b12bf3676",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DreadfulApathy.java",
   "java_sha256": "6ea8182c37199193373c10caa4b46925793ee9c2f510eab8955d6fefc6781628",
@@ -91,7 +91,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "e20c2369-db77-465e-9f0e-bb009225345a",
     "set": "thb",

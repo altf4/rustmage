@@ -4,7 +4,7 @@
   "oracle_id": "816e13c6-79d8-431f-a04e-15c423baf7b3",
   "facts_sha256": "15f11a403703eca6fa387b7c6e055ec84f61bad38395a10b602850032183f54d",
   "physical_metadata_sha256": "86db3f3c1766051fc87f871decccb4b70d3108f392ccbf64787e27075ec0bbf1",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/Ichthyomorphosis.java",
   "java_sha256": "8085dbcc017e904a1c41c1efa7d0c62001f08de9ba656ccdb935c9e60e4c1b24",
@@ -86,7 +86,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "e4763b6c-6471-41bd-b3e4-785564bcf06f",
     "set": "thb",

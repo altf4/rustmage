@@ -4,7 +4,7 @@
   "oracle_id": "0a7d6489-b239-4ce8-aea3-7b5d0e436f70",
   "facts_sha256": "3f0bc67937a9789fa35f69728183b45af2620a048cad290a864bba0960b5bce9",
   "physical_metadata_sha256": "666c2b98f0e7212cc0c77a450bce47eba35fc41e3f8d9d816889b92a71d7a322",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SentinelsEyes.java",
   "java_sha256": "0b800d223d7cf6634a8fbb50afe47cf04e8d16b0d757c19d658590e148ba7854",
@@ -111,7 +111,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "32adc118-b81e-48c2-b7ef-b62e8c3308d6",
     "set": "thb",

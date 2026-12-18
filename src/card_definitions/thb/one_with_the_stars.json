@@ -4,7 +4,7 @@
   "oracle_id": "0ab43fc3-53ec-4686-873d-8dbeee2634f4",
   "facts_sha256": "5253a8fbec9548399d405193e22fb05d91f67258bbf3d914c7298006b01cae29",
   "physical_metadata_sha256": "5dd19cc2e7b684694977ee0ffea4afac37b05d35129a208da078721794f609ff",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OneWithTheStars.java",
   "java_sha256": "bb2ff11faecf2bb37cab748f55ac18086cdfb291cd1bce97ba9d4d9eba247855",
@@ -96,7 +96,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "98b7070d-4b09-4390-aa21-1bc0aa2b629c",
     "set": "thb",

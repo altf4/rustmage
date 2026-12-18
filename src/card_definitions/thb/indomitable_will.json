@@ -4,7 +4,7 @@
   "oracle_id": "cca60afe-b044-4401-8322-170aa015873c",
   "facts_sha256": "153f1f7468619aa474a5d399e7b00b6cca447ab72e6038396904a3cd75e4112a",
   "physical_metadata_sha256": "b7642ac7cdd41fd8b2d518bf14b932d1ab3ccdc4c5cc43efed8db2fbe997f82f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IndomitableWill.java",
   "java_sha256": "7a58ed5ca7f926f44077147d9a7a8fb052decd7002d22e63a15186ecd6d3c819",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/a_auras.rs",
   "scryfall_reference": {
     "scryfall_id": "47772a34-c72f-44e8-b272-4ef2d2af5c82",
     "set": "thb",
