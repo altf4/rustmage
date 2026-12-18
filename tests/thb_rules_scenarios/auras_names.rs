@@ -75,7 +75,7 @@ fn first_matching_cast_is_linked_across_turns_and_survives_saga_departure() {
     g.add_counter(saga, CounterKind::Lore, 1);
     shock(&mut g, p);
     choose_name(&mut g, "Shock");
-    let link = g.observe(p.other()).linked_card_names[0];
+    let link: rustmage::LinkedCardName = g.observe(p.other()).linked_card_names[0];
     assert_eq!(link.source, g.object_ref(saga));
     assert_eq!(link.name.as_str(), "Shock");
     let mut earlier = g.clone();

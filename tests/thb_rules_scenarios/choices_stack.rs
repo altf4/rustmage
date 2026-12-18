@@ -92,7 +92,7 @@ fn one_aggregate_payment_saves_a_spell_and_an_ability_but_skips_restricted_mana(
     for player in [p, p.other()] {
         let request = g.observe(player).resolution_payment.unwrap();
         assert_eq!(request.cost.generic, 8);
-        let selected = request.stack_payment.unwrap();
+        let selected: rustmage::StackPaymentView = request.stack_payment.unwrap();
         assert!(!selected.confirmed);
         assert_eq!(selected.selected, [spells[1], trigger]);
     }
