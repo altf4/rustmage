@@ -12690,6 +12690,25 @@ impl Game {
                 } => {
                     self.copy_target_groups_for_incarnation(&item, recipient, blueprint);
                 }
+                Instruction::CopyTargetRetainingThisTrigger => {
+                    if let StackKind::TriggeredAbility { ability } = item.kind
+                        && let Some(source) = item.source
+                        && self.on_battlefield(source.id)
+                        && self.object_ref(source.id) == source.object
+                        && let Some(recipe) = self.recipe_for_subject(&item, Subject::Targets)
+                    {
+                        // A retained ability may be resolving on a copy of the original
+                        // observer. The packet holds the immutable donor's slot.
+                        let template = CopiedTriggerTemplate {
+                            definition: item.trigger_definition(),
+                            ability,
+                            kind: CopiedTriggerKind::Program,
+                            cohort: self.next_role_timestamp(),
+                        };
+                        let recipe = self.recipe_with_triggers(recipe, [template]);
+                        self.apply_temporary_copy(source.object, recipe, CopyDeadline::Permanent);
+                    }
+                }
                 Instruction::CopyTargetForSourceIncarnation => {
                     if let (Some(source), Some(recipe)) = (
                         item.source,

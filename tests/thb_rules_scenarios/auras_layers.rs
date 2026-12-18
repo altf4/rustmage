@@ -198,3 +198,96 @@ fn enchantment_only_effect_can_enchant_an_aura_and_retains_its_enchant_restricti
     assert_eq!(g.object_view(aura).zone, Zone::Graveyard);
     assert_eq!(g.object_view(setter).zone, Zone::Graveyard);
 }
+const RETAIN: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::EnchantmentEntersYou,
+        targets: one(TargetRule::Object {
+            zone: TargetZone::Battlefield,
+            kinds: 1,
+            relation: -1,
+            other: true,
+            nonland: false,
+            tapped: false,
+            min_mana: 0,
+            max_mana: u32::MAX,
+        }),
+        program: &[
+            Instruction::May { skip: 1 },
+            Instruction::CopyTargetRetainingThisTrigger,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+const COPY_TOKEN: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::Creature),
+        &[Instruction::CreateCopyToken {
+            subject: Subject::Targets,
+            amount: 1,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+fn offer_copy(g: &mut Game, source: CardId, target: CardId) {
+    let aura = put(g, Player::P0, "Combat Research", Zone::Hand);
+    cast(g, aura, Some(Target::Card(target)));
+    act(g, Action::Pass);
+    act(g, Action::Pass);
+    reject(
+        g,
+        Action::ChooseTarget {
+            target: Target::Card(source),
+        },
+    );
+    crate::thb::aim(g, Target::Card(target));
+    act(g, Action::Pass);
+    act(g, Action::Pass);
+}
+#[test]
+fn retained_trigger_is_copiable_survives_successive_resolutions_and_ends_on_departure() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &RETAIN), (Card::Shock, &COPY_TOKEN)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = spawn(&mut g, p, Card::HillGiant, Zone::Battlefield);
+    let exact = g.object_ref(source);
+    g.add_counter(source, CounterKind::PlusOne, 1);
+    let bear = spawn(&mut g, p.other(), Card::GrizzlyBears, Zone::Battlefield);
+    let goblin = spawn(&mut g, p, Card::GoblinPiker, Zone::Battlefield);
+    offer_copy(&mut g, source, bear);
+    let mut declined = g.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    assert_eq!(declined.object_view(source).card, Card::HillGiant);
+    branch(&mut g, Action::ChooseOptional { accept: true });
+    settle(&mut g);
+    assert_eq!(g.object_ref(source), exact);
+    assert_eq!(g.object_view(source).card, Card::GrizzlyBears);
+    assert_eq!(stats(&g, source), (3, 3));
+    offer_copy(&mut g, source, goblin);
+    act(&mut g, Action::ChooseOptional { accept: true });
+    settle(&mut g);
+    assert_eq!(g.object_view(source).card, Card::GoblinPiker);
+    assert_eq!(
+        g.object_view(source)
+            .copied_triggers
+            .unwrap()
+            .templates()
+            .len(),
+        1
+    );
+    let clone = spawn(&mut g, p, Card::Shock, Zone::Hand);
+    cast(&mut g, clone, Some(Target::Card(source)));
+    settle(&mut g);
+    let copy = (0..g.state.objects.len() as CardId)
+        .find(|&id| g.on_battlefield(id) && g.object_view(id).is_token())
+        .unwrap();
+    assert_eq!(g.object_view(copy).card, Card::GoblinPiker);
+    assert_eq!(g.counter_count(copy, CounterKind::PlusOne), 0);
+    g.move_object(source, Zone::Graveyard);
+    assert_eq!(g.object_view(source).card, Card::HillGiant);
+    offer_copy(&mut g, copy, bear);
+    branch(&mut g, Action::ChooseOptional { accept: true });
+    settle(&mut g);
+    assert_eq!(g.object_view(copy).card, Card::GrizzlyBears);
+    assert!(g.object_view(copy).is_token());
+}

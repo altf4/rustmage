@@ -5026,6 +5026,8 @@ pub enum Instruction {
     CopyTargetOntoSourceUntilEnd(&'static CopyExceptions),
     /// The source copies its target for the lifetime of that exact permanent.
     CopyTargetForSourceIncarnation,
+    /// Keep this resolving trigger as part of the source's new copiable values.
+    CopyTargetRetainingThisTrigger,
     /// The recipient becomes a copy of the other surviving battlefield target
     /// for its battlefield incarnation.
     CopyTargetGroupsForIncarnation {
