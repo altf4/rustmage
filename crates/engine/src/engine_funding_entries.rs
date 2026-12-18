@@ -523,6 +523,7 @@ impl FundingState<'_> {
             return None;
         }
         let mut seed = self.clone();
+        seed.prospective_entrant = Some(movement.before.id);
         if !seed.resources.iter().any(|r| r.id == movement.before.id) {
             seed.resources.push(Resource {
                 id: movement.before.id,

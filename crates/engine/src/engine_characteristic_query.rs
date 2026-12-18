@@ -2000,6 +2000,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn object(&self, id: CardId) -> &Object {
         self.world.object(id)
     }
+    fn prospective_entrant(&self) -> Option<CardId> {
+        self.world.prospective_entrant()
+    }
     fn ability_origin(&self, id: CardId) -> Option<u64> {
         self.world.ability_origin(id)
     }

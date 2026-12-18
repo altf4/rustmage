@@ -570,6 +570,13 @@ pub enum StaticAbilityFragment {
     ControlledForeignOwnedCreatureSubtype(&'static str),
     /// This source adds artifact and creature during another player’s turn.
     SourceOffTurnCreature,
+    /// Remove the creature type in layer four below the indicated WUBRG threshold.
+    SourceNoncreatureBelowDevotion {
+        colors: u8,
+        minimum: u16,
+    },
+    /// Apply once per color or combination after copy and control changes (CR 700.5a).
+    DevotionIncrease(u16),
     /// This land is the chosen basic land type (CR305.7).
     ChosenBasicLandType,
     /// Add the chosen basic land type without removing existing subtypes or abilities.

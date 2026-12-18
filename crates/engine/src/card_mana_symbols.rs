@@ -46,14 +46,25 @@ pub(crate) fn phyrexian_payment_options(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn count(cost: &str, color: ChoiceColor) -> u64 {
-    let wanted = b"WUBRG"[color.index()];
+    count_colors(cost, 1 << color.index())
+}
+
+fn count_colors(cost: &str, colors: u8) -> u64 {
     cost.split('{')
         .skip(1)
         .filter(|part| {
             part.split_once('}').is_some_and(|(symbol, _)| {
-                symbol
-                    .split('/')
-                    .any(|component| component.as_bytes() == [wanted])
+                symbol.split('/').any(|component| {
+                    let bit = match component {
+                        "W" => 1,
+                        "U" => 2,
+                        "B" => 4,
+                        "R" => 8,
+                        "G" => 16,
+                        _ => 0,
+                    };
+                    colors & bit != 0
+                })
             })
         })
         .count() as u64
@@ -63,6 +74,11 @@ impl Card {
     /// Chosen immutable face mana cost, not the actual mana spent to cast it.
     pub(crate) fn mana_symbols_of_color(self, color: ChoiceColor) -> u64 {
         count(self.info().mana_cost, color)
+    }
+
+    /// A hybrid glyph contributes once even if both halves match (CR 700.5).
+    pub(crate) fn mana_symbols_of_colors(self, colors: u8) -> u64 {
+        count_colors(self.info().mana_cost, colors)
     }
 
     /// Each hybrid or Phyrexian glyph counts once, regardless of how it can be paid.

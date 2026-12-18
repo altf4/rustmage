@@ -773,6 +773,8 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AllCreatureSubtypesAcrossZones
                             | crate::cards::StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype(_)
                             | crate::cards::StaticAbilityFragment::SourceOffTurnCreature
+                            | crate::cards::StaticAbilityFragment::SourceNoncreatureBelowDevotion { .. }
+                            | crate::cards::StaticAbilityFragment::DevotionIncrease(_)
                             | crate::cards::StaticAbilityFragment::DeathBaronLord
                             | crate::cards::StaticAbilityFragment::ControlledPermanentKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. }

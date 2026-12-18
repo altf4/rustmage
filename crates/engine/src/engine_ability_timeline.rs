@@ -116,6 +116,7 @@ impl Card {
                             | StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed { .. }
                             | StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
                             | StaticAbilityFragment::SourceOffTurnCreature
+                            | StaticAbilityFragment::SourceNoncreatureBelowDevotion { .. }
                             | StaticAbilityFragment::ControlledCreatureSubtype { .. }
                             | StaticAbilityFragment::ControlledCreatureWithCounterSubtype { .. }
                             | StaticAbilityFragment::ChosenCreatureSubtypeAcrossZones

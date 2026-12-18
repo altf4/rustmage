@@ -2,6 +2,56 @@
 use super::*;
 use ability_world::CharacteristicWorld;
 
+/// CR 700.5a. Read the layer-one definitions and controller, before changes to
+/// card types or abilities. Calling a layer-six query here would recurse through
+/// the type of the very God whose devotion is being calculated.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn devotion_in_world<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    colors: u8,
+) -> u64 {
+    let prospective = world.prospective_entrant();
+    let mut total = 0;
+    for index in 0..world.game().state.objects.len() {
+        let id = index as CardId;
+        let object = world.object(id);
+        if object.zone != Zone::Battlefield
+            || object.controller != player
+            || prospective == Some(id)
+            || world.face_down(id)
+        {
+            continue;
+        }
+        for group in object.card.static_ability_groups() {
+            for fragment in group.fragments {
+                if let crate::cards::StaticAbilityFragment::DevotionIncrease(amount) = *fragment
+                    && entry_modes::group_enabled(world, world.reference(id), group)
+                {
+                    total += u64::from(amount);
+                }
+            }
+        }
+        let recipe = world.recipe(id);
+        if recipe.exceptions.embalm {
+            continue;
+        }
+        // A lower merged component contributes abilities but no symbols.
+        let top = recipe.top();
+        if let Some(room) = top.room()
+            && let Some(doors) = rooms::doors(world, id)
+        {
+            total += doors
+                .active_halves(room)
+                .map(|half| half.mana_symbols_of_colors(colors))
+                .sum::<u64>();
+        } else {
+            total += top.mana_symbols_of_colors(colors);
+        }
+    }
+    total
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn party_size<W: CharacteristicWorld + ?Sized>(world: &W, player: Player) -> u32 {
     // Each bit represents a reachable subset of the four roles. The third
@@ -203,6 +253,9 @@ impl Game {
             )
         };
         match value {
+            StatValue::Devotion(color) => {
+                i128::from(devotion_in_world(world, owner, 1 << color.index()))
+            }
             StatValue::PartySize => i128::from(party_size(world, owner)),
             StatValue::ControlledCreatureKeywordCount(keyword)
             | StatValue::OtherControlledCreatureKeywordCount(keyword) => objects()
@@ -1397,36 +1450,9 @@ impl Game {
             AmountValue::EquippedCreaturesYouControl => self.equipped_creature_count(owner),
             AmountValue::TokensYouControl => self.controlled_token_ids(owner).count() as u128,
             AmountValue::NonbasicLandsYouControl => self.nonbasic_land_count(owner) as u128,
-            AmountValue::Devotion(color) => self
-                .state
-                .objects
-                .iter()
-                .enumerate()
-                .filter(|(_, object)| {
-                    object.zone == Zone::Battlefield && object.controller == owner
-                })
-                .filter_map(|(id, _)| {
-                    let id = id as CardId;
-                    let recipe = self.recipe(id);
-                    if self.is_face_down(self.object_ref(id)) || recipe.exceptions.embalm {
-                        return None;
-                    }
-                    // CR 700.5, 702.140e. A lower component contributes
-                    // abilities but no mana symbols, even on a copy.
-                    let top = recipe.top();
-                    if let Some(room) = top.room()
-                        && let Some(doors) = rooms::doors(self, id)
-                    {
-                        return Some(
-                            doors
-                                .active_halves(room)
-                                .map(|half| u128::from(half.mana_symbols_of_color(color)))
-                                .sum(),
-                        );
-                    }
-                    Some(u128::from(top.mana_symbols_of_color(color)))
-                })
-                .sum(),
+            AmountValue::Devotion(color) => {
+                u128::from(devotion_in_world(self, owner, 1 << color.index()))
+            }
             AmountValue::GreatestPermanentPower { filter, minimum } => {
                 let query = self.characteristic_query();
                 (0..self.state.objects.len())

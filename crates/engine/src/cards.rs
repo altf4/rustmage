@@ -9486,6 +9486,8 @@ pub enum SourceCharacteristicFilter {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StatValue {
+    /// Devotion of the evaluating controller, including all-zone stat definitions.
+    Devotion(ChoiceColor),
     IsDayNight(DayNight),
     /// One if the current exact subject has the specified color count.
     SourceColorCountMatches(ColorCount),

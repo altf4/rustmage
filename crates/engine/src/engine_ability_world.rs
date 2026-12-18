@@ -726,6 +726,10 @@ pub(super) trait CharacteristicWorld {
     fn battle_protector(&self, object: ObjectRef) -> Option<Player> {
         self.game().battle_protector(object)
     }
+    /// A hypothetical entrant exists for its own types but not yet for devotion (CR 614.12).
+    fn prospective_entrant(&self) -> Option<CardId> {
+        None
+    }
     fn object(&self, id: CardId) -> &Object;
     fn library_top_hidden_by_payment(&self, _owner: Player) -> bool {
         false
@@ -3097,6 +3101,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     }
     fn game(&self) -> &Game {
         self.parent.game()
+    }
+    fn prospective_entrant(&self) -> Option<CardId> {
+        self.parent.prospective_entrant()
     }
     fn day_night(&self) -> Option<crate::cards::DayNight> {
         self.parent.day_night()
