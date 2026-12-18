@@ -4,7 +4,7 @@
   "oracle_id": "ed3d113d-f2c3-4ef3-8bdd-ed4824a22ab0",
   "facts_sha256": "85af828ab9f1726a32a849e46814066dac6e187b1958e57f84ebc001f7acd239",
   "physical_metadata_sha256": "9d26c1258d9a32b776391f840a67afd6b7588d418f7af770e51201818c9f08f2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnderworldFires.java",
   "java_sha256": "56a0b88785c710c369f5a3518e462c4cc6e04e1ddcd4c26a8eedaa499acadffe",
@@ -51,7 +51,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_red_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "0fe616c4-dcb0-4284-ba10-6fbf7cecd217",
     "set": "thb",

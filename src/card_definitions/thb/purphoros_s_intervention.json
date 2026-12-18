@@ -4,7 +4,7 @@
   "oracle_id": "e190f086-ebee-447f-907f-7b37ec8824ac",
   "facts_sha256": "8c75ef9b5e507a25448605bdc6987e1b0dccfdfbac73a6e0c302d5b1465e9de4",
   "physical_metadata_sha256": "98d9d1ce668f2fe856ae8668633edbb66814e24ed0207c1927193a48485aacde",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PurphorossIntervention.java",
   "java_sha256": "f26efd8dff95eb596a67edb0844028ec64f447a023c201c9f682c1169e0f20e3",
@@ -106,7 +106,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_red_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "ecc911ee-0e12-4b10-add7-9a9d63c29443",
     "set": "thb",

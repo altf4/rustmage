@@ -4,7 +4,7 @@
   "oracle_id": "b46efd59-eda7-4fe6-ace7-67ca8f6c088d",
   "facts_sha256": "594e0f1cd66511e73c4255ef99f373348dd6248093ae0c4acada25f8ceb02fdc",
   "physical_metadata_sha256": "d346d0f124ece30f0d810848a29284c26701056dc575e0c18d0090adc41c5fa2",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WrapInFlames.java",
   "java_sha256": "19502eaf4d1def44040017d03979c4c1a5f50bd72bf672537ec7b33f28ad3902",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_red_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "b5f7ff4f-3fd6-4084-aaf7-9f290ecc0181",
     "set": "thb",

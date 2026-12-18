@@ -4,7 +4,7 @@
   "oracle_id": "34f9a03e-ca95-4d3e-9e63-7297b5513481",
   "facts_sha256": "e1482b6ff3973cd9aca262faf58793f1ef086243d35cf4c671ba5ab5a65b1eb7",
   "physical_metadata_sha256": "ac1d10d7e9c602500633e6711c5392c292ca05a7004066bc5258c56ea9a30fcf",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FinalFlare.java",
   "java_sha256": "7761b3c7b7a4186a88a37130b7f1c09a2b2c1f441eb0af5a05396ee65ff604f9",
@@ -46,7 +46,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_red_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "f0c95dee-a480-4878-a967-9e46be9ee372",
     "set": "thb",

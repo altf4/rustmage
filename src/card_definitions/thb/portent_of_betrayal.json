@@ -4,7 +4,7 @@
   "oracle_id": "15d794f4-7789-40e3-9ee0-b09250c0516d",
   "facts_sha256": "9a2bb5acfb78fd44b63543e2ea3dbe057a67207f3d69610a0ef7ab1e04e4c130",
   "physical_metadata_sha256": "7db469318ec733a43143e73664f339cd0319dda7b4595cefc457b33d002a2fde",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PortentOfBetrayal.java",
   "java_sha256": "29f5e4d527b3740ceaca9f49a7a5ec5ff6153ab0ab2c9942f01774e2458541ac",
@@ -66,7 +66,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/b_red_spells.rs",
   "scryfall_reference": {
     "scryfall_id": "b9c2b855-5079-418e-bfb4-9fc575ebe4f7",
     "set": "thb",
