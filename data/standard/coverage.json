@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "a4577a5c1c7388f5ff523a0e02c6c4da61849f492f2b29428eec56453fcd8a7f",
+  "catalogue_version": "0ec109fae898e10c163ab1a2d6c470e60af2de7f80750503f094e680ff59059f",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9192,
+  "implemented_total": 9219,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -73258,8 +73258,8 @@
     {
       "name": "Alseid of Life's Bounty",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/alseid_of_life_s_bounty.rs",
       "set": "thb"
     },
@@ -73298,8 +73298,8 @@
     {
       "name": "Commanding Presence",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/commanding_presence.rs",
       "set": "thb"
     },
@@ -73330,8 +73330,8 @@
     {
       "name": "Dreadful Apathy",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/dreadful_apathy.rs",
       "set": "thb"
     },
@@ -73410,8 +73410,8 @@
     {
       "name": "Heliod's Punishment",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/heliod_s_punishment.rs",
       "set": "thb"
     },
@@ -73442,16 +73442,16 @@
     {
       "name": "Indomitable Will",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/indomitable_will.rs",
       "set": "thb"
     },
     {
       "name": "Karametra's Blessing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/karametra_s_blessing.rs",
       "set": "thb"
     },
@@ -73530,8 +73530,8 @@
     {
       "name": "Sentinel's Eyes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/sentinel_s_eyes.rs",
       "set": "thb"
     },
@@ -73650,8 +73650,8 @@
     {
       "name": "Ichthyomorphosis",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/ichthyomorphosis.rs",
       "set": "thb"
     },
@@ -73714,8 +73714,8 @@
     {
       "name": "One with the Stars",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/one_with_the_stars.rs",
       "set": "thb"
     },
@@ -73778,8 +73778,8 @@
     {
       "name": "Starlit Mantle",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/starlit_mantle.rs",
       "set": "thb"
     },
@@ -73906,8 +73906,8 @@
     {
       "name": "Agonizing Remorse",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/agonizing_remorse.rs",
       "set": "thb"
     },
@@ -73922,8 +73922,8 @@
     {
       "name": "Aspect of Lamprey",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/aspect_of_lamprey.rs",
       "set": "thb"
     },
@@ -73962,8 +73962,8 @@
     {
       "name": "Eat to Extinction",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/eat_to_extinction.rs",
       "set": "thb"
     },
@@ -73994,16 +73994,16 @@
     {
       "name": "Erebos's Intervention",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/erebos_s_intervention.rs",
       "set": "thb"
     },
     {
       "name": "Final Death",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/final_death.rs",
       "set": "thb"
     },
@@ -74018,8 +74018,8 @@
     {
       "name": "Funeral Rites",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/funeral_rites.rs",
       "set": "thb"
     },
@@ -74050,16 +74050,16 @@
     {
       "name": "Hateful Eidolon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/hateful_eidolon.rs",
       "set": "thb"
     },
     {
       "name": "Inevitable End",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/inevitable_end.rs",
       "set": "thb"
     },
@@ -74074,8 +74074,8 @@
     {
       "name": "Minion's Return",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/minion_s_return.rs",
       "set": "thb"
     },
@@ -74090,16 +74090,16 @@
     {
       "name": "Mire's Grasp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/mire_s_grasp.rs",
       "set": "thb"
     },
     {
       "name": "Mogis's Favor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/mogis_s_favor.rs",
       "set": "thb"
     },
@@ -74130,8 +74130,8 @@
     {
       "name": "Pharika's Libation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/pharika_s_libation.rs",
       "set": "thb"
     },
@@ -74170,8 +74170,8 @@
     {
       "name": "Temple Thief",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/temple_thief.rs",
       "set": "thb"
     },
@@ -74258,8 +74258,8 @@
     {
       "name": "Aspect of Manticore",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/aspect_of_manticore.rs",
       "set": "thb"
     },
@@ -74298,8 +74298,8 @@
     {
       "name": "Escape Velocity",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/escape_velocity.rs",
       "set": "thb"
     },
@@ -74346,8 +74346,8 @@
     {
       "name": "Impending Doom",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/impending_doom.rs",
       "set": "thb"
     },
@@ -74370,8 +74370,8 @@
     {
       "name": "Iroas's Blessing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/iroas_s_blessing.rs",
       "set": "thb"
     },
