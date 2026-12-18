@@ -88,7 +88,8 @@ fn chainweb_must_target_an_opposing_flyer_and_uses_current_or_last_power() {
     assert_eq!(stats(&g, spider), (4, 5));
     let mut left = g.clone();
     left.move_object(spider, Zone::Graveyard);
-    left.move_object(spider, Zone::Battlefield);
+    left.move_object(spider, Zone::Hand);
+    assert_eq!(stats(&left, spider), (1, 2));
     for game in [&mut g, &mut left] {
         settle(game);
         assert_eq!(game.object_view(flyer).zone, Zone::Graveyard);
