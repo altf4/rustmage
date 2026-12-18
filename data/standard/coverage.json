@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "2ee32918a2790f1246b3da7c8ba6499b0f31de46003897b18a0887cab395d237",
+  "catalogue_version": "876e164831dc4adbbf82ea2a15326a9e1419b1d2ea2a5829fe0d8f3b5a1a06d8",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9134,
+  "implemented_total": 9139,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -74658,8 +74658,8 @@
     {
       "name": "Moss Viper",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/moss_viper.rs",
       "set": "thb"
     },
@@ -74674,8 +74674,8 @@
     {
       "name": "Nessian Boar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nessian_boar.rs",
       "set": "thb"
     },
@@ -74746,8 +74746,8 @@
     {
       "name": "Nyxborn Colossus",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/nyxborn_colossus.rs",
       "set": "thb"
     },
@@ -75266,16 +75266,16 @@
     {
       "name": "Ironscale Hydra",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/ironscale_hydra.rs",
       "set": "thb"
     },
     {
       "name": "Treeshaker Chimera",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/treeshaker_chimera.rs",
       "set": "thb"
     }
