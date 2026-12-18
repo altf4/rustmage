@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "b9b20e333a92fabd9d7f58aad263523d22140a9566559d16757530a07e362a0f",
+  "catalogue_version": "393ea4389797654fa2712f7667f9716414cd0e64e3616fedaa87927259f2d148",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 9359,
+  "implemented_total": 9363,
   "token_definitions": 364,
   "emblem_definitions": 37,
   "adventure_definitions": 75,
@@ -73586,8 +73586,8 @@
     {
       "name": "Ashiok's Erasure",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/ashiok_s_erasure.rs",
       "set": "thb"
     },
@@ -73794,8 +73794,8 @@
     {
       "name": "Stinging Lionfish",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/stinging_lionfish.rs",
       "set": "thb"
     },
@@ -73882,16 +73882,16 @@
     {
       "name": "Wavebreak Hippocamp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/wavebreak_hippocamp.rs",
       "set": "thb"
     },
     {
       "name": "Whirlwind Denial",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/thb/whirlwind_denial.rs",
       "set": "thb"
     },
