@@ -1467,6 +1467,8 @@ pub enum PermanentForm {
     PreserveWithColors,
     Creature,
     Land,
+    /// Set enchantment as the only card type, preserving its existing subtypes and colors.
+    Enchantment,
     /// Replace card types with artifact and add Food, keeping artifact subtypes.
     FoodArtifact,
     /// Become an artifact with only the Treasure subtype; retain existing colors.
