@@ -555,3 +555,39 @@ fn yue_requires_tap_and_waterbend_then_offers_only_noncreature_spells() {
     assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 2);
     assert_eq!(game.state.players[p.index()].mana, [0; 6]);
 }
+
+#[test]
+fn a_paid_mana_ability_can_leave_the_last_generic_for_waterbend() {
+    for p in [Player::P0, Player::P1] {
+        let mut game = scenario(p);
+        let spirit = put(&mut game, p, "Benevolent River Spirit", Zone::Hand);
+        let bow = put(&mut game, p, "Short Bow", Zone::Battlefield);
+        let shores = put(&mut game, p, "Unknown Shores", Zone::Battlefield);
+        game.state.players[p.index()].mana = [0, 1, 0, 0, 0, 5];
+        act(&mut game, Action::AnnounceCast { card: spirit });
+        let filter = Action::AnnounceMana {
+            card: shores,
+            ability: 1,
+            counter_payment: Counters::default(),
+            production: [0, 1, 0, 0, 0, 0],
+        };
+        // The spell needs seven mana. The filter's input is already in the
+        // pool, and the Bow can cover the final generic after it resolves.
+        assert!(game.legal_actions().contains(&filter));
+        act(&mut game, filter);
+        act(
+            &mut game,
+            Action::PayCosts {
+                payment: [0, 0, 0, 0, 0, 1],
+            },
+        );
+        assert_eq!(game.state.players[p.index()].mana, [0, 2, 0, 0, 0, 4]);
+        assert!(game.object_view(shores).tapped);
+        act(&mut game, Action::BeginWaterbend);
+        choose_waterbender(&mut game, bow);
+        pay(&mut game);
+        assert!(game.object_view(bow).tapped);
+        assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+        assert_eq!(game.object_view(spirit).zone, Zone::Stack);
+    }
+}

@@ -430,3 +430,110 @@ fn only_replacement_orders_which_fund_a_locked_payment_are_available() {
         assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
     }
 }
+
+#[test]
+fn a_paid_filter_cannot_spend_the_last_tap_reserved_for_the_spell() {
+    use rustmage_core::engine::funding::FundingState;
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Dryad of the Ilysian Grove", Zone::Battlefield);
+        let shores = put(&mut g, p, "Unknown Shores", Zone::Battlefield);
+        let first = put(&mut g, p, "Forest", Zone::Battlefield);
+        let second = put(&mut g, p, "Swamp", Zone::Battlefield);
+        let spell = put(&mut g, p, "Nyx Herald", Zone::Hand);
+        g.state.players[p.index()].mana = [0; 6];
+        let setup = g.clone();
+        act(&mut g, Action::AnnounceCast { card: spell });
+        let filter = Action::AnnounceMana {
+            card: shores,
+            ability: 1,
+            counter_payment: Counters::default(),
+            production: GREEN,
+        };
+        let free = Action::TapGrantedMana {
+            card: shores,
+            grantor: g.object_ref(shores),
+            production: GREEN,
+        };
+        let before = g.snapshot();
+        let goal = g.funding_goal(g.state.announcing.as_ref().unwrap());
+        let world = FundingState::from_game(&g, &goal);
+        let step = world
+            .action_moves(&goal)
+            .into_iter()
+            .find(|step| world.action(step) == filter)
+            .unwrap();
+        // Count completed inner payments. None can leave three mana for the
+        // parent, no matter which colors Dryad grants to the other two lands.
+        let mut explored = 0;
+        assert!(!world.visit_applied_for(&step, Some(&goal), &mut |next| {
+            explored += 1;
+            next.reachable(&goal, &mut std::collections::HashSet::new())
+        }));
+        assert_eq!(explored, 0, "the filter leaves a locked mana shortfall");
+        assert_eq!(g.snapshot(), before);
+        let legal = g.legal_actions();
+        assert!(legal.contains(&free));
+        assert!(legal.contains(&tap(shores, [0, 0, 0, 0, 0, 1])));
+        assert!(!legal.contains(&filter));
+        reject(&mut g, filter.clone());
+
+        let mut direct = g.clone();
+        branch(&mut direct, free);
+        for card in [first, second] {
+            act(&mut direct, Action::TapMana { card });
+        }
+        pay(&mut direct);
+        settle(&mut direct);
+        assert!(direct.on_battlefield(spell));
+
+        // With one extra mana, both routes must be offered. Pay the filter
+        // first, then resume the exact spell and spend its green output.
+        for bonus in [false, true] {
+            let mut child = setup.clone();
+            let spare = if bonus {
+                let aura = put(&mut child, p, "Wolfwillow Haven", Zone::Battlefield);
+                child.state.objects[aura as usize].attached_to = Some(child.object_ref(first));
+                None
+            } else {
+                Some(put(&mut child, p, "Swamp", Zone::Battlefield))
+            };
+            act(&mut child, Action::AnnounceCast { card: spell });
+            assert!(child.legal_actions().contains(&filter));
+            branch(&mut child, filter.clone());
+            act(&mut child, Action::TapMana { card: first });
+            pay(&mut child);
+            assert!(child.object_view(shores).tapped);
+            act(&mut child, Action::TapMana { card: second });
+            if let Some(card) = spare {
+                act(&mut child, Action::TapMana { card });
+            }
+            pay(&mut child);
+            settle(&mut child);
+            assert!(child.on_battlefield(spell));
+            assert_eq!(child.state.players[p.index()].mana, [0; 6]);
+        }
+
+        // Neither mana from the Hawker can pay for the spell. The colorless
+        // one can pay for Shores, leaving the restricted blue in the pool.
+        let mut restricted = setup;
+        let hawker = put(&mut restricted, p, "Omen Hawker", Zone::Battlefield);
+        act(&mut restricted, tap(hawker, [0, 1, 0, 0, 0, 1]));
+        act(&mut restricted, Action::AnnounceCast { card: spell });
+        branch(&mut restricted, filter);
+        act(
+            &mut restricted,
+            Action::PayCosts {
+                payment: [0, 0, 0, 0, 0, 1],
+            },
+        );
+        for card in [first, second] {
+            act(&mut restricted, Action::TapMana { card });
+        }
+        pay(&mut restricted);
+        settle(&mut restricted);
+        assert!(restricted.on_battlefield(spell));
+        assert_eq!(restricted.state.players[p.index()].mana, [0, 1, 0, 0, 0, 0]);
+        assert_eq!(g.snapshot(), before);
+    }
+}

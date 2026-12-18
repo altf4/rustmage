@@ -3480,7 +3480,7 @@ impl<'g> FundingState<'g> {
         emit: &mut dyn FnMut(&Self) -> bool,
     ) -> bool {
         if step.output.as_ref().and_then(|o| o.deferred_cost).is_some() {
-            return self.visit_deferred(step, emit);
+            return self.visit_deferred(step, goal, emit);
         }
         let definition = step.ability.map(|index| {
             let definition = step.frozen.as_deref().map_or_else(

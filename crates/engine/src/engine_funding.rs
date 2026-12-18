@@ -69,6 +69,10 @@ impl FundingGoal {
         self.generic != 0 || self.required.iter().any(|&amount| amount != 0)
     }
 
+    fn mana_total(&self) -> u128 {
+        u128::from(self.generic) + self.required.into_iter().map(u128::from).sum::<u128>()
+    }
+
     fn activation_life_cost_kind(&self) -> life_loss::CostKind {
         self.source.as_ref().map_or(
             life_loss::CostKind::Other,
@@ -1939,9 +1943,7 @@ impl<'g> FundingState<'g> {
             day_night: game.state.day_night,
             mana: game.state.players[goal.actor.index()].mana.map(u128::from),
             lots: game.mana_lots(goal.actor).to_vec(),
-            spell_lot_demand: Some(
-                goal.required.into_iter().map(u128::from).sum::<u128>() + u128::from(goal.generic),
-            ),
+            spell_lot_demand: Some(goal.mana_total()),
             purpose: game.funding_purpose(goal),
             payment_source: goal.source.as_ref().map(|(source, ..)| *source),
             payment_mana_life_increase: game.mana_activation_life_increase_for_goal(goal),
@@ -5406,6 +5408,10 @@ impl<'g> FundingState<'g> {
     }
 
     fn optimistic(&self, goal: &FundingGoal) -> bool {
+        self.optimistic_with_tap_input(goal, 0)
+    }
+
+    fn optimistic_with_tap_input(&self, goal: &FundingGoal, input: u128) -> bool {
         // A payment can change which activated abilities a creature inherits,
         // so a bound built from the current inventory can miss a continuation.
         if self.inheritance_possible {
@@ -5467,7 +5473,7 @@ impl<'g> FundingState<'g> {
             // mana. Exact moves/visited states still determine reachability.
             return true;
         }
-        if self.fixed_mana_cannot_pay(goal) {
+        if input == 0 && self.fixed_mana_cannot_pay(goal) {
             return false;
         }
         // A departure may reveal off-battlefield abilities on either front or
@@ -5523,7 +5529,7 @@ impl<'g> FundingState<'g> {
         {
             return true;
         }
-        if !self.joint_colors_possible(goal) {
+        if input == 0 && !self.joint_colors_possible(goal) {
             return false;
         }
         // Linked returns and external activation grants can change the mana
@@ -5533,10 +5539,14 @@ impl<'g> FundingState<'g> {
         {
             return true;
         }
-        let required =
-            u128::from(goal.generic) + goal.required.into_iter().map(u128::from).sum::<u128>();
-        if self.total_mana_upper() < required {
+        // The bound already includes the full output of each possible tap.
+        // A committed input consumes mana in addition to the parent payment.
+        // Compare quantities only: activation-only mana may fund that input.
+        if self.total_mana_upper() < goal.mana_total() + input {
             return false;
+        }
+        if input != 0 {
+            return true;
         }
         // Substitution may be lost or restored by virtual sacrifices. Keep the
         // color bound conservative; the exact leaf uses the overlay.
@@ -6045,7 +6055,34 @@ impl<'g> FundingState<'g> {
         self.active_mana_keys = parent.active_mana_keys.clone();
         self.watched_sources = parent.watched_sources.clone();
     }
-    fn visit_deferred(&self, step: &FundingMove, emit: &mut dyn FnMut(&Self) -> bool) -> bool {
+    // In a fixed tap-only window the spell and its proposed mana ability
+    // must both be paid from one inventory. Keep the exact search for
+    // ordered costs, nonmana contributions and changing sources.
+    fn tap_input_deficit(&self, spell: &FundingGoal, child: &FundingGoal) -> bool {
+        matches!(self.purpose, mana_lots::Purpose::Spell(_))
+            && spell.actor == child.actor
+            && self.cast_costs.is_none()
+            && !self.has_contributions()
+            && child.requires_mana()
+            && child
+                .source
+                .as_ref()
+                .is_some_and(|(source, index, _, definition, slot, route)| {
+                    slot.is_none()
+                        && *route == ActivationCostRoute::Printed
+                        && self.object(source.card).card == *definition
+                        && Self::only_tap_mana(definition.activation(*index))
+                })
+            && !self.optimistic_with_tap_input(spell, child.mana_total())
+            && self.fixed_payment_inventory(Self::only_tap_mana)
+    }
+
+    fn visit_deferred(
+        &self,
+        step: &FundingMove,
+        parent: Option<&FundingGoal>,
+        emit: &mut dyn FnMut(&Self) -> bool,
+    ) -> bool {
         let output = step.output.as_ref().expect("deferred output");
         let cost = output.deferred_cost.expect("deferred cost");
         let key = output.instance;
@@ -6079,6 +6116,9 @@ impl<'g> FundingState<'g> {
                 ActivationCostRoute::Printed,
             )),
         };
+        if parent.is_some_and(|spell| self.tap_input_deficit(spell, &goal)) {
+            return false;
+        }
         let mut child = self.clone();
         if let Some(source) = self.payment_source {
             child.watched_sources.push(source);
@@ -8082,6 +8122,27 @@ impl Game {
             })
         {
             return false;
+        }
+        // The indexed fallback can propose the same activation without a
+        // FundingMove. Test its selected, locked cost against the same spell.
+        if let [parent] = parents
+            && parent.announcement.item.kind == StackKind::Spell
+            && parent.announcement.cast_costs.is_none()
+            // Spell tap payments (including waterbend) live on the
+            // announcement, not the activation source in FundingGoal.
+            && parent.announcement.tap_payment().is_none()
+            && candidate.activation_cost_route == ActivationCostRoute::Printed
+            && goal.requires_mana()
+        {
+            let spell = self.funding_goal(&parent.announcement);
+            let state = FundingState::from_game_with_convoke(
+                self,
+                &spell,
+                self.item_convoke(&parent.announcement.item),
+            );
+            if state.tap_input_deficit(&spell, &goal) {
+                return false;
+            }
         }
         let mut world = FundingState::from_game(self, &goal);
         world.set_purpose(self.purpose_for_item(&candidate.item));
