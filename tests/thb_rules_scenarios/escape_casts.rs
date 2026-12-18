@@ -706,3 +706,61 @@ fn granted_escape_bounds_mana_with_a_printed_discard_and_preserves_land_funding(
     put(&mut g, p, "Mountain", Zone::Battlefield);
     assert!(g.legal_actions().contains(&escape));
 }
+
+#[test]
+fn escape_planning_distinguishes_live_helpers_and_restricted_mana() {
+    use rustmage_core::engine::funding::cast_cost_planning::TEST_GRAVEYARD_GROUP_PROJECTIONS as GROUPS;
+    let _scope = fixture_rules::activate(&[(Card::GrizzlyBears, &PRINTED)]);
+    let p = Player::P0;
+    let mut base = scenario(p);
+    base.state.players[p.index()].mana = [0; 6];
+    let spell = put(&mut base, p, "Grizzly Bears", Zone::Graveyard);
+    for _ in 0..4 {
+        put(&mut base, p, "Forest", Zone::Graveyard);
+    }
+    let escape = route(&base, spell, None);
+    let no_groups = |g: &Game| {
+        GROUPS.set(0);
+        assert!(!g.legal_actions().contains(&escape));
+        assert_eq!(GROUPS.get(), 0);
+    };
+    let mut opposing = base.clone();
+    put(
+        &mut opposing,
+        p.other(),
+        "Eirdu, Carrier of Dawn",
+        Zone::Battlefield,
+    );
+    no_groups(&opposing);
+    let mut own = base.clone();
+    put(&mut own, p, "Eirdu, Carrier of Dawn", Zone::Battlefield);
+    own.state.players[p.index()].mana = [0, 0, 0, 1, 0, 2];
+    assert!(own.legal_actions().contains(&escape));
+    let mut delve = base.clone();
+    put(&mut delve, p, "Teval, Arbiter of Virtue", Zone::Battlefield);
+    delve.state.players[p.index()].mana = [0, 0, 0, 1, 0, 0];
+    no_groups(&delve);
+    put(&mut delve, p, "Island", Zone::Graveyard);
+    assert!(delve.legal_actions().contains(&escape));
+    for restriction in [
+        ManaRestrictionView::InstantSorcery,
+        ManaRestrictionView::CastFromOwnGraveyard,
+    ] {
+        let mut g = base.clone();
+        let mana = [0, 0, 0, 1, 0, 3];
+        g.state.players[p.index()].mana = mana;
+        g.add_produced_mana_lot(
+            p,
+            mana,
+            mana_lots::Quality {
+                restriction,
+                ..mana_lots::Quality::ORDINARY
+            },
+        );
+        if restriction == ManaRestrictionView::InstantSorcery {
+            no_groups(&g);
+        } else {
+            assert!(g.legal_actions().contains(&escape));
+        }
+    }
+}
