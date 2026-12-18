@@ -178,3 +178,52 @@ fn hybrid_symbols_and_altars_count_once_per_union_and_discount_only_generic_mana
     game.move_object(source, Zone::Graveyard);
     assert_eq!(game.stats(source).power, 1);
 }
+
+#[test]
+fn layer_four_survives_ability_loss_and_a_god_leaving_combat_does_not_rejoin_it() {
+    const BLANK: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
+        ),
+        ..CardRules::EMPTY
+    };
+    let god = named("Fang of Shigeki");
+    let _scope = fixture_rules::activate(&[(god, &GOD), (Card::Shock, &BLANK)]);
+    let mut g = scenario(P);
+    let source = spawn(&mut g, P, god, Zone::Battlefield);
+    let bear = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    for _ in 0..3 {
+        put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    }
+    assert!(g.is_creature(source));
+    let blank = put(&mut g, P, "Shock", Zone::Hand);
+    cast(&mut g, blank, Some(Target::Card(source)));
+    settle(&mut g);
+    assert!(!g.keywords(source).contains(Keywords::INDESTRUCTIBLE));
+    let aura = put(&mut g, P, "Ethereal Armor", Zone::Hand);
+    cast(&mut g, aura, Some(Target::Card(source)));
+    settle(&mut g);
+    let equipment = put(&mut g, P, "Swiftfoot Boots", Zone::Battlefield);
+    g.state.objects[equipment as usize].attached_to = Some(g.object_ref(source));
+    g.state.step = Step::Attackers;
+    g.state.pending = Pending::Attackers;
+    branch(&mut g, Action::Attack { card: source });
+    branch(&mut g, Action::FinishAttackers);
+    assert!(g.state.attackers.iter().any(|a| a.card == source));
+    let mut phased = g.clone();
+    phased.phase_out_batch(&[bear]);
+    assert!(!phased.is_creature(source));
+    phased.phase_in_for_untap(P);
+    assert!(phased.is_creature(source));
+    g.change_controller(g.object_ref(bear), P.other());
+    g.state_based_actions();
+    assert!(!g.is_creature(source));
+    assert_eq!(g.object_view(aura).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(equipment).attached_to, None);
+    assert!(g.state.attackers.is_empty());
+    g.change_controller(g.object_ref(bear), P);
+    assert!(g.is_creature(source));
+    assert!(!g.keywords(source).contains(Keywords::INDESTRUCTIBLE));
+    assert!(g.state.attackers.is_empty());
+}

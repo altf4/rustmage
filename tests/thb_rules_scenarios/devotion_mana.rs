@@ -289,7 +289,12 @@ fn mana_gain_is_one_replaceable_event_and_the_decision_is_private() {
     let double = spawn(&mut g, P, other, Zone::Battlefield);
     let add = put(&mut g, P, "Angel of Vitality", Zone::Battlefield);
     spawn(&mut g, P, legend, Zone::Battlefield);
-    spawn(&mut g, P, legend, Zone::Battlefield);
+    put(
+        &mut g,
+        P,
+        "Go-Shintai of Boundless Vigor",
+        Zone::Battlefield,
+    );
     g.state.players[P.index()].mana = [0; 6];
     branch(&mut g, tap(first, GREEN));
     assert_eq!(g.state.pending, Pending::LifeGainReplacement { player: P });
@@ -303,4 +308,42 @@ fn mana_gain_is_one_replaceable_event_and_the_decision_is_private() {
         assert_eq!(child.state.players[P.index()].life_gain_events_this_turn, 1);
         assert_eq!(child.state.players[P.index()].mana, GREEN);
     }
+}
+
+#[test]
+fn sacrificing_a_colored_source_before_tapping_lotus_can_strand_the_announced_spell() {
+    const OFFERING: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
+            ..TAP
+        }],
+        ..CardRules::EMPTY
+    };
+    let lotus = named("Soul-Guide Lantern");
+    let _scope = fixture_rules::activate(&[(lotus, &LOTUS), (Card::GrizzlyBears, &OFFERING)]);
+    let mut g = scenario(P);
+    let producer = spawn(&mut g, P, lotus, Zone::Battlefield);
+    let victim = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
+    for _ in 0..4 {
+        put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    }
+    let spell = put(&mut g, P, "Colossal Dreadmaw", Zone::Hand);
+    g.state.players[P.index()].mana = [0; 6];
+    let mut short = g.clone();
+    branch(&mut short, tap(victim, GREEN));
+    reject(&mut short, Action::AnnounceCast { card: spell });
+    branch(&mut g, Action::AnnounceCast { card: spell });
+    reject(&mut g, tap(victim, GREEN));
+    branch(&mut g, tap(producer, [0, 0, 0, 0, 5, 0]));
+    branch(&mut g, tap(victim, GREEN));
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
+    assert_eq!(g.state.players[P.index()].mana, [0; 6]);
 }
