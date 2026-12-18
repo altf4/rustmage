@@ -125,3 +125,46 @@ fn no_opposing_objects_creates_no_payment_prompt() {
     settle(&mut g);
     assert_eq!(g.object_view(spell).zone, Zone::Graveyard);
 }
+
+#[test]
+fn locked_stack_payments_keep_nested_contributor_choices_fundable() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &DENIAL)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let drum = put(&mut g, p, "Springleaf Drum", Zone::Battlefield);
+    let elf = put(&mut g, p, "Llanowar Elves", Zone::Battlefield);
+    let bears = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let victim = put(&mut g, p, "Hill Giant", Zone::Hand);
+    cast(&mut g, victim, None);
+    let id = g.state.stack.last().unwrap().id;
+    act(&mut g, Action::Pass);
+    let denial = put(&mut g, p.other(), "Shock", Zone::Hand);
+    cast(&mut g, denial, None);
+    g.state.players[p.index()].mana = [0, 0, 0, 0, 2, 0];
+    pair(&mut g);
+    branch(&mut g, select(id));
+    branch(&mut g, Action::ConfirmStackPayments);
+    let green = [0, 0, 0, 0, 1, 0];
+    let activate=g.legal_actions().into_iter().find(|a|matches!(a, Action::AnnounceMana{card,production,..} if *card==drum && (*production==green || *production==[0;6]))).unwrap();
+    branch(&mut g, activate);
+    let object = g.object_ref(elf);
+    reject(&mut g, Action::ChooseAdditionalCost { object });
+    let object = g.object_ref(bears);
+    branch(&mut g, Action::ChooseAdditionalCost { object });
+    pay(&mut g);
+    if matches!(g.state.pending, Pending::EffectMana { .. }) {
+        branch(&mut g, Action::ChooseMana { production: green });
+    }
+    choose(
+        &mut g,
+        |a| matches!(a,Action::ActivateMana{card,..} if *card==elf),
+    );
+    branch(
+        &mut g,
+        Action::PayResolutionMana {
+            payment: [0, 0, 0, 0, 4, 0],
+        },
+    );
+    settle(&mut g);
+    assert_eq!(g.object_view(victim).zone, Zone::Battlefield);
+}
