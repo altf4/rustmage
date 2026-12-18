@@ -1,0 +1,60 @@
+{
+  "name": "Rumbling Sentry",
+  "catalogue_id": 10124,
+  "oracle_id": "7126772a-d586-4859-81ec-46bbe9d1a678",
+  "facts_sha256": "c4534fe7bae566412df25d2ce401f34e6bc31e0b1b967d64d37a912d0e513b5a",
+  "physical_metadata_sha256": "7f3dc22260908107edf6d8c33cc1479a6dfe11e0461e9e7b625846ad1ab75af6",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RumblingSentry.java",
+  "java_sha256": "2cfbd1ed24e6543d9c7a7ea345fc85bb5d8f300709ce3bccb34720b33bae4b6f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "4f93f3c9-b317-40c1-87f5-0038c09b646d",
+    "set": "thb",
+    "collector_number": "35",
+    "uri": "https://scryfall.com/card/thb/35/rumbling-sentry?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4f93f3c9-b317-40c1-87f5-0038c09b646d",
+    "type_line": "Creature — Giant",
+    "oracle_text_sha256": "0dd754af518eed71759e7a7abcdb97aa12f9ea2db69fce9701e82aaee8325c6a",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

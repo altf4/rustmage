@@ -1,0 +1,55 @@
+{
+  "name": "Fateful End",
+  "catalogue_id": 10222,
+  "oracle_id": "a5495ab6-081a-42be-b50c-f89f15a587c8",
+  "facts_sha256": "b098e8dc641eb025d2ebfebe8bea098a1f15424d9aee12e1ec341d66aad856f3",
+  "physical_metadata_sha256": "b6da58ada2625d715ee4d9ef5641940f5f0c11356bad5995fc2e2480f10d1754",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/f/FatefulEnd.java",
+  "java_sha256": "474f4256565574300363f5f85a95ae30eb4299b77659ff0b8ce69f5444a0a043",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "56455067-92c0-45b5-ac2e-525c35b41215",
+    "set": "thb",
+    "collector_number": "133",
+    "uri": "https://scryfall.com/card/thb/133/fateful-end?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/56455067-92c0-45b5-ac2e-525c35b41215",
+    "type_line": "Instant",
+    "oracle_text_sha256": "b65ec19d3bf058ae9acd556e2ff0b730b69497d68a4085d18ee99119a0224c6c",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "name": "@token/thb-gold",
+  "catalogue_id": 10352,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "f926458f83e56f4927e76caf106fb0b0d916b6f579ba7a527fa7e86236d9b387",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/GoldToken.java",
+  "java_sha256": "fa3e18db95f8e68eb930200ab456a9e77d1c0f78b4954b753b5ecabd6f78baa2",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/Cost.java",
+      "sha256": "51faa5510bad018a9529ca34c9a3c7189a2ff5df0bd9e5853e53303d7f54e1b8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/SacrificeSourceCost.java",
+      "sha256": "effd2c0ad148ea22cda788052b2ca818482712dcc76837fe5f204ceec591cae8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorManaAbility.java",
+      "sha256": "00c9d147d7ae5aea30cf0213451ea9b3e4e78819226fe14ed5569c25549a8a11"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "2c315a76-9561-426e-b726-288424a5069b",
+    "set": "tthb",
+    "collector_number": "13",
+    "uri": "https://scryfall.com/card/tthb/13/gold?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2c315a76-9561-426e-b726-288424a5069b",
+    "type_line": "Token Artifact — Gold",
+    "oracle_text_sha256": "d868febdf28c445255f1db953efb3fd0a15211f67f4b34af9d860c481cc757ac",
+    "response_sha256": "b51f50b96aad5d3e269c85f2eb0d16d9d48d9a0aa32745a1b0d27ced5fb1f168"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "name": "Underworld Fires",
+  "catalogue_id": 10249,
+  "oracle_id": "ed3d113d-f2c3-4ef3-8bdd-ed4824a22ab0",
+  "facts_sha256": "85af828ab9f1726a32a849e46814066dac6e187b1958e57f84ebc001f7acd239",
+  "physical_metadata_sha256": "9d26c1258d9a32b776391f840a67afd6b7588d418f7af770e51201818c9f08f2",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnderworldFires.java",
+  "java_sha256": "56a0b88785c710c369f5a3518e462c4cc6e04e1ddcd4c26a8eedaa499acadffe",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllEffect.java",
+      "sha256": "0b4150468bb32f733a8cbc6485ae511b5141e87a1efc8b744911d62a7648c313"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/replacement/DealtDamageToCreatureBySourceDies.java",
+      "sha256": "4bc2baaa6f939bdcb4f3a943ba75326557b26aae1f74832c52c98bab08b1886e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreatureOrPlaneswalkerPermanent.java",
+      "sha256": "4787afd92dc502caec536204ece84bbdc7ba99acf3d243222c152bf3fa17bce2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/watchers/common/DamagedByWatcher.java",
+      "sha256": "4db43ae2d24bfe548ad8de56a48ed124fd37601f6e6c247a02f748da4bd22fd1"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "0fe616c4-dcb0-4284-ba10-6fbf7cecd217",
+    "set": "thb",
+    "collector_number": "162",
+    "uri": "https://scryfall.com/card/thb/162/underworld-fires?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0fe616c4-dcb0-4284-ba10-6fbf7cecd217",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "a55a052e9ac6ba67ed6ee96de22fbac63e75fbe823e797725978a748e16ecc4b",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

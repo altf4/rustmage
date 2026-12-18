@@ -1,0 +1,51 @@
+{
+  "name": "Nyxborn Marauder",
+  "catalogue_id": 10198,
+  "oracle_id": "1552c6d1-f20a-4303-acf2-2fdd432a98e4",
+  "facts_sha256": "d6febe170f5956b81daf1b45406596f69d326d12e4e46bb3bb9804ea66292a07",
+  "physical_metadata_sha256": "ea4ebeb42c47920f31f71bd1af354521a123bbc20cb0c6ba2f580bcb774bc3b8",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NyxbornMarauder.java",
+  "java_sha256": "8a6bbf11ce582f7ba9452ca09053cb63d98dc81d41dc8ceecb03051ec8098046",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "fd2a923a-1f9c-4a29-9c6b-344ae4d5ae8f",
+    "set": "thb",
+    "collector_number": "109",
+    "uri": "https://scryfall.com/card/thb/109/nyxborn-marauder?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fd2a923a-1f9c-4a29-9c6b-344ae4d5ae8f",
+    "type_line": "Enchantment Creature — Minotaur",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  },
+  "has_rules_abilities": false
+}

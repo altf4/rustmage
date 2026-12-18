@@ -1,0 +1,55 @@
+{
+  "name": "Storm's Wrath",
+  "catalogue_id": 10245,
+  "oracle_id": "eeb6f5eb-0e16-468e-9dfe-6ec8d8172f86",
+  "facts_sha256": "a938cb7b2fd293676ed10870d426e2e62dafe9d826c6a5cc32ddcf02ae12fbd2",
+  "physical_metadata_sha256": "3c5e76b70d3d23efbb5f5751cdd1bf8dfc01b16da6724a0ab2d4d57fbae64a6d",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/StormsWrath.java",
+  "java_sha256": "0b1bb77506a70b16b8a483d0c4651cb3a464449b5ad2804e07c21e7aa562a791",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageAllEffect.java",
+      "sha256": "0b4150468bb32f733a8cbc6485ae511b5141e87a1efc8b744911d62a7648c313"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterPermanent.java",
+      "sha256": "2f563fb05047e624418a2d5b36005d654a4019e1c38f052eaa818c2bca40f397"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreatureOrPlaneswalkerPermanent.java",
+      "sha256": "4787afd92dc502caec536204ece84bbdc7ba99acf3d243222c152bf3fa17bce2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "4bc9ecd2-7664-471b-90f2-2d0dd1acec80",
+    "set": "thb",
+    "collector_number": "157",
+    "uri": "https://scryfall.com/card/thb/157/storms-wrath?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4bc9ecd2-7664-471b-90f2-2d0dd1acec80",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "dedbda23a3706440b837358a4fb8b7be0f2a60f00f1d60eced879ca262f48c63",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "name": "Nyxborn Courser",
+  "catalogue_id": 10118,
+  "oracle_id": "a9b345ea-3e34-48cf-8ab8-887c2b67df9c",
+  "facts_sha256": "bc310e387b4cbb582c249a3eb738fd08259dcb447d29ae7b18d5191202cdd896",
+  "physical_metadata_sha256": "96bfa82095e24b2b85c46b77921f27a10b0b5f0188959e9e5877f0afc9f7d084",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/n/NyxbornCourser.java",
+  "java_sha256": "ad67dc4b640abfdd6b84968df471fa129cdd623ca47fac373544422b6e25a946",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "0fd32240-c003-4e18-adf1-e2e992c702b1",
+    "set": "thb",
+    "collector_number": "29",
+    "uri": "https://scryfall.com/card/thb/29/nyxborn-courser?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0fd32240-c003-4e18-adf1-e2e992c702b1",
+    "type_line": "Enchantment Creature — Centaur Scout",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  },
+  "has_rules_abilities": false
+}

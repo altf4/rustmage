@@ -1,0 +1,50 @@
+{
+  "name": "Infuriate",
+  "catalogue_id": 10229,
+  "oracle_id": "d23119ca-73d1-4a48-a8d0-dab8919d891f",
+  "facts_sha256": "ecd8aa012aa000086d090a3b64800690f0e5af15deef422c76f8bfcc32b021fb",
+  "physical_metadata_sha256": "012dfdf97777412ca88207e8d3e47f3c75cd64bf957a6f3f67d55b5c57c207b5",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/Infuriate.java",
+  "java_sha256": "580c34e33193a8b621b4e4f0903f6c664e9cd564103ad01cfba4e0afcf892b42",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostTargetEffect.java",
+      "sha256": "a5c11133fd9545d40641b3a8dad43238f557c33d1371f210bc8bb351697fffe9"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
+      "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "85a74392-4056-428c-a807-b062957e838e",
+    "set": "thb",
+    "collector_number": "141",
+    "uri": "https://scryfall.com/card/thb/141/infuriate?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/85a74392-4056-428c-a807-b062957e838e",
+    "type_line": "Instant",
+    "oracle_text_sha256": "57c5518401c6229f049e21c8009c0e9ccf108679a637e6c93f93003fc7de6cde",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

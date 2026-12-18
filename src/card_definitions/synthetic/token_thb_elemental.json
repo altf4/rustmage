@@ -1,0 +1,55 @@
+{
+  "name": "@token/thb-elemental",
+  "catalogue_id": 10349,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "cdd56e1bec70bd7296ed0113e5cbb650fa5742acc8bf21cba2194b2ed722d08e",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/PurphorossInterventionToken.java",
+  "java_sha256": "2d1c316a7d28d878d7064ddcb278ed792dbd924308c84ac23591300e18081e1d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/TokenImpl.java",
+      "sha256": "64e2102a28036ddfaaec4914c34355f7174f90df30d71527b0553aef9a14687d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "60466c78-155e-442b-8022-795e1e9de8df",
+    "set": "tthb",
+    "collector_number": "8",
+    "uri": "https://scryfall.com/card/tthb/8/elemental?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/60466c78-155e-442b-8022-795e1e9de8df",
+    "type_line": "Token Creature — Elemental",
+    "oracle_text_sha256": "74c4d10db557e5a53dc92fac3fb94a495078a7e7fdd2d92a41dc7a15a8498746",
+    "response_sha256": "b51f50b96aad5d3e269c85f2eb0d16d9d48d9a0aa32745a1b0d27ced5fb1f168"
+  }
+}

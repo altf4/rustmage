@@ -1,0 +1,55 @@
+{
+  "name": "Satyr's Cunning",
+  "catalogue_id": 10240,
+  "oracle_id": "46fd9b9e-ef8f-41d6-9f1d-040bb7fe74c1",
+  "facts_sha256": "a82139946c43b639c1aac12313ce6d533d21f38036a02226d9a38884bdd6bf75",
+  "physical_metadata_sha256": "1c45d78155ed3937f4ccd70934bc9795f306ebb1db13cb31e7f48312e1b57427",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SatyrsCunning.java",
+  "java_sha256": "4b69fbbd7bb8c88cef77a6b0712c778bcfa8d9fc1c8009865fadf14297f2fe0c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EscapeAbility.java",
+      "sha256": "df9759bbf3be50ac87452e89939cb178374db31e6dfc534d08166604bde2f878"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/SatyrCantBlockToken.java",
+      "sha256": "cb76784bc0d4cabb2b31668c67619e5346f6b4cb0a1f36c51b7ecfee46e7adad"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "646d8201-be68-42fa-bcfd-42d81a2ad195",
+    "set": "thb",
+    "collector_number": "152",
+    "uri": "https://scryfall.com/card/thb/152/satyrs-cunning?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/646d8201-be68-42fa-bcfd-42d81a2ad195",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "496a49e0d2a025d9a586a77819f6ba21522a770ec93073556c795a694a7cb23f",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

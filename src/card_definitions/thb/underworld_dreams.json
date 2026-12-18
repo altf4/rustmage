@@ -1,0 +1,50 @@
+{
+  "name": "Underworld Dreams",
+  "catalogue_id": 10210,
+  "oracle_id": "967cf377-ae26-464d-85ac-8448b5a911f7",
+  "facts_sha256": "4be5d02a5eed593fbff595552f5accc90080ca206c0715aa8fe4de533e7098a7",
+  "physical_metadata_sha256": "59c612b3d93d9383a47501d22e24f328c43557f37f98d1b5bb8672c23eb80082",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnderworldDreams.java",
+  "java_sha256": "c5179c66aa3e42af2300b017903c04541885016aa97f11f02afe517929eebae7",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DrawCardOpponentTriggeredAbility.java",
+      "sha256": "eb0ca52ed46ffbb3d89b5755dd8c2f8e1537da2bf4c26cbb2cabca57468a0586"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "03919c86-1c4a-43b0-a2db-54ca6ae1ac57",
+    "set": "thb",
+    "collector_number": "121",
+    "uri": "https://scryfall.com/card/thb/121/underworld-dreams?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/03919c86-1c4a-43b0-a2db-54ca6ae1ac57",
+    "type_line": "Enchantment",
+    "oracle_text_sha256": "ebf5ea12a51b3f2175b1d53b52cb7d3df270e05cdda45c167d0052aea8beebfc",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "name": "Revoke Existence",
+  "catalogue_id": 10123,
+  "oracle_id": "289e1a7c-b301-4395-baf8-e9a1c6d38aab",
+  "facts_sha256": "0828c1f9a41b4486beb6a895a4c2a940f79380d79df2672e706d8c25e50307b2",
+  "physical_metadata_sha256": "60740a7800a307bcd98eec4f457e3a631591d41501e0f42f7e1ec88d5c72deb0",
+  "complete": false,
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RevokeExistence.java",
+  "java_sha256": "a6681ffe326932189fe8f67743e929b1238be8deca84d9710683c9a438ee1860",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
+  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "scryfall_reference": {
+    "scryfall_id": "9dbb9f86-f487-44b1-815f-30d87868b531",
+    "set": "thb",
+    "collector_number": "34",
+    "uri": "https://scryfall.com/card/thb/34/revoke-existence?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9dbb9f86-f487-44b1-815f-30d87868b531",
+    "type_line": "Sorcery",
+    "oracle_text_sha256": "91d4e8e7b81aee18aace7b8ce2a41432c45614950a4505c068e5b5d621fea33e",
+    "response_sha256": "b4c20c04170cd95ca18859efccb43f84ae8fbe8a8eabb50ff3b1dccfd6cee354"
+  }
+}
