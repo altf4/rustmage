@@ -144,7 +144,7 @@ fn loathing_makes_the_damaged_player_choose_the_sacrifice() {
     );
     let pair = ["Bear Cub", "Hill Giant"].map(|name| put(&mut g, P, name, Zone::Battlefield));
     let land = put(&mut g, P, "Forest", Zone::Battlefield);
-    let choose = |id| Action::ChooseEffectObject {
+    let choose = |id| Action::Sacrifice {
         object: g.object_ref(id),
     };
     let [first, second, wrong, noncreature] = [pair[0], pair[1], demon, land].map(choose);
