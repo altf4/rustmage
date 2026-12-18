@@ -4,7 +4,7 @@
   "oracle_id": "c45423ad-1920-46f7-bcc1-ecade5880821",
   "facts_sha256": "05844098c209aa462d24f39d6879df789de877de1040894c9da7a723580138a3",
   "physical_metadata_sha256": "4d1cbbef44b0dce8d15892ef9a92ad74ec8c3ae50b619cedd39afb0f8782909f",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChainwebAracnir.java",
   "java_sha256": "525fce91767f5485bea618776ba8a251b8365cbafcd7cbfb38b37c07b3d91171",
@@ -116,7 +116,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_escape.rs",
   "scryfall_reference": {
     "scryfall_id": "874afaad-546a-4cb2-ad01-2b4a4862b219",
     "set": "thb",

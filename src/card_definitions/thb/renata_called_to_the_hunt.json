@@ -4,7 +4,7 @@
   "oracle_id": "6761b077-7a89-42c9-93ab-675fe4231564",
   "facts_sha256": "da5067673d5e8a423aad71d60f6f68133fae8c3ab2cdd81f38dfd949ba2fd0ae",
   "physical_metadata_sha256": "1348c911e060296cb58f6f1c5b4e1751228fd51e454d3a80e4cd7160c3b8790d",
-  "complete": false,
+  "complete": true,
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RenataCalledToTheHunt.java",
   "java_sha256": "e2903fe4e9215ca37c932f45d8b7178f0855c611b150759567e7345049243fa1",
@@ -81,7 +81,7 @@
     }
   ],
   "official_rules_source": "https://magic.wizards.com/en/news/feature/theros-beyond-death-release-notes-2020-01-10",
-  "rules_tests": "tests/thb_card_scenarios/main.rs",
+  "rules_tests": "tests/thb_card_scenarios/c_escape.rs",
   "scryfall_reference": {
     "scryfall_id": "2b27e6b2-13ad-42b2-a121-70935913723d",
     "set": "thb",
