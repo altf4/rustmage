@@ -959,11 +959,9 @@ fn granted_escape_counts_as_an_ability_even_when_it_cannot_be_used() {
         };
         let last_group = |g: &mut Game| {
             act(g, Action::AnnounceCast { card });
-            // Skip creature, Mount and Vehicle. Only a creature card with
-            // no abilities can be chosen in the last target group.
-            for _ in 0..3 {
-                act(g, Action::FinishTargets);
-            }
+            // Skip creature. The engine skips the empty Mount and Vehicle
+            // groups. Only a creature with no abilities can be chosen now.
+            act(g, Action::FinishTargets);
         };
         assert!(!g.object_has_rules_abilities(vanilla));
         let mut response = g.clone();
