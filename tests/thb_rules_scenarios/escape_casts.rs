@@ -681,3 +681,28 @@ fn escape_cost_search_bounds_inert_groups_before_and_during_payment() {
         );
     }
 }
+
+#[test]
+fn granted_escape_bounds_mana_with_a_printed_discard_and_preserves_land_funding() {
+    use rustmage_core::engine::funding::cast_cost_planning::TEST_GRAVEYARD_GROUP_PROJECTIONS as GROUPS;
+    let _scope = fixture_rules::activate(&[(Card::HillGiant, &GRANT)]);
+    let p = Player::P1;
+    let mut g = scenario(p);
+    g.state.players[p.index()].mana = [0; 6];
+    put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    put(&mut g, p, "Angel of Vitality", Zone::Battlefield);
+    let spell = put(&mut g, p, "Thrill of Possibility", Zone::Graveyard);
+    put(&mut g, p, "Swamp", Zone::Hand);
+    for _ in 0..6 {
+        put(&mut g, p, "Forest", Zone::Graveyard);
+    }
+    let escape = route(&g, spell, Some(3));
+    GROUPS.set(0);
+    assert!(!g.legal_actions().contains(&escape));
+    assert_eq!(GROUPS.get(), 0);
+    // Mana abilities are still reachable outside a given locked payment node.
+    put(&mut g, p, "Mountain", Zone::Battlefield);
+    assert!(!g.legal_actions().contains(&escape));
+    put(&mut g, p, "Mountain", Zone::Battlefield);
+    assert!(g.legal_actions().contains(&escape));
+}
