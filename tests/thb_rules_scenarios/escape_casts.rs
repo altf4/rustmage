@@ -1005,22 +1005,40 @@ fn escape_shortfall_skips_inert_taps_but_accepts_a_mana_sacrifice_as_the_last_ca
     put(&mut g, p.other(), "Island", Zone::Graveyard);
     let escape = route(&g, spell, None);
     g.state.players[p.index()].mana = [0; 6];
-    let mut lands = g.clone();
-    for _ in 0..7 {
-        put(&mut lands, p, "Mountain", Zone::Battlefield);
+    for (source, with_demigod) in [
+        ("Nyx Lotus", false),
+        ("Altar of the Pantheon", false),
+        ("Altar of the Pantheon", true),
+    ] {
+        let mut lands = g.clone();
+        for _ in 0..7 {
+            put(&mut lands, p, "Mountain", Zone::Battlefield);
+        }
+        put(&mut lands, p, source, Zone::Battlefield);
+        if with_demigod {
+            put(
+                &mut lands,
+                p,
+                "Anax, Hardened in the Forge",
+                Zone::Battlefield,
+            );
+        }
+        reject(&mut lands, escape.clone());
+        let extra = put(&mut lands, p, "Swamp", Zone::Graveyard);
+        act(&mut lands, escape.clone());
+        // Examine the same funding problem one card short, after locking its cost.
+        // Count the explored mana states instead of setting a time limit.
+        lands.move_object(extra, Zone::Exile);
+        let goal = lands.funding_goal(lands.state.announcing.as_ref().unwrap());
+        let world = FundingState::from_game(&lands, &goal);
+        let mut visited = std::collections::HashSet::new();
+        assert!(!world.reachable(&goal, &mut visited));
+        assert!(
+            visited.is_empty(),
+            "{source}, demigod {with_demigod}, explored {} tap states",
+            visited.len()
+        );
     }
-    put(&mut lands, p, "Nyx Lotus", Zone::Battlefield);
-    reject(&mut lands, escape.clone());
-    let extra = put(&mut lands, p, "Swamp", Zone::Graveyard);
-    act(&mut lands, escape.clone());
-    // Examine the same funding problem one card short, after locking its cost.
-    // Count the explored mana states instead of setting a time limit.
-    lands.move_object(extra, Zone::Exile);
-    let goal = lands.funding_goal(lands.state.announcing.as_ref().unwrap());
-    let world = FundingState::from_game(&lands, &goal);
-    let mut visited = std::collections::HashSet::new();
-    assert!(!world.reachable(&goal, &mut visited));
-    assert!(visited.is_empty(), "explored {} tap states", visited.len());
 
     let hound = put(&mut g, p, "Goldhound", Zone::Battlefield);
     g.state.players[p.index()].mana = [0, 0, 0, 0, 0, 3];
